@@ -39,6 +39,7 @@ using System.Data.Entity;
 using System.Linq;
 using System.Linq.Expressions;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace EM.Entities.Repositories
@@ -57,7 +58,7 @@ namespace EM.Entities.Repositories
         private static readonly string truths = "Y|N|true|false";
         private Expression<Func<EMS_EQUITYHOLDER, bool>> restrictionPredicate;
         private readonly IGrantNumberRepository _grantNumberRepository;
-
+        private static Mutex _mutex = new Mutex(false, "Global\\MyUniqueMutex");
         public AwardRepository(
             IOracleContext databaseContext,
             IGrantDal grantDal,
@@ -2936,15 +2937,46 @@ namespace EM.Entities.Repositories
                 EarnedCash = p5.Value.ToDecimal()
             };
         }
+
         [Trace]
         public string GetTransferNextGrantNumber(int planId, AwardType awardType, int userId, int companyId)
         {
-            lock (lockObj)
+            decimal getNextNumber = 0;
+            _mutex.WaitOne();
+            try
             {
-                return GetNextGrantNumber(planId, awardType, userId, companyId);
+                Thread.Sleep(4000);
+                using (OracleContext contextNextNum = new OracleContext())
+                {
+
+                    using (var transactionnextNum = contextNextNum.Database.BeginTransaction())
+                    {
+
+                        var nextGrantNum = contextNextNum.BS__EMS_OPTION_GRANT_NEXT_NUMS
+                        .Where(x => x.STOCKOPTIONPLANID == planId && x.OPTIONTYPECODE.ToUpper() == "PLAN")
+                        .OrderByDescending(x => x.STOCKOPTIONPLANID)
+                        .ThenByDescending(x => x.NEXTNUMBER)
+                        .FirstOrDefault();
+                        if (nextGrantNum != null)
+                        {
+                            nextGrantNum.NEXTNUMBER = nextGrantNum.NEXTNUMBER + 1;
+                            contextNextNum.SaveChanges();
+                            transactionnextNum.Commit();
+                            getNextNumber = nextGrantNum.NEXTNUMBER;
+                        }
+
+                    }
+                }
             }
+            finally
+            {
+                // Release the mutex so other tasks can access MethodA
+                _mutex.ReleaseMutex();
+            }
+            return getNextNumber.ToString();
         }
-            [Trace]
+
+        [Trace]
         public string GetNextGrantNumber(int planId, AwardType awardType, int userId, int companyId)
         {
             var nextNum = "";
@@ -4837,6 +4869,7 @@ namespace EM.Entities.Repositories
 
                 var awardTranslator = new AwardEnumTranslator();
                 var planTranslator = new PlanEnumTranslator();
+                var accountingTranslator = new AccountingEnumTranslator();
                 var stockOptionPlanIdChanged = entity.STOCKOPTIONPLANID != model.PlanId;
                 var awardDateChanged = entity.GRANTDATE != model.GrantDate.Date;
 
@@ -4943,6 +4976,7 @@ namespace EM.Entities.Repositories
                 entity.LASTMODEMPSALESREPID = userId;
                 entity.LASTMODCOMPANYFIRMID = 0;
                 entity.LASTMODDATETIME = DateTime.Now;
+                entity.FORFEITUREMETHOD = accountingTranslator.TranslateForfeitureMethod(model.ForfeitureMethod) == "Y" ? "" : accountingTranslator.TranslateForfeitureMethod(model.ForfeitureMethod);
 
                 // Map TaxGroup to TAXGROUPLOOKUPID
                 entity.TAXGROUPLOOKUPID = context.BS__LOOKUP_VALUES
@@ -5319,6 +5353,7 @@ namespace EM.Entities.Repositories
                 var awardTranslator = new AwardEnumTranslator();
                 var planTranslator = new PlanEnumTranslator();
                 var transTranslator = new TransactionEnumTranslator();
+                var accountingTranslator = new AccountingEnumTranslator();
 
                 var awardCode = awardTranslator.TranslateAwardType(model.AwardType, "EMS_RS_AWARD");
 
@@ -5490,6 +5525,8 @@ namespace EM.Entities.Repositories
                          .Where(x => x.VALUE == model.TaxGroup && x.COMPANYID == companyId && x.LOOKUPCATEGORYID == (int)LookupCategory.TaxGroup)
                          .Select(x => (int?)x.LOOKUPID)
                          .FirstOrDefault();
+
+                entity.FORFEITUREMETHOD = accountingTranslator.TranslateForfeitureMethod(model.ForfeitureMethod) == "Y" ? "" : accountingTranslator.TranslateForfeitureMethod(model.ForfeitureMethod);
 
                 // performance specific
                 if (model is IPerformanceRestrictedAward performanceModel && model.AwardType.IsPerformance(true))
@@ -5996,6 +6033,7 @@ namespace EM.Entities.Repositories
             var badExerCodes = new[] { "M", "P", "C" };
 
             var isMulticurrencyEnabled = _featureRepository.IsMulticurrencyEnabled(companyId);
+            var accountingTranslator = new AccountingEnumTranslator();
 
             Log.Debug("Building StockOptions query...");
 
@@ -6123,6 +6161,7 @@ namespace EM.Entities.Repositories
                 StockProvisionSuffix = context.BS__EMS_STK_OPT_PLAN_PROVISIONS.Where(a => a.STOCKOPTIONPLANID == x.STOCKOPTIONPLANID && a.OPTIONTYPECODE == x.OPTIONTYPECODE).Max(a => a.GRANTNBRSUFFIX),
                 ReturnExerciseToBroker = x.RETURNEXERCISESTOBROKERFLAG,
                 OriginalSharesGranted = x.ORIGINALSHARESGRANTED,
+                ForfeitureMethod = x.FORFEITUREMETHOD,
 
                 //this properties is only for pnq and is used only for pnq vesting tab under administration -> transaction -> pnq vesting events
                 VestDate = loadVestDateForPnq ? context.BS__EMS_VESTING_SCHED_SEGMENTS.Where(a => a.VESTINGSCHEDULEID == x.VESTINGSCHEDULEID && a.DATEPERFORMANCEFACTORAPPLIED.HasValue && a.ASOFDATE == context.BS__EMS_VESTING_SCHED_SEGMENTS.Where(b => b.VESTINGSCHEDULEID == a.VESTINGSCHEDULEID).Max(b => b.ASOFDATE)).Max(a => a.VESTDATE) : null
@@ -6256,6 +6295,8 @@ namespace EM.Entities.Repositories
                 award.EquityHolder.EquityHolderCompanyInfo.TerminationDate = entity.TermDate?.Date;
                 award.EquityHolder.EquityHolderCompanyInfo.HireDate = entity.EquityHolder.HireDate?.Date;
                 award.EquityHolder.EquityHolderCompanyInfo.Status = translator.TranslateEquityHolderStatus(entity.EquityHolder.StatusCode ?? "A");
+                award.IsPerformanceHybridEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.PerformanceHybridModel, companyId).Enabled;
+                award.ForfeitureMethod = accountingTranslator.TranslateForfeitureMethod(entity.ForfeitureMethod);
 
                 // commenting out the Tax ID as this is not being used in the UI
                 //string taxid = context.Database.SqlQuery<string>("SELECT DECRYPT(TAXID) FROM EMS_EQUITYHOLDER WHERE EQUITYHOLDERID = :EQUITYHOLDERID", award.EquityHolder.Id).FirstOrDefault();
@@ -7203,7 +7244,8 @@ namespace EM.Entities.Repositories
                 x.BS__EMS_STOCK_OPTION_PLAN.GRANTNBRPREFIX,
                 x.BS__EMS_STOCK_OPTION_PLAN.GRANTNBRSUFFIX,
                 StockProvisionPrefix = context.BS__EMS_STK_OPT_PLAN_PROVISIONS.Where(a => a.STOCKOPTIONPLANID == x.STOCKOPTIONPLANID && a.OPTIONTYPECODE == x.RESTRICTEDSTOCKTYPECODE).Max(a => a.GRANTNBRPREFIX),
-                StockProvisionSuffix = context.BS__EMS_STK_OPT_PLAN_PROVISIONS.Where(a => a.STOCKOPTIONPLANID == x.STOCKOPTIONPLANID && a.OPTIONTYPECODE == x.RESTRICTEDSTOCKTYPECODE).Max(a => a.GRANTNBRSUFFIX)
+                StockProvisionSuffix = context.BS__EMS_STK_OPT_PLAN_PROVISIONS.Where(a => a.STOCKOPTIONPLANID == x.STOCKOPTIONPLANID && a.OPTIONTYPECODE == x.RESTRICTEDSTOCKTYPECODE).Max(a => a.GRANTNBRSUFFIX),                
+                ForfeitureMethod = x.FORFEITUREMETHOD
             }).Sort(sortColumn, sortDescending);
 
             var awards = new List<T>();
@@ -7212,6 +7254,7 @@ namespace EM.Entities.Repositories
             var awardFactory = new RestrictedAwardFactory();
             var eqhTranslator = new EquityHolderEnumTranslator();
             var translator = new EquityHolderEnumTranslator();
+            var accountingTranslator = new AccountingEnumTranslator();
             var materializedEntities = entities.Skip(pageSize * (page - 1)).Take(pageSize).ToList();
             bool retirementEligibilityRuleEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.EnableRetirementEligibilityRule, companyId).Enabled;
             foreach (var entity in materializedEntities)
@@ -7342,6 +7385,8 @@ namespace EM.Entities.Repositories
                 award.Cancellations = GetRestrictedAwardCancellationDetails(companyId, entity.Id.ToInt());
 
                 award.TaxGroup = entity.TaxGroup?.VALUE;
+                award.IsPerformanceHybridEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.PerformanceHybridModel, companyId).Enabled;
+                award.ForfeitureMethod = accountingTranslator.TranslateForfeitureMethod(entity.ForfeitureMethod);
 
                 if (award is ISupportsDEU)
                 {
@@ -7419,8 +7464,7 @@ namespace EM.Entities.Repositories
                         supportsDeu.TargetDEUSharesGranted = entity.DEUsGranted ?? 0;
                         supportsDeu.DEUSharesScheduledToVest = entity.DEUsSchedToVest ?? 0;
                         var manualDEUCancellations = perfAward.Cancellations.Where(x => x.Comment == "Manual Cancellation").Sum(canc => canc.DEUsCancelled);
-                        var deuSharesCancelled = (entity.DEUsCancelled ?? 0) + manualDEUCancellations;
-                        supportsDeu.DEUSharesCancelledDueToPerformance = (award.AwardType == AwardType.PSUB || award.AwardType == AwardType.PSUH) ? (isPerformanceHybridEnabled ? deuSharesCancelled : manualDEUCancellations) : deuSharesCancelled;
+                        supportsDeu.DEUSharesCancelledDueToPerformance = (award.AwardType == AwardType.PSUB || award.AwardType == AwardType.PSUH) ? (isPerformanceHybridEnabled ? (perfAward.Cancellations.Sum(canc => canc.DEUsCancelled)) : manualDEUCancellations) : (perfAward.Cancellations.Sum(canc => canc.DEUsCancelled));
                         supportsDeu.DEUIncrementalShares = entity.DEUsIncremental ?? 0;
                         //supportsDeu.ActualDEUSharesEarned = (entity.UnprocessedTargetDEUs ?? 0) + (entity.UnprocessedIncrementalDEUs ?? 0) - (entity.UnprocessedCancelledDEUs ?? 0);
                         var totalDeuShares = (entity.DEUsGranted ?? 0) + (entity.DEUsIncremental ?? 0) - (entity.DEUsCancelled ?? 0) - manualDEUCancellations;
@@ -7636,7 +7680,7 @@ namespace EM.Entities.Repositories
                     {
                         performanceRestrictedAward.PerformanceCycleSegments =
                             GetPerformanceCycleSegments(performanceRestrictedAward.Id, false,
-                                performanceRestrictedAward.AwardType);
+                                performanceRestrictedAward.AwardType, perfAward.IsHybridModel);
 
                         performanceRestrictedAward.VestingSchedules =
                             GetVestingSchedule(performanceRestrictedAward.VestingScheduleId,
@@ -7666,7 +7710,7 @@ namespace EM.Entities.Repositories
                         }
 
                         //update banked cycle shares for performance award type multiplier
-                        if (performanceRestrictedAward.PerformanceAwardType == PerformanceAwardType.Multiplier && performanceRestrictedAward.CombinedCancellations.Any())
+                        if ((performanceRestrictedAward.PerformanceAwardType == PerformanceAwardType.Multiplier || performanceRestrictedAward.AwardType  == AwardType.PSUB || performanceRestrictedAward.AwardType == AwardType.PSUH) && performanceRestrictedAward.CombinedCancellations.Any())
                         {
                             var processedSegments = performanceRestrictedAward.PerformanceCycleSegments
                                 .Where(a => a.PerformanceMetricSegments.Any(b => b.ProcessedDate.HasValue)).ToList();
@@ -7676,9 +7720,13 @@ namespace EM.Entities.Repositories
                             {
                                 processedSegments.ForEach(processedSegment =>
                                 {
-                                    var cancelled = performanceRestrictedAward.CombinedCancellations.FirstOrDefault(c => c.VestDate == processedSegment.CycleEndDate)?.CancelledShares ?? 0;
+                                    var cancelled = performanceRestrictedAward.CombinedCancellations.FirstOrDefault(c => c.VestDate == (performanceRestrictedAward.AwardType == AwardType.PSUB && !award.IsHybridModel
+                                                                                ? processedSegment.VestDate
+                                                                                : processedSegment.CycleEndDate))?.CancelledShares ?? 0;
                                     processedSegment.BankedSharesForCycle = Math.Max(processedSegment.CycleTargetShares + processedSegment.CycleIncrementalShares - cancelled, 0);
-                                    var deuCancelled = performanceRestrictedAward.CombinedCancellations.FirstOrDefault(c => c.VestDate == processedSegment.CycleEndDate)?.DeuCancelledShares ?? 0;
+                                    var deuCancelled = performanceRestrictedAward.CombinedCancellations.FirstOrDefault(c => c.VestDate == (performanceRestrictedAward.AwardType == AwardType.PSUB && !award.IsHybridModel
+                                                                                ? processedSegment.VestDate
+                                                                                : processedSegment.CycleEndDate))?.DeuCancelledShares ?? 0;
                                     processedSegment.DEUBankedSharesForCycle = Math.Max(processedSegment.DEUCycleTargetShares + processedSegment.DEUCycleIncrementalShares - deuCancelled, 0);
                                 });
                             }
@@ -8302,7 +8350,7 @@ namespace EM.Entities.Repositories
 
         [Trace]
         public List<PerformanceCycleSegment> GetPerformanceCycleSegments(int awardId, bool isOption,
-            AwardType awardType)
+            AwardType awardType, bool isHybridModel = false)
         {
             bool isPerformanceHybridEnabled = false;
             if (!isOption)
@@ -8520,9 +8568,13 @@ namespace EM.Entities.Repositories
                         }
                         else
                         {
-                            var metricTargetDEUsRemainingSum = entities.Where(x => (x.CycleId >= entity.CycleId)
-                                && (x.CycleId < lastCycle || countCycle <= 1)
-                                && (x.MetricId > entity.MetricId || x.CycleId > entity.CycleId)).Sum(x => x.DEUTargetShares);
+                            var metricTargetDEUsRemainingSum = (awardType == AwardType.PSUB && isHybridModel)
+                                                                ? entities.Where(x => (x.CycleId == entity.CycleId)
+                                                                    && (x.MetricId > entity.MetricId || x.CycleId > entity.CycleId)).Sum(x => x.DEUTargetShares)
+
+                                                                : entities.Where(x => (x.CycleId >= entity.CycleId)
+                                                                    && (x.CycleId < lastCycle || countCycle <= 1)
+                                                                    && (x.MetricId > entity.MetricId || x.CycleId > entity.CycleId)).Sum(x => x.DEUTargetShares);
 
                             var deusRemaining = metricTargetDEUsRemainingSum;
 
@@ -8532,9 +8584,12 @@ namespace EM.Entities.Repositories
                                     : ((manualCancelledDEUs - deusRemaining > entity.DEUTargetShares) ? entity.DEUTargetShares : manualCancelledDEUs - deusRemaining))
                                 : 0;
 
-                            var metricTargetSharesRemaining = entities.Where(x => (x.CycleId >= entity.CycleId)
-                                                                    && (x.CycleId < lastCycle || countCycle <= 1)
-                                                                    && (x.MetricId > entity.MetricId || x.CycleId > entity.CycleId)).Sum(x => x.TargetShares);
+                            var metricTargetSharesRemaining = (awardType == AwardType.PSUB && isHybridModel) 
+                                                                ? entities.Where(x => (x.CycleId == entity.CycleId)
+                                                                    && (x.MetricId > entity.MetricId || x.CycleId > entity.CycleId)).Sum(x => x.TargetShares)
+                                                                : entities.Where(x => (x.CycleId >= entity.CycleId)
+                                                                     && (x.CycleId < lastCycle || countCycle <= 1)
+                                                                     && (x.MetricId > entity.MetricId || x.CycleId > entity.CycleId)).Sum(x => x.TargetShares);
 
                             remaining = metricTargetSharesRemaining;
 

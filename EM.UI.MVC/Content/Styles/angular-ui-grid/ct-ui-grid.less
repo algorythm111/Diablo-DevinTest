@@ -301,6 +301,15 @@ list-page .custom-grid,
     > div[class^="checkbox"] {
         margin-top: 6px;
     }
+
+    input {
+        border-radius: 2px;
+
+        &.ng-invalid {
+            outline: @invalidValueOutline;
+            background-color: @invalidValueBackground;
+        }
+    }
 }
 
 .ui-grid-cell-contents:focus {
@@ -614,7 +623,7 @@ div[ng-form=importStatusForm] .tabbedList .ui-grid {
 }
 
 div[ng-form=uploadStatusForm] .tabbedList .ui-grid-viewport,
-div[ng-form=importStatusForm] .tabbedList .ui-grid-viewport
+div[ng-form=importStatusForm] .tabbedList .ui-grid-viewport 
 {
     height: calc(100vh - 621px);
 }

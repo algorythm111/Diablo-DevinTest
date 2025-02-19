@@ -1,5 +1,6 @@
 ﻿using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Awards.Overrides;
+using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.GrantAttribute;
 using EM.BusinessLogic.Interfaces.Persistence;
@@ -99,5 +100,7 @@ namespace EM.BusinessLogic.Awards
         string TaxGroup { get; set; }
 
         CancellationExpenseTreatment? CancellationExpenseTreatment { get; set; }
+        bool IsPerformanceHybridEnabled { get; set; }
+        ForfeitureMethod ForfeitureMethod { get; set; }
     }
 }

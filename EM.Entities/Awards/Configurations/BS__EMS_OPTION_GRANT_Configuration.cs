@@ -312,7 +312,7 @@ namespace EM.Entities.Awards.Configurations
             Property(e => e.STRAIGHTLINEMETHOD)
             .IsUnicode(false);
 
-            Property(v => v.ForfeitureMethod)
+            Property(v => v.FORFEITUREMETHOD)
               .HasColumnName(FORFEITURE_METHOD)
               .HasMaxLength(1)
               .IsFixedLength()

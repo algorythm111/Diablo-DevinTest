@@ -497,6 +497,7 @@ namespace EM.Entities
         public DbSet<EMS_OPTION_FAIR_VALUE_DETAILS> EMS_OPTION_FAIR_VALUE_DETAILS { get; set; }
         public DbSet<EMS_OPTION_CANCELLATION> EMS_OPTION_CANCELLATIONS { get; set; }
         public DbSet<EMS_OPT_EXP_OVR> EMS_OPT_EXP_OVR { get; set; }
+        public DbSet<EMS_OPT_TERM_OVR> EMS_OPT_TERM_OVR { get; set; }
         public DbSet<EMS_OPTION_GRANT_PARAMETER> EMS_OPTION_GRANT_PARAMETERS { get; set; }
         public DbSet<EMS_OPTION_TERM_ACTION> EMS_OPTION_TERM_ACTIONS { get; set; }
         public DbSet<EMS_OPTION_DTA_BALANCE> EMS_OPTION_DTA_BALANCE { get; set; }
@@ -504,6 +505,7 @@ namespace EM.Entities
         public DbSet<EMS_RS_AWARD_PARAMETER> EMS_RS_AWARD_PARAMETERS { get; set; }
         public DbSet<EMS_RSU_DEFERRAL> EMS_RSU_DEFERRALS { get; set; }
         public DbSet<EMS_RS_EXP_OVR> EMS_RS_EXP_OVR { get; set; }
+        public DbSet<EMS_RS_TERM_OVR> EMS_RS_TERM_OVR { get; set; }
         public DbSet<EMS_RS_FAIR_VALUE_DETAILS> EMS_RS_FAIR_VALUE_DETAILS { get; set; }
         public DbSet<EMS_RS_AWARD_TERM_ACTION> EMS_RS_AWARD_TERM_ACTIONS { get; set; }
         public DbSet<EMS_RS_DTA_BALANCE> EMS_RS_DTA_BALANCE { get; set; }
@@ -584,6 +586,7 @@ namespace EM.Entities
         public DbSet<EMS_DEU_CANCELLATION> EMS_DEU_CANCELLATIONS { get; set; }
         public DbSet<EMS_FORFEITURE_EXP_PERCENTAGE> EMS_FORFEITURE_EXP_PERCENTAGES { get; set; }
         public DbSet<EMS_ANALYTICS_PERFORMANCE_FACTOR> EMS_ANALYTICS_PERFORMANCE_FACTORS { get; set; }
+        public DbSet<EMS_APF_EQUITYHOLDER_ATTRIBUTE_MAPPING> EMS_APF_EQUITYHOLDER_ATTRIBUTE_MAPPING { get; set; }
         public DbSet<EMS_EXPECTED_VEST_FACTOR> EMS_EXPECTED_VEST_FACTORS { get; set; }
         public DbSet<EMS_EVF_EQUITYHOLDER_ATTRIBUTE_MAPPING> EMS_EVF_EQUITYHOLDER_ATTRIBUTE_MAPPING { get; set; }
         public DbSet<EMS_OPTION_GRANT_BROKER_CODES> EMS_OPTION_GRANT_BROKER_CODES { get; set; }

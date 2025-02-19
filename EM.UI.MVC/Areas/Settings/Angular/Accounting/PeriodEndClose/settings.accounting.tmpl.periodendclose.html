@@ -147,7 +147,7 @@
                                                             <label></label>
                                                             <button type="button" class="form-control input-sm btn btn-destructive" 
                                                                     ng-disabled="ctrl.gridSelectedItems.length === 0" 
-                                                                    ng-click="ctrl.ToggleActive(true)">
+                                                                    ng-click="ctrl.confirmInactivate()">
                                                                 MARK AS INACTIVE
                                                             </button>
                                                         </div>
@@ -175,12 +175,24 @@
                         <div ng-if="ctrl.activeTab == 2">
                             
                             <div class="row">
-                                <div class="col-sm-12 col-sm-offset-10">
+                                <div class="col-sm-12 col-sm-offset-8">
 
                                     <div class="col-sm-2">
                                         <div class="form form-group">
                                             <label></label>
-                                            <button type="button"  class="form-control input-sm btn"
+                                            <button type="button" class="form-control input-sm btn"
+                                                    ng-disabled="ctrl.gridSelectedInactiveItems.length === 0"
+                                                    ng-class="{'btn-secondary': ctrl.gridSelectedInactiveItems.length === 0, 'btn-destructive': ctrl.gridSelectedInactiveItems.length > 0}"
+                                                    ng-click="ctrl.confirmDeletePeriodEndClose()">
+                                                REMOVE
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-sm-2">
+                                        <div class="form form-group">
+                                            <label></label>
+                                            <button type="button" class="form-control input-sm btn"
                                                     ng-disabled="ctrl.gridSelectedInactiveItems.length === 0"
                                                     ng-class="{'btn-secondary': ctrl.gridSelectedInactiveItems.length === 0, 'btn-primary': ctrl.gridSelectedInactiveItems.length > 0}"
                                                     ng-click="ctrl.ToggleActive(false)">

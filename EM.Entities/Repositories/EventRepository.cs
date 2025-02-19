@@ -2614,19 +2614,31 @@ namespace EM.Entities.Repositories
                                     bank1.SEGMENTMETRICID,
                                     bank1.TARGETSHARESFORMETRIC,
                                     bank1.DATEPROCESSED,
-                                    TargetSharesRemaining = context.EMS_RS_AWARD_BANKING.Where(a =>
-                                        a.RSAWARDID == bank1.RSAWARDID
-                                        && a.SEGMENTMETRICID > bank1.SEGMENTMETRICID
-                                        //&& a.CYCLEENDDATE > bank1.CYCLEENDDATE
+                                    TargetSharesRemaining = (isHybrid && bank1.EMS_RS_AWARD.RESTRICTEDSTOCKTYPECODE == PSUAward)
+                                                             ? context.EMS_RS_AWARD_BANKING.Where(a =>
+                                                                a.RSAWARDID == bank1.RSAWARDID
+                                                                && a.SEGMENTMETRICID > bank1.SEGMENTMETRICID
+                                                                && a.CYCLEENDDATE == bank1.CYCLEENDDATE
+                                                                ).Sum(b => (decimal?)b.TARGETSHARESFORMETRIC)
+                                                             : context.EMS_RS_AWARD_BANKING.Where(a =>
+                                                                a.RSAWARDID == bank1.RSAWARDID
+                                                                && a.SEGMENTMETRICID > bank1.SEGMENTMETRICID
+                                                                //&& a.CYCLEENDDATE > bank1.CYCLEENDDATE
 
-                                        ).Sum(b => (decimal?)b.TARGETSHARESFORMETRIC),
+                                                                ).Sum(b => (decimal?)b.TARGETSHARESFORMETRIC),
                                     bank1.TARGETDEUSFORMETRIC,
-                                    TargetDEUSharesRemaining = context.EMS_RS_AWARD_BANKING.Where(a =>
-                                        a.RSAWARDID == bank1.RSAWARDID
-                                        && a.SEGMENTMETRICID > bank1.SEGMENTMETRICID
-                                        ).Sum(b => (decimal?)b.TARGETDEUSFORMETRIC)
+                                    TargetDEUSharesRemaining = (isHybrid && bank1.EMS_RS_AWARD.RESTRICTEDSTOCKTYPECODE == PSUAward)
+                                                                ? context.EMS_RS_AWARD_BANKING.Where(a =>
+                                                                    a.RSAWARDID == bank1.RSAWARDID
+                                                                    && a.SEGMENTMETRICID > bank1.SEGMENTMETRICID
+                                                                    && a.CYCLEENDDATE == bank1.CYCLEENDDATE
+                                                                    ).Sum(b => (decimal?)b.TARGETDEUSFORMETRIC)
+                                                                : context.EMS_RS_AWARD_BANKING.Where(a =>
+                                                                    a.RSAWARDID == bank1.RSAWARDID
+                                                                    && a.SEGMENTMETRICID > bank1.SEGMENTMETRICID
+                                                                    ).Sum(b => (decimal?)b.TARGETDEUSFORMETRIC)
                                 };
-           
+
             var vestingScheduleAward = from award in context.EMS_RS_AWARDS.AsExpandable().Where(predicate)
 
 
@@ -2864,6 +2876,7 @@ namespace EM.Entities.Repositories
                             a.EquityholderStatus.ToUpper().Equals("T") ? "Terminated"
                                 : a.EquityholderStatus.ToUpper(),
                     DeuEventShares = a.DeuEventShares,
+                    EventDeuShares = a.DeuEventShares ?? -1,
                     DeuCancelledShares = a.DeuCancelledShares,
                     DeuIncrementalShares = a.DeuIncrementalShares,
                     DeusToEarn = isPerformanceHybridEnabled && a.AwardType == PSUAward ? a.DeuEventShares - a.DeuCancelledShares + a.DeuIncrementalShares : (decimal?)null,

@@ -31,7 +31,7 @@ namespace settings.bulkAccountingUpdate {
 
 
         constructor(
-            private readonly $uibModalInstance: ng.ui.bootstrap.IModalServiceInstance,
+            private readonly $uibModalInstance: ng.ui.bootstrap.IModalInstanceService,
             private readonly bulkAccountingService: BulkAccountingService,
             private readonly $sessionStorage: ngStorage.StorageService,
             private readonly selectedGrants: any,

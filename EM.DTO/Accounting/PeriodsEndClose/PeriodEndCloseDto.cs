@@ -22,6 +22,7 @@ namespace EM.DTO.Accounting.PeriodsEndClose
         public bool LifeToDate { get; set; }
         public string CreatedBy { get; set; }
         public string Status { get; set; }
+        public bool IsLive { get; set; }
 
         public int LockDownId { get; set; }
         public string LockDownName { get; set; }

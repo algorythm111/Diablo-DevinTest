@@ -12,7 +12,7 @@
 
         private readonly storage: ngStorage.StorageService;
         selectedGrantIds: any[];// This will hold the selected grants
-        private pageName: string = '';
+        private readonly pageName: string = '';
         public newServicePeriod = this.getNewServicePeriod(); // This will hold the form data
         addNewServicePeriodForm: any; // This will hold the form reference
         FormValid: boolean = false;
@@ -55,7 +55,7 @@
 
         processNewServiceOverrideSave = () => {
             this.isLoading = true;
-            var servicePeriodOverrides = [];
+            let servicePeriodOverrides = [];
             for (let g of this.selectedGrantIds) {
                 let servicePeriodOverride = {
                     optionId: g.optionId,

@@ -15,6 +15,7 @@ using Datadog.Trace.Annotations;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using EM.BusinessLogic.Awards.Overrides;
 
 namespace EM.BusinessLogic.Equityholders
 {
@@ -69,6 +70,7 @@ namespace EM.BusinessLogic.Equityholders
         public List<TaxWithholding> TaxWithholdings { get; set; }
         public List<CompensationEntry> CompensationHistory { get; set; }
         public List<EquityHolderBeneficiary> Beneficiaries { get; set; }
+        public List<TerminationOverride> TerminationOverrides { get; set; }
 
         public ParticipantAdvisor ParticipantAdvisor { get; set; }
         public DateTime AsOfDate { get; set; }
@@ -90,6 +92,7 @@ namespace EM.BusinessLogic.Equityholders
             Beneficiaries = new List<EquityHolderBeneficiary>();
             ParticipantAdvisor = new ParticipantAdvisor();
             EquityHolderAttributes = new List<EquityHolderAttributeMappingCreate>();
+            TerminationOverrides = new List<TerminationOverride>();
         }
 
 

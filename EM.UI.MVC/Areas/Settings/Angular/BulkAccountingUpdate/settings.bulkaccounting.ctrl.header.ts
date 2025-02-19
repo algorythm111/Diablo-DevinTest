@@ -11,6 +11,7 @@
         servicePeriodOverrides: string = "Service Period Overrides";
 
         servicePeriodOverridesIsAccessible: boolean;
+        cancellationExpenseOverrideIsAccessible: boolean;
 
         public static readonly $inject = [
             '$localStorage'
@@ -20,6 +21,7 @@
             private readonly $localStorage: LocalStorageService
         ) {
             this.servicePeriodOverridesIsAccessible = this.accessibleMenus.indexOf('SETTINGS.BULKACCOUNTINGUPDATE.SERVICEPERIODOVERRIDES') > 0;
+            this.cancellationExpenseOverrideIsAccessible = this.accessibleMenus.indexOf('SETTINGS.BULKACCOUNTINGUPDATE.CANCELLATIONEXPENSETREATMENT') > 0;
         }
 
 

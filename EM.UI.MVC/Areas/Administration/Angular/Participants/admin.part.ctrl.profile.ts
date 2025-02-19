@@ -4,7 +4,7 @@
 
     //Injection notation needed for proper minification
     ctrlFn.$inject = ["participantSvc", "participantGatewaySvc", "$scope", "$window", "validationService", "$location", "$uibModal", "$log", "pptChangeTrackerSvc", "$localStorage", "$timeout", "roleEnum", "uiAlertsService", "$q", "$sessionStorage", "$confirm"];
-    function ctrlFn(participantSvc, participantGatewaySvc, $scope, $window, validationService, $location, $uibModal, $log, pptChangeTrackerSvc, $localStorage, $timeout, roleEnum, uiAlertsService, $q, $sessionStorage, $confirm) {
+    function ctrlFn(participantSvc, participantGatewaySvc, $scope, $window, validationService, $location, $uibModal: ng.ui.bootstrap.IModalService, $log, pptChangeTrackerSvc, $localStorage, $timeout, roleEnum, uiAlertsService, $q, $sessionStorage, $confirm) {
         var vm = this;
         vm.valSvc = validationService;
         vm.participantGateway = participantGatewaySvc;
@@ -23,7 +23,7 @@
         vm.particiantInfoDisabled = false; // this is to disable all the regular fields for the participant info
         var pathArray = $window.location.pathname.split('/');
         var equityholderId = pathArray.pop();
-        vm.isNewParticipant = isNaN(equityholderId) || !(equityholderId > 0);        
+        vm.isNewParticipant = isNaN(equityholderId) || !(equityholderId > 0);
         vm.datasourcepromise;
         vm.AutoCompleteResult;
 
@@ -250,6 +250,31 @@
 
                 });
             });
+        };
+
+        vm.showTerminationOverride = () => {
+            const modal = $uibModal.open({
+                templateUrl: '/em/Areas/Administration/Angular/Participants/admin.part.modal.termOverride.html',
+                controller: 'participantTermOverrideController',
+                controllerAs: 'ctrl',
+                backdrop: 'static',
+                keyboard: false,
+                size: 'ppt-term-override',
+                resolve: {
+                    equityHolder: () => vm.participantService.equityHolder,
+                },
+            });
+            return modal.result.then((data) => {
+                vm.participantService.equityHolder.terminationOverride = data;
+                return $q.resolve();
+            });
+        };
+
+        
+        vm.isCustomTermitaionSelected = function () {
+            var terminationTypeId = vm.participantService.equityHolder.equityHolderCompanyInfo?.terminationTypeId;
+            var defaultTerminationTypes = [1, 2, 3, 4, 5, 459];
+            return terminationTypeId != null && terminationTypeId != 0 && defaultTerminationTypes.indexOf(terminationTypeId) === -1;
         };
 
         vm.hireDateHistory = function () {

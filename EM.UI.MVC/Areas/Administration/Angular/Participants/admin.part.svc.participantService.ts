@@ -203,6 +203,17 @@
             return getPromise;
         }
 
+        me.getAllGrantsList = function (equityHolderId: number) {
+            const filters = {
+                equityHolderId: [equityHolderId],
+            }
+            const sort = {
+                sortColumn: "grantDate",
+                sortDescending: true,
+            }
+            return me.participantGateway.getAllGrantsList(0, 0, 0, new Date(), filters, sort, true);
+        }
+
         me.getIsMulticurrencyEnabled = function () {
             return $localStorage.userProfileLocal.foreignExchangeRateEnabled
                 && $localStorage.userProfileLocal.companyCurrencySettings?.allowMultiCurrency

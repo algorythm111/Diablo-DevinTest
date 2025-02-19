@@ -36,6 +36,15 @@
             return expenseOverrideResource.save(data).$promise;
         }
 
+        public getCancellationExpenseTreatmentPromise(grantIds) {
+            const data = {
+                awardIds: grantIds.awardIds,
+                optionIds: grantIds.optionIds
+            };
+            const cancellationExpenseTreatmentPromiseResource = this.gatewaySvc.createResourceWithParams(this.bulkAccountingUrl + '/CancellationExpenseTreatmentList');
+            return cancellationExpenseTreatmentPromiseResource.save(data).$promise;
+        }
+
         public getServicePeriodOverrides(grantIds) {
             const data = {
                 awardIds: grantIds.awardIds,

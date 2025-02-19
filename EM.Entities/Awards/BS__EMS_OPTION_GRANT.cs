@@ -255,7 +255,8 @@ namespace EM.Entities.Awards
         public long? RULEUID { get; set; }
         public DateTime? RULEUIDLASTMODDATETIME { get; set; }
 
-        public string ForfeitureMethod { get; set; }
+        [StringLength(1)]
+        public string FORFEITUREMETHOD { get; set; }
 
         public virtual BS__EMS_COMPANY BS__EMS_COMPANY { get; set; }
 
@@ -293,6 +294,7 @@ namespace EM.Entities.Awards
 
         public virtual ICollection<EMS_OPTION_DTA_BALANCE> EMS_OPTION_DTA_BALANCE { get; set; }
         public virtual ICollection<EMS_GRANT_ATTRIBUTE_OPTION_GRANT> EMS_GRANT_ATTRIBUTE_OPTION_GRANTS { get; set; }
+        public virtual ICollection<EMS_OPT_TERM_OVR> EMS_OPT_TERM_OVRS { get; set; }
         public virtual BS__EMS_COMPANY_RULE BS__EMS_COMPANY_RULE { get; set; }
 
         [ForeignKey(nameof(GRANTPACKAGECODEID))]

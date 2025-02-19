@@ -9,6 +9,7 @@ using Datadog.Trace.Annotations;
 using System;
 using System.Linq;
 using EM.BusinessLogic.Accounting.LockDowns;
+using System.Data.Entity;
 
 namespace EM.BusinessLogic.Accounting.PeriodsEndClose
 {
@@ -38,6 +39,7 @@ namespace EM.BusinessLogic.Accounting.PeriodsEndClose
         public int LockDownId { get; set; }
         public string LockDownName { get; set; }
         public string Status { get; set; }
+        public bool IsLive { get; set; } = false;
 
         public int CompanyId { get; set; }
 
@@ -133,7 +135,7 @@ namespace EM.BusinessLogic.Accounting.PeriodsEndClose
             //Only one snapshot can be marked as final/reported (changing existing to non-final/not reported) per
             // Accounting Methodology (US GAAP vs IFRS
             //Only one record can be marked as ‘reported - Yes’ for each reporting period per Accounting Methodology
-            var duplicateReported = accountingRepository.GetPeriodEndCloseList(CompanyId).FirstOrDefault(x => x.FiscalPeriodId == FiscalPeriodId
+            var duplicateReported = accountingRepository.GetPeriodEndCloseList(CompanyId, false).FirstOrDefault(x => x.FiscalPeriodId == FiscalPeriodId
                                                                                                              && x.Reported == true
                                                                                                              && x.AccountingStandard == AccountingStandard
                                                                                                              && x.Active == true
@@ -181,6 +183,18 @@ namespace EM.BusinessLogic.Accounting.PeriodsEndClose
             Active = newActive;
             return accountingRepository.UpdatePeriodEndClose(this);
         }
+
+        public ISaveResult RemovePeriodEndClose(IAccountingRepository accountingRepository)
+        {
+            if (PredecessorId.GetValueOrDefault() > 0)
+                throw new Exception("You cannot delete this entry because it is part of data chain. Deleting this entry would disrupt the data continuity and is therefore not allowed.");
+
+            if (NextId.GetValueOrDefault() > 0)
+                throw new Exception("You cannot delete this entry because it is part of data chain. Deleting this entry would disrupt the data continuity and is therefore not allowed.");
+
+            return accountingRepository.RemovePeriodEndClose(this);
+        }
+
 
         [Trace]
         private ValidationResult Validate(IAccountingRepository accountingRepository)

@@ -1,6 +1,7 @@
 ﻿using Datadog.Trace.Annotations;
 using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Awards.Overrides;
+using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.GrantAttribute;
 using EM.BusinessLogic.Interfaces;
@@ -13,6 +14,7 @@ using EM.DTO.Plans.Enums;
 using FluentValidation.Results;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations.Schema;
 using System.Linq;
 
 namespace EM.BusinessLogic.Awards
@@ -53,6 +55,7 @@ namespace EM.BusinessLogic.Awards
         public DateTime VestingStartDate { get; set; }
         public DateTime? VestingStopDate { get; set; }
         public PlanProvisionOverride PlanProvisionOverride { get; set; }
+        public List<TerminationOverride> TerminationOverrides { get; set; } = new List<TerminationOverride>();
         public List<ExpenseOverride> ExpenseOverrides { get; set; }
         public List<ForfeitureRateOverride> ForfeitureRateOverrides { get; set; }
         public List<ServicePeriodOverride> ServicePeriodOverrides { get; set; }
@@ -95,7 +98,10 @@ namespace EM.BusinessLogic.Awards
         public abstract void Transfer();
         public abstract ISaveResult Delete(IAwardRepository repo, int companyId, int userId);
         public abstract ValidationResult Validate(IAwardValidationRepository repo);
-
+        [NotMapped]
+        public bool IsPerformanceHybridEnabled { get; set; }
+        public ForfeitureMethod ForfeitureMethod { get; set; }        
+        
         protected BaseAward()
         {
             EquityHolder = new EquityHolder();
