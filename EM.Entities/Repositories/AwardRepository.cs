@@ -3597,9 +3597,9 @@ namespace EM.Entities.Repositories
                 PerformanceOption =
                 context.BS__EMS_OPTION_GRANTS.Where(
                     a => a.PERFSCHEDULEID == x.PERFSCHEDULEID && a.COMPANYID == companyId).ToList(),
-                HybridBanking =
+                HybridBanking = 
                 context.EMS_RS_PERFHYBRID_SCHEDULES.Where(
-                    a => a.PERFSCHEDULEID == x.PERFSCHEDULEID).ToList(),
+                    a => a.PERFSCHEDULEID == x.PERFSCHEDULEID || a.PARENTPERFSCHEDULEID == x.PERFSCHEDULEID).ToList(),
                 ApplyToHybridModel = x.APPLYTOHYBRIDMODEL,
             });
 
