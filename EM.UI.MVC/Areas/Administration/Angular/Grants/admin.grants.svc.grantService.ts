@@ -310,7 +310,7 @@
             if (grantAttribute.listValue && grantAttribute.dataTypeId === this.grantAttributeDataType.Text) {
 
                 return listOfValues.sort();
-            }   
+            }
             return listOfValues;
         }
 
@@ -1464,12 +1464,15 @@
             case 'PSS':
             case 'PSSM':
             case 'PSSB':
+            case 'PSSH':
             case 'PSU':
             case 'PSUM':
             case 'PSUB':
+            case 'PSUH':
             case 'CPSU':
             case 'CPSUM':
             case 'CPSUB':
+            case 'CPSUH':
                 return this.deletePerformanceAward(grantee.id);
             case 'PNQ':
                 return this.deletePerformanceOption(grantee.id);
@@ -1711,14 +1714,14 @@
 
     public setREForGrants(grantIds, planId, grantType) {
 
-        let grantRetirementEligibility: admin.grants.IGrantRetirementEligibility = { grantIds: grantIds, planId: planId, isAward: this.getIsAward(grantType), isTaxRe : false };
+        let grantRetirementEligibility: admin.grants.IGrantRetirementEligibility = { grantIds: grantIds, planId: planId, isAward: this.getIsAward(grantType), isTaxRe: false };
 
         const setREForGrantsPromise = this.grantGateway.setREForGrants(grantRetirementEligibility);
         return setREForGrantsPromise;
     }
 
     public getCalculatedREDate(grantId, planId, grantType, isTaxRe) {
-        
+
         let grantRetirementEligibility: admin.grants.IGrantRetirementEligibility = { grantIds: [grantId], planId: planId, isAward: this.getIsAward(grantType), isTaxRe: isTaxRe };
 
         const getREForGrantsPromise = this.grantGateway.getCalculatedGrantREDate(grantRetirementEligibility);
@@ -1783,7 +1786,7 @@
             default:
                 return award;
         }
-    } 
+    }
 }
 
 angular.module('admin.grants').service('grantService', GrantService);
