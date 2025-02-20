@@ -103,11 +103,8 @@ namespace settings.bulkAccountingUpdate {
                 }
             }).result.then((updatedData) => {
                 if (updatedData) {
-                    this.datasourcepromise = this.bulkAccountingService.getCancellationExpenseTreatment(this.$sessionStorage.grantIds);
-                    this.datasourcepromise.then((result) => {
-                        this.callingDataSourcePromiseFunction(this.bulkAccountingService.getCancellationExpenseTreatment(this.$sessionStorage.grantIds));
-                        this.uiAlertService.clearAlerts();
-                    });
+                this.callingDataSourcePromiseFunction(this.bulkAccountingService.getCancellationExpenseTreatment(this.$sessionStorage.grantIds));
+                this.uiAlertService.clearAlerts();
                 }
             }).finally(() => {
             });
