@@ -353,9 +353,12 @@ namespace EM.Entities.Repositories
             entity.ALLEXPERIENCEGROUPS = experienceGroupId == 0 ? "Y" : "N";
             entity.ALLVESTINGYEARS = forfeiturePercentage.VestingPeriod == null ? "Y" : "N";
             entity.ASOFDATE = forfeiturePercentage.AsOfDate;
+            entity.METRICNUMBER = forfeiturePercentage.MetricNumber;
+            entity.METRICNAME = forfeiturePercentage.MetricName;
+            entity.TRANCHEDATE = forfeiturePercentage.TrancheDate;
 
             if (isPerformanceHybridEnabled)
-                entity.ForfeitureMethod = accountingEnumTranslator.TranslateForfeitureMethod(forfeiturePercentage.ForfeitureMethod);
+                entity.FORFEITUREMETHOD = accountingEnumTranslator.TranslateForfeitureMethod(forfeiturePercentage.ForfeitureMethod);
 
             try
             {
@@ -394,7 +397,10 @@ namespace EM.Entities.Repositories
                     AsOfDate = x.ASOFDATE,
                     ForfeitureExperiencePercentage = x.FORFEITUREPCT,
                     StatisticalForfeitureExperiencePercentage = x.STATISTICALFORFEITUREPCT,
-                    x.ForfeitureMethod
+                    ForfeitureMethod = x.FORFEITUREMETHOD,
+                    MetricNumber = x.METRICNUMBER,
+                    MetricName = x.METRICNAME,
+                    TrancheDate = x.TRANCHEDATE
                 }
             );
 
@@ -409,6 +415,10 @@ namespace EM.Entities.Repositories
                 forfeiturePercentage.ForfeitureExperiencePercentage = entity.ForfeitureExperiencePercentage.ToDecimal();
                 forfeiturePercentage.StatisticalForfeitureExperiencePercentage = entity.StatisticalForfeitureExperiencePercentage.ToDecimal();
                 forfeiturePercentage.ForfeitureMethod = accountingEnumTranslator.TranslateForfeitureMethod(entity.ForfeitureMethod);
+                forfeiturePercentage.IsPerformanceHybridEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.PerformanceHybridModel, companyId).Enabled;
+                forfeiturePercentage.MetricNumber = entity.MetricNumber;
+                forfeiturePercentage.MetricName = entity.MetricName;
+                forfeiturePercentage.TrancheDate = entity.TrancheDate;
                 forfeiturePercentages.Add(forfeiturePercentage);
             }
 

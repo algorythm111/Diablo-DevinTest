@@ -285,7 +285,7 @@
         private setupDataForOverrides() {
             this.expenseGridOptions.columnDefs = this.getExpenseGridColumnDefs();
             this.optionFVOGridOptions.columnDefs = this.getOptionFVOGridColumnDefs();
-            this.forfeitureGridOptions.columnDefs = this.getForfeitureGridColumnDefs();
+            this.forfeitureGridOptions.columnDefs = this.grantService.grant.isPerformanceHybridEnabled ? this.getForfeitureGridColumnDefsPerformanceHybridEnabled() : this.getForfeitureGridColumnDefs();
             this.servicePeriodOptions.columnDefs = this.getServicePeriodColumnDefs();
             this.RSFairValueGridOptions.columnDefs = this.getRSFairValueGridColumnDefs();
 
@@ -316,7 +316,10 @@
         private getNewForfeitureRate() {
             return {
                 asOfDate: null as Date,
-                forfeiturePercentage: null
+                forfeiturePercentage: null,
+                metricNumber: null,
+                metricName: null,
+                trancheDate: null as Date
             };
         }
 
@@ -423,6 +426,60 @@
                     enableCellEdit: false,
                     type: "number",
                     minWidth: 150,
+                }
+            ] as uiGrid.IColumnDef[];
+        }
+
+        // forfeiture rate override grid option
+        private getForfeitureGridColumnDefsPerformanceHybridEnabled() {
+            return [
+                {
+                    field: "asOfDate",
+                    displayName: "As of Date",
+                    enableColumnMenu: false,
+                    cellFilter: "companyDate",
+                    filterCellFiltered: true,
+                    cellClass: 'grid-align-center',
+                    enableCellEdit: false,
+                    type: "date",
+                    minWidth: 150,
+                },
+                {
+                    field: "forfeiturePercentage",
+                    displayName: "Forfeiture %",
+                    enableColumnMenu: false,
+                    enableCellEdit: false,
+                    type: "number",
+                    minWidth: 150,
+                },
+                {
+                    field: "trancheDate",
+                    displayName: "tranche Date",
+                    enableColumnMenu: false,
+                    cellFilter: "companyDate",
+                    filterCellFiltered: true,
+                    cellClass: 'grid-align-center',
+                    enableCellEdit: false,
+                    type: "date",
+                    minWidth: 150,
+                },
+                {
+                    field: "metricNumber",
+                    displayName: "Metric Number",
+                    enableColumnMenu: false,
+                    enableCellEdit: false,
+                    filterCellFiltered: true,
+                    type: "number",
+                    minWidth: 100,
+                },
+                {
+                    field: "metricName",
+                    displayName: "Metric Name",
+                    enableColumnMenu: false,
+                    enableCellEdit: false,
+                    filterCellFiltered: true,
+                    type: "string",
+                    minWidth: 100,
                 }
             ] as uiGrid.IColumnDef[];
         }

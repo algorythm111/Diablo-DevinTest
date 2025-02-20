@@ -539,6 +539,40 @@
                                     </div>
                                 </div>
 
+                                <!-- Vesting Date -->
+                                <div class="col-sm-3" ng-if="ctrl.grantService.grant.isPerformanceHybridEnabled">
+                                    <div class="form form-group">
+                                        <label class="control-label" for="frTrancheDate">TRANCHE DATE</label>
+                                        <date-picker-input input-id="rTranche" input-name="rTranche" date-model="ctrl.newForfeitureRate.trancheDate" is-required="true"></date-picker-input>
+                                    </div>
+                                </div>
+
+                                <!-- Metric Number -->
+                                <div class="col-sm-2" ng-if="ctrl.grantService.grant.isPerformanceHybridEnabled">
+                                    <div class="form form-group">
+                                        <label class="control-label" for="frMetricNumber">METRIC NUMBER</label>
+                                        <input type="number"
+                                               class="form-control input-sm"
+                                               name="frMetricNumber"
+                                               id="frMetricNumber"
+                                               element-modifier="inputValModifier"
+                                               min="0"
+                                               max="99"
+                                               min-err-type="notNegative"
+                                               ng-keypress="ctrl.validatMetricKeyPress($event)"
+                                               ng-model="ctrl.newForfeitureRate.metricNumber" />
+                                    </div>
+                                </div>
+
+                                <!-- Metric Name -->
+                                <div class="col-sm-3" ng-if="ctrl.grantService.grant.isPerformanceHybridEnabled">
+                                    <div class="form form-group">
+                                        <label class="control-label" for="frMetricName">METRIC NAME</label>
+                                        <input type="text" class="form-control input-sm" name="frMetricName" id="frMetricName" required element-modifier="inputValModifier"
+                                               ng-model="ctrl.newForfeitureRate.metricName" />
+                                    </div>
+                                </div>
+
                                 <!-- Add forfeiture rate button -->
                                 <div class="col-sm-1">
                                     <div class="form form-group">
