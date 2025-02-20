@@ -4,6 +4,7 @@
         fileType: FileType;
         fields: string[];
         mappingFields: MappingField[];
+        equityHolderAttributeMappingField: EquityHolderAttributeMappingField[] = [];
         tableRows: TableRow[];
         layoutName: string;
         file: Uint8Array;
@@ -19,6 +20,7 @@
             '$state',
             '$scope',
             'customImportGateway',
+            'equityHolderAttributeSvc',
             '$confirm',
             'uiAlertsService'
         ];
@@ -28,7 +30,8 @@
             private utilitiesMainSvc: utilities.MainUtilitiesService,
             private $state: ng.ui.IStateService,
             private $scope: ng.IScope,
-            private customImportGateway: ISettingsUtilitiesCustomImportGateway,
+            private customImportGateway: ISettingsUtilitiesCustomImportGateway, 
+            private equityHolderAttributeSvc: utilities.EquityHolderAttributeService,
             private $confirm: IConfirmFactory,
             private uiAlertsService: uic.UiAlertsService
         ) {
@@ -147,7 +150,9 @@
                         this.existingFileTypes = result.value;
                     });
                     let getMappingFieldsResponse = await this.customImportGateway.getMappingFields(this.fileType.id);
+                    let equityHolderAttributes = await this.equityHolderAttributeSvc.getEquityHolderAttributes();
                     this.mappingFields = getMappingFieldsResponse.value;
+                    this.equityHolderAttributeMappingField = equityHolderAttributes .data;
                 } catch (e) {
                     this.uiAlertsService.createErrorAlert(e);
                 } finally {
@@ -181,10 +186,17 @@
                 errorMessages.push('Layout with same name already exists');
             }
 
-            const populatedMappingFields = this.tableRows.filter(x => x.selectedMappingField);
+            const populatedMappingFields = this.tableRows.filter(x => x.selectedMappingField && !x.selectedMappingField.isEquityHolderAttribute);
             var mappingFieldSet = new Set(populatedMappingFields.map(x => x.selectedMappingField.id));
             if (mappingFieldSet.size !== populatedMappingFields.length) {
                 errorMessages.push('Mapping fields must be unique');
+            }
+
+            // Validate EquityHolderAttribute
+            const equityHolderAttributes = this.tableRows.filter(x => x.selectedEquityHoldeAttributeMappingField);
+            var equityHolderAttributeSet = new Set(equityHolderAttributes.map(x => x.selectedEquityHoldeAttributeMappingField.id));
+            if (equityHolderAttributeSet.size !== equityHolderAttributes.length) {
+                errorMessages.push('Participant Attribute fields must be unique');
             }
 
             // Validate Required Fields
@@ -223,7 +235,9 @@
                         columnId: x.selectedMappingField.id,
                         columnOrder: index + 1,
                         title: x.fieldName,
-                        updateWithNull: x.updateWithNull
+                        updateWithNull: x.updateWithNull,
+                        isEquityHolderAttribute: x.selectedMappingField.isEquityHolderAttribute,
+                        equityHolderAttributeId: x.selectedEquityHoldeAttributeMappingField?.id
                     };
                 }),
                 actionType: this.action

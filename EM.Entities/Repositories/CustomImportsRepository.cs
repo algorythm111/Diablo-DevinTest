@@ -7,6 +7,7 @@ using EM.Entities.CustomImports;
 using EM.Entities.Helpers;
 using EM.Entities.Results;
 using EM.Utilities.Extensions;
+using LinqKit;
 using Microsoft.Extensions.Logging;
 using Oracle.ManagedDataAccess.Client;
 using System;
@@ -44,7 +45,8 @@ namespace EM.Entities.Repositories
                         Id = (int)x.CIMPCOLUMNID,
                         FieldName = x.DISPLAYNAME,
                         Type = x.DATATYPE,
-                        RequirementType = x.REQUIREMENTTYPE
+                        RequirementType = x.REQUIREMENTTYPE,
+                        IsEquityHolderAttribute = x.CODE == CustomImportSpecificColumnTypeCode.EquityHolderAttribute
                     }).OrderBy(x => x.FieldName).ToListAsync();
 
                 return columns;
@@ -130,7 +132,9 @@ namespace EM.Entities.Repositories
                             FORMAT = x.Format,
                             UPDATEWITHNULL = x.UpdateWithNull ? "Y" : "N",
                             LASTMODDATETIME = DateTime.Now,
-                            LASTMODUSERID = userId
+                            LASTMODUSERID = userId,
+                            EQUITYHOLDERATTRIBUTEID = x.EquityHolderAttributeId
+
                         }).ToList()
                     };
 
@@ -140,7 +144,7 @@ namespace EM.Entities.Repositories
                     trans.Commit();
                     result.CreatedIds.Add(layout.CIMPLAYOUTID.ToInt());
                 }
-                catch (Exception ex)
+                catch (Exception)
                 {
                     trans.Rollback();
                     throw;
@@ -315,7 +319,8 @@ namespace EM.Entities.Repositories
                             ColumnOrder = y.COLUMNORDER,
                             Title = y.TITLE,
                             Format = y.FORMAT,
-                            UpdateWithNull = y.UPDATEWITHNULL == "Y"
+                            UpdateWithNull = y.UPDATEWITHNULL == "Y",
+                            EquityHolderAttributeId = y.EQUITYHOLDERATTRIBUTEID
                         }).ToList()
                     };
                 }
