@@ -11,21 +11,18 @@
                 name: "planName",
                 displayName: "Plan",
                 field: "planName",
-                type: 'text',
                 visible: true,
                 cellTooltip: true,
             }, {
                 name: "awardNumber",
                 displayName: "Grant Number",
                 field: "awardNumber",
-                type: "string",
                 visible: true,
                 cellTooltip: true,
             }, {
                 name: "awardType",
                 displayName: "Grant Type",
                 field: "awardType",
-                type: "string",
                 visible: true,
                 filter: { type: 'select' },
             }, {
