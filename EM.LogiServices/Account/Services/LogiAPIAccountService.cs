@@ -137,7 +137,8 @@ namespace EM.LogiServices.Account.Services
                 var companyCustomAttribute = customAtrributes.Result.FirstOrDefault(x => x.Value.Name == LogiConstants.CUSTOM_ATTRIBUTE_COMPANY_ID);
                 var showParamsOnReportsCustomAttribute = customAtrributes.Result.FirstOrDefault(x => x.Value.Name == LogiConstants.CUSTOM_ATTRIBUTE_SHOWPARAMETERSONREPORT);
                 var userIdCustomAttribute = customAtrributes.Result.FirstOrDefault(x => x.Value.Name == LogiConstants.CUSTOM_ATTRIBUTE_USER_ID);
-                var customAtrributeList = new List<CustomAttributeData>(){
+                var existingCustomattributeList = await _logiAPICallHelper.GetAsync<List<LogiCustomAttributeDTO>>(LogiConstants.LOGI_USER_EXISTING_CUSTOM_ATTRIBUTE + logiAccountId, adminHeader);
+                var updatedCustomAtrributeList = new List<CustomAttributeData>(){
                     new CustomAttributeData
                     {
                         Key = companyCustomAttribute?.Key,
@@ -170,7 +171,25 @@ namespace EM.LogiServices.Account.Services
                     }
                 };
 
-                var updateCustomAttribute = await _logiAPICallHelper.PostAsync<List<CustomAttributeData>, LogiAccountDataDTO>(customAtrributeList, LOGI_ACCOUNT_UPDATE_CUSTOM_ATTRIBUTE_ROUTE + logiAccountId, adminHeader);
+                var missingItems = existingCustomattributeList.Result.ToList().Where(e => !updatedCustomAtrributeList.Select(c => c.Key).Contains(e.Key)).AsEnumerable();
+
+                foreach (var item in missingItems)
+                {
+                    var temp = new CustomAttributeData
+                    {
+                        Key = item.Key,
+                        Value = new Value
+                        {
+                            AttributeId = item.Key,
+                            SingleValue = item.Value.Values[0].ToString(),
+                            Values = item.Value.Values,
+                        }
+                    };
+                    
+                    updatedCustomAtrributeList.Add(temp);
+                }
+
+                var updateCustomAttribute = await _logiAPICallHelper.PostAsync<List<CustomAttributeData>, LogiAccountDataDTO>(updatedCustomAtrributeList, LOGI_ACCOUNT_UPDATE_CUSTOM_ATTRIBUTE_ROUTE + logiAccountId, adminHeader);
                 if (updateCustomAttribute.IsSuccess)
                     return true;
             }
