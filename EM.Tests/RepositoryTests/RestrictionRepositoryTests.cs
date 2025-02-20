@@ -1,37 +1,26 @@
-﻿using EM.DTO.FieldLevelRestriction;
-using EM.Entities;
-using EM.Entities.Companies;
+﻿using EM.Entities;
 using EM.Entities.FieldLevelRestriction;
 using EM.Entities.Repositories;
-using EM.Entities.Users;
 using FluentAssertions;
 using NSubstitute;
-using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
-using System.Data.Entity;
 using Xunit;
 using EM.BusinessLogic.FieldLevelRestriction;
 
 namespace EM.Tests.RepositoryTests
 {
     // TODO: This is temporary removed from UnitTest because of the dependency on the database. Re-enable it once the database dependency is removed.
-    //[Trait("TestCategory", "UnitTest")]
+    [Trait("TestCategory", "UnitTest")]
     public class RestrictionRepositoryTests : BaseTest
     {
-        private const string InvalidReportRestriction = "Invalid report restriction.";
-
-        private const int COMPANY_ID = 106371; // ABCC Sample Company
+        private const int USER_ID = 106371; 
 
         private readonly IOracleContext _dbContextMock;
-        private readonly int _userId;
 
         public RestrictionRepositoryTests()
         {
             _dbContextMock = Substitute.For<IOracleContext>();
-            _userId = SessionScaffolder.GetUserId("ENGR");
         }
 
         [Fact]
@@ -58,7 +47,7 @@ namespace EM.Tests.RepositoryTests
 
             // Act
             var sut = CreateSubjectUnderTest(_dbContextMock);
-            var result = await sut.SaveRestrictions(request, _userId);
+            var result = await sut.SaveRestrictions(request, USER_ID);
 
             //Assert.
             result.Successful

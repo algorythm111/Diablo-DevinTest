@@ -11,20 +11,19 @@ using Xunit;
 namespace EM.Tests.RepositoryTests
 {
     // TODO: This is temporary removed from UnitTest because of the dependency on the database. Re-enable it once the database dependency is removed.
-    //[Trait("TestCategory", "UnitTest")]
+    [Trait("TestCategory", "UnitTest")]
     public class ReportRestrictionRepositoryTests : BaseTest
     {
         private const string InvalidReportRestriction = "Invalid report restriction.";
 
         private const int COMPANY_ID = 106371; // ABCC Sample Company
+        private const int USER_ID = 1; 
 
         private readonly IOracleContext _dbContextMock;
-        private readonly int _userId;
 
         public ReportRestrictionRepositoryTests()
         {
             _dbContextMock = Substitute.For<IOracleContext>();
-            _userId = SessionScaffolder.GetUserId("ENGR");
         }
 
         [Fact]
@@ -34,7 +33,7 @@ namespace EM.Tests.RepositoryTests
 
             // Act
             var sut = CreateSubjectUnderTest(_dbContextMock);
-            var result = await sut.CreateReportRestrictionAsync(default, _userId, COMPANY_ID);
+            var result = await sut.CreateReportRestrictionAsync(default, USER_ID, COMPANY_ID);
 
             //Assert.
             result.Successful
@@ -66,7 +65,7 @@ namespace EM.Tests.RepositoryTests
 
             // Act
             var sut = CreateSubjectUnderTest(_dbContextMock);
-            var result = await sut.CreateReportRestrictionAsync(entityToCreate, _userId, COMPANY_ID);
+            var result = await sut.CreateReportRestrictionAsync(entityToCreate, USER_ID, COMPANY_ID);
 
             //Assert.
             result.Successful
