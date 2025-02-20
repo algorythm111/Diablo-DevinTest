@@ -1,14 +1,73 @@
+// TODO Move to index.d.ts
+type DateBeginWithType = 'JanFirstOfGrantYear' | 'GrantDate'  | 'LastVestDate' | 'VestStartDate'; 
+type DateEndWithType = 'IndividualVest' | 'LastVestDate' | 'LastDayOfYearPrior';
+type FractionRoundingType = 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G' | 'H';
+type MinimumRequiredServicePeriodUnit = 'Days' | 'Months' | 'Years';
+type ProrationFractionDateType = 'Exact' | 'FirstDate' | 'LastDate';
+type ProrationRatio = 'Constant' | 'Linear';
+type ProrationRoundingMethod = 'Down' | 'Standard 5/4' | 'Up';
+type TranchesToProrateType = 'CurrentUnvested' | 'Grant' | 'Unvested';
+type VestingOnProratedSharesType = 'A' | 'B' | 'C' | 'D' | 'E' | 'F';
+
+interface ProrationNumerator {
+    endDateType: ProrationFractionDateType;
+    rounding: FractionRoundingType;
+    startDate: DateBeginWithType;
+    startDateType: ProrationFractionDateType;
+}
+
+interface ProrationDenominator extends ProrationNumerator {
+    endDate: DateEndWithType;
+}
+
+interface ProrationSettings {
+    creditForPartialMonths: boolean;
+    creditForMonthOfServiceDay?: number;
+    denominator: ProrationDenominator;
+    includeEndDateInProrationPeriod: boolean;
+    minimumRequiredServicePeriod?: number;
+    minimumRequiredServicePeriodType?: MinimumRequiredServicePeriodUnit;
+    numerator: ProrationNumerator;
+    ratio: ProrationRatio;
+    roundingMethod: ProrationRoundingMethod;
+    roundingPrecision: number;
+    terminationDatePlusMonths?: number;
+    tranchesToProrate: TranchesToProrateType;
+    useEstimatedPerformanceRule: boolean;
+    useHistoricalPeriods: boolean;
+    useMinimumRequiredServicePeriod: boolean;
+    usePerformancePeriod: boolean;
+    vestingOnProratedShares: VestingOnProratedSharesType;
+}
+
 (() => {
     class SettingsUtilTermProrationController implements ng.IController {
-
         public prorationForm: ng.IFormController;
-
-        public prorationSettings = {
-            ratio: "Constant",
-            usePerformancePeriod: false,
+        public prorationSettings: ProrationSettings = {
+            creditForPartialMonths: false,
+            denominator: {
+                endDate: null,
+                endDateType: null,
+                rounding: null,
+                startDate: null,
+                startDateType: null
+            },
             includeEndDateInProrationPeriod: false,
-            proratedSharesRoundingMethod: "Standard 5/4",
-            proratedSharesRoundingPrecision: 0,
+            numerator: {
+                endDateType: null,
+                rounding: null,
+                startDate: null,
+                startDateType: null
+            },
+            ratio: "Constant",
+            roundingMethod: "Standard 5/4",
+            roundingPrecision: 0,
+            tranchesToProrate: null,
+            useEstimatedPerformanceRule: false,
+            useHistoricalPeriods: false,
+            useMinimumRequiredServicePeriod: false,
+            usePerformancePeriod: false,
+            vestingOnProratedShares: null
         };
 
         public options = {
@@ -26,6 +85,8 @@
                 { id: true, value: "Yes" },
             ],
             roundingChoice: ["Down", "Standard 5/4", "Up"],
+            minPrecision: 0,
+            maxPrecision: 6,
             precisionChoice: [0, 1, 2, 3, 4, 5, 6],
             vestingChoice: [
                 { id: "A", value: "Accelerate Vesting" },
@@ -43,7 +104,7 @@
                 { id: "E", value: "Months Rounding Standard 5/4" },
                 { id: "F", value: "Months Rounding Up" },
                 { id: "G", value: "Years Rounding Down" },
-            ],
+            ]
         };
 
         public static readonly $inject = [
@@ -59,8 +120,12 @@
             this.$onInit();
         }
 
-        $onInit = () => {
-        };
+        get accerlateVestingToTermDateNotSelected(): boolean {
+            const accerlateVestingToTermDate = this.options.vestingChoice.find(c => c.id === "B");
+            return this.prorationSettings.vestingOnProratedShares !== accerlateVestingToTermDate.id;
+        }
+
+        $onInit = () => { };
 
         close = () => {
             this.$uibModalInstance.dismiss();
@@ -73,6 +138,23 @@
             }
 
             this.$uibModalInstance.dismiss();
+        };
+
+        onNumeratorStartDateChange = (): void => {
+            this.prorationSettings.denominator.startDate = this.prorationSettings.numerator.startDate;
+        };
+
+        onNumeratorStartDateTypeChange = (): void => {
+            this.prorationSettings.denominator.startDateType = this.prorationSettings.numerator.startDateType;
+        };
+
+        onTranchesToProrateChange = (): void => {
+            const additionalVestingChoice = { id: "G", value: "Individual Vest" };
+            if (this.prorationSettings.tranchesToProrate?.toLowerCase() === "grant") {
+                this.options.vestingChoice.push(additionalVestingChoice);
+            } else {
+                this.options.vestingChoice.pop();
+            }
         };
     }
 
