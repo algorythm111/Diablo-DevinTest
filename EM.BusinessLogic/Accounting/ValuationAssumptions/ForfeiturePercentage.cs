@@ -1,12 +1,13 @@
-﻿using System;
-using System.Linq;
+﻿using Datadog.Trace.Annotations;
 using EM.BusinessLogic.Accounting.Validations;
 using EM.BusinessLogic.Awards.Enums;
+using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using FluentValidation.Results;
-using Datadog.Trace.Annotations;
+using System;
+using System.Linq;
 
 namespace EM.BusinessLogic.Accounting.ValuationAssumptions
 {
@@ -19,6 +20,7 @@ namespace EM.BusinessLogic.Accounting.ValuationAssumptions
         public DateTime AsOfDate { get; set; }
         public decimal ForfeitureExperiencePercentage { get; set; }
         public decimal StatisticalForfeitureExperiencePercentage { get; set; }
+        public ForfeitureMethod ForfeitureMethod { get; set; }
 
         [Trace]
         public ISaveResult Save(IAccountingRepository accountingRepository)
