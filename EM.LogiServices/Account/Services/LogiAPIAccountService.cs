@@ -171,22 +171,28 @@ namespace EM.LogiServices.Account.Services
                     }
                 };
 
-                var missingItems = existingCustomattributeList.Result.ToList().Where(e => !updatedCustomAtrributeList.Select(c => c.Key).Contains(e.Key)).AsEnumerable();
-
-                foreach (var item in missingItems)
+                if (existingCustomattributeList != null && existingCustomattributeList.Result != null)
                 {
-                    var temp = new CustomAttributeData
+                    var missingItems = existingCustomattributeList.Result.ToList().Where(e => !updatedCustomAtrributeList.Select(c => c.Key).Contains(e.Key)).AsEnumerable();
+                    if (missingItems != null)
                     {
-                        Key = item.Key,
-                        Value = new Value
+                        foreach (var item in missingItems)
                         {
-                            AttributeId = item.Key,
-                            SingleValue = item.Value.Values[0].ToString(),
-                            Values = item.Value.Values,
+                            var temp = new CustomAttributeData
+                            {
+                                Key = item.Key,
+                                Value = new Value
+                                {
+                                    AttributeId = item.Key,
+                                    SingleValue = item.Value.Values[0].ToString(),
+                                    Values = item.Value.Values,
+                                }
+                            };
+
+                            updatedCustomAtrributeList.Add(temp);
                         }
-                    };
-                    
-                    updatedCustomAtrributeList.Add(temp);
+                    }
+                   
                 }
 
                 var updateCustomAttribute = await _logiAPICallHelper.PostAsync<List<CustomAttributeData>, LogiAccountDataDTO>(updatedCustomAtrributeList, LOGI_ACCOUNT_UPDATE_CUSTOM_ATTRIBUTE_ROUTE + logiAccountId, adminHeader);
