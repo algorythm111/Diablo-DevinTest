@@ -1460,7 +1460,8 @@ namespace EM.Entities.Repositories
                             cancelEntity.CANCELLATIONDATE = cancellation.CancellationDate.Date;
                             cancelEntity.SHARESCANCELLED = 0;
                             cancelEntity.DESHARESCANCELLED = 0;
-                            cancelEntity.CANCELLATIONREASON = "CANC";
+                            var cancellationReason = cancellation.VestingSegments.First(x => x.VestDate == segment.seglist.VestDate).CancellationReason == CancellationReason.Transfer ? awardEnumTranslator.TranslateCancellationReason(CancellationReason.Transfer) : "CANC";
+                            cancelEntity.CANCELLATIONREASON = cancellationReason;
                             cancelEntity.ENTRYDATE = cancellation.EffectiveDate.Date;
                             cancelEntity.CLIENTSEQUENCENO = null;
                             cancelEntity.LASTMODDATETIME = DateTime.Now;
@@ -6250,9 +6251,9 @@ namespace EM.Entities.Repositories
                 award.ExpenseStartType = planTranslator.TranslateExpenseStartType(entity.ExpenseStartDateFlag);
                 award.GrantActionDate = entity.GrantActionDate?.Date;
                 award.CompanyId = entity.CompanyId.ToInt();
-                award.ShareBalance = Math.Max(0, entity.SharesGranted.ToDecimal() - entity.ExercisedShares.ToDecimal() - entity.CancelledShares);
+                award.ShareBalance = entity.ShareBalance - entity.TransferOut;
                 award.GrantStatus = awardTranslator.TranslateGrantStatusWithShareBalance(entity.OptionStatus, award.ShareBalance);
-                award.CancelledShares = entity.CancelledShares;
+                award.CancelledShares = entity.CancelledShares - entity.TransferOut;
                 award.LinkedCancelledGrantId = entity.LinkedCancelledGrantId?.ToInt();
                 award.LinkedReGrantId = entity.LinkedRegrantId?.ToInt();
                 award.ExercisableShares = entity.ExercisableShares ?? 0;
@@ -7321,7 +7322,7 @@ namespace EM.Entities.Repositories
                 award.GrantActionDate = entity.GrantActionDate?.Date;
                 award.CompanyId = entity.CompanyId.ToInt();
                 award.ShareBalance = entity.ShareBalance;
-                award.CancelledShares = entity.CancelledShares;
+                award.CancelledShares = entity.CancelledShares - entity.TransferOut;
                 award.LinkedCancelledGrantId = entity.LinkedCancelledGrantId?.ToInt();
                 award.LinkedReGrantId = entity.LinkedRegrantId?.ToInt();
                 award.PlanProvisionOverride.AccelerateVesting = entity.AccelFlag == "Y";
@@ -7920,7 +7921,7 @@ namespace EM.Entities.Repositories
                 award.SuspenseEffectiveDate = entity.SuspenseEffectiveDate;
                 award.SuspenseReleaseDate = entity.SuspenseReleaseDate;
                 award.ShareBalance = entity.ShareBalance;
-                award.CancelledShares = entity.CancelledShares;
+                award.CancelledShares = entity.CancelledShares - entity.TransferOut.ToDecimal();
                 award.VisibleToParticipant = entity.VisibleToParticipant;
                 award.SharesVested = entity.SharesVested;
                 award.Prefix = entity.Prefix;
@@ -7949,8 +7950,7 @@ namespace EM.Entities.Repositories
                     stockOption.ExercisedShares = entity.ExercisedShares.ToDecimal();
                     stockOption.Prefix = entity.Prefix;
                     stockOption.Suffix = entity.Suffix;
-                    stockOption.ShareBalance = Math.Max(0,
-                        stockOption.SharesGranted - stockOption.ExercisedShares - stockOption.CancelledShares);
+                    stockOption.ShareBalance = stockOption.ShareBalance - stockOption.TransferOut.ToDecimal();
                     stockOption.ExerciseExpirationDate = entity.ExerciseExpirationDate;
                     stockOption.ISO422ID = entity.ISO422ID;
                     if (entity.OptionExpirationDate.HasValue)
@@ -8001,8 +8001,6 @@ namespace EM.Entities.Repositories
                     perfOption.MinimumPerformanceFactor = entity.MinimumPerformanceFactor.ToDecimal();
                     perfOption.MaximumPerformanceFactor = entity.MaximumPerformanceFactor.ToDecimal();
                     perfOption.SharesWithheldForTaxes = entity.SharesWithheldForTaxes.ToDecimal();
-                    perfOption.ShareBalance = Math.Max(0,
-                        perfOption.SharesGranted - perfOption.ExercisedShares.ToDecimal() - perfOption.CancelledShares);
                     perfOption.PerformanceSchedule = entity.PerformanceSchedule;
                     perfOption.PerformanceTreatmentType = awardTranslator.TranslatePerformanceTreatmentType(entity.PerfTreatmentTypeId.ToInt());
                 }
