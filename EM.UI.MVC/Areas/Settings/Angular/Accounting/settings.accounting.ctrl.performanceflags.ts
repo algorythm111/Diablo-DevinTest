@@ -34,7 +34,12 @@
         me.selectedPerformanceFlags = [];
         me.performanceFlag = {};
         me.plans = [];
-        me.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;
+
+        me.isTabReadOnly = () => {
+            return accountingSvc.accessRestrictionConfigurations.readonlyGroups.includes(accessRestrictionGroupComponents.CorporateTaxEntities);
+        }
+
+        me.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2 && !me.isTabReadOnly();
         me.perfFlags = [
 
             { id: 'Probable', value: 'Probable' },
@@ -227,8 +232,6 @@
             }).catch((err) => {
                 me.isInitialized = true;
             });
-
-
         }
 
         // get award types, plans, and grid data

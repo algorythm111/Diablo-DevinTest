@@ -4,6 +4,7 @@ using EM.BusinessLogic.Enums;
 using EM.DTO.BulkAccountingUpdate.Enum;
 using EM.Utilities.Extensions;
 using static EM.DTO.BulkAccountingUpdate.Enum.BulkAccountingEnum;
+using EM.DTO.Plans.Enums;
 
 namespace EM.Entities.Helpers
 {
@@ -53,6 +54,21 @@ namespace EM.Entities.Helpers
                     return null;
             }
         }
+
+        [Trace]
+        public static string TranslateExpenseTreatment(CancellationExpenseTreatment method)
+        {
+            switch (method)
+            {
+                case CancellationExpenseTreatment.Accelerate:
+                    return "CANA";
+                case CancellationExpenseTreatment.Reverse:
+                    return "CANC";
+                default:
+                    return null;
+            }
+        }
+
 
         [Trace]
         public static ExpenseStartType? MapExpenseStartType(string expenseStartType)

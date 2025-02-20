@@ -154,12 +154,14 @@
             {
                 displayName: "Show Errors",
                 action: me.showerrors,
-                safeForReadOnly: false
+                safeForReadOnly: false,
+                disabled: () => $scope.selectedImportLogs?.length !== 1 || $scope.selectedImportLogs[0]?.isCustomImportFile === true,
             },
             {
                 displayName: "Display Data",
                 action: me.displaydata,
-                safeForReadOnly: false
+                safeForReadOnly: false,
+                disabled: () => $scope.selectedImportLogs?.length !== 1 || $scope.selectedImportLogs[0]?.isCustomImportFile === true,
             }];
 
         $scope.selectedImportLogs = [];

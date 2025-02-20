@@ -106,6 +106,7 @@
     <Compile Include="FromDTO\Analytics\FromScenarioAdjustmentDTOProfile.cs" />
     <Compile Include="FromDTO\Audits\FromAuditJoinInfoDTOProfile.cs" />
     <Compile Include="FromDTO\Audits\FromAuditParamDTOProfile.cs" />
+    <Compile Include="FromDTO\Awards\FromTerminationOverrideDTOProfile.cs" />
     <Compile Include="FromDTO\Awards\FromCurrencyInputDTOProfile.cs" />
     <Compile Include="FromDTO\Awards\FromAwardFairValueOverrideDTOProfile.cs" />
     <Compile Include="FromDTO\Awards\FromAwardProcessingDefaultDTOProfile.cs" />
@@ -167,6 +168,7 @@
     <Compile Include="FromDTO\Brokers\FromCompanyBrokerTierScheduleDTOProfile.cs" />
     <Compile Include="FromDTO\Brokers\FromScheduleDTOProfile.cs" />
     <Compile Include="FromDTO\BulkAccountingUpdate\FromBulkAccountingGrantInfoUpdateDTOProfile.cs" />
+    <Compile Include="FromDTO\BulkAccountingUpdate\FromBulkCancellationExpenseTreatmentUpdateDTOProfile.cs" />
     <Compile Include="FromDTO\BulkAccountingUpdate\Overrides\FromBulkExpenseOverrideDTOProfile.cs" />
     <Compile Include="FromDTO\BulkAccountingUpdate\Overrides\FromServicePeriodDTOProfile.cs" />
     <Compile Include="FromDTO\Common\FromAddressDTOProfile.cs" />
@@ -217,6 +219,7 @@
     <Compile Include="FromDTO\Connectors\FromTransferJobDTOProfile.cs" />
     <Compile Include="FromDTO\Connectors\ReverseConnectorEnumMapping.cs" />
     <Compile Include="FromDTO\CustomImports\FromCustomImportFileDTO.cs" />
+    <Compile Include="FromDTO\CustomImports\FromCustomImportLayoutDTO.cs" />
     <Compile Include="FromDTO\CustomImports\ReverseCustomImportMapping.cs" />
     <Compile Include="FromDTO\Dividend\FromDEUDTOProfile.cs" />
     <Compile Include="FromDTO\Dividend\FromDEUTransferVestingScheduleDTOProfile.cs" />
@@ -228,10 +231,13 @@
     <Compile Include="FromDTO\Termination\FromTerminationRuleDTOProfile.cs" />
     <Compile Include="FromDTO\Termination\FromTerminationRuleOptionsDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\ToBulkAccountingDTOProfile.cs" />
+    <Compile Include="ToDTO\Awards\ToTerminationOverrideDTOProfile.cs" />
     <Compile Include="ToDTO\BulkAccountingUpdate\Override\ToBulkExpenseOverrideDTOProfile.cs" />
     <Compile Include="ToDTO\BulkAccountingUpdate\Override\ToBulkGrantInfoDTOProfile.cs" />
+    <Compile Include="ToDTO\BulkAccountingUpdate\Override\ToCancellationExpenseTreatmentDTOProfile.cs" />
     <Compile Include="ToDTO\BulkAccountingUpdate\Override\ToServicePeriodDTOProfile.cs" />
     <Compile Include="ToDTO\Connectors\ToTransferErrorRowsDTOProfile.cs" />
+    <Compile Include="ToDTO\CustomImports\ToCustomImportLayoutDTOProfile.cs" />
     <Compile Include="ToDTO\Dividend\ToDEUTransferVestingScheduleDTOProfile.cs" />
     <Compile Include="FromDTO\Documents\FromEnvelopeEventDTOProfile.cs" />
     <Compile Include="FromDTO\Documents\FromDocumentDTOProfile.cs" />
@@ -789,6 +795,8 @@
     <Compile Include="ToDTO\GrantAttribute\ToGrantAttributeGetDtoProfile.cs" />
     <Compile Include="ToDTO\GrantAttribute\ToGrantAttributeListValueDtoProfile.cs" />
     <Compile Include="ToDTO\GrantAttribute\ToGrantAttributeMappingDTOProfile.cs" />
+    <Compile Include="ToDTO\GrantAttribute\ToGrantAttributeNameGetDtoProfile.cs" />
+    <Compile Include="ToDTO\GrantAttribute\ToGrantAttributeValuesGetDtoProfile.cs" />
     <Compile Include="ToDTO\Home\Enum\ToWidgetEnumDTOProfile.cs" />
     <Compile Include="ToDTO\Home\ToDashboardMessageDTOProfile.cs" />
     <Compile Include="ToDTO\Home\ToESPPMilestoneDTOProfile.cs" />
@@ -1024,10 +1032,10 @@
     </None>
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\EM.BusinessLogic\EM.BusinessLogic.csproj">
-      <Project>{edcdf6a3-552e-4e42-9392-d9dd082fe6e6}</Project>
-      <Name>EM.BusinessLogic</Name>
-    </ProjectReference>
+	<ProjectReference Include="..\EM.BusinessLogic\EM.BusinessLogic.csproj">
+		<Project>{edcdf6a3-552e-4e42-9392-d9dd082fe6e6}</Project>
+		<Name>EM.BusinessLogic</Name>
+	</ProjectReference>
     <ProjectReference Include="..\EM.DTO\EM.DTO.csproj">
       <Project>{0cf25387-c625-418e-816d-6236fbc64a8b}</Project>
       <Name>EM.DTO</Name>

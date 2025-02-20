@@ -156,6 +156,17 @@
     height: 100%;
 }
 
+.modal-proration {
+    width: 95%;
+    max-width: 2000px;
+
+    & .modal-body {
+        height: calc(100vh - 200px);
+        max-height: auto !important;
+        overflow: auto;
+    }
+}
+
 .modal-multiselect .modal-body {
     height: 340px;
 }

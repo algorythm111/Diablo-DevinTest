@@ -44,6 +44,13 @@ namespace EM.Entities.Plans
 
         public DateTime? VESTDATE { get; set; }
 
+        public DateTime? CYCLE { get; set; }
+
+        public decimal? METRIC { get; set; }
+
+        public virtual ICollection<EMS_APF_EQUITYHOLDER_ATTRIBUTE_MAPPING> EMS_APF_EQUITYHOLDER_ATTRIBUTE_MAPPING { get; set; }
+
+
         public virtual BS__EMS_COMPANY BS__EMS_COMPANY { get; set; }
     }
 }

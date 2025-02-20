@@ -43,6 +43,8 @@ using System.Threading.Tasks;
 using System.Web.UI.WebControls;
 using Z.EntityFramework.Plus;
 using EM.BusinessLogic.Plans;
+using EM.Entities.Awards;
+using EM.BusinessLogic.Awards.Helpers;
 
 namespace EM.Entities.Repositories
 {
@@ -146,7 +148,7 @@ namespace EM.Entities.Repositories
             predicate = predicate.And(x => x.COMPANYID == companyID);
             // Set predicate for filter functionality.
             predicate = predicate.And(_fieldLevelRestrictionFilterRepository.GetFilterPredicate<EMS_EQUITYHOLDER>(userId, companyID));
-           
+
             var sort = ParseEqhSortColumn(sortColumn);
 
             if (filters != null)
@@ -254,7 +256,7 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        public async Task<bool> ValidateFilter(Dictionary<string,int> ids, int userId, int companyId, EquityHolderFilterLevel level)
+        public async Task<bool> ValidateFilter(Dictionary<string, int> ids, int userId, int companyId, EquityHolderFilterLevel level)
         {
             var id = 0;
             if (ids.ContainsKey("id"))
@@ -2484,16 +2486,24 @@ namespace EM.Entities.Repositories
         {
             var result = new SaveResult();
 
-            try
+            using (var tr = context.BeginTransaction())
             {
-                DeleteParticipantHistory(equityHolderId, "D", "STATUSCODE", asOfDate, null, null, userId);
-            }
-            catch (Exception ex)
-            {
-                Log.Error(ex, "Failure deleting  status item");
-                result.AddError("Unable to delete status item");
-            }
+                try
+                {
+                    DeleteTerminationOverridesForOptionGrants(equityHolderId, companyId, asOfDate.Date);
+                    DeleteTerminationOverridesForRsAwards(equityHolderId, companyId, asOfDate.Date);
+                    result.RecordsChanged += context.SaveChanges();
 
+                    DeleteParticipantHistory(equityHolderId, "D", "STATUSCODE", asOfDate, null, null, userId);
+                    tr.Commit();
+                }
+                catch (Exception ex)
+                {
+                    tr.Rollback();
+                    Log.Error(ex, "Failure deleting  status item");
+                    result.AddError("Unable to delete status item");
+                }
+            }
             return result;
         }
 
@@ -3136,8 +3146,12 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private void SetStatusFlag(int equityHolderId, DateTime asOfDate, int userId, EquityHolderStatus status, int? termId)
+        private void SetStatusFlag(EMS_EQUITYHOLDER entity, EquityHolder equityHolder, int userId)
         {
+            var equityHolderId = equityHolder.Id;
+            var asOfDate = equityHolder.EquityHolderCompanyInfo.StatusAsOf.Date;
+            var status = equityHolder.EquityHolderCompanyInfo.Status;
+            var termId = equityHolder.EquityHolderCompanyInfo.TerminationTypeId;
 
             var data = new EMS_EQUITYHOLDER_DATA();
 
@@ -3180,7 +3194,77 @@ namespace EM.Entities.Repositories
                     new OracleParameter("IN_USERID", OracleDbType.Decimal).Value = userId
                 };
                 context.Database.ExecuteSqlCommand("BEGIN PKG_EMS_EQUITYHOLDER.SP_EMS_SET_VALUE(IN_TABLE_CODE => :IN_TABLE_CODE,IN_COLUMN_NAME => :IN_COLUMN_NAME,IN_EQUITYHOLDER_ID => :IN_EQUITYHOLDER_ID,IN_ASOFDATE => :IN_ASOFDATE,IN_LOCATION_TYPE_CODE => :IN_LOCATION_TYPE_CODE,IN_CATEGORY_ID => :IN_CATEGORY_ID,IN_VALUE => :IN_VALUE,IN_FORFEITUNVESTED => :IN_FORFEITUNVESTED,IN_USERID => :IN_USERID); END;", userParams);
+
+                UpdateTerminationOverridesForOptionGrants(entity, equityHolder, userId);
+                UpdateTerminationOverridesForRsAwards(entity, equityHolder, userId);
             }
+        }
+
+        [Trace]
+        private void UpdateTerminationOverridesForOptionGrants(EMS_EQUITYHOLDER EQUITYHOLDER, EquityHolder equityHolder, int userId)
+        {
+            var entitiesToDelete = EQUITYHOLDER.BS__EMS_OPTION_GRANT
+                .SelectMany(x => x.EMS_OPT_TERM_OVRS)
+                .Where(x => x.ASOFDATE == equityHolder.EquityHolderCompanyInfo.StatusAsOf.Date);
+
+            context.EMS_OPT_TERM_OVR.RemoveRange(entitiesToDelete);
+
+            var entitiesToAdd = equityHolder.TerminationOverrides
+                .Where(x => x.AwardType.IsOptionGrant())
+                .Select(x => new EMS_OPT_TERM_OVR()
+                {
+                    ASOFDATE = equityHolder.EquityHolderCompanyInfo.StatusAsOf.Date,
+                    GRANTID = x.Id,
+                    ACCELVEST = x.AccelerateVesting ? "Y" : "N",
+                    EXPIRATIONDATE = x.OptionExpirationDate.HasValue ? x.OptionExpirationDate.Value.Date : default,
+                    SHARESCANCELLED = x.SharesToCancel,
+                    TERMINATIONTYPELOOKUPID = equityHolder.EquityHolderCompanyInfo.TerminationTypeId.Value,
+                    LASTMODDATETIME = DateTime.Now,
+                    LASTMODUSERID = userId,
+                });
+
+            context.EMS_OPT_TERM_OVR.AddRange(entitiesToAdd);
+        }
+
+        [Trace]
+        private void UpdateTerminationOverridesForRsAwards(EMS_EQUITYHOLDER EQUITYHOLDER, EquityHolder equityHolder, int userId)
+        {
+            var entitiesToDelete = EQUITYHOLDER.EMS_RS_AWARD
+                .SelectMany(x => x.EMS_RS_TERM_OVR)
+                .Where(x => x.ASOFDATE == equityHolder.EquityHolderCompanyInfo.StatusAsOf.Date);
+
+            context.EMS_RS_TERM_OVR.RemoveRange(entitiesToDelete);
+
+            var entitiesToAdd = equityHolder.TerminationOverrides
+                .Where(x => x.AwardType.IsRestrictedAward())
+                .Select(x => new EMS_RS_TERM_OVR()
+                {
+                    ASOFDATE = equityHolder.EquityHolderCompanyInfo.StatusAsOf.Date,
+                    RSAWARDID = x.Id,
+                    ACCELVEST = x.AccelerateVesting ? "Y" : "N",
+                    SHARESCANCELLED = x.SharesToCancel,
+                    TERMINATIONTYPELOOKUPID = equityHolder.EquityHolderCompanyInfo.TerminationTypeId.Value,
+                    LASTMODDATETIME = DateTime.Now,
+                    LASTMODUSERID = userId,
+                });
+
+            context.EMS_RS_TERM_OVR.AddRange(entitiesToAdd);
+        }
+
+        [Trace]
+        private void DeleteTerminationOverridesForOptionGrants(int equityHolderId, int companyId, DateTime asOfDate)
+        {
+            var entitiesToDelete = context.EMS_OPT_TERM_OVR
+                .Where(x => DbFunctions.TruncateTime(x.ASOFDATE) == asOfDate && x.BS__EMS_OPTION_GRANT.COMPANYID == companyId && x.BS__EMS_OPTION_GRANT.EQUITYHOLDERID == equityHolderId);
+            context.EMS_OPT_TERM_OVR.RemoveRange(entitiesToDelete);
+        }
+
+        [Trace]
+        private void DeleteTerminationOverridesForRsAwards(int equityHolderId, int companyId, DateTime asOfDate)
+        {
+            var entitiesToDelete = context.EMS_RS_TERM_OVR
+                .Where(x => DbFunctions.TruncateTime(x.ASOFDATE) == asOfDate && x.EMS_RS_AWARD.COMPANYID == companyId && x.EMS_RS_AWARD.EQUITYHOLDERID == equityHolderId);
+            context.EMS_RS_TERM_OVR.RemoveRange(entitiesToDelete);
         }
 
         [Trace]
@@ -3320,9 +3404,7 @@ namespace EM.Entities.Repositories
 
                 // update the status flag via stored procedure
                 // termination status
-                SetStatusFlag(equityHolderId, equityHolder.EquityHolderCompanyInfo.StatusAsOf.Date, userId,
-                    equityHolder.EquityHolderCompanyInfo.Status,
-                    equityHolder.EquityHolderCompanyInfo.TerminationTypeId);
+                SetStatusFlag(entity, equityHolder, userId);
 
                 //update as of dates
                 UpdateEquityHolderData(equityHolder, userId, companyId, hireDateChanges);

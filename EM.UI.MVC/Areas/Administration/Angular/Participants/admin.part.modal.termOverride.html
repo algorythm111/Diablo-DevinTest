@@ -1,0 +1,19 @@
+﻿<div class="modal-header">
+    <h3 class="modal-title">Termination Overrides</h3>
+</div>
+<div class="modal-body" ng-form="termOverrideForm">
+    <list-page name="Termination Overrides"
+               datasourcepromise="ctrl.dataSourcePromise"
+               datatransformer="ctrl.dataTransformer"
+               columndefs="ctrl.columnDefs"
+               preventrowclick="true"
+               selectedrows="ctrl.selectedRows"
+               spinnerstatus="ctrl.spinner"
+               hideHeader="true"
+               excludeexport="true">
+    </list-page>
+</div>
+<div class="modal-footer">
+    <button class="btn btn-primary" ng-disabled="termOverrideForm.$invalid" type="button" ng-click="ctrl.save()" disable-for-readonly>Continue</button>
+    <button class="btn btn-secondary" type="button" ng-click="ctrl.cancel()">Cancel</button>
+</div>

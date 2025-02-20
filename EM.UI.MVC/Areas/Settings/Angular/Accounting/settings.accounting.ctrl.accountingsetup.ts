@@ -50,7 +50,9 @@
             vm.setup.forfeitureMethod = vm.setup.forfeitureMethod != null ? vm.setup.forfeitureMethod : "";
         });
 
-
+        vm.isSaveChangesRestricted = () => {
+            return accountingSvc.accessRestrictionConfigurations.readonlyGroups.includes(accessRestrictionGroupComponents.AccountingSetup);
+        }
 
         vm.saveChanges = function () {
 

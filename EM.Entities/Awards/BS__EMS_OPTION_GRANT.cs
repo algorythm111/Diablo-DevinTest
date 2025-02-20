@@ -1,12 +1,13 @@
-﻿using System;
+﻿using EM.Entities.Companies;
+using EM.Entities.Equityholders;
+using EM.Entities.Exercises;
+using EM.Entities.GrantAttribute;
+using EM.Entities.Lookups;
+using EM.Entities.Plans;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
-using EM.Entities.Companies;
-using EM.Entities.Equityholders;
-using EM.Entities.Exercises;
-using EM.Entities.Lookups;
-using EM.Entities.Plans;
 
 namespace EM.Entities.Awards
 {
@@ -30,6 +31,7 @@ namespace EM.Entities.Awards
             EMS_OPTION_TERM_PROVISION = new HashSet<EMS_OPTION_TERM_PROVISION>();
             EMS_RS_AWARD_BANKING = new HashSet<EMS_RS_AWARD_BANKING>();
             EMS_OPTION_DTA_BALANCE = new HashSet<EMS_OPTION_DTA_BALANCE>();
+            EMS_GRANT_ATTRIBUTE_OPTION_GRANTS = new HashSet<EMS_GRANT_ATTRIBUTE_OPTION_GRANT>();
         }
 
         public decimal? COMPANYID { get; set; }
@@ -253,6 +255,9 @@ namespace EM.Entities.Awards
         public long? RULEUID { get; set; }
         public DateTime? RULEUIDLASTMODDATETIME { get; set; }
 
+        [StringLength(1)]
+        public string FORFEITUREMETHOD { get; set; }
+
         public virtual BS__EMS_COMPANY BS__EMS_COMPANY { get; set; }
 
         public virtual ICollection<EMS_OPTION_FAIR_VALUE_DETAILS> EMS_OPTION_FAIR_VALUE_DETAILS { get; set; }
@@ -288,6 +293,8 @@ namespace EM.Entities.Awards
         public virtual ICollection<EMS_RS_AWARD_BANKING> EMS_RS_AWARD_BANKING { get; set; }
 
         public virtual ICollection<EMS_OPTION_DTA_BALANCE> EMS_OPTION_DTA_BALANCE { get; set; }
+        public virtual ICollection<EMS_GRANT_ATTRIBUTE_OPTION_GRANT> EMS_GRANT_ATTRIBUTE_OPTION_GRANTS { get; set; }
+        public virtual ICollection<EMS_OPT_TERM_OVR> EMS_OPT_TERM_OVRS { get; set; }
         public virtual BS__EMS_COMPANY_RULE BS__EMS_COMPANY_RULE { get; set; }
 
         [ForeignKey(nameof(GRANTPACKAGECODEID))]

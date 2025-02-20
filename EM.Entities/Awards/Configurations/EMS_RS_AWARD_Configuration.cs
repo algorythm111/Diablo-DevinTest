@@ -4,6 +4,8 @@ namespace EM.Entities.Awards.Configurations
 {
     public class EMS_RS_AWARD_Configuration : EntityTypeConfiguration<EMS_RS_AWARD>
     {
+        private const string FORFEITURE_METHOD = "FORFEITUREMETHOD";
+
         public EMS_RS_AWARD_Configuration()
         {
 
@@ -263,6 +265,12 @@ namespace EM.Entities.Awards.Configurations
             Property(e => e.TAXATIONRULEUID)
                 .IsOptional();
 
+            Property(v => v.FORFEITUREMETHOD)
+                .HasColumnName(FORFEITURE_METHOD)
+                .HasMaxLength(1)
+                .IsFixedLength()
+                .IsUnicode(false);
+
             HasMany(e => e.BS__EMS_SECURITY_ISSUE)
                 .WithOptional(e => e.EMS_RS_AWARD)
                 .WillCascadeOnDelete();
@@ -301,6 +309,10 @@ namespace EM.Entities.Awards.Configurations
                 .WithMany()
                 .HasForeignKey(e => e.TAXATIONRULEUID)
                 .WillCascadeOnDelete(false);
+
+            HasMany(e => e.EMS_GRANT_ATTRIBUTE_RS_AWARDS)
+                .WithRequired(r => r.EMS_RS_AWARD)
+                .HasForeignKey(k => k.RSAwardId);
         }
     }
 }

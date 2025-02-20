@@ -422,6 +422,8 @@
     <Compile Include="Awards\EMS_OPTION_GRANT_PARAMETER.cs" />
     <Compile Include="Awards\EMS_OPTION_TERM_ACTION.cs" />
     <Compile Include="Awards\EMS_OPTION_TRANSFER.cs" />
+    <Compile Include="Awards\EMS_RS_TERM_OVR.cs" />
+    <Compile Include="Awards\EMS_OPT_TERM_OVR.cs" />
     <Compile Include="Awards\EMS_OPT_EXP_OVR.cs" />
     <Compile Include="Awards\EMS_PERFORMANCE_AWARD_TYPE.cs" />
     <Compile Include="Awards\EMS_PERFORMANCE_TREATMENT_TYPE.cs" />
@@ -557,6 +559,7 @@
     <Compile Include="CustomImports\EMS_CIMP_FILE_TYPE_CONFIG.cs" />
     <Compile Include="CustomImports\EMS_CIMP_STAGING.cs" />
     <Compile Include="CustomImports\EMS_CIMP_STAGING_ROW_DETAIL.cs" />
+    <Compile Include="FieldLevelRestriction\EMS_MASK_GROUP_API_ROUTE_MAPPING.cs" />
     <Compile Include="Helpers\BulkAccountingEnumTranslator.cs" />
     <Compile Include="Helpers\CustomImportEnumTranslator.cs" />
     <Compile Include="ContImp\Configurations\CONTIMP_FILE_Configuration.cs" />
@@ -1311,6 +1314,7 @@
     <Compile Include="Plans\Configurations\BS__EMS_RESTRICTION_EXEMPTED_Configuration.cs" />
     <Compile Include="Plans\Configurations\BS__EMS_STK_OPT_PLAN_PROVISION_Configuration.cs" />
     <Compile Include="Plans\Configurations\BS__EMS_STOCK_OPTION_PLAN_Configuration.cs" />
+    <Compile Include="Plans\Configurations\EMS_APF_EQUITYHOLDER_ATTRIBUTE_MAPPING_CONFIGURATION.cs" />
     <Compile Include="Plans\Configurations\EMS_DEU_CANCELLATION_Configuration.cs" />
     <Compile Include="Plans\Configurations\EMS_DIV_EQUIVALENTS_Configuration.cs" />
     <Compile Include="Plans\Configurations\EMS_DIV_EQUIV_PAYMENT_Configuration.cs" />
@@ -1333,6 +1337,7 @@
     <Compile Include="Plans\Configurations\EMS_PLAN_RESERVE_FACTOR_Configuration.cs" />
     <Compile Include="Plans\Configurations\EMS_PLAN_TERM_ACTION_Configuration.cs" />
     <Compile Include="Plans\EMS_ANALYTICS_PERFORMANCE_FACTOR.cs" />
+    <Compile Include="Plans\EMS_APF_EQUITYHOLDER_ATTRIBUTE_MAPPING.cs" />
     <Compile Include="Plans\EMS_EVF_EQUITYHOLDER_ATTRIBUTE_MAPPING.cs" />
     <Compile Include="Accounting\EMS_PERFORMANCE_EQUITYHOLDER_ATTRIBUTE_MAPPING.cs" />
     <Compile Include="Plans\EMS_PLAN_TERM_PROVISION.cs" />
@@ -1834,10 +1839,10 @@
     <Service Include="{508349B6-6B84-4DF5-91F0-309BEEBAD82D}" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\EM.BusinessLogic\EM.BusinessLogic.csproj">
-      <Project>{EDCDF6A3-552E-4E42-9392-D9DD082FE6E6}</Project>
-      <Name>EM.BusinessLogic</Name>
-    </ProjectReference>
+	<ProjectReference Include="..\EM.BusinessLogic\EM.BusinessLogic.csproj">
+		<Project>{EDCDF6A3-552E-4E42-9392-D9DD082FE6E6}</Project>
+		<Name>EM.BusinessLogic</Name>
+	</ProjectReference>
     <ProjectReference Include="..\EM.DTO\EM.DTO.csproj">
       <Project>{0cf25387-c625-418e-816d-6236fbc64a8b}</Project>
       <Name>EM.DTO</Name>

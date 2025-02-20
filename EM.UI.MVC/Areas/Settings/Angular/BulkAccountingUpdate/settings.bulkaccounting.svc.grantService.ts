@@ -43,8 +43,11 @@
         public grant = {} as admin.grants.IGrant;
         public selectedGrantIds;
         categories: ICategoryDetails[];
+        grantAttributeCategories: ICategoryDetails[];
         participantAttributes: IParticipantAttributes[];
         participantAttributesCopy: IParticipantAttributes[];
+        grantAttributes: IGrantAttributes[];
+        grantAttributesCopy: IGrantAttributes[];
         constructor(private readonly bulkAccountingGateway: BulkAccountingGateway, private readonly $q: ng.IQService,
             private readonly $localStorage: LocalStorageService,
             private readonly $sessionStorage: ngStorage.StorageService) {
@@ -78,14 +81,27 @@
             const getCategoryNamesPromise = this.bulkAccountingGateway.getCategoryNames();
             return getCategoryNamesPromise;
         }
+        public getGrantAttributeCategoryNames() {
+            const getGrantAttributeCategoryNamesPromise = this.bulkAccountingGateway.getGrantAttributeCategoryNames();
+            return getGrantAttributeCategoryNamesPromise;
+        }
         public getSelectedCategoryValues({ id }) {
             let getSelectedCategorValuesPromise = this.bulkAccountingGateway.getSelectedCategoryValues(id);
             return getSelectedCategorValuesPromise;
+        }
+        public getSelectedGrantAttributeCategoryValues({ id }) {
+            let getSelectedGrantAttributeCategorValuesPromise = this.bulkAccountingGateway.getSelectedGrantAttributeCategoryValues(id);
+            return getSelectedGrantAttributeCategorValuesPromise;
         }
 
         public getExpenseOverrides(grantIds) {
             const getExpenseOverridePromise = this.bulkAccountingGateway.getExpenseOverrides(grantIds);
             return getExpenseOverridePromise;
+        }
+
+        public getCancellationExpenseTreatment(grantIds) {
+            const getCancellationExpenseTreatmentPromise = this.bulkAccountingGateway.getCancellationExpenseTreatmentPromise(grantIds);
+            return getCancellationExpenseTreatmentPromise;
         }
 
         public getServicePeriodOverrides(grantIds) {
@@ -105,9 +121,17 @@
             const createExpensePeriodOverridesPromise = this.bulkAccountingGateway.createExpensePeriodOverrides(expensePeriodOverrides);
             return createExpensePeriodOverridesPromise;
         }
+        public updateExpensePeriodOverrides(updateexpensePeriodOverrides) {
+            const updateExpensePeriodOverridesPromise = this.bulkAccountingGateway.updateExpensePeriodOverrides(updateexpensePeriodOverrides);
+            return updateExpensePeriodOverridesPromise;
+        }
 
         public UpdateGrantInfo(grantIds) {
             return this.bulkAccountingGateway.UpdateGrantInfo(grantIds);
+        }
+
+        public UpdateCancellationExpenseTreatment(grantIds) {
+            return this.bulkAccountingGateway.UpdateCancellationExpenseTreatment(grantIds);
         }
 
         public propToArray(data) {

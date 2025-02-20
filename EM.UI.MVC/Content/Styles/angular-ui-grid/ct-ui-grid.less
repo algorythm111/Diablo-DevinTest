@@ -122,8 +122,6 @@ input[type="text"].ui-grid-filter-input {
         opacity: initial;
     }
 
-    opacity: 0.1;
-
     &.ui-grid-row-selected::before,
     &.ui-grid-all-selected::before {
         opacity: initial;
@@ -301,6 +299,15 @@ list-page .custom-grid,
     > div[class^="checkbox"] {
         margin-top: 6px;
     }
+
+    input {
+        border-radius: 2px;
+
+        &.ng-invalid {
+            outline: @invalidValueOutline;
+            background-color: @invalidValueBackground;
+        }
+    }
 }
 
 .ui-grid-cell-contents:focus {
@@ -309,9 +316,10 @@ list-page .custom-grid,
 
 .checkbox-border {
     border-width: 1px;
-    border-color: #888;
+    border-color: @isw-border-gray;
     border-style: solid;
     border-radius: 3px;
+    transition: border 0.15s ease-in-out;
 }
 
 .ui-grid-row-header-cell {
@@ -324,8 +332,7 @@ list-page .custom-grid,
 }
 
 .ui-grid-selection-row-header-buttons {
-    opacity: 1;
-    color: white;
+    color: transparent;
     height: 17px !important;
     width: 17px !important;
     margin-left: 25px;
@@ -342,6 +349,7 @@ list-page .custom-grid,
     &.ui-grid-row-selected {
         background-color: @isw-primary-blue;
         border-color: @isw-primary-blue;
+        color: white;
 
         &:hover {
             outline: 2px solid @isw-state-blue-light;
@@ -479,13 +487,13 @@ select.ui-grid-filter-select {
 
 .ui-grid-all-selected {
     color: white;
-    background-color: #007ac9;
+    background-color: @isw-primary-blue;
     .checkbox-border;
     border-color: @isw-primary-blue;
 
     &:hover {
-        outline: 2px solid #a1d1ef;
-        background-color: #007ac9;
+        outline: 2px solid @isw-state-blue-light;
+        background-color: @isw-primary-blue;
     }
 }
 
@@ -614,7 +622,7 @@ div[ng-form=importStatusForm] .tabbedList .ui-grid {
 }
 
 div[ng-form=uploadStatusForm] .tabbedList .ui-grid-viewport,
-div[ng-form=importStatusForm] .tabbedList .ui-grid-viewport
+div[ng-form=importStatusForm] .tabbedList .ui-grid-viewport 
 {
     height: calc(100vh - 621px);
 }

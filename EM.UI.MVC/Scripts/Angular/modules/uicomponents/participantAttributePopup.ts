@@ -56,7 +56,7 @@ namespace uic {
                     let allDropdownValuesFromAPI = [];
                     eachItem.map(eachval =>
                         allDropdownValuesFromAPI.push({
-                            equityHolderAttributeValue: eachval.equityHolderAttributeValue,
+                            equityHolderAttributeValue: eachval.equityHolderAttributeValue ?? eachval.grantAttributeValue,
                             disabled: false
                         })
                     );
@@ -105,7 +105,7 @@ namespace uic {
             this.attributes.forEach((eachAttr) => {
                 let payload = { participantAttributeId: 0, participantAttributeValues: [] };
                 payload.participantAttributeId = eachAttr.participantAttributeId;
-                payload.participantAttributeValues = eachAttr.participantAttributeValues.map(eachval => eachval.equityHolderAttributeValue);
+                payload.participantAttributeValues = eachAttr.participantAttributeValues.map(eachval => eachval.equityHolderAttributeValue ?? eachval.grantAttributeValue);
                 participantAttributeDetails.push(payload);
             });
             return participantAttributeDetails;
@@ -121,7 +121,7 @@ namespace uic {
                 if (existingItem) {
                     const updatedValues = eachItem.participantAttributeValues.filter(value =>
                         !existingItem.participantAttributeValues.some(existingVal =>
-                            existingVal.equityHolderAttributeValue === value.equityHolderAttributeValue));
+                            existingVal.equityHolderAttributeValue === value.equityHolderAttributeValue || existingVal.grantAttributeValue === value.grantAttributeValue));
                     let disabledValues = eachItem.participantAttributeValues.filter(value => value.disabled);
 
                     if (updatedValues.length > 0 || disabledValues?.length > 0 || (eachItem.participantAttributeValues.length !==
@@ -129,7 +129,7 @@ namespace uic {
                         participantAttributeDetails.push({
                             participantAttributeId: eachItem.participantAttributeId,
                             participantAttributeValues: eachItem.participantAttributeValues.filter(eachval =>
-                                !eachval.disabled).map(item => item.equityHolderAttributeValue)
+                                !eachval.disabled).map(item => item.equityHolderAttributeValue ?? item.grantAttributeValue)
                         });
                     }
                     if (disabledValues.length === eachItem.participantAttributeValues.length) {
@@ -139,7 +139,7 @@ namespace uic {
                     participantAttributeDetails.push({
                         participantAttributeId: eachItem.participantAttributeId,
                         participantAttributeValues: eachItem.participantAttributeValues.filter(eachval =>
-                            !eachval.disabled).map(item => item.equityHolderAttributeValue)
+                            !eachval.disabled).map(item => item.equityHolderAttributeValue ?? item.grantAttributeValue)
                     });
                 }
                 eachItem.participantAttributeValues = eachItem.participantAttributeValues.filter(value => !value.disabled);

@@ -10,6 +10,7 @@ using EM.BusinessLogic.Users;
 using EM.BusinessLogic.Users.Enums;
 using EM.DTO.Brokers;
 using EM.DTO.Companies;
+using EM.DTO.FieldLevelRestriction;
 using EM.DTO.Users;
 using EM.Entities.Companies;
 using EM.Entities.DataAccess;
@@ -347,6 +348,7 @@ namespace EM.Entities.Repositories
 
             // Adding Masking Restriction Settings
             dto.MaskingRestrictions = new List<string>();
+            dto.AccessRestrictionConfigurations = new List<AccessRestrictionConfigurationDTO>();
 
             // Groups
             var groups = context.EMS_EQUITYHOLDER_MASK_USER_MAPPING
@@ -362,10 +364,22 @@ namespace EM.Entities.Repositories
                         .Join(context.EMS_EQUITYHOLDER_MASK_GROUP,
                             x => x.fv.GROUPID,
                             f => f.GROUPID,
-                            (x, f) => "g_" + f.NAME)
+                            (x, f) => new
+                            {
+                                component = "g_" + f.NAME,
+                                id = f.GROUPID,
+                                type = AccessRestrictionComponentType.Group.ToString(),
+                                restriction = x.fv.RESTRICTIONVALUE == "r" ? AccessRestrictionType.Mask.ToString() : AccessRestrictionType.Readonly.ToString()
+                            })
                         .Distinct()
                         .ToList();
-            dto.MaskingRestrictions.AddRange(groups);
+            dto.MaskingRestrictions.AddRange(groups.Select(g => g.component));
+            dto.AccessRestrictionConfigurations.AddRange(groups.Select(g => new AccessRestrictionConfigurationDTO
+            {
+                Id = g.id,
+                ComponentType = g.type,
+                RestrictionType = g.restriction
+            }));
 
             // Fields
             var fields = context.EMS_EQUITYHOLDER_MASK_USER_MAPPING
@@ -381,10 +395,22 @@ namespace EM.Entities.Repositories
                         .Join(context.EMS_EQUITYHOLDER_MASK_FIELD.Where(x => x.GROUPID == 11 || x.GROUPID == 12 || x.GROUPID == 13 || x.GROUPID == 14 || x.GROUPID == 82),//GroupId-82 represent to Name group which include FirstName, LastName & MiddleName under profile hierarchy.
                             x => x.fv.FIELDID,
                             f => f.FIELDID,
-                            (x, f) => "f_" + f.DISPLAYNAME)
+                            (x, f) => new
+                            {
+                                component = "f_" + f.DISPLAYNAME,
+                                id = f.FIELDID,
+                                type = AccessRestrictionComponentType.Field.ToString(),
+                                restriction = x.fv.RESTRICTIONVALUE == "r" ? AccessRestrictionType.Mask.ToString() : AccessRestrictionType.Readonly.ToString()
+                            })
                         .Distinct()
                         .ToList();
-            dto.MaskingRestrictions.AddRange(fields);
+            dto.MaskingRestrictions.AddRange(fields.Select(f => f.component));
+            dto.AccessRestrictionConfigurations.AddRange(fields.Select(f => new AccessRestrictionConfigurationDTO
+            {
+                Id = f.id,
+                ComponentType = f.type,
+                RestrictionType = f.restriction
+            }));
 
 
             // Equityholder Attributes

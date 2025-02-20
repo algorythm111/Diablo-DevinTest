@@ -4,7 +4,7 @@
 
     //Injection notation needed for proper minification
     ctrlFn.$inject = ["participantSvc", "$scope", "uiAlertsService", "$confirm", "$window", "$sessionStorage", "$localStorage", "$state", "$uibModal", "$q", "participantGatewaySvc", "roleEnum", "customModalTemplateProvider"];
-    function ctrlFn(participantSvc, $scope, uiAlertsService: uic.UiAlertsService, $confirm, $window, $sessionStorage, $localStorage, $state, $uibModal, $q, participantGatewaySvc, roleEnum, customModalTemplateProvider) {
+    function ctrlFn(participantSvc, $scope, uiAlertsService: uic.UiAlertsService, $confirm: IConfirmFactory, $window, $sessionStorage, $localStorage, $state, $uibModal: ng.ui.bootstrap.IModalService, $q: ng.IQService, participantGatewaySvc, roleEnum, customModalTemplateProvider) {
         var vm = this;
         //vm.isLoading = false;
         vm.isoCount = 0;
@@ -75,7 +75,6 @@
             // clear errors
             uiAlertsService.clearAlerts();
 
-
             // check validation            
             var isValid = vm.participantService.validationContext.isValid();
 
@@ -106,16 +105,19 @@
                     var fieldTitles = [];
                     var isAllAsOfDatesValid = isValidAsOfDates(vm.participantService.equityHolder, fieldTitles);
                     if (isAllAsOfDatesValid) {
+                        showTerminationAlerts().then(() => {
+                            showEmploymentChangeAlert().then(() => {
+                                vm.participantService.equityHolder.residentialAddress.addressType = 'residential';
+                                vm.participantService.equityHolder.businessAddress.addressType = 'work';
+                                vm.participantService.validationContext.persistTabErrors = false;
+                                vm.shouldExitAfterOperation = shouldExit;
+                                uiAlertsService.addInfo("Saving...");
 
-                        vm.participantService.equityHolder.residentialAddress.addressType = 'residential';
-                        vm.participantService.equityHolder.businessAddress.addressType = 'work';
-                        vm.participantService.validationContext.persistTabErrors = false;
-                        vm.shouldExitAfterOperation = shouldExit;
-                        uiAlertsService.addInfo("Saving...");
-
-                        vm.updateParticipant();
-                        vm.participantService.applyRetirementDatetoAllGrants = false;
-                        vm.participantService.applyTaxRetirementDatetoAllGrants = false;
+                                vm.updateParticipant();
+                                vm.participantService.applyRetirementDatetoAllGrants = false;
+                                vm.participantService.applyTaxRetirementDatetoAllGrants = false;
+                            });
+                        });
                     } else {
 
                         vm.participantService.validationContext.persistTabErrors = true;
@@ -377,85 +379,61 @@
             });
         }
 
-        $scope.showEmploymentChangeAlert = function (value) {
-            uiAlertsService.clearAlerts();
-
-            if (vm.isoCount > 0) {
-                var uibModalInsance = $uibModal.open({
+        const showEmploymentChangeAlert = function () {
+            if (vm.participantService.equityHolder.equityHolderCompanyInfo.relationship === "Non-Employee" && vm.participantService.isEmployee && vm.isoCount > 0) {
+                const uibModalInsance = $uibModal.open({
                     templateUrl: "/em/Areas/Administration/Angular/Participants/admin.part.modal.employmentRelationConfirm.html",
                     controller: "employmentRelationConfirmController",
                     controllerAs: "ctrl",
                     size: "sm"
                 });
-                uibModalInsance.result.then(function (result) {
-                    if (result && value === "save")
-                        vm.persistParticipant(false);
-                    if (result && value === "saveandexit")
-                        vm.persistParticipant(true);
-                });
+                return uibModalInsance.result;
+            } else {
+                return $q.resolve();
             }
         }
 
-        vm.saveParticipant = function () {
-            if (vm.participantService.latestStatus !== 'Terminated' && vm.participantService.equityHolder.equityHolderCompanyInfo.status === "Terminated") {
-                const confirmText = "Transferee Grant participant will also be terminated. <br /> Click OK to proceed or Cancel to return.";
-                const confirmTextSize = "sm";
-                const confirmTitleText = "Please Note";
-                const confirm = $confirm(
-                    { text: confirmText, title: confirmTitleText },
-                    { size: confirmTextSize, template: customModalTemplateProvider.template }
-                );
-                confirm.then(() => {
-                    var uibModalInsance = $uibModal.open({
-                        templateUrl:
-                            "/em/Areas/Administration/Angular/Participants/admin.part.modal.cancellationNotificaton.html",
-                        controller: "cancellationNotification",
-                        controllerAs: "ctrl",
-                        size: "part-canc"
-                    });
-                    uibModalInsance.result.then(function (result) {
-                        if (result) {
-                            if (vm.participantService.equityHolder.equityHolderCompanyInfo.relationship === "Non-Employee" && vm.participantService.isEmployee && vm.isoCount > 0) {
-                                $scope.showEmploymentChangeAlert("save");
-                            } else {
-                                vm.persistParticipant(false);
-                            }
-                        }
-                    });
-                });
-            } else {
-                if (vm.participantService.equityHolder.equityHolderCompanyInfo.relationship === "Non-Employee" && vm.participantService.isEmployee && vm.isoCount > 0) {
-                    $scope.showEmploymentChangeAlert("save");
-                } else {
-                    vm.persistParticipant(false);
-                }
-            }
+        const showTerminationOverride = () => {
+            const equityHolder = vm.participantService.equityHolder as admin.participants.IEquityHolder;
+
+            const modal = $uibModal.open({
+                templateUrl: '/em/Areas/Administration/Angular/Participants/admin.part.modal.termOverride.html',
+                controller: 'participantTermOverrideController',
+                controllerAs: 'ctrl',
+                backdrop: 'static',
+                keyboard: false,
+                size: 'ppt-term-override',
+                resolve: {
+                    equityHolder: () => vm.participantService.equityHolder,
+                },
+            });
+
+            return modal.result.then((data: admin.participants.ITerminationOverrideItem[]) => {
+                equityHolder.terminationOverrides = data;
+                return $q.resolve();
+            });
         };
 
-        vm.saveParticipantAndExit = function () {
+        const showTerminationAlerts = () => {
             if (vm.participantService.latestStatus !== 'Terminated' && vm.participantService.equityHolder.equityHolderCompanyInfo.status === "Terminated") {
-                var uibModalInsance = $uibModal.open({
+                const uibModalInsance = $uibModal.open({
                     templateUrl:
-                        "/em/Areas/Administration/Angular/Participants/admin.part.modal.cancellationNotificaton.html",
-                    controller: "cancellationNotification",
+                        "/em/Areas/Administration/Angular/Participants/admin.part.modal.terminationNotice.html",
+                    controller: "terminationNoticeController",
                     controllerAs: "ctrl",
-                    size: "part-canc"
-                });
-                uibModalInsance.result.then(function (result) {
-                    if (result) {
-                        if (vm.participantService.equityHolder.equityHolderCompanyInfo.relationship === "Non-Employee" && vm.participantService.isEmployee && vm.isoCount > 0) {
-                            $scope.showEmploymentChangeAlert("saveandexit");
-                        } else {
-                            vm.persistParticipant(true);
-                        }
+                    size: "md",
+                    resolve: {
+                        showTermOverrideCheckbox: () => vm.participantService.equityHolder.equityHolderCompanyInfo.terminationTypeId > 459,
                     }
                 });
+                return uibModalInsance.result.then((result) => {
+                    if (result) {
+                        return showTerminationOverride();
+                    }
+                    return $q.resolve();
+                });
             } else {
-                if (vm.participantService.equityHolder.equityHolderCompanyInfo.relationship === "Non-Employee" && vm.participantService.isEmployee && vm.isoCount > 0) {
-                    $scope.showEmploymentChangeAlert("saveandexit");
-                } else {
-                    vm.persistParticipant(true);
-                }
+                return $q.resolve();
             }
         };
 
@@ -481,13 +459,13 @@
         vm.actionList = [
             {
                 displayName: "Save",
-                action: vm.saveParticipant,
+                action: () => vm.persistParticipant(false),
                 safeForReadOnly: false,
                 disabled: () => !vm.participantService.isInitialized.initialized,
             },
             {
                 displayName: "Save & Exit",
-                action: vm.saveParticipantAndExit,
+                action: () => vm.persistParticipant(true),
                 safeForReadOnly: false,
                 disabled: () => !vm.participantService.isInitialized.initialized,
             },
@@ -519,8 +497,7 @@
             var earliestHireStatusTime = equityHolderCompanyInfo.earliestHireStatusAsOf.getTime();
 
             // for profile tab
-            if(!vm.participantService.isComponentMasked('f_COMPENSATION SOURCE'))
-            {
+            if (!vm.participantService.isComponentMasked('f_COMPENSATION SOURCE')) {
                 var compensationSourceAsOf = equityHolderHolderInfo.compensationSourceAsOf;
                 if (compensationSourceAsOf) {
                     compensationSourceAsOf.setHours(0, 0, 0, 0);
@@ -531,8 +508,7 @@
                 }
             }
 
-            if(!vm.participantService.isComponentMasked('f_CITIZENSHIP'))
-            {
+            if (!vm.participantService.isComponentMasked('f_CITIZENSHIP')) {
                 var citizenshipAsOf = equityHolderHolderInfo.citizenshipAsOf;
                 if (citizenshipAsOf) {
                     citizenshipAsOf.setHours(0, 0, 0, 0);
@@ -543,7 +519,7 @@
                 }
             }
 
-            if(!vm.participantService.isComponentMasked('f_EXERCISE TAX TREATMENT')){
+            if (!vm.participantService.isComponentMasked('f_EXERCISE TAX TREATMENT')) {
                 var exerciseTaxTreatmentAsOf = equityHolderHolderInfo.exerciseTaxTreatmentAsOf;
                 if (exerciseTaxTreatmentAsOf) {
                     exerciseTaxTreatmentAsOf.setHours(0, 0, 0, 0);
@@ -554,8 +530,7 @@
                 }
             }
 
-            if(!vm.participantService.isComponentMasked('f_HOME COUNTRY'))
-            {
+            if (!vm.participantService.isComponentMasked('f_HOME COUNTRY')) {
                 var homeCountryAsOf = equityHolderHolderInfo.homeCountryAsOf;
                 if (homeCountryAsOf) {
                     homeCountryAsOf.setHours(0, 0, 0, 0);
@@ -566,8 +541,7 @@
                 }
             }
 
-            if(vm.participantService.isComponentMasked('f_HOST COUNTRY'))
-            {
+            if (vm.participantService.isComponentMasked('f_HOST COUNTRY')) {
                 var hostCountryAsOf = equityHolderHolderInfo.hostCountryAsOf;
                 if (hostCountryAsOf) {
                     hostCountryAsOf.setHours(0, 0, 0, 0);
@@ -578,8 +552,7 @@
                 }
             }
 
-            if(!vm.participantService.isComponentMasked('f_EXPATRIATE TAX STATUS'))
-            {
+            if (!vm.participantService.isComponentMasked('f_EXPATRIATE TAX STATUS')) {
                 var expatriateTaxStatusAsOf = equityHolderHolderInfo.expatriateTaxStatusAsOf;
                 if (expatriateTaxStatusAsOf) {
                     expatriateTaxStatusAsOf.setHours(0, 0, 0, 0);
@@ -590,8 +563,7 @@
                 }
             }
 
-            if(!vm.participantService.isComponentMasked('f_ANNUAL SALARY'))
-            {
+            if (!vm.participantService.isComponentMasked('f_ANNUAL SALARY')) {
                 var annualSalaryAsOf = equityHolderHolderInfo.annualSalaryAsOf;
                 if (annualSalaryAsOf) {
                     annualSalaryAsOf.setHours(0, 0, 0, 0);
@@ -602,8 +574,7 @@
                 }
             }
 
-            if(!vm.participantService.isComponentMasked('f_STATUS'))
-            {
+            if (!vm.participantService.isComponentMasked('f_STATUS')) {
                 var statusAsOf = equityHolderCompanyInfo.statusAsOf;
                 statusAsOf.setHours(0, 0, 0, 0);
                 if (statusAsOf.getTime() < earliestHireStatusTime) {
@@ -614,8 +585,7 @@
                 }
             }
 
-            if(!vm.participantService.isComponentMasked('f_RELATIONSHIP'))
-            {
+            if (!vm.participantService.isComponentMasked('f_RELATIONSHIP')) {
                 var relationshipAsOf = equityHolderHolderInfo.relationshipAsOf;
                 if (relationshipAsOf) {
                     relationshipAsOf.setHours(0, 0, 0, 0);
@@ -627,9 +597,8 @@
             }
 
             // for employment tab
-            if(vm.participantService.isComponentMasked('g_Employment'))
-            { return isValidAsOfDate; }
-                
+            if (vm.participantService.isComponentMasked('g_Employment')) { return isValidAsOfDate; }
+
             var isBlackoutInsiderAsOf = equityHolderCompanyInfo.isBlackoutInsiderAsOf;
             if (isBlackoutInsiderAsOf) {
                 isBlackoutInsiderAsOf.setHours(0, 0, 0, 0);

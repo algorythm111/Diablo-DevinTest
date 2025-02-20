@@ -3,7 +3,6 @@ using EM.BusinessLogic.Documents.DocPackages;
 using EM.BusinessLogic.Documents.Envelopes;
 using EM.BusinessLogic.Documents.Links;
 using EM.BusinessLogic.Documents.Recipients;
-using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.DTO.Common;
 using EM.DTO.Documents;
@@ -11,7 +10,6 @@ using EM.DTO.Documents.Enums;
 using EM.DTO.Documents.Envelopes;
 using EM.DTO.Documents.PackageLinkDetail;
 using EM.DTO.Lookup;
-using Hangfire;
 using System;
 using System.Collections.Generic;
 using System.Threading;
@@ -115,7 +113,6 @@ namespace EM.BusinessLogic.Interfaces.Services
         bool AuthorizeRequest(IEnumerable<(string digest, string keyName)> digests, string body);
         ISaveResult ProcessEnvelopeRecipientStatus(int companyId, int envelopeRecipientId, int equityHolderId, RecipientStatus recipientStatus, int userId, int roleId);
         void ProcessEnvelopeWebhook(string requestBody);
-        [Queue(JobNames.EMQueueId)]
         void ProcessEnvelopeEvents();
         EnvelopeDetailDTO GetEnvelopeDetail(int companyId, int envleopeId);
         List<EnvelopeDocumentDTO> GetEnvelopeDocuments(int companyId, int envelopeId);
@@ -136,7 +133,6 @@ namespace EM.BusinessLogic.Interfaces.Services
         ISaveResult EnqueuePackageRelease(IEnumerable<int> packageIds, int companyId, int userId, int roleId);
         ISaveResult EnqueueReminderNotifications(List<int> packageIds, List<int> envelopeIds, int companyId, int userId, int roleId);
 
-        [Queue(JobNames.EMQueueId)]
         void ProcessEnvelopeReleaseQueue();
         void VoidEnvelopeJob(int envelopeId, string userMessage);
         void ReleasePackageJob(int packageId, int companyId, int userId, int roleId);

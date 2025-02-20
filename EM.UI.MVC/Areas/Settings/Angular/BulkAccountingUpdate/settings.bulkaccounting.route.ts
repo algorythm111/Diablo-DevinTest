@@ -40,6 +40,15 @@
                         currentContext.set('SETTINGS.BULKACCOUNTINGUPDATE.SERVICEPERIODOVERRIDES');
                     }
                 });
+            this.$stateProvider.state("cancellationExpenseTreatment",
+                {
+                    url: "/cancellationExpenseTreatment",
+                    templateUrl: '/EM/Areas/Settings/Angular/BulkAccountingUpdate/CancellationExpenseTreatment/settings.bulkaccounting.cancellationexpensetreatment.tmpl.list.html',
+                    controller: "cancellationExpenseTreatmentController as ctrl",
+                    onEnter: function () {
+                        currentContext.set('SETTINGS.BULKACCOUNTINGUPDATE.CANCELLATIONEXPENSETREATMENT');
+                    }
+                });
         }
 
     }

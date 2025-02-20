@@ -1,0 +1,23 @@
+﻿using System;
+
+
+namespace EM.DTO.BulkAccountingUpdate.Override
+{
+    /// <summary>
+    /// This class represent all data-points for cancellation expense treatment
+    /// </summary>
+    public class CancellationExpenseTreatmentDTO : BaseBulkAccountingOverrideDTO
+    {
+        public decimal? CancellationId { get; set; }
+        public string TransactionCode { get; set; }
+        public string ClientSequenceNumber { get; set; }
+        public DateTime? CancellationDate { get; set; }
+        public decimal SharesCancelled { get; set; }
+        public string CancellationReason { get; set; }
+        public string ExpenseTreatment { get; set; }
+        public DateTime? EffectiveDate { get; set; }
+        public decimal TransanctionNumber { get; set; }
+        public DateTime? VestDate { get; set; }
+        public decimal? DESharesCancelled { get; set; }
+    }
+}

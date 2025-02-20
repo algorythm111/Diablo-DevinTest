@@ -11,6 +11,7 @@
         me.alerts = [];
         me.accountingOptions = [];
         me.showPIU = $localStorage.userProfileLocal.showPIU;
+        me.accessRestrictionConfigurations = $localStorage.userProfileLocal.accessRestrictionConfigurations;
 
         me.massageOptionsData = function(data) {
             Object.keys(data).forEach(function (typeOfOption) {

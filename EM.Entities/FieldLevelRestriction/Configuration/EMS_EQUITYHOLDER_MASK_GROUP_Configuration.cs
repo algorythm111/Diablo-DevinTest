@@ -33,6 +33,9 @@ namespace EM.Entities.FieldLevelRestriction.Configuration
                 .HasMaxLength(1)
                 .IsRequired();
 
+            Property(e => e.ROUTE)
+                .HasColumnName("ROUTE");
+
         }
     }
 }

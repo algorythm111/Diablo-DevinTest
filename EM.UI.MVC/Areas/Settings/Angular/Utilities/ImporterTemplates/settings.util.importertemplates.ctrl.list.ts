@@ -508,6 +508,23 @@
                 });
         }
 
+        if (userProfile.grantTransfersEnabled) {
+            vm.data.push(
+                {
+                    type: "Transfer Grants",
+                    templateName: "Transfer Awards",
+                    fileName: "transferaward.txt",
+                    abstract: "Used to transfer awards."
+                });
+            vm.data.push(
+                {
+                    type: "Transfer Grants",
+                    templateName: "Transfer Options",
+                    fileName: "transferoption.txt",
+                    abstract: "Used to transfer options."
+                });
+        }
+
         //Validate the multicurrency flag.
         if (!userProfile.companyCurrencySettings?.allowMultiCurrency) {
             vm.data = _.filter(vm.data,
