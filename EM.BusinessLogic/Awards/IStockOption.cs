@@ -28,7 +28,7 @@ namespace EM.BusinessLogic.Awards
         decimal? OriginalSharesGranted { get; set; }
         decimal? MarketPriceAtAward { get; set; } // add this for list page
         decimal? ISO422ID { get; set; }
-
+        List<TerminationOverride> TerminationOverrides { get; set; }
         ISaveResult Save(IAwardRepository repo, IAwardValidationRepository valRepo, IPlanRepository planRepo, int userId, int companyId);
         ISaveResult Cancel(IAwardRepository repo, int companyId, int userId, DateTime cancelDate);
         ISaveResult Cancel(IAwardRepository repo, int companyId, int userId, Cancellation cancellation);

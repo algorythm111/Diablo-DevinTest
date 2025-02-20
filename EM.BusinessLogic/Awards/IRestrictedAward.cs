@@ -35,6 +35,7 @@ namespace EM.BusinessLogic.Awards
         decimal UnvestedShares { get; }
         decimal? GrantPrice { get; set; }
         bool IsHybridModel { get; set; }
+        List<TerminationOverride> TerminationOverrides { get; set; }
 
         ISaveResult Save(IAwardRepository repo, IAwardValidationRepository valRepo, IPlanRepository planRepo, int userId, int companyId);
         ISaveResult Cancel(IAwardRepository repo, int companyId, int userId, int roleId, DateTime cancelDate, decimal sharesToCancel);
