@@ -199,12 +199,14 @@
 
             const dateMappingFields = this.tableRows.filter(x => x.selectedMappingField && x.selectedMappingField.type === 'D');
             const missingFormatDateFields = dateMappingFields.filter(x => !x.format);
-            
-            if (missingFormatDateFields)
-                errorMessages.push(`Missing date format for mapping fields: ${missingFormatDateFields.map(x => x.fieldName).join(', ')}`);
 
-            const incorrectFormatDateFields: string[] = [];
-            //dateMappingFields.forEach
+            if (missingFormatDateFields.length > 0)
+                errorMessages.push(`Missing date format for mapping fields: ${missingFormatDateFields.map(x => x.fieldName).join(', ')}`);
+            else {
+                const incorrectFormatDateFields = dateMappingFields.filter(x => !moment(moment(new Date()).format(x.format), x.format, true).isValid());
+                if (incorrectFormatDateFields.length > 0)
+                    errorMessages.push(`Invalid date format for mapping fields: ${incorrectFormatDateFields.map(x => x.fieldName).join(', ')}`);
+            }
 
 
             // Validate Required Fields
