@@ -15,6 +15,7 @@ namespace admin.status {
             "statusGateway",
             "$scope",
             "$uibModalInstance",
+            "equityHolderAttributeGatewaySvc",
             "gatewaySvc",
             "cImplog",
             "$confirm"
@@ -23,6 +24,7 @@ namespace admin.status {
             private readonly statusGateway,
             private readonly $scope: ng.IScope,
             private readonly $uibModalInstance: ng.ui.bootstrap.IModalInstanceService,
+            private readonly equityHolderAttributeGatewaySvc,
             private readonly gatewaySvc,
             private readonly cImplog: CImpLog,
             private readonly $confirm
@@ -63,10 +65,10 @@ namespace admin.status {
                             return;
                         });
                     this.$uibModalInstance.close(null);
-                    return this.statusGateway.getEquityHolderAttributes()
+                    return this.equityHolderAttributeGatewaySvc.getEquityHolderAttributes()
                 }
             }).then((result) => {
-                if (result && result.value) {
+                if (result && result.data) {
                     this.equityHolderAttributeMappingField = result.data;
                 }
             });
@@ -199,7 +201,7 @@ namespace admin.status {
                         columnOrder: x.columnOrder,
                         title: x.title,
                         updateWithNull: x.updateWithNull,
-                        isEquityHolderAttribute: x.selectedEquityHolderAttributeMappingField ? true : false,
+                        isEquityHolderAttribute: x.selectedEquityHolderAttributeMappingField,
                         equityHolderAttributeId: x.selectedEquityHolderAttributeMappingField?.id
                     };
                 }),

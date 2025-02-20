@@ -7,6 +7,6 @@
         public string Title { get; set; }
         public string Format { get; set; }
         public bool UpdateWithNull { get; set; }
-        public int? EquityHolderAttributeId { get; set; }
+        public decimal? EquityHolderAttributeId { get; set; }
     }
 }

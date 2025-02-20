@@ -63,7 +63,7 @@
                                 </div>
                                 <div class="row form-group" ng-show="tableRow.selectedMappingField && tableRow.selectedMappingField.isEquityHolderAttribute">
                                     <div class="col-xs-12">
-                                        <input type="text" name="participant-attribute-field-map-{{$index}}" id="participant-attribute-field-map-{{$index}}" ng-model="tableRow.selectedEquityHoldeAttributeMappingField" ng-change="" placeholder="Select a Participant Attribute Field..."
+                                        <input type="text" name="participant-attribute-field-map-{{$index}}" id="participant-attribute-field-map-{{$index}}" ng-model="tableRow.selectedEquityHoldeAttributeMappingField" placeholder="Select a Participant Attribute Field..."
                                                uib-typeahead="equityHolderAttributeMappingField as equityHolderAttributeMappingField.name for equityHolderAttributeMappingField in ctrl.equityHolderAttributeMappingField | filter:{name:$viewValue}" typeahead-select-on-exact="true"
                                                class="form-control" typeahead-show-hint="true" typeahead-min-length="0" autocomplete="off">
                                     </div>

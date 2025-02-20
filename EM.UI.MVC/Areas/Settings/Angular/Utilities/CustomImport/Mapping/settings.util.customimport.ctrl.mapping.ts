@@ -20,6 +20,7 @@
             '$state',
             '$scope',
             'customImportGateway',
+            'equityHolderAttributeSvc',
             '$confirm',
             'uiAlertsService'
         ];
@@ -29,7 +30,8 @@
             private utilitiesMainSvc: utilities.MainUtilitiesService,
             private $state: ng.ui.IStateService,
             private $scope: ng.IScope,
-            private customImportGateway: ISettingsUtilitiesCustomImportGateway,
+            private customImportGateway: ISettingsUtilitiesCustomImportGateway, 
+            private equityHolderAttributeSvc: utilities.EquityHolderAttributeService,
             private $confirm: IConfirmFactory,
             private uiAlertsService: uic.UiAlertsService
         ) {
@@ -148,9 +150,9 @@
                         this.existingFileTypes = result.value;
                     });
                     let getMappingFieldsResponse = await this.customImportGateway.getMappingFields(this.fileType.id);
-                    let equityHolderAttributeMappingField = await this.customImportGateway.getEquityHolderAttributes();
+                    let equityHolderAttributes = await this.equityHolderAttributeSvc.getEquityHolderAttributes();
                     this.mappingFields = getMappingFieldsResponse.value;
-                    this.equityHolderAttributeMappingField = equityHolderAttributeMappingField.data;
+                    this.equityHolderAttributeMappingField = equityHolderAttributes .data;
                 } catch (e) {
                     this.uiAlertsService.createErrorAlert(e);
                 } finally {
