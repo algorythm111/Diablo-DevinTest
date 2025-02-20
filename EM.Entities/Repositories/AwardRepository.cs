@@ -1459,7 +1459,8 @@ namespace EM.Entities.Repositories
                             cancelEntity.CANCELLATIONDATE = cancellation.CancellationDate.Date;
                             cancelEntity.SHARESCANCELLED = 0;
                             cancelEntity.DESHARESCANCELLED = 0;
-                            cancelEntity.CANCELLATIONREASON = "CANC";
+                            var cancellationReason = cancellation.VestingSegments.First(x => x.VestDate == segment.seglist.VestDate).CancellationReason == CancellationReason.Transfer ? awardEnumTranslator.TranslateCancellationReason(CancellationReason.Transfer) : "CANC";
+                            cancelEntity.CANCELLATIONREASON = cancellationReason;
                             cancelEntity.ENTRYDATE = cancellation.EffectiveDate.Date;
                             cancelEntity.CLIENTSEQUENCENO = null;
                             cancelEntity.LASTMODDATETIME = DateTime.Now;
