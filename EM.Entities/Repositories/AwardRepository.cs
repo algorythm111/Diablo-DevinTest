@@ -6567,19 +6567,6 @@ namespace EM.Entities.Repositories
 
                     award.PlanProvisionOverride.TerminationOverrides = GetStockOptionTermConfigs(awardId.Value, award.PlanId, companyId, entity.AwardType);
 
-                    var overrideRows = context.EMS_OPT_TERM_OVR
-                        .Where(o => o.GRANTID == entity.Id)
-                        .Select(o => new TerminationOverride
-                        {
-                            AsOfDate = o.ASOFDATE,
-                            SharesToCancel = o.SHARESCANCELLED,
-                            OptionExpirationDate = o.EXPIRATIONDATE,
-                            AccelerateVesting = (o.ACCELVEST == "Y"),
-                        })
-                        .ToList();
-
-                    award.TerminationOverrides = overrideRows;
-
                     var stockOption = award as IPerformanceStockOption;
                     if (stockOption != null)
                     {
@@ -7668,18 +7655,6 @@ namespace EM.Entities.Repositories
                         connectorKeyValues.Add(code);
                         award.ConnectorKeyValues = connectorKeyValues;
                     }
-
-                    var overrideRows = context.EMS_RS_TERM_OVR
-                        .Where(o => o.RSAWARDID == entity.Id)
-                        .Select(o => new TerminationOverride
-                        {
-                            AsOfDate = o.ASOFDATE,
-                            SharesToCancel = o.SHARESCANCELLED,
-                            AccelerateVesting = (o.ACCELVEST == "Y"),
-                        })
-                        .ToList();
-
-                    award.TerminationOverrides = overrideRows;
 
                     // only load award labels for single awards as it is a very expensive operation
                     var modificationLinks = GetModificationLinks(awardId.ToInt(), "R");
