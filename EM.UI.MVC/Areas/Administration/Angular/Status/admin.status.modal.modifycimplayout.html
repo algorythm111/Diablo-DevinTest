@@ -69,14 +69,6 @@
                                         <input type="checkbox" ng-model="tableRow.updateWithNull" name="blank-{{$index}}" id="blank-{{$index}}">
                                         <label for="blank-{{$index}}">If blank, overwrite existing data with blank values</label>
                                     </div>
-                                    <div class="row form-group" ng-show="tableRow.selectedMappingField && tableRow.selectedMappingField.isEquityHolderAttribute">
-                                        <div class="col-xs-4 col-md-3">
-                                            <label for="date-format">As Of Date</label>
-                                        </div>
-                                        <div class="col-xs-8 col-md-9">
-                                            <date-picker-input input-id="asOfDate" input-name="asOfDate" date-model="tableRow.asOfDate"></date-picker-input>
-                                        </div>
-                                    </div>
                                 </div>
                             </td>
                         </tr>

@@ -201,7 +201,6 @@ namespace admin.status {
                         columnOrder: x.columnOrder,
                         title: x.title,
                         updateWithNull: x.updateWithNull,
-                        isEquityHolderAttribute: x.selectedEquityHolderAttributeMappingField,
                         equityHolderAttributeId: x.selectedEquityHolderAttributeMappingField?.id
                     };
                 }),
