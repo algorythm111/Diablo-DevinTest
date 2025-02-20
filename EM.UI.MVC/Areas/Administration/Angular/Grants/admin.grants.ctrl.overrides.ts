@@ -12,6 +12,7 @@
         public RSFVSection = { open: true };
         public spoSection = { open: true };
         public grantDetailSection = { open: true };
+        public termOverrides = { open: true };
 
         public selectedExpenses = [];
         public selectedForfeitureRates = [];
@@ -39,7 +40,7 @@
             "uiAlertsService",
             "validationService",
             "uiGridConstants",
-            "$localStorage"
+            "$localStorage",
         ];
 
         constructor(
@@ -48,7 +49,7 @@
             private readonly uiAlertsService: uic.UiAlertsService,
             private readonly validationService: ValidationService,
             private readonly uiGridConstants: uiGrid.IUiGridConstants,
-            private readonly $localStorage: LocalStorageService
+            private readonly $localStorage: LocalStorageService,
         ) {
             this.fasOrIrsfExpenseRewrite = $localStorage.userProfileLocal.fasOrIrsfExpenseRewrite;
             this.setupDataForOverrides();
@@ -69,6 +70,7 @@
             this.spoSection.open = value;
             this.grantDetailSection.open = value;
             this.RSFVSection.open = value;
+            this.termOverrides.open = value;
         }
 
         // expense delete functions
@@ -163,7 +165,7 @@
                     else if ((this.newOptionFVO.trancheEndDate != null && this.optionFVOGridOptions.data[i].trancheEndDate == null) || (this.newOptionFVO.trancheEndDate == null && this.optionFVOGridOptions.data[i].trancheEndDate != null)) {
                         trancheDateCheck = false;
                     }
-                    if (this.fasOrIrsfExpenseRewrite == false && new Date(this.optionFVOGridOptions.data[i].asOfDate).getTime()   === newOverrideTime && trancheDateCheck) {
+                    if (this.fasOrIrsfExpenseRewrite == false && new Date(this.optionFVOGridOptions.data[i].asOfDate).getTime() === newOverrideTime && trancheDateCheck) {
                         this.uiAlertsService.warning("An override already exists for that date. The existing record must be deleted to add a new record for that date.");
                         return;
                     }
@@ -529,7 +531,7 @@
                     minWidth: 100
                 }
             ] as uiGrid.IColumnDef[];
-            
+
             if (this.fasOrIrsfExpenseRewrite == false) {
                 options.pop();
             }
@@ -604,8 +606,8 @@
             ] as uiGrid.IColumnDef[];
         }
 
-        private getAccountingStandardGroupOptions (){
-            return [                
+        private getAccountingStandardGroupOptions() {
+            return [
                 {
                     id: "FAS",
                     value: "FAS"

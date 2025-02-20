@@ -54,9 +54,20 @@
                             <th class="index" scope="row">{{$index + 1}}</th>
                             <td class="col-xs-4 field-name" title="{{tableRow.fieldName}}">{{tableRow.fieldName}}</td>
                             <td class="col-xs-4">
-                                <input type="text" name="field-map-{{$index}}" id="field-map-{{$index}}" ng-model="tableRow.selectedMappingField" ng-change="" placeholder="Select Mapping Field..."
-                                       uib-typeahead="mappingField as mappingField.fieldName for mappingField in ctrl.mappingFields | filter:{fieldName:$viewValue}" typeahead-select-on-exact="true"
-                                       class="form-control" typeahead-show-hint="true" typeahead-min-length="0" autocomplete="off">
+                                <div class="row form-group">
+                                    <div class="col-xs-12">
+                                        <input type="text" name="field-map-{{$index}}" id="field-map-{{$index}}" ng-model="tableRow.selectedMappingField" ng-change="" placeholder="Select Mapping Field..."
+                                               uib-typeahead="mappingField as mappingField.fieldName for mappingField in ctrl.mappingFields | filter:{fieldName:$viewValue}" typeahead-select-on-exact="true"
+                                               class="form-control" typeahead-show-hint="true" typeahead-min-length="0" autocomplete="off">
+                                    </div>
+                                </div>
+                                <div class="row form-group" ng-show="tableRow.selectedMappingField && tableRow.selectedMappingField.isEquityHolderAttribute">
+                                    <div class="col-xs-12">
+                                        <input type="text" name="participant-attribute-field-map-{{$index}}" id="participant-attribute-field-map-{{$index}}" ng-model="tableRow.selectedEquityHoldeAttributeMappingField" placeholder="Select a Participant Attribute Field..."
+                                               uib-typeahead="equityHolderAttributeMappingField as equityHolderAttributeMappingField.name for equityHolderAttributeMappingField in ctrl.equityHolderAttributeMappingField | filter:{name:$viewValue}" typeahead-select-on-exact="true"
+                                               class="form-control" typeahead-show-hint="true" typeahead-min-length="0" autocomplete="off">
+                                    </div>
+                                </div>
                             </td>
                             <td class="col-xs-4">
                                 <div class="additional-information-cell">
@@ -73,14 +84,6 @@
                                     <div class="blank form-group checkbox checkbox-default" ng-show="ctrl.shouldShowOverwriteExistingDataCheckbox(tableRow.selectedMappingField)">
                                         <input type="checkbox" ng-model="tableRow.updateWithNull" name="blank-{{$index}}" id="blank-{{$index}}">
                                         <label for="blank-{{$index}}">If blank, overwrite existing data with blank values</label>
-                                    </div>
-                                    <div class="row form-group" ng-show="tableRow.selectedMappingField && tableRow.selectedMappingField.isParticipantAttribute">
-                                        <div class="col-xs-4 col-md-3">
-                                            <label for="date-format">As Of Date</label>
-                                        </div>
-                                        <div class="col-xs-8 col-md-9">
-                                            <date-picker-input input-id="asOfDate" input-name="asOfDate" date-model="tableRow.asOfDate"></date-picker-input>
-                                        </div>
                                     </div>
                                 </div>
                             </td>

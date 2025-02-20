@@ -3598,7 +3598,7 @@ namespace EM.Entities.Repositories
                 PerformanceOption =
                 context.BS__EMS_OPTION_GRANTS.Where(
                     a => a.PERFSCHEDULEID == x.PERFSCHEDULEID && a.COMPANYID == companyId).ToList(),
-                HybridBanking = 
+                HybridBanking =
                 context.EMS_RS_PERFHYBRID_SCHEDULES.Where(
                     a => a.PERFSCHEDULEID == x.PERFSCHEDULEID || a.PARENTPERFSCHEDULEID == x.PERFSCHEDULEID).ToList(),
                 ApplyToHybridModel = x.APPLYTOHYBRIDMODEL,
@@ -4851,7 +4851,7 @@ namespace EM.Entities.Repositories
                         && grant.GRANTID != model.Id);
                     bool isAwardExists = context.EMS_RS_AWARDS.Include(company => company.BS__EMS_COMPANY.COMPLEVELGRANTNUMGENFLAG)
                         .Any(award => award.AWARDNUMBER == model.AwardNumber && award.COMPANYID == companyId && award.BS__EMS_COMPANY.COMPLEVELGRANTNUMGENFLAG == "Y");
-                    
+
                     entity = context.BS__EMS_OPTION_GRANTS
                         .Include(x => x.EMS_OPTION_TERM_PROVISION)
                         .FirstOrDefault(x => x.GRANTID == model.Id && x.COMPANYID == companyId);
@@ -4860,8 +4860,8 @@ namespace EM.Entities.Repositories
                     {
                         result.Errors.Add("Cannot locate award");
                         return result;
-                    } 
-                    else if(isDuplicateGrantNumber || isAwardExists)
+                    }
+                    else if (isDuplicateGrantNumber || isAwardExists)
                     {
                         result.Errors.Add("Grant Number already exists.");
                         return result;
@@ -5407,8 +5407,8 @@ namespace EM.Entities.Repositories
                     {
                         result.Errors.Add("Cannot locate award");
                         return result;
-                    } 
-                    else if(isDuplicateAwardNumber || IsGrantExists)
+                    }
+                    else if (isDuplicateAwardNumber || IsGrantExists)
                     {
                         result.Errors.Add("Award Number already exists.");
                         return result;
@@ -6563,6 +6563,7 @@ namespace EM.Entities.Repositories
                     award.ForfeitureRateOverrides = GetForfeitureOverrides(companyId, awardId.Value);
                     award.ServicePeriodOverrides = GetOptionServicePeriodOverrides(awardId.Value);
                     award.Cancellations = GetStockOptionCancellationDetails(companyId, awardId.Value);
+                    award.TerminationOverrides = GetTerminationOverridesForOptionGrant(companyId, awardId.Value);
 
                     award.PlanProvisionOverride.TerminationOverrides = GetStockOptionTermConfigs(awardId.Value, award.PlanId, companyId, entity.AwardType);
 
@@ -7258,7 +7259,7 @@ namespace EM.Entities.Repositories
                 x.BS__EMS_STOCK_OPTION_PLAN.GRANTNBRPREFIX,
                 x.BS__EMS_STOCK_OPTION_PLAN.GRANTNBRSUFFIX,
                 StockProvisionPrefix = context.BS__EMS_STK_OPT_PLAN_PROVISIONS.Where(a => a.STOCKOPTIONPLANID == x.STOCKOPTIONPLANID && a.OPTIONTYPECODE == x.RESTRICTEDSTOCKTYPECODE).Max(a => a.GRANTNBRPREFIX),
-                StockProvisionSuffix = context.BS__EMS_STK_OPT_PLAN_PROVISIONS.Where(a => a.STOCKOPTIONPLANID == x.STOCKOPTIONPLANID && a.OPTIONTYPECODE == x.RESTRICTEDSTOCKTYPECODE).Max(a => a.GRANTNBRSUFFIX),                
+                StockProvisionSuffix = context.BS__EMS_STK_OPT_PLAN_PROVISIONS.Where(a => a.STOCKOPTIONPLANID == x.STOCKOPTIONPLANID && a.OPTIONTYPECODE == x.RESTRICTEDSTOCKTYPECODE).Max(a => a.GRANTNBRSUFFIX),
                 ForfeitureMethod = x.FORFEITUREMETHOD
             }).Sort(sortColumn, sortDescending);
 
@@ -7691,6 +7692,7 @@ namespace EM.Entities.Repositories
                     award.ExpenseOverrides = GetRSExpenseOverrides(awardId.ToInt());
                     award.ServicePeriodOverrides = GetRSServicePeriodOverrides(awardId.ToInt());
                     award.AwardProcessingDefaults = GetAwardProcessingDefaults(awardId.ToInt(), entity.PerfAwardTypeCode.ToInt());
+                    award.TerminationOverrides = GetTerminationOverridesForRsAward(companyId, awardId.Value);
                     award.PlanProvisionOverride.TerminationOverrides = GetAwardTerminationSettings(awardId.ToInt(), entity.PlanId.ToInt(), award.AwardType, companyId);
                     award.Cancellations = GetRestrictedAwardCancellationDetails(companyId, awardId.Value);
                     award.Repurchases = GetRestrictedAwardRepurchases(companyId, awardId.Value);
@@ -7736,7 +7738,7 @@ namespace EM.Entities.Repositories
                         }
 
                         //update banked cycle shares for performance award type multiplier
-                        if ((performanceRestrictedAward.PerformanceAwardType == PerformanceAwardType.Multiplier || performanceRestrictedAward.AwardType  == AwardType.PSUB || performanceRestrictedAward.AwardType == AwardType.PSUH) && performanceRestrictedAward.CombinedCancellations.Any())
+                        if ((performanceRestrictedAward.PerformanceAwardType == PerformanceAwardType.Multiplier || performanceRestrictedAward.AwardType == AwardType.PSUB || performanceRestrictedAward.AwardType == AwardType.PSUH) && performanceRestrictedAward.CombinedCancellations.Any())
                         {
                             var processedSegments = performanceRestrictedAward.PerformanceCycleSegments
                                 .Where(a => a.PerformanceMetricSegments.Any(b => b.ProcessedDate.HasValue)).ToList();
@@ -8607,7 +8609,7 @@ namespace EM.Entities.Repositories
                                     : ((manualCancelledDEUs - deusRemaining > entity.DEUTargetShares) ? entity.DEUTargetShares : manualCancelledDEUs - deusRemaining))
                                 : 0;
 
-                            var metricTargetSharesRemaining = (awardType == AwardType.PSUB && isHybridModel) 
+                            var metricTargetSharesRemaining = (awardType == AwardType.PSUB && isHybridModel)
                                                                 ? entities.Where(x => (x.CycleId == entity.CycleId)
                                                                     && (x.MetricId > entity.MetricId || x.CycleId > entity.CycleId)).Sum(x => x.TargetShares)
                                                                 : entities.Where(x => (x.CycleId >= entity.CycleId)
@@ -9126,6 +9128,39 @@ namespace EM.Entities.Repositories
                             !servicePeriodOverrideIds.Contains(x.SERVICEPERIODOVERRIDEID))
                 .Select(x => (int)x.SERVICEPERIODOVERRIDEID).ToList();
             return overrideIdsForDelete;
+        }
+
+        [Trace]
+        private List<TerminationOverride> GetTerminationOverridesForOptionGrant(int companyId, int grantId)
+        {
+            var query = context.EMS_OPT_TERM_OVR
+                .Where(x => x.GRANTID == grantId && x.BS__EMS_OPTION_GRANT.COMPANYID == companyId)
+                .Select(x => new TerminationOverride()
+                {
+                    AsOfDate = x.ASOFDATE,
+                    SharesToCancel = x.SHARESCANCELLED,
+                    AccelerateVesting = x.ACCELVEST == "Y",
+                    OptionExpirationDate = x.EXPIRATIONDATE,
+                }).OrderBy(x => x.AsOfDate);
+
+            var result = query.ToList();
+            return result;
+        }
+
+        [Trace]
+        private List<TerminationOverride> GetTerminationOverridesForRsAward(int companyId, int awardId)
+        {
+            var query = context.EMS_RS_TERM_OVR
+                .Where(x => x.RSAWARDID == awardId && x.EMS_RS_AWARD.COMPANYID == companyId)
+                .Select(x => new TerminationOverride()
+                {
+                    AsOfDate = x.ASOFDATE,
+                    SharesToCancel = x.SHARESCANCELLED,
+                    AccelerateVesting = x.ACCELVEST == "Y",
+                }).OrderBy(x => x.AsOfDate);
+
+            var result = query.ToList();
+            return result;
         }
 
         [Trace]
