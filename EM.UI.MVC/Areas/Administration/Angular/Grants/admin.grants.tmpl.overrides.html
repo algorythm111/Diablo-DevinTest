@@ -72,6 +72,21 @@
                                     <date-picker-input input-id="vestingStartDate" input-name="vestingStartDate" date-model="ctrl.grantService.grant.vestingStartDate" is-readonly="true"></date-picker-input>
                                 </div>
                             </div>
+
+                            <!-- TERMINATION OVERRIDE -->
+                            <div class="col-sm-3" ng-if="ctrl.grantService.grant.terminationOverrides && ctrl.grantService.grant.terminationOverrides.length > 0">
+                                <div class="form form-group">
+                                    <label class="control-label" for="overrideIndicator">TERMINATION OVERRIDE</label>
+                                    <div class="checkbox checkbox-primary">
+                                        <input type="checkbox"
+                                               id="overrideIndicator"
+                                               name="overrideIndicator"
+                                               ng-checked="ctrl.grantService.grant.terminationOverrides && ctrl.grantService.grant.terminationOverrides.length > 0"
+                                               ng-disabled="true" />
+                                        <label for="overrideIndicator"></label>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </uib-accordion-group>
