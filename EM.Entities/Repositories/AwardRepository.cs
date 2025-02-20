@@ -9123,7 +9123,7 @@ namespace EM.Entities.Repositories
                 .Select(x => new TerminationOverride()
                 {
                     AsOfDate = x.ASOFDATE,
-                    SharesToCancel = x.SHARESCANCELLED,
+                    SharesToCancel = x.SHARESCANCELLED ?? 0,
                     AccelerateVesting = x.ACCELVEST == "Y",
                     OptionExpirationDate = x.EXPIRATIONDATE,
                 }).OrderBy(x => x.AsOfDate);
@@ -9140,7 +9140,7 @@ namespace EM.Entities.Repositories
                 .Select(x => new TerminationOverride()
                 {
                     AsOfDate = x.ASOFDATE,
-                    SharesToCancel = x.SHARESCANCELLED,
+                    SharesToCancel = x.SHARESCANCELLED ?? 0,
                     AccelerateVesting = x.ACCELVEST == "Y",
                 }).OrderBy(x => x.AsOfDate);
 

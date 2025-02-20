@@ -393,46 +393,44 @@
             }
         }
 
-        const showTerminationOverride = () => {
+        const showTerminationAlerts = () => {
             const equityHolder = vm.participantService.equityHolder as admin.participants.IEquityHolder;
 
-            const modal = $uibModal.open({
-                templateUrl: '/em/Areas/Administration/Angular/Participants/admin.part.modal.termOverride.html',
-                controller: 'participantTermOverrideController',
-                controllerAs: 'ctrl',
-                backdrop: 'static',
-                keyboard: false,
-                size: 'ppt-term-override',
-                resolve: {
-                    equityHolder: () => vm.participantService.equityHolder,
-                },
-            });
-
-            return modal.result.then((data: admin.participants.ITerminationOverrideItem[]) => {
-                equityHolder.terminationOverrides = data;
-                return $q.resolve();
-            });
-        };
-
-        const showTerminationAlerts = () => {
-            if (vm.participantService.latestStatus !== 'Terminated' && vm.participantService.equityHolder.equityHolderCompanyInfo.status === "Terminated") {
-                const uibModalInsance = $uibModal.open({
-                    templateUrl:
-                        "/em/Areas/Administration/Angular/Participants/admin.part.modal.terminationNotice.html",
-                    controller: "terminationNoticeController",
-                    controllerAs: "ctrl",
-                    size: "md",
+            if (vm.participantService.latestStatus !== 'Terminated' && equityHolder.equityHolderCompanyInfo.status === 'Terminated') {
+                // we're terminating them...
+                return $uibModal.open({
+                    templateUrl: '/em/Areas/Administration/Angular/Participants/admin.part.modal.terminationNotice.html',
+                    controller: 'terminationNoticeController',
+                    controllerAs: 'ctrl',
+                    size: 'md',
                     resolve: {
-                        showTermOverrideCheckbox: () => vm.participantService.equityHolder.equityHolderCompanyInfo.terminationTypeId > 459,
+                        showTermOverrideCheckbox: () => equityHolder.equityHolderCompanyInfo.terminationTypeId > 459,
                     }
-                });
-                return uibModalInsance.result.then((result) => {
-                    if (result) {
-                        return showTerminationOverride();
+                }).result.then((applyTerminationOverrides: boolean) => {
+                    if (applyTerminationOverrides) {
+                        return $uibModal.open({
+                            templateUrl: '/em/Areas/Administration/Angular/Participants/admin.part.modal.termOverride.html',
+                            controller: 'participantTermOverrideController',
+                            controllerAs: 'ctrl',
+                            backdrop: 'static',
+                            keyboard: false,
+                            size: 'ppt-term-override',
+                            resolve: {
+                                equityHolder: () => equityHolder,
+                            },
+                        }).result.then((data: admin.participants.ITerminationOverrideItem[]) => {
+                            equityHolder.terminationOverrides = data;
+                            return $q.resolve();
+                        });
+                    } else {
+                        // delete Termination Overrides as the user selected not to apply them
+                        delete equityHolder.terminationOverrides;
+                        return $q.resolve();
                     }
-                    return $q.resolve();
                 });
             } else {
+                // delete Termination Overrides as we're not terminating
+                delete equityHolder.terminationOverrides;
                 return $q.resolve();
             }
         };
