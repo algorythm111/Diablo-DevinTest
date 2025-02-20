@@ -38,7 +38,12 @@
         vm.getPlanListOptions = function () {
             return vm.planList;
         }
-        vm.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;
+
+        vm.isTabReadOnly = () => {
+            return accountingSvc.accessRestrictionConfigurations.readonlyGroups.includes(accessRestrictionGroupComponents.AccountingPerformanceSettings);
+        }
+
+        vm.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2 && !vm.isTabReadOnly();
 
         vm.dirFunctionExporter = {};
 

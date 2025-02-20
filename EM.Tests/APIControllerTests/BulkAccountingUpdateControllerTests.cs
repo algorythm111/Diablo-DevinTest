@@ -3,12 +3,14 @@ using EM.BusinessLogic.Interfaces;
 using EM.DTO;
 using EM.DTO.BulkAccountingUpdate;
 using EM.DTO.BulkAccountingUpdate.Override;
+using EM.Entities.Results;
 using EM.Services.Controllers;
 using EM.Tests.Fixtures;
 using EM.Tests.Helpers;
 using FluentAssertions;
 using Newtonsoft.Json;
 using NSubstitute;
+using System;
 using System.Collections.Generic;
 using System.Net;
 using System.Net.Http;
@@ -21,6 +23,7 @@ namespace EM.Tests.APIControllerTests
     {
         private const long COMPANY_ID = 111751; // AAA Demo Company
         private const int ROLE_ID = 22; // Stock Option Admin
+        private const string InvalidUpdateParam = "Invalid request.";
 
         private readonly IBulkAccountingUpdateService _bulkAccountingUpdateService;
         public BulkAccountingUpdateControllerTests()
@@ -100,6 +103,62 @@ namespace EM.Tests.APIControllerTests
 
             var servicePeriodOverride = JsonConvert.DeserializeObject<MetaData<List<ServicePeriodDTO>>>(await response.Content.ReadAsStringAsync());
             servicePeriodOverride.Should().NotBeNull();
+        }
+
+        [Trait("TestCategory", "IntegrationTest")]
+        [Fact]
+        public async Task UpdateExpenseOverridesAsync_Test()
+        {
+            //Arrange
+            var sut = GenerateBulkAccountingUpdateController();
+            var updateExpenseOverridesDTO = new List<BulkExpenseOverrideDTO>
+            {
+                new BulkExpenseOverrideDTO
+                {
+                    AsOfDate = DateTime.Now,
+                    CommonEquivalentExpenseToDate = 1,
+                    Currency = "USD",
+                    DisplayName = "Name",
+                    EquityHolderCode = "001",
+                    ExpenseToDate = 1,
+                    FirstName = "Firstname",
+                    MiddleName = "MiddleName",
+                    LastName = "LastName",
+                    GrantId = 1,
+                    GrantNumber = "1001",
+                    GrantType = "RSU",
+                    OwnerName = "OwnerName",
+                    VestedExpense = 1
+                }
+            };
+            //Act
+            var response = await sut.UpdateExpenseOverridesAsync(updateExpenseOverridesDTO);
+
+            //Assert
+            var updatedExpenseOverride = JsonConvert.DeserializeObject<SaveResult>(await  response.Content.ReadAsStringAsync());
+
+            updatedExpenseOverride.Should().NotBeNull();
+            updatedExpenseOverride.Successful.Should().BeTrue();
+            updatedExpenseOverride.Errors.Count.Should().Be(0);
+        }
+
+        [Trait("TestCategory", "IntegrationTest")]
+        [Fact]
+        public async Task UpdateExpenseOverridesAsync_Invalid_Test()
+        {
+            //Arrange
+            var sut = GenerateBulkAccountingUpdateController();
+
+            //Act
+            var response = await sut.UpdateExpenseOverridesAsync(default);
+
+            //Assert
+            var updatedExpenseOverride = JsonConvert.DeserializeObject<SaveResult>(await response.Content.ReadAsStringAsync());
+
+            updatedExpenseOverride.Should().NotBeNull();
+            updatedExpenseOverride.Successful.Should().BeFalse();
+            updatedExpenseOverride.Errors.Count.Should().Be(1);
+            updatedExpenseOverride.Errors[0].Should().Be(InvalidUpdateParam);
         }
 
         private BulkAccountingUpdateController GenerateBulkAccountingUpdateController(IBulkAccountingUpdateService bulkAccountingUpdateService = null, MaskingHelper maskingHelper = null)

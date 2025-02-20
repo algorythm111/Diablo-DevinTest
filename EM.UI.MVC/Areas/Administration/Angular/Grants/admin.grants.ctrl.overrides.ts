@@ -12,6 +12,7 @@
         public RSFVSection = { open: true };
         public spoSection = { open: true };
         public grantDetailSection = { open: true };
+        public termOverrides = { open: true };
 
         public selectedExpenses = [];
         public selectedForfeitureRates = [];
@@ -39,7 +40,7 @@
             "uiAlertsService",
             "validationService",
             "uiGridConstants",
-            "$localStorage"
+            "$localStorage",
         ];
 
         constructor(
@@ -48,7 +49,7 @@
             private readonly uiAlertsService: uic.UiAlertsService,
             private readonly validationService: ValidationService,
             private readonly uiGridConstants: uiGrid.IUiGridConstants,
-            private readonly $localStorage: LocalStorageService
+            private readonly $localStorage: LocalStorageService,
         ) {
             this.fasOrIrsfExpenseRewrite = $localStorage.userProfileLocal.fasOrIrsfExpenseRewrite;
             this.setupDataForOverrides();
@@ -69,6 +70,7 @@
             this.spoSection.open = value;
             this.grantDetailSection.open = value;
             this.RSFVSection.open = value;
+            this.termOverrides.open = value;
         }
 
         // expense delete functions
@@ -163,7 +165,7 @@
                     else if ((this.newOptionFVO.trancheEndDate != null && this.optionFVOGridOptions.data[i].trancheEndDate == null) || (this.newOptionFVO.trancheEndDate == null && this.optionFVOGridOptions.data[i].trancheEndDate != null)) {
                         trancheDateCheck = false;
                     }
-                    if (this.fasOrIrsfExpenseRewrite == false && new Date(this.optionFVOGridOptions.data[i].asOfDate).getTime()   === newOverrideTime && trancheDateCheck) {
+                    if (this.fasOrIrsfExpenseRewrite == false && new Date(this.optionFVOGridOptions.data[i].asOfDate).getTime() === newOverrideTime && trancheDateCheck) {
                         this.uiAlertsService.warning("An override already exists for that date. The existing record must be deleted to add a new record for that date.");
                         return;
                     }
@@ -283,7 +285,7 @@
         private setupDataForOverrides() {
             this.expenseGridOptions.columnDefs = this.getExpenseGridColumnDefs();
             this.optionFVOGridOptions.columnDefs = this.getOptionFVOGridColumnDefs();
-            this.forfeitureGridOptions.columnDefs = this.getForfeitureGridColumnDefs();
+            this.forfeitureGridOptions.columnDefs = this.grantService.grant.isPerformanceHybridEnabled ? this.getForfeitureGridColumnDefsPerformanceHybridEnabled() : this.getForfeitureGridColumnDefs();
             this.servicePeriodOptions.columnDefs = this.getServicePeriodColumnDefs();
             this.RSFairValueGridOptions.columnDefs = this.getRSFairValueGridColumnDefs();
 
@@ -314,7 +316,10 @@
         private getNewForfeitureRate() {
             return {
                 asOfDate: null as Date,
-                forfeiturePercentage: null
+                forfeiturePercentage: null,
+                metricNumber: null,
+                metricName: null,
+                trancheDate: null as Date
             };
         }
 
@@ -425,6 +430,60 @@
             ] as uiGrid.IColumnDef[];
         }
 
+        // forfeiture rate override grid option
+        private getForfeitureGridColumnDefsPerformanceHybridEnabled() {
+            return [
+                {
+                    field: "asOfDate",
+                    displayName: "As of Date",
+                    enableColumnMenu: false,
+                    cellFilter: "companyDate",
+                    filterCellFiltered: true,
+                    cellClass: 'grid-align-center',
+                    enableCellEdit: false,
+                    type: "date",
+                    minWidth: 150,
+                },
+                {
+                    field: "forfeiturePercentage",
+                    displayName: "Forfeiture %",
+                    enableColumnMenu: false,
+                    enableCellEdit: false,
+                    type: "number",
+                    minWidth: 150,
+                },
+                {
+                    field: "trancheDate",
+                    displayName: "tranche Date",
+                    enableColumnMenu: false,
+                    cellFilter: "companyDate",
+                    filterCellFiltered: true,
+                    cellClass: 'grid-align-center',
+                    enableCellEdit: false,
+                    type: "date",
+                    minWidth: 150,
+                },
+                {
+                    field: "metricNumber",
+                    displayName: "Metric Number",
+                    enableColumnMenu: false,
+                    enableCellEdit: false,
+                    filterCellFiltered: true,
+                    type: "number",
+                    minWidth: 100,
+                },
+                {
+                    field: "metricName",
+                    displayName: "Metric Name",
+                    enableColumnMenu: false,
+                    enableCellEdit: false,
+                    filterCellFiltered: true,
+                    type: "string",
+                    minWidth: 100,
+                }
+            ] as uiGrid.IColumnDef[];
+        }
+
         // fair value override grid option for options (FVO)
         private getOptionFVOGridColumnDefs() {
             let options = [
@@ -529,7 +588,7 @@
                     minWidth: 100
                 }
             ] as uiGrid.IColumnDef[];
-            
+
             if (this.fasOrIrsfExpenseRewrite == false) {
                 options.pop();
             }
@@ -604,8 +663,8 @@
             ] as uiGrid.IColumnDef[];
         }
 
-        private getAccountingStandardGroupOptions (){
-            return [                
+        private getAccountingStandardGroupOptions() {
+            return [
                 {
                     id: "FAS",
                     value: "FAS"

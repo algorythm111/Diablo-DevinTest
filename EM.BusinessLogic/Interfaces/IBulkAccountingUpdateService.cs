@@ -81,6 +81,14 @@ namespace EM.BusinessLogic.Interfaces
         Task<ISaveResult> UpdateGrantInfoAsync(int companyId, BulkGrantInfoToUpdate bulkGrantInfoToUpdate,List<long> awardIds, List<long> optionIds);
 
         /// <summary>
+        /// Updates a cancellation expense treatment for selected grants
+        /// </summary>
+        /// <param name="bulkCancellationExpenseTreatmentToUpdate"></param>
+        /// <param name="cancellationIds"></param>
+        /// <returns></returns>
+        Task<ISaveResult> UpdateCancellationExpenseTreatmentAsync(BulkCancellationExpenseTreatmentToUpdate bulkCancellationExpenseTreatmentToUpdate, List<long> cancellationIds);
+
+        /// <summary>
         /// Get all service-period override data from repository based on company, awards, & options And return to client.
         /// </summary>
         /// <param name="companyId"></param>
@@ -114,5 +122,14 @@ namespace EM.BusinessLogic.Interfaces
         /// <param name="userId"></param>
         /// <returns></returns>
         Task<ISaveResult> AddExpenseOverridesAsync(IList<BulkExpenseOverride> newExpenseOverrides, long companyId, int userId);
+        
+        /// <summary>
+        /// Updates expense override to the grant in the database
+        /// </summary>
+        /// <param name="newExpenseOverrides"></param>
+        /// <param name="companyId"></param>
+        /// <param name="userId"></param>
+        /// <returns></returns>
+        Task<ISaveResult> UpdateExpenseOverridesAsync(IList<BulkExpenseOverride> newExpenseOverrides, long companyId, int userId);
     }
 }

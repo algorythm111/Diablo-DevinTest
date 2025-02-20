@@ -5,6 +5,7 @@ using EM.DTO.FieldLevelRestriction;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using System.Net.Http;
 
 namespace EM.BusinessLogic.Interfaces.Persistence
 {
@@ -20,5 +21,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         Task<ISaveResult> UpdateEntity(MaskEntitiesDTO maskEntitiesDTO, int userId);
         Task<IList<string>> GetMaskValuesByParticipantAttributeId(decimal participantAttributeId);
         Task<IList<string>> GetMaskingConfiguration(int companyId, int userId);
+        Task<IList<AccessRestrictionConfiguration>> GetAccessRestrictionConfiguration(int companyId, long userId);
+        Task<bool> CanAccessUrl(int companyId, long userId, string route, HttpMethod httpMethod);
     }
 }

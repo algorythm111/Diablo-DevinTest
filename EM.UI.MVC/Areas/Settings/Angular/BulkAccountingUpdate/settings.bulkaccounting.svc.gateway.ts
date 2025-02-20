@@ -92,9 +92,17 @@
             const createExpenseOverrideResource = this.gatewaySvc.createResource(this.bulkAccountingUrl + '/ExpenseOverrides');
             return createExpenseOverrideResource.set(expensePeriodOverrides).$promise;
         }
+        public updateExpensePeriodOverrides(updateexpensePeriodOverrides) {
+            const updateExpenseOverrideResource = this.gatewaySvc.createResourceWithParams(this.bulkAccountingUrl + '/ExpenseOverrides');
+            return updateExpenseOverrideResource.update(updateexpensePeriodOverrides).$promise;
+        }
         public UpdateGrantInfo(grantIds) {
             const updateBulkAccountingGrantInfoResource = this.gatewaySvc.createResourceWithParams(this.bulkAccountingUrl + '/GrantInfo');
             return updateBulkAccountingGrantInfoResource.update(grantIds).$promise;
+        }
+        public UpdateCancellationExpenseTreatment(grantIds) {
+            const updateBulkAccountingCancellationExpenseTreatmentResource = this.gatewaySvc.createResourceWithParams(this.bulkAccountingUrl + '/CancellationExpenseTreatment');
+            return updateBulkAccountingCancellationExpenseTreatmentResource.update(grantIds).$promise;
         }
 
         propToArray(data) {

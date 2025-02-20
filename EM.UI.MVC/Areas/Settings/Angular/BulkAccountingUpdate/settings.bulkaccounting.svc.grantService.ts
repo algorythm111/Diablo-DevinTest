@@ -121,9 +121,17 @@
             const createExpensePeriodOverridesPromise = this.bulkAccountingGateway.createExpensePeriodOverrides(expensePeriodOverrides);
             return createExpensePeriodOverridesPromise;
         }
+        public updateExpensePeriodOverrides(updateexpensePeriodOverrides) {
+            const updateExpensePeriodOverridesPromise = this.bulkAccountingGateway.updateExpensePeriodOverrides(updateexpensePeriodOverrides);
+            return updateExpensePeriodOverridesPromise;
+        }
 
         public UpdateGrantInfo(grantIds) {
             return this.bulkAccountingGateway.UpdateGrantInfo(grantIds);
+        }
+
+        public UpdateCancellationExpenseTreatment(grantIds) {
+            return this.bulkAccountingGateway.UpdateCancellationExpenseTreatment(grantIds);
         }
 
         public propToArray(data) {

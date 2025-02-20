@@ -12,17 +12,22 @@
         vm.gridOptions = {};
         vm.alerts = [];
         vm.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;
+
+        vm.isTabReadOnly = () => {
+            return accountingSvc.accessRestrictionConfigurations.readonlyGroups.includes(accessRestrictionGroupComponents.CorporateTaxEntities);
+        }
+
         vm.gridOptions.columnDefs = [
             {
-                field: 'asOfDate', name: 'asOfDate', displayName: 'As Of Date', enableColumnMenu: false, enableCellEdit: true, type: 'date', filterCellFiltered: true, cellFilter: 'date:"MM/dd/yyyy"', cellClass: 'grid-align-center',
+                field: 'asOfDate', name: 'asOfDate', displayName: 'As Of Date', enableColumnMenu: false, enableCellEdit: !vm.isTabReadOnly(), type: 'date', filterCellFiltered: true, cellFilter: 'date:"MM/dd/yyyy"', cellClass: 'grid-align-center',
                 editableCellTemplate:
                     "<div><form name=\"inputForm\">" +
                     "<date-picker-inline-edit input-id=\"asOfDate\" input-name=\"asOfDate\" date-model=\"MODEL_COL_FIELD\"></date-picker-inline-edit>" +
                     "</form></div>"
             },
-            { field: 'statutoryTaxRate', name: 'statutoryTaxRate', displayName: 'StatutoryTaxRate', enableColumnMenu: false, enableCellEdit: true, type: 'number', validators: { required: true }, cellTemplate: 'ui-grid/cellTitleValidator' },
+            { field: 'statutoryTaxRate', name: 'statutoryTaxRate', displayName: 'StatutoryTaxRate', enableColumnMenu: false, enableCellEdit: !vm.isTabReadOnly(), type: 'number', validators: { required: true }, cellTemplate: 'ui-grid/cellTitleValidator' },
             {
-                field: 'taxDeductionAllowed', name: 'taxDeductionAllowed', displayName: 'Tax Deduction Allowed', enableColumnMenu: false, enableCellEdit: true,
+                field: 'taxDeductionAllowed', name: 'taxDeductionAllowed', displayName: 'Tax Deduction Allowed', enableColumnMenu: false, enableCellEdit: !vm.isTabReadOnly(),
                 cellClass: 'grid-align-center',
                 cellTemplate: '<div class="checkbox">' +
                                  '<input disabled type="checkbox" ng-model="row.entity.taxDeductionAllowed" ng-checked="{{COL_FIELD}}"/>' +
@@ -46,7 +51,7 @@
                 filterCellFiltered: true
             },
             {
-                field: 'nolPosition', name: 'nolPosition', displayName: 'NOL Position', enableColumnMenu: false, enableCellEdit: true,
+                field: 'nolPosition', name: 'nolPosition', displayName: 'NOL Position', enableColumnMenu: false, enableCellEdit: !vm.isTabReadOnly(),
                 cellClass: 'grid-align-center',
                 editableCellTemplate:
                             "<div class=\"p-0\"><form name=\"inputForm\">" +

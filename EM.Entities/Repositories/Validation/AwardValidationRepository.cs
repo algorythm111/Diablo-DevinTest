@@ -27,6 +27,7 @@ namespace EM.Entities.Repositories.Validation
         private readonly IPlanRepository _planRepository;
 
         private EquityHolder _equityHolder;
+        private List<PerformanceCycleSegment> _performanceCycleSegment;
 
         public AwardValidationRepository(IOracleContext dbContext, ISecuritiesRepository securitiesRepository, ICompanyRepository companyRepository, IEquityHolderRepository equityHolderRepository, IAwardRepository awardRepository, IPlanRepository planRepository) : base(dbContext)
         {
@@ -368,7 +369,11 @@ namespace EM.Entities.Repositories.Validation
         [Trace]
         public List<PerformanceCycleSegment> GetOriginalPerformanceCycles(int awardId, AwardType awardType)
         {
-            return _awardRepository.GetPerformanceCycleSegments(awardId, false, awardType);
+            if (_performanceCycleSegment == null)
+            {
+                _performanceCycleSegment = _awardRepository.GetPerformanceCycleSegments(awardId, false, awardType);
+            }
+            return _performanceCycleSegment;
         }
     }
 }

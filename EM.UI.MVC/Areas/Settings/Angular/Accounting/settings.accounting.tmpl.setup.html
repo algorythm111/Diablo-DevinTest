@@ -3,7 +3,7 @@
     <!-- card header -->
     <div class="card-heading">
         Accounting Setup Details
-        <div class="col-sm-3 pull-right text-right" ng-if="ctrl.safeForReadOnly">
+        <div class="col-sm-3 pull-right text-right" ng-if="ctrl.safeForReadOnly && !ctrl.isSaveChangesRestricted()">
             <button type="button" class="input input-sm btn btn-primary" ng-click="ctrl.saveChanges()"
                     ng-disabled="accountingSetupForm.defaultEPFPercentage.$error.number || accountingSetupForm.defaultEffectiveTaxRate.$error.number">
                 SAVE CHANGES

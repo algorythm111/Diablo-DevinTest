@@ -13,5 +13,8 @@ namespace EM.DTO.Awards
         public bool? AllExperienceGroups { get; set; }
         public bool? AllVestingYears { get; set; }
         public DateTime? BeginDate { get; set; }
+        public int? MetricNumber { get; set; }
+        public string MetricName { get; set; }
+        public DateTime? TrancheDate { get; set; }
     }
 }

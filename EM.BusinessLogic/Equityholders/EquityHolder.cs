@@ -70,6 +70,14 @@ namespace EM.BusinessLogic.Equityholders
         public List<TaxWithholding> TaxWithholdings { get; set; }
         public List<CompensationEntry> CompensationHistory { get; set; }
         public List<EquityHolderBeneficiary> Beneficiaries { get; set; }
+
+        /// <summary>
+        /// A list of termination overrides used to disable the execution of termination rules for specific grants
+        /// and optionally override the termination behavior for those grants.
+        /// </summary>
+        /// <remarks>
+        /// This property is only valid when the equity holder is being terminated and must be empty otherwise.
+        /// </remarks>
         public List<TerminationOverride> TerminationOverrides { get; set; }
 
         public ParticipantAdvisor ParticipantAdvisor { get; set; }
@@ -92,6 +100,7 @@ namespace EM.BusinessLogic.Equityholders
             Beneficiaries = new List<EquityHolderBeneficiary>();
             ParticipantAdvisor = new ParticipantAdvisor();
             EquityHolderAttributes = new List<EquityHolderAttributeMappingCreate>();
+            TerminationOverrides = new List<TerminationOverride>();
         }
 
 
@@ -130,7 +139,7 @@ namespace EM.BusinessLogic.Equityholders
                 }
 
                 // persist their updated data
-                var updateResult = equityHolderRepo.UpdateEquityHolder(this, companyId, userId, applyRetirementDatetoAllGrants, applyTaxRetirementDatetoAllGrants );
+                var updateResult = equityHolderRepo.UpdateEquityHolder(this, companyId, userId, applyRetirementDatetoAllGrants, applyTaxRetirementDatetoAllGrants);
 
                 ProcessNonEmployeeStatus(awardRepo, equityHolderRepo, userId);
 
@@ -162,7 +171,7 @@ namespace EM.BusinessLogic.Equityholders
             var result = Validate(valRepo, neverBeenTerminated);
             if (result.IsValid)
             {
-                var saveResult = Save(equityHolderRepo, awardRepo, valRepo, userId, companyId,applyRetirementDatetoAllGrants, applyTaxRetirementDatetoAllGrants);
+                var saveResult = Save(equityHolderRepo, awardRepo, valRepo, userId, companyId, applyRetirementDatetoAllGrants, applyTaxRetirementDatetoAllGrants);
                 return saveResult;
             }
             var errFac = new ResultErrorFactory();

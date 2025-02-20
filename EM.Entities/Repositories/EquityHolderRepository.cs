@@ -2486,16 +2486,24 @@ namespace EM.Entities.Repositories
         {
             var result = new SaveResult();
 
-            try
+            using (var tr = context.BeginTransaction())
             {
-                DeleteParticipantHistory(equityHolderId, "D", "STATUSCODE", asOfDate, null, null, userId);
-            }
-            catch (Exception ex)
-            {
-                Log.Error(ex, "Failure deleting  status item");
-                result.AddError("Unable to delete status item");
-            }
+                try
+                {
+                    DeleteTerminationOverridesForOptionGrants(equityHolderId, companyId, asOfDate.Date);
+                    DeleteTerminationOverridesForRsAwards(equityHolderId, companyId, asOfDate.Date);
+                    result.RecordsChanged += context.SaveChanges();
 
+                    DeleteParticipantHistory(equityHolderId, "D", "STATUSCODE", asOfDate, null, null, userId);
+                    tr.Commit();
+                }
+                catch (Exception ex)
+                {
+                    tr.Rollback();
+                    Log.Error(ex, "Failure deleting  status item");
+                    result.AddError("Unable to delete status item");
+                }
+            }
             return result;
         }
 
@@ -3208,7 +3216,7 @@ namespace EM.Entities.Repositories
                     ASOFDATE = equityHolder.EquityHolderCompanyInfo.StatusAsOf.Date,
                     GRANTID = x.Id,
                     ACCELVEST = x.AccelerateVesting ? "Y" : "N",
-                    EXPIRATIONDATE = x.ExpirationDate,
+                    EXPIRATIONDATE = x.OptionExpirationDate.HasValue ? x.OptionExpirationDate.Value.Date : default,
                     SHARESCANCELLED = x.SharesToCancel,
                     TERMINATIONTYPELOOKUPID = equityHolder.EquityHolderCompanyInfo.TerminationTypeId.Value,
                     LASTMODDATETIME = DateTime.Now,
@@ -3241,6 +3249,22 @@ namespace EM.Entities.Repositories
                 });
 
             context.EMS_RS_TERM_OVR.AddRange(entitiesToAdd);
+        }
+
+        [Trace]
+        private void DeleteTerminationOverridesForOptionGrants(int equityHolderId, int companyId, DateTime asOfDate)
+        {
+            var entitiesToDelete = context.EMS_OPT_TERM_OVR
+                .Where(x => DbFunctions.TruncateTime(x.ASOFDATE) == asOfDate && x.BS__EMS_OPTION_GRANT.COMPANYID == companyId && x.BS__EMS_OPTION_GRANT.EQUITYHOLDERID == equityHolderId);
+            context.EMS_OPT_TERM_OVR.RemoveRange(entitiesToDelete);
+        }
+
+        [Trace]
+        private void DeleteTerminationOverridesForRsAwards(int equityHolderId, int companyId, DateTime asOfDate)
+        {
+            var entitiesToDelete = context.EMS_RS_TERM_OVR
+                .Where(x => DbFunctions.TruncateTime(x.ASOFDATE) == asOfDate && x.EMS_RS_AWARD.COMPANYID == companyId && x.EMS_RS_AWARD.EQUITYHOLDERID == equityHolderId);
+            context.EMS_RS_TERM_OVR.RemoveRange(entitiesToDelete);
         }
 
         [Trace]

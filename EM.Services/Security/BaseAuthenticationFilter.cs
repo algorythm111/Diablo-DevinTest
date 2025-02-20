@@ -39,6 +39,7 @@ namespace EM.Services.Security
             //return base.IsAuthorized(actionContext);
             log.Verbose("Retrieving user repository");
             var userRepo = actionContext.Request.GetDependencyScope().GetService(typeof(IUserRepository)) as IUserRepository;
+            var flrMaskingRepo = actionContext.Request.GetDependencyScope().GetService(typeof(IFieldLevelRestrictionMaskingRepository)) as IFieldLevelRestrictionMaskingRepository;
 
             log.Verbose("Checking authentication state: {IsAuthenticated}", actionContext.RequestContext.Principal.Identity.IsAuthenticated);
 
@@ -122,8 +123,8 @@ namespace EM.Services.Security
             var skipReadOnlyCheck = SkipReadOnlyCheck(actionContext);
 
             // use the webforms menu system to verify you have access to the route you're trying to hit
-            var routeValidator = new RouteAccessValidator(userRepo);
-            bool canAccessRoute = routeValidator.CanAccessURL(sessionVars.RoleID, actionContext.Request, skipReadOnlyCheck, sessionVars.SecurityLevel);
+            var routeValidator = new RouteAccessValidator(userRepo, flrMaskingRepo);
+            bool canAccessRoute = routeValidator.CanAccessURL(sessionVars.RoleID, actionContext.Request, skipReadOnlyCheck, sessionVars.SecurityLevel, sessionVars.CompanyID, sessionVars.UserID);
             log.Information("Route access {RouteAccessResult:l} to {AbsolutePath} for role {RoleId}", canAccessRoute ? "granted" : "denied", actionContext.Request.RequestUri.AbsolutePath, sessionVars.RoleID);
             if (!canAccessRoute)
             {

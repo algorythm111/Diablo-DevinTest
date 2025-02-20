@@ -4,6 +4,7 @@ namespace admin.status {
         title: string;
         selectedMappingField?: settings.utilities.MappingField;
         updateWithNull: boolean;
+        selectedEquityHolderAttributeMappingField?: settings.utilities.EquityHolderAttributeMappingField;
     }
     export interface CImpLog {
         layoutId: number;

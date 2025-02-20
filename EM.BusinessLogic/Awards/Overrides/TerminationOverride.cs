@@ -10,6 +10,6 @@ namespace EM.BusinessLogic.Awards.Overrides
         public DateTime AsOfDate { get; set; }
         public decimal? SharesToCancel { get; set; }
         public bool AccelerateVesting { get; set; }
-        public DateTime? ExpirationDate { get; set; }
+        public DateTime? OptionExpirationDate { get; set; }
     }
 }

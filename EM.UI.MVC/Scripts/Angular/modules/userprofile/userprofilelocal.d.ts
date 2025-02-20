@@ -88,6 +88,7 @@ interface UserProfileDTO {
     enabledTaxGroup: boolean;
     enhancedAccountingEnabled: boolean;
     maskingRestrictions: string[];
+    accessRestrictionConfigurations: any;
 }
 
 /** EM.DTO.Companies.BasicCompanyDTO */

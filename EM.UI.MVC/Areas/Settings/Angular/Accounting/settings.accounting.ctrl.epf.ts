@@ -16,7 +16,12 @@
         vm.filterPopupTitle = "Participant Attributes";
         vm.accountingOptions = {};
         vm.planList = [];
-        vm.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;        
+
+        vm.isTabReadOnly = () => {
+            return accountingSvc.accessRestrictionConfigurations.readonlyGroups.includes(accessRestrictionGroupComponents.AccountingPerformanceSettings);
+        }
+
+        vm.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2 && !vm.isTabReadOnly();        
 
         vm.epfs = [];
         vm.PAPopData = {};

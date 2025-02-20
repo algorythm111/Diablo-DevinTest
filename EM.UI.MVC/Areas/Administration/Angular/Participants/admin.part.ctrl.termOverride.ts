@@ -11,21 +11,18 @@
                 name: "planName",
                 displayName: "Plan",
                 field: "planName",
-                type: 'text',
                 visible: true,
                 cellTooltip: true,
             }, {
                 name: "awardNumber",
                 displayName: "Grant Number",
                 field: "awardNumber",
-                type: "string",
                 visible: true,
                 cellTooltip: true,
             }, {
                 name: "awardType",
                 displayName: "Grant Type",
                 field: "awardType",
-                type: "string",
                 visible: true,
                 filter: { type: 'select' },
             }, {
@@ -121,7 +118,7 @@
                     if (termOverrideItem) {
                         item.sharesToCancel = termOverrideItem.sharesToCancel;
                         item.accelerateVesting = termOverrideItem.accelerateVesting;
-                        item.expirationDate = termOverrideItem.expirationDate;
+                        item.optionExpirationDate = termOverrideItem.optionExpirationDate;
                     }
 
                     return item;
@@ -139,7 +136,7 @@
                 awardType: row.awardType,
                 sharesToCancel: row.sharesToCancel,
                 accelerateVesting: row.accelerateVesting,
-                expirationDate: row.expirationDate,
+                optionExpirationDate: row.optionExpirationDate,
             } as ITerminationOverrideItem));
             this.$uibModalInstance.close(result);
         };

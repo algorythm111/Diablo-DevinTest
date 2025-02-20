@@ -12,6 +12,12 @@ interface Navigator {
     msSaveOrOpenBlob?: (...params: any[]) => any;
 }
 
+declare const enum accessRestrictionGroupComponents {
+    AccountingSetup = 1169,
+    CorporateTaxEntities = 1170,
+    AccountingPerformanceSettings = 1177
+}
+
 interface ITotangoModules {
     dashboard: string,
     grant: string,
@@ -73,6 +79,9 @@ interface ISaveResultOfT<T> extends ISaveResult {
 /** EM.DTO.Common.PrimitiveDTO */
 interface Primitive<T> {
     value: T;
+}
+interface PrimitiveData<T> {
+    data: T;
 }
 
 /**
