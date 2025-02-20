@@ -10,7 +10,9 @@ namespace EM.Services.Mappings.ToDTO.Awards
         [Trace]
         protected override void Configure()
         {
-            Mapper.CreateMap<TerminationOverride, TerminationOverrideDTO>();
+            Mapper.CreateMap<TerminationOverride, TerminationOverrideDTO>()
+                .ForMember(x => x.Id, opt => opt.Condition(x => x.Id != default))
+                .ForMember(x => x.AwardType, opt => opt.Condition(x => x.AwardType != default));
         }
     }
 }
