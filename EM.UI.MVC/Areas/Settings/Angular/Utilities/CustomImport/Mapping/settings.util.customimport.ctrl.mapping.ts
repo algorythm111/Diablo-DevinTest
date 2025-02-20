@@ -171,6 +171,14 @@
             });
         }
 
+        private isValidateFormat(formatStr: string): boolean {
+
+            var formattedDate = moment().format(formatStr);
+            if (!this.dateFormats.find(x => x === formatStr))
+                return moment(formattedDate).isValid();
+            return true;
+        }
+
         private validateLayout(): ValidateResult {
             let errorMessages = [];
 
@@ -203,7 +211,8 @@
             if (missingFormatDateFields.length > 0)
                 errorMessages.push(`Missing date format for mapping fields: ${missingFormatDateFields.map(x => x.fieldName).join(', ')}`);
             else {
-                const incorrectFormatDateFields = dateMappingFields.filter(x => !moment(moment(new Date()).format(x.format), x.format, true).isValid());
+                const incorrectFormatDateFields = dateMappingFields.filter(x => !this.isValidateFormat(x.format));
+
                 if (incorrectFormatDateFields.length > 0)
                     errorMessages.push(`Invalid date format for mapping fields: ${incorrectFormatDateFields.map(x => x.fieldName).join(', ')}`);
             }
