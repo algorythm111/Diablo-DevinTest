@@ -1950,6 +1950,14 @@ namespace EM.Entities.Repositories
                 }
                 else
                 {
+                    bool isHybrid = context.EMS_RS_PERFHYBRID_SCHEDULES
+                     .Any(h => h.PERFSCHEDULEID == existingEntity.PERFSCHEDULEID);
+
+                    if (isHybrid)
+                    {
+                        DeleteHybridSchedules((int)existingEntity.PERFSCHEDULEID);
+                    }
+
                     context.EMS_RS_AWARDS.Remove(existingEntity);
                 }
             }
@@ -3181,15 +3189,14 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        public ISaveResult DeleteHybridSchedules(int performanceScheduleId, int cycleNumber)
+        public ISaveResult DeleteHybridSchedules(int performanceScheduleId)
         {
             var result = new SaveResult();
 
             try
             {
                 var oldHybridSchedules = context.EMS_RS_PERFHYBRID_SCHEDULES
-                    .Where(p => p.PERFSCHEDULEID == performanceScheduleId &&
-                                p.CYCLENUMBER == cycleNumber)
+                    .Where(p => p.PERFSCHEDULEID == performanceScheduleId)
                     .ToList();
 
                 if (oldHybridSchedules.Any())
