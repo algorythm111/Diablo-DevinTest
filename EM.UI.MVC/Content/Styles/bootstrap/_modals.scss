@@ -161,7 +161,7 @@
     max-width: 2000px;
 
     & .modal-body {
-        height: calc(100vh - 200px);
+        height: calc(100vh - 150px);
         max-height: auto !important;
         overflow: auto;
     }
@@ -171,6 +171,12 @@
     }
 
     @media (min-width: 768px) {
+        input {
+            &#creditForServiceDay, &#minimumRequiredServicePeriod, &#roundToDecimalPlace, &#terminationDatePlusMonths {
+                max-width: 5rem;
+            }
+        }
+
         select {
             &#vestingOnProratedShares {
                 max-width: 75%;
@@ -179,6 +185,11 @@
         }
 
         .form-horizontal {
+            > .form-group {
+                align-content: baseline;
+                min-height: 34px;
+            }
+
             .checkbox {
                 label.checkbox-inline {
                     padding-top: 0;
@@ -191,7 +202,7 @@
 
             .form-group {
                 .checkbox {
-                    padding-left: 2px;
+                    padding-left: 4px;
                 }
 
                 .form-inline {
@@ -205,6 +216,10 @@
 
     .modal-multiselect .modal-body {
         height: 340px;
+    }
+
+    .modal-footer {
+        margin-top: 15px;
     }
 
     @media print {

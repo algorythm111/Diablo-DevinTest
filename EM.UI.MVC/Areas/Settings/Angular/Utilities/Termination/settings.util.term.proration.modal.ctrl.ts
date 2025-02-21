@@ -1,7 +1,7 @@
 // TODO Move to index.d.ts
 type DateBeginWithType = 'JanFirstOfGrantYear' | 'GrantDate'  | 'LastVestDate' | 'VestStartDate'; 
 type DateEndWithType = 'IndividualVest' | 'LastVestDate' | 'LastDayOfYearPrior';
-type FractionRoundingType = 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G' | 'H';
+type FractionRoundingType = 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G' | 'H' | 'I';
 type MinimumRequiredServicePeriodUnit = 'Days' | 'Months' | 'Years';
 type ProrationFractionDateType = 'Exact' | 'FirstDate' | 'LastDate';
 type ProrationRatio = 'Constant' | 'Linear';
@@ -27,6 +27,7 @@ interface ProrationSettings {
     includeEndDateInProrationPeriod: boolean;
     minimumRequiredServicePeriod?: number;
     minimumRequiredServicePeriodType?: MinimumRequiredServicePeriodUnit;
+    monthsConstant?: number;
     numerator: ProrationNumerator;
     ratio: ProrationRatio;
     roundingMethod: ProrationRoundingMethod;
@@ -61,7 +62,7 @@ interface ProrationSettings {
             },
             ratio: "Constant",
             roundingMethod: "Standard 5/4",
-            roundingPrecision: 0,
+            roundingPrecision: null,
             tranchesToProrate: null,
             useEstimatedPerformanceRule: false,
             useHistoricalPeriods: false,
@@ -125,6 +126,18 @@ interface ProrationSettings {
             return this.prorationSettings.vestingOnProratedShares !== accerlateVestingToTermDate.id;
         }
 
+        get enableMonthsContantSelection(): boolean {
+            return (['D', 'E', 'F'].includes(this.prorationSettings.numerator.rounding));
+        }
+
+        get minimumRequiredServicePeriodEnabled(): boolean {
+            return Boolean(this.prorationSettings.useMinimumRequiredServicePeriod);
+        }
+
+        get showMonthsConstantInput(): boolean {
+            return this.enableMonthsContantSelection && this.prorationSettings.denominator.rounding === 'I';
+        }
+
         $onInit = () => { };
 
         close = () => {
@@ -138,23 +151,6 @@ interface ProrationSettings {
             }
 
             this.$uibModalInstance.dismiss();
-        };
-
-        onNumeratorStartDateChange = (): void => {
-            this.prorationSettings.denominator.startDate = this.prorationSettings.numerator.startDate;
-        };
-
-        onNumeratorStartDateTypeChange = (): void => {
-            this.prorationSettings.denominator.startDateType = this.prorationSettings.numerator.startDateType;
-        };
-
-        onTranchesToProrateChange = (): void => {
-            const additionalVestingChoice = { id: "G", value: "Individual Vest" };
-            if (this.prorationSettings.tranchesToProrate?.toLowerCase() === "grant") {
-                this.options.vestingChoice.push(additionalVestingChoice);
-            } else {
-                this.options.vestingChoice.pop();
-            }
         };
     }
 
