@@ -1950,6 +1950,14 @@ namespace EM.Entities.Repositories
                 }
                 else
                 {
+                    bool isHybrid = context.EMS_RS_PERFHYBRID_SCHEDULES
+                     .Any(h => h.PERFSCHEDULEID == existingEntity.PERFSCHEDULEID);
+
+                    if (isHybrid)
+                    {
+                        DeleteHybridSchedules((int)existingEntity.PERFSCHEDULEID);
+                    }
+
                     context.EMS_RS_AWARDS.Remove(existingEntity);
                 }
             }
@@ -3176,6 +3184,31 @@ namespace EM.Entities.Repositories
             {
                 Log.Error(ex, "Database error while deleting the performance cycle parameter: {ExceptionMessage}", ex.Message);
                 result.Errors.Add("Database error while deleting the performance cycle parameter");
+            }
+            return result;
+        }
+
+        [Trace]
+        public ISaveResult DeleteHybridSchedules(int performanceScheduleId)
+        {
+            var result = new SaveResult();
+
+            try
+            {
+                var oldHybridSchedules = context.EMS_RS_PERFHYBRID_SCHEDULES
+                    .Where(p => p.PERFSCHEDULEID == performanceScheduleId)
+                    .ToList();
+
+                if (oldHybridSchedules.Any())
+                {
+                    context.EMS_RS_PERFHYBRID_SCHEDULES.RemoveRange(oldHybridSchedules);
+                    result.RecordsChanged += context.SaveChanges();
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex, "Database error while deleting hybrid schedules: {ExceptionMessage}", ex.Message);
+                result.Errors.Add("Database error while deleting hybrid schedules");
             }
             return result;
         }

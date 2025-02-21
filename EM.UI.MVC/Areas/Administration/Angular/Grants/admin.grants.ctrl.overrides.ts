@@ -285,7 +285,7 @@
         private setupDataForOverrides() {
             this.expenseGridOptions.columnDefs = this.getExpenseGridColumnDefs();
             this.optionFVOGridOptions.columnDefs = this.getOptionFVOGridColumnDefs();
-            this.forfeitureGridOptions.columnDefs = this.grantService.grant.isPerformanceHybridEnabled ? this.getForfeitureGridColumnDefsPerformanceHybridEnabled() : this.getForfeitureGridColumnDefs();
+            this.forfeitureGridOptions.columnDefs = this.grantService.grant?.isPerformanceHybridEnabled ? this.getForfeitureGridColumnDefsPerformanceHybridEnabled() : this.getForfeitureGridColumnDefs();
             this.servicePeriodOptions.columnDefs = this.getServicePeriodColumnDefs();
             this.RSFairValueGridOptions.columnDefs = this.getRSFairValueGridColumnDefs();
 
