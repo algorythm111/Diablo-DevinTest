@@ -174,9 +174,9 @@
         private isValidateFormat(formatStr: string): boolean {
 
             var formattedDate = moment().format(formatStr);
-            if (!this.dateFormats.find(x => x === formatStr))
-                return moment(formattedDate).isValid();
-            return true;
+            if (this.dateFormats.find(x => x === formatStr))
+                return true;
+            return moment(formattedDate).isValid();
         }
 
         private validateLayout(): ValidateResult {
