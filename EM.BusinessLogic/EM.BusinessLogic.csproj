@@ -348,6 +348,7 @@
     <Compile Include="Awards\TransferData.cs" />
     <Compile Include="Awards\Validation\GrantPriceInputValidator.cs" />
     <Compile Include="Awards\Validation\PlanProvisionOverrideValidator.cs" />
+    <Compile Include="BulkAccountingUpdate\BulkCancellationExpenseTreatmentToUpdate.cs" />
     <Compile Include="BulkAccountingUpdate\BulkExpenseOverride.cs" />
     <Compile Include="BulkAccountingUpdate\BulkGrantInfo.cs" />
     <Compile Include="BulkAccountingUpdate\BulkGrantInfoToUpdate.cs" />
@@ -355,6 +356,7 @@
     <Compile Include="BulkAccountingUpdate\Override\BaseBulkAccountingOverride.cs" />
     <Compile Include="BulkAccountingUpdate\Override\ServicePeriod.cs" />
     <Compile Include="BulkAccountingUpdate\Override\Validation\BulkExpenseOverrrideUpdateValidator.cs" />
+    <Compile Include="BulkAccountingUpdate\Validation\BulkCancellationExpenseTreatmentUpdateValidator.cs" />
     <Compile Include="BulkAccountingUpdate\Validation\BulkGrantInfoUpdateValidator.cs" />
     <Compile Include="BulkAccountingUpdate\Override\Validation\ServicePeriodListValidator.cs" />
     <Compile Include="BulkAccountingUpdate\Override\Validation\BulkExpenseOverrrideValidator.cs" />
@@ -399,6 +401,7 @@
     <Compile Include="Enums\QueueNames.cs" />
     <Compile Include="EquityHolderAttribute\EquityHolderAttributeEquityHolderMappingResult.cs" />
     <Compile Include="EquityHolderAttribute\EquityHolderAttributeNameResult.cs" />
+    <Compile Include="Equityholders\Validation\TerminationOverrideValidator.cs" />
     <Compile Include="ESPP\Validation\ESPPElectionSettingsValidator.cs" />
     <Compile Include="Features\EnhancedTerminationFeature.cs" />
     <Compile Include="Features\EnhancedAccountingFeature.cs" />

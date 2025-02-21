@@ -22,11 +22,11 @@
                                 <div class="form form-group">
                                     <label class="control-label" for="participant">NAME</label>
                                     <input type="text" class="form-control input-sm" name="participant" id="participant"
-                                           ng-model="ctrl.grantService.grant.equityHolder.displayName" readonly 
+                                           ng-model="ctrl.grantService.grant.equityHolder.displayName" readonly
                                            ng-class="{'blur-field': ctrl.grantService.isComponentMasked('f_OWNER NAME') ||
                                                                     ctrl.grantService.isComponentMasked('f_FIRST NAME') ||
                                                                     ctrl.grantService.isComponentMasked('f_MIDDLE NAME') ||
-                                                                    ctrl.grantService.isComponentMasked('f_LAST NAME')}"/>
+                                                                    ctrl.grantService.isComponentMasked('f_LAST NAME')}" />
                                 </div>
                             </div>
 
@@ -35,8 +35,8 @@
                                 <div class="form form-group">
                                     <label class="control-label" for="equityHolderCode">PARTICIPANT ID</label>
                                     <input type="text" class="form-control input-sm" name="equityHolderCode" id="equityHolderCode"
-                                           ng-model="ctrl.grantService.grant.equityHolder.equityHolderCode" readonly 
-                                           ng-class="{'blur-field': ctrl.grantService.isComponentMasked('f_PARTICIPANT ID')}"/>
+                                           ng-model="ctrl.grantService.grant.equityHolder.equityHolderCode" readonly
+                                           ng-class="{'blur-field': ctrl.grantService.isComponentMasked('f_PARTICIPANT ID')}" />
                                 </div>
                             </div>
 
@@ -70,6 +70,21 @@
                                 <div class="form form-group">
                                     <label class="control-label" for="vestingStartDate">VESTING START DATE</label>
                                     <date-picker-input input-id="vestingStartDate" input-name="vestingStartDate" date-model="ctrl.grantService.grant.vestingStartDate" is-readonly="true"></date-picker-input>
+                                </div>
+                            </div>
+
+                            <!-- TERMINATION OVERRIDE -->
+                            <div class="col-sm-3" ng-if="ctrl.grantService.grant.terminationOverrides && ctrl.grantService.grant.terminationOverrides.length > 0">
+                                <div class="form form-group">
+                                    <label class="control-label" for="overrideIndicator">TERMINATION OVERRIDE</label>
+                                    <div class="checkbox checkbox-primary">
+                                        <input type="checkbox"
+                                               id="overrideIndicator"
+                                               name="overrideIndicator"
+                                               ng-checked="ctrl.grantService.grant.terminationOverrides && ctrl.grantService.grant.terminationOverrides.length > 0"
+                                               ng-disabled="true" />
+                                        <label for="overrideIndicator"></label>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -539,6 +554,40 @@
                                     </div>
                                 </div>
 
+                                <!-- Vesting Date -->
+                                <div class="col-sm-3" ng-if="ctrl.grantService.grant.isPerformanceHybridEnabled">
+                                    <div class="form form-group">
+                                        <label class="control-label" for="frTrancheDate">TRANCHE DATE</label>
+                                        <date-picker-input input-id="frTrancheDate" input-name="frTrancheDate" date-model="ctrl.newForfeitureRate.trancheDate" is-required="true"></date-picker-input>
+                                    </div>
+                                </div>
+
+                                <!-- Metric Number -->
+                                <div class="col-sm-2" ng-if="ctrl.grantService.grant.isPerformanceHybridEnabled">
+                                    <div class="form form-group">
+                                        <label class="control-label" for="frMetricNumber">METRIC NUMBER</label>
+                                        <input type="number"
+                                               class="form-control input-sm"
+                                               name="frMetricNumber"
+                                               id="frMetricNumber"
+                                               element-modifier="inputValModifier"
+                                               min="0"
+                                               max="99"
+                                               min-err-type="notNegative"
+                                               ng-keypress="ctrl.validatMetricKeyPress($event)"
+                                               ng-model="ctrl.newForfeitureRate.metricNumber" />
+                                    </div>
+                                </div>
+
+                                <!-- Metric Name -->
+                                <div class="col-sm-3" ng-if="ctrl.grantService.grant.isPerformanceHybridEnabled">
+                                    <div class="form form-group">
+                                        <label class="control-label" for="frMetricName">METRIC NAME</label>
+                                        <input type="text" class="form-control input-sm" name="frMetricName" id="frMetricName" required element-modifier="inputValModifier"
+                                               ng-model="ctrl.newForfeitureRate.metricName" />
+                                    </div>
+                                </div>
+
                                 <!-- Add forfeiture rate button -->
                                 <div class="col-sm-1">
                                     <div class="form form-group">
@@ -646,6 +695,49 @@
                         <grant-list options="ctrl.servicePeriodOptions" selectionrowheaderwidth="80" enablerowselection="true"
                                     enableselectall="true" selectedrows="ctrl.selectedServicePeriods"></grant-list>
 
+                    </div>
+                </uib-accordion-group>
+
+                <!-- termination overrides-->
+                <uib-accordion-group class="card card-default" is-open="ctrl.termOverrides.open" ng-if="ctrl.grantService.grant.terminationOverrides.length">
+                    <uib-accordion-heading>
+                        <span class="card-heading  no-border no-border">Termination Overrides</span>
+                        <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.spoSection.open, 'glyphicon-chevron-right': !ctrl.spoSection.open}"></i>
+                    </uib-accordion-heading>
+                    <div class="card-body">
+                        <div class="row" ng-repeat="x in ctrl.grantService.grant.terminationOverrides track by $index">
+                            <!-- Termination As of Date -->
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <label class="control-label" for="to-asOfDate-{{::$index}}">As of Date</label>
+                                    <input class="form-control input-sm" id="to-asOfDate-{{::$index}}" ng-value="x.asOfDate | companyDate" readonly />
+                                </div>
+                            </div>
+
+                            <!-- Shares canceled-->
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <label class="control-label" for="to-sharesToCancel-{{::$index}}">Shares Canceled</label>
+                                    <input class="form-control input-sm" id="to-sharesToCancel-{{::$index}}" ng-value="x.sharesToCancel | companyShare" readonly />
+                                </div>
+                            </div>
+
+                            <!-- Accelerate Vesting-->
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <label class="control-label" for="to-accelerateVesting-{{::$index}}">Accelerate Vesting</label>
+                                    <input class="form-control input-sm" id="to-accelerateVesting-{{::$index}}" ng-value="x.accelerateVesting | friendlyBoolFilter" readonly />
+                                </div>
+                            </div>
+
+                            <!-- Expiration Date -->
+                            <div class="col-sm-3" ng-if="ctrl.grantService.isOption">
+                                <div class="form form-group">
+                                    <label class="control-label" for="to-optionExpirationDate-{{::$index}}">Expiration Date</label>
+                                    <input class="form-control input-sm" id="to-optionExpirationDate-{{::$index}}" ng-value="x.optionExpirationDate | companyDate" readonly />
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </uib-accordion-group>
 

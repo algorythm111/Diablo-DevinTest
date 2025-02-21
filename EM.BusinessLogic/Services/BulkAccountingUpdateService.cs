@@ -112,5 +112,13 @@ namespace EM.BusinessLogic.Services
             var result = await _bulkAccountingUpdateRepository.UpdateGrantInfoAsync(companyId,bulkGrantInfoToUpdate, awardIds, optionIds);
             return result;
         }
+
+        /// <inheritdoc cref="IBulkAccountingUpdateService.UpdateCancellationExpenseTreatmentAsync"/>
+        [Trace]
+        public async Task<ISaveResult> UpdateCancellationExpenseTreatmentAsync(BulkCancellationExpenseTreatmentToUpdate bulkCancellationExpenseTreatmentToUpdate, List<long> cancellationIds)
+        {
+            var result = await _bulkAccountingUpdateRepository.UpdateCancellationExpenseTreatmentAsync(bulkCancellationExpenseTreatmentToUpdate, cancellationIds);
+            return result;
+        }
     }
 }

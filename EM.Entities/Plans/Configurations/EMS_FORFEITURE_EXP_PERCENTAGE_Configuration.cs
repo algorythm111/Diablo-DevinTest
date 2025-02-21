@@ -60,13 +60,13 @@ namespace EM.Entities.Plans.Configurations
             Property(e => e.AWARDTYPE)
             .IsUnicode(false);
 
-            Property(v => v.MetricNumber)
+            Property(v => v.METRICNUMBER)
                 .HasColumnName(METRIC_NUMBER);
 
-            Property(v => v.VestingDate)
+            Property(v => v.VESTINGDATE)
                 .HasColumnName(VESTING_DATE);
 
-            Property(v => v.ForfeitureMethod)
+            Property(v => v.FORFEITUREMETHOD)
                 .HasColumnName(FORFEITURE_METHOD)
                 .HasMaxLength(1)
                 .IsFixedLength()

@@ -8,6 +8,7 @@ using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Validation;
 using Datadog.Trace.Annotations;
+using EM.Utilities.Extensions;
 
 namespace EM.BusinessLogic.Awards
 {
@@ -26,7 +27,7 @@ namespace EM.BusinessLogic.Awards
         public decimal ExercisableShares { get; set; }
         public decimal SharesPendingExercise { get; set; }
         public decimal ExercisedShares { get; set; }
-        public decimal UnvestedShares => Math.Max(0, SharesGranted - ExercisedShares - ExercisableShares - SharesPendingExercise - CancelledShares);
+        public decimal UnvestedShares => Math.Max(0, SharesGranted - ExercisedShares - ExercisableShares - SharesPendingExercise - CancelledShares - TransferOut.ToDecimal());
         public decimal VestedAndExercisedShares => PlanProvisionOverride.AllowEarlyExercise ? Math.Min(ExercisedShares, SharesVested ?? 0) : ExercisedShares;
         public decimal UnvestedAndExercisedShares => PlanProvisionOverride.AllowEarlyExercise ? Math.Max(0, ExercisedShares - SharesVested ?? 0) : 0;
         public List<OptionFairValueOverride> FairValueOverrides { get; set; }

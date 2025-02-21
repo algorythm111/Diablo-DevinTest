@@ -40,10 +40,10 @@
         }
 
         vm.isTabReadOnly = () => {
-            return accountingSvc.accessRestrictionConfigurations.readonlyGroups.includes(accessRestrictionGroupComponents.CorporateTaxEntities);
+            return accountingSvc.accessRestrictionConfigurations.readonlyGroups.includes(accessRestrictionGroupComponents.AccountingPerformanceSettings);
         }
 
-        vm.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2 && !vm.iusTabReadOnly();
+        vm.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2 && !vm.isTabReadOnly();
 
         vm.dirFunctionExporter = {};
 

@@ -1,42 +1,41 @@
-﻿using System;
+﻿using Datadog.Trace.Annotations;
+using EM.BusinessLogic.Accounting;
+using EM.BusinessLogic.Accounting.Enums;
+using EM.BusinessLogic.Accounting.LockDowns;
+using EM.BusinessLogic.Accounting.PerformanceFactors;
+using EM.BusinessLogic.Accounting.PeriodsEndClose;
+using EM.BusinessLogic.Accounting.RechargeDetails;
+using EM.BusinessLogic.Accounting.ValuationAssumptions;
+using EM.BusinessLogic.Awards.Enums;
+using EM.BusinessLogic.BackgroundJobs;
+using EM.BusinessLogic.DomainServices;
+using EM.BusinessLogic.DomainServices.XIgnite.Models;
+using EM.BusinessLogic.Enums;
+using EM.BusinessLogic.Features.Enums;
+using EM.BusinessLogic.Interfaces;
+using EM.BusinessLogic.Interfaces.Persistence;
+using EM.BusinessLogic.Interfaces.Results;
+using EM.BusinessLogic.Securities;
+using EM.BusinessLogic.Taxes;
+using EM.DTO.Companies;
+using EM.Entities.Accounting;
+using EM.Entities.Companies;
+using EM.Entities.Enums;
+using EM.Entities.Helpers;
+using EM.Entities.Plans;
+using EM.Entities.Results;
+using EM.Entities.Securities;
+using EM.Utilities.Extensions;
+using Hangfire;
+using LinqKit;
+using Oracle.ManagedDataAccess.Client;
+using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Data.Entity;
 using System.Globalization;
-using EM.BusinessLogic.Accounting.ValuationAssumptions;
-using EM.BusinessLogic.Accounting.PerformanceFactors;
-using EM.BusinessLogic.Interfaces.Persistence;
-using EM.Entities.Plans;
-using EM.Entities.Accounting;
-using EM.Entities.Securities;
-using LinqKit;
 using System.Linq;
 using System.Text;
-using EM.BusinessLogic.Accounting;
-using EM.BusinessLogic.Accounting.Enums;
-using EM.BusinessLogic.Accounting.PeriodsEndClose;
-using EM.BusinessLogic.Accounting.RechargeDetails;
-using EM.BusinessLogic.Awards.Enums;
-using EM.BusinessLogic.DomainServices.XIgnite.Models;
-using EM.BusinessLogic.Interfaces;
-using EM.BusinessLogic.Interfaces.Results;
-using EM.BusinessLogic.Securities;
-using EM.Entities.Companies;
-using EM.Entities.Enums;
-using EM.Entities.Helpers;
-using EM.Entities.Results;
-using EM.Utilities.Extensions;
-using Oracle.ManagedDataAccess.Client;
-using EM.BusinessLogic.Taxes;
-using Datadog.Trace.Annotations;
-using EM.BusinessLogic.Enums;
-using EM.BusinessLogic.Accounting.LockDowns;
-using EM.BusinessLogic.DomainServices;
-using EM.BusinessLogic.BackgroundJobs;
-using Hangfire;
-using EM.BusinessLogic.Features.Enums;
-using EM.DTO.Companies;
-using Syncfusion.DocIO.DLS;
 
 namespace EM.Entities.Repositories
 {
@@ -316,7 +315,10 @@ namespace EM.Entities.Repositories
         {
             var saveResult = new SaveResult();
             var translator = new AwardEnumTranslator();
+            var accountingEnumTranslator = new AccountingEnumTranslator();
             EMS_FORFEITURE_EXP_PERCENTAGE entity;
+            var isPerformanceHybridEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.PerformanceHybridModel, forfeiturePercentage.CompanyId).Enabled;
+
             if (createNew)
             {
                 entity = new EMS_FORFEITURE_EXP_PERCENTAGE();
@@ -351,6 +353,13 @@ namespace EM.Entities.Repositories
             entity.ALLEXPERIENCEGROUPS = experienceGroupId == 0 ? "Y" : "N";
             entity.ALLVESTINGYEARS = forfeiturePercentage.VestingPeriod == null ? "Y" : "N";
             entity.ASOFDATE = forfeiturePercentage.AsOfDate;
+            entity.METRICNUMBER = forfeiturePercentage.MetricNumber;
+            entity.METRICNAME = forfeiturePercentage.MetricName;
+            entity.TRANCHEDATE = forfeiturePercentage.TrancheDate;
+
+            if (isPerformanceHybridEnabled)
+                entity.FORFEITUREMETHOD = accountingEnumTranslator.TranslateForfeitureMethod(forfeiturePercentage.ForfeitureMethod);
+
             try
             {
                 saveResult.RecordsChanged = context.SaveChanges();
@@ -368,6 +377,7 @@ namespace EM.Entities.Repositories
         {
             var predicate = PredicateBuilder.True<EMS_FORFEITURE_EXP_PERCENTAGE>();
             var awardTypeTranslator = new AwardEnumTranslator();
+            var accountingEnumTranslator = new AccountingEnumTranslator();
             var forfeiturePercentages = new List<ForfeiturePercentage>();
 
             predicate = predicate.And(x => x.COMPANYID == companyId);
@@ -386,7 +396,11 @@ namespace EM.Entities.Repositories
                     AwardType = x.AWARDTYPE,
                     AsOfDate = x.ASOFDATE,
                     ForfeitureExperiencePercentage = x.FORFEITUREPCT,
-                    StatisticalForfeitureExperiencePercentage = x.STATISTICALFORFEITUREPCT
+                    StatisticalForfeitureExperiencePercentage = x.STATISTICALFORFEITUREPCT,
+                    ForfeitureMethod = x.FORFEITUREMETHOD,
+                    MetricNumber = x.METRICNUMBER,
+                    MetricName = x.METRICNAME,
+                    TrancheDate = x.TRANCHEDATE
                 }
             );
 
@@ -400,6 +414,11 @@ namespace EM.Entities.Repositories
                 forfeiturePercentage.AsOfDate = entity.AsOfDate;
                 forfeiturePercentage.ForfeitureExperiencePercentage = entity.ForfeitureExperiencePercentage.ToDecimal();
                 forfeiturePercentage.StatisticalForfeitureExperiencePercentage = entity.StatisticalForfeitureExperiencePercentage.ToDecimal();
+                forfeiturePercentage.ForfeitureMethod = accountingEnumTranslator.TranslateForfeitureMethod(entity.ForfeitureMethod);
+                forfeiturePercentage.IsPerformanceHybridEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.PerformanceHybridModel, companyId).Enabled;
+                forfeiturePercentage.MetricNumber = entity.MetricNumber;
+                forfeiturePercentage.MetricName = entity.MetricName;
+                forfeiturePercentage.TrancheDate = entity.TrancheDate;
                 forfeiturePercentages.Add(forfeiturePercentage);
             }
 
@@ -714,7 +733,7 @@ namespace EM.Entities.Repositories
             var result = new SaveResult();
             try
             {
-                var entity = context.BS__EMS_DIVIDENDS.FirstOrDefault(x => x.SECURITYID == securityId && x.DIVIDENDDATE == asOfDate 
+                var entity = context.BS__EMS_DIVIDENDS.FirstOrDefault(x => x.SECURITYID == securityId && x.DIVIDENDDATE == asOfDate
                                                                                                       && x.ACCOUNTINGSTANDARD == accountingStandard);
                 if (entity != null)
                 {
@@ -2581,7 +2600,7 @@ namespace EM.Entities.Repositories
             if (createNew)
             {
                 context.EMS_CE_PERFORMANCES.Add(entity);
-                
+
                 foreach (var paMapping in expectedPerformanceFactor.ParticipantAttributes)
                 {
                     foreach (var paValue in paMapping.ParticipantAttributeValues)
@@ -2962,8 +2981,8 @@ namespace EM.Entities.Repositories
                         GrantDate = x.GRANTDATE,
                         Flag = x.FLAG,
                         AsOfDate = x.ASOFDATE,
-                        Metric=x.METRIC,
-                        CycleDate=x.CYCLEDATE,
+                        Metric = x.METRIC,
+                        CycleDate = x.CYCLEDATE,
                         ParticipantAttributes = context.EMS_PERFORMANCE_EQUITYHOLDER_ATTRIBUTE_MAPPINGS
                         .Where(y => y.EMSPERFORMANCEFLAGID == x.PERFORMANCEFLAGID)
                         .Join(context.EMS_EQUITYHOLDER_ATTRIBUTE,
@@ -3083,7 +3102,7 @@ namespace EM.Entities.Repositories
                 accountingSetup.AsuAdoptionDate = entity.AsuAdoptionDate;
                 accountingSetup.Asu201807Date = entity.Asu201807Date;
                 accountingSetup.IntrinsicValueForAwardValuation = entity.IntrinsicValueForAwardValuation == "Y";
-                
+
             }
 
             return accountingSetup;
@@ -4218,23 +4237,24 @@ namespace EM.Entities.Repositories
                     break;
                 case FiscalPeriodFrequency.Quarterly:
                 case FiscalPeriodFrequency.Monthly:
-                {
-                    fiscalPeriods = fiscalPeriods.Where(x => x.FISCALPERIODEND.Value.Month == fiscalPeriod.FISCALPERIODSTART.Value.Month - 1
-                                             && x.FISCALPERIODEND.Value.Year == yearOfThePrevious);
-                } break;
+                    {
+                        fiscalPeriods = fiscalPeriods.Where(x => x.FISCALPERIODEND.Value.Month == fiscalPeriod.FISCALPERIODSTART.Value.Month - 1
+                                                 && x.FISCALPERIODEND.Value.Year == yearOfThePrevious);
+                    }
+                    break;
             }
 
-           var prevFiscalPeriod = fiscalPeriods.AsExpandable().Select(
-                x => new
-                {
-                    Id = x.FISCALPERIODID,
-                    CompanyId = x.COMPANYID,
-                    StartDate = x.FISCALPERIODSTART,
-                    EndDate = x.FISCALPERIODEND,
-                    Code = x.FISCALPERIODCODE,
-                    Frequency = x.MONTHQUARTERFLAG
-                }
-            ).ToList().OrderByDescending(x => x.EndDate).FirstOrDefault();
+            var prevFiscalPeriod = fiscalPeriods.AsExpandable().Select(
+                 x => new
+                 {
+                     Id = x.FISCALPERIODID,
+                     CompanyId = x.COMPANYID,
+                     StartDate = x.FISCALPERIODSTART,
+                     EndDate = x.FISCALPERIODEND,
+                     Code = x.FISCALPERIODCODE,
+                     Frequency = x.MONTHQUARTERFLAG
+                 }
+             ).ToList().OrderByDescending(x => x.EndDate).FirstOrDefault();
 
             //Search on PeriodEndClose table where uses the prevFiscalPeriod (Only Reported=YES can be used as Prev-PeriodEndClose)
             var prevPeriodEndCloses = context.PEC_MASTERS
@@ -4279,11 +4299,11 @@ namespace EM.Entities.Repositories
                     break;
                 case FiscalPeriodFrequency.Quarterly:
                 case FiscalPeriodFrequency.Monthly:
-                {
-                    var nextMonth = currentFiscalPeriod.FISCALPERIODEND.GetValueOrDefault().AddMonths(1);
-                    fiscalPeriods = fiscalPeriods.Where(x => x.FISCALPERIODSTART.Value.Month == nextMonth.Month
-                                                             && x.FISCALPERIODEND.Value.Year == yearOfTheNextFiscalPeriod);
-                }
+                    {
+                        var nextMonth = currentFiscalPeriod.FISCALPERIODEND.GetValueOrDefault().AddMonths(1);
+                        fiscalPeriods = fiscalPeriods.Where(x => x.FISCALPERIODSTART.Value.Month == nextMonth.Month
+                                                                 && x.FISCALPERIODEND.Value.Year == yearOfTheNextFiscalPeriod);
+                    }
                     break;
             }
 
@@ -4343,13 +4363,13 @@ namespace EM.Entities.Repositories
             var pec = new PEC_MASTER()
             {
                 LOCKDOWNID = periodEndClose.LockDownId,
-                FISCALPERIODID= periodEndClose.FiscalPeriodId,
-                COMPANYID= periodEndClose.CompanyId,
+                FISCALPERIODID = periodEndClose.FiscalPeriodId,
+                COMPANYID = periodEndClose.CompanyId,
                 NAME = periodEndClose.Name,
                 PRIORID = periodEndClose.PredecessorId,
-                NEXTID= null,
-                STARTTIME= periodEndClose.StartDate,
-                ENDTIME= periodEndClose.EndDate,
+                NEXTID = null,
+                STARTTIME = periodEndClose.StartDate,
+                ENDTIME = periodEndClose.EndDate,
                 RUNTIMESTART = DateTime.Now,
                 //RUNTIMEEND = DateTime.Now,
                 ACTIVE = periodEndClose.Active == true ? "Y" : "N",
@@ -4433,13 +4453,13 @@ namespace EM.Entities.Repositories
             // return Lockdowns with AsofDate >= than the selected PERIOD END CLOSE's Lockdown
             return query.ToList()
                 .Select(x => new LockDown
-                            {
-                                Id = x.LOCKDOWNID,
-                                AsOfDate = x.ASOFDATE,
-                                Name = x.NAME,
-                                CompanyId = x.COMPANYID,
-                                CreatedBy = x.CREATEDBYUSER.LOGINID
-                            }).ToList();
+                {
+                    Id = x.LOCKDOWNID,
+                    AsOfDate = x.ASOFDATE,
+                    Name = x.NAME,
+                    CompanyId = x.COMPANYID,
+                    CreatedBy = x.CREATEDBYUSER.LOGINID
+                }).ToList();
         }
 
         public List<LockDown> GetLockDownList(int companyId)
@@ -4456,7 +4476,7 @@ namespace EM.Entities.Repositories
                 {
                     name = $"{x.CREATEDBYUSER.BS__EMS_CONTACT_INFO.FIRSTNAME} {x.CREATEDBYUSER.BS__EMS_CONTACT_INFO.LASTNAME}";
                 }
-                    
+
                 results.Add(new LockDown
                 {
                     Id = x.LOCKDOWNID,
@@ -4480,7 +4500,7 @@ namespace EM.Entities.Repositories
         public ISaveResult CreateLockdown(LockDown lockdown)
         {
             var user = context.BS__EMS_USERS.FirstOrDefault(x => x.LOGINID == lockdown.CreatedBy);
-            if(user is null)
+            if (user is null)
                 throw new Exception($"User {lockdown.CreatedBy} does not exist");
 
             var dbLockdown = new LOCKDOWN_MASTER
@@ -4522,7 +4542,7 @@ namespace EM.Entities.Repositories
             var eighteenMonthsAgo = DateTime.Now.AddMonths(-18);
             if (entity.CREATEDDATETIME < eighteenMonthsAgo)// Only delete if the Lockdown is more than 18 months old.
             {
-                 context.LOCKDOWN_MASTERS.Remove(entity);
+                context.LOCKDOWN_MASTERS.Remove(entity);
                 result.RecordsChanged += context.SaveChanges();
                 return result;
             }

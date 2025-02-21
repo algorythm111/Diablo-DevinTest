@@ -130,6 +130,10 @@
             return this.bulkAccountingGateway.UpdateGrantInfo(grantIds);
         }
 
+        public UpdateCancellationExpenseTreatment(grantIds) {
+            return this.bulkAccountingGateway.UpdateCancellationExpenseTreatment(grantIds);
+        }
+
         public propToArray(data) {
             return this.bulkAccountingGateway.propToArray(data);
         }
