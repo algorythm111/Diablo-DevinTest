@@ -349,11 +349,12 @@
     <Compile Include="Awards\Validation\GrantPriceInputValidator.cs" />
     <Compile Include="Awards\Validation\PlanProvisionOverrideValidator.cs" />
     <Compile Include="BulkAccountingUpdate\BulkCancellationExpenseTreatmentToUpdate.cs" />
-    <Compile Include="BulkAccountingUpdate\BulkExpenseOverride.cs" />
+    <Compile Include="BulkAccountingUpdate\Override\ExpenseOverride\BulkExpenseOverride.cs" />
     <Compile Include="BulkAccountingUpdate\BulkGrantInfo.cs" />
     <Compile Include="BulkAccountingUpdate\BulkGrantInfoToUpdate.cs" />
     <Compile Include="BulkAccountingUpdate\Override\CancellationExpenseTreatment\CancellationExpenseTreatment.cs" />
     <Compile Include="BulkAccountingUpdate\Override\BaseBulkAccountingOverride.cs" />
+    <Compile Include="BulkAccountingUpdate\Override\ExpenseOverride\BulkExpenseOverrideDelete.cs" />
     <Compile Include="BulkAccountingUpdate\Override\ServicePeriod.cs" />
     <Compile Include="BulkAccountingUpdate\Override\Validation\BulkExpenseOverrrideUpdateValidator.cs" />
     <Compile Include="BulkAccountingUpdate\Validation\BulkCancellationExpenseTreatmentUpdateValidator.cs" />

@@ -2,6 +2,7 @@
 using EM.BusinessLogic.BulkAccountingUpdate;
 using EM.BusinessLogic.BulkAccountingUpdate.Override;
 using EM.BusinessLogic.BulkAccountingUpdate.Override.CancellationExpenseTreatment;
+using EM.BusinessLogic.BulkAccountingUpdate.Override.ExpenseOverride;
 using EM.BusinessLogic.Interfaces.Results;
 using System;
 using System.Collections.Generic;
@@ -131,5 +132,13 @@ namespace EM.BusinessLogic.Interfaces
         /// <param name="userId"></param>
         /// <returns></returns>
         Task<ISaveResult> AddExpenseOverridesAsync(IList<BulkExpenseOverride> expenseOverrides, long companyId, int userId);
+
+        /// <summary>
+        /// Deletes the selected expense override(s)
+        /// </summary>
+        /// <param name="deleteExpenseOverrides"></param>
+        /// <param name="companyId"></param>
+        /// <returns></returns>
+        Task<ISaveResult> DeleteExpenseOverridesAsync(IList<BulkExpenseOverrideDelete> deleteExpenseOverrides, long companyId);
     }
 }

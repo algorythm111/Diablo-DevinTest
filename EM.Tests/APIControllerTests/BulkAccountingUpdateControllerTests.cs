@@ -3,6 +3,7 @@ using EM.BusinessLogic.Interfaces;
 using EM.DTO;
 using EM.DTO.BulkAccountingUpdate;
 using EM.DTO.BulkAccountingUpdate.Override;
+using EM.DTO.BulkAccountingUpdate.Override.ExpenseOverride;
 using EM.Entities.Results;
 using EM.Services.Controllers;
 using EM.Tests.Fixtures;
@@ -159,6 +160,31 @@ namespace EM.Tests.APIControllerTests
             updatedExpenseOverride.Successful.Should().BeFalse();
             updatedExpenseOverride.Errors.Count.Should().Be(1);
             updatedExpenseOverride.Errors[0].Should().Be(InvalidUpdateParam);
+        }
+
+        [Trait("TestCategory", "UnitTest")]
+        [Fact]
+        public async Task DeleteExpenseOverridesAsync_Test()
+        {
+            // Arrange.
+            var sut = GenerateBulkAccountingUpdateController();
+            var bulkExpenseOverrideDeleteDTO = new List<BulkExpenseOverrideDeleteDTO>()
+            {
+                new BulkExpenseOverrideDeleteDTO {
+                AsOfDate = DateTime.UtcNow,
+                GrantId = 1,
+                GrantType = "O"
+                }
+            };
+
+            //Act.
+            var response = await sut.DeleteExpenseOverridesAsync(bulkExpenseOverrideDeleteDTO);
+
+            //Assert
+            var deleteExpenseOverrideResult = JsonConvert.DeserializeObject<SaveResult>(await response.Content.ReadAsStringAsync());
+            deleteExpenseOverrideResult.Should().NotBeNull();
+            deleteExpenseOverrideResult.Successful.Should().BeTrue();
+            deleteExpenseOverrideResult.Errors.Count.Should().Be(0);
         }
 
         private BulkAccountingUpdateController GenerateBulkAccountingUpdateController(IBulkAccountingUpdateService bulkAccountingUpdateService = null, MaskingHelper maskingHelper = null)

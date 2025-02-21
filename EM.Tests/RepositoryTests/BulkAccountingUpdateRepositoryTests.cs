@@ -1,5 +1,7 @@
 ﻿using EM.BusinessLogic.BulkAccountingUpdate;
+using EM.BusinessLogic.BulkAccountingUpdate.Override.ExpenseOverride;
 using EM.BusinessLogic.Interfaces.Persistence;
+using EM.DTO.BulkAccountingUpdate.Override.ExpenseOverride;
 using EM.Entities;
 using EM.Entities.Awards;
 using EM.Entities.Equityholders;
@@ -439,6 +441,42 @@ namespace EM.Tests.RepositoryTests
             var sut = CreateSubjectUnderTest(_dbContextMock, _featureRepository, _fieldLevelRestrictionFilterRepository);
 
             //Mock
+            SetUpMockForExpenseOverrides(_dbContextMock);
+
+            //Act
+            var expenseOverrideAddResult = await sut.AddExpenseOverridesAsync(expenseOverrideToCreate, COMPANY_ID, USER_ID);
+
+            //Assert
+            expenseOverrideAddResult.Successful.Should().BeTrue();
+            expenseOverrideAddResult.Errors.Count.Should().Be(0);
+        }
+
+        [Fact]
+        public async Task DeleteExpenseOverridesAsync_Test()
+        {
+            //Arrange
+            var sut = CreateSubjectUnderTest(_dbContextMock, _featureRepository, _fieldLevelRestrictionFilterRepository);
+            var bulkExpenseOverrideDelete = new List<BulkExpenseOverrideDelete>()
+            {
+                new BulkExpenseOverrideDelete {
+                AsOfDate = DateTime.UtcNow,
+                GrantId = 1,
+                GrantType = "O"
+                }
+            };
+
+            //Mock
+            SetUpMockForExpenseOverrides(_dbContextMock);
+
+            //Act
+            var deleteExpenseOverrideResult = await sut.DeleteExpenseOverridesAsync(bulkExpenseOverrideDelete, COMPANY_ID);
+
+            //Assert
+            deleteExpenseOverrideResult.Successful.Should().BeTrue();
+            deleteExpenseOverrideResult.Errors.Count.Should().Be(0);
+        }
+
+        private static void SetUpMockForExpenseOverrides(IOracleContext _dbContextMock) {
             _dbContextMock.WithMockData(x => x.EMS_OPT_EXP_OVR, new EMS_OPT_EXP_OVR
             {
                 ASOFDATE = DateTime.Now,
@@ -504,15 +542,7 @@ namespace EM.Tests.RepositoryTests
                     COMPANYID = COMPANY_ID
                 }
             });
-
-            //Act
-            var expenseOverrideAddResult = await sut.AddExpenseOverridesAsync(expenseOverrideToCreate, COMPANY_ID, USER_ID);
-
-            //Assert
-            expenseOverrideAddResult.Successful.Should().BeTrue();
-            expenseOverrideAddResult.Errors.Count.Should().Be(0);
         }
-
 
         private static BulkAccountingUpdateRepository CreateSubjectUnderTest(IOracleContext oracleContext = null, IFeatureRepository featureRepository = null, IFieldLevelRestrictionFilterRepository fieldLevelRestrictionFilterRepository = null)
         {

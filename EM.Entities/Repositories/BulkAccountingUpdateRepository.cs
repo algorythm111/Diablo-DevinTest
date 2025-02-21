@@ -30,6 +30,7 @@ using Z.EntityFramework.Plus;
 using EM.BusinessLogic.BulkAccountingUpdate.Override.CancellationExpenseTreatment;
 using System.Diagnostics;
 using EM.BusinessLogic.Features.Enums;
+using EM.BusinessLogic.BulkAccountingUpdate.Override.ExpenseOverride;
 
 namespace EM.Entities.Repositories
 {
@@ -788,6 +789,36 @@ namespace EM.Entities.Repositories
             result.RecordsChanged += await context.SaveChangesAsync();
             return result;
         }
+
+        /// <inheritdoc cref="IBulkAccountingUpdateRepository.DeleteExpenseOverridesAsync"/>
+        [Trace]
+        public async Task<ISaveResult> DeleteExpenseOverridesAsync(IList<BulkExpenseOverrideDelete> deleteExpenseOverrides, long companyId)
+        {
+            var rsGrantIds = deleteExpenseOverrides.Where(x => x.GrantType == AWARDTYPE_RESTRICTION).Select(x => x.GrantId);
+            var rsAsOfDates = deleteExpenseOverrides.Where(x => x.GrantType == AWARDTYPE_RESTRICTION).Select(x => x.AsOfDate);
+            var optGrantIds = deleteExpenseOverrides.Where(x => x.GrantType == AWARDTYPE_OPTION).Select(x => x.GrantId);
+            var optAsOfDates = deleteExpenseOverrides.Where(x => x.GrantType == AWARDTYPE_OPTION).Select(x => x.AsOfDate);
+
+            if (rsGrantIds.Any())
+            {
+                var rsExpenses = context.EMS_RS_EXP_OVR
+                    .AsExpandable()
+                    .Where(x => rsGrantIds.Contains((long)x.RSAWARDID) && rsAsOfDates.Contains(x.ASOFDATE));
+                context.EMS_RS_EXP_OVR.RemoveRange(rsExpenses);
+            }
+
+            if (optGrantIds.Any())
+            {
+                var optExpenses = context.EMS_OPT_EXP_OVR
+                    .AsExpandable()
+                    .Where(x => optGrantIds.Contains((long)x.GRANTID) && optAsOfDates.Contains(x.ASOFDATE));
+                context.EMS_OPT_EXP_OVR.RemoveRange(optExpenses);
+            }
+
+            int recordsChanged = await context.SaveChangesAsync();
+            return new SaveResult(recordsChanged);
+        }
+
 
         [Trace]
         private void ProcessExpenseOverride(BulkExpenseOverride newExpenseOverride, int userId,
