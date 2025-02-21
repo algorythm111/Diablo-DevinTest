@@ -115,11 +115,10 @@
                 this.uiAlertsService.danger('There are invalid values or missing fields required for save. See the fields indicated below.');
                 return;
             }
-
+            debugger;
             // TODO the 'required' validation isn't working for multi-selects, thus using this workaround
             if (!Array.isArray(this.termRule.awardTypes) || !this.termRule.awardTypes.length
-                || !Array.isArray(this.termRule.plans) || !this.termRule.plans.length
-                || !Array.isArray(this.termRule.terminationReasons) || !this.termRule.terminationReasons.length) {
+                || !Array.isArray(this.termRule.plans) || !this.termRule.plans.length || !this.termRule.terminationReason) {
                 this.uiAlertsService.danger("Please select at least one grant type, plan and termination reason.");
                 return;
             }

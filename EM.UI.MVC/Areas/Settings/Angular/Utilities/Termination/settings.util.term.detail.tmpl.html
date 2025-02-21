@@ -6,14 +6,14 @@
             </div>
         </div>
     </div>
-
     <div class="card-body">
         <div class="row">
-            <div class="col-sm-8">
+            <div class="col-sm-3">
                 <div class="form-group">
-                    <label class="form-label" for="terminationRuleName">Termination Rule Name</label>
-                    <input type="text" class="form-control input-sm" ng-model="ctrl.termRule.terminationRuleName" id="terminationRuleName" element-modifier="inputValModifier"
-                           ng-maxlength="100" required />
+                    <label class="form-label" for="terminationReasons">Termination Reason</label>
+                    <multiselect class="multiselect" ng-model="ctrl.termRule.terminationReason" id="terminationReasons" element-modifier="inputValModifier"
+                                 options="x.id as (x.value | suffix:x.description:' - ') for x in ctrl.options.terminationReasons" complex-models="true"
+                                 multiple="false"  enable-filter="false" header="-- SELECT --" show-all="true" required />
                 </div>
             </div>
             <div class="col-sm-4">
@@ -21,7 +21,7 @@
                     <label class="form-label" for="termRuleAction">Termination Action</label>
                     <multiselect class="multiselect" element-modifier="inputValModifier" header="-- SELECT --" id="termRuleAction" multiple="false"
                                  options="a.id as a.value for a in ctrl.options.termRuleActions" ng-model="ctrl.termRule.action" show-all="true"
-                                 complex-models="true" enable-filter="false" ng-change="ctrl.onTermRuleActionChange()"/>
+                                 complex-models="true" enable-filter="false" ng-change="ctrl.onTermRuleActionChange()" />
                 </div>
             </div>
         </div>
@@ -38,13 +38,6 @@
                     <label class="form-label" for="plans">Plans</label>
                     <multiselect class="multiselect" ng-model="ctrl.termRule.plans" id="plans" element-modifier="inputValModifier"
                                  options="x.id as x.value for x in ctrl.options.plans" complex-models="true" multiple="true" header="-- SELECT --" show-all="true" required />
-                </div>
-            </div>
-            <div class="col-sm-3">
-                <div class="form-group">
-                    <label class="form-label" for="terminationReasons">Termination Reason</label>
-                    <multiselect class="multiselect" ng-model="ctrl.termRule.terminationReasons" id="terminationReasons" element-modifier="inputValModifier"
-                                 options="x.id as (x.value | suffix:x.description:' - ') for x in ctrl.options.terminationReasons" complex-models="true" multiple="true" header="-- SELECT --" show-all="true" required />
                 </div>
             </div>
         </div>

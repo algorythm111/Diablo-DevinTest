@@ -8,11 +8,6 @@
 
         columnDefs: Readonly<uiGrid.IColumnDef[]> = [
             {
-                field: 'terminationRuleName',
-                displayName: 'Termination Rule Name',
-                visible: true,
-            },
-            {
                 field: 'awardTypes',
                 displayName: 'Grant Types',
                 visible: true,

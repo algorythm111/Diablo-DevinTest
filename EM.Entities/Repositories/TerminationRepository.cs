@@ -88,20 +88,14 @@ namespace EM.Entities.Repositories
             {
                 var dupeQuery = context.EMS_TERM_RULE.Where(x => x.COMPANYID == companyId && x.TERMRULEID != model.Id);
 
-                // Validate duplicate names.
-                if (await dupeQuery.AnyAsync(x => x.TERMRULENAME.ToUpper() == model.TerminationRuleName.ToUpper(), ct))
-                {
-                    return ResultErrorFactory.GetErrorResult("Termination rule name already exists.");
-                }
-
                 // Validate duplicate award types, plans, and termination reasons.
                 var awardTypeCodes = model.AwardTypes.Select(x => _awardEnumTranslator.TranslateAwardType(x)).ToList();
                 var planIds = model.Plans.Select(x => Convert.ToDecimal(x.Id)).ToList();
-                var termReasonIds = model.TerminationReasons.Select(x => Convert.ToDecimal(x.Id)).ToList();
+                var termReasonId = model.TerminationReason.Id;
                 if (await dupeQuery.AnyAsync(
                     x => x.AwardTypes.Any(y => awardTypeCodes.Contains(y.AWARDTYPECODE))
                       && x.Plans.Any(y => planIds.Contains(y.STOCKOPTIONPLANID))
-                      && x.TerminationReasons.Any(y => termReasonIds.Contains(y.TERMREASONLOOKUPID)), ct))
+                      && x.TerminationReason.TERMREASONLOOKUPID == termReasonId, ct))
                 {
                     return ResultErrorFactory.GetErrorResult("Termination rule with the same award type, plan, and termination reason already exists.");
                 }
@@ -126,14 +120,13 @@ namespace EM.Entities.Repositories
                     context.EMS_TERM_RULE.Add(entity);
                 }
 
-                entity.TERMRULENAME = model.TerminationRuleName;
                 entity.LASTMODDATETIME = DateTime.Now;
                 entity.LASTMODUSERID = userId;
 
                 // Update many-to-many relationships
                 UpdateAwardTypes(entity, model);
                 await UpdatePlans(entity, model, ct);
-                await UpdateTerminationReasons(entity, model, ct);
+                await UpdateTerminationReason(entity, model, ct);
 
                 // verify
                 if (entity.AwardTypes.Count == 0)
@@ -146,7 +139,7 @@ namespace EM.Entities.Repositories
                     return ResultErrorFactory.GetErrorResult("Termination rule must be associated with a plan.");
                 }
 
-                if (entity.TerminationReasons.Count == 0)
+                if (entity.TerminationReason == null)
                 {
                     return ResultErrorFactory.GetErrorResult("Termination rule must be associated with a termination reason.");
                 }
@@ -221,35 +214,31 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private async Task UpdateTerminationReasons(EMS_TERM_RULE entity, TerminationRule model, CancellationToken ct)
+        private async Task UpdateTerminationReason(EMS_TERM_RULE entity, TerminationRule model, CancellationToken ct)
         {
             // Filter out invalid lookups coming from the user (e.g. from other company or category)
-            List<decimal> ids = model.TerminationReasons.Select(x => Convert.ToDecimal(x.Id)).ToList();
             List<decimal> validIds = await context.BS__LOOKUP_VALUES
                 .Where(x => (x.COMPANYID == entity.COMPANYID || !x.COMPANYID.HasValue) && x.LOOKUPCATEGORYID == (int)LookupCategory.TerminationReason)
                 .Select(x => x.LOOKUPID)
-                .Where(x => ids.Contains(x))
+                .Where(x => model.TerminationReason.Id == x)
                 .ToListAsync(ct);
 
             // delete removed termination reasons
-            foreach (var termReason in entity.TerminationReasons.ToList())
+            if (!validIds.Contains(entity.TerminationReason.TERMREASONLOOKUPID))
             {
-                if (!validIds.Contains(termReason.TERMREASONLOOKUPID))
-                {
-                    context.Entry(termReason).State = EntityState.Deleted;
-                }
+                context.Entry(entity).State = EntityState.Deleted;
             }
 
             // add new termination reasons
             foreach (decimal id in validIds)
             {
-                if (!entity.TerminationReasons.Any(x => x.TERMREASONLOOKUPID == id))
+                if (entity.TerminationReason.TERMREASONLOOKUPID == id)
                 {
-                    entity.TerminationReasons.Add(new EMS_TERM_RULE_TERMREASON()
+                    entity.TerminationReason = new EMS_TERM_RULE_TERMREASON()
                     {
                         EMS_TERM_RULE = entity,
                         TERMREASONLOOKUPID = id,
-                    });
+                    };
                 }
             }
         }
@@ -269,7 +258,6 @@ namespace EM.Entities.Repositories
                 .Select(x => new TerminationRule()
                 {
                     Id = (int)x.TERMRULEID,
-                    TerminationRuleName = x.TERMRULENAME,
                     AwardTypes = x.AwardTypes.Select(y => awardTypeSelector.Invoke(y.AWARDTYPECODE).Value).ToList(),
                     Plans = x.Plans.OrderBy(y => y.BS__EMS_STOCK_OPTION_PLAN.SEQUENCENUM).Select(y => new LookupValueDomain()
                     {
@@ -277,13 +265,13 @@ namespace EM.Entities.Repositories
                         Value = y.BS__EMS_STOCK_OPTION_PLAN.STOCKOPTIONPLANNAME,
                         Description = null,
                     }).ToList(),
-                    TerminationReasons = x.TerminationReasons.OrderBy(y => y.BS__LOOKUP_VALUE.VALUE.ToUpper()).Select(y => new LookupValueDomain()
+                    TerminationReason = new LookupValueDomain
                     {
-                        Id = (int)y.TERMREASONLOOKUPID,
-                        Value = y.BS__LOOKUP_VALUE.VALUE,
-                        Description = y.BS__LOOKUP_VALUE.DESCRIPTION,
-                    }).ToList(),
-                }).OrderBy(x => x.TerminationRuleName.ToUpper());
+                        Id = (int)x.TerminationReason.TERMREASONLOOKUPID,
+                        Value = x.TerminationReason.BS__LOOKUP_VALUE.VALUE,
+                        Description = x.TerminationReason.BS__LOOKUP_VALUE.DESCRIPTION
+                    },
+                }).OrderBy(x => x.Id);
 
             return query;
         }
