@@ -37,5 +37,6 @@ namespace EM.LogiServices.Common
         public const string LOGI_LOG_ON_ROUTE = "LogOn/";
         public const string LOGI_LOG_ON_TOKEN = LOGI_LOG_ON_ROUTE + "Token/";
         public const string LOGI_CUSTOM_ATTRIBUTE_ROUTE = "customattributes/";
+        public const string LOGI_USER_EXISTING_CUSTOM_ATTRIBUTE = "/CustomAttributes/GetEffectiveValuesForAccount/";
     }
 }

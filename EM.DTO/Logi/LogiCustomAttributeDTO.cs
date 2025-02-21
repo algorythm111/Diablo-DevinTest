@@ -1,4 +1,6 @@
 ﻿
+using System.Collections.Generic;
+
 namespace EM.DTO.Logi
 {
     /// <summary>
@@ -19,5 +21,6 @@ namespace EM.DTO.Logi
         public bool IsSecure { get; set; }
         public string Name { get; set; }
         public string TenantId { get; set; }
+        public IList<string> Values { get; set; }
     }
 }
