@@ -268,8 +268,7 @@
                         title: x.fieldName,
                         updateWithNull: x.updateWithNull,
                         isEquityHolderAttribute: x.selectedMappingField.isEquityHolderAttribute,
-                        equityHolderAttributeId: x.selectedEquityHoldeAttributeMappingField?.id
-                        updateWithNull: x.updateWithNull,
+                        equityHolderAttributeId: x.selectedEquityHoldeAttributeMappingField?.id,
                         format: x.format
                     };
                 }),
