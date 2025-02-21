@@ -111,19 +111,19 @@ interface ProrationSettings {
         public static readonly $inject = [
             "validationService",
             "$uibModalInstance",
+            "$scope"
         ];
 
         constructor(
             private readonly validationService: ValidationService,
             private readonly $uibModalInstance: ng.ui.bootstrap.IModalInstanceService,
-
+            private readonly $scope: ng.IScope
         ) {
             this.$onInit();
         }
 
         get accerlateVestingToTermDateNotSelected(): boolean {
-            const accerlateVestingToTermDate = this.options.vestingChoice.find(c => c.id === "B");
-            return this.prorationSettings.vestingOnProratedShares !== accerlateVestingToTermDate.id;
+            return this.prorationSettings.vestingOnProratedShares !== 'B';
         }
 
         get enableMonthsContantSelection(): boolean {
