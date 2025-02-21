@@ -3181,6 +3181,34 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
+        public ISaveResult DeleteHybridSchedules(int performanceScheduleId, int cycleNumber)
+        {
+            var result = new SaveResult(); // Assuming SaveResult implements ISaveResult
+
+            try
+            {
+                // Fetch matching hybrid schedules
+                var oldHybridSchedules = context.EMS_RS_PERFHYBRID_SCHEDULES
+                    .Where(p => p.PERFSCHEDULEID == performanceScheduleId &&
+                                p.CYCLENUMBER == cycleNumber)
+                    .ToList();
+
+                // Remove if any schedules found
+                if (oldHybridSchedules.Any())
+                {
+                    context.EMS_RS_PERFHYBRID_SCHEDULES.RemoveRange(oldHybridSchedules);
+                    result.RecordsChanged += context.SaveChanges();
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex, "Database error while deleting hybrid schedules: {ExceptionMessage}", ex.Message);
+                result.Errors.Add("Database error while deleting hybrid schedules");
+            }
+            return result;
+        }
+
+        [Trace]
         public ISaveResult SavePerformanceCycleParameter(PerformanceCycleParameter performanceCycleParameter,
             int companyId, int userId, bool createNew)
         {

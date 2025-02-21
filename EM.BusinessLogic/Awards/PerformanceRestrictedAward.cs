@@ -194,6 +194,8 @@ namespace EM.BusinessLogic.Awards
                         if (PerformanceCycleSegments[i].PerformanceScheduleId != original.PerformanceCycleSegments[i].PerformanceScheduleId)
                         {
                             isModifiedPerformanceCycle = true;
+
+                            repo.DeleteHybridSchedules(original.PerformanceScheduleId, PerformanceCycleSegments[i].CycleNumber);
                         }
                     }
                     if (isModifiedVestingSchedule)
