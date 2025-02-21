@@ -26,6 +26,7 @@ using System.Linq.Expressions;
 using System.Text;
 using System.Threading.Tasks;
 using EM.DTO.Awards;
+using System.Diagnostics;
 
 namespace EM.Entities.Repositories
 {
@@ -547,7 +548,7 @@ namespace EM.Entities.Repositories
                 dividend.FmvForRecordDate = div.FMV;
                 dividend.SecurityCurrency = div.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY;
                 dividend.PaymentDate = div.PAYMENTDATE;
-                dividend.GrantType = awardTypeTranslator.TranslateAwardType(div.RESTRICTEDSTOCKTYPECODE);
+                dividend.GrantType = awardTypeTranslator.TranslateAwardType(div.RESTRICTEDSTOCKTYPECODE);                
                 dividend.Identifier = div.DIVEQUIVALENTIDENTIFIER;
                 dividend.PaymentMethod = awardTypeTranslator.TranslateDividendEquivalentType(div.DIVEQUIV);
                 dividend.PaymentAmountPerUnit = dividend.PaymentMethod == DividendEquivalentType.Cash || dividend.PaymentMethod == DividendEquivalentType.CashAccrued
@@ -605,7 +606,7 @@ namespace EM.Entities.Repositories
                     transaction.AwardNumber = entity.awardNumber;
                     transaction.SequenceNumber = entity.seqNumber;
                     transaction.GrantType = awardTypeTranslator.TranslateAwardType(entity.rsTypeCode).ToString();
-                    transaction.RSTypeCode = awardTypeTranslator.TranslateAwardType(entity.rsTypeCode).ToString();
+                    transaction.RSTypeCode = awardTypeTranslator.TranslateAwardType(entity.rsTypeCode).ToString();                    
                     if (isPreviewDetail)
                     {
                         transaction.CalcPrice = dividend.FmvForRecordDate;
@@ -685,7 +686,16 @@ namespace EM.Entities.Repositories
                     {
                         transaction.SecurityCurrency = entity.securityCurrency;
                     }
-
+                    var awardDetails = context.EMS_RS_AWARDS.Where(x => x.RSAWARDID == transaction.AwardId).Select(x => new { x.PERFSCHEDULEID, x.RESTRICTEDSTOCKTYPECODE }).FirstOrDefault();
+                    var isHybridModel = context.EMS_PERF_SCHEDULES.Where(y => y.PERFSCHEDULEID == awardDetails.PERFSCHEDULEID).Max(y => y.HYBRIDMODEL);
+                    if (transaction.RSTypeCode == "PSUB" && isHybridModel == "Y")
+                    {
+                        transaction.RSTypeCode = "PSUH";
+                    }
+                    if (transaction.GrantType == "PSUB" && isHybridModel == "Y")
+                    {
+                        transaction.GrantType = "PSUH";
+                    }
                     dividend.Transactions.Add(transaction);
                 }
             }
@@ -1885,6 +1895,7 @@ namespace EM.Entities.Repositories
                                 if (trans.RSTypeCode == "PSUB" && isHybridModel == "Y")
                                 {
                                     trans.RSTypeCode = "PSUH";
+                                    trans.GrantType = "PSUH";
                                 }
                             }
                             transactions.Add(trans);
