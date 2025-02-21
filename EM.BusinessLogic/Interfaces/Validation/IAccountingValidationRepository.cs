@@ -9,6 +9,6 @@ namespace EM.BusinessLogic.Interfaces.Validation
     {
         bool IsUniqueEVF(EVFPerformanceFactor performanceFactor);
 
-        bool IsUniqueAnalyticsPerformanceFactor(int companyId, string awardType, DateTime grantDate, string awardNumber, decimal apf, int planId);
+        bool IsUniqueAnalyticsPerformanceFactor(AnalyticsPerformanceFactor performanceFactor);
     }
 }

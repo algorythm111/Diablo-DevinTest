@@ -2,6 +2,7 @@
 using EM.BusinessLogic.Awards.Overrides;
 using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.Interfaces;
+using EM.Utilities.Extensions;
 
 
 namespace EM.BusinessLogic.Awards
@@ -71,7 +72,7 @@ namespace EM.BusinessLogic.Awards
         public decimal? SharesScheduledToVest { get; set; }
         public decimal? ExercisedShares { get; set; }
         public decimal? SharesReleased { get; set; }
-        public decimal UnvestedShares => SharesGranted.HasValue && SharesVested.HasValue ? Math.Max(0, SharesGranted.Value - SharesVested.Value - CancelledShares) : 0;
+        public decimal UnvestedShares => SharesGranted.HasValue && SharesVested.HasValue ? Math.Max(0, SharesGranted.Value - SharesVested.Value - CancelledShares - TransferOut.ToDecimal()) : 0;
         public decimal? ExercisableShares { get; set; }
         public DateTime? OptionExpirationDate { get; set; }
         public DateTime? ExerciseExpirationDate { get; set; }
@@ -99,7 +100,7 @@ namespace EM.BusinessLogic.Awards
         public bool RelatedISOSplitGrantPresent { get; set; }
         public decimal? ISO422ID { get; set; }
         public TransferData TransferData { get; set; }
-
+        public bool IsPerformanceHybridEnabled { get; set; }
         public AwardAndOption()
         {
             EquityHolder = new EquityHolder();

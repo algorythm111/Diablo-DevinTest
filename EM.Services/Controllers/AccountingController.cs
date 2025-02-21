@@ -2118,7 +2118,7 @@ namespace EM.Services.Controllers
         [Trace]
         public HttpResponseMessage GetPeriodEndCloseList()
         {
-            var boList = _accountingRepository.GetPeriodEndCloseList(SessionVars.CompanyID);
+            var boList = _accountingRepository.GetPeriodEndCloseList(SessionVars.CompanyID, false);
             var dtos = Mapper.Map<List<PeriodEndCloseDto>>(boList);
             var response = Request.CreateResponseMessage(dtos);
             return response;
@@ -2200,6 +2200,27 @@ namespace EM.Services.Controllers
             }
 
             var result = bo.ToggleActive(_accountingRepository);
+            if (!result.Successful)
+            {
+                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+            }
+
+            return Request.CreateResponse(HttpStatusCode.OK, result);
+        }
+
+        [HttpDelete]
+        [Route("PeriodEndClose/remove/{id}")]
+        [ResponseType(typeof(int))]
+        [Trace]
+        public HttpResponseMessage RemovePeriodEndClose(int id)
+        {
+            var bo = _accountingRepository.GetPeriodEndCloseOrDefault(id);
+            if (bo == null)
+            {
+                return Request.CreateResponse(HttpStatusCode.OK);
+            }
+
+            var result = bo.RemovePeriodEndClose(_accountingRepository);
             if (!result.Successful)
             {
                 return Request.CreateResponse(HttpStatusCode.BadRequest, result);

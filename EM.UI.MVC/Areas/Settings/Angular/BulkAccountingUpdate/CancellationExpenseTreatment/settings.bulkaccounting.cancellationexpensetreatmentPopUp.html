@@ -1,0 +1,39 @@
+﻿<div class="modal-header">
+    <h2>Cancellation Expense Treatment Value Updates</h2>
+</div>
+
+<div class="modal-body" style="overflow-x: hidden;">
+    <treasure-overlay-spinner active="ctrl.isLoading">
+        <div class="container-fluid">
+            <div class="row">
+                <!-- Expense Treatment -->
+                <div class="row">
+                    <div class="col-sm-5 divmargin">
+                        <div class="form-group">
+                            <label class="control-label col-form-label" for="expenseTreatment">EXPENSE TREATMENT:</label>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="form-group">
+                            <select class="form-control input-sm" id="expenseTreatment"
+                                    ng-model="ctrl.updateCancellationExpenseTreatment.expenseTreatment"
+                                    ng-options="data.id as data.name for data in ctrl.ExpenseTreatments"
+                                    ng-required="true">
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" ng-click="ctrl.cancel()">Cancel</button>
+                <button type="button" class="btn btn-primary" ng-click="ctrl.saveAndClose()" 
+                         ng-disabled="ctrl.isSaveDisabled()">
+                    Save
+                </button>
+            </div>
+
+        </div>
+    </treasure-overlay-spinner>
+</div>

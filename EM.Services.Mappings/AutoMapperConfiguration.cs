@@ -53,6 +53,7 @@ using EM.Services.Mappings.ToDTO.Companies;
 using EM.Services.Mappings.ToDTO.Companies.Enums;
 using EM.Services.Mappings.ToDTO.Connectors;
 using EM.Services.Mappings.ToDTO.Connectors.Enums;
+using EM.Services.Mappings.ToDTO.CustomImports;
 using EM.Services.Mappings.ToDTO.Dividend;
 using EM.Services.Mappings.ToDTO.EquityHolderAttribute;
 using EM.Services.Mappings.ToDTO.Equityholders;
@@ -201,6 +202,9 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToContactInfoDTOProfile());
                 config.AddProfile(new ToEquityHolderBulkUpdateDTOProfile());
                 config.AddProfile(new ToCommonDateTypeEnumDTOProfile());
+
+                // custom imports
+                config.AddProfile(new ToCustomImportLayoutDTOProfile());
 
                 // communications
                 config.AddProfile(new ToDocumentDTOProfile());
@@ -393,6 +397,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToPerformanceCycleSegmentDTOProfile());
                 config.AddProfile(new ToAwardProcessingDefaultDTOProfile());
                 config.AddProfile(new ToAwardFairValueOverrideDTOProfile());
+                config.AddProfile(new ToTerminationOverrideDTOProfile());
                 config.AddProfile(new ToAwardOptionsDTOProfile());
                 config.AddProfile(new ToAwardPlanDTOProfile());
                 config.AddProfile(new ToISODisqualifyingDispositionDTOProfile());
@@ -459,6 +464,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToBulkGrantInfoDTOProfile());
                 config.AddProfile(new ToServicePeriodDTOProfile());
                 config.AddProfile(new FromServicePeriodDTOProfile());
+                config.AddProfile(new ToCancellationExpenseTreatmentDTOProfile());
 
                 // users
                 config.AddProfile(new ToMenuDTOProfile());
@@ -788,6 +794,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromBulkExpenseOverrideDTOProfile());
                 config.AddProfile(new FromServicePeriodOverrideDTOProfile());
                 config.AddProfile(new FromBulkGrantInfoUpdateTOProfile());
+                config.AddProfile(new FromBulkCancellationExpenseTreatmentUpdateDTOProfile());
 
                 // connectors
                 config.AddProfile(new FromTransferJobDTOProfile());
@@ -802,6 +809,7 @@ namespace EM.Services.Mappings
 
                 // custom imports
                 config.AddProfile(new FromCustomImportFileDTO());
+                config.AddProfile(new FromCustomImportLayoutDTO());
 
                 // common
                 config.AddProfile(new FromAddressDTOProfile());
@@ -868,6 +876,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromPerformanceRestrictedAwardDTOProfile());
                 config.AddProfile(new FromPerformanceStockOptionDTOProfile());
                 config.AddProfile(new FromPlanProvisionOverrideDTOProfile());
+                config.AddProfile(new FromTerminationOverrideDTOProfile());
                 config.AddProfile(new FromRestrictedAwardDTOProfile());
                 config.AddProfile(new FromStockOptionDTOProfile());
                 config.AddProfile(new FromISODisqualifyingDispositionDTOProfile());

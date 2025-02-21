@@ -471,13 +471,7 @@
                     } else {
                         return;
                     }
-                    const cancellations = angular.copy(this.grantService.grant.cancellations);
-                    cancellations.forEach(item => {
-                        item.isCheckboxRemoved = item.isEventTrue;
-                        if (item.cancellationReason === "Transfer") {
-                            item.isCheckboxRemoved = true;
-                        }
-                    });
+                    const cancellations = angular.copy(this.grantService.grant.cancellations).filter(item => item.cancellationReason !== "Transfer");
 
                     this.gridOptions.data = cancellations;
                 }

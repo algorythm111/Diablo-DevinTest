@@ -219,6 +219,28 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
+        /// Updates cancellation expense treatment
+        /// </summary>
+        ///<param name = "updateDto" > The DTO containing the cancellation expense treatment details and the list of cancellation IDs to update.</param>
+        /// <returns>A response indicating the result of the update operation.</returns>
+        [HttpPut]
+        [Route("CancellationExpenseTreatment")]
+        [ResponseType(typeof(ISaveResult))]
+        [Trace]
+        public async Task<HttpResponseMessage> UpdateCancellationExpenseTreatmentAsync(BulkCancellationExpenseTreatmentUpdateDTO updateDto)
+        {
+            if (updateDto is null)
+            {
+                return CreateResponseFromResult(ResultErrorFactory.GetErrorResult(InvalidUpdateParam));
+            }
+
+            var cancellationExpenseTreatmentToUpdate = Mapper.Map<BulkCancellationExpenseTreatmentToUpdate>(updateDto);
+            await new BulkCancellationExpenseTreatmentUpdateValidator().ValidateAndThrowAsync(cancellationExpenseTreatmentToUpdate);
+            var result = await _bulkAccountingUpdateService.UpdateCancellationExpenseTreatmentAsync(cancellationExpenseTreatmentToUpdate, updateDto.CancellationIds);
+            return CreateResponseFromResult(result);
+        }
+
+        /// <summary>
         /// Get all service-period override data based on company, awards, and options And return to client.
         /// </summary>
         /// <returns></returns>
@@ -241,6 +263,31 @@ namespace EM.Services.Controllers
             _maskingHelper.Mask<IList<ServicePeriodDTO>>(servicePeriodOverridesAsResponse);
 
             return Request.CreateResponseMessage(servicePeriodOverridesAsResponse);
+        }
+
+        /// <summary>
+        /// Get all cancellation expense treatment data based on company, awards, and options And return to client.
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        /// <response code="500">Unhandled exception occurred.</response>
+        [HttpPost]
+        [Route("CancellationExpenseTreatmentList")]
+        [ResponseType(typeof(MetaData<IList<CancellationExpenseTreatmentDTO>>))]
+        [Trace]
+        public async Task<HttpResponseMessage> GetCancellationExpenseTreatmentAsync([FromBody] OverrideRequest request)
+        {
+            long[] awardIds = request.AwardIds.ToArray();
+            long[] optionIds = request.OptionIds.ToArray();
+
+            var cancellationExpenseTreatment = await _bulkAccountingUpdateService.GetCancellationExpenseTreatmentAsync(SessionVars.CompanyID, awardIds, optionIds);
+            var cancellationExpenseTreatmentAsResponse = Mapper.Map<IList<CancellationExpenseTreatmentDTO>>(cancellationExpenseTreatment);
+
+            _maskingHelper.FetchConfiguration(SessionVars.CompanyID, SessionVars.UserID);
+            _maskingHelper.Mask<IList<CancellationExpenseTreatmentDTO>>(cancellationExpenseTreatmentAsResponse);
+
+            return Request.CreateResponseMessage(cancellationExpenseTreatmentAsResponse);
         }
 
         /// <summary>
@@ -283,6 +330,31 @@ namespace EM.Services.Controllers
             var addExpenseOverrideResult = await _bulkAccountingUpdateService.AddExpenseOverridesAsync(newExpenseOverrides, SessionVars.CompanyID, SessionVars.UserID);
 
             return CreateResponseFromResult(addExpenseOverrideResult);
+        }
+
+        /// <summary>
+        /// Updates an expense override based on company, awards and options.
+        /// </summary>
+        /// <returns></returns>
+        /// <param name="updateExpenseOverridesDTO"></param>
+        /// <response code="200">OK</response>
+        /// <response code="400">Error(s) while adding the expense override. See validation results.</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token.</response>
+        /// <response code="500">Unhandled exception occurred.</response>
+        [HttpPut]
+        [Route("ExpenseOverrides")]
+        [ResponseType(typeof(ISaveResult))]
+        [Trace]
+        public async Task<HttpResponseMessage> UpdateExpenseOverridesAsync([FromBody] IList<BulkExpenseOverrideDTO> updateExpenseOverridesDTO)
+        {
+            if (updateExpenseOverridesDTO is null)
+                return CreateResponseFromResult(ResultErrorFactory.GetErrorResult(InvalidUpdateParam));
+
+            var updateExpenseOverrides = Mapper.Map<IList<BulkExpenseOverride>>(updateExpenseOverridesDTO);
+            await new BulkExpenseOverrrideUpdateValidator().ValidateAndThrowAsync(updateExpenseOverrides);
+            var updateExpenseOverrideResult = await _bulkAccountingUpdateService.UpdateExpenseOverridesAsync(updateExpenseOverrides, SessionVars.CompanyID, SessionVars.UserID);
+
+            return CreateResponseFromResult(updateExpenseOverrideResult);
         }
     }
 }

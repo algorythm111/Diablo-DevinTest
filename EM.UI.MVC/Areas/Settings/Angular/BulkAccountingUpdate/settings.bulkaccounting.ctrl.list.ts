@@ -375,10 +375,9 @@
                             row.releaseAtTermination = "Yes";
                         } else if (typeof row.releaseAtTermination === "boolean" && !row.releaseAtTermination) {
                             row.releaseAtTermination = "No";
-                        }
+                        }                        
                     });
-
-                    this.IsGrantListLoading = false;
+                   this.IsGrantListLoading = false;
                     deferredValue.resolve(result);
                 });
 
@@ -427,7 +426,7 @@
                 { field: 'sharesGranted', displayName: 'SHARES GRANTED', visible: true, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: this.bulkAccountingService.formatShareNumber() },
                 { field: 'transferIn', displayName: 'TRANSFER IN', visible: false, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: this.bulkAccountingService.formatShareNumber() },
                 { field: 'transferOut', displayName: 'TRANSFER OUT', visible: false, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: this.bulkAccountingService.formatShareNumber() },
-                { field: 'planName', displayName: 'PLAN', visible: true, type: 'text' },
+                { field: 'planName', displayName: 'PLAN', visible: true },
                 { field: 'sharesVested', displayName: 'SHARES VESTED', visible: true, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: this.bulkAccountingService.formatShareNumber() },
                 { field: 'exercisedShares', displayName: 'OPTIONS EXERCISED', visible: true, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: this.bulkAccountingService.formatShareNumber() },
                 { field: 'sharesReleased', displayName: 'SHARES RELEASED', visible: true, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: this.bulkAccountingService.formatShareNumber() },

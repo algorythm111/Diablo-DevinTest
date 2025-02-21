@@ -1,0 +1,22 @@
+﻿<!-- modal header -->
+<div class="modal-header">
+    <h3 class="modal-title">Please Note</h3>
+</div>
+
+<!-- modal body -->
+<div class="modal-body">
+    <p>Acceleration or modification outside the standard terms of the grant should be processed prior to terminating the participant. Any existing cancellations against vesting tranches that are being adjusted due to termination must be deleted and re-entered after entering the termination.</p>
+    <p>Transferee Grant participant will also be terminated.</p>
+    <div class="form form-group" ng-if="ctrl.showTermOverrideCheckbox">
+        <div class="checkbox checkbox-primary">
+            <input type="checkbox" id="termOverride" ng-model="ctrl.termOverride">
+            <label class="control-label" for="termOverride">Apply termination overrides</label>
+        </div>
+    </div>
+</div>
+
+<!-- modal footer -->
+<div class="modal-footer">
+    <button class="btn btn-primary" type="button" ng-click="ctrl.continue()">Continue</button>
+    <button class="btn btn-secondary" type="button" ng-click="ctrl.cancel()">Cancel</button>
+</div>

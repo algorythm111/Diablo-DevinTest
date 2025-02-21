@@ -41,7 +41,12 @@
         vm.getGrantPackageCodeListOptions = function() {
             return vm.accountingOptions.grantPackageCodes;
         }
-        vm.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;
+
+        vm.isTabReadOnly = () => {
+            return accountingSvc.accessRestrictionConfigurations.readonlyGroups.includes(accessRestrictionGroupComponents.AccountingPerformanceSettings);
+        }
+
+        vm.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2 && !vm.isTabReadOnly();
 
         vm.dirFunctionExporter = {};
 
@@ -237,8 +242,6 @@
             }).catch((err) => {
                 vm.isInitialized = true;
             });
-            
-
         }
 
         vm.getData = function () {

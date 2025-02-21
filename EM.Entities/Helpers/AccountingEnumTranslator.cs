@@ -1,7 +1,7 @@
-﻿using System;
+﻿using Datadog.Trace.Annotations;
 using EM.BusinessLogic.Accounting.Enums;
 using EM.BusinessLogic.Enums;
-using Datadog.Trace.Annotations;
+using System;
 
 namespace EM.Entities.Helpers
 {

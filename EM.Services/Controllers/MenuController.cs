@@ -103,7 +103,7 @@ namespace EM.Services.Controllers
             var enableAuditUI = _companyRepository.IsAuditUIEnabled(SessionVars.CompanyID);
             var isCapTableAnalyticsEnabled = features.Contains(FeatureCode.EnableCapTableAnalytics)
                 && _userRepo.IsCapTableAnalyticsEnabled(SessionVars.UserID);
-            var accessibleMenus = await _siteRepository.GetAccessibleMenus(SessionVars.RoleID, SessionVars.CompanyID, features, enableAuditUI, isCapTableAnalyticsEnabled, token);
+            var accessibleMenus = await _siteRepository.GetAccessibleMenus(SessionVars.RoleID, SessionVars.CompanyID, SessionVars.UserID, features, enableAuditUI, isCapTableAnalyticsEnabled, token);
             var whiteList = _featureService.FilterAccessibleMenus(SessionVars.CompanyID, accessibleMenus, features);
             return Request.CreateResponse(whiteList);
         }

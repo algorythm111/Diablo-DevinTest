@@ -465,6 +465,23 @@
             }
         }
 
+        //Confirm Inactive
+        vm.confirmInactivate = function () {
+            $confirm({
+                text: 'This action will set as INACTIVE this item and all the following items on the daisy chain.\nAre you sure you want to perform this action?',
+                title: 'Confirm Inactivation',
+                size: "sm",
+                ok: 'Yes',
+                cancel: 'No'
+            }, { size: "sm" })
+                .then(function () { // The user clicked "Yes" (OK)
+                    vm.ToggleActive(true);
+                })
+                .catch(function () {// The user clicked "No" (Cancel) or dismissed the modal
+                    //console.log('canceled.');
+                });
+        };
+
         // Toggle Active
         vm.ToggleActive = function (setAsInActive) {
 
@@ -497,6 +514,57 @@
                 });
             }
         }
+
+        vm.confirmDeletePeriodEndClose = function () {
+            $confirm({
+                text: 'You are about to permanently delete this entry. This action is irreversible, and all data associated with this entry will be lost.',
+                title: 'Confirm Deletion',
+                size: "sm",
+                ok: 'Yes',
+                cancel: 'No'
+            }, {size:"sm"})
+                .then(function () { // The user clicked "Yes" (OK)
+                    vm.RemovePeriodEndClose();
+                })
+                .catch(function () { // The user clicked "No" (Cancel) or dismissed the modal
+                    //console.log(' canceled.');
+                });
+        };
+
+        /* Call API Remove PEC */
+        vm.RemovePeriodEndClose = function () {
+
+            var selectedRows = vm.gridSelectedInactiveItems;
+
+            if (selectedRows.length != 1) {
+                uiAlertsService.clearAlerts();
+                uiAlertsService.createErrorAlert("Please select only one item.");
+            }
+            else {
+                uiAlertsService.clearAlerts();
+                uiAlertsService.createSavingAlert();
+                vm.isInitialized = false;
+
+                var promise = accountingGatewaySvc.RemovePeriodEndClosePromise(selectedRows[0].id);
+
+                promise.then(function (result) {
+                    uiAlertsService.clearAlerts();
+                    uiAlertsService.addSuccess("Success Operation.");
+                    vm.gridSelectedInactiveItems = [];
+                    vm.loadGrid();
+                    vm.LoadDropDownPrevSnapShot();
+                });
+                promise.catch(function (err) {
+                    console.log(err);
+                    uiAlertsService.clearAlerts();
+                    uiAlertsService.createErrorAlert(err);
+                });
+                promise.finally(function () {
+                    vm.isInitialized = true;
+                });
+            }
+        }
+
 
         //On FiscalPeriod DropDown Change
         vm.onFiscalPeriodDropDownChange = function () {

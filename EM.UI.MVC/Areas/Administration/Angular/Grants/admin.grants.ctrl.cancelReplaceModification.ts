@@ -34,7 +34,7 @@
         if (vm.grantSvc.isMultiCurrencyEnabled) {
             vm.grantPriceInput = {} as admin.grants.CurrencyInput;
             vm.grantPriceInput.currency = vm.grantSvc.$localStorage.userProfileLocal.companyCurrencySettings.currencies[0].isoSymbol;
-            vm.newGrant.grantPriceInput = vm.grantPriceInput; 
+            vm.newGrant.grantPriceInput = vm.grantPriceInput;
             vm.newGrant.stockExchangeCurrency = vm.grantSvc.grant.stockExchangeCurrency;
         }
 
@@ -100,83 +100,108 @@
             let alert: IAlert;
 
             const isValid = vm.validationContext.isValid();
-                if (!isValid) {
-                    alert = {
-                        type: "danger",
-                        message: "There are missing fields required for save. See fields indicated below."
-                    }
-                    vm.alertsService.addNewAlert(alert);
-
-                    $scope.$broadcast("manualValidation", true);
-                    return;
-                }
-
-                if (vm.grantSvc.grant.shareBalance == 0) {
-                    alert = {
-                        type: "danger",
-                        message: "Shares outstanding must be more than 0."
-                    }
-                    vm.alertsService.addNewAlert(alert);
-                    return;
-                }
-                if (vm.newGrant.awardType === "PIU" && !vm.enablePiu) {
-                    alert = {
-                        type: "danger",
-                        message: "The selected plan prohibits PIUs. In order to select PIU as the grant type, select a plan that allows PIUs."
-                    }
-                    vm.alertsService.addNewAlert(alert);
-                    return;
-                }
-                else if (vm.newGrant.awardType === "PIU" && !vm.piuPlanDistributionMethod) {
-                    alert = {
-                        type: "danger",
-                        message: "PIU Settings must be completed for the selected Stock Incentive Plan (Plan Settings) before a PIU grant can be issued from the plan"
-                    }
-                    vm.alertsService.addNewAlert(alert);
-                    return;
-                }
+            if (!isValid) {
                 alert = {
-                    type: "info",
-                    message: "Saving changes..."
+                    type: "danger",
+                    message: "There are missing fields required for save. See fields indicated below."
                 }
                 vm.alertsService.addNewAlert(alert);
 
-                // Here we make a copy of vm.newGrant so massaging data will not cause
-                // visible changes to the UI after we Save and Exit
-                const modifiedGrant = angular.copy(vm.newGrant);
+                $scope.$broadcast("manualValidation", true);
+                return;
+            }
 
-                if (vm.newGrant.useOriginalVestingSchedule) {
-                    modifiedGrant.vestingTemplateId = vm.grantSvc.grant.vestingTemplateId;
+            if (vm.grantSvc.grant.shareBalance == 0) {
+                alert = {
+                    type: "danger",
+                    message: "Shares outstanding must be more than 0."
                 }
-                modifiedGrant.equityHolder = vm.grantSvc.grant.equityHolder;
-                if (["ISO", "NQSO", "PNQ", "CSAR", "SSAR"].indexOf(vm.grantSvc.grant.awardType) >= 0) {
-                    modifiedGrant.grantTypeModified = "O";
-                } else {
-                    modifiedGrant.grantTypeModified = "R";
+                vm.alertsService.addNewAlert(alert);
+                return;
+            }
+            if (vm.newGrant.awardType === "PIU" && !vm.enablePiu) {
+                alert = {
+                    type: "danger",
+                    message: "The selected plan prohibits PIUs. In order to select PIU as the grant type, select a plan that allows PIUs."
                 }
-
-                if (vm.newGrant.awardType !== "PIU") {
-                    modifiedGrant.marketPriceAtAward = vm.newGrant.grantPrice;
+                vm.alertsService.addNewAlert(alert);
+                return;
+            }
+            else if (vm.newGrant.awardType === "PIU" && !vm.piuPlanDistributionMethod) {
+                alert = {
+                    type: "danger",
+                    message: "PIU Settings must be completed for the selected Stock Incentive Plan (Plan Settings) before a PIU grant can be issued from the plan"
                 }
+                vm.alertsService.addNewAlert(alert);
+                return;
+            }
+            alert = {
+                type: "info",
+                message: "Saving changes..."
+            }
+            vm.alertsService.addNewAlert(alert);
 
-                if (vm.newGrant.awardType === "PIU" && !vm.newGrant.grantPrice) {
-                    modifiedGrant.grantPrice = 0;
-                }
+            // Here we make a copy of vm.newGrant so massaging data will not cause
+            // visible changes to the UI after we Save and Exit
+            const modifiedGrant = angular.copy(vm.newGrant);
 
-                if ((vm.newGrant.awardType === "CPSU" || vm.newGrant.awardType === "PSS" || vm.newGrant.awardType === "PSU") && vm.grantSvc.grant.isHybridModel && vm.newGrant.performanceAwardType === "Hybrid") {
-                    modifiedGrant.performanceAwardType = "Banking";
-                }
+            if (vm.newGrant.useOriginalVestingSchedule) {
+                modifiedGrant.vestingTemplateId = vm.grantSvc.grant.vestingTemplateId;
+            }
+            modifiedGrant.equityHolder = vm.grantSvc.grant.equityHolder;
+            if (["ISO", "NQSO", "PNQ", "CSAR", "SSAR"].indexOf(vm.grantSvc.grant.awardType) >= 0) {
+                modifiedGrant.grantTypeModified = "O";
+            } else {
+                modifiedGrant.grantTypeModified = "R";
+            }
 
-                modifiedGrant.id = vm.grantSvc.grant.id;
-                modifiedGrant.grantPriceInput = vm.grantPriceInput;
-                vm.grantsList = [modifiedGrant];
+            if (vm.newGrant.awardType !== "PIU") {
+                modifiedGrant.marketPriceAtAward = vm.newGrant.grantPrice;
+            }
 
-                let promise: Promise<any>;
-                if (modifiedGrant.awardType !== "ISO" || vm.isIRC422Validated) {
-                    // if award type is not ISO or it was ISO but has been validated once, we do the normal cancel/replace.
-                    // set isValidateOnly false, isCancelReplace true, alsoValidateIRC422 false
-                    promise = createMethodCaller(modifiedGrant.awardType, vm.grantsList, false, true, false);
-                    promise.then(function () {
+            if (vm.newGrant.awardType === "PIU" && !vm.newGrant.grantPrice) {
+                modifiedGrant.grantPrice = 0;
+            }
+
+            if ((vm.newGrant.awardType === "CPSU" || vm.newGrant.awardType === "PSS" || vm.newGrant.awardType === "PSU") && vm.grantSvc.grant.isHybridModel && vm.newGrant.performanceAwardType === "Hybrid") {
+                modifiedGrant.performanceAwardType = "Banking";
+            }
+
+            modifiedGrant.id = vm.grantSvc.grant.id;
+            modifiedGrant.grantPriceInput = vm.grantPriceInput;
+            vm.grantsList = [modifiedGrant];
+
+            let promise: Promise<any>;
+            if (modifiedGrant.awardType !== "ISO" || vm.isIRC422Validated) {
+                // if award type is not ISO or it was ISO but has been validated once, we do the normal cancel/replace.
+                // set isValidateOnly false, isCancelReplace true, alsoValidateIRC422 false
+                promise = createMethodCaller(modifiedGrant.awardType, vm.grantsList, false, true, false);
+                promise.then(function () {
+                    vm.alertsService.clearAlerts();
+                    vm.aNewGrantCreated = true;
+                    if (shouldExitAfterSave) {
+                        uiAlertsService.createSavedAlert();
+                        $uibModalInstance.close(vm.aNewGrantCreated);
+                    }
+
+                    vm.alertsService.createSavedAlert();
+                });
+                promise.catch(function (response) {
+                    vm.alertsService.clearAlerts();
+                    vm.alertsService.createErrorAlert(response);
+                });
+
+            } else { // award type is ISO
+                // set isValidateOnly true, isCancelReplace true, alsoValidateIRC422 true
+                promise = createMethodCaller(modifiedGrant.awardType, vm.grantsList, true, true, true);
+                promise.then(function () {
+
+                    // if it is successful, auto create the ISO
+                    // set isValidateOnly false, isCancelReplace true, alsoValidateIRC422 true
+                    const isoCreatePromise =
+                        createMethodCaller(modifiedGrant.awardType, vm.grantsList, false, true, false);
+
+                    isoCreatePromise.then(function () {
                         vm.alertsService.clearAlerts();
                         vm.aNewGrantCreated = true;
                         if (shouldExitAfterSave) {
@@ -186,61 +211,36 @@
 
                         vm.alertsService.createSavedAlert();
                     });
-                    promise.catch(function (response) {
+                    isoCreatePromise.catch(function (err) {
                         vm.alertsService.clearAlerts();
-                        vm.alertsService.createErrorAlert(response);
+                        vm.alertsService.createErrorAlert(err);
                     });
+                });
+                promise.catch(function (err) {
 
-                } else { // award type is ISO
-                    // set isValidateOnly true, isCancelReplace true, alsoValidateIRC422 true
-                    promise = createMethodCaller(modifiedGrant.awardType, vm.grantsList, true, true, true);
-                    promise.then(function () {
-
-                        // if it is successful, auto create the ISO
-                        // set isValidateOnly false, isCancelReplace true, alsoValidateIRC422 true
-                        const isoCreatePromise =
-                            createMethodCaller(modifiedGrant.awardType, vm.grantsList, false, true, false);
-
-                        isoCreatePromise.then(function () {
-                            vm.alertsService.clearAlerts();
-                            vm.aNewGrantCreated = true;
-                            if (shouldExitAfterSave) {
-                                uiAlertsService.createSavedAlert();
-                                $uibModalInstance.close(vm.aNewGrantCreated);
-                            }
-
-                            vm.alertsService.createSavedAlert();
-                        });
-                        isoCreatePromise.catch(function (err) {
-                            vm.alertsService.clearAlerts();
-                            vm.alertsService.createErrorAlert(err);
-                        });
-                    });
-                    promise.catch(function (err) {
-
-                        // if it fails, we need to know if the error is related to IRC 422. If so, set vm.isIRC422Validated to true
-                        // for the other errors, just throw the error message as normal
-                        if (err.data && err.data.errors) {
-                            const errorMessage = err.data.errors[0];
-                            if (errorMessage.indexOf("422(d)") > -1) {
-                                vm.isIRC422Validated = true;
-                                alert.type = "warning";
-                                alert.message = errorMessage + " To continue, press SAVE or SAVE AND EXIT.";
-                            } else {
-                                alert.type = "danger";
-                                alert.message = errorMessage;
-                            }
-                            vm.alertsService.clearAlerts();
-                            vm.alertsService.addNewAlert(alert);
+                    // if it fails, we need to know if the error is related to IRC 422. If so, set vm.isIRC422Validated to true
+                    // for the other errors, just throw the error message as normal
+                    if (err.data && err.data.errors) {
+                        const errorMessage = err.data.errors[0];
+                        if (errorMessage.indexOf("422(d)") > -1) {
+                            vm.isIRC422Validated = true;
+                            alert.type = "warning";
+                            alert.message = errorMessage + " To continue, press SAVE or SAVE AND EXIT.";
                         } else {
-
-                            // other errors such as 500, 400, etc.
-                            vm.alertsService.clearAlerts();
-                            vm.alertsService.createErrorAlert(err);
+                            alert.type = "danger";
+                            alert.message = errorMessage;
                         }
-                    });
-                }
+                        vm.alertsService.clearAlerts();
+                        vm.alertsService.addNewAlert(alert);
+                    } else {
+
+                        // other errors such as 500, 400, etc.
+                        vm.alertsService.clearAlerts();
+                        vm.alertsService.createErrorAlert(err);
+                    }
+                });
             }
+        }
 
 
         vm.changeGrantPriceInputCurrency = (isoSymbol: string) => {
@@ -264,7 +264,7 @@
                     vm.calculateGrantPrice();
                 });
         }
-        
+
         // begin Hybrid model grant logic block
         vm.prepareHybridCycles = () => {
             $timeout(() => {
@@ -285,9 +285,10 @@
                     let totalSharesDraw = 0;
                     let totalPercentShares = 0;
                     let totalSegmentsShares = 0;
-                    if (!vm.vestingTemplate.vestingTemplateSegments){
+                    if (!vm.vestingTemplate.vestingTemplateSegments) {
                         return;
                     }
+
                     vestingSegments.forEach((value) => {
                         vestingSegmentsCount++;
                         let prevSegmentNumber = vm.newGrant.performanceCycleSegments.length;
@@ -310,7 +311,7 @@
                         let vestingPercent = (value.vestingPercent / segments).toFixed(2);
                         let lastVestingPercent = (value.vestingPercent - Number(vestingPercent) * (segments - 1)).toFixed(2);
                         totalSegmentsShares += vm.newGrant.sharesGranted * value.vestingPercent / 100;
-
+                        let newDate = new Date(vestDate);
                         for (var i = 0; i < segments; i++) {
                             let cycleSegment = {} as any;
                             cycleSegment.cycleNumber = 1;
@@ -325,16 +326,22 @@
                                 vm.roundShares(totalSharesDraw - totalShares, vm.vestRoundingRule);
                             totalShares += cycleSegment.vestingShares;
                             cycleSegment.percentSegmentGranted = 100;
-                            cycleSegment.cycleBeginDate = new Date(vestDate);
+
+                            cycleSegment.cycleBeginDate = new Date(newDate);
+                            newDate = new Date(vestDate);
 
                             if (value.vestFrequency === 'Once at End') {
                                 if (value.periodicUnitType === 'days') {
-                                    cycleSegment.vestDate = new Date(vestDate.setDate(vestDate.getDate() + value.periodicUnits));
+                                    cycleSegment.vestDate = new Date(newDate.setDate(newDate.getDate() + value.periodicUnits));
                                     cycleSegment.time = value.periodicUnits;
                                     cycleSegment.unit = 'DAY(S)';
                                 }
                                 else {
-                                    cycleSegment.vestDate = new Date(vestDate.setMonth(vestDate.getMonth() + value.periodicUnits * months));
+                                    newDate.setMonth(newDate.getMonth() + value.periodicUnits * months)
+                                    if (newDate.getDate() !== vestDate.getDate()) {
+                                        newDate.setDate(0);
+                                    }
+                                    cycleSegment.vestDate = new Date(newDate);
                                     cycleSegment.time = value.periodicUnits * months;
                                     cycleSegment.unit = 'MONTH(S)';
                                 }
@@ -342,12 +349,16 @@
                             }
                             else {
                                 if (value.periodicUnitType === 'days') {
-                                    cycleSegment.vestDate = new Date(vestDate.setDate(vestDate.getDate() + 1));
+                                    cycleSegment.vestDate = new Date(newDate.setDate(newDate.getDate() + i + 1));
                                     cycleSegment.time = 1;
                                     cycleSegment.unit = 'DAY(S)';
                                 }
                                 else {
-                                    cycleSegment.vestDate = new Date(vestDate.setMonth(vestDate.getMonth() + months));
+                                    newDate.setMonth(newDate.getMonth() + (i + 1) * months)
+                                    if (newDate.getDate() !== vestDate.getDate()) {
+                                        newDate.setDate(0);
+                                    }
+                                    cycleSegment.vestDate = new Date(newDate);
                                     cycleSegment.time = months;
                                     cycleSegment.unit = 'MONTH(S)';
                                 }
@@ -386,9 +397,10 @@
                 vm.prepareHybridCycles();
             }
         }
-            vm.allValidValues = false;
-            $scope.$watchCollection(
-                () => { const watchedValues = [
+        vm.allValidValues = false;
+        $scope.$watchCollection(
+            () => {
+                const watchedValues = [
                     vm.newGrant.awardType,
                     vm.newGrant.performanceAwardType,
                     vm.newGrant.planId,
@@ -399,9 +411,9 @@
                 ];
                 return watchedValues;
             },
-                (newValues) => {
-                    vm.allValidValues = newValues.every(value => value !== null && value !== "" && value !== 0);
-                });
+            (newValues) => {
+                vm.allValidValues = newValues.every(value => value !== null && value !== "" && value !== 0);
+            });
 
 
         vm.roundShares = (shares: number, roundingRule: string) => {
@@ -594,6 +606,10 @@
                     cycleEndDate = new Date(cycleEndDate.setMonth(cycleEndDate.getMonth() + time * 12));
                     break;
             }
+
+            if (cycleBeginDate.getDate() !== cycleEndDate.getDate() && unit.toUpperCase() !== 'DAY(S)') {
+                cycleEndDate.setDate(0);
+            }
             return cycleEndDate;
         }
         vm.deleteCycle = (segmentNumber: number, cycleNumber: number, metricNumber: number) => {
@@ -627,10 +643,10 @@
         }
 
         let plan = vm.grantSvc.awardOptions.plans.find(plan => plan.id === vm.newGrant.planId);
-            if (plan) {
-                vm.perfRoundingRule = plan.perfRoundingRule;
-                vm.vestRoundingRule = plan.vestRoundingRule;
-            }
+        if (plan) {
+            vm.perfRoundingRule = plan.perfRoundingRule;
+            vm.vestRoundingRule = plan.vestRoundingRule;
+        }
 
         vm.vestingTemplateResetCheck = () => {
             let invalidTemplateId = true;
@@ -666,37 +682,37 @@
 
         vm.performanceAwardTypeCheck = () => {
             const templateId = vm.newGrant.vestingTemplateId as number;
-                if (vm.newGrant.performanceAwardType === "Multiplier" && templateId == null) {
-                    vm.newGrant.newGrantUseBankingModel = false;
-                    vm.newGrant.isHybridModel = false;
-                    vm.isPerformanceCycleDisabled = true;
-                    vm.newGrant.vestingTemplateId = vm.newGrant.performanceScheduleId; 
-                }
-                if (vm.newGrant.performanceAwardType === "Multiplier" && templateId >= 0) {
-                    vm.newGrant.newGrantUseBankingModel = false;
-                    vm.newGrant.isHybridModel = false;
-                    vm.isPerformanceCycleDisabled = true;
-                    vm.newGrant.performanceScheduleId = templateId;
-                    }
-                else if (vm.newGrant.performanceAwardType === "Banking") {
-                    vm.newGrant.newGrantUseBankingModel = true;
-                    vm.newGrant.isHybridModel = false;
-                    vm.isPerformanceCycleDisabled = false;
-                    vm.vestingTemplateResetCheck();
-                } else if (vm.newGrant.performanceAwardType === "Hybrid") {
-                    vm.newGrant.newGrantUseBankingModel = true;
-                    vm.newGrant.isHybridModel = true;
-                    vm.prepareHybridCycles();
-                }
+            if (vm.newGrant.performanceAwardType === "Multiplier" && templateId == null) {
+                vm.newGrant.newGrantUseBankingModel = false;
+                vm.newGrant.isHybridModel = false;
+                vm.isPerformanceCycleDisabled = true;
+                vm.newGrant.vestingTemplateId = vm.newGrant.performanceScheduleId;
+            }
+            if (vm.newGrant.performanceAwardType === "Multiplier" && templateId >= 0) {
+                vm.newGrant.newGrantUseBankingModel = false;
+                vm.newGrant.isHybridModel = false;
+                vm.isPerformanceCycleDisabled = true;
+                vm.newGrant.performanceScheduleId = templateId;
+            }
+            else if (vm.newGrant.performanceAwardType === "Banking") {
+                vm.newGrant.newGrantUseBankingModel = true;
+                vm.newGrant.isHybridModel = false;
+                vm.isPerformanceCycleDisabled = false;
+                vm.vestingTemplateResetCheck();
+            } else if (vm.newGrant.performanceAwardType === "Hybrid") {
+                vm.newGrant.newGrantUseBankingModel = true;
+                vm.newGrant.isHybridModel = true;
+                vm.prepareHybridCycles();
+            }
         }
-// end Hybrid model grant logic block
+        // end Hybrid model grant logic block
 
         vm.processModifiedAward = (shouldExitAfterSave) => {
             if (vm.newGrant.awardType === "PIU" && vm.newGrant.marketPriceAtAward === 0) {
                 $confirm({ text: "If the market price = 0 at grant, then the expense reports could be incorrect. A Fair Value Override setting should be used.", title: "Warning" }, { size: "sm" }).then(function () {
                     vm.persistAward(shouldExitAfterSave);
-                    });
-                }
+                });
+            }
             else {
                 vm.persistAward(shouldExitAfterSave);
             }
@@ -814,7 +830,7 @@
                 vm.updateGrantPrice();
             }, 0);
         }
-        
+
         // validation
         $scope.$watch('createReplaceForm.$valid', (value) => {
             if (angular.isDefined(value)) {

@@ -509,7 +509,7 @@
                         <div class="col-sm-2">
                             <label class="form-label">COST</label>
                         </div>
-                        <div class="col-sm-2">
+                        <div class="col-sm-2"    ng-if="ctrl.enabledTaxGroup">
                             <label for="PaidAmount" class="form-label">TAX PAID</label>
                         </div>
                         <!--<div class="col-sm-1">
@@ -558,9 +558,9 @@
                                 <input type="text" class="form-control input-sm text-right" ng-model="taxItem.cost" disabled="disabled" ng-change="ctrl.recaculateTotalTaxesDue()" />
                             </div>
                         </div>
-                        <div class="col-sm-2">
+                        <div class="col-sm-2"    ng-if="ctrl.enabledTaxGroup">
                             <div class="form-group" ng-class="{'input-group': ctrl.transactionSvc.rsEvent.restrictedAward.stockExchangeCurrency}">
-                                <input type="text"  name="PaidAmount" id="PaidAmount" class="form-control input-sm text-right" ng-model="taxItem.taxItemPaidAmount" ng-change="ctrl.recaculateTotalTaxesPaid()" format-numbers  />
+                                <input type="text"  name="PaidAmount" id="PaidAmount" class="form-control input-sm text-right" ng-model="taxItem.taxItemPaidAmount" ng-change="ctrl.recaculateTotalTaxesPaid()" />
                             </div>
                             <span ng-if="ctrl.transactionSvc.rsEvent.restrictedAward.stockExchangeCurrency"
                                   class="input-group-addon">{{ctrl.transactionSvc.rsEvent.restrictedAward.stockExchangeCurrency}}</span>
@@ -599,7 +599,7 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="col-sm-2">
+                        <div class="col-sm-2"    ng-if="ctrl.enabledTaxGroup">
                             <div class="form form-group">
                                 <label class="control-label" for="totalTaxesPaid">TOTAL TAXES PAID</label>
                                 <div ng-class="{'input-group': ctrl.transactionSvc.rsEvent.restrictedAward.stockExchangeCurrency}">

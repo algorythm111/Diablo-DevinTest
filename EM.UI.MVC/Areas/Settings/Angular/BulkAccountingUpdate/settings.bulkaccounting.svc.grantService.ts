@@ -99,6 +99,11 @@
             return getExpenseOverridePromise;
         }
 
+        public getCancellationExpenseTreatment(grantIds) {
+            const getCancellationExpenseTreatmentPromise = this.bulkAccountingGateway.getCancellationExpenseTreatmentPromise(grantIds);
+            return getCancellationExpenseTreatmentPromise;
+        }
+
         public getServicePeriodOverrides(grantIds) {
             return this.bulkAccountingGateway.getServicePeriodOverrides(grantIds);
         }
@@ -116,9 +121,17 @@
             const createExpensePeriodOverridesPromise = this.bulkAccountingGateway.createExpensePeriodOverrides(expensePeriodOverrides);
             return createExpensePeriodOverridesPromise;
         }
+        public updateExpensePeriodOverrides(updateexpensePeriodOverrides) {
+            const updateExpensePeriodOverridesPromise = this.bulkAccountingGateway.updateExpensePeriodOverrides(updateexpensePeriodOverrides);
+            return updateExpensePeriodOverridesPromise;
+        }
 
         public UpdateGrantInfo(grantIds) {
             return this.bulkAccountingGateway.UpdateGrantInfo(grantIds);
+        }
+
+        public UpdateCancellationExpenseTreatment(grantIds) {
+            return this.bulkAccountingGateway.UpdateCancellationExpenseTreatment(grantIds);
         }
 
         public propToArray(data) {

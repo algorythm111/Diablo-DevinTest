@@ -56,7 +56,7 @@
                 this.vestingTemplate = this.grantService.awardOptions.vestingTemplates.find(x => x.id == this.grantService.grant.vestingTemplateId);
                 if (this.vestingTemplate !== null && this.vestingTemplate !== undefined) {
                     let vestingSegments = this.vestingTemplate.vestingTemplateSegments;
-                    let vestDate = new Date(this.grantService.grant.vestingStartDate);
+                    let vestStartDate = new Date(this.grantService.grant.vestingStartDate);
                     let vestingSegmentsCount = 0;
                     let totalShares = 0;
                     let totalSharesDraw = 0;
@@ -87,31 +87,38 @@
                         let lastVestingPercent = value.vestingPercent - Number(vestingPercent) * (segments - 1);
                         totalSegementsShares += this.grantService.grant.sharesGranted * value.vestingPercent / 100;
 
-                        for (var i = 0; i < segments; i++) {
+                        let newDate = new Date(vestStartDate);
+
+                        for (var i = 1; i <= segments; i++) {
                             let cycleSegment = {} as any;
                             cycleSegment.cycleNumber = 1;
-                            cycleSegment.segmentNumber = prevSegmentNumber + i + 1;
-                            cycleSegment.percentSharesGranted = i != 0 && i == segments - 1 ? lastVestingPercent : vestingPercent;
-                            cycleSegment.vestingPercent = i != 0 && i == segments - 1 ? lastVestingPercent : vestingPercent;
+                            cycleSegment.segmentNumber = prevSegmentNumber + i;
+                            cycleSegment.percentSharesGranted = i != 1 && i == segments ? lastVestingPercent : vestingPercent;
+                            cycleSegment.vestingPercent = i != 1 && i == segments ? lastVestingPercent : vestingPercent;
                             cycleSegment.percentSharesGrantedDisplayed = cycleSegment.vestingPercent.toFixed(2);
 
                             totalPercentShares += Number(cycleSegment.vestingPercent);
                             totalSharesDraw = totalPercentShares * this.grantService.grant.sharesGranted / 100;
-                            cycleSegment.vestingShares = i == segments - 1 && (i != 0 || vestingSegmentsCount === this.vestingTemplate.vestingTemplateSegments.length) ?
+                            cycleSegment.vestingShares = i == segments && (i != 1 || vestingSegmentsCount === this.vestingTemplate.vestingTemplateSegments.length) ?
                                 this.roundShares(totalSegementsShares - totalShares, this.vestRoundingRule) :
                                 this.roundShares(totalSharesDraw - totalShares, this.vestRoundingRule);
                             totalShares += cycleSegment.vestingShares;
                             cycleSegment.percentSegmentGranted = 100;
-                            cycleSegment.cycleBeginDate = new Date(vestDate);
+                            cycleSegment.cycleBeginDate = new Date(newDate);
+                            newDate = new Date(vestStartDate);
 
                             if (value.vestFrequency === 'Once at End') {
                                 if (value.periodicUnitType === 'days') {
-                                    cycleSegment.vestDate = new Date(vestDate.setDate(vestDate.getDate() + value.periodicUnits));
+                                    cycleSegment.vestDate = new Date(newDate.setDate(newDate.getDate() + value.periodicUnits));
                                     cycleSegment.time = value.periodicUnits;
                                     cycleSegment.unit = 'DAY(S)';
                                 }
                                 else {
-                                    cycleSegment.vestDate = new Date(vestDate.setMonth(vestDate.getMonth() + value.periodicUnits * months));
+                                    newDate.setMonth(newDate.getMonth() + value.periodicUnits * months)
+                                    if (newDate.getDate() !== vestStartDate.getDate()) {
+                                        newDate.setDate(0);
+                                    }
+                                    cycleSegment.vestDate = new Date(newDate);
                                     cycleSegment.time = value.periodicUnits * months;
                                     cycleSegment.unit = 'MONTH(S)';
                                 }
@@ -119,12 +126,16 @@
                             }
                             else {
                                 if (value.periodicUnitType === 'days') {
-                                    cycleSegment.vestDate = new Date(vestDate.setDate(vestDate.getDate() + 1));
+                                    cycleSegment.vestDate = new Date(newDate.setDate(newDate.getDate() + i));
                                     cycleSegment.time = 1;
                                     cycleSegment.unit = 'DAY(S)';
                                 }
                                 else {
-                                    cycleSegment.vestDate = new Date(vestDate.setMonth(vestDate.getMonth() + months));
+                                    newDate.setMonth(newDate.getMonth() + i * months)
+                                    if (newDate.getDate() !== vestStartDate.getDate()) {
+                                        newDate.setDate(0); 
+                                    }
+                                    cycleSegment.vestDate = new Date(newDate);
                                     cycleSegment.time = months;
                                     cycleSegment.unit = 'MONTH(S)';
                                 }
@@ -294,6 +305,7 @@
 
         private getCycleEndDate(cycleBeginDate: Date, unit: string, time: number) {
             var cycleEndDate = new Date(cycleBeginDate);
+
             switch (unit.toUpperCase()) {
                 case 'DAY(S)':
                     cycleEndDate = new Date(cycleEndDate.setDate(cycleEndDate.getDate() + time));
@@ -308,6 +320,11 @@
                     cycleEndDate = new Date(cycleEndDate.setMonth(cycleEndDate.getMonth() + time * 12));
                     break;
             }
+
+            if (cycleBeginDate.getDate() !== cycleEndDate.getDate() && unit.toUpperCase() !== 'DAY(S)') {
+                cycleEndDate.setDate(0);
+            }
+
             return cycleEndDate;
         }
 

@@ -1,5 +1,6 @@
 ﻿using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Awards.Overrides;
+using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.GrantAttribute;
 using EM.BusinessLogic.Interfaces.Persistence;
@@ -59,6 +60,7 @@ namespace EM.BusinessLogic.Awards
         DateTime VestingStartDate { get; set; }
         DateTime? VestingStopDate { get; set; }
         PlanProvisionOverride PlanProvisionOverride { get; set; }
+        List<TerminationOverride> TerminationOverrides { get; set; }
         List<ExpenseOverride> ExpenseOverrides { get; set; }
         List<ForfeitureRateOverride> ForfeitureRateOverrides { get; set; }
         List<ServicePeriodOverride> ServicePeriodOverrides { get; set; }
@@ -99,5 +101,7 @@ namespace EM.BusinessLogic.Awards
         string TaxGroup { get; set; }
 
         CancellationExpenseTreatment? CancellationExpenseTreatment { get; set; }
+        bool IsPerformanceHybridEnabled { get; set; }
+        ForfeitureMethod ForfeitureMethod { get; set; }
     }
 }

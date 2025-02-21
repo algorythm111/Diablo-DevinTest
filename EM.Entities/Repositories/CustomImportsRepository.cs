@@ -7,6 +7,7 @@ using EM.Entities.CustomImports;
 using EM.Entities.Helpers;
 using EM.Entities.Results;
 using EM.Utilities.Extensions;
+using LinqKit;
 using Microsoft.Extensions.Logging;
 using Oracle.ManagedDataAccess.Client;
 using System;
@@ -17,6 +18,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using EM.BusinessLogic.CustomImport.Enums;
 using LinqKit;
+using EM.BusinessLogic.DomainServices;
 
 namespace EM.Entities.Repositories
 {
@@ -43,7 +45,8 @@ namespace EM.Entities.Repositories
                         Id = (int)x.CIMPCOLUMNID,
                         FieldName = x.DISPLAYNAME,
                         Type = x.DATATYPE,
-                        RequirementType = x.REQUIREMENTTYPE
+                        RequirementType = x.REQUIREMENTTYPE,
+                        IsEquityHolderAttribute = x.CODE == CustomImportSpecificColumnTypeCode.EquityHolderAttribute
                     }).OrderBy(x => x.FieldName).ToListAsync();
 
                 return columns;
@@ -129,7 +132,9 @@ namespace EM.Entities.Repositories
                             FORMAT = x.Format,
                             UPDATEWITHNULL = x.UpdateWithNull ? "Y" : "N",
                             LASTMODDATETIME = DateTime.Now,
-                            LASTMODUSERID = userId
+                            LASTMODUSERID = userId,
+                            EQUITYHOLDERATTRIBUTEID = x.EquityHolderAttributeId
+
                         }).ToList()
                     };
 
@@ -139,7 +144,7 @@ namespace EM.Entities.Repositories
                     trans.Commit();
                     result.CreatedIds.Add(layout.CIMPLAYOUTID.ToInt());
                 }
-                catch (Exception ex)
+                catch (Exception)
                 {
                     trans.Rollback();
                     throw;
@@ -223,8 +228,15 @@ namespace EM.Entities.Repositories
                 {
                     result = (SaveResult)_connectorRepository.ImportFile(companyId, userId, connector, fileTypeId, customImportFile.FileContent, customImportFile.FileName, customImportFile.LayoutId);
 
+                    var runId = result.CreatedIds[0];
+                    var transferQueueId = context.EMS_TRANSFER_QUEUE.Where(x => x.RUNID == runId).Select(x => x.TRANSFERQUEUEID).FirstOrDefault();
+                    if (transferQueueId == 0)
+                    {
+                        return ResultErrorFactory.GetErrorResult("TransferQueueId not found");
+                    }
+
                     var actionTypeParams = new[] {
-                         new OracleParameter("in_transferqueueid", result.CreatedIds.First()),
+                         new OracleParameter("in_transferqueueid", transferQueueId),
                          new OracleParameter("in_parmname", ActionTypeParamName),
                          new OracleParameter("in_parmvalue", CustomImportEnumTranslator.TranslateActionType(customImportFile.ActionType))
                     };
@@ -273,7 +285,7 @@ namespace EM.Entities.Repositories
                             Enabled = c.config.ENABLED == "Y",
                         })
                     })
-                     .OrderBy(fileType => fileType.Name)
+                     .OrderBy(fileType => fileType.Name.ToLower())
                     .ToListAsync();
 
                 return files;
@@ -307,7 +319,8 @@ namespace EM.Entities.Repositories
                             ColumnOrder = y.COLUMNORDER,
                             Title = y.TITLE,
                             Format = y.FORMAT,
-                            UpdateWithNull = y.UPDATEWITHNULL == "Y"
+                            UpdateWithNull = y.UPDATEWITHNULL == "Y",
+                            EquityHolderAttributeId = y.EQUITYHOLDERATTRIBUTEID
                         }).ToList()
                     };
                 }

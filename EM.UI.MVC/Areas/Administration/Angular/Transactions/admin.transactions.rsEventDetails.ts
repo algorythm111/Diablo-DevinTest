@@ -5,11 +5,12 @@
     ctrlFn.$inject = ["transactionSvc", "uiAlertsService", "$scope", "validationService", "$timeout", "$localStorage"];
 
     function ctrlFn(transactionSvc, uiAlertsService, $scope, validationService, $timeout, $localStorage) {
-
+       
         var vm = this;
         
         vm.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;
         vm.maskingRestrictions = $localStorage.userProfileLocal.maskingRestrictions;
+        vm.enabledTaxGroup = $localStorage.userProfileLocal.enabledTaxGroup;
         vm.isComponentMasked = function(key)
         {
             return this.maskingRestrictions.includes(key);

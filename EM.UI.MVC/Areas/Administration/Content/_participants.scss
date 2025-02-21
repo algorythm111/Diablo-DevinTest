@@ -45,7 +45,8 @@ body .report-table table tbody tr.is-summary {
     background-color: white;
     font-weight: bold;
 }
-body .report-table table.table-condensed >tbody > tr > td {
+
+body .report-table table.table-condensed > tbody > tr > td {
     border-top: none;
 }
 
@@ -84,7 +85,7 @@ body .report-table table.table-condensed > thead > tr > th {
     height: 100%;
 }
 
-.participant-name{
+.participant-name {
     font-size: 15px;
     margin-bottom: 4px;
 }
@@ -95,4 +96,39 @@ body .report-table table.table-condensed > thead > tr > th {
 
 .participant-save-as-date {
     margin-bottom: 1px;
+}
+
+
+// Termination Overrides modal
+.modal-ppt-term-override {
+    width: 95%; // set modal width
+
+    .modal-body {
+        height: calc(100vh - 198px); // set modal height
+
+        .ui-grid-container {
+            padding: 0; // remove padding comming from the list-page directive
+
+            .custom-grid {
+                box-shadow: none; // remove shadow comming from the list-page directive
+                height: calc(100vh - 230px); // set grid height
+
+                .ui-grid-cell {
+                    .checkbox {
+                        margin-top: -2px; // fix checkbox position
+                        margin-bottom: 0px;
+
+                        label::after {
+                            top: 0; // fix checkbox mark position
+                            padding-top: 2px;
+                        }
+                    }
+
+                    input[type=checkbox] {
+                        margin: initial;
+                    }
+                }
+            }
+        }
+    }
 }

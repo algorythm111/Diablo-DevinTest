@@ -84,6 +84,7 @@
     public enabledHybridModel = false;
     public enabledTaxGroup = false;
     public maskingRestrictions = [];
+    public accessRestrictionConfigurations = null;
     public enableResidualCarryForward = false;
     public esppReleaseDateLabelFlag = false;
     public walkMeUuid = '';
@@ -193,6 +194,7 @@
         this.enabledHybridModel = false;
         this.enabledTaxGroup = false;
         this.maskingRestrictions = [];
+        this.accessRestrictionConfigurations = null;
         this.enableResidualCarryForward = false;
         this.esppReleaseDateLabelFlag = false;
         this.walkMeUuid = '';
@@ -303,6 +305,15 @@
                 this.setFMVWithDBJob = result.setFMVWithDBJob;
                 this.enableRetirementEligibilityRule = result.enableRetirementEligibilityRule;
                 this.maskingRestrictions = result.maskingRestrictions;
+
+                let accessRestrictionConfigurations = {
+                    maskedGroups: result.accessRestrictionConfigurations.filter(r => r.componentType == "Group" && r.restrictionType == "Mask").map(r => r.id),
+                    maskedFields: result.accessRestrictionConfigurations.filter(r => r.componentType == "Field" && r.restrictionType == "Mask").map(r => r.id),
+                    readonlyGroups: result.accessRestrictionConfigurations.filter(r => r.componentType == "Group" && r.restrictionType == "Readonly").map(r => r.id),
+                    readonlyFields: result.accessRestrictionConfigurations.filter(r => r.componentType == "Field" && r.restrictionType == "Readonly").map(r => r.id)
+                };
+                this.accessRestrictionConfigurations = accessRestrictionConfigurations;
+
                 this.enabledHybridModel = result.enabledHybridModel;
                 this.enabledTaxGroup = result.enabledTaxGroup;
                 this.enableResidualCarryForward = result.company.enableResidualCarryForward;
@@ -476,6 +487,7 @@
         this.storage["setFMVWithDBJob"] = this.setFMVWithDBJob;
         this.storage["enableRetirementEligibilityRule"] = this.enableRetirementEligibilityRule;
         this.storage["maskingRestrictions"] = this.maskingRestrictions;
+        this.storage["accessRestrictionConfigurations"] = this.accessRestrictionConfigurations;
         this.storage["enabledHybridModel"] = this.enabledHybridModel;
         this.storage["enabledTaxGroup"] = this.enabledTaxGroup;
         this.storage["enableResidualCarryForward"] = this.enableResidualCarryForward;

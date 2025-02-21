@@ -280,7 +280,7 @@
         vestingStartDate: string | Date,
         vestingTemplateId: number | "",
         isHybridModel: boolean;
-
+        isPerformanceHybridEnabled: boolean;
         taxationRetirementEligible: boolean;
         ruleUid: number;
         taxationRuleUid: number;

@@ -10,13 +10,17 @@
         accountingSvc.isInitialized.initialized = false;
         vm.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;
 
+        vm.isTabReadOnly = () => {
+            return accountingSvc.accessRestrictionConfigurations.readonlyGroups.includes(accessRestrictionGroupComponents.CorporateTaxEntities);
+        }
+
         vm.selectedRows = [];
         vm.gridOptions = {
             columnDefs: [
-                { field: 'taxEntityCode', displayName: 'Tax Entity Code', enableColumnMenu: false, enableCellEdit: true },
-                { field: 'taxEntityDescription', displayName: 'Tax Entity Description', enableColumnMenu: false, enableCellEdit: true },
+                { field: 'taxEntityCode', displayName: 'Tax Entity Code', enableColumnMenu: false, enableCellEdit: !vm.isTabReadOnly() },
+                { field: 'taxEntityDescription', displayName: 'Tax Entity Description', enableColumnMenu: false, enableCellEdit: !vm.isTabReadOnly() },
                 {
-                    field: 'corporateDefault', displayName: 'Corporate Default', enableColumnMenu: false, enableCellEdit: true,
+                    field: 'corporateDefault', displayName: 'Corporate Default', enableColumnMenu: false, enableCellEdit: !vm.isTabReadOnly(),
                     cellClass: 'grid-align-center', headerCellClass: 'grid-align-center',
                     cellTemplate: '<div class="checkbox">' +
                                     '<input disabled type="checkbox" ng-model="row.entity.corporateDefault" ng-checked="{{COL_FIELD}}"/>' +

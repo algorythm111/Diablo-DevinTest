@@ -36,6 +36,15 @@
             return expenseOverrideResource.save(data).$promise;
         }
 
+        public getCancellationExpenseTreatmentPromise(grantIds) {
+            const data = {
+                awardIds: grantIds.awardIds,
+                optionIds: grantIds.optionIds
+            };
+            const cancellationExpenseTreatmentPromiseResource = this.gatewaySvc.createResourceWithParams(this.bulkAccountingUrl + '/CancellationExpenseTreatmentList');
+            return cancellationExpenseTreatmentPromiseResource.save(data).$promise;
+        }
+
         public getServicePeriodOverrides(grantIds) {
             const data = {
                 awardIds: grantIds.awardIds,
@@ -83,9 +92,17 @@
             const createExpenseOverrideResource = this.gatewaySvc.createResource(this.bulkAccountingUrl + '/ExpenseOverrides');
             return createExpenseOverrideResource.set(expensePeriodOverrides).$promise;
         }
+        public updateExpensePeriodOverrides(updateexpensePeriodOverrides) {
+            const updateExpenseOverrideResource = this.gatewaySvc.createResourceWithParams(this.bulkAccountingUrl + '/ExpenseOverrides');
+            return updateExpenseOverrideResource.update(updateexpensePeriodOverrides).$promise;
+        }
         public UpdateGrantInfo(grantIds) {
             const updateBulkAccountingGrantInfoResource = this.gatewaySvc.createResourceWithParams(this.bulkAccountingUrl + '/GrantInfo');
             return updateBulkAccountingGrantInfoResource.update(grantIds).$promise;
+        }
+        public UpdateCancellationExpenseTreatment(grantIds) {
+            const updateBulkAccountingCancellationExpenseTreatmentResource = this.gatewaySvc.createResourceWithParams(this.bulkAccountingUrl + '/CancellationExpenseTreatment');
+            return updateBulkAccountingCancellationExpenseTreatmentResource.update(grantIds).$promise;
         }
 
         propToArray(data) {

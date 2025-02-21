@@ -61,13 +61,44 @@ namespace EM.Entities.Repositories.Validation
         }
 
         [Trace]
-        public bool IsUniqueAnalyticsPerformanceFactor(int companyId, string awardType, DateTime grantDate, string awardNumber, decimal apf, int planId)
+        public bool IsUniqueAnalyticsPerformanceFactor(AnalyticsPerformanceFactor performanceFactor)
         {
-            var count = 0;
+            var analyticsPerformanceFactorIds = context.Database.SqlQuery<int>("select analyticsperformancefactorid from EMS_ANALYTICS_PERFORMANCE_FACTOR where companyid = :company and ANALYTICSPERFORMANCEFACTOR = :apf and awardtype = :awardType and grantdate = :grantdate and ((:awardnumber is null and (awardnumber is null or awardnumber = 0)) or awardnumber = :awardnumber) and ((:stockplanid is null and (stockoptionplanid=0 or stockoptionplanid is null)) or stockoptionplanid = :stockplanid) and ((:vestingDate is null and cycle is null) or cycle = :vestingDate) and ((:metricNumber is null and (metric=0 or metric is null)) or metric = :metricNumber)", performanceFactor.CompanyId, performanceFactor.AnalyticsPerfFactor, performanceFactor.AwardType.ToString(), performanceFactor.GrantDate, performanceFactor.AwardNumber, performanceFactor.AwardNumber, performanceFactor.Plan, performanceFactor.Plan, performanceFactor.VestingDate, performanceFactor.VestingDate, performanceFactor.MetricNumber, performanceFactor.MetricNumber).ToList();
+            analyticsPerformanceFactorIds = analyticsPerformanceFactorIds.Where(x => x != performanceFactor.Id).ToList();
 
-            count = context.Database.SqlQuery<int>("select count(*) from EMS_ANALYTICS_PERFORMANCE_FACTOR where companyid = :company and ANALYTICSPERFORMANCEFACTOR = :apf and awardtype = :awardType and grantdate = :grantdate and ((:awardnumber is null and (awardnumber is null or awardnumber = 0)) or awardnumber = :awardnumber) and ((:stockplanid is null and (stockoptionplanid=0 or stockoptionplanid is null)) or stockoptionplanid = :stockplanid)", companyId, apf, awardType, grantDate, awardNumber, awardNumber, planId, planId).FirstOrDefault();
+            foreach (var apfId in analyticsPerformanceFactorIds)
+            {
+                var perfFactors = _accountingRepository.GetAnalyticsPerformanceFactor(performanceFactor.CompanyId, apfId);
+                bool allMatch = true;
+                if (perfFactors.ParticipantAttributes.Count == performanceFactor.ParticipantAttributes.Count)
+                {
+                    foreach (var pa in perfFactors.ParticipantAttributes)
+                    {
+                        var matchingPA = performanceFactor.ParticipantAttributes.FirstOrDefault(i => i.ParticipantAttributeId == pa.ParticipantAttributeId);
+                        if (matchingPA == null)
+                        {
+                            allMatch = false;
+                            break;
+                        }
 
-            return count == 0;
+                        bool valuesMatch = pa.ParticipantAttributeValues.Count == matchingPA.ParticipantAttributeValues.Count && pa.ParticipantAttributeValues.OrderBy(v => v).SequenceEqual(matchingPA.ParticipantAttributeValues.OrderBy(v => v));
+                        if (!valuesMatch)
+                        {
+                            allMatch = false;
+                        }
+                    }
+                }
+                else
+                {
+                    allMatch = false;
+                }
+                if (allMatch)
+                {
+                    return false;
+                }
+            }
+
+            return true;
         }
     }
 }

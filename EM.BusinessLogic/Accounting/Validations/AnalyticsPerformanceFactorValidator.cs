@@ -17,13 +17,13 @@ namespace EM.BusinessLogic.Accounting.Validations
             RuleFor(x => x.GrantDate).NotEmpty();
             RuleFor(x => x.AnalyticsPerfFactor).GreaterThanOrEqualTo(0);
 
-            RuleFor(x => x).Must(x => IsUniqueAnalyticsPerformanceFactor(repo, x.CompanyId, x.AwardType.ToString(), x.GrantDate, x.AwardNumber, x.AnalyticsPerfFactor, x.Plan)).WithMessage("Duplicate Analytics Performance Factor found.");
+            RuleFor(x => x).Must(x => IsUniqueAnalyticsPerformanceFactor(repo, x)).WithMessage("Duplicate Analytics Performance Factor found.");
         }
 
         [Trace]
-        private bool IsUniqueAnalyticsPerformanceFactor(IAccountingValidationRepository repo, int companyId, string awardType, DateTime grantDate, string awardNumber, decimal apf, int planId)
+        private bool IsUniqueAnalyticsPerformanceFactor(IAccountingValidationRepository repo, AnalyticsPerformanceFactor performanceFactor)
         {
-            return repo.IsUniqueAnalyticsPerformanceFactor(companyId, awardType, grantDate, awardNumber, apf, planId);
+            return repo.IsUniqueAnalyticsPerformanceFactor(performanceFactor);
         }
     }
 }

@@ -1,4 +1,5 @@
-﻿using EM.DTO.Common;
+﻿using EM.DTO.Awards;
+using EM.DTO.Common;
 using EM.DTO.EquityHolderAttribute;
 using EM.DTO.Taxes;
 using System;
@@ -59,6 +60,7 @@ namespace EM.DTO.Equityholders
         public List<TaxWithholdingDTO> TaxWithholdings { get; set; }
         public List<CompensationEntryDTO> CompensationHistory { get; set; }
         public List<EquityHolderBeneficiaryDTO> Beneficiaries { get; set; }
+        public List<TerminationOverrideDTO> TerminationOverrides { get; set; }
 
         public DateTime AsOfDate { get; set; }
 

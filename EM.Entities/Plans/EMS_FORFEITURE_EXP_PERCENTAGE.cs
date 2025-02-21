@@ -43,9 +43,15 @@ namespace EM.Entities.Plans
         [StringLength(5)]
         public string AWARDTYPE { get; set; }
 
-        public short? MetricNumber { get; set; }
-        public DateTime? VestingDate { get; set; }
-        public string ForfeitureMethod { get; set; }
+        public int? METRICNUMBER { get; set; }
+
+        public string METRICNAME { get; set; }
+
+        public DateTime? VESTINGDATE { get; set; }
+
+        public string FORFEITUREMETHOD { get; set; }
+
+        public DateTime? TRANCHEDATE { get; set; }
 
         public virtual BS__EMS_COMPANY BS__EMS_COMPANY { get; set; }
 

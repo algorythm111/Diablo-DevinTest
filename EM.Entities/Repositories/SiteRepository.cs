@@ -61,12 +61,23 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        public async Task<List<string>> GetAccessibleMenus(int roleId, int companyId, List<FeatureCode> features, bool enableAuditUI, bool isCapTableAnalyticsEnabled, CancellationToken token = default)
+        public async Task<List<string>> GetAccessibleMenus(int roleId, int companyId, int userId, List<FeatureCode> features, bool enableAuditUI, bool isCapTableAnalyticsEnabled, CancellationToken token = default)
         {
             // DEV NOTE: Do not add database roundtrips to this method.
 
             var paths = await context.EMS_VIEW_ROUTE_SECURITY.Where(x => x.ROLEID == roleId && x.VISIBLE != "N")
                 .Select(x => x.ROUTE).OrderBy(x => x).ToListAsync(token);
+                        
+            var restrictedPaths = await context.EMS_EQUITYHOLDER_MASK_ENTITY
+                .Where(x => x.COMPANYID == companyId && x.EMS_EQUITYHOLDER_MASK_USER_MAPPING.Any(y => y.USERID == userId))
+                .SelectMany(entity => 
+                    entity.EMS_EQUITYHOLDER_MASK_GROUP_VALUE.Where(x=>x.RESTRICTIONVALUE.Contains("r"))
+                    .Join(context.EMS_EQUITYHOLDER_MASK_GROUP,
+                        groupValue => groupValue.GROUPID,
+                        group => group.GROUPID,
+                        (groupValue, group) => group.ROUTE)
+                    .Where(x => !string.IsNullOrEmpty(x)))
+                .ToListAsync();
 
             var isMulticurrencyEnabled = _featureRepository.IsMulticurrencyEnabled(companyId);
 
@@ -123,6 +134,7 @@ namespace EM.Entities.Repositories
                 paths.RemoveAll(p => p == "SETTINGS.ACCOUNTING.LOCKDOWN");
             }
 
+            paths = paths.Except(restrictedPaths).ToList();
             return paths;
         }
 
