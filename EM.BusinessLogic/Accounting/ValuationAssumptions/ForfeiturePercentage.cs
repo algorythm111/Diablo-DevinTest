@@ -21,7 +21,7 @@ namespace EM.BusinessLogic.Accounting.ValuationAssumptions
         public decimal ForfeitureExperiencePercentage { get; set; }
         public decimal StatisticalForfeitureExperiencePercentage { get; set; }
         public ForfeitureMethod ForfeitureMethod { get; set; }
-        public bool? IsPerformanceHybridEnabled { get; set; }
+        public bool IsPerformanceHybridEnabled { get; set; }
         public int? MetricNumber { get; set; }
         public string MetricName { get; set; }
         public DateTime? TrancheDate { get; set; }
