@@ -28,7 +28,7 @@
       </div>
 
       <div class="form-group form-group-sm">
-        <label class="form-label" for="tranchesToProrateGroup">Tranche(s) to Prorate:</label>
+        <label class="form-label" for="tranchesToProrateGroup">Tranche(s) to Prorate</label>
         <fieldset id="tranchesToProrateGroup">
           <div class="radio radio-primary">
             <input class="form-control" type="radio" name="tranchesToProrate" id="currentUnvested" required
@@ -57,7 +57,7 @@
           <div class="col-sm-9">
             <div class="form-inline">
               <div class="checkbox checkbox-primary">
-                <input type="checkbox" id="creditForPartialMonths" ng-checked="ctrl.prorationSettings.creditForPartialMonths">
+                <input type="checkbox" id="creditForPartialMonths" ng-model="ctrl.prorationSettings.creditForPartialMonths">
                 <label class="checkbox-inline" for="creditForPartialMonths">Credit for month of service on Day</label>
               </div>
               <div class="form-group">
@@ -75,7 +75,7 @@
           <div class="col-sm-9">
             <div class="form-inline">
               <div class="checkbox checkbox-primary">
-                <input type="checkbox" id="useHistoricalPeriods" ng-checked="ctrl.prorationSettings.useHistoricalPeriods">
+                <input type="checkbox" id="useHistoricalPeriods" ng-model="ctrl.prorationSettings.useHistoricalPeriods">
                 <label class="checkbox-inline" for="useHistoricalPeriods">Allow status events to be back-dated (when the effective date is in the past)</label>
               </div>
             </div>
@@ -152,7 +152,7 @@
           <div class="col-sm-9 col-sm-offset-3">
             <div class="form-inline">
               <div class="checkbox checkbox-primary">
-                <input type="checkbox" id="useEstimatedPerformanceRule" ng-checked="ctrl.prorationSettings.useEstimatedPerformanceRule">
+                <input type="checkbox" id="useEstimatedPerformanceRule" ng-model="ctrl.prorationSettings.useEstimatedPerformanceRule">
                 <label class="checkbox-inline" for="useEstimatedPerformanceRule">Use Estimated Performance Rule Quantity Factor Instead of Factor</label>
               </div>
             </div>
@@ -170,8 +170,8 @@
         <div class="row">
           <div class="col-sm-3">
             <div class="form-group">
-              <label class="control-label">Numerator Rounding</label>
-              <select class="form-control" id="roundingNumerator" ng-model="ctrl.prorationSettings.numerator.rounding"
+              <label class="control-label" for="numeratorRounding">Numerator Rounding</label>
+              <select class="form-control" id="numeratorRounding" ng-model="ctrl.prorationSettings.numerator.rounding"
                       element-modifier="inputValModifier" required>
                 <option value="A">Days including Start Date</option>
                 <option value="B">Days excluding Start and End Date</option>
@@ -186,8 +186,8 @@
 
           <div class="col-sm-2">
             <div class="form-group">
-              <label class="control-label">Beginning with</label>
-              <select class="form-control" id="startDateNumerator" ng-model="ctrl.prorationSettings.numerator.startDate"
+              <label class="control-label" for="numeratorStartDate">Beginning with</label>
+              <select class="form-control" id="numeratorStartDate" ng-model="ctrl.prorationSettings.numerator.startDate"
                       element-modifier="inputValModifier" required>
                 <option value="GrantDate">Grant Date</option>
                 <option value="LastVestDate">Last Vest Date</option>
@@ -199,8 +199,8 @@
 
           <div class="col-sm-3">
             <div class="form-group">
-              <label class="control-label">Start Date Type</label>
-              <select class="form-control" id="startDateTypeNumerator" ng-model="ctrl.prorationSettings.numerator.startDateType"
+              <label class="control-label" for="numeratorStartDateType">Start Date Type</label>
+              <select class="form-control" id="numeratorStartDateType" ng-model="ctrl.prorationSettings.numerator.startDateType"
                       element-modifier="inputValModifier" required>
                 <option value="Exact">Exact Date</option>
                 <option value="FirstDate">First Date of Activity Month</option>
@@ -211,8 +211,8 @@
 
           <div class="col-sm-4">
             <div class="form-group">
-              <label class="control-label">Ending With Termination Date</label>
-              <select class="form-control" id="endDateNumerator" ng-model="ctrl.prorationSettings.numerator.endDateType"
+              <label class="control-label" id="numeratorEndDate">Ending With Termination Date</label>
+              <select class="form-control" id="numeratorEndDate" ng-model="ctrl.prorationSettings.numerator.endDateType"
                       element-modifier="inputValModifier" required>
                 <option value="Exact">Exact Date</option>
                 <option value="FirstDate">First Date of Activity Month</option>
@@ -225,8 +225,8 @@
         <div class="row">
           <div class="col-sm-3">
             <div class="form-group">
-              <label class="control-label">Denominator Rounding</label>
-              <select class="form-control" id="roundingDenominator" ng-model="ctrl.prorationSettings.denominator.rounding"
+              <label class="control-label" for="denominatorRounding">Denominator Rounding</label>
+              <select class="form-control" id="denominatorRounding" ng-model="ctrl.prorationSettings.denominator.rounding"
                       element-modifier="inputValModifier" required>
                 <option value="A">Days including Start Date</option>
                 <option value="B">Days excluding Start and End Date</option>
@@ -266,8 +266,8 @@
 
           <div class="col-sm-2">
             <div class="form-group">
-              <label class="control-label">Ending with</label>
-              <select class="form-control" id="endDateDenominator" ng-model="ctrl.prorationSettings.denominator.endDate" 
+              <label class="control-label" for="denominatorEndDate">Ending with</label>
+              <select class="form-control" id="denominatorEndDate" ng-model="ctrl.prorationSettings.denominator.endDate" 
                       element-modifier="inputValModifier" required>
                 <option value="LastVestDate">Last Vest Date</option>
                 <option value="LastDayOfYearPrior">Dec 31 of year prior to last vest date</option>
@@ -278,8 +278,8 @@
 
           <div class="col-sm-2">
             <div class="form-group">
-              <label class="control-label">End Date Type</label>
-              <select class="form-control" id="endDateTypeDenominator" ng-model="ctrl.prorationSettings.denominator.endDateType"
+              <label class="control-label" for="denominatorEndDateType">End Date Type</label>
+              <select class="form-control" id="denominatorEndDateType" ng-model="ctrl.prorationSettings.denominator.endDateType"
                       element-modifier="inputValModifier" required>
                 <option value="Exact">Exact Date</option>
                 <option value="FirstDate">First Date of Activity Month</option>
