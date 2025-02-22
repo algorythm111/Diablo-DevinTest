@@ -22,4 +22,10 @@
     {
         public const string EquityHolderAttribute = "EquityHolderAttribute";
     }
+
+    public static class LayoutType
+    {
+        public const string CustomImport = "C";
+        public const string FlexImport = "F";
+    }
 }

@@ -229,6 +229,7 @@
                 fileTypeId: this.fileType.id,
                 layoutName: this.layoutName,
                 connectorFileDataTypeId: this.fileType.connectorFileDataTypeId,
+                connectorFileId: this.fileType.connectorFileId,
                 operationType: this.selectedOperationType.value,
                 layoutColumns: this.tableRows.filter(x => x.selectedMappingField).map((x, index) => {
                     return {

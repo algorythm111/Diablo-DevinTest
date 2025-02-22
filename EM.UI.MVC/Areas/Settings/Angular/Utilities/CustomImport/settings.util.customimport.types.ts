@@ -52,6 +52,7 @@ namespace settings.utilities {
         type: string;
         fileName: string;
         connectorFileDataTypeId: number;
+        connectorFileId: number;
         configs: FileTypeConfig[];
     }
 
@@ -113,6 +114,7 @@ namespace settings.utilities {
         fileTypeId: number;
         layoutName: string;
         connectorFileDataTypeId: number;
+        connectorFileId: number;
         layoutColumns: CustomImportLayoutColumn[];
         actionType: Action;
         operationType: CustomImportOperation;
@@ -132,6 +134,7 @@ namespace settings.utilities {
 
     export interface CustomImportLayoutDescriptor {
         cImpLayoutId: number;
+        connectorCompanyFileId: number;
         name: string;
         fileTypeName: string;
         fileTypeId: number;

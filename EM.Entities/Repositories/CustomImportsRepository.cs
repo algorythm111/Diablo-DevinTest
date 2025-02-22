@@ -1,8 +1,10 @@
 ﻿using EM.BusinessLogic.Connectors;
 using EM.BusinessLogic.Connectors.Enums;
 using EM.BusinessLogic.CustomImport;
+using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
+using EM.Entities.Connectors;
 using EM.Entities.CustomImports;
 using EM.Entities.Helpers;
 using EM.Entities.Results;
@@ -16,9 +18,6 @@ using System.Data;
 using System.Data.Entity;
 using System.Linq;
 using System.Threading.Tasks;
-using EM.BusinessLogic.CustomImport.Enums;
-using LinqKit;
-using EM.BusinessLogic.DomainServices;
 
 namespace EM.Entities.Repositories
 {
@@ -39,7 +38,7 @@ namespace EM.Entities.Repositories
             try
             {
                 var columns = await context.EMS_CIMP_COLUMNS
-                    .Where(x => x.CIMPFILETYPEID == fileTypeId)
+                    .Where(x => x.CIMPFILETYPEID == fileTypeId && x.EMS_CIMP_FILE_TYPE.LAYOUTTYPE == LayoutType.CustomImport)
                     .Select(x => new MappingField
                     {
                         Id = (int)x.CIMPCOLUMNID,
@@ -67,6 +66,7 @@ namespace EM.Entities.Repositories
                         fileType => fileType.CIMPFILETYPEID,
                         config => config.CIMPFILETYPEID,
                         (fileType, config) => new { fileType, config })
+                    .Where(x => x.fileType.LAYOUTTYPE == LayoutType.CustomImport)
                     .GroupBy(x => x.fileType)
                     .Select(x => new FileType
                     {
@@ -74,6 +74,7 @@ namespace EM.Entities.Repositories
                         Type = x.Key.CODE,
                         FileName = x.Key.DISPLAYNAME,
                         ConnectorFileDataTypeId = (int)x.Key.CONNECTORFILEDATATYPEID,
+                        ConnectorFileId = (int)x.Key.CONNECTORFILEID,
                         Configs = x.Select(c => new FileTypeConfig
                         {
                             ConfigCode = c.config.CONFIGCODE,
@@ -114,7 +115,7 @@ namespace EM.Entities.Repositories
                     var layout = new EMS_CIMP_LAYOUT
                     {
                         CIMPFILETYPEID = customImportLayout.FileTypeId,
-                        CONNECTORFILEID = customImportLayout.ConnectorFileId ?? await GetOrCreateConnectorFileIdForCImp(customImportLayout, companyId),
+                        CONNECTORCOMPANYFILEID = customImportLayout.ConnectorCompanyFileId ?? await CreateConnectorCompanyFile(customImportLayout, companyId, userId),
                         COMPANYID = companyId,
                         NAME = customImportLayout.LayoutName,
                         HEADERROWCOUNT = customImportLayout.LayoutColumns.Count,
@@ -151,6 +152,44 @@ namespace EM.Entities.Repositories
                 }
 
                 return result;
+            }
+        }
+
+        private async Task<int> CreateConnectorCompanyFile(CustomImportLayout customImportLayout, int companyId, int userId)
+        {
+            try
+            {
+                var connectorFile = context.EMS_CONNECTOR_FILES
+                    .FirstOrDefault(x => x.CONNECTORFILEID == customImportLayout.ConnectorFileId);
+
+                var connectorCompanyFileId = context.Database.SqlQuery<decimal>("SELECT SEQ_CONNECTOR_COMPANY_FILE.NEXTVAL FROM DUAL").FirstOrDefault();
+
+                var importSchedule = context.EMS_CONNECTOR_COMPANY
+                    .Where(x => x.EMS_CONNECTOR.CONNECTORID == connectorFile.EMS_CONNECTOR_FILE_TYPE.CONNECTORID)
+                    .FirstOrDefault();
+
+                var connectorCompanyFile = new EMS_CONNECTOR_COMPANY_FILE
+                {
+                    CONNECTORCOMPANYFILEID = connectorCompanyFileId,
+                    CONNECTORFILEID = connectorFile.CONNECTORFILEID,
+                    COMPANYID = companyId,
+                    FILENAME = connectorFile.TEMPLATEFILENAME,
+                    SCHEDULEID = importSchedule.IMPORTSCHEDULEID,
+                    LASTMODDATETIME = DateTime.Now,
+                    LASTMODUSERID = userId,
+                    APPROVEFLAG = "Y",
+                    INCLUDED = "Y"
+                };
+
+                context.EMS_CONNECTOR_COMPANY_FILES.Add(connectorCompanyFile);
+                await context.SaveChangesAsync();
+
+                return (int)connectorCompanyFile.CONNECTORCOMPANYFILEID;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error during CreateConnectorCompanyFile for ConnectorFileId: {ConnectorFileId}", customImportLayout.ConnectorFileId);
+                throw;
             }
         }
 
@@ -201,15 +240,9 @@ namespace EM.Entities.Repositories
         {
             try
             {
-                var result = from ecl in context.EMS_CIMP_LAYOUTS
-                             join eccf in context.EMS_CONNECTOR_COMPANY_FILES
-                                 on ecl.CONNECTORFILEID equals eccf.CONNECTORFILEID into joined
-                             from eccf in joined.DefaultIfEmpty()
-                             where ecl.CIMPLAYOUTID == layoutId
-                             select eccf.CONNECTORCOMPANYFILEID;
+                var layout = await context.EMS_CIMP_LAYOUTS.FirstOrDefaultAsync(x => x.CIMPLAYOUTID == layoutId);
 
-                var entityId = await result.FirstOrDefaultAsync();
-                return entityId.ToInt();
+                return layout.EMS_CONNECTOR_COMPANY_FILE.CONNECTORFILEID.ToInt();
             }
             catch (Exception ex)
             {
@@ -266,29 +299,48 @@ namespace EM.Entities.Repositories
         {
             try
             {
-                var files = await context.EMS_CIMP_LAYOUTS
-                    .LeftJoin(context.EMS_CIMP_FILE_TYPE_CONFIGS,
-                        cimpLayout => cimpLayout.CIMPFILETYPEID,
-                        config => config.CIMPFILETYPEID,
-                        (cimpLayout, config) => new { cimpLayout, config })
-                    .Where(x => x.cimpLayout.COMPANYID == companyId && x.cimpLayout.ISACTIVE.ToUpper() == "Y")
-                    .GroupBy(x => x.cimpLayout)
+                var configs = await context.EMS_CIMP_FILE_TYPE_CONFIGS.GroupBy(x => x.CIMPFILETYPEID).ToDictionaryAsync(k => k.Key, v => v.Select(c => new FileTypeConfig
+                {
+                    ConfigCode = c.CONFIGCODE,
+                    Enabled = c.ENABLED == "Y"
+                }));
+
+                var files = await context.EMS_CONNECTOR_COMPANY_FILES
+                    .Join(context.EMS_CONNECTOR_FILES,
+                        ccf => ccf.CONNECTORFILEID,
+                        cf => cf.CONNECTORFILEID,
+                        (ccf, cf) => new { ccf, cf })
+                    .Join(context.EMS_CIMP_FILE_TYPES,
+                        combined => combined.cf.CONNECTORFILEID,
+                        cft => cft.CONNECTORFILEID,
+                        (combined, cft) => new { combined.ccf, combined.cf, cft })
+                    .GroupJoin(context.EMS_CIMP_LAYOUTS,
+                        combined => combined.ccf.CONNECTORCOMPANYFILEID,
+                        cl => cl.CONNECTORCOMPANYFILEID,
+                        (combined, clGroup) => new { combined.ccf, combined.cf, combined.cft, clGroup })
+                    .SelectMany(
+                        x => x.clGroup.DefaultIfEmpty(),
+                        (x, cl) => new { x.ccf, x.cf, x.cft, cl })
+                    .Where(x => x.ccf.COMPANYID == companyId)
                     .Select(x => new CustomImportLayoutDescriptor
                     {
-                        CImpLayoutId = (int)x.Key.CIMPLAYOUTID,
-                        Name = x.Key.NAME,
-                        FileTypeName = x.Key.EMS_CIMP_FILE_TYPE.DISPLAYNAME,
-                        FileTypeId = (int)x.Key.CIMPFILETYPEID,
-                        Configs = x.Select(c => new FileTypeConfig
-                        {
-                            ConfigCode = c.config.CONFIGCODE,
-                            Enabled = c.config.ENABLED == "Y",
-                        })
+                        CImpLayoutId = x.cl != null ? (int?)x.cl.CIMPLAYOUTID : null,
+                        ConnectorCompanyFileId = (int)x.ccf.CONNECTORCOMPANYFILEID,
+                        Name = x.cl == null ? x.cf.DISPLAYNAME : x.cl.NAME,
+                        FileTypeName = x.cft.CODE,
+                        FileTypeId = (int)x.cft.CIMPFILETYPEID,
                     })
-                     .OrderBy(fileType => fileType.Name.ToLower())
+                    .OrderBy(x => x.Name)
                     .ToListAsync();
 
+                // TODO: Optimize, get all data at once and avoid looping through each file
+                foreach (var file in files)
+                {
+                    file.Configs = configs.TryGetValue(file.FileTypeId, out var config) ? config : null;
+                }
+
                 return files;
+
             }
             catch (Exception ex)
             {
@@ -303,14 +355,15 @@ namespace EM.Entities.Repositories
             {
                 var layout = await context.EMS_CIMP_LAYOUTS
                     .Include(o => o.EMS_CIMP_LAYOUT_COLUMNS)
-                    .FirstOrDefaultAsync(x => x.CIMPLAYOUTID == cImpLayoutId);
+                    .FirstOrDefaultAsync(x => x.CIMPLAYOUTID == cImpLayoutId && x.EMS_CIMP_FILE_TYPE.LAYOUTTYPE == LayoutType.CustomImport);
                 if (layout != null)
                 {
                     return new CustomImportLayout
                     {
                         FileTypeId = (int)layout.CIMPFILETYPEID,
                         LayoutName = layout.NAME,
-                        ConnectorFileId = (int)layout.CONNECTORFILEID,
+                        ConnectorFileId = (int)layout.EMS_CONNECTOR_COMPANY_FILE.EMS_CONNECTOR_FILE.CONNECTORFILEID,
+                        ConnectorFileDataTypeId = (int)layout.EMS_CONNECTOR_COMPANY_FILE.CONNECTORCOMPANYFILEID,
                         OperationType = layout.OPERATIONTYPE,
                         ActionType = CustomImportEnumTranslator.TranslateActionType(layout.ACTIONTYPE),
                         LayoutColumns = layout.EMS_CIMP_LAYOUT_COLUMNS.OrderBy(c => c.COLUMNORDER).Select(y => new CustomImportLayoutColumn

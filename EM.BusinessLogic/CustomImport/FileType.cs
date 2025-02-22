@@ -8,6 +8,7 @@ namespace EM.BusinessLogic.CustomImport
         public string Type { get; set; }
         public string FileName { get; set; }
         public int ConnectorFileDataTypeId { get; set; }
+        public int ConnectorFileId { get; set; }
         public IEnumerable<FileTypeConfig> Configs { get; set; }
     }
 }
