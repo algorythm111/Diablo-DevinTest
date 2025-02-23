@@ -125,6 +125,7 @@ namespace settings.utilities {
         actionType: Action;
         fileContent: Uint8Array;
         fileName: string;
+        connectorCompanyFileId: number;
     }
 
     export interface CustomImportOperationType {

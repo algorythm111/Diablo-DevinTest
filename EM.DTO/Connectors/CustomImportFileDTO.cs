@@ -5,5 +5,6 @@
         public int LayoutId { get; set; }
         public string ActionType { get; set; }
         public string FileName { get; set; }
+        public int ConnectorCompanyFileId { get; set; }
     }
 }

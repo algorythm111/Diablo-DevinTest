@@ -64,13 +64,14 @@
 
                     if (saveLayoutResult && saveLayoutResult.successful) {
                         const layoutId = saveLayoutResult.createdIds[0];
+                        const connectorCompanyFileId = saveLayoutResult.createdIds[1];
 
-                        const issuerImportResult = await this.customImportGateway.issuerImport({ layoutId: layoutId, fileContent: this.file, actionType: this.action, fileName: this.fileName });
+                        const issuerImportResult = await this.customImportGateway.issuerImport({ layoutId: layoutId, fileContent: this.file, actionType: this.action, fileName: this.fileName, connectorCompanyFileId: connectorCompanyFileId });
 
                         if (issuerImportResult.successful) {
                             this.uiAlertsService.createSavedAlert();
 
-                            window.location.href = '/em/Administration/Status/Index#/Integrations';
+                            window.location.href = '/em/Administration/Status/Index#/ImportStatus';
                         }
                     } else {
                         this.showAlerts(saveLayoutResult.errors);

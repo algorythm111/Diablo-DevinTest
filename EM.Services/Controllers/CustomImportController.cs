@@ -324,10 +324,9 @@ namespace EM.Services.Controllers
                     customImportFile.FileContent = fileArr;
                 }
 
-                var connectorCompanyFileId = await _customImportsRepository.GetConnectorCompanyFileId(customImportFileDTO.LayoutId);
-                var connector = _connectorRepository.GetConnectorCompanyProfile(SessionVars.CompanyID, ConnectorType.Issuer);
+                var connector = _connectorRepository.GetConnectorCompanyProfile(SessionVars.CompanyID, ConnectorType.CommonIssuer);
 
-                var importFileResult = await _customImportsRepository.Import(SessionVars.CompanyID, SessionVars.UserID, connector, connectorCompanyFileId, customImportFile);
+                var importFileResult = await _customImportsRepository.Import(SessionVars.CompanyID, SessionVars.UserID, connector, customImportFile);
                 if (!importFileResult.Successful)
                 {
                     return Request.CreateResponse(HttpStatusCode.BadRequest, importFileResult);

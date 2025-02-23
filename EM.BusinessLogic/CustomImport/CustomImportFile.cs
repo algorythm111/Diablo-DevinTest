@@ -7,6 +7,7 @@ namespace EM.BusinessLogic.CustomImport
         public int LayoutId { get; set; }
         public ActionType ActionType { get; set; }
         public string FileName { get; set; }
+        public int ConnectorCompanyFileId { get; set; }
         public byte[] FileContent { get; set; }
     }
 }

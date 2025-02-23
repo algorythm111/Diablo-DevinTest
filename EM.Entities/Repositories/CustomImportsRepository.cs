@@ -144,6 +144,7 @@ namespace EM.Entities.Repositories
                     result.RecordsChanged += await context.SaveChangesAsync();
                     trans.Commit();
                     result.CreatedIds.Add(layout.CIMPLAYOUTID.ToInt());
+                    result.CreatedIds.Add(layout.CONNECTORCOMPANYFILEID.ToInt());
                 }
                 catch (Exception)
                 {
@@ -251,7 +252,7 @@ namespace EM.Entities.Repositories
             }
         }
 
-        public async Task<ISaveResult> Import(int companyId, int userId, ConnectorCompanyProfile connector, int fileTypeId, CustomImportFile customImportFile)
+        public async Task<ISaveResult> Import(int companyId, int userId, ConnectorCompanyProfile connector, CustomImportFile customImportFile)
         {
             var result = new SaveResult();
 
@@ -259,7 +260,7 @@ namespace EM.Entities.Repositories
             {
                 try
                 {
-                    result = (SaveResult)_connectorRepository.ImportFile(companyId, userId, connector, fileTypeId, customImportFile.FileContent, customImportFile.FileName, customImportFile.LayoutId);
+                    result = (SaveResult)_connectorRepository.ImportFile(companyId, userId, connector, customImportFile.ConnectorCompanyFileId, customImportFile.FileContent, customImportFile.FileName, customImportFile.LayoutId);
 
                     var runId = result.CreatedIds[0];
                     var transferQueueId = context.EMS_TRANSFER_QUEUE.Where(x => x.RUNID == runId).Select(x => x.TRANSFERQUEUEID).FirstOrDefault();
