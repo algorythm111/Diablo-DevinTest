@@ -269,18 +269,21 @@ namespace EM.Entities.Repositories
                         return ResultErrorFactory.GetErrorResult("TransferQueueId not found");
                     }
 
-                    var actionTypeParams = new[] {
+                    if (customImportFile.ActionType != null)
+                    {
+                        var actionTypeParams = new[] {
                          new OracleParameter("in_transferqueueid", transferQueueId),
                          new OracleParameter("in_parmname", ActionTypeParamName),
                          new OracleParameter("in_parmvalue", CustomImportEnumTranslator.TranslateActionType(customImportFile.ActionType))
-                    };
+                        };
 
-                    await context.Database.ExecuteSqlCommandAsync(
-                        "BEGIN pkg_ems_connector_interface.create_transfer_queue_params(" +
-                            "in_transferqueueid => :in_transferqueueid, " +
-                            "in_parmname => :in_parmname, " +
-                            "in_parmvalue => :in_parmvalue); " +
-                        "END;", actionTypeParams);
+                        await context.Database.ExecuteSqlCommandAsync(
+                            "BEGIN pkg_ems_connector_interface.create_transfer_queue_params(" +
+                                "in_transferqueueid => :in_transferqueueid, " +
+                                "in_parmname => :in_parmname, " +
+                                "in_parmvalue => :in_parmvalue); " +
+                            "END;", actionTypeParams);
+                    }
 
                     trans.Commit();
                     return result;
@@ -315,7 +318,7 @@ namespace EM.Entities.Repositories
                         combined => combined.cf.CONNECTORFILEID,
                         cft => cft.CONNECTORFILEID,
                         (combined, cft) => new { combined.ccf, combined.cf, cft })
-                    .GroupJoin(context.EMS_CIMP_LAYOUTS,
+                    .GroupJoin(context.EMS_CIMP_LAYOUTS.Where(x => x.ISACTIVE == "Y"),
                         combined => combined.ccf.CONNECTORCOMPANYFILEID,
                         cl => cl.CONNECTORCOMPANYFILEID,
                         (combined, clGroup) => new { combined.ccf, combined.cf, combined.cft, clGroup })
