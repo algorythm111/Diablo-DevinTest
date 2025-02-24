@@ -510,6 +510,7 @@ namespace EM.Tests
             collection.AddScoped<IEquityHolderAttributeService, EquityHolderAttributeService>();
             collection.AddScoped<IBulkAccountingUpdateService, BulkAccountingUpdateService>();
             collection.AddScoped<IBulkAccountingUpdateRepository, BulkAccountingUpdateRepository>();
+            collection.AddScoped<IGrantCancellationRepository, GrantCancellationRepository>();
             collection.AddScoped<IEquityHolderAttributeMappingService, EquityHolderAttributeMappingService>();
             collection.AddScoped<IReportRestrictionService, ReportRestrictionService>();
             collection.AddScoped<IRestrictionService, RestrictionService>();
