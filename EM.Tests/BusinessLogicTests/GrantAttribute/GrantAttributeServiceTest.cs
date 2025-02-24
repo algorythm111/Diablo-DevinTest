@@ -95,7 +95,6 @@ namespace EM.Tests.BusinessLogicTests.GrantAttribute
                 {
                     new GrantAttributeValuesMappingResult
                     {
-                        CompanyId = COMPANY_ID,
                         GrantAttributeValue = "123"
                     }
                 });
