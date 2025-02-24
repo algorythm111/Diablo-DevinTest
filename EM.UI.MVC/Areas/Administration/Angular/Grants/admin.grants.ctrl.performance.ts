@@ -11,13 +11,22 @@
         // accordion controls
 
         vm.performanceSection = { open: true };
+        vm.performanceCycleSegmentSection = { open: true };
+        vm.performanceMetricSegmentSection = { open: true };
+        vm.dividendEquivalentCashAccrucedSection = { open: true };
         vm.toggleAllText = "Collapse All";
         vm.toggleAll = function () {
             if (vm.toggleAllText === "Collapse All") {
                 vm.performanceSection.open = false;
+                vm.performanceCycleSegmentSection = { open: false };
+                vm.performanceMetricSegmentSection = { open: false };
+                vm.dividendEquivalentCashAccrucedSection = { open: false };
                 vm.toggleAllText = "Expand All";
             } else {
                 vm.performanceSection.open = true;
+                vm.performanceCycleSegmentSection = { open: true };
+                vm.performanceMetricSegmentSection = { open: true };
+                vm.dividendEquivalentCashAccrucedSection = { open: true };
                 vm.toggleAllText = "Collapse All";
             }
         }
@@ -80,7 +89,7 @@
                 field: "deuAdjustedTargetShares", displayName: "Adjusted Cycle Target DEUs", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 100, cellFilter: vm.grantService.formatShareNumber()
             },
             {
-                field: "deuCycleSharesCancelled", displayName: "Cycle DEUs Cancelled", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 100, cellFilter:formatNumber()
+                field: "deuCycleSharesCancelled", displayName: "Cycle DEUs Cancelled", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 100, cellFilter: formatNumber()
             },
             {
                 field: "deuCycleIncrementalShares", displayName: "Cycle Incremental DEUs", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 100, cellFilter: formatNumber()
@@ -231,7 +240,7 @@
                 field: "accountingEffectiveDate", displayName: "Accounting Effective Date", enableColumnMenu: false, cellFilter: 'companyDate', filterCellFiltered: true, enableCellEdit: false, type: "date", cellClass: 'grid-align-center', minWidth: 100
             }
         ];
-        
+
         // For Metric
         vm.metricGridOptionsWithDEU.columnDefs = [
             {
@@ -306,7 +315,7 @@
             },
             {
                 field: "performanceTreatmentType", displayName: "Performance Treatment Type", enableColumnMenu: false, enableCellEdit: false, type: "text", minWidth: 100
-            },            
+            },
             {
                 field: "minimumPerformanceFactor", displayName: "Min. Perf. Factor", enableColumnMenu: false, enableCellEdit: false, type: "number", minWidth: 100
             },
@@ -443,9 +452,9 @@
                 $scope.$emit("expandPerformanceBody");
             } else {
                 vm.performanceSection.open = true;
-                $timeout(function() {
-                        vm.expandBody();
-                    },
+                $timeout(function () {
+                    vm.expandBody();
+                },
                     800);
             }
 
@@ -456,7 +465,7 @@
         function formatNumber() {
             return 'formatNumberLocale:' + precision;
         }
-        
+
         function adjustDataForProfile() {
 
             // building cycle metric objects all at once
@@ -510,7 +519,7 @@
             uiAlertsService.clearAlerts();
             uiAlertsService.createSavingAlert();
             var asOfDate;
-            vm.grantService.grant.vestingSchedules.forEach(function(item) {
+            vm.grantService.grant.vestingSchedules.forEach(function (item) {
                 //get the latest asOfDate
                 if (!asOfDate) {
                     asOfDate = item.vestingStart;
@@ -548,32 +557,32 @@
                 return;
             }
             $confirm({
-                    text:
-                        'Accounting adjustments will occur on the date entered in Accounting Effective Date ' +
-                            'field.  This date can only be edited after the vesting event has been processed, and ' +
-                            'must be on or after the vesting date.\n\nIf performance was earned at less than ' +
-                            '100 %, please adjust the Cancellation Effective Date on the cancellation record ' +
+                text:
+                    'Accounting adjustments will occur on the date entered in Accounting Effective Date ' +
+                    'field.  This date can only be edited after the vesting event has been processed, and ' +
+                    'must be on or after the vesting date.\n\nIf performance was earned at less than ' +
+                    '100 %, please adjust the Cancellation Effective Date on the cancellation record ' +
                     'when changing the Accounting Effective Date. Continue ?'
-                },
+            },
                 { size: 'sm modal-multiline' }).then(function () {
-                var perfCycleSegment = window.angular.copy(rowEntity);
-                var modalPromise = $uibModal.open({
-                    templateUrl:
-                        "/em/Areas/Administration/Angular/Grants/admin.grants.modal.performance.perfcyclesegments.html",
-                    controller: "adminGrantsPerfCycleSegmentDetailsController",
-                    controllerAs: 'ctrl',
-                    size: 'sm',
-                    resolve: {
-                        perfCycleSegment: function () {
-                            return perfCycleSegment;
+                    var perfCycleSegment = window.angular.copy(rowEntity);
+                    var modalPromise = $uibModal.open({
+                        templateUrl:
+                            "/em/Areas/Administration/Angular/Grants/admin.grants.modal.performance.perfcyclesegments.html",
+                        controller: "adminGrantsPerfCycleSegmentDetailsController",
+                        controllerAs: 'ctrl',
+                        size: 'sm',
+                        resolve: {
+                            perfCycleSegment: function () {
+                                return perfCycleSegment;
+                            }
                         }
-                    }
+                    });
+                    modalPromise.result.then(function (perfCycleSegment) {
+                        vm.grantService.isInitialized.initialized = false;
+                        vm.saveDetailChanges(perfCycleSegment);
+                    });
                 });
-                modalPromise.result.then(function (perfCycleSegment) {
-                    vm.grantService.isInitialized.initialized = false;
-                    vm.saveDetailChanges(perfCycleSegment);
-                });
-            });
         };
 
         // calling this function for the case we refresh the page while we are in Performance tab

@@ -3,6 +3,7 @@ using EM.BusinessLogic.Awards;
 using EM.BusinessLogic.BulkAccountingUpdate;
 using EM.BusinessLogic.BulkAccountingUpdate.Override;
 using EM.BusinessLogic.BulkAccountingUpdate.Override.CancellationExpenseTreatment;
+using EM.BusinessLogic.BulkAccountingUpdate.Override.ExpenseOverride;
 using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
@@ -18,11 +19,13 @@ namespace EM.BusinessLogic.Services
     public class BulkAccountingUpdateService : IBulkAccountingUpdateService
     {
         private readonly IBulkAccountingUpdateRepository _bulkAccountingUpdateRepository;
+        private readonly IExpenseOverrideRepository _expenseOverrideRepository;
         private readonly IGrantCancellationRepository _grantCancellationRepo;
 
-        public BulkAccountingUpdateService(IBulkAccountingUpdateRepository bulkAccountingUpdateRepository, IGrantCancellationRepository grantCancellationRepo)
+        public BulkAccountingUpdateService(IBulkAccountingUpdateRepository bulkAccountingUpdateRepository, IExpenseOverrideRepository expenseOverrideRepository, IGrantCancellationRepository grantCancellationRepo)
         {
             _bulkAccountingUpdateRepository = bulkAccountingUpdateRepository;
+            _expenseOverrideRepository = expenseOverrideRepository;
             _grantCancellationRepo = grantCancellationRepo;
         }
 
@@ -69,7 +72,7 @@ namespace EM.BusinessLogic.Services
         /// <inheritdoc cref="IBulkAccountingUpdateService.GetExpenseOverrides"/>
         public async Task<IList<BulkExpenseOverride>> GetExpenseOverrides(long companyID, List<long> awardIds, List<long> optionIds)
         {
-            var expenseOverrides = await _bulkAccountingUpdateRepository.GetExpenseOverrides(companyID, awardIds, optionIds);
+            var expenseOverrides = await _expenseOverrideRepository.GetExpenseOverrides(companyID, awardIds, optionIds);
             return expenseOverrides;
         }
 
@@ -98,14 +101,21 @@ namespace EM.BusinessLogic.Services
         [Trace]
         public async Task<ISaveResult> AddExpenseOverridesAsync(IList<BulkExpenseOverride> newExpenseOverrides, long companyId, int userId)
         {
-            return await _bulkAccountingUpdateRepository.AddExpenseOverridesAsync(newExpenseOverrides, companyId, userId);
+            return await _expenseOverrideRepository.AddExpenseOverridesAsync(newExpenseOverrides, companyId, userId);
         }
 
-        /// <inheritdoc cref="IBulkAccountingUpdateService.UpdateExpenseOverridesAsync(IList{BulkExpenseOverride}, long, int)"/>
+        /// <inheritdoc cref="IBulkAccountingUpdateService.UpdateExpenseOverridesAsync"/>
         [Trace]
         public async Task<ISaveResult> UpdateExpenseOverridesAsync(IList<BulkExpenseOverride> newExpenseOverrides, long companyId, int userId)
         {
-            return await _bulkAccountingUpdateRepository.AddExpenseOverridesAsync(newExpenseOverrides, companyId, userId);
+            return await _expenseOverrideRepository.AddExpenseOverridesAsync(newExpenseOverrides, companyId, userId);
+        }
+
+        /// <inheritdoc cref="IBulkAccountingUpdateService.DeleteExpenseOverridesAsync"/>
+        [Trace]
+        public async Task<ISaveResult> DeleteExpenseOverridesAsync(IList<BulkExpenseOverrideDelete> deleteExpenseOverrides, long companyId)
+        {
+            return await _expenseOverrideRepository.DeleteExpenseOverridesAsync(deleteExpenseOverrides, companyId);
         }
 
         /// <inheritdoc cref="IBulkAccountingUpdateService.UpdateGrantInfoAsync"/>

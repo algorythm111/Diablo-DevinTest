@@ -25,6 +25,14 @@
             'uiAlertsService'
         ];
 
+        public readonly dateFormats = [
+            'M/d/yyyy',
+            'M/d/yyyy h:mm:ss tt',
+            'yyyyMMdd',
+            'MMM dd yyyy h:mm:ss tt',
+            'MMM dd yyyy h:mm:ss tt'
+        ];
+
         constructor(
             private $stateParams: StateParams,
             private utilitiesMainSvc: utilities.MainUtilitiesService,
@@ -38,7 +46,7 @@
             this.fields = this.$stateParams.fields;
             this.tableRows = this.fields.map(field => ({
                 fieldName: field,
-                updateWithNull: false
+                updateWithNull: false,
             } as TableRow));
             this.fileType = this.$stateParams.fileType;
             this.file = this.$stateParams.file;
@@ -168,6 +176,14 @@
             });
         }
 
+        private isValidDateFormat(formatStr: string): boolean {
+
+            if (this.dateFormats.find(x => x === formatStr))
+                return true;
+            var formattedDate = moment().format(formatStr);
+            return moment(formattedDate).isValid();
+        }
+
         private validateLayout(): ValidateResult {
             let errorMessages = [];
 
@@ -198,6 +214,20 @@
             if (equityHolderAttributeSet.size !== equityHolderAttributes.length) {
                 errorMessages.push('Participant Attribute fields must be unique');
             }
+
+            //Validate for format on date mapping fields
+
+            const dateMappingFields = this.tableRows.filter(x => x.selectedMappingField && x.selectedMappingField.type === 'D');
+            const missingFormatDateFields = dateMappingFields.filter(x => !x.format);
+
+            if (missingFormatDateFields.length > 0)
+                errorMessages.push(`Missing date format for mapping fields: ${missingFormatDateFields.map(x => x.fieldName).join(', ')}`);
+            
+            const incorrectFormatDateFields = dateMappingFields.filter(x => !this.isValidDateFormat(x.format));
+
+            if (incorrectFormatDateFields.length > 0)
+                errorMessages.push(`Invalid date format for mapping fields: ${incorrectFormatDateFields.map(x => x.fieldName).join(', ')}`);
+           
 
             // Validate Required Fields
             const requiredColumns = this.mappingFields.filter(x => x.requirementType === RequirementType.Key || x.requirementType === RequirementType.NotNull);
@@ -237,7 +267,8 @@
                         title: x.fieldName,
                         updateWithNull: x.updateWithNull,
                         isEquityHolderAttribute: x.selectedMappingField.isEquityHolderAttribute,
-                        equityHolderAttributeId: x.selectedEquityHoldeAttributeMappingField?.id
+                        equityHolderAttributeId: x.selectedEquityHoldeAttributeMappingField?.id,
+                        format: x.format
                     };
                 }),
                 actionType: this.action
