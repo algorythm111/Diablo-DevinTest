@@ -100,13 +100,7 @@
                 }
             });
 
-            modalInstance.result.then(function (result: ISaveResult) {
-                if (result.successful) {
-                    uiAlertsService.addNewAlert({ type: "success", message: "Template name has been saved successfully" });
-                }
-                else {
-                    uiAlertsService.addNewAlert({ type: "danger", message: result.errors[0] });
-                }
+            modalInstance.result.then(function () {
                 return;
             });
         }

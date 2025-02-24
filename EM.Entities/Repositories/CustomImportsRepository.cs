@@ -480,7 +480,7 @@ namespace EM.Entities.Repositories
                 }
 
                 var hasDublicates = await context.EMS_CONNECTOR_COMPANY_FILES
-                    .AnyAsync(x => x.FILENAME == templateFileName && x.COMPANYID == companyId && x.CONNECTORFILEID == connectorCompanyFile.CONNECTORFILEID);
+                    .AnyAsync(x => x.FILENAME == templateFileName && x.COMPANYID == companyId && x.CONNECTORCOMPANYFILEID == connectorCompanyFile.CONNECTORCOMPANYFILEID);
 
                 if (hasDublicates)
                 {
@@ -492,8 +492,9 @@ namespace EM.Entities.Repositories
 
                 return result;
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                _logger.LogError(ex, "Error during updating ConnectorCompanyFileName for ConnectorCompanyFileId: {ConnectorCompanyFileId}", connectorCompanyFileId);
                 throw;
             }
         }

@@ -7,13 +7,15 @@ namespace admin.status {
         public static $inject: string[] = [
             "statusGateway",
             "$uibModalInstance",
+            "modalAlertService",
             "uiAlertsService"
         ];
 
         constructor(
             private readonly statusGateway,
             private readonly $uibModalInstance: ng.ui.bootstrap.IModalInstanceService,
-            private readonly uiAlertsService
+            private readonly modalAlertService,
+            private readonly uiAlertsService: uic.UiAlertsService
         ) {
             this.init();
         }
@@ -29,17 +31,18 @@ namespace admin.status {
 
         public ok(): void {
             this.initialized = false;
-            this.statusGateway.updateConnectorCompanyFileName(this.selectedFile.connectorCompanyFileId, this.selectedFile.templateFileName)
-                .then((result: ISaveResult) => {
-                    
-                    this.$uibModalInstance.close(result);
-                })
-                .catch(function (error) {
-                    this.uiAlertsService.createErrorAlert(error);
-                })
-                .finally(function () {
-                    this.initialized = true;
-                });
+            var savePromise = this.statusGateway.updateConnectorCompanyFileName(this.selectedFile.connectorCompanyFileId, this.selectedFile.templateFileName);
+
+            savePromise.then((result: ISaveResult) => {
+                if (result.successful) {
+                    this.uiAlertsService.addNewAlert({ type: "success", message: "Template name has been saved successfully" });
+                    this.$uibModalInstance.close();
+                }
+            }).catch(error => {
+                this.modalAlertService.createErrorAlert(error.data.errors[0]);
+            }).finally(() => {
+                this.initialized = true;
+            });
         }
 
         public cancel(): void {
