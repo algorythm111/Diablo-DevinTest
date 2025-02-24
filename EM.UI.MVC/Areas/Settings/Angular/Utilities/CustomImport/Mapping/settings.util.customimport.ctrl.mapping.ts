@@ -159,8 +159,9 @@
                     });
                     let getMappingFieldsResponse = await this.customImportGateway.getMappingFields(this.fileType.id);
                     let equityHolderAttributes = await this.equityHolderAttributeSvc.getEquityHolderAttributes();
+
                     this.mappingFields = getMappingFieldsResponse.value;
-                    this.equityHolderAttributeMappingField = equityHolderAttributes .data;
+                    this.equityHolderAttributeMappingField = equityHolderAttributes.data.sort((a, b) => a.name.localeCompare(b.name)); // Needed to override default sort by DisplayOrder to aphabeticall order only for CustomImports
                 } catch (e) {
                     this.uiAlertsService.createErrorAlert(e);
                 } finally {
