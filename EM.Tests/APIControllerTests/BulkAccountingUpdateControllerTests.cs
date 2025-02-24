@@ -125,7 +125,6 @@ namespace EM.Tests.APIControllerTests
                     GrantId = 1,
                     GrantNumber = "1001",
                     GrantType = "RSU",
-                    OwnerName = "OwnerName",
                     VestedExpense = 1
                 }
             };

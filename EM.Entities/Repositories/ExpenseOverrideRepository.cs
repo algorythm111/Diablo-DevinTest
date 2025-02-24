@@ -110,11 +110,11 @@ namespace EM.Entities.Repositories
             var asOfDates = expenseOverrides.Select(e => e.AsOfDate).ToList();
 
             var expenseOverridesOptions = await context.EMS_OPT_EXP_OVR
-                .Where(o => grantIds.Contains((int)o.GRANTID) && asOfDates.Contains(o.ASOFDATE))
+                .Where(o => grantIds.Contains((int)o.GRANTID) && asOfDates.Contains(o.ASOFDATE) && o.BS__EMS_OPTION_GRANT.COMPANYID == companyId)
                 .AsExpandable().ToListAsync();
 
             var expenseOverridesAwards = await context.EMS_RS_EXP_OVR
-                .Where(o => grantIds.Contains((int)o.RSAWARDID) && asOfDates.Contains(o.ASOFDATE))
+                .Where(o => grantIds.Contains((int)o.RSAWARDID) && asOfDates.Contains(o.ASOFDATE) && o.EMS_RS_AWARD.COMPANYID == companyId)
                 .AsExpandable().ToListAsync();
 
             var newOptionOverrides = new List<EMS_OPT_EXP_OVR>();

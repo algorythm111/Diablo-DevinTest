@@ -11,8 +11,6 @@ namespace EM.DTO.BulkAccountingUpdate.Override.ExpenseOverride
     {
         [Mask(PropertyName = MaskableProperty.DisplayName)]
         public string DisplayName { get; set; }
-        [Mask(PropertyName = MaskableProperty.OwnerName)]
-        public string OwnerName { get; set; }
         public string GrantNumber { get; set; }
         [Mask(PropertyName = MaskableProperty.ParticipantId)]
         public string EquityHolderCode { get; set; }
