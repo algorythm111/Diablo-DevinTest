@@ -8,6 +8,14 @@
 
         columnDefs: Readonly<uiGrid.IColumnDef[]> = [
             {
+                field: 'terminationReason',
+                displayName: 'Termination Reason',
+                cellTemplate: '<div class="ui-grid-cell-contents" title="{{row.entity.terminationReason.value}} - {{row.entity.terminationReason.description}}">{{row.entity.terminationReason.value}} - {{row.entity.terminationReason.description}} </div>',
+                visible: true,
+                filterCellFiltered: true,
+                cellTooltip: true,
+            },
+            {
                 field: 'awardTypes',
                 displayName: 'Grant Types',
                 visible: true,
@@ -22,15 +30,7 @@
                 cellFilter: "pluck:'value' | join", // ui-grid does not like double quotes here
                 filterCellFiltered: true,
                 cellTooltip: true,
-            },
-            {
-                field: 'terminationReasons',
-                displayName: 'Termination Reasons',
-                visible: true,
-                cellFilter: "pluck:'value' | join", // ui-grid does not like double quotes here
-                filterCellFiltered: true,
-                cellTooltip: true,
-            },
+            }
         ];
 
         actionList: Readonly<uic.types.ICallbackAction[]> = [

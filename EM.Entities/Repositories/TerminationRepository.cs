@@ -88,14 +88,14 @@ namespace EM.Entities.Repositories
             {
                 var dupeQuery = context.EMS_TERM_RULE.Where(x => x.COMPANYID == companyId && x.TERMRULEID != model.Id);
 
-                // Validate duplicate award types, plans, and termination reasons.
+                // Validate duplicate award types, plans, and termination reason.
                 var awardTypeCodes = model.AwardTypes.Select(x => _awardEnumTranslator.TranslateAwardType(x)).ToList();
                 var planIds = model.Plans.Select(x => Convert.ToDecimal(x.Id)).ToList();
                 var termReasonId = model.TerminationReason.Id;
                 if (await dupeQuery.AnyAsync(
                     x => x.AwardTypes.Any(y => awardTypeCodes.Contains(y.AWARDTYPECODE))
                       && x.Plans.Any(y => planIds.Contains(y.STOCKOPTIONPLANID))
-                      && x.TerminationReason.TERMREASONLOOKUPID == termReasonId, ct))
+                      && x.TERMREASONLOOKUPID == termReasonId, ct))
                 {
                     return ResultErrorFactory.GetErrorResult("Termination rule with the same award type, plan, and termination reason already exists.");
                 }
@@ -116,6 +116,7 @@ namespace EM.Entities.Repositories
                     entity = new EMS_TERM_RULE()
                     {
                         COMPANYID = companyId,
+                        TERMREASONLOOKUPID = termReasonId
                     };
                     context.EMS_TERM_RULE.Add(entity);
                 }
@@ -126,7 +127,7 @@ namespace EM.Entities.Repositories
                 // Update many-to-many relationships
                 UpdateAwardTypes(entity, model);
                 await UpdatePlans(entity, model, ct);
-                await UpdateTerminationReason(entity, model, ct);
+                //await UpdateTerminationReason(entity, model, ct);
 
                 // verify
                 if (entity.AwardTypes.Count == 0)
@@ -139,7 +140,7 @@ namespace EM.Entities.Repositories
                     return ResultErrorFactory.GetErrorResult("Termination rule must be associated with a plan.");
                 }
 
-                if (entity.TerminationReason == null)
+                if (entity.TERMREASONLOOKUPID == 0)
                 {
                     return ResultErrorFactory.GetErrorResult("Termination rule must be associated with a termination reason.");
                 }
@@ -223,20 +224,20 @@ namespace EM.Entities.Repositories
                 .Where(x => model.TerminationReason.Id == x)
                 .ToListAsync(ct);
 
-            // delete removed termination reasons
-            if (!validIds.Contains(entity.TerminationReason.TERMREASONLOOKUPID))
+            // delete removed termination reason
+            if (!validIds.Contains(entity.TERMREASONLOOKUPID))
             {
                 context.Entry(entity).State = EntityState.Deleted;
             }
 
-            // add new termination reasons
+            // add new termination reason
             foreach (decimal id in validIds)
             {
-                if (entity.TerminationReason.TERMREASONLOOKUPID == id)
+                if (entity.TERMREASONLOOKUPID == id)
                 {
-                    entity.TerminationReason = new EMS_TERM_RULE_TERMREASON()
+                    entity = new EMS_TERM_RULE()
                     {
-                        EMS_TERM_RULE = entity,
+                        COMPANYID = entity.COMPANYID,
                         TERMREASONLOOKUPID = id,
                     };
                 }
@@ -267,9 +268,9 @@ namespace EM.Entities.Repositories
                     }).ToList(),
                     TerminationReason = new LookupValueDomain
                     {
-                        Id = (int)x.TerminationReason.TERMREASONLOOKUPID,
-                        Value = x.TerminationReason.BS__LOOKUP_VALUE.VALUE,
-                        Description = x.TerminationReason.BS__LOOKUP_VALUE.DESCRIPTION
+                        Id = (int)x.TERMREASONLOOKUPID,
+                        Value = x.BS__LOOKUP_VALUE.VALUE,
+                        Description = x.BS__LOOKUP_VALUE.DESCRIPTION
                     },
                 }).OrderBy(x => x.Id);
 

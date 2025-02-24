@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using EM.Entities.Companies;
+using EM.Entities.Lookups;
 
 namespace EM.Entities.Termination
 {
@@ -16,8 +17,8 @@ namespace EM.Entities.Termination
         [ForeignKey(nameof(BS__EMS_COMPANY))]
         public decimal COMPANYID { get; set; }
 
-        [ForeignKey(nameof(EMS_TERM_RULE_TERMREASON))]
-        public decimal TERMINATIONREASONID { get; set; }
+        [ForeignKey(nameof(BS__LOOKUP_VALUE))]
+        public decimal TERMREASONLOOKUPID { get; set; }
 
         [DatabaseGenerated(DatabaseGeneratedOption.Computed)]
         public DateTime SYSENTRYDATE { get; set; }
@@ -29,12 +30,12 @@ namespace EM.Entities.Termination
 
         public virtual BS__EMS_COMPANY BS__EMS_COMPANY { get; set; }
 
+        public virtual BS__LOOKUP_VALUE BS__LOOKUP_VALUE { get; set; }
+
         [InverseProperty(nameof(EMS_TERM_RULE_AWARDTYPE.EMS_TERM_RULE))]
         public virtual ICollection<EMS_TERM_RULE_AWARDTYPE> AwardTypes { get; set; } = new HashSet<EMS_TERM_RULE_AWARDTYPE>();
 
         [InverseProperty(nameof(EMS_TERM_RULE_PLAN.EMS_TERM_RULE))]
         public virtual ICollection<EMS_TERM_RULE_PLAN> Plans { get; set; } = new HashSet<EMS_TERM_RULE_PLAN>();
-
-        public virtual EMS_TERM_RULE_TERMREASON TerminationReason { get; set; }
     }
 }
