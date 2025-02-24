@@ -23,13 +23,11 @@ using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Data.Entity;
+using System.Diagnostics;
 using System.Linq;
 using System.Linq.Expressions;
 using System.Threading.Tasks;
 using Z.EntityFramework.Plus;
-using EM.BusinessLogic.BulkAccountingUpdate.Override.CancellationExpenseTreatment;
-using System.Diagnostics;
-using EM.BusinessLogic.Features.Enums;
 
 namespace EM.Entities.Repositories
 {
@@ -45,8 +43,6 @@ namespace EM.Entities.Repositories
         private const string AWARDTYPE_RESTRICTION = "R";
         private const string InvalidServicePeriodOverrides = "Invalid  Service Period Overrides";
         private const string InvalidExpenseOverride = "Invalid expense override data.";
-        private const string TRAN_CANC = "CANC";
-        private const string TRAN_CANA = "CANA";
 
         public BulkAccountingUpdateRepository(IOracleContext databaseContext, IFeatureRepository featureRepository, IFieldLevelRestrictionFilterRepository fieldLevelRestrictionFilterRepository) : base(databaseContext)
         {
@@ -543,90 +539,6 @@ namespace EM.Entities.Repositories
             return optionEntities.OrderByDescending(x => x.AccountingCreateDate).ToList();
         }
 
-        /// <inheritdoc cref="IBulkAccountingUpdateRepository.GetCancellationExpenseTreatmentAsync."/>
-        [Trace]
-        public async Task<IList<CancellationExpenseTreatment>> GetCancellationExpenseTreatmentAsync(long companyId, long[] awardIds, long[] optionIds)
-        {
-            bool isPerformanceHybridEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.PerformanceHybridModel, companyId).Enabled;
-            var optionEntities = await context.BS__EMS_OPTION_GRANTS
-                    .Where(x => x.COMPANYID == companyId && optionIds.Contains((long)x.GRANTID))
-                    .Join(context.EMS_OPTION_CANCELLATIONS
-                    .Where(t => t.TRANSACTIONCODE.ToUpper().Equals(TRAN_CANA) || t.TRANSACTIONCODE.ToUpper().Equals(TRAN_CANC)),
-                    opt => opt.GRANTID,
-                    c => c.GRANTID,
-                    (opt, c) => new
-                    {
-                        Option = opt,
-                        cancellation = c
-                    })
-                    .AsNoTracking()
-                    .AsExpandable()
-                    .Select(x => new CancellationExpenseTreatment
-                    {
-                        CancellationId = x.cancellation.TRANSACTIONID,
-                        VestDate = x.cancellation.VESTDATE,
-                        TransanctionNumber = x.cancellation.CANCTRANSACTIONNUMBER,
-                        ClientSequenceNumber = x.cancellation.CLIENTSEQUENCENO,
-                        CancellationDate = x.cancellation.TRANSACTIONDATE,
-                        SharesCancelled = x.cancellation.SHARESTRANSACTED,
-                        TransactionCode = x.cancellation.TRANSACTIONCODE,
-                        EffectiveDate = x.cancellation.ENTRYDATE,
-                        FirstName = x.Option.EMS_EQUITYHOLDER.FIRSTNAME,
-                        MiddleName = x.Option.EMS_EQUITYHOLDER.MIDDLENAME,
-                        LastName = x.Option.EMS_EQUITYHOLDER.LASTNAME,
-                        OwnerName = x.Option.EMS_EQUITYHOLDER.OWNERNAME,
-                        EquityHolderCode = x.Option.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
-                        AsOfDate = x.cancellation.VESTASOFDATE,
-                        GrantNumber = x.Option.GRANTNUMBER,
-                        OptionId = (long)x.Option.GRANTID,
-
-                    }).ToListAsync();
-
-            var awardEntities = await context.EMS_RS_AWARDS
-                .Where(x => x.COMPANYID == companyId && awardIds.Contains((long)x.RSAWARDID))
-                .Join(context.EMS_RS_AWARD_CANCELLATIONS
-                .Where(t => t.CANCELLATIONREASON.ToUpper().Equals(TRAN_CANA) || t.CANCELLATIONREASON.ToUpper().Equals(TRAN_CANC)),
-                 award => award.RSAWARDID,
-                  c => c.RSAWARDID,
-                (opt, c) => new
-                {
-                    Award = opt,
-                    cancellation = c
-                })
-                .AsNoTracking()
-                .AsExpandable()
-                .Select(x => new CancellationExpenseTreatment
-                {
-                    CancellationId = x.cancellation.RSCANCELLATIONID,
-                    VestDate = x.cancellation.VESTDATE,
-                    TransanctionNumber = x.cancellation.CANCTRANSACTIONNUMBER,
-                    ClientSequenceNumber = x.cancellation.CLIENTSEQUENCENO,
-                    CancellationDate = x.cancellation.CANCELLATIONDATE,
-                    SharesCancelled = x.cancellation.SHARESCANCELLED,
-                    CancellationReason = x.cancellation.CANCELLATIONREASON,
-                    EffectiveDate = x.cancellation.ENTRYDATE,
-                    IsPerformanceHybridEnabled = isPerformanceHybridEnabled,
-                    IsAutoGenerated = context.EMS_PERF_SCHEDULES.Where(y => y.PERFSCHEDULEID == x.Award.PERFSCHEDULEID).Max(y => y.AUTOGENERATED),
-                    IsHybridModel = context.EMS_PERF_SCHEDULES.Where(y => y.PERFSCHEDULEID == x.Award.PERFSCHEDULEID).Max(y => y.HYBRIDMODEL),
-                    DESharesCancelled = x.cancellation.EMS_DEU_CANCELLATION.Any(a => a.SHARESCANCELLED > 0) ? x.cancellation.EMS_DEU_CANCELLATION.Sum(a => a.SHARESCANCELLED) : 0,
-                    AwardId = (long)x.Award.RSAWARDID,
-                    FirstName = x.Award.EMS_EQUITYHOLDER.FIRSTNAME,
-                    MiddleName = x.Award.EMS_EQUITYHOLDER.MIDDLENAME,
-                    LastName = x.Award.EMS_EQUITYHOLDER.LASTNAME,
-                    OwnerName = x.Award.EMS_EQUITYHOLDER.OWNERNAME,
-                    EquityHolderCode = x.Award.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
-                    AsOfDate = x.cancellation.VESTASOFDATE,
-                    GrantNumber = x.Award.AWARDNUMBER,
-                    RestrictedStockTypeCode = x.Award.RESTRICTEDSTOCKTYPECODE,
-                    CancellationComment = x.cancellation.CANCELLATIONCOMMENT
-                })
-                .ToListAsync();
-
-            optionEntities.AddRange(awardEntities);
-
-            return optionEntities.OrderByDescending(x => x.AsOfDate).ToList();
-        }
-
         /// <inheritdoc cref="IBulkAccountingUpdateRepository.GetExpenseOverrides"/>
         [Trace]
         public async Task<IList<BulkExpenseOverride>> GetExpenseOverrides(long companyId, List<long> awardIds, List<long> optionIds)
@@ -947,35 +859,6 @@ namespace EM.Entities.Repositories
             option.CREATEDATE = bulkGrantInfoToUpdate.AccountingCreateDate ?? option.CREATEDATE;
             option.EXPENSINGSTARTDATEFLAG = expenseStartTypeCode ?? option.EXPENSINGSTARTDATEFLAG;
             option.POSTADOPTEXPALLOC = amortizationMethodCode ?? option.POSTADOPTEXPALLOC;
-        }
-
-        /// <inheritdoc cref="IBulkAccountingUpdateRepository.UpdateCancellationExpenseTreatmentAsync"/>
-        [Trace]
-        public async Task<ISaveResult> UpdateCancellationExpenseTreatmentAsync( BulkCancellationExpenseTreatmentToUpdate bulkCancellationExpenseTreatmentToUpdate, List<long> cancellationIds)
-        {
-            if (bulkCancellationExpenseTreatmentToUpdate == null)
-            {
-                return ResultErrorFactory.GetErrorResult();
-            }
-
-            string expenseTreatment = BulkAccountingEnumTranslator.TranslateExpenseTreatment(bulkCancellationExpenseTreatmentToUpdate.ExpenseTreatment);
-            if(expenseTreatment == null)
-            {
-                return ResultErrorFactory.GetErrorResult();
-            }
-
-            var option_cancellations = context.EMS_OPTION_CANCELLATIONS.Where(c => cancellationIds.Contains((long)c.TRANSACTIONID)).ToList(); 
-            if (option_cancellations.Any()) {
-                option_cancellations.ForEach(c => c.TRANSACTIONCODE = expenseTreatment); 
-            }
-
-            var award_cancellations = context.EMS_RS_AWARD_CANCELLATIONS.Where(c => cancellationIds.Contains((long)c.RSCANCELLATIONID)).ToList();
-            if (award_cancellations.Any())
-            {
-                award_cancellations.ForEach(c => c.CANCELLATIONREASON = expenseTreatment);
-            }
-            int recordsChanged = await context.SaveChangesAsync();
-            return new SaveResult(recordsChanged);
         }
 
         [Trace]

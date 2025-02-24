@@ -4,8 +4,8 @@ using EM.BusinessLogic.BulkAccountingUpdate;
 using EM.BusinessLogic.BulkAccountingUpdate.Override;
 using EM.BusinessLogic.BulkAccountingUpdate.Override.CancellationExpenseTreatment;
 using EM.BusinessLogic.Interfaces;
+using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
-using EM.BusinessLogic.Users;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -18,9 +18,12 @@ namespace EM.BusinessLogic.Services
     public class BulkAccountingUpdateService : IBulkAccountingUpdateService
     {
         private readonly IBulkAccountingUpdateRepository _bulkAccountingUpdateRepository;
-        public BulkAccountingUpdateService(IBulkAccountingUpdateRepository bulkAccountingUpdateRepository)
+        private readonly IGrantCancellationRepository _grantCancellationRepo;
+
+        public BulkAccountingUpdateService(IBulkAccountingUpdateRepository bulkAccountingUpdateRepository, IGrantCancellationRepository grantCancellationRepo)
         {
             _bulkAccountingUpdateRepository = bulkAccountingUpdateRepository;
+            _grantCancellationRepo = grantCancellationRepo;
         }
 
         /// <inheritdoc cref="IBulkAccountingUpdateService.AwardAndOptionsListAsync"/>
@@ -81,7 +84,7 @@ namespace EM.BusinessLogic.Services
         [Trace]
         public Task<IList<CancellationExpenseTreatment>> GetCancellationExpenseTreatmentAsync(long companyId, long[] awardIds, long[] optionIds)
         {
-            return _bulkAccountingUpdateRepository.GetCancellationExpenseTreatmentAsync(companyId, awardIds, optionIds);
+            return _grantCancellationRepo.GetCancellationExpenseTreatmentAsync(companyId, awardIds, optionIds);
         }
 
         /// <inheritdoc cref="IBulkAccountingUpdateService.CreateServiceOverridesAsync"/>
@@ -95,29 +98,29 @@ namespace EM.BusinessLogic.Services
         [Trace]
         public async Task<ISaveResult> AddExpenseOverridesAsync(IList<BulkExpenseOverride> newExpenseOverrides, long companyId, int userId)
         {
-            return  await _bulkAccountingUpdateRepository.AddExpenseOverridesAsync(newExpenseOverrides, companyId, userId);
+            return await _bulkAccountingUpdateRepository.AddExpenseOverridesAsync(newExpenseOverrides, companyId, userId);
         }
 
         /// <inheritdoc cref="IBulkAccountingUpdateService.UpdateExpenseOverridesAsync(IList{BulkExpenseOverride}, long, int)"/>
         [Trace]
         public async Task<ISaveResult> UpdateExpenseOverridesAsync(IList<BulkExpenseOverride> newExpenseOverrides, long companyId, int userId)
         {
-            return  await _bulkAccountingUpdateRepository.AddExpenseOverridesAsync(newExpenseOverrides, companyId, userId);
+            return await _bulkAccountingUpdateRepository.AddExpenseOverridesAsync(newExpenseOverrides, companyId, userId);
         }
 
         /// <inheritdoc cref="IBulkAccountingUpdateService.UpdateGrantInfoAsync"/>
         [Trace]
         public async Task<ISaveResult> UpdateGrantInfoAsync(int companyId, BulkGrantInfoToUpdate bulkGrantInfoToUpdate, List<long> awardIds, List<long> optionIds)
         {
-            var result = await _bulkAccountingUpdateRepository.UpdateGrantInfoAsync(companyId,bulkGrantInfoToUpdate, awardIds, optionIds);
+            var result = await _bulkAccountingUpdateRepository.UpdateGrantInfoAsync(companyId, bulkGrantInfoToUpdate, awardIds, optionIds);
             return result;
         }
 
         /// <inheritdoc cref="IBulkAccountingUpdateService.UpdateCancellationExpenseTreatmentAsync"/>
         [Trace]
-        public async Task<ISaveResult> UpdateCancellationExpenseTreatmentAsync(BulkCancellationExpenseTreatmentToUpdate bulkCancellationExpenseTreatmentToUpdate, List<long> cancellationIds)
+        public async Task<ISaveResult> UpdateCancellationExpenseTreatmentAsync(BulkCancellationExpenseTreatmentToUpdate bulkCancellationExpenseTreatmentToUpdate, long[] cancellationIds, long companyId)
         {
-            var result = await _bulkAccountingUpdateRepository.UpdateCancellationExpenseTreatmentAsync(bulkCancellationExpenseTreatmentToUpdate, cancellationIds);
+            var result = await _grantCancellationRepo.UpdateCancellationExpenseTreatmentAsync(bulkCancellationExpenseTreatmentToUpdate, cancellationIds, companyId);
             return result;
         }
     }
