@@ -44,12 +44,7 @@
         private async init(): Promise<void> {
             try {
                 const getConnectorCompanyFilesResult = await this.statusGateway.getESPPNGConnectorCompanyFiles(this.profile.connectorId);
-                if (getConnectorCompanyFilesResult.statusCode === 0) {
-                    this.connectorCompanyFiles = getConnectorCompanyFilesResult.data;
-                }
-                this.connectorCompanyFiles = [
-                    ...this.connectorCompanyFiles
-                ];
+                this.connectorCompanyFiles = getConnectorCompanyFilesResult.data;
                 this.selectedFileType = this.connectorCompanyFiles[0];
             } catch (e) {
                 this.uiAlertsService.createErrorAlert(e);
