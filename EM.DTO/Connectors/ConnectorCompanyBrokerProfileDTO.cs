@@ -44,6 +44,7 @@ namespace EM.DTO.Connectors
         public bool ShowExportFileNamePrefixField { get; set; }
         public bool ShowEnableDisableExportsModal { get; set; }
         public bool EnableDeltaExport { get; set; }
+        public bool EnableESPPNGIntegrationsPage { get; set; }
         public bool ShowIncludeFilters { get; set; }
         public bool HideIncludePreviouslySentRecords { get; set; }
 

@@ -53,6 +53,15 @@
             }
         });
 
+        $stateProvider.state("ESPPNGIntegrations", {
+            url: "/ESPPNGIntegrations",
+            templateUrl: "/EM/Areas/Administration/Angular/Status/admin.status.tmpl.esppngintegrations.html",
+            controller: "esppNGIntegrationsController as ctrl",
+            onEnter: () => {
+                currentContext.set("ADMINISTRATION.STATUS.ESPPNGINTEGRATIONS");
+            }
+        });
+
         $stateProvider.state("ESPPExportFilter", {
             url: "/ESPPExportFilter",
             templateUrl: "/EM/Areas/Administration/Angular/Status/admin.status.tmpl.esppexportfilter.html",
