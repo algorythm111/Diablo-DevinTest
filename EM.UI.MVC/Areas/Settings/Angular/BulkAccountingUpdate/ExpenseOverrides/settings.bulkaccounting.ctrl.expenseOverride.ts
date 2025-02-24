@@ -7,7 +7,8 @@
             "uiGridConstants",
             "$scope",
             "$uibModal",
-            "uiAlertsService"
+            "uiAlertsService",
+            "$confirm"
         ];
 
         private readonly spinnerStatus: { active: boolean };
@@ -22,6 +23,7 @@
             private readonly $scope: ng.IScope,
             private readonly $uibModal: ng.ui.bootstrap.IModalService,
             private readonly uiAlertsService: uic.UiAlertsService,
+            private readonly $confirm: IConfirmFactory
         ) {
             this.storage = $sessionStorage;
             this.initializeWindowUnload();
@@ -47,8 +49,11 @@
                 () => this.selectedRows,
                 (newVal) => {
                     this.actionList.forEach((item) => {
-                        if (item.displayName === "UPDATE" || item.displayName === "ADD NEW OVERRIDE" || item.displayName === "DELETE") {
+                        if (item.displayName === "UPDATE" || item.displayName === "ADD NEW OVERRIDE") {
                             item.disabled = !newVal || newVal.length === 0;
+                        }
+                        if (item.displayName === "DELETE") {
+                            item.disabled = !newVal.some(row => row.asOfDate);
                         }
                     });
                 },
@@ -71,7 +76,7 @@
             },
             {
                 displayName: 'Delete',
-                action: () => null,
+                action: () => this.deleteExpenseOverride(),
                 safeForReadOnly: true,
                 disabled: true
             },
@@ -87,6 +92,30 @@
 
         public setCallingDataSourcePromiseFunction(directiveFn: Function) {
             this.callingDataSourcePromiseFunction = directiveFn;
+        }
+
+        private deleteExpenseOverride(): void {
+            const expenseOverridesToDelete = this.selectedRows.filter(expenseOverriderow => expenseOverriderow.asOfDate).map(expenseOverriderow => (
+                {
+                    grantId: expenseOverriderow.grantId,
+                    grantType: expenseOverriderow.grantType,
+                    asOfDate: expenseOverriderow.asOfDate
+                }));
+            const confirmationText = `Do you want to proceed with Delete?
+            Click Ok to proceed or cancel to return.`;
+
+            this.$confirm({text: confirmationText, title: `Confirm Delete`}, { size: 'sm' }).then(() => {
+                const deleteExpenseOverridePromise = this.bulkAccountingService.deleteExpenseOverrides(expenseOverridesToDelete);
+                deleteExpenseOverridePromise.then((result) => {
+                    if (result.successful) {
+                        this.uiAlertsService.success("Expense Overrides deleted successfully");
+                        this.callingDataSourcePromiseFunction(this.bulkAccountingService.getExpenseOverrides(this.storage.grantIds));
+                    }
+                }).catch((err) => {
+                    this.uiAlertsService.clearAlerts();
+                    this.uiAlertsService.createErrorAlert(err);
+                });;
+            });
         }
 
         private openModal(action: string): void
@@ -109,10 +138,9 @@
                         }))
                 }
             }).result.then((result) => {
-                if (result === 'saved') {
+                if (result === 'added' || result === 'updated') {
                     this.callingDataSourcePromiseFunction(this.bulkAccountingService.getExpenseOverrides(this.storage.grantIds));
-                    this.uiAlertsService.clearAlerts();
-                    this.uiAlertsService.addSuccess("Expense Overrides added successfully");
+                    this.uiAlertsService.success(`Expense Overrides ${result} successfully`);
                 }
                 else if (result === 'error') {
                     this.uiAlertsService.addDanger("Expense override not updated");
