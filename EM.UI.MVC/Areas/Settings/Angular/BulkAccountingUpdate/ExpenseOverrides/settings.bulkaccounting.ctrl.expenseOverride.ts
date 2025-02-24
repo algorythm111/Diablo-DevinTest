@@ -138,9 +138,9 @@
                         }))
                 }
             }).result.then((result) => {
-                if (result === 'saved') {
+                if (result === 'added' || result === 'updated') {
                     this.callingDataSourcePromiseFunction(this.bulkAccountingService.getExpenseOverrides(this.storage.grantIds));
-                    this.uiAlertsService.success("Expense Overrides added successfully");
+                    this.uiAlertsService.success(`Expense Overrides ${result} successfully`);
                 }
                 else if (result === 'error') {
                     this.uiAlertsService.addDanger("Expense override not updated");

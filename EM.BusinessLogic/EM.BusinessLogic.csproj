@@ -449,6 +449,7 @@
     <Compile Include="GrantAttribute\Validation\GrantAttributeValidator.cs" />
     <Compile Include="Interfaces\IBulkAccountingUpdateRepository.cs" />
     <Compile Include="Interfaces\IBulkAccountingUpdateService.cs" />
+    <Compile Include="Interfaces\IExpenseOverrideRepository.cs" />
     <Compile Include="Interfaces\IGrantAttributeMappingRepository.cs" />
     <Compile Include="Interfaces\IGrantAttributeRepository.cs" />
     <Compile Include="Interfaces\IGrantAttributeService.cs" />
