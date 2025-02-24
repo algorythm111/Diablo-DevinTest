@@ -345,8 +345,8 @@ namespace EM.Entities.Repositories
                 .Distinct()
                 .ToListAsync();
 
-            optionAttributeValues.AddRange(awardAttributeValues);
-
+            optionAttributeValues = optionAttributeValues.Concat(awardAttributeValues).GroupBy(x => x.GrantAttributeValue).Select(g => g.First()).ToList();
+            
             return optionAttributeValues.OrderBy(optionAttributeValue => optionAttributeValue.GrantAttributeValue).ToList();
         }
     }
