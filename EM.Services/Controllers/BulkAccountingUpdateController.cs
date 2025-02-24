@@ -2,9 +2,10 @@
 using Datadog.Trace.Annotations;
 using EM.BusinessLogic.Awards;
 using EM.BusinessLogic.Awards.Enums;
+using EM.BusinessLogic.BulkAccountingUpdate;
 using EM.BusinessLogic.BulkAccountingUpdate.Override;
 using EM.BusinessLogic.BulkAccountingUpdate.Override.Validation;
-using EM.BusinessLogic.BulkAccountingUpdate;
+using EM.BusinessLogic.BulkAccountingUpdate.Validation;
 using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Features.Enums;
 using EM.BusinessLogic.FieldLevelRestriction.Processors;
@@ -28,8 +29,6 @@ using System.Net.Http;
 using System.Threading.Tasks;
 using System.Web.Http;
 using System.Web.Http.Description;
-using EM.BusinessLogic.BulkAccountingUpdate.Validation;
-using Microsoft.Extensions.Options;
 
 namespace EM.Services.Controllers
 {
@@ -214,7 +213,7 @@ namespace EM.Services.Controllers
 
             var grantInfoToUpdate = Mapper.Map<BulkGrantInfoToUpdate>(updateDto);
             await new BulkGrantInfoUpdateValidator().ValidateAndThrowAsync(grantInfoToUpdate);
-            var result = await _bulkAccountingUpdateService.UpdateGrantInfoAsync(SessionVars.CompanyID,grantInfoToUpdate, updateDto.AwardIds, updateDto.OptionIds);
+            var result = await _bulkAccountingUpdateService.UpdateGrantInfoAsync(SessionVars.CompanyID, grantInfoToUpdate, updateDto.AwardIds, updateDto.OptionIds);
             return CreateResponseFromResult(result);
         }
 
@@ -236,7 +235,7 @@ namespace EM.Services.Controllers
 
             var cancellationExpenseTreatmentToUpdate = Mapper.Map<BulkCancellationExpenseTreatmentToUpdate>(updateDto);
             await new BulkCancellationExpenseTreatmentUpdateValidator().ValidateAndThrowAsync(cancellationExpenseTreatmentToUpdate);
-            var result = await _bulkAccountingUpdateService.UpdateCancellationExpenseTreatmentAsync(cancellationExpenseTreatmentToUpdate, updateDto.CancellationIds);
+            var result = await _bulkAccountingUpdateService.UpdateCancellationExpenseTreatmentAsync(cancellationExpenseTreatmentToUpdate, updateDto.CancellationIds.ToArray(), SessionVars.CompanyID);
             return CreateResponseFromResult(result);
         }
 
@@ -253,8 +252,8 @@ namespace EM.Services.Controllers
         [Trace]
         public async Task<HttpResponseMessage> GetServicePeriodOverridesAsync([FromBody] OverrideRequest request)
         {
-            long[] awardIds = request.AwardIds.ToArray();  
-            long[] optionIds = request.OptionIds.ToArray();  
+            long[] awardIds = request.AwardIds.ToArray();
+            long[] optionIds = request.OptionIds.ToArray();
 
             var servicePeriodOverrides = await _bulkAccountingUpdateService.GetServicePeriodOverridesAsync(SessionVars.CompanyID, awardIds, optionIds);
             var servicePeriodOverridesAsResponse = Mapper.Map<IList<ServicePeriodDTO>>(servicePeriodOverrides);
