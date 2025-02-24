@@ -179,7 +179,8 @@ namespace EM.Entities.Repositories
                     LASTMODDATETIME = DateTime.Now,
                     LASTMODUSERID = userId,
                     APPROVEFLAG = "Y",
-                    INCLUDED = "Y"
+                    INCLUDED = "Y",
+                    ENABLED = "Y"
                 };
 
                 context.EMS_CONNECTOR_COMPANY_FILES.Add(connectorCompanyFile);
