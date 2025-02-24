@@ -25,6 +25,11 @@
             'Actual': "Actual"
         };
 
+        vm.getForfeitureMethods = function () {
+            const forfeitureMethodForEditDropdown = Object.keys(vm.forfeitureMethods)
+                .map(key => ({ value: vm.forfeitureMethods[key], id: key }));
+            return forfeitureMethodForEditDropdown;
+        }
         vm.getVestingPeriodOptions = function () {
             var vestingPeriods = [
                 {
@@ -124,8 +129,18 @@
                     field: 'forfeitureMethod',
                     displayName: 'Forfeiture Method',
                     enableColumnMenu: false,
+                    visible: vm.isPerformanceHybridEnabled,
                     filter: { type: 'select' },
-                    visible: vm.isPerformanceHybridEnabled
+                    enableCellEdit: vm.safeForReadOnly,
+                    editableCellTemplate: "<div>" +
+                        "<form name=\"inputForm\">" +
+                        "<select ng-class=\"'colt' + col.uid\" ui-grid-edit-dropdown ng-model=\"MODEL_COL_FIELD\" " +
+                        "ng-options=\"field.value as field.value CUSTOM_FILTERS " +
+                        "for field in editDropdownOptionsArray\">" +
+                        "</select>" +
+                        "</form>" +
+                        "</div>",
+                    editDropdownOptionsFunction: vm.getForfeitureMethods,
                 }
             ]
         };
