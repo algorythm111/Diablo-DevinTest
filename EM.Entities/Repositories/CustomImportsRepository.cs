@@ -174,7 +174,7 @@ namespace EM.Entities.Repositories
                     CONNECTORCOMPANYFILEID = connectorCompanyFileId,
                     CONNECTORFILEID = connectorFile.CONNECTORFILEID,
                     COMPANYID = companyId,
-                    FILENAME = connectorFile.TEMPLATEFILENAME,
+                    FILENAME = "", // Allow user to enter template file name?
                     SCHEDULEID = importSchedule.IMPORTSCHEDULEID,
                     LASTMODDATETIME = DateTime.Now,
                     LASTMODUSERID = userId,
@@ -333,6 +333,7 @@ namespace EM.Entities.Repositories
                         Name = x.cl == null ? x.cf.DISPLAYNAME : x.cl.NAME,
                         FileTypeName = x.cft.CODE,
                         FileTypeId = (int)x.cft.CIMPFILETYPEID,
+                        TemplateFileName = x.ccf.FILENAME
                     })
                     .OrderBy(x => x.Name)
                     .ToListAsync();
@@ -462,6 +463,37 @@ namespace EM.Entities.Repositories
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error during validating Custom Import Layout for file type id: {FileTypeId}", customImportLayout.FileTypeId);
+                throw;
+            }
+        }
+
+        public async Task<ISaveResult> UpdateConnectorCompanyFileNameAsync(int companyId, int userId, int connectorCompanyFileId, string templateFileName)
+        {
+            try
+            {
+                var result = new SaveResult();
+                var connectorCompanyFile = await context.EMS_CONNECTOR_COMPANY_FILES.FirstOrDefaultAsync(x => x.CONNECTORCOMPANYFILEID == connectorCompanyFileId);
+
+                if (connectorCompanyFile == null)
+                {
+                    return ResultErrorFactory.GetErrorResult("File not found");
+                }
+
+                var hasDublicates = await context.EMS_CONNECTOR_COMPANY_FILES
+                    .AnyAsync(x => x.FILENAME == templateFileName && x.COMPANYID == companyId && x.CONNECTORFILEID == connectorCompanyFile.CONNECTORFILEID);
+
+                if (hasDublicates)
+                {
+                    return ResultErrorFactory.GetErrorResult("The same file template is already assigned to a different file");
+                }
+
+                connectorCompanyFile.FILENAME = templateFileName;
+                result.RecordsChanged = await context.SaveChangesAsync();
+
+                return result;
+            }
+            catch (Exception)
+            {
                 throw;
             }
         }

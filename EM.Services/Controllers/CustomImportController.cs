@@ -342,5 +342,37 @@ namespace EM.Services.Controllers
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errorResult);
             }
         }
+
+        /// <summary>
+        /// Updates template file name for a connector company file
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="400">BadRequest. Updating template file name failed</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPost]
+        [Route("connectorCompanyFileName/{connectorCompanyFileId}")]
+        [ResponseType(typeof(ISaveResult))]
+        [Trace]
+        public async Task<HttpResponseMessage> UpdateConnectorCompanyFileName(int connectorCompanyFileId, [FromBody] string templateFileName)
+        {
+            try
+            {
+                var result = await _customImportsRepository.UpdateConnectorCompanyFileNameAsync(SessionVars.CompanyID, SessionVars.UserID, connectorCompanyFileId, templateFileName);
+                if (!result.Successful)
+                {
+                    return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+                }
+                var response = Request.CreateResponse(result);
+                return response;
+            }
+            catch (Exception e)
+            {
+                var errorResult = new SaveResult();
+                errorResult.AddError("Error updating template file name");
+                _logger.LogError(e, "Error while updating template file name for {connectorCompanyFileId}", connectorCompanyFileId);
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errorResult);
+            }
+        }
     }
 }

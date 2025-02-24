@@ -140,6 +140,7 @@ namespace settings.utilities {
         fileTypeName: string;
         fileTypeId: number;
         configs: FileTypeConfig[];
+        templateFileName: string;
     }
 
     export interface ColumnMeta {

@@ -88,6 +88,29 @@
             });
         }
 
+        me.manageAutomatedImports = function () {
+            uiAlertsService.clearAlerts();
+            var modalInstance = $uibModal.open({
+                templateUrl: manageAutomatedImportsTemplate,
+                controller: 'CustomImportConnectorCompanyFileController',
+                controllerAs: 'ctrl',
+                size: 'sm',
+                scope: $scope,
+                resolve: {
+                }
+            });
+
+            modalInstance.result.then(function (result: ISaveResult) {
+                if (result.successful) {
+                    uiAlertsService.addNewAlert({ type: "success", message: "Template name has been saved successfully" });
+                }
+                else {
+                    uiAlertsService.addNewAlert({ type: "danger", message: result.errors[0] });
+                }
+                return;
+            });
+        }
+
         me.displayerrors = function (row) {
             if (row.totalErrors === 0) {
                 $uibModal.open({
@@ -139,6 +162,11 @@
             {
                 displayName: 'Import File',
                 action: me.importFile,
+                safeForReadOnly: false,
+            },
+            {
+                displayName: 'Manage Automated Imports',
+                action: me.manageAutomatedImports,
                 safeForReadOnly: false,
             },
             {
@@ -304,6 +332,7 @@
         var displayDataTemplate = protocol + "://" + host + "/em/Areas/Administration/Angular/Status/admin.status.modal.uploadDisplayData.html";
         var errorRowTemplate = protocol + "://" + host + "/em/Areas/Administration/Angular/Status/admin.status.modal.issuerrowerrordetail.html";
         var importFileTemplate = protocol + "://" + host + "/em/Areas/Administration/Angular/Status/admin.status.modal.customimport.html";
+        var manageAutomatedImportsTemplate = protocol + "://" + host + "/em/Areas/Administration/Angular/Status/admin.status.ctrl.modal.manageconnectorcompanyfiles.html";
     }
 
 })();
