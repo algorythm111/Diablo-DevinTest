@@ -24,7 +24,7 @@
         if (vm.localStorage.roleId === roleEnum.ESPP_Plan_Admin || vm.localStorage.roleId === roleEnum.ESPP_ACCOUNTING_ADMIN) {
             vm.hideAction = true;
         }
-
+        vm.isGrantTransferEnabled = vm.localStorage.grantTransfersEnabled;
         vm.currentState = $state;
         // TODO: update this to use state params
         var pathArray = $window.location.pathname.split('/');
@@ -405,6 +405,7 @@
                     size: 'md',
                     resolve: {
                         showTermOverrideCheckbox: () => equityHolder.equityHolderCompanyInfo.terminationTypeId > 459,
+                        showTransferNotification: () => vm.isGrantTransferEnabled,
                     }
                 }).result.then((applyTerminationOverrides: boolean) => {
                     if (applyTerminationOverrides) {

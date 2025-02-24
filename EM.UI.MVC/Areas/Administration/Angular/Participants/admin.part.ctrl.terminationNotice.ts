@@ -3,10 +3,11 @@
 
         public termOverride: boolean = false;
 
-        static readonly $inject = ["$uibModalInstance", "showTermOverrideCheckbox"];
+        static readonly $inject = ["$uibModalInstance", "showTermOverrideCheckbox", "showTransferNotification"];
         constructor(
             private readonly $uibModalInstance: ng.ui.bootstrap.IModalInstanceService,
             public readonly showTermOverrideCheckbox: boolean,
+            public readonly showTransferNotification: boolean,
         ) {
         }
 

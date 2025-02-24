@@ -6,7 +6,7 @@
 <!-- modal body -->
 <div class="modal-body">
     <p>Acceleration or modification outside the standard terms of the grant should be processed prior to terminating the participant. Any existing cancellations against vesting tranches that are being adjusted due to termination must be deleted and re-entered after entering the termination.</p>
-    <p>Transferee Grant participant will also be terminated.</p>
+    <p ng-if="ctrl.showTransferNotification">Transferee Grant participant will also be terminated.</p>
     <div class="form form-group" ng-if="ctrl.showTermOverrideCheckbox">
         <div class="checkbox checkbox-primary">
             <input type="checkbox" id="termOverride" ng-model="ctrl.termOverride">
