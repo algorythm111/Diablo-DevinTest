@@ -1,6 +1,7 @@
 ﻿using EM.BusinessLogic.BulkAccountingUpdate;
 using EM.BusinessLogic.BulkAccountingUpdate.Override;
 using EM.BusinessLogic.Interfaces;
+using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Services;
 using EM.Entities.Results;
 using EM.Tests.Fixtures;
@@ -18,12 +19,14 @@ namespace EM.Tests.BusinessLogicTests.BulkAccountingUpdate
         private const long AAA_DEMO_COMPANY_COMPANY_ID = 111751;
         private const int USER_ID = 1;
         private readonly IBulkAccountingUpdateRepository _bulkAccountingUpdateRepository;
+        private readonly IGrantCancellationRepository _grantCancellationRepository;
         private IList<BulkExpenseOverride> _bulkExpenseOverrideToUpdate;
 
         public BulkAccountingUpdateServiceTest()
         {
             AutomapperFixture.Initialize();
             _bulkAccountingUpdateRepository = Substitute.For<IBulkAccountingUpdateRepository>();
+            _grantCancellationRepository = Substitute.For<IGrantCancellationRepository>();
         }
         [Fact]
         public async Task GetExpenseOverride_Test()
@@ -86,9 +89,9 @@ namespace EM.Tests.BusinessLogicTests.BulkAccountingUpdate
             updateExpenseOverrideResult.Errors.Count.Should().Be(0);
         }
 
-        private static BulkAccountingUpdateService CreateSubjectUnderTest(IBulkAccountingUpdateRepository bulkAccountingUpdateRepository = null)
+        private static BulkAccountingUpdateService CreateSubjectUnderTest(IBulkAccountingUpdateRepository bulkAccountingUpdateRepository = null, IGrantCancellationRepository grantCancellationRepository = null)
         {
-            return new BulkAccountingUpdateService(bulkAccountingUpdateRepository);
+            return new BulkAccountingUpdateService(bulkAccountingUpdateRepository, grantCancellationRepository);
         }
     }
 }
