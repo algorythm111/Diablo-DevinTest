@@ -318,7 +318,6 @@
                 asOfDate: null as Date,
                 forfeiturePercentage: null,
                 metricNumber: null,
-                metricName: null,
                 trancheDate: null as Date
             };
         }
@@ -470,15 +469,6 @@
                     enableCellEdit: false,
                     filterCellFiltered: true,
                     type: "number",
-                    minWidth: 100,
-                },
-                {
-                    field: "metricName",
-                    displayName: "Metric Name",
-                    enableColumnMenu: false,
-                    enableCellEdit: false,
-                    filterCellFiltered: true,
-                    type: "string",
                     minWidth: 100,
                 }
             ] as uiGrid.IColumnDef[];

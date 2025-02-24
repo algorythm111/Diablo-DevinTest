@@ -557,7 +557,7 @@
                                 <!-- Vesting Date -->
                                 <div class="col-sm-3" ng-if="ctrl.grantService.grant.isPerformanceHybridEnabled">
                                     <div class="form form-group">
-                                        <label class="control-label" for="frTrancheDate">TRANCHE DATE</label>
+                                        <label class="control-label" for="frTrancheDate">VESTING DATE</label>
                                         <date-picker-input input-id="frTrancheDate" input-name="frTrancheDate" date-model="ctrl.newForfeitureRate.trancheDate" is-required="true"></date-picker-input>
                                     </div>
                                 </div>
@@ -576,15 +576,6 @@
                                                min-err-type="notNegative"
                                                ng-keypress="ctrl.validatMetricKeyPress($event)"
                                                ng-model="ctrl.newForfeitureRate.metricNumber" />
-                                    </div>
-                                </div>
-
-                                <!-- Metric Name -->
-                                <div class="col-sm-3" ng-if="ctrl.grantService.grant.isPerformanceHybridEnabled">
-                                    <div class="form form-group">
-                                        <label class="control-label" for="frMetricName">METRIC NAME</label>
-                                        <input type="text" class="form-control input-sm" name="frMetricName" id="frMetricName" required element-modifier="inputValModifier"
-                                               ng-model="ctrl.newForfeitureRate.metricName" />
                                     </div>
                                 </div>
 
