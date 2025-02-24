@@ -1,10 +1,9 @@
-﻿using EM.BusinessLogic.Awards.Overrides;
-using EM.BusinessLogic.BulkAccountingUpdate;
+﻿using EM.BusinessLogic.BulkAccountingUpdate;
 using EM.BusinessLogic.BulkAccountingUpdate.Override;
 using EM.BusinessLogic.BulkAccountingUpdate.Override.ExpenseOverride;
 using EM.BusinessLogic.Interfaces;
+using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Services;
-using EM.Entities.Repositories;
 using EM.Entities.Results;
 using EM.Tests.Fixtures;
 using FluentAssertions;
@@ -22,6 +21,7 @@ namespace EM.Tests.BusinessLogicTests.BulkAccountingUpdate
         private const int USER_ID = 1;
         private readonly IBulkAccountingUpdateRepository _bulkAccountingUpdateRepository;
         private readonly IExpenseOverrideRepository _expenseOverrideRepository;
+        private readonly IGrantCancellationRepository _grantCancellationRepository;
         private IList<BulkExpenseOverride> _bulkExpenseOverrideToUpdate;
         private IList<BulkExpenseOverrideDelete> _bulkExpenseOverrideToDelete;
 
@@ -30,6 +30,7 @@ namespace EM.Tests.BusinessLogicTests.BulkAccountingUpdate
             AutomapperFixture.Initialize();
             _expenseOverrideRepository = Substitute.For<IExpenseOverrideRepository>();
             _bulkAccountingUpdateRepository = Substitute.For<IBulkAccountingUpdateRepository>();
+            _grantCancellationRepository = Substitute.For<IGrantCancellationRepository>();
         }
         [Fact]
         public async Task GetExpenseOverride_Test()
@@ -113,9 +114,9 @@ namespace EM.Tests.BusinessLogicTests.BulkAccountingUpdate
             deleteExpenseOverrideResult.Errors.Count.Should().Be(0);
         }
 
-        private static BulkAccountingUpdateService CreateSubjectUnderTest(IBulkAccountingUpdateRepository bulkAccountingUpdateRepository = null, IExpenseOverrideRepository expenseOverrideRepository = null)
+        private static BulkAccountingUpdateService CreateSubjectUnderTest(IBulkAccountingUpdateRepository bulkAccountingUpdateRepository = null, IExpenseOverrideRepository expenseOverrideRepository = null, IGrantCancellationRepository grantCancellationRepository = null)
         {
-            return new BulkAccountingUpdateService(bulkAccountingUpdateRepository, expenseOverrideRepository);
+            return new BulkAccountingUpdateService(bulkAccountingUpdateRepository, expenseOverrideRepository, grantCancellationRepository);
         }
     }
 }

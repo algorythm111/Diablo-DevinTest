@@ -466,6 +466,7 @@
     <Compile Include="Interfaces\Logi\ILogiProjectService.cs" />
     <Compile Include="Interfaces\Persistence\ICustomImportsRepository.cs" />
     <Compile Include="Interfaces\Persistence\IFieldLevelRestrictionFilter.cs" />
+    <Compile Include="Interfaces\Persistence\IGrantCancellationRepository.cs" />
     <Compile Include="Interfaces\Persistence\IGrantNumberRepository.cs" />
     <Compile Include="Interfaces\Persistence\ILogiReportRepository.cs" />
     <Compile Include="Interfaces\Logi\ILogiGroupRepository.cs" />
