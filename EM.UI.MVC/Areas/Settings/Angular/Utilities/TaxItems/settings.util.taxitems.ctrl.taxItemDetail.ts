@@ -449,7 +449,9 @@
                     array.splice(i, 1);
 
                     // add deleted item back to typeahead cache
-                    this.taxGroupsOptionsCache.push(item);
+                    if (!this.taxGroupsOptionsCache.some(x => x.id === item.id)) {
+                        this.taxGroupsOptionsCache.push(item);
+                    }
                 }
             }
         };
