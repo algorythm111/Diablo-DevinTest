@@ -9,12 +9,6 @@ namespace EM.DTO.BulkAccountingUpdate.Override.ExpenseOverride
     /// </summary>
     public class BulkExpenseOverrideDTO : ExpenseOverrideDTO
     {
-        [Mask(PropertyName = MaskableProperty.FirstName)]
-        public string FirstName { get; set; }
-        [Mask(PropertyName = MaskableProperty.MiddleName)]
-        public string MiddleName { get; set; }
-        [Mask(PropertyName = MaskableProperty.LastName)]
-        public string LastName { get; set; }
         [Mask(PropertyName = MaskableProperty.DisplayName)]
         public string DisplayName { get; set; }
         [Mask(PropertyName = MaskableProperty.OwnerName)]

@@ -803,7 +803,7 @@ namespace EM.Entities.Repositories
             {
                 var rsExpenses = context.EMS_RS_EXP_OVR
                     .AsExpandable()
-                    .Where(x => rsGrantIds.Contains((long)x.RSAWARDID) && rsAsOfDates.Contains(x.ASOFDATE));
+                    .Where(x => rsGrantIds.Contains((long)x.RSAWARDID) && rsAsOfDates.Contains(x.ASOFDATE) && x.EMS_RS_AWARD.COMPANYID == companyId);
                 context.EMS_RS_EXP_OVR.RemoveRange(rsExpenses);
             }
 
@@ -811,7 +811,7 @@ namespace EM.Entities.Repositories
             {
                 var optExpenses = context.EMS_OPT_EXP_OVR
                     .AsExpandable()
-                    .Where(x => optGrantIds.Contains((long)x.GRANTID) && optAsOfDates.Contains(x.ASOFDATE));
+                    .Where(x => optGrantIds.Contains((long)x.GRANTID) && optAsOfDates.Contains(x.ASOFDATE) && x.BS__EMS_OPTION_GRANT.COMPANYID == companyId);
                 context.EMS_OPT_EXP_OVR.RemoveRange(optExpenses);
             }
 

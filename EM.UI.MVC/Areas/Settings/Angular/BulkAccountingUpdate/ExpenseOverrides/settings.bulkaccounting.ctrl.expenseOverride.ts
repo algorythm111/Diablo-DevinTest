@@ -101,7 +101,7 @@
                     grantType: expenseOverriderow.grantType,
                     asOfDate: expenseOverriderow.asOfDate
                 }));
-            let confirmationText = `Do you want to proceed with Delete?
+            const confirmationText = `Do you want to proceed with Delete?
             Click Ok to proceed or cancel to return.`;
 
             this.$confirm({text: confirmationText, title: `Confirm Delete`}, { size: 'sm' }).then(() => {

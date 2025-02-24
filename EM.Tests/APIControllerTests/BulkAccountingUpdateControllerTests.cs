@@ -122,9 +122,6 @@ namespace EM.Tests.APIControllerTests
                     DisplayName = "Name",
                     EquityHolderCode = "001",
                     ExpenseToDate = 1,
-                    FirstName = "Firstname",
-                    MiddleName = "MiddleName",
-                    LastName = "LastName",
                     GrantId = 1,
                     GrantNumber = "1001",
                     GrantType = "RSU",
@@ -162,7 +159,7 @@ namespace EM.Tests.APIControllerTests
             updatedExpenseOverride.Errors[0].Should().Be(InvalidUpdateParam);
         }
 
-        [Trait("TestCategory", "UnitTest")]
+        [Trait("TestCategory", "IntegrationTest")]
         [Fact]
         public async Task DeleteExpenseOverridesAsync_Test()
         {
