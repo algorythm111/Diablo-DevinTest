@@ -203,14 +203,15 @@
             return getPromise;
         }
 
-        me.getAllGrantsList = function (equityHolderId: number) {
+        me.getAllGrantsWithOutstandingSharesList = function (equityHolderId: number) {
             const filters = {
                 equityHolderId: [equityHolderId],
-            }
+                shareBalance: [">", 0],
+            } as uic.types.IFilters;
             const sort = {
                 sortColumn: "grantDate",
                 sortDescending: true,
-            }
+            } as uic.types.ISort;
             return me.participantGateway.getAllGrantsList(0, 0, 0, new Date(), filters, sort, true);
         }
 
@@ -408,7 +409,6 @@
 
                     if (result.data.length > 0) {
                         me.neverBeTerminated = result.data.length === 1;
-                        me.hasTerminated = result.data.length === 2;
                         // set the earliest hire date here. It will be passed back to the backend for validation
                         me.equityHolder.equityHolderCompanyInfo.earliestHireStatusAsOf = new Date(result.data[0].asOfDate);
 
@@ -418,8 +418,10 @@
 
                         if (me.latestStatus === "Active") {
                             me.statusReportButtonLabel = "TERMINATION PREVIEW";
+                            me.hasTerminated = false;
                         } else {
                             me.statusReportButtonLabel = "CLOSING STATEMENT";
+                            me.hasTerminated = true;
                         }
                     }
                 });

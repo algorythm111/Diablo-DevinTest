@@ -3896,8 +3896,16 @@ namespace EM.Entities.Repositories
             }
             if (filters.ContainsKey("shareBalance") && filters["shareBalance"].Count > 0)
             {
-                var searchItem = filters["shareBalance"].FirstOrDefault().ToDecimal();
-                predicate = predicate.And(x => OracleFunctions.F_BS__EMS_GRANT_SHARE_BALANCE(x.GRANTID, asOfDate) == searchItem);
+                if (filters["shareBalance"].Count == 2 && filters["shareBalance"][0]?.Trim() == ">")
+                {
+                    var searchItem = filters["shareBalance"][1]?.Trim().ToDecimal();
+                    predicate = predicate.And(x => OracleFunctions.F_BS__EMS_GRANT_SHARE_BALANCE(x.GRANTID, asOfDate) > searchItem);
+                }
+                else
+                {
+                    var searchItem = filters["shareBalance"].FirstOrDefault().ToDecimal();
+                    predicate = predicate.And(x => OracleFunctions.F_BS__EMS_GRANT_SHARE_BALANCE(x.GRANTID, asOfDate) == searchItem);
+                }
             }
             if (filters.ContainsKey("exercisableShares") && filters["exercisableShares"].Count > 0)
             {
@@ -4363,9 +4371,17 @@ namespace EM.Entities.Repositories
             }
             if (filters.ContainsKey("shareBalance") && filters["shareBalance"].Count > 0)
             {
-                var searchItem = filters["shareBalance"].FirstOrDefault().ToDecimal();
-                //predicate = predicate.And(x => OracleFunctions.F_EMS_RS_SHARE_BALANCE(x.RSAWARDID, asOfDate, "N", "N") == searchItem);
-                predicate = predicate.And(x => OracleFunctions.F_EMS_RS_SHARE_OUTSTANDING(x.RSAWARDID, asOfDate) == searchItem);
+                if (filters["shareBalance"].Count == 2 && filters["shareBalance"][0]?.Trim() == ">")
+                {
+                    var searchItem = filters["shareBalance"][1]?.Trim().ToDecimal();
+                    predicate = predicate.And(x => OracleFunctions.F_EMS_RS_SHARE_OUTSTANDING(x.RSAWARDID, asOfDate) > searchItem);
+                }
+                else
+                {
+                    var searchItem = filters["shareBalance"].FirstOrDefault().ToDecimal();
+                    //predicate = predicate.And(x => OracleFunctions.F_EMS_RS_SHARE_BALANCE(x.RSAWARDID, asOfDate, "N", "N") == searchItem);
+                    predicate = predicate.And(x => OracleFunctions.F_EMS_RS_SHARE_OUTSTANDING(x.RSAWARDID, asOfDate) == searchItem);
+                }
             }
             if (filters.ContainsKey("exercisableShares") && filters["exercisableShares"].Count > 0)
             {
