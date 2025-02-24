@@ -176,11 +176,11 @@
             });
         }
 
-        private isValidateFormat(formatStr: string): boolean {
+        private isValidDateFormat(formatStr: string): boolean {
 
-            var formattedDate = moment().format(formatStr);
             if (this.dateFormats.find(x => x === formatStr))
                 return true;
+            var formattedDate = moment().format(formatStr);
             return moment(formattedDate).isValid();
         }
 
@@ -222,13 +222,12 @@
 
             if (missingFormatDateFields.length > 0)
                 errorMessages.push(`Missing date format for mapping fields: ${missingFormatDateFields.map(x => x.fieldName).join(', ')}`);
-            else {
-                const incorrectFormatDateFields = dateMappingFields.filter(x => !this.isValidateFormat(x.format));
+            
+            const incorrectFormatDateFields = dateMappingFields.filter(x => !this.isValidDateFormat(x.format));
 
-                if (incorrectFormatDateFields.length > 0)
-                    errorMessages.push(`Invalid date format for mapping fields: ${incorrectFormatDateFields.map(x => x.fieldName).join(', ')}`);
-            }
-
+            if (incorrectFormatDateFields.length > 0)
+                errorMessages.push(`Invalid date format for mapping fields: ${incorrectFormatDateFields.map(x => x.fieldName).join(', ')}`);
+           
 
             // Validate Required Fields
             const requiredColumns = this.mappingFields.filter(x => x.requirementType === RequirementType.Key || x.requirementType === RequirementType.NotNull);
