@@ -100,6 +100,11 @@ namespace EM.Entities.Repositories
                     return ResultErrorFactory.GetErrorResult("Termination rule with the same award type, plan, and termination reason already exists.");
                 }
 
+                if(!await context.BS__LOOKUP_VALUES.AnyAsync(x => x.COMPANYID == companyId && x.LOOKUPID == termReasonId))
+                {
+                    return ResultErrorFactory.GetErrorResult("The termination reason you selected is invalid.");
+                }
+
                 EMS_TERM_RULE entity;
                 if (model.Id > 0)
                 {

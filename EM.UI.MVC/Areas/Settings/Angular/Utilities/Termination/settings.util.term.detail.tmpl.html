@@ -10,10 +10,9 @@
         <div class="row">
             <div class="col-sm-3">
                 <div class="form-group">
-                    <label class="form-label" for="terminationReasons">Termination Reason</label>
-                    <select class="form-control input-sm" ng-model="ctrl.termRule.terminationReason" id="terminationReasons" element-modifier="inputValModifier"
-                            ng-options="x.id as (x.value | suffix:x.description:' - ') for x in ctrl.options.terminationReasons" complex-models="true"
-                            enable-filter="true" required>
+                    <label class="form-label" for="terminationReason">Termination Reason</label>
+                    <select class="form-control input-sm" ng-model="ctrl.termRule.terminationReason" id="terminationReason" element-modifier="inputValModifier"
+                            ng-options="x.id as (x.value | suffix:x.description:' - ') for x in ctrl.options.terminationReasons" required>
                         <option value="">-- SELECT --</option>
                     </select>
                 </div>
