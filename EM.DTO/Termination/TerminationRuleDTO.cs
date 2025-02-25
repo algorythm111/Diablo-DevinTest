@@ -11,6 +11,6 @@ namespace EM.DTO.Termination
 
         public List<LookupValueDTO> Plans { get; set; }
 
-        public LookupValueDTO TerminationReason { get; set; }
+        public decimal TerminationReasonId { get; set; }
     }
 }

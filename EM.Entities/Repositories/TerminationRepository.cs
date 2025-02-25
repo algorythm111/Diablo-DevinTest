@@ -115,19 +115,18 @@ namespace EM.Entities.Repositories
                 {
                     entity = new EMS_TERM_RULE()
                     {
-                        COMPANYID = companyId,
-                        TERMREASONLOOKUPID = termReasonId
+                        COMPANYID = companyId
                     };
                     context.EMS_TERM_RULE.Add(entity);
                 }
 
+                entity.TERMREASONLOOKUPID = termReasonId;
                 entity.LASTMODDATETIME = DateTime.Now;
                 entity.LASTMODUSERID = userId;
 
                 // Update many-to-many relationships
                 UpdateAwardTypes(entity, model);
                 await UpdatePlans(entity, model, ct);
-                //await UpdateTerminationReason(entity, model, ct);
 
                 // verify
                 if (entity.AwardTypes.Count == 0)
@@ -138,11 +137,6 @@ namespace EM.Entities.Repositories
                 if (entity.Plans.Count == 0)
                 {
                     return ResultErrorFactory.GetErrorResult("Termination rule must be associated with a plan.");
-                }
-
-                if (entity.TERMREASONLOOKUPID == 0)
-                {
-                    return ResultErrorFactory.GetErrorResult("Termination rule must be associated with a termination reason.");
                 }
 
                 var recordsChanged = await context.SaveChangesAsync(ct);
@@ -213,37 +207,7 @@ namespace EM.Entities.Repositories
                 }
             }
         }
-
-        [Trace]
-        private async Task UpdateTerminationReason(EMS_TERM_RULE entity, TerminationRule model, CancellationToken ct)
-        {
-            // Filter out invalid lookups coming from the user (e.g. from other company or category)
-            List<decimal> validIds = await context.BS__LOOKUP_VALUES
-                .Where(x => (x.COMPANYID == entity.COMPANYID || !x.COMPANYID.HasValue) && x.LOOKUPCATEGORYID == (int)LookupCategory.TerminationReason)
-                .Select(x => x.LOOKUPID)
-                .Where(x => model.TerminationReason.Id == x)
-                .ToListAsync(ct);
-
-            // delete removed termination reason
-            if (!validIds.Contains(entity.TERMREASONLOOKUPID))
-            {
-                context.Entry(entity).State = EntityState.Deleted;
-            }
-
-            // add new termination reason
-            foreach (decimal id in validIds)
-            {
-                if (entity.TERMREASONLOOKUPID == id)
-                {
-                    entity = new EMS_TERM_RULE()
-                    {
-                        COMPANYID = entity.COMPANYID,
-                        TERMREASONLOOKUPID = id,
-                    };
-                }
-            }
-        }
-
+        
         [Trace]
         private IQueryable<TerminationRule> QueryTerminationRules(int companyId, long? terminationRuleId = null)
         {
