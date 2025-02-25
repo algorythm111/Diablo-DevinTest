@@ -125,6 +125,11 @@ namespace EM.Entities.Repositories
                     context.EMS_TERM_RULE.Add(entity);
                 }
 
+                if (!await context.BS__LOOKUP_VALUES.AnyAsync(x => x.COMPANYID == companyId && x.LOOKUPID == termReasonId))
+                {
+                    return ResultErrorFactory.GetErrorResult("The termination reason you selected is invalid.");
+                }
+
                 entity.TERMREASONLOOKUPID = termReasonId;
                 entity.LASTMODDATETIME = DateTime.Now;
                 entity.LASTMODUSERID = userId;
