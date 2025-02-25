@@ -14,7 +14,7 @@ interface ITerminationRuleOptions {
 
 type DateBeginWithType = 'JanFirstOfGrantYear' | 'GrantDate'  | 'LastVestDate' | 'VestStartDate'; 
 type DateEndWithType = 'IndividualVest' | 'LastVestDate' | 'LastDayOfYearPrior';
-type FractionRoundingType = 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G' | 'H' | 'I';
+type FractionRoundingType = 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G' | 'H';
 type MinimumRequiredServicePeriodUnit = 'Days' | 'Months' | 'Years';
 type ProrationFractionDateType = 'Exact' | 'FirstDate' | 'LastDate';
 type ProrationRatio = 'Constant' | 'Linear';
@@ -36,6 +36,7 @@ interface ProrationDenominator extends ProrationNumerator {
 interface ProrationSettings {
     creditForPartialMonths: boolean;
     creditForMonthOfServiceDay?: number;
+    constantProrationOf?: number;
     denominator: ProrationDenominator;
     includeEndDateInProrationPeriod: boolean;
     minimumRequiredServicePeriod?: number;
