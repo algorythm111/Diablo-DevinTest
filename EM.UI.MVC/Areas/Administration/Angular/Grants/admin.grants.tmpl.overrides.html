@@ -631,7 +631,7 @@
                         <div class="row" ng-form="addNewServicePeriodForm">
                             <div ng-if="ctrl.safeForReadOnly">
                                 <!-- Service Period as of Date -->
-                                <div class="col-sm-3">
+                                <div ng-class="{'col-sm-3': !ctrl.grantService.grant.isPerformanceHybridEnabled, 'col-sm-2': ctrl.grantService.grant.isPerformanceHybridEnabled}">
                                     <div class="form form-group">
                                         <label class="control-label" for="spoAsOfDate">AS OF DATE</label>
                                         <date-picker-input input-id="spoAsOfDate" input-name="spoAsOfDate" date-model="ctrl.newServicePeriod.asOfDate" is-required="true"></date-picker-input>
@@ -639,7 +639,7 @@
                                 </div>
 
                                 <!-- Service Period Begin Date-->
-                                <div class="col-sm-3">
+                                <div ng-class="{'col-sm-3': !ctrl.grantService.grant.isPerformanceHybridEnabled, 'col-sm-2': ctrl.grantService.grant.isPerformanceHybridEnabled}">
                                     <div class="form form-group">
                                         <label class="control-label" for="spoBegin">SERVICE PERIOD BEGIN DATE</label>
                                         <date-picker-input input-id="spoBegin" input-name="spoBegin" date-model="ctrl.newServicePeriod.servicePeriodBeginDate"
@@ -648,15 +648,42 @@
                                 </div>
 
                                 <!-- Service Period End Date -->
-                                <div class="col-sm-3">
+                                <div ng-class="{'col-sm-3': !ctrl.grantService.grant.isPerformanceHybridEnabled, 'col-sm-2': ctrl.grantService.grant.isPerformanceHybridEnabled}">
                                     <div class="form form-group">
                                         <label class="control-label" for="spoEnd">SERVICE PERIOD END DATE</label>
                                         <date-picker-input input-id="spoEnd" input-name="spoEnd" date-model="ctrl.newServicePeriod.servicePeriodEndDate" is-required="true"></date-picker-input>
                                     </div>
                                 </div>
 
+                                <!-- Vesting Date -->
+                                <div class="col-sm-2" ng-if="ctrl.grantService.grant.isPerformanceHybridEnabled">
+                                    <div class="form form-group">
+                                        <label class="control-label" for="spoVestDate">VESTING DATE</label>
+                                        <date-picker-input input-id="spoVestDate" input-name="spoVestDate" date-model="ctrl.newServicePeriod.vestingDate" is-required="true"></date-picker-input>
+                                    </div>
+                                </div>
+
+                                <!-- Metric Number -->
+                                <div class="col-sm-2" ng-if="ctrl.grantService.grant.isPerformanceHybridEnabled && ['PSSB','PSSH','PSSM', 'PSUB','PSUH','PSUM', 'CPSUM','CPSUH','CPSUM', 'PNQ'].includes(ctrl.grantService.grant.awardType)">
+                                    <div class="form form-group">
+                                        <label class="control-label" for="spoMetricNumber">METRIC NUMBER</label>
+                                        <input type="number"
+                                               class="form-control input-sm"
+                                               name="spoMetricNumber"
+                                               id="spoMetricNumber"
+                                               element-modifier="inputValModifier"
+                                               min="0"
+                                               max="99"
+                                               min-err-type="notNegative"
+                                               ng-keypress="ctrl.validatMetricKeyPress($event)"
+                                               ng-model="ctrl.newServicePeriod.metricNumber"
+                                               ng-required="ctrl.grantService.grant.isPerformanceHybridEnabled &&
+                                               ['PSSB','PSSH','PSSM', 'PSUB','PSUH','PSUM', 'CPSUM','CPSUH','CPSUM', 'PNQ'].includes(ctrl.grantService.grant.awardType)" />
+                                    </div>
+                                </div>
+
                                 <!-- Recognize Unamortized Expense Straightline from the As of Date -->
-                                <div class="col-sm-2">
+                                <div class="col-sm-2" ng-if="!ctrl.grantService.grant.isPerformanceHybridEnabled">
                                     <div class="form form-group">
                                         <label></label>
                                         <div class="checkbox checkbox-primary">

@@ -255,7 +255,20 @@
                 && this.newServicePeriod.servicePeriodBeginDate.getTime() > this.newServicePeriod.servicePeriodEndDate.getTime()) {
                 this.uiAlertsService.danger("Service End Date cannot be earlier than Service Period Begin Date.");
                 this.validationService.setFormDirty(activeForm);
-            } else {
+            }
+            else if (this.grantService.grant.isPerformanceHybridEnabled
+                && this.newServicePeriod.asOfDate.getTime() > this.newServicePeriod.vestingDate.getTime()) {
+                this.uiAlertsService.danger("As of Date cannot be greater than Vesting Date");
+                this.validationService.setFormDirty(activeForm);
+            }            
+            else if (this.grantService.grant.isPerformanceHybridEnabled && this.grantService.grantLastVestDate
+                && (this.grantService.grantLastVestDate.getTime() < this.newServicePeriod.servicePeriodBeginDate.getTime()
+                    || this.grantService.grantLastVestDate.getTime() < this.newServicePeriod.servicePeriodEndDate.getTime())) {
+                this.uiAlertsService.danger("Service Begin or End Date cannot be greater than Last Vest Date");
+                this.validationService.setFormDirty(activeForm);
+            }
+            else
+            {
                 const newOverrideTime = this.newServicePeriod.asOfDate.getTime();
                 for (let i = 0, j = this.servicePeriodOptions.data.length; i < j; i++) {
                     if (new Date(this.servicePeriodOptions.data[i].asOfDate).getTime() === newOverrideTime) {
@@ -343,7 +356,9 @@
                 asOfDate: null as Date,
                 recognizeUnamortizedExpenseStraightline: false,
                 servicePeriodBeginDate: null,
-                servicePeriodEndDate: null
+                servicePeriodEndDate: null,
+                vestingDate: null as Date,
+                metricNumber: null
             };
         }
 
@@ -633,6 +648,29 @@
                     minWidth: 150,
                 },
                 {
+                    field: "vestingDate",
+                    displayName: "Vesting Date",
+                    enableColumnMenu: false,
+                    cellFilter: "companyDate",
+                    filterCellFiltered: true,
+                    cellClass: 'grid-align-center',
+                    enableCellEdit: false,
+                    type: "date",
+                    minWidth: 150,
+                    visible: this.grantService.grant.isPerformanceHybridEnabled,
+                },
+                {
+                    field: "metricNumber",
+                    displayName: "Metric Number",
+                    enableColumnMenu: false,
+                    enableCellEdit: false,
+                    filterCellFiltered: true,
+                    type: "number",
+                    minWidth: 100,
+                    visible: this.grantService.grant.isPerformanceHybridEnabled && ['PSSB', 'PSSH', 'PSSM', 'PSUB', 'PSUH', 'PSUM',
+                            'CPSUM', 'CPSUH', 'CPSUM', 'PNQ'].includes(this.grantService.grant.awardType),
+                },
+                {
                     field: 'recognizeUnamortizedExpenseStraightline',
                     displayName: 'Recognize Unamortized Expense Straightline from the As of Date',
                     enableColumnMenu: false,
@@ -659,6 +697,7 @@
                     },
                     filterCellFiltered: true,
                     minWidth: 500,
+                    visible: !this.grantService.grant.isPerformanceHybridEnabled,
                 }
             ] as uiGrid.IColumnDef[];
         }
