@@ -1,66 +1,78 @@
 (() => {
     class SettingsUtilTermProrationController implements ng.IController {
-
         public prorationForm: ng.IFormController;
-
-        public prorationSettings = {
-            ratio: "Constant",
-            usePerformancePeriod: false,
+        public prorationSettings: ProrationSettings = {
+            creditForPartialMonths: false,
+            denominator: {
+                endDate: null,
+                endDateType: null,
+                rounding: null,
+                startDate: null,
+                startDateType: null
+            },
             includeEndDateInProrationPeriod: false,
-            proratedSharesRoundingMethod: "Standard 5/4",
-            proratedSharesRoundingPrecision: 0,
+            numerator: {
+                endDateType: null,
+                rounding: null,
+                startDate: null,
+                startDateType: null
+            },
+            ratio: "Constant",
+            roundingMethod: "Standard 5/4",
+            roundingPrecision: null,
+            tranchesToProrate: null,
+            useEstimatedPerformanceRule: false,
+            useHistoricalPeriods: false,
+            useMinimumRequiredServicePeriod: false,
+            usePerformancePeriod: false,
+            vestingOnProratedShares: null
         };
 
         public options = {
+            maxPrecision: 6,
+            minPrecision: 0,
             ratioChoice: [
                 { id: "Constant", value: "Constant Calculation" },
                 { id: "Linear", value: "Linear Calculation" },
             ],
-            trancheChoice: [
-                { id: "CurrentUnvested", value: "Current Unvested" },
-                { id: "Unvested", value: "All Unvested" },
-                { id: "Grant", value: "Vested and Unvested Shares" },
-            ],
-            yesNo: [
-                { id: false, value: "No" },
-                { id: true, value: "Yes" },
-            ],
             roundingChoice: ["Down", "Standard 5/4", "Up"],
-            precisionChoice: [0, 1, 2, 3, 4, 5, 6],
             vestingChoice: [
                 { id: "A", value: "Accelerate Vesting" },
                 { id: "B", value: "Accelerate Vesting to termination date plus" },
                 { id: "C", value: "Leave vest schedule unchanged (prorated shares continue to vest)" },
                 { id: "D", value: "Accelerate Prorated shares; Cancelled keep original vest date" },
                 { id: "E", value: "Cancellation vest date remains the same" },
-                { id: "F", value: "Performance Factor / Metric" },
-            ],
-            fractionRoundingChoice: [
-                { id: "A", value: "Days including Start Date" },
-                { id: "B", value: "Days excluding Start and End Date" },
-                { id: "C", value: "Days including Start Date and End Date" },
-                { id: "D", value: "Months Rounding Down" },
-                { id: "E", value: "Months Rounding Standard 5/4" },
-                { id: "F", value: "Months Rounding Up" },
-                { id: "G", value: "Years Rounding Down" },
-            ],
+                { id: "F", value: "Performance Factor / Metric" }
+            ]
         };
 
         public static readonly $inject = [
             "validationService",
-            "$uibModalInstance",
+            "$uibModalInstance"
         ];
 
         constructor(
             private readonly validationService: ValidationService,
-            private readonly $uibModalInstance: ng.ui.bootstrap.IModalInstanceService,
+            private readonly $uibModalInstance: ng.ui.bootstrap.IModalInstanceService
+        ) { }
 
-        ) {
-            this.$onInit();
+        get accerlateVestingToTermDateNotSelected(): boolean {
+            return this.prorationSettings.vestingOnProratedShares !== 'B';
         }
 
-        $onInit = () => {
-        };
+        get enableMonthsContantSelection(): boolean {
+            return (['D', 'E', 'F'].includes(this.prorationSettings.numerator.rounding));
+        }
+
+        get minimumRequiredServicePeriodEnabled(): boolean {
+            return Boolean(this.prorationSettings.useMinimumRequiredServicePeriod);
+        }
+
+        get showMonthsConstantInput(): boolean {
+            return this.prorationSettings.denominator.rounding === 'I' && this.enableMonthsContantSelection;
+        }
+
+        $onInit = () => { };
 
         close = () => {
             this.$uibModalInstance.dismiss();
@@ -72,7 +84,7 @@
                 return;
             }
 
-            this.$uibModalInstance.dismiss();
+            this.$uibModalInstance.close(this.prorationSettings);
         };
     }
 

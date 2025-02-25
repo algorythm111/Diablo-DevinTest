@@ -234,20 +234,20 @@ class TransferService {
                     if (t.sharesToTransfer > 0 || t.dividendsToTransfer > 0) {
                         let grant = null;
 
-                        if (!hash.includes(g.grantNumber + '-' + t.participantId)) {
+                        if (!hash.includes(g.grantNumber + '-' + t.participantId + '-' + g.planId)) {
                             grant = this.constructGrant(g, t, t.sharesToTransfer, t.dividendsToTransfer, this.transactionId, totalSharesTransferred, totalDividendsTransferred, referenceId, g.equityHolder.id, t.id);
                             grant.transferData.cancellation.vestingAsOfdate = new Date(g.vestingSchedules[g.vestingSchedules.length - 1].vestingStart);
-                            hash.push(g.grantNumber + '-' + t.participantId);
+                            hash.push(g.grantNumber + '-' + t.participantId + '-' + g.planId);
                             newGrants.push(grant);
                         }
                         else {
-                            newGrants.find(gr => gr.parentGrantNumber == g.grantNumber && gr.equityHolder.participantId == t.participantId).sharesGranted += t.sharesToTransfer + t.dividendsToTransfer;
-                            newGrants.find(gr => gr.parentGrantNumber == g.grantNumber && gr.equityHolder.participantId == t.participantId).transferData.sharesTransferred += t.sharesToTransfer;
-                            newGrants.find(gr => gr.parentGrantNumber == g.grantNumber && gr.equityHolder.participantId == t.participantId).transferData.dividendsTransferred += t.dividendsToTransfer;
+                            newGrants.find(gr => gr.parentGrantNumber == g.grantNumber && gr.equityHolder.participantId == t.participantId && gr.planId == g.planId).sharesGranted += t.sharesToTransfer + t.dividendsToTransfer;
+                            newGrants.find(gr => gr.parentGrantNumber == g.grantNumber && gr.equityHolder.participantId == t.participantId && gr.planId == g.planId).transferData.sharesTransferred += t.sharesToTransfer;
+                            newGrants.find(gr => gr.parentGrantNumber == g.grantNumber && gr.equityHolder.participantId == t.participantId && gr.planId == g.planId).transferData.dividendsTransferred += t.dividendsToTransfer;
                         }
 
                         // Adding number of shares to be cancelled from each vesting segment
-                        if (newGrants.find(gr => gr.parentGrantNumber == g.grantNumber && gr.equityHolder.participantId == t.participantId).transferData.cancellation.vestingSegments.find(c => c.segmentNumber == v.segmentNumber) == undefined) {
+                        if (newGrants.find(gr => gr.parentGrantNumber == g.grantNumber && gr.equityHolder.participantId == t.participantId && gr.planId == g.planId).transferData.cancellation.vestingSegments.find(c => c.segmentNumber == v.segmentNumber) == undefined) {
                             let cancellation = {
                                 segmentNumber: v.segmentNumber,
                                 shares: v.shares,
@@ -271,13 +271,13 @@ class TransferService {
                                 expenseTreatment: null
                             }
 
-                            newGrants.find(gr => gr.parentGrantNumber == g.grantNumber && gr.equityHolder.participantId == t.participantId).transferData.cancellation.vestingSegments.push(cancellation);
-                            newGrants.find(gr => gr.parentGrantNumber == g.grantNumber && gr.equityHolder.participantId == t.participantId).transferData.vestingSchedules.push(g.vestingSchedules[0]);
-                            newGrants.find(gr => gr.parentGrantNumber == g.grantNumber && gr.equityHolder.participantId == t.participantId).transferData.deuCancellationSegments.push(dividendCancellation);
+                            newGrants.find(gr => gr.parentGrantNumber == g.grantNumber && gr.equityHolder.participantId == t.participantId && gr.planId == g.planId).transferData.cancellation.vestingSegments.push(cancellation);
+                            newGrants.find(gr => gr.parentGrantNumber == g.grantNumber && gr.equityHolder.participantId == t.participantId && gr.planId == g.planId).transferData.vestingSchedules.push(g.vestingSchedules[0]);
+                            newGrants.find(gr => gr.parentGrantNumber == g.grantNumber && gr.equityHolder.participantId == t.participantId && gr.planId == g.planId).transferData.deuCancellationSegments.push(dividendCancellation);
                         }
                         else {
-                            newGrants.find(gr => gr.parentGrantNumber == g.grantNumber && gr.equityHolder.participantId == t.participantId).transferData.cancellation.vestingSegments.find(c => c.segmentNumber == v.segmentNumber).cancelShares += t.sharesToTransfer;
-                            newGrants.find(gr => gr.parentGrantNumber == g.grantNumber && gr.equityHolder.participantId == t.participantId).transferData.deuCancellationSegments.find(c => c.segmentNumber == v.segmentNumber).cancelShares += t.dividendsToTransfer;
+                            newGrants.find(gr => gr.parentGrantNumber == g.grantNumber && gr.equityHolder.participantId == t.participantId && gr.planId == g.planId).transferData.cancellation.vestingSegments.find(c => c.segmentNumber == v.segmentNumber).cancelShares += t.sharesToTransfer;
+                            newGrants.find(gr => gr.parentGrantNumber == g.grantNumber && gr.equityHolder.participantId == t.participantId && gr.planId == g.planId).transferData.deuCancellationSegments.find(c => c.segmentNumber == v.segmentNumber).cancelShares += t.dividendsToTransfer;
                         }
                     }
                 }

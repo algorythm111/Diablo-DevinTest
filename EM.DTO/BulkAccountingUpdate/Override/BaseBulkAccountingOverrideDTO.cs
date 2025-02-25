@@ -5,15 +5,15 @@ namespace EM.DTO.BulkAccountingUpdate.Override
     /// <summary>
     /// This class represent all data-points for base override.
     /// </summary>
-    public class BaseBulkAccountingOverrideDTO
+    public abstract class BaseBulkAccountingOverrideDTO
     {
         public string GrantNumber { get; set; }
         public DateTime? AsOfDate { get; set; }
 
-        [MaskAttribute(PropertyName = MaskableProperty.ParticipantId)]
+        [Mask(PropertyName = MaskableProperty.ParticipantId)]
         public string EquityHolderCode { get; set; }
 
-        [MaskAttribute(PropertyName = MaskableProperty.DisplayName)]
+        [Mask(PropertyName = MaskableProperty.DisplayName)]
         public string DisplayName { get; set; }
         public long? OptionId { get; set; }
         public long? AwardId { get; set; }

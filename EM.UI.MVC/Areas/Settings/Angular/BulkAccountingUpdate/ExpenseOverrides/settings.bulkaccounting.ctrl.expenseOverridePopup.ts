@@ -64,7 +64,7 @@
                 const uniqueExpensePeriodOverrides = this.getUniqueExpensePeriodOverrides(expensePeriodOverrides);
 
                 this.bulkAccountingService.createExpensePeriodOverrides(uniqueExpensePeriodOverrides)
-                    .then(createExpenseOverrideResult => this.handleSaveResponse(createExpenseOverrideResult))
+                    .then(createExpenseOverrideResult => this.handleSaveResponse(createExpenseOverrideResult, "added"))
                     .catch(createExpenseOverrideException => this.handleSaveError(createExpenseOverrideException))
                     .finally(() => this.isLoading = false);
             }
@@ -76,14 +76,14 @@
                     const expensePeriodOverrides = this.createExpensePeriodOverrides();
                     const uniqueExpensePeriodOverrides = this.getUniqueExpensePeriodOverrides(expensePeriodOverrides);
                     this.bulkAccountingService.updateExpensePeriodOverrides(uniqueExpensePeriodOverrides)
-                        .then(updateExpenseOverrideResult => this.handleSaveResponse(updateExpenseOverrideResult))
+                        .then(updateExpenseOverrideResult => this.handleSaveResponse(updateExpenseOverrideResult, "updated"))
                         .catch(updateExpenseOverrideException => this.handleSaveError(updateExpenseOverrideException))
                         .finally(() => this.isLoading = false);
                 }
                 else {
                     const expensePeriodOverrides = this.updateExpensePeriodOverrides();
                     this.bulkAccountingService.updateExpensePeriodOverrides(expensePeriodOverrides)
-                        .then(updateExpenseOverrideResult => this.handleSaveResponse(updateExpenseOverrideResult))
+                        .then(updateExpenseOverrideResult => this.handleSaveResponse(updateExpenseOverrideResult, "updated"))
                         .catch(updateExpenseOverrideException => this.handleSaveError(updateExpenseOverrideException))
                         .finally(() => this.isLoading = false);
                 }
@@ -122,10 +122,10 @@
             });
         }
 
-        private handleSaveResponse(expenseOverrideResult) {
+        private handleSaveResponse(expenseOverrideResult, message) {
             if (expenseOverrideResult.successful) {
                 this.newExpenseOverride = this.getNewExpenseOverride();
-                this.$uibModalInstance.close('saved');
+                this.$uibModalInstance.close(message);
             } else {
                 this.$uibModalInstance.close("error");
             }

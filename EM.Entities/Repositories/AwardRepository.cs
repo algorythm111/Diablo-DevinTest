@@ -1950,6 +1950,14 @@ namespace EM.Entities.Repositories
                 }
                 else
                 {
+                    bool isHybrid = context.EMS_RS_PERFHYBRID_SCHEDULES
+                     .Any(h => h.PERFSCHEDULEID == existingEntity.PERFSCHEDULEID);
+
+                    if (isHybrid)
+                    {
+                        DeleteHybridSchedules((int)existingEntity.PERFSCHEDULEID);
+                    }
+
                     context.EMS_RS_AWARDS.Remove(existingEntity);
                 }
             }
@@ -3181,6 +3189,31 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
+        public ISaveResult DeleteHybridSchedules(int performanceScheduleId)
+        {
+            var result = new SaveResult();
+
+            try
+            {
+                var oldHybridSchedules = context.EMS_RS_PERFHYBRID_SCHEDULES
+                    .Where(p => p.PERFSCHEDULEID == performanceScheduleId)
+                    .ToList();
+
+                if (oldHybridSchedules.Any())
+                {
+                    context.EMS_RS_PERFHYBRID_SCHEDULES.RemoveRange(oldHybridSchedules);
+                    result.RecordsChanged += context.SaveChanges();
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex, "Database error while deleting hybrid schedules: {ExceptionMessage}", ex.Message);
+                result.Errors.Add("Database error while deleting hybrid schedules");
+            }
+            return result;
+        }
+
+        [Trace]
         public ISaveResult SavePerformanceCycleParameter(PerformanceCycleParameter performanceCycleParameter,
             int companyId, int userId, bool createNew)
         {
@@ -3863,8 +3896,16 @@ namespace EM.Entities.Repositories
             }
             if (filters.ContainsKey("shareBalance") && filters["shareBalance"].Count > 0)
             {
-                var searchItem = filters["shareBalance"].FirstOrDefault().ToDecimal();
-                predicate = predicate.And(x => OracleFunctions.F_BS__EMS_GRANT_SHARE_BALANCE(x.GRANTID, asOfDate) == searchItem);
+                if (filters["shareBalance"].Count == 2 && filters["shareBalance"][0]?.Trim() == ">")
+                {
+                    var searchItem = filters["shareBalance"][1]?.Trim().ToDecimal();
+                    predicate = predicate.And(x => OracleFunctions.F_BS__EMS_GRANT_SHARE_BALANCE(x.GRANTID, asOfDate) > searchItem);
+                }
+                else
+                {
+                    var searchItem = filters["shareBalance"].FirstOrDefault().ToDecimal();
+                    predicate = predicate.And(x => OracleFunctions.F_BS__EMS_GRANT_SHARE_BALANCE(x.GRANTID, asOfDate) == searchItem);
+                }
             }
             if (filters.ContainsKey("exercisableShares") && filters["exercisableShares"].Count > 0)
             {
@@ -4330,9 +4371,17 @@ namespace EM.Entities.Repositories
             }
             if (filters.ContainsKey("shareBalance") && filters["shareBalance"].Count > 0)
             {
-                var searchItem = filters["shareBalance"].FirstOrDefault().ToDecimal();
-                //predicate = predicate.And(x => OracleFunctions.F_EMS_RS_SHARE_BALANCE(x.RSAWARDID, asOfDate, "N", "N") == searchItem);
-                predicate = predicate.And(x => OracleFunctions.F_EMS_RS_SHARE_OUTSTANDING(x.RSAWARDID, asOfDate) == searchItem);
+                if (filters["shareBalance"].Count == 2 && filters["shareBalance"][0]?.Trim() == ">")
+                {
+                    var searchItem = filters["shareBalance"][1]?.Trim().ToDecimal();
+                    predicate = predicate.And(x => OracleFunctions.F_EMS_RS_SHARE_OUTSTANDING(x.RSAWARDID, asOfDate) > searchItem);
+                }
+                else
+                {
+                    var searchItem = filters["shareBalance"].FirstOrDefault().ToDecimal();
+                    //predicate = predicate.And(x => OracleFunctions.F_EMS_RS_SHARE_BALANCE(x.RSAWARDID, asOfDate, "N", "N") == searchItem);
+                    predicate = predicate.And(x => OracleFunctions.F_EMS_RS_SHARE_OUTSTANDING(x.RSAWARDID, asOfDate) == searchItem);
+                }
             }
             if (filters.ContainsKey("exercisableShares") && filters["exercisableShares"].Count > 0)
             {
@@ -8284,7 +8333,9 @@ namespace EM.Entities.Repositories
                 PerfScheduleId = x.PERFSCHEDULEID,
                 //ShareBalance = OracleFunctions.F_EMS_RS_SHARE_BALANCE(x.RSAWARDID, asOfDate, "N", "N"),
                 ShareBalance = OracleFunctions.F_EMS_RS_SHARE_OUTSTANDING(x.RSAWARDID, asOfDate),
-                CancelledShares = OracleFunctions.F_EMS_RS_GET_SHARES_FORF(x.RSAWARDID, x.AWARDDATE.Value, asOfDate),
+                CancelledShares = OracleFunctions.F_EMS_RS_GET_SHARES_FORF(x.RSAWARDID, x.AWARDDATE.Value, asOfDate) + context.EMS_GRANT_TRANSFERS
+                        .Where(t => t.PARENTAWARDID == x.RSAWARDID)
+                        .Sum(t => (decimal?)t.DIVIDENDSTRANSFERRED) ?? 0,
                 VisibleToParticipant = x.SHOWPENDINGONPARTICIPANTPORTAL == "Y",
                 AutoGenerated =
                     context.EMS_PERF_SCHEDULES.Where(y => y.PERFSCHEDULEID == x.PERFSCHEDULEID)

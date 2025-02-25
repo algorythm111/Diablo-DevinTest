@@ -65,6 +65,8 @@
             "settingsUtilTermService",
         ];
 
+        private prorationSettings: ProrationSettings = null;
+
         constructor(
             private readonly $confirm: IConfirmFactory,
             private readonly $localStorage: LocalStorageService,
@@ -175,7 +177,7 @@
         };
 
         openProrationSettings = () => {
-            this.$uibModal.open({
+            const instance: ng.ui.bootstrap.IModalInstanceService = this.$uibModal.open({
                 templateUrl: '/em/Areas/Settings/Angular/Utilities/Termination/settings.util.term.proration.modal.tmpl.html',
                 controller: 'settingsUtilTermProrationController',
                 controllerAs: 'ctrl',
@@ -183,7 +185,11 @@
                 keyboard: false,
                 size: 'proration', //'xl-auto',
                 resolve: {},
-            })
+            });
+
+            instance.result.then((result: ProrationSettings) => {
+                this.prorationSettings = result;
+            });
         };
 
         onTermRuleActionChange = (): void => {

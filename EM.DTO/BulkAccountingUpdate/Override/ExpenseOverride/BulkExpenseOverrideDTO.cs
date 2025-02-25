@@ -1,0 +1,23 @@
+﻿using System.Collections.Generic;
+using EM.DTO.Awards;
+
+namespace EM.DTO.BulkAccountingUpdate.Override.ExpenseOverride
+{
+    /// <summary>
+    /// DTO for Bulk Expense Override
+    /// Includes masking of equityholder personal information
+    /// </summary>
+    public class BulkExpenseOverrideDTO : ExpenseOverrideDTO
+    {
+        [Mask(PropertyName = MaskableProperty.DisplayName)]
+        public string DisplayName { get; set; }
+        public string GrantNumber { get; set; }
+        [Mask(PropertyName = MaskableProperty.ParticipantId)]
+        public string EquityHolderCode { get; set; }
+        public int GrantId { get; set; }
+        public string GrantType { get; set; }
+        public string Currency { get; set; }
+
+    }
+
+}
