@@ -343,9 +343,9 @@ namespace EM.Entities.Repositories
                 .Distinct()
                 .ToListAsync();
 
-            optionAttributeValues = optionAttributeValues.Concat(awardAttributeValues).GroupBy(x => x.GrantAttributeValue).Select(g => g.First()).ToList();
-            
-            return optionAttributeValues.OrderBy(optionAttributeValue => optionAttributeValue.GrantAttributeValue).ToList();
+            optionAttributeValues.AddRange(awardAttributeValues);
+
+            return optionAttributeValues.Distinct(value => value.GrantAttributeValue).OrderBy(optionAttributeValue => optionAttributeValue.GrantAttributeValue).ToList();
         }
     }
 }
