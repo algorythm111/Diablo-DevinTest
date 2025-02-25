@@ -5,12 +5,14 @@ namespace EM.BusinessLogic.CustomImport
     public class ValidateCustomImportLayoutResult
     {
         public ValidateCustomImportLayoutResult(bool isValid, 
-            List<MappingField> missingCustomImportLayoutColumns, 
+            List<MappingField> missingCustomImportLayoutColumns,
+            List<string> invalidCustomImportLayoutColumnDateFormats,
             List<MappingField> nonNullableInvalidColumns, 
             bool isActionTypeValid, 
             bool isOperationTypeValid)
         {
             MissingCustomImportLayoutColumns = missingCustomImportLayoutColumns;
+            InvalidCustomImportLayoutColumnDateFormats = invalidCustomImportLayoutColumnDateFormats;
             NonNullableInvalidColumns = nonNullableInvalidColumns;
             IsActionTypeValid = isActionTypeValid;
             IsOperationTypeValid = isOperationTypeValid;
@@ -18,6 +20,8 @@ namespace EM.BusinessLogic.CustomImport
         }
 
         public List<MappingField> MissingCustomImportLayoutColumns { get; }
+
+        public List<string> InvalidCustomImportLayoutColumnDateFormats { get; }
 
         public List<MappingField> NonNullableInvalidColumns { get; }
 

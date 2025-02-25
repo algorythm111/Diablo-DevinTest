@@ -277,6 +277,11 @@ namespace EM.Services.Controllers
                 errorMessage += $" Missing required mapping fields: {String.Join(", ", validateCustomImportLayoutResult.MissingCustomImportLayoutColumns.Select(x => x.FieldName))}.";
             }
 
+            if (validateCustomImportLayoutResult.InvalidCustomImportLayoutColumnDateFormats.Any())
+            {
+                errorMessage += $" Invalid date formats: {String.Join(", ", validateCustomImportLayoutResult.InvalidCustomImportLayoutColumnDateFormats.Select(x => x))}.";
+            }
+
             if (validateCustomImportLayoutResult.NonNullableInvalidColumns.Any())
             {
                 errorMessage += $" Invalid mapping fields: {String.Join(", ", validateCustomImportLayoutResult.NonNullableInvalidColumns.Select(x => x.FieldName))}.";
