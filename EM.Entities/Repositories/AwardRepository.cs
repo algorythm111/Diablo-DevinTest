@@ -9108,8 +9108,8 @@ namespace EM.Entities.Repositories
                 if (entity.SERVICEPERIODBEGINDATE != null)
                     item.ServicePeriodBeginDate = entity.SERVICEPERIODBEGINDATE.Value;
                 if (entity.SERVICEPERIODENDDATE != null) item.ServicePeriodEndDate = entity.SERVICEPERIODENDDATE.Value;
-                if (entity.VESTINGDATE != null) item.VestingDate = entity.VESTINGDATE.Value;
-                if (entity.METRICNUMBER != null) item.MetricNumber = entity.METRICNUMBER.Value;
+                if (entity.VestingDate != null) item.VestingDate = entity.VestingDate.Value;
+                if (entity.MetricNumber != null) item.MetricNumber = entity.MetricNumber.Value;
                 item.AsOfDate = entity.ASOFDATE;
                 overrides.Add(item);
             }
@@ -9140,8 +9140,8 @@ namespace EM.Entities.Repositories
                 if (entity.SERVICEPERIODBEGINDATE != null)
                     item.ServicePeriodBeginDate = entity.SERVICEPERIODBEGINDATE.Value;
                 if (entity.SERVICEPERIODENDDATE != null) item.ServicePeriodEndDate = entity.SERVICEPERIODENDDATE.Value;
-                if (entity.VESTINGDATE != null) item.VestingDate = entity.VESTINGDATE.Value;
-                if (entity.METRICNUMBER != null) item.MetricNumber = entity.METRICNUMBER.Value;
+                if (entity.VestingDate != null) item.VestingDate = entity.VestingDate.Value;
+                if (entity.MetricNumber != null) item.MetricNumber = entity.MetricNumber.Value;
                 item.AsOfDate = entity.ASOFDATE;
                 overrides.Add(item);
             }

@@ -33,6 +33,7 @@
         public RSFairValueGridOptions = { columnDefs: [], data: [] };
 
         public fasOrIrsfExpenseRewrite = false;
+        public isPerformanceHybridEnabled = false;
 
         static readonly $inject = [
             "grantService",
@@ -52,6 +53,7 @@
             private readonly $localStorage: LocalStorageService,
         ) {
             this.fasOrIrsfExpenseRewrite = $localStorage.userProfileLocal.fasOrIrsfExpenseRewrite;
+            this.isPerformanceHybridEnabled = $localStorage.userProfileLocal.enabledHybridModel;
             this.setupDataForOverrides();
             // when refresh the page on Overrides tab, need this to listen on when the data is ready.
             this.$scope.$on('grantDataReady', () => this.setupDataForOverrides());
@@ -256,12 +258,12 @@
                 this.uiAlertsService.danger("Service End Date cannot be earlier than Service Period Begin Date.");
                 this.validationService.setFormDirty(activeForm);
             }
-            else if (this.grantService.grant.isPerformanceHybridEnabled
+            else if (this.isPerformanceHybridEnabled
                 && this.newServicePeriod.asOfDate.getTime() > this.newServicePeriod.vestingDate.getTime()) {
                 this.uiAlertsService.danger("As of Date cannot be greater than Vesting Date");
                 this.validationService.setFormDirty(activeForm);
             }            
-            else if (this.grantService.grant.isPerformanceHybridEnabled && this.grantService.grantLastVestDate
+            else if (this.isPerformanceHybridEnabled && this.grantService.grantLastVestDate
                 && (this.grantService.grantLastVestDate.getTime() < this.newServicePeriod.servicePeriodBeginDate.getTime()
                     || this.grantService.grantLastVestDate.getTime() < this.newServicePeriod.servicePeriodEndDate.getTime())) {
                 this.uiAlertsService.danger("Service Begin or End Date cannot be greater than Last Vest Date");
@@ -657,7 +659,7 @@
                     enableCellEdit: false,
                     type: "date",
                     minWidth: 150,
-                    visible: this.grantService.grant.isPerformanceHybridEnabled,
+                    visible: this.isPerformanceHybridEnabled,
                 },
                 {
                     field: "metricNumber",
@@ -667,8 +669,8 @@
                     filterCellFiltered: true,
                     type: "number",
                     minWidth: 100,
-                    visible: this.grantService.grant.isPerformanceHybridEnabled && ['PSSB', 'PSSH', 'PSSM', 'PSUB', 'PSUH', 'PSUM',
-                            'CPSUM', 'CPSUH', 'CPSUM', 'PNQ'].includes(this.grantService.grant.awardType),
+                    visible: this.isPerformanceHybridEnabled && ['PSSB', 'PSSH', 'PSSM', 'PSUB', 'PSUH', 'PSUM',
+                        'CPSUM', 'CPSUH', 'CPSUM', 'PNQ'].includes(this.grantService.grant.awardType),
                 },
                 {
                     field: 'recognizeUnamortizedExpenseStraightline',
@@ -697,7 +699,7 @@
                     },
                     filterCellFiltered: true,
                     minWidth: 500,
-                    visible: !this.grantService.grant.isPerformanceHybridEnabled,
+                    visible: !this.isPerformanceHybridEnabled,
                 }
             ] as uiGrid.IColumnDef[];
         }

@@ -32,10 +32,10 @@ namespace EM.Entities.Awards.Configurations
                 .IsFixedLength()
                 .IsUnicode(false);
 
-            Property(v => v.METRICNUMBER)
+            Property(v => v.MetricNumber)
                 .HasColumnName(METRIC_NUMBER);
 
-            Property(v => v.VESTINGDATE)
+            Property(v => v.VestingDate)
                 .HasColumnName(VESTING_DATE);
 
         }
