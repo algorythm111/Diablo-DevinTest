@@ -125,6 +125,10 @@
             const updateExpensePeriodOverridesPromise = this.bulkAccountingGateway.updateExpensePeriodOverrides(updateexpensePeriodOverrides);
             return updateExpensePeriodOverridesPromise;
         }
+        public deleteExpenseOverrides(expenseOverridesToDelete) {
+            const deleteExpenseOverridesPromise = this.bulkAccountingGateway.deleteExpenseOverrides(expenseOverridesToDelete);
+            return deleteExpenseOverridesPromise;
+        }
 
         public UpdateGrantInfo(grantIds) {
             return this.bulkAccountingGateway.UpdateGrantInfo(grantIds);

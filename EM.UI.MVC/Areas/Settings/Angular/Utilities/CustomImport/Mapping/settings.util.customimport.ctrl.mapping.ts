@@ -25,6 +25,14 @@
             'uiAlertsService'
         ];
 
+        public readonly dateFormats = [
+            'M/d/yyyy',
+            'M/d/yyyy h:mm:ss tt',
+            'yyyyMMdd',
+            'MMM dd yyyy h:mm:ss tt',
+            'MMM dd yyyy h:mm:ss tt'
+        ];
+
         constructor(
             private $stateParams: StateParams,
             private utilitiesMainSvc: utilities.MainUtilitiesService,
@@ -38,7 +46,7 @@
             this.fields = this.$stateParams.fields;
             this.tableRows = this.fields.map(field => ({
                 fieldName: field,
-                updateWithNull: false
+                updateWithNull: false,
             } as TableRow));
             this.fileType = this.$stateParams.fileType;
             this.file = this.$stateParams.file;
@@ -151,8 +159,9 @@
                     });
                     let getMappingFieldsResponse = await this.customImportGateway.getMappingFields(this.fileType.id);
                     let equityHolderAttributes = await this.equityHolderAttributeSvc.getEquityHolderAttributes();
+
                     this.mappingFields = getMappingFieldsResponse.value;
-                    this.equityHolderAttributeMappingField = equityHolderAttributes .data;
+                    this.equityHolderAttributeMappingField = equityHolderAttributes.data.sort((a, b) => a.name.localeCompare(b.name)); // Needed to override default sort by DisplayOrder to aphabeticall order only for CustomImports
                 } catch (e) {
                     this.uiAlertsService.createErrorAlert(e);
                 } finally {
@@ -199,6 +208,14 @@
                 errorMessages.push('Participant Attribute fields must be unique');
             }
 
+            //Validate Missing Date Formats
+
+            const dateMappingFields = this.tableRows.filter(x => x.selectedMappingField && x.selectedMappingField.type === 'D');
+            const missingFormatDateFields = dateMappingFields.filter(x => !x.format);
+
+            if (missingFormatDateFields.length > 0)
+                errorMessages.push(`Missing date format for mapping fields: ${missingFormatDateFields.map(x => x.fieldName).join(', ')}`);         
+
             // Validate Required Fields
             const requiredColumns = this.mappingFields.filter(x => x.requirementType === RequirementType.Key || x.requirementType === RequirementType.NotNull);
 
@@ -237,7 +254,8 @@
                         title: x.fieldName,
                         updateWithNull: x.updateWithNull,
                         isEquityHolderAttribute: x.selectedMappingField.isEquityHolderAttribute,
-                        equityHolderAttributeId: x.selectedEquityHoldeAttributeMappingField?.id
+                        equityHolderAttributeId: x.selectedEquityHoldeAttributeMappingField?.id,
+                        format: x.format
                     };
                 }),
                 actionType: this.action

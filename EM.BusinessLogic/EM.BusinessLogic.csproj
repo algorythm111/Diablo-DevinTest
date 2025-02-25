@@ -350,11 +350,12 @@
     <Compile Include="Awards\Validation\PlanProvisionOverrideValidator.cs" />
     <Compile Include="BackgroundJobs\INextGenBackgroundJobs.cs" />
     <Compile Include="BulkAccountingUpdate\BulkCancellationExpenseTreatmentToUpdate.cs" />
-    <Compile Include="BulkAccountingUpdate\BulkExpenseOverride.cs" />
+    <Compile Include="BulkAccountingUpdate\Override\ExpenseOverride\BulkExpenseOverride.cs" />
     <Compile Include="BulkAccountingUpdate\BulkGrantInfo.cs" />
     <Compile Include="BulkAccountingUpdate\BulkGrantInfoToUpdate.cs" />
     <Compile Include="BulkAccountingUpdate\Override\CancellationExpenseTreatment\CancellationExpenseTreatment.cs" />
     <Compile Include="BulkAccountingUpdate\Override\BaseBulkAccountingOverride.cs" />
+    <Compile Include="BulkAccountingUpdate\Override\ExpenseOverride\BulkExpenseOverrideDelete.cs" />
     <Compile Include="BulkAccountingUpdate\Override\ServicePeriod.cs" />
     <Compile Include="BulkAccountingUpdate\Override\Validation\BulkExpenseOverrrideUpdateValidator.cs" />
     <Compile Include="BulkAccountingUpdate\Validation\BulkCancellationExpenseTreatmentUpdateValidator.cs" />
@@ -449,6 +450,7 @@
     <Compile Include="GrantAttribute\Validation\GrantAttributeValidator.cs" />
     <Compile Include="Interfaces\IBulkAccountingUpdateRepository.cs" />
     <Compile Include="Interfaces\IBulkAccountingUpdateService.cs" />
+    <Compile Include="Interfaces\IExpenseOverrideRepository.cs" />
     <Compile Include="Interfaces\IGrantAttributeMappingRepository.cs" />
     <Compile Include="Interfaces\IGrantAttributeRepository.cs" />
     <Compile Include="Interfaces\IGrantAttributeService.cs" />
@@ -465,6 +467,7 @@
     <Compile Include="Interfaces\Logi\ILogiProjectService.cs" />
     <Compile Include="Interfaces\Persistence\ICustomImportsRepository.cs" />
     <Compile Include="Interfaces\Persistence\IFieldLevelRestrictionFilter.cs" />
+    <Compile Include="Interfaces\Persistence\IGrantCancellationRepository.cs" />
     <Compile Include="Interfaces\Persistence\IGrantNumberRepository.cs" />
     <Compile Include="Interfaces\Persistence\ILogiReportRepository.cs" />
     <Compile Include="Interfaces\Logi\ILogiGroupRepository.cs" />

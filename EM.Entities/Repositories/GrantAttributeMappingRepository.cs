@@ -326,7 +326,6 @@ namespace EM.Entities.Repositories
                             && optionAttributeValue.GrantAttributeId == grantAttributeId)
                 .Select(optionAttributeValue => new GrantAttributeValuesMappingResult
                 {
-                    CompanyId = (long)optionAttributeValue.CompanyId,
                     GrantAttributeValue = optionAttributeValue.GrantAttributeValue
                 })
                 .Distinct()
@@ -339,7 +338,6 @@ namespace EM.Entities.Repositories
                             && grantAttributeValue.GrantAttributeId == grantAttributeId)
                 .Select(grantAttributeValue => new GrantAttributeValuesMappingResult
                 {
-                    CompanyId = (long)grantAttributeValue.CompanyId,
                     GrantAttributeValue = grantAttributeValue.GrantAttributeValue
                 })
                 .Distinct()
@@ -347,7 +345,7 @@ namespace EM.Entities.Repositories
 
             optionAttributeValues.AddRange(awardAttributeValues);
 
-            return optionAttributeValues.OrderBy(optionAttributeValue => optionAttributeValue.GrantAttributeValue).ToList();
+            return optionAttributeValues.Distinct(value => value.GrantAttributeValue).OrderBy(optionAttributeValue => optionAttributeValue.GrantAttributeValue).ToList();
         }
     }
 }

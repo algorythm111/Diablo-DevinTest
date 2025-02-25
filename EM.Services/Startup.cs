@@ -260,7 +260,11 @@ namespace EM.Services
 
             collection.AddScoped<IGrantAttributeRepository, GrantAttributeRepository>();
             collection.AddScoped<IGrantAttributeMappingRepository, GrantAttributeMappingRepository>();
+
+            //Bulk Accounting Update
             collection.AddScoped<IBulkAccountingUpdateRepository, BulkAccountingUpdateRepository>();
+            collection.AddScoped<IGrantCancellationRepository, GrantCancellationRepository>();
+            collection.AddScoped<IExpenseOverrideRepository, ExpenseOverrideRepository>();
 
 
 

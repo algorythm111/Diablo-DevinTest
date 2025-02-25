@@ -3,7 +3,7 @@
 
         public readonly spinner = { active: false };
         public readonly selectedRows = [];
-        public readonly dataSourcePromise = this.participantSvc.getAllGrantsList(this.equityHolder.id);
+        public readonly dataSourcePromise = this.participantSvc.getAllGrantsWithOutstandingSharesList(this.equityHolder.id);
         public readonly dataTransformer: (origData: any) => any;
 
         public readonly columnDefs = [

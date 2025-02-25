@@ -68,7 +68,7 @@
 }
 
 .grant-grid {
-    height: 250px;
+    height: auto !important;
 }
 
 .grant-grid-more-height {
@@ -76,8 +76,8 @@
 }
 
 .grant-grid .ui-grid-viewport {
-    /* row height is 40. Displays max 10 rows */
-    max-height: 440px;
+    /*display all rows*/
+    height: auto !important;
 }
 
 .grant-grid-more-height .ui-grid-viewport {
@@ -250,213 +250,213 @@
     margin-bottom: 0px;
 }
 
-/* shares granted and grant price labels needs to be wider to fit the proper size at large viewport */
+    /* shares granted and grant price labels needs to be wider to fit the proper size at large viewport */
 
-@media (min-width: 1200px) {
-    .shares-granted-width {
-        width: 11.333333%;
+    @media (min-width: 1200px) {
+        .shares-granted-width {
+            width: 11.333333%;
+        }
     }
-}
 
-@media (min-width: 1200px) {
-    .grant-price-width {
-        width: 8.333333%;
+    @media (min-width: 1200px) {
+        .grant-price-width {
+            width: 8.333333%;
+        }
     }
-}
 
-@media (max-width: 1199px) {
-    .grants-new-select-title {
-        width: 7.3333%;
-        margin-bottom: 0px;
+    @media (max-width: 1199px) {
+        .grants-new-select-title {
+            width: 7.3333%;
+            margin-bottom: 0px;
+        }
     }
-}
 
-@media (min-width: 1200px) {
-    .grant-datepicker {
-        width: 13.333333%;
+    @media (min-width: 1200px) {
+        .grant-datepicker {
+            width: 13.333333%;
+        }
     }
-}
 
-@media (min-width: 1200px) {
-    .grant-error-information {
-        width: 32.333333%;
+    @media (min-width: 1200px) {
+        .grant-error-information {
+            width: 32.333333%;
+        }
     }
-}
 
-.grant-equityholder-divider {
-    margin-bottom: 15px;
-    border-bottom: 1px solid #eee;
-}
+    .grant-equityholder-divider {
+        margin-bottom: 15px;
+        border-bottom: 1px solid #eee;
+    }
 
-.grant-datepicker, .grant-shares-granted {
-    min-width: 160px;
-}
+    .grant-datepicker, .grant-shares-granted {
+        min-width: 160px;
+    }
 
-/* decreased padding on confirm grants page between the input forms to allow space for all information */
-.decreased-padding {
-    padding-left: 8px;
-    padding-right: 8px;
-}
+    /* decreased padding on confirm grants page between the input forms to allow space for all information */
+    .decreased-padding {
+        padding-left: 8px;
+        padding-right: 8px;
+    }
 
-.grants-new-longer-input .form-control {
-    padding-right: 0px;
-}
+    .grants-new-longer-input .form-control {
+        padding-right: 0px;
+    }
 
-.grants-new-confirm-alert {
-    margin-left: 20%;
-    margin-right: 20%;
-}
+    .grants-new-confirm-alert {
+        margin-left: 20%;
+        margin-right: 20%;
+    }
 
-.grant-detail-column-wrap .ui-grid-header-cell .ui-grid-cell-contents {
-    height: 48px;
-    white-space: normal;
-    -ms-text-overflow: clip;
-    -o-text-overflow: clip;
-    text-overflow: clip;
-    overflow: visible;
-}
+    .grant-detail-column-wrap .ui-grid-header-cell .ui-grid-cell-contents {
+        height: 66px;
+        white-space: normal;
+        -ms-text-overflow: clip;
+        -o-text-overflow: clip;
+        text-overflow: clip;
+        overflow: visible;
+    }
 
-.grant-expand-icon {
-    font-size: 24px;
-    color: #93a6af;
-    margin-top: 2px;
-}
+    .grant-expand-icon {
+        font-size: 24px;
+        color: #93a6af;
+        margin-top: 2px;
+    }
 
-input[type="text"].grants-new-errorinfo {
-    /*stretch grant error to edge of screen*/
-    width: 109.5%;
-}
+    input[type="text"].grants-new-errorinfo {
+        /*stretch grant error to edge of screen*/
+        width: 109.5%;
+    }
 
-.grant-col-sm-1-3 {
-    width: 10.833329%;
-    padding-left: 5px;
-    padding-right: 5px;
-    float: left;
-}
+    .grant-col-sm-1-3 {
+        width: 10.833329%;
+        padding-left: 5px;
+        padding-right: 5px;
+        float: left;
+    }
 
-.grant-col-sm-1-7 {
-    width: 14.861111833333333333333333333333%;
-    padding-left: 5px;
-    padding-right: 5px;
-    float: left;
-}
+    .grant-col-sm-1-7 {
+        width: 14.861111833333333333333333333333%;
+        padding-left: 5px;
+        padding-right: 5px;
+        float: left;
+    }
 
-.grant-col-sm-1-8 {
-    width: 10.833329%;
-    padding-left: 5px;
-    padding-right: 5px;
-    float: left;
-}
+    .grant-col-sm-1-8 {
+        width: 10.833329%;
+        padding-left: 5px;
+        padding-right: 5px;
+        float: left;
+    }
 
-.grant-col-sm-7-8 {
-    width: 12.738095857142857142857142857143%;
-    padding-left: 5px;
-    padding-right: 5px;
-    float: left;
-}
+    .grant-col-sm-7-8 {
+        width: 12.738095857142857142857142857143%;
+        padding-left: 5px;
+        padding-right: 5px;
+        float: left;
+    }
 
-.grant-col-8-8 {
-    width: 12.5%;
-    padding-left: 10px;
-    padding-right: 10px;
-    float: left;
-}
+    .grant-col-8-8 {
+        width: 12.5%;
+        padding-left: 10px;
+        padding-right: 10px;
+        float: left;
+    }
 
-.grant-col-10-10 {
-    width: 10%;
-    padding-left: 4px;
-    padding-right: 4px;
-    float: left;
-}
+    .grant-col-10-10 {
+        width: 10%;
+        padding-left: 4px;
+        padding-right: 4px;
+        float: left;
+    }
 
-.grant-col-1-10 {
-    width: 6%;
-    padding-left: 5px;
-    padding-right: 5px;
-    float: left;
-}
+    .grant-col-1-10 {
+        width: 6%;
+        padding-left: 5px;
+        padding-right: 5px;
+        float: left;
+    }
 
-.grant-col-2-10 {
-    width: 11%;
-    padding-left: 5px;
-    padding-right: 5px;
-    float: left;
-}
+    .grant-col-2-10 {
+        width: 11%;
+        padding-left: 5px;
+        padding-right: 5px;
+        float: left;
+    }
 
-.addon-with-datepicker {
-    padding-left: 0px;
-    margin-top: 10px;
-    margin-left: -15px;
-}
+    .addon-with-datepicker {
+        padding-left: 0px;
+        margin-top: 10px;
+        margin-left: -15px;
+    }
 
-.readonly-enabled {
-    cursor: not-allowed;
-    opacity: 0.5
-}
+    .readonly-enabled {
+        cursor: not-allowed;
+        opacity: 0.5
+    }
 
-.accordion-label-text {
-    color: #8392a5;
-    font-size: 12px;
-}
+    .accordion-label-text {
+        color: #8392a5;
+        font-size: 12px;
+    }
 
-.accordion-value-text {
-    font-size: 14px;
-    font-weight: bold;
-}
+    .accordion-value-text {
+        font-size: 14px;
+        font-weight: bold;
+    }
 
-.grant-accordion {
-    padding-right: 64px;
-}
+    .grant-accordion {
+        padding-right: 64px;
+    }
 
-.flex-container {
-    display: flex;
-}
+    .flex-container {
+        display: flex;
+    }
 
-.accordion-heading {
-    justify-content: space-between;
-}
+    .accordion-heading {
+        justify-content: space-between;
+    }
 
-.accordion-dropdown-glyphicon {
-    justify-content: right;
-}
+    .accordion-dropdown-glyphicon {
+        justify-content: right;
+    }
 
-.accordion-heading-left-content {
-    padding-right: 24px;
-}
+    .accordion-heading-left-content {
+        padding-right: 24px;
+    }
 
-.accordion-heading-right-content {
-    padding-right: 132px;
-}
+    .accordion-heading-right-content {
+        padding-right: 132px;
+    }
 
-.vesting-segment-header {
-    padding-bottom: 25px;
-}
+    .vesting-segment-header {
+        padding-bottom: 25px;
+    }
 
-.transaction {
-    border-top: 1px solid #ddd;
-    padding: 15px 0;
-}
+    .transaction {
+        border-top: 1px solid #ddd;
+        padding: 15px 0;
+    }
 
-.transaction:first-child {
-    border-top: none;
-}
+    .transaction:first-child {
+        border-top: none;
+    }
 
-.transaction .header {
-    display: flex;
-    align-items: center;
-    font-weight: bold;
-}
+    .transaction .header {
+        display: flex;
+        align-items: center;
+        font-weight: bold;
+    }
 
-.transfer-body {
-    font-family: Arial, sans-serif;
-    line-height: 1.6;
-    margin: 20px;
-    background-color: white;
-    max-height: 500px !important;
-    overflow-x: hidden !important;
-    overflow-y: auto !important;
-}
-.transfer-icon {
-    margin-right: 8px;
-    font-size: 150%;
-}
+    .transfer-body {
+        font-family: Arial, sans-serif;
+        line-height: 1.6;
+        margin: 20px;
+        background-color: white;
+        max-height: 500px !important;
+        overflow-x: hidden !important;
+        overflow-y: auto !important;
+    }
+    .transfer-icon {
+        margin-right: 8px;
+        font-size: 150%;
+    }
