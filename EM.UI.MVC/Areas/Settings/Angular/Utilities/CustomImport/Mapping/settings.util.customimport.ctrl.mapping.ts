@@ -177,14 +177,6 @@
             });
         }
 
-        private isValidDateFormat(formatStr: string): boolean {
-
-            if (this.dateFormats.find(x => x === formatStr))
-                return true;
-            var formattedDate = moment().format(formatStr);
-            return moment(formattedDate).isValid();
-        }
-
         private validateLayout(): ValidateResult {
             let errorMessages = [];
 
@@ -216,19 +208,13 @@
                 errorMessages.push('Participant Attribute fields must be unique');
             }
 
-            //Validate for format on date mapping fields
+            //Validate Missing Date Formats
 
             const dateMappingFields = this.tableRows.filter(x => x.selectedMappingField && x.selectedMappingField.type === 'D');
             const missingFormatDateFields = dateMappingFields.filter(x => !x.format);
 
             if (missingFormatDateFields.length > 0)
-                errorMessages.push(`Missing date format for mapping fields: ${missingFormatDateFields.map(x => x.fieldName).join(', ')}`);
-            
-            const incorrectFormatDateFields = dateMappingFields.filter(x => !this.isValidDateFormat(x.format));
-
-            if (incorrectFormatDateFields.length > 0)
-                errorMessages.push(`Invalid date format for mapping fields: ${incorrectFormatDateFields.map(x => x.fieldName).join(', ')}`);
-           
+                errorMessages.push(`Missing date format for mapping fields: ${missingFormatDateFields.map(x => x.fieldName).join(', ')}`);         
 
             // Validate Required Fields
             const requiredColumns = this.mappingFields.filter(x => x.requirementType === RequirementType.Key || x.requirementType === RequirementType.NotNull);

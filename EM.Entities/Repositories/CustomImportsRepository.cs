@@ -19,6 +19,10 @@ using System.Threading.Tasks;
 using EM.BusinessLogic.CustomImport.Enums;
 using LinqKit;
 using EM.BusinessLogic.DomainServices;
+using EM.DTO.Logi;
+using Syncfusion.Pdf.Parsing;
+using System.Globalization;
+using Newtonsoft.Json.Linq;
 
 namespace EM.Entities.Repositories
 {
@@ -360,21 +364,34 @@ namespace EM.Entities.Repositories
 
             try
             {
-                var requiredColumns = await context.EMS_CIMP_COLUMNS
-                    .Where(x => x.CIMPFILETYPEID == customImportLayout.FileTypeId && (x.REQUIREMENTTYPE == RequirementTypeConstants.Key || x.REQUIREMENTTYPE == RequirementTypeConstants.NotNull || x.REQUIREMENTTYPE == RequirementTypeConstants.OptionalOnInsertButNotNullOnUpdate))
+                var columns = await context.EMS_CIMP_COLUMNS
+                    .Where(x => x.CIMPFILETYPEID == customImportLayout.FileTypeId)
                     .Select(x => new MappingField
                     {
                         Id = (int)x.CIMPCOLUMNID,
                         FieldName = x.DISPLAYNAME,
                         Type = x.DATATYPE,
                         RequirementType = x.REQUIREMENTTYPE
-                    }).ToListAsync();
+                    })
+                    .ToListAsync();
+
+                var requiredColumns = columns
+                    .Where(x => x.RequirementType == RequirementTypeConstants.Key || x.RequirementType == RequirementTypeConstants.NotNull || x.RequirementType == RequirementTypeConstants.OptionalOnInsertButNotNullOnUpdate);
+                var dateColumns = columns.Where(x => x.Type == "D");
 
                 var missingCustomImportLayoutColumns = new List<MappingField>();
+                var invalidCustomImportLayoutColumnDateFormats = new List<string>();
 
                 var keyMappingFields = requiredColumns.Where(x => x.RequirementType == RequirementTypeConstants.Key);
                 var missingKeyMappingFields = keyMappingFields.Where(x => customImportLayout.LayoutColumns.All(column => column.ColumnId != x.Id));
                 missingCustomImportLayoutColumns.AddRange(missingKeyMappingFields);
+                var dateLayoutColumns = customImportLayout.LayoutColumns.Where(x => dateColumns.Any(column => column.Id == x.ColumnId));
+
+                foreach (var item in dateLayoutColumns)
+                {
+                    if (!DateTime.TryParseExact(DateTime.Now.ToString(item.Format), item.Format, CultureInfo.InvariantCulture, DateTimeStyles.None, out _))
+                        invalidCustomImportLayoutColumnDateFormats.Add(item.Title);
+                }
 
                 if (customImportLayout.OperationType == CustomImportOperationType.Insert)
                 {
@@ -393,6 +410,7 @@ namespace EM.Entities.Repositories
                 var isOperationTypeValid = configs.Any(x => x.CONFIGCODE == operationTypeConfigCode && x.ENABLED == "Y");
 
                 if (!missingCustomImportLayoutColumns.Any() &&
+                    !invalidCustomImportLayoutColumnDateFormats.Any() &&
                     !nonNullableInvalidColumns.Any() &&
                     isActionTypeValid &&
                     isOperationTypeValid)
@@ -400,7 +418,7 @@ namespace EM.Entities.Repositories
                     isValid = true;
                 }
 
-                return new ValidateCustomImportLayoutResult(isValid, missingCustomImportLayoutColumns, nonNullableInvalidColumns, isActionTypeValid, isOperationTypeValid);
+                return new ValidateCustomImportLayoutResult(isValid, missingCustomImportLayoutColumns, invalidCustomImportLayoutColumnDateFormats, nonNullableInvalidColumns, isActionTypeValid, isOperationTypeValid);
             }
             catch (Exception ex)
             {
