@@ -7919,6 +7919,7 @@ namespace EM.Entities.Repositories
                     stockOption.Prefix = entity.Prefix;
                     stockOption.Suffix = entity.Suffix;
                     stockOption.ShareBalance = stockOption.ShareBalance - stockOption.TransferOut.ToDecimal();
+                    stockOption.GrantStatus = awardTranslator.TranslateGrantStatusWithShareBalance(entity.GrantStatus, stockOption.ShareBalance);
                     stockOption.ExerciseExpirationDate = entity.ExerciseExpirationDate;
                     stockOption.ISO422ID = entity.ISO422ID;
                     if (entity.OptionExpirationDate.HasValue)
