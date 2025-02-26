@@ -87,7 +87,7 @@ namespace settings.bulkAccountingUpdate {
                 if (result == 'saved') {
                     this.callingDataSourcePromiseFunction(this.bulkAccountingService.getServicePeriodOverrides(this.$sessionStorage.grantIds));
                     this.uiAlertService.clearAlerts();
-                    this.uiAlertService.addSuccess("Bulk Update Successful.")
+                    this.uiAlertService.addSuccess("Cancellation Expense Treatment Updated Successfully.")
                 } else {
                     for (let warn of result.split('|')) {
                         this.uiAlertService.addWarning(warn);
