@@ -32,6 +32,7 @@ namespace EM.Entities.Awards
             EMS_RS_AWARD_BANKING = new HashSet<EMS_RS_AWARD_BANKING>();
             EMS_OPTION_DTA_BALANCE = new HashSet<EMS_OPTION_DTA_BALANCE>();
             EMS_GRANT_ATTRIBUTE_OPTION_GRANTS = new HashSet<EMS_GRANT_ATTRIBUTE_OPTION_GRANT>();
+            EMS_GRANT_TRANSFERS_OPTIONS = new HashSet<EMS_GRANT_TRANSFER>();
         }
 
         public decimal? COMPANYID { get; set; }
@@ -300,5 +301,6 @@ namespace EM.Entities.Awards
         [ForeignKey(nameof(GRANTPACKAGECODEID))]
         public virtual BS__LOOKUP_VALUE BS__LOOKUP_VALUE { get; set; }
         public virtual BS__LOOKUP_VALUE TaxGroup { get; set; }
+        public virtual ICollection<EMS_GRANT_TRANSFER> EMS_GRANT_TRANSFERS_OPTIONS { get; set; }
     }
 }
