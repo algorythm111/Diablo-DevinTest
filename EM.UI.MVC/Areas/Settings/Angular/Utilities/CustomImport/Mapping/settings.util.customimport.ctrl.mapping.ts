@@ -295,7 +295,7 @@
 
         private validateFileNameTemplate(): boolean {
             const regex = /^[^\\\/:*?"<>|]+\.[^\\\/:*?"<>|]+$/;
-            const templateWithoutPlaceholders = this.selectedFile.fileNameTemplate.replace(/%[^%]+%/g, 'placeholder');
+            const templateWithoutPlaceholders = this.fileNameTemplate.replace(/%[^%]+%/g, 'placeholder');
             return regex.test(templateWithoutPlaceholders);
         }
 
