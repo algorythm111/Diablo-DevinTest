@@ -37,34 +37,34 @@ namespace settings.bulkAccountingUpdate {
                 field: 'grantNumber', displayName: 'GRANT NUMBER', visible: true
             },
             {
-                field: "vestDate", displayName: "Vest Date", enableColumnMenu: false, cellFilter: "companyDate", filterCellFiltered: true, cellClass: 'grid-align-center', type: "date", visible: true
+                field: "vestDate", displayName: "VEST DATE", enableColumnMenu: false, cellFilter: "companyDate", filterCellFiltered: true, cellClass: 'grid-align-center', type: "date", visible: true
             },
             {
-                field: "transanctionNumber", displayName: "Transaction Number", enableColumnMenu: false, type: "number", cellClass: 'grid-align-number-right', visible: true
+                field: "transanctionNumber", displayName: "TRANSACTION NUMBER", enableColumnMenu: false, type: "number", cellClass: 'grid-align-number-right', visible: true
             },
             {
-                field: "clientSequenceNumber", displayName: "Client Seq. Number", enableColumnMenu: false, cellClass: 'grid-align-number-right', visible: true
+                field: "clientSequenceNumber", displayName: "CLIENT SEQ. NUMBER", enableColumnMenu: false, cellClass: 'grid-align-number-right', visible: true
             },
             {
-                field: "cancellationDate", displayName: "Cancellation Date", enableColumnMenu: false, cellFilter: "companyDate", filterCellFiltered: true, cellClass: 'grid-align-center', type: "date", visible: true
+                field: "cancellationDate", displayName: "CANCELLATION DATE", enableColumnMenu: false, cellFilter: "companyDate", filterCellFiltered: true, cellClass: 'grid-align-center', type: "date", visible: true
             },
             {
-                field: "sharesCancelled", displayName: "Shares Cancelled", enableColumnMenu: false, type: "number", cellClass: 'grid-align-number-right', visible: true, cellFilter: this.formatShareNumber
+                field: "sharesCancelled", displayName: "SHARES CANCELLED", enableColumnMenu: false, type: "number", cellClass: 'grid-align-number-right', visible: true, cellFilter: this.formatShareNumber
             },
             {
-                field: "deSharesCancelled", displayName: "DE Shares Cancelled", enableColumnMenu: false, type: "number", cellClass: 'grid-align-number-right', visible: true, cellFilter: this.formatShareNumber
+                field: "deSharesCancelled", displayName: "DE SHARES CANCELLED", enableColumnMenu: false, type: "number", cellClass: 'grid-align-number-right', visible: true, cellFilter: this.formatShareNumber
             },
             {
-                field: "cancellationReason", displayName: "Reason", enableColumnMenu: false, visible: true
+                field: "cancellationReason", displayName: "REASON", enableColumnMenu: false, visible: true
             },
             {
-                field: "expenseTreatment", displayName: "Expense Treatment", enableColumnMenu: false, visible: true
+                field: "expenseTreatment", displayName: "EXPENSE TREATMENT", enableColumnMenu: false, visible: true
             },
             {
-                field: "effectiveDate", displayName: "Effective Date", enableColumnMenu: false, cellFilter: "companyDate", filterCellFiltered: true, cellClass: 'grid-align-center', type: "date"
+                field: "effectiveDate", displayName: "EFFECTIVE DATE", enableColumnMenu: false, cellFilter: "companyDate", filterCellFiltered: true, cellClass: 'grid-align-center', type: "date"
             },
             {
-                field: "cancellationId", displayName: "cancellationId", visible:false, removeFromAvailable:true
+                field: "cancellationId", displayName: "CANCELLATION ID", visible:false, removeFromAvailable:true
             },
         ];
         
@@ -104,7 +104,8 @@ namespace settings.bulkAccountingUpdate {
             }).result.then((updatedData) => {
                 if (updatedData) {
                 this.callingDataSourcePromiseFunction(this.bulkAccountingService.getCancellationExpenseTreatment(this.$sessionStorage.grantIds));
-                this.uiAlertService.clearAlerts();
+                    this.uiAlertService.clearAlerts();
+                    this.uiAlertService.addSuccess("Bulk Update Successful.")
                 }
             }).finally(() => {
             });
