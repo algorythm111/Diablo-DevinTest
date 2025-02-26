@@ -25,6 +25,8 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         /// </summary>
         /// <param name="bulkCancellationExpenseTreatmentToUpdate"></param>
         /// <param name="cancellationIds"></param>
+        /// <param name="userId"></param>
+        /// <param name="companyId"></param>
         /// <returns></returns>
         Task<ISaveResult> UpdateCancellationExpenseTreatmentAsync(BulkCancellationExpenseTreatmentToUpdate bulkCancellationExpenseTreatmentToUpdate, long[] cancellationIds, long companyId, int userId);
 

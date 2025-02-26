@@ -132,12 +132,14 @@ namespace EM.Entities.Repositories
             var option_cancellations = await context.EMS_OPTION_CANCELLATIONS
                 .Where(optionCancellation => optionCancellation.BS__EMS_OPTION_GRANT.COMPANYID == companyId && cancellationIds.Contains((long)optionCancellation.TRANSACTIONID))
                 .ToListAsync();
+            var systemDateTime= DateTime.Now;
+
             if (option_cancellations.Any())
             {
                 option_cancellations.ForEach(c =>
                 {
                     c.TRANSACTIONCODE = expenseTreatment;
-                    c.LASTMODDATETIME = DateTime.Now;
+                    c.LASTMODDATETIME = systemDateTime;
                     c.LASTMODUSERID = userId;
                 });
 
@@ -151,7 +153,7 @@ namespace EM.Entities.Repositories
                 award_cancellations.ForEach(c =>
                 {
                     c.CANCELLATIONREASON = expenseTreatment;
-                    c.LASTMODDATETIME = DateTime.Now;
+                    c.LASTMODDATETIME = systemDateTime;
                     c.LASTMODUSERID = userId;
                 });
             }
