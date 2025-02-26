@@ -56,7 +56,8 @@ namespace admin.status {
 
         private validateFileNameTemplate(): boolean {
             const regex = /^[^\\\/:*?"<>|]+\.[^\\\/:*?"<>|]+$/;
-            return regex.test(this.selectedFile.fileNameTemplate);
+            const templateWithoutPlaceholders = this.selectedFile.fileNameTemplate.replace(/%[^%]+%/g, 'placeholder');
+            return regex.test(templateWithoutPlaceholders);
         }
     }
     (function () {
