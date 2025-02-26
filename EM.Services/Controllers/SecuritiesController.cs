@@ -20,10 +20,8 @@ using System.Web.Http;
 using System.Web.Http.Description;
 using Datadog.Trace.Annotations;
 using EM.BusinessLogic.Enums;
-using EM.Entities.Repositories;
 using System.Threading.Tasks;
 using System.Threading;
-using EM.BusinessLogic.com.netsuite.webservices;
 
 namespace EM.Services.Controllers
 {

@@ -385,7 +385,7 @@
 
         // ESPP NextGen
 
-        me.getEsppNGConnectorCompanyFiles = function (connectorId) {
+        me.getEsppNGConnectorCompanyFiles = function () {
             var connectorResource = gatewaySvc.createResourceWithParams('/em/api/connector/esppng/connectorCompanyFiles');
             return connectorResource.query().$promise;
         };

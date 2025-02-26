@@ -15,7 +15,6 @@
             '$q',
             '$scope',
             '$uibModalInstance',
-            'gatewaySvc',
             'profile',
             'uiAlertsService',
         ];
@@ -25,7 +24,6 @@
             private $q: IQService,
             private $scope: ng.IScope,
             private $uibModalInstance: ng.ui.bootstrap.IModalInstanceService,
-            private gatewaySvc: GatewayService,
             private profile: any,
             private uiAlertsService: uic.UiAlertsService
         ) {
@@ -60,7 +58,6 @@
 
         public ok(): void {
             let returnObj = {
-                connectorId: this.profile.connectorId,
                 exportType: this.exportType,
                 asOfDate: this.asOfDate,
                 purchaseDate: this.purchaseDate,

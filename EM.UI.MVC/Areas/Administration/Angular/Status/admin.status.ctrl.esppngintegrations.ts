@@ -3,8 +3,8 @@
 
     angular.module("admin.status").controller("esppNGIntegrationsController", esppNGIntegrationsController);
 
-    esppNGIntegrationsController.$inject = ["$scope", "statusGateway", "$uibModal", "$q", "$location", "profileState", "uiAlertsService", "$window", "$state"];
-    function esppNGIntegrationsController($scope, statusGateway, $uibModal, $q, $location, profileState, uiAlertsService, $window, $state) {
+    esppNGIntegrationsController.$inject = ["$scope", "statusGateway", "$uibModal", "$q", "$location", "profileState", "uiAlertsService"];
+    function esppNGIntegrationsController($scope, statusGateway, $uibModal, $q, $location, profileState, uiAlertsService) {
         var vm = this;
         vm.gateway = statusGateway;
         vm.profileState = profileState;
@@ -33,8 +33,6 @@
             promises.push(loadBrokerProfilePromise);
 
             loadBrokerProfilePromise.then(function (result) {
-                console.log('broker profile', result);
-
                 vm.esppProfile = result;
                 vm.connectorInterfaceType = result.connectorInterfaceType;
                 vm.connectorCompanyId = result.connectorCompanyId;
@@ -74,7 +72,7 @@
         // name of the page to be passed into the list page directive
         vm.pageName = "ESPP Integration";
 
-        vm.dataPager = function (pageSize, pageNum, theDate) {
+        vm.dataPager = function (pageSize, pageNum) {
             var deferredValue = $q.defer();
             var promises = {
                 transfers: vm.gateway.getEsppNGTransfers(pageSize, pageNum)
@@ -89,34 +87,6 @@
                     }
                     if (item.lastAttemptedTime) {
                         item.lastAttemptedTime = new Date(item.lastAttemptedTime);
-                    }
-
-                    var today = new Date();
-                    today.setHours(0, 0, 0, 0);
-                    var compareDate = new Date(item.scheduleTime);
-                    compareDate.setHours(0, 0, 0, 0);
-                    var day1 = today.getDate();
-                    var mon1 = today.getMonth();
-                    var year1 = today.getFullYear();
-                    var day2 = compareDate.getDate();
-                    var mon2 = compareDate.getMonth();
-                    var year2 = compareDate.getFullYear();
-
-                    if (item.status === 'Pending') {
-                        if (day1 === day2 && mon1 === mon2 && year1 === year2) {
-                            vm.hidePending = false;
-                            vm.todayPendingCount = vm.todayPendingCount + 1;
-                        }
-                    }
-                    if (item.status === 'Active' || item.status === 'Retrying') {
-                        if (day1 === day2 && mon1 === mon2 && year1 === year2) {
-                            vm.todayActiveCount = vm.todayActiveCount + 1;
-                        }
-                    }
-                    if (item.isApproved) {
-                        if (day1 === day2 && mon1 === mon2 && year1 === year2) {
-                            vm.todayApprovalCount = vm.todayApprovalCount + 1;
-                        }
                     }
 
                     combined.data.push(item);
@@ -141,7 +111,7 @@
         // template locator
         var protocol = $location.protocol();
         var host = $location.host();
-        var scheduleExportTemplate = protocol + "://" + host + "/em/Areas/Administration/Angular/Status/admin.status.modal.scheduleexport.html";
+        var scheduleExportTemplate = "/em/Areas/Administration/Angular/Status/admin.status.modal.scheduleexport.html";
 
         vm.scheduleExport = function () {
             uiAlertsService.clearAlerts();
@@ -161,7 +131,6 @@
             modalInstance.result.then(function (result) {
                 uiAlertsService.addNewAlert(alert);
 
-                var connectorId = result.connectorId;
                 var exportType = result.exportType;
                 var purchaseDate = result.purchaseDate;
                 var ticker = result.ticker;
