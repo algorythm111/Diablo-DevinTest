@@ -108,15 +108,10 @@
 
         ];
 
-        // template locator
-        var protocol = $location.protocol();
-        var host = $location.host();
-        var scheduleExportTemplate = "/em/Areas/Administration/Angular/Status/admin.status.modal.scheduleexport.html";
-
         vm.scheduleExport = function () {
             uiAlertsService.clearAlerts();
             var modalInstance = $uibModal.open({
-                templateUrl: scheduleExportTemplate,
+                templateUrl: "/em/Areas/Administration/Angular/Status/admin.status.modal.scheduleexport.html",
                 controller: 'adminStatusEsppNGIntegrationsScheduleExportModalController',
                 controllerAs: 'ctrl',
                 size: 'sm',
