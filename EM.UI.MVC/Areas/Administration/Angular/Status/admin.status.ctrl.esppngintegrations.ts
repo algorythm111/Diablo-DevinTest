@@ -3,8 +3,8 @@
 
     angular.module("admin.status").controller("esppNGIntegrationsController", esppNGIntegrationsController);
 
-    esppNGIntegrationsController.$inject = ["$scope", "statusGateway", "$uibModal", "$q", "$location", "profileState", "uiAlertsService"];
-    function esppNGIntegrationsController($scope, statusGateway, $uibModal, $q, $location, profileState, uiAlertsService) {
+    esppNGIntegrationsController.$inject = ["$scope", "statusGateway", "$uibModal", "$q", "profileState", "uiAlertsService"];
+    function esppNGIntegrationsController($scope, statusGateway, $uibModal, $q, profileState, uiAlertsService) {
         var vm = this;
         vm.gateway = statusGateway;
         vm.profileState = profileState;
