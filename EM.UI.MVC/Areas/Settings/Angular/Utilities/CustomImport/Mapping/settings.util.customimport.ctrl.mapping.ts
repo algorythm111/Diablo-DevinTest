@@ -30,7 +30,7 @@
             'M/d/yyyy h:mm:ss tt',
             'yyyyMMdd',
             'MMM dd yyyy h:mm:ss tt',
-            'MMM dd yyyy h:mm:ss tt'
+            'MMM dd yyyy h:mm:sstt'
         ];
 
         constructor(
