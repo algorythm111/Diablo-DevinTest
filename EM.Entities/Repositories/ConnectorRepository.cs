@@ -2889,33 +2889,35 @@ namespace EM.Entities.Repositories
                 DECLARE
                   l_connectorid     ems_connector.connectorid%type;
                 BEGIN
-                    --Select ConnectorId for NextGen
-                    select con.connectorid into l_connectorid
-                        from ems_connector con
-                    inner join bs__ems_company com
-                        on con.companyid = com.companyid
-                    inner join EMS_CONNECTOR_TYPE contype
-                        on contype.connectortypeid = con.connectortypeid
-                    inner join EMS_CONNECTOR_INTERFACE_TYPE conint
-                        on con.connectorinterfacetypeid = conint.connectorinterfacetypeid
-                    where upper(com.companyname) = 'NEXTGEN'
-                        and con.connectortypeid = 1
-                        and conint.Connectorinterfacetypecode = 'BDBI';
+                    IF (F_DBA_GET_EMENVIRONMENT != 'BAML') THEN
+                        --Select ConnectorId for NextGen
+                        select con.connectorid into l_connectorid
+                            from ems_connector con
+                        inner join bs__ems_company com
+                            on con.companyid = com.companyid
+                        inner join EMS_CONNECTOR_TYPE contype
+                            on contype.connectortypeid = con.connectortypeid
+                        inner join EMS_CONNECTOR_INTERFACE_TYPE conint
+                            on con.connectorinterfacetypeid = conint.connectorinterfacetypeid
+                        where upper(com.companyname) = 'NEXTGEN'
+                            and con.connectortypeid = 1
+                            and conint.Connectorinterfacetypecode = 'BDBI';
 
-	                UPDATE EMS_TRANSFER_QUEUE
-	                SET QUEUESTATEID = 3
-	                WHERE EMS_TRANSFER_QUEUE.TRANSFERQUEUEID IN (
-		                SELECT etq.TRANSFERQUEUEID FROM EMS_TRANSFER_QUEUE etq
-		                LEFT JOIN EMS_CONNECTOR_COMPANY_FILE eccf ON eccf.CONNECTORCOMPANYFILEID = etq.CONNECTORCOMPANYFILEID
-		                LEFT JOIN EMS_CONNECTOR_FILE ecf ON ecf.CONNECTORFILEID = eccf.CONNECTORFILEID
-		                LEFT JOIN EMS_CONNECTOR_FILE_TYPE ecft ON ecft.CONNECTORFILETYPEID = ecf.CONNECTORFILETYPEID
-		                LEFT JOIN EMS_CONNECTOR_FILE_DATATYPE ecfd ON ecfd.CONNECTORFILEDATATYPEID = ecft.CONNECTORFILEDATATYPEID
-		                LEFT JOIN EMS_CONNECTOR ec ON ec.CONNECTORID = ecft.CONNECTORID
-		                WHERE ecfd.CODE = 'ESPPPurchase' AND ecf.TRANSFERTYPECODE = 'P' AND etq.QUEUESTATEID = 1 AND ec.CONNECTORID = l_connectorid
-	                );
+	                    UPDATE EMS_TRANSFER_QUEUE
+	                    SET QUEUESTATEID = 3
+	                    WHERE EMS_TRANSFER_QUEUE.TRANSFERQUEUEID IN (
+		                    SELECT etq.TRANSFERQUEUEID FROM EMS_TRANSFER_QUEUE etq
+		                    LEFT JOIN EMS_CONNECTOR_COMPANY_FILE eccf ON eccf.CONNECTORCOMPANYFILEID = etq.CONNECTORCOMPANYFILEID
+		                    LEFT JOIN EMS_CONNECTOR_FILE ecf ON ecf.CONNECTORFILEID = eccf.CONNECTORFILEID
+		                    LEFT JOIN EMS_CONNECTOR_FILE_TYPE ecft ON ecft.CONNECTORFILETYPEID = ecf.CONNECTORFILETYPEID
+		                    LEFT JOIN EMS_CONNECTOR_FILE_DATATYPE ecfd ON ecfd.CONNECTORFILEDATATYPEID = ecft.CONNECTORFILEDATATYPEID
+		                    LEFT JOIN EMS_CONNECTOR ec ON ec.CONNECTORID = ecft.CONNECTORID
+		                    WHERE ecfd.CODE = 'ESPPPurchase' AND ecf.TRANSFERTYPECODE = 'P' AND etq.QUEUESTATEID = 1 AND ec.CONNECTORID = l_connectorid
+	                    );
 
-                    COMMIT;
-                END;            
+                        COMMIT;
+                    END IF;
+                END;
             ";
 
             context.Database.ExecuteSqlCommand(sql);
