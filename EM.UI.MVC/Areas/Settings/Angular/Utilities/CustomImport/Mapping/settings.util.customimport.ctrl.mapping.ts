@@ -13,6 +13,7 @@
         selectedOperationType: CustomImportOperationType;
         customImportOperations: CustomImportOperationType[];
         existingFileTypes: CustomImportLayoutDescriptor[] = [];
+        fileNameTemplate: string;
 
         public static readonly $inject = [
             '$stateParams',
@@ -187,6 +188,11 @@
                 errorMessages.push('Layout with same name already exists');
             }
 
+            // Validate File Name Template
+            if (!this.validateFileNameTemplate()) {
+                errorMessages.push('File Name Template must include a name and an extension');
+            }
+
             const populatedMappingFields = this.tableRows.filter(x => x.selectedMappingField && !x.selectedMappingField.isEquityHolderAttribute);
             var mappingFieldSet = new Set(populatedMappingFields.map(x => x.selectedMappingField.id));
             if (mappingFieldSet.size !== populatedMappingFields.length) {
@@ -232,6 +238,7 @@
                 connectorFileDataTypeId: this.fileType.connectorFileDataTypeId,
                 connectorFileId: this.fileType.connectorFileId,
                 operationType: this.selectedOperationType.value,
+                fileNameTemplate: this.fileNameTemplate,
                 layoutColumns: this.tableRows.filter(x => x.selectedMappingField).map((x, index) => {
                     return {
                         columnId: x.selectedMappingField.id,
@@ -284,6 +291,11 @@
             }
 
             return operations;
+        }
+
+        private validateFileNameTemplate(): boolean {
+            const regex = /^[^\\\/:*?"<>|]+\.[^\\\/:*?"<>|]+$/;
+            return regex.test(this.fileNameTemplate);
         }
 
         //#endregion

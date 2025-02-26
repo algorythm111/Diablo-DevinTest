@@ -30,8 +30,13 @@ namespace admin.status {
         }
 
         public ok(): void {
+            if (!this.validateFileNameTemplate()) {
+                this.modalAlertService.createErrorAlert("File Name Template must include a name and an extension.");
+                return;
+            }
+
             this.initialized = false;
-            var savePromise = this.statusGateway.updateConnectorCompanyFileName(this.selectedFile.connectorCompanyFileId, this.selectedFile.templateFileName);
+            var savePromise = this.statusGateway.updateConnectorCompanyFileName(this.selectedFile.connectorCompanyFileId, this.selectedFile.fileNameTemplate);
 
             savePromise.then((result: ISaveResult) => {
                 if (result.successful) {
@@ -47,6 +52,11 @@ namespace admin.status {
 
         public cancel(): void {
             this.$uibModalInstance.dismiss();
+        }
+
+        private validateFileNameTemplate(): boolean {
+            const regex = /^[^\\\/:*?"<>|]+\.[^\\\/:*?"<>|]+$/;
+            return regex.test(this.selectedFile.fileNameTemplate);
         }
     }
     (function () {

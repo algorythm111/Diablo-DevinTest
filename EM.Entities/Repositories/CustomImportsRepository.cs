@@ -1,5 +1,4 @@
 ﻿using EM.BusinessLogic.Connectors;
-using EM.BusinessLogic.Connectors.Enums;
 using EM.BusinessLogic.CustomImport;
 using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Interfaces.Persistence;
@@ -112,6 +111,12 @@ namespace EM.Entities.Repositories
                         existingLayout.LASTMODUSERID = userId;
                     }
 
+                    var dublicatedFileNameTemplate = await ValidateConnectorCompanyFileName(customImportLayout.FileNameTemplate, customImportLayout.ConnectorCompanyFileId);
+                    if (dublicatedFileNameTemplate)
+                    {
+                        return ResultErrorFactory.GetErrorResult("The same file name template is already assigned to a different file type");
+                    }
+
                     var layout = new EMS_CIMP_LAYOUT
                     {
                         CIMPFILETYPEID = customImportLayout.FileTypeId,
@@ -165,8 +170,8 @@ namespace EM.Entities.Repositories
 
                 var connectorCompanyFileId = context.Database.SqlQuery<decimal>("SELECT SEQ_CONNECTOR_COMPANY_FILE.NEXTVAL FROM DUAL").FirstOrDefault();
 
-                var importSchedule = context.EMS_CONNECTOR_COMPANY
-                    .Where(x => x.EMS_CONNECTOR.CONNECTORID == connectorFile.EMS_CONNECTOR_FILE_TYPE.CONNECTORID)
+                var connectorSchedule = context.EMS_CONNECTOR_COMPANY
+                    .Where(x => x.EMS_CONNECTOR.CONNECTORID == connectorFile.EMS_CONNECTOR_FILE_TYPE.CONNECTORID && x.COMPANYID == companyId)
                     .FirstOrDefault();
 
                 var connectorCompanyFile = new EMS_CONNECTOR_COMPANY_FILE
@@ -174,13 +179,13 @@ namespace EM.Entities.Repositories
                     CONNECTORCOMPANYFILEID = connectorCompanyFileId,
                     CONNECTORFILEID = connectorFile.CONNECTORFILEID,
                     COMPANYID = companyId,
-                    FILENAME = "", // Allow user to enter template file name?
-                    SCHEDULEID = importSchedule.IMPORTSCHEDULEID,
+                    FILENAME = customImportLayout.FileNameTemplate,
+                    SCHEDULEID = connectorSchedule.IMPORTSCHEDULEID,
                     LASTMODDATETIME = DateTime.Now,
                     LASTMODUSERID = userId,
                     APPROVEFLAG = "Y",
                     INCLUDED = "Y",
-                    ENABLED = "Y"
+                    ENABLED = "N"
                 };
 
                 context.EMS_CONNECTOR_COMPANY_FILES.Add(connectorCompanyFile);
@@ -191,64 +196,6 @@ namespace EM.Entities.Repositories
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error during CreateConnectorCompanyFile for ConnectorFileId: {ConnectorFileId}", customImportLayout.ConnectorFileId);
-                throw;
-            }
-        }
-
-        private async Task<int> GetOrCreateConnectorFileIdForCImp(CustomImportLayout customImportLayout, int companyId)
-        {
-            var createConnectorParameters = new[] {
-                         new OracleParameter("in_CompanyId", companyId),
-                         new OracleParameter("in_ConnectorTypeCode", ConnectorEnumTranslator.TranslateConnectorType(ConnectorType.Issuer)),
-                         new OracleParameter("in_ConnectorInterfaceTypeCode", ConnectorEnumTranslator.TranslateConnectorInterfaceType(ConnectorInterfaceType.Boomi)),
-                         new OracleParameter("in_ImportFolderTemplate", ""),
-                         new OracleParameter("out_ConnectorId", OracleDbType.Int32, ParameterDirection.Output)
-                    };
-
-            await context.Database.ExecuteSqlCommandAsync(
-                "BEGIN SP_GET_OR_CREATE_CONNECTOR(" +
-                    "in_CompanyId => :in_CompanyId," +
-                    " in_ConnectorTypeCode => :in_ConnectorTypeCode, " +
-                    "in_ConnectorInterfaceTypeCode => :in_ConnectorInterfaceTypeCode, " +
-                    "in_ImportFolderTemplate => :in_ImportFolderTemplate, " +
-                    "out_ConnectorId => :out_ConnectorId); " +
-                "END;", createConnectorParameters);
-
-            int connectorId = createConnectorParameters[4].Value.ToInt();
-
-            var createConnectorFileParameters = new[] {
-                         new OracleParameter("in_ConnectorId", connectorId),
-                         new OracleParameter("in_ConnectorFileDataTypeId", customImportLayout.ConnectorFileDataTypeId),
-                         new OracleParameter("in_FileName", customImportLayout.LayoutName),
-                         new OracleParameter("in_TemplateFileName", customImportLayout.LayoutName.Replace(" ", "_") + "%DATE:yyyyMMdd%.txt"),
-                         new OracleParameter("in_TransferTypeCode", "G"),
-                         new OracleParameter("out_ConnectorFileId", OracleDbType.Int32, ParameterDirection.Output)
-                    };
-
-            await context.Database.ExecuteSqlCommandAsync(
-                "BEGIN SP_GET_OR_CREATE_CONNECTOR_FILE(" +
-                    "in_ConnectorId => :in_ConnectorId, " +
-                    "in_ConnectorFileDataTypeId => :in_ConnectorFileDataTypeId, " +
-                    "in_FileName => :in_FileName, " +
-                    "in_TemplateFileName => :in_TemplateFileName, " +
-                    "in_TransferTypeCode => :in_TransferTypeCode, " +
-                    "out_ConnectorFileId => :out_ConnectorFileId); " +
-                "END;", createConnectorFileParameters);
-
-            return createConnectorFileParameters[5].Value.ToInt();
-        }
-
-        public async Task<int> GetConnectorCompanyFileId(int layoutId)
-        {
-            try
-            {
-                var layout = await context.EMS_CIMP_LAYOUTS.FirstOrDefaultAsync(x => x.CIMPLAYOUTID == layoutId);
-
-                return layout.EMS_CONNECTOR_COMPANY_FILE.CONNECTORFILEID.ToInt();
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error during GetConnectorCompanyFileId for LayoutId: {LayoutId}", layoutId);
                 throw;
             }
         }
@@ -334,7 +281,7 @@ namespace EM.Entities.Repositories
                         Name = x.cl == null ? x.cf.DISPLAYNAME : x.cl.NAME,
                         FileTypeName = x.cft.CODE,
                         FileTypeId = (int)x.cft.CIMPFILETYPEID,
-                        TemplateFileName = x.ccf.FILENAME
+                        FileNameTemplate = x.ccf.FILENAME
                     })
                     .OrderBy(x => x.Name)
                     .ToListAsync();
@@ -468,27 +415,26 @@ namespace EM.Entities.Repositories
             }
         }
 
-        public async Task<ISaveResult> UpdateConnectorCompanyFileNameAsync(int companyId, int userId, int connectorCompanyFileId, string templateFileName)
+        public async Task<ISaveResult> UpdateConnectorCompanyFileNameAsync(int companyId, int userId, int connectorCompanyFileId, string fileNameTemplate)
         {
             try
             {
                 var result = new SaveResult();
-                var connectorCompanyFile = await context.EMS_CONNECTOR_COMPANY_FILES.FirstOrDefaultAsync(x => x.CONNECTORCOMPANYFILEID == connectorCompanyFileId);
+                var connectorCompanyFile = await context.EMS_CONNECTOR_COMPANY_FILES.FirstOrDefaultAsync(x => x.CONNECTORCOMPANYFILEID == connectorCompanyFileId && x.COMPANYID == companyId);
 
                 if (connectorCompanyFile == null)
                 {
-                    return ResultErrorFactory.GetErrorResult("File not found");
+                    return ResultErrorFactory.GetErrorResult("File type not found");
                 }
 
-                var hasDublicates = await context.EMS_CONNECTOR_COMPANY_FILES
-                    .AnyAsync(x => x.FILENAME == templateFileName && x.COMPANYID == companyId && x.CONNECTORCOMPANYFILEID == connectorCompanyFile.CONNECTORCOMPANYFILEID);
+                var hasDublicates = await ValidateConnectorCompanyFileName(fileNameTemplate, connectorCompanyFile.CONNECTORCOMPANYFILEID);
 
                 if (hasDublicates)
                 {
-                    return ResultErrorFactory.GetErrorResult("The same file template is already assigned to a different file");
+                    return ResultErrorFactory.GetErrorResult("The same file name template is already assigned to a different file type");
                 }
 
-                connectorCompanyFile.FILENAME = templateFileName;
+                connectorCompanyFile.FILENAME = fileNameTemplate;
                 result.RecordsChanged = await context.SaveChangesAsync();
 
                 return result;
@@ -498,6 +444,12 @@ namespace EM.Entities.Repositories
                 _logger.LogError(ex, "Error during updating ConnectorCompanyFileName for ConnectorCompanyFileId: {ConnectorCompanyFileId}", connectorCompanyFileId);
                 throw;
             }
+        }
+
+        private async Task<bool> ValidateConnectorCompanyFileName(string fileNameTemplate, decimal? connectorCompanyFileId)
+        {
+            return await context.EMS_CONNECTOR_COMPANY_FILES
+                .AnyAsync(x => x.FILENAME == fileNameTemplate && (x.CONNECTORCOMPANYFILEID != connectorCompanyFileId || connectorCompanyFileId == null));
         }
     }
 }

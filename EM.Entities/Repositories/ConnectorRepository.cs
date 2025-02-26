@@ -1403,7 +1403,7 @@ namespace EM.Entities.Repositories
                 Name = entity.EMS_CONNECTOR_FILE.NAME,
                 Description = entity.EMS_CONNECTOR_FILE.DESCRIPTION,
                 DisplayName = entity.EMS_CONNECTOR_FILE.DISPLAYNAME,
-                TemplateFileName = entity.EMS_CONNECTOR_FILE.TEMPLATEFILENAME,
+                FileNameTemplate = entity.EMS_CONNECTOR_FILE.TEMPLATEFILENAME,
                 Optional = entity.EMS_CONNECTOR_FILE.OPTIONAL,
                 CacheTableName = string.Empty,
                 Included = entity.INCLUDED == "Y",

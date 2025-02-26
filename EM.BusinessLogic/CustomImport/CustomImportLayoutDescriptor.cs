@@ -10,7 +10,7 @@ namespace EM.BusinessLogic.CustomImport
         public string FileTypeName { get; set; }
         public int FileTypeId { get; set; }
         public string LayoutType { get; set; }
-        public string TemplateFileName { get; set; }
+        public string FileNameTemplate { get; set; }
         public IEnumerable<FileTypeConfig> Configs { get; set; }
     }
 }

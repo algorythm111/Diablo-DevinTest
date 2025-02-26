@@ -118,6 +118,7 @@ namespace settings.utilities {
         layoutColumns: CustomImportLayoutColumn[];
         actionType: Action;
         operationType: CustomImportOperation;
+        fileNameTemplate: string;
     }
 
     export interface ImportFileInfo {
@@ -140,7 +141,7 @@ namespace settings.utilities {
         fileTypeName: string;
         fileTypeId: number;
         configs: FileTypeConfig[];
-        templateFileName: string;
+        fileNameTemplate: string;
     }
 
     export interface ColumnMeta {

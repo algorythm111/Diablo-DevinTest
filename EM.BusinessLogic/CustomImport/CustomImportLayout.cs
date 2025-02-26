@@ -10,6 +10,7 @@ namespace EM.BusinessLogic.CustomImport
         public int? ConnectorFileDataTypeId { get; set; }
         public int ConnectorFileId { get; set; }
         public int? ConnectorCompanyFileId { get; set; }
+        public string FileNameTemplate { get; set; }
         public CustomImportOperationType OperationType { get; set; }
         public List<CustomImportLayoutColumn> LayoutColumns { get; set; }
         public ActionType ActionType { get; set; }

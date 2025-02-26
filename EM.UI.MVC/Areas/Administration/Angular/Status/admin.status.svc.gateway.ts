@@ -386,9 +386,9 @@
             return resource.delete().$promise;
         }
 
-        me.updateConnectorCompanyFileName = function (connectorCompanyFileId, templateFileName) {
+        me.updateConnectorCompanyFileName = function (connectorCompanyFileId, fileNameTemplate) {
             var resource = gatewaySvc.createResourceWithParams('/em/api/customimport/connectorCompanyFileName/:connectorCompanyFileId', { connectorCompanyFileId: connectorCompanyFileId });
-            return resource.set(JSON.stringify(templateFileName)).$promise;
+            return resource.set(JSON.stringify(fileNameTemplate)).$promise;
         }
         // End Custom Imports
     }

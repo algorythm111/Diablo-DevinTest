@@ -354,11 +354,11 @@ namespace EM.Services.Controllers
         [Route("connectorCompanyFileName/{connectorCompanyFileId}")]
         [ResponseType(typeof(ISaveResult))]
         [Trace]
-        public async Task<HttpResponseMessage> UpdateConnectorCompanyFileName(int connectorCompanyFileId, [FromBody] string templateFileName)
+        public async Task<HttpResponseMessage> UpdateConnectorCompanyFileName(int connectorCompanyFileId, [FromBody] string fileNameTemplate)
         {
             try
             {
-                var result = await _customImportsRepository.UpdateConnectorCompanyFileNameAsync(SessionVars.CompanyID, SessionVars.UserID, connectorCompanyFileId, templateFileName);
+                var result = await _customImportsRepository.UpdateConnectorCompanyFileNameAsync(SessionVars.CompanyID, SessionVars.UserID, connectorCompanyFileId, fileNameTemplate);
                 if (!result.Successful)
                 {
                     return Request.CreateResponse(HttpStatusCode.BadRequest, result);
