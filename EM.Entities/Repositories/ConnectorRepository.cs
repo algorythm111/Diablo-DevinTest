@@ -2823,17 +2823,32 @@ namespace EM.Entities.Repositories
             return connectorCompanyFiles;
         }
 
-        public Task<bool> IsScheduledEsppPurchaseExportToBrokerAlreadyExist(int companyId, int connectorId, DateTime scheduleDate, CancellationToken cancellationToken = default)
+        public async Task<bool> IsScheduledEsppPurchaseExportToBrokerAlreadyExist(int companyId, int connectorId, DateTime scheduleDate, CancellationToken cancellationToken = default)
         {
-            var scheduleDay = scheduleDate.Date;
-            var nextDayAfterScheduleDate = scheduleDay.AddDays(1);
-            return context.EMS_TRANSFER_QUEUE.Where(x => x.EMS_CONNECTOR_COMPANY_FILE.COMPANYID == companyId &&
-                                                          x.EMS_CONNECTOR_COMPANY_FILE.EMS_CONNECTOR_FILE.EMS_CONNECTOR_FILE_TYPE.CONNECTORID == connectorId &&
-                                                          x.EMS_CONNECTOR_COMPANY_FILE.EMS_CONNECTOR_FILE.EMS_CONNECTOR_FILE_TYPE.EMS_CONNECTOR_FILE_DATATYPE.CODE == "ESPPPurchase" &&
-                                                          x.DESTINATIONCODE != "E" &&
-                                                          x.QUEUETIMESTAMP >= scheduleDay &&
-                                                          x.QUEUETIMESTAMP < nextDayAfterScheduleDate &&
-                                                          x.QUEUESTATEID != 10).AnyAsync(cancellationToken);
+            // 1. Get the difference between the server's timezone and the Eastern timezone
+            var easternTimeZone = TimeZoneInfo.FindSystemTimeZoneById("Eastern Standard Time");
+            var serverTimeZone = TimeZoneInfo.Local;
+            var easternTime = TimeZoneInfo.ConvertTime(scheduleDate, easternTimeZone);
+            var serverTime = TimeZoneInfo.ConvertTime(scheduleDate, serverTimeZone);
+            var timeDifference = serverTime - easternTime;
+
+            // 2. Select datetime range in EST between current day 00:00 AM EST until next day 00:00 AM EST
+            var easternDayStart = new DateTime(easternTime.Year, easternTime.Month, easternTime.Day, 0, 0, 0, DateTimeKind.Unspecified);
+            var easternDayEnd = easternDayStart.AddDays(1);
+
+            // 3. Make adjustment based on the time difference
+            var adjustedServerDayStart = easternDayStart + timeDifference;
+            var adjustedServerDayEnd = easternDayEnd + timeDifference;
+
+            // 4. Compare x.QUEUETIMESTAMP which is in local timezone with adjusted time range
+            return await context.EMS_TRANSFER_QUEUE.Where(x => x.EMS_CONNECTOR_COMPANY_FILE.COMPANYID == companyId &&
+                                                               x.EMS_CONNECTOR_COMPANY_FILE.EMS_CONNECTOR_FILE.EMS_CONNECTOR_FILE_TYPE.CONNECTORID == connectorId &&
+                                                               x.EMS_CONNECTOR_COMPANY_FILE.EMS_CONNECTOR_FILE.EMS_CONNECTOR_FILE_TYPE.EMS_CONNECTOR_FILE_DATATYPE.CODE == "ESPPPurchase" &&
+                                                               x.DESTINATIONCODE != "E" &&
+                                                               x.QUEUETIMESTAMP != null &&
+                                                               x.QUEUETIMESTAMP >= adjustedServerDayStart &&
+                                                               x.QUEUETIMESTAMP < adjustedServerDayEnd &&
+                                                               x.QUEUESTATEID != 10).AnyAsync(cancellationToken);
         }
 
         public async Task<ISaveResult> ScheduleEsppPurchaseExport(int connectorCompanyFileId, int connectorId, int companyId, ExportType exportCode, int userId, DateTime asOfDate, DateTime purchaseDate, string ticker, CancellationToken cancellationToken = default)
@@ -2889,33 +2904,35 @@ namespace EM.Entities.Repositories
                 DECLARE
                   l_connectorid     ems_connector.connectorid%type;
                 BEGIN
-                    --Select ConnectorId for NextGen
-                    select con.connectorid into l_connectorid
-                        from ems_connector con
-                    inner join bs__ems_company com
-                        on con.companyid = com.companyid
-                    inner join EMS_CONNECTOR_TYPE contype
-                        on contype.connectortypeid = con.connectortypeid
-                    inner join EMS_CONNECTOR_INTERFACE_TYPE conint
-                        on con.connectorinterfacetypeid = conint.connectorinterfacetypeid
-                    where upper(com.companyname) = 'NEXTGEN'
-                        and con.connectortypeid = 1
-                        and conint.Connectorinterfacetypecode = 'BDBI';
+                    IF (F_DBA_GET_EMENVIRONMENT != 'BAML') THEN
+                        --Select ConnectorId for NextGen
+                        select con.connectorid into l_connectorid
+                            from ems_connector con
+                        inner join bs__ems_company com
+                            on con.companyid = com.companyid
+                        inner join EMS_CONNECTOR_TYPE contype
+                            on contype.connectortypeid = con.connectortypeid
+                        inner join EMS_CONNECTOR_INTERFACE_TYPE conint
+                            on con.connectorinterfacetypeid = conint.connectorinterfacetypeid
+                        where upper(com.companyname) = 'NEXTGEN'
+                            and con.connectortypeid = 1
+                            and conint.Connectorinterfacetypecode = 'BDBI';
 
-	                UPDATE EMS_TRANSFER_QUEUE
-	                SET QUEUESTATEID = 3
-	                WHERE EMS_TRANSFER_QUEUE.TRANSFERQUEUEID IN (
-		                SELECT etq.TRANSFERQUEUEID FROM EMS_TRANSFER_QUEUE etq
-		                LEFT JOIN EMS_CONNECTOR_COMPANY_FILE eccf ON eccf.CONNECTORCOMPANYFILEID = etq.CONNECTORCOMPANYFILEID
-		                LEFT JOIN EMS_CONNECTOR_FILE ecf ON ecf.CONNECTORFILEID = eccf.CONNECTORFILEID
-		                LEFT JOIN EMS_CONNECTOR_FILE_TYPE ecft ON ecft.CONNECTORFILETYPEID = ecf.CONNECTORFILETYPEID
-		                LEFT JOIN EMS_CONNECTOR_FILE_DATATYPE ecfd ON ecfd.CONNECTORFILEDATATYPEID = ecft.CONNECTORFILEDATATYPEID
-		                LEFT JOIN EMS_CONNECTOR ec ON ec.CONNECTORID = ecft.CONNECTORID
-		                WHERE ecfd.CODE = 'ESPPPurchase' AND ecf.TRANSFERTYPECODE = 'P' AND etq.QUEUESTATEID = 1 AND ec.CONNECTORID = l_connectorid
-	                );
+	                    UPDATE EMS_TRANSFER_QUEUE
+	                    SET QUEUESTATEID = 3
+	                    WHERE EMS_TRANSFER_QUEUE.TRANSFERQUEUEID IN (
+		                    SELECT etq.TRANSFERQUEUEID FROM EMS_TRANSFER_QUEUE etq
+		                    LEFT JOIN EMS_CONNECTOR_COMPANY_FILE eccf ON eccf.CONNECTORCOMPANYFILEID = etq.CONNECTORCOMPANYFILEID
+		                    LEFT JOIN EMS_CONNECTOR_FILE ecf ON ecf.CONNECTORFILEID = eccf.CONNECTORFILEID
+		                    LEFT JOIN EMS_CONNECTOR_FILE_TYPE ecft ON ecft.CONNECTORFILETYPEID = ecf.CONNECTORFILETYPEID
+		                    LEFT JOIN EMS_CONNECTOR_FILE_DATATYPE ecfd ON ecfd.CONNECTORFILEDATATYPEID = ecft.CONNECTORFILEDATATYPEID
+		                    LEFT JOIN EMS_CONNECTOR ec ON ec.CONNECTORID = ecft.CONNECTORID
+		                    WHERE ecfd.CODE = 'ESPPPurchase' AND ecf.TRANSFERTYPECODE = 'P' AND etq.QUEUESTATEID = 1 AND ec.CONNECTORID = l_connectorid
+	                    );
 
-                    COMMIT;
-                END;            
+                        COMMIT;
+                    END IF;
+                END;
             ";
 
             context.Database.ExecuteSqlCommand(sql);

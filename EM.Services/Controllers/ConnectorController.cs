@@ -491,9 +491,9 @@ namespace EM.Services.Controllers
 
                 if (exportCode != ExportType.ToIssuer)
                 {
-                    if (dateTimeNow.Hour > 16)
+                    if (DateTime.UtcNow.Hour > 21 || DateTime.UtcNow.Hour < 5)
                     {
-                        errorResult.AddError("Cannot schedule ESPP Purchase export after 4:00 PM");
+                        errorResult.AddError("Cannot schedule ESPP Purchase export after 4:00 PM ET");
                     }
 
                     // Check if there is another ESPP Purchase export scheduled for the same day
