@@ -105,8 +105,8 @@ namespace EM.Services
                     // This job is intended to be triggered manually on demand through hangfire dashboard
                     // As defined, it will trigger around 1am every year on Dec 31
                     RecurringJob.AddOrUpdate<ILongSharesBackgroundJobs>(x => x.CompleteUnprocessedSoldLsTransactions(), "0 9 31 12 *");
-                    
-                    RecurringJob.AddOrUpdate<INextGenBackgroundJobs>(x => x.UpdateQueuedESPPPurchaseRecordsToPendingState(), "*/30 16-23 * * *");
+
+                    RecurringJob.AddOrUpdate<INextGenBackgroundJobs>(x => x.UpdateQueuedEsppPurchaseRecordsToPendingState(), "30 16 * * *");
 
                     var deleteOldDeltaHistoryRecordsCron = ConfigurationManager.AppSettings["DeltaHistoryRecordsCleanupCron"];
                     if (deleteOldDeltaHistoryRecordsCron != null)

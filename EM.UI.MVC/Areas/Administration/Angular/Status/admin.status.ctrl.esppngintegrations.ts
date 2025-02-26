@@ -147,7 +147,7 @@
             uiAlertsService.clearAlerts();
             var modalInstance = $uibModal.open({
                 templateUrl: scheduleExportTemplate,
-                controller: 'adminStatusESPPNGIntegrationsScheduleExportModalController',
+                controller: 'adminStatusEsppNGIntegrationsScheduleExportModalController',
                 controllerAs: 'ctrl',
                 size: 'sm',
                 scope: $scope,

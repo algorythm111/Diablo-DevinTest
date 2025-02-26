@@ -436,20 +436,20 @@ namespace EM.Services.Controllers
         [Route("esppng/transfers")]
         [ResponseType(typeof(MetaData<List<TransferJobDTO>>))]
         [Trace]
-        public HttpResponseMessage GetESPPNGTransfers(int pageSize, int page)
+        public HttpResponseMessage GetEsppNGTransfers(int pageSize, int page)
         {
             const ConnectorType connectorType = ConnectorType.Broker;
             var bo = _connectorRepository.GetConnectorCompanyProfile(SessionVars.CompanyID, connectorType);
-            var jobs = _connectorRepository.GetTransferJobsByRole(SessionVars.CompanyID, connectorType, bo.ConnectorInterfaceType, pageSize, page, SessionVars.RoleID, "ESPPPurchase");
+            var jobs = _connectorRepository.GetTransferJobsByRole(SessionVars.CompanyID, connectorType, bo.ConnectorInterfaceType, pageSize, page, SessionVars.RoleID, new[] { "ESPPPurchase" });
             var dtos = Mapper.Map<List<TransferJobDTO>>(jobs);
             return Request.CreateResponseMessage(dtos, jobs.Count);
         }
 
         [HttpPost]
-        [Route("esppng/scheduleESPPPurchaseExport")]
+        [Route("esppng/scheduleEsppPurchaseExport")]
         [ResponseType(typeof(ISaveResult))]
         [Trace]
-        public async Task<HttpResponseMessage> ScheduleESPPPurchaseExport(int? connectorCompanyFileId, DateTime? asOfDate, string exportType, DateTime? purchaseDate, string ticker, CancellationToken cancellationToken)
+        public async Task<HttpResponseMessage> ScheduleEsppPurchaseExport(int? connectorCompanyFileId, DateTime? asOfDate, string exportType, DateTime? purchaseDate, string ticker, CancellationToken cancellationToken)
         {
             try
             {
@@ -498,7 +498,7 @@ namespace EM.Services.Controllers
                     }
 
                     // Check if there is another ESPP Purchase export scheduled for the same day
-                    var isScheduledEsppPurchaseExportAlreadyExist = await _connectorRepository.IsScheduledESPPPurchaseExportToBrokerAlreadyExist(SessionVars.CompanyID, connector.ConnectorId, dateTimeNow, cancellationToken);
+                    var isScheduledEsppPurchaseExportAlreadyExist = await _connectorRepository.IsScheduledEsppPurchaseExportToBrokerAlreadyExist(SessionVars.CompanyID, connector.ConnectorId, dateTimeNow, cancellationToken);
                     if (isScheduledEsppPurchaseExportAlreadyExist)
                     {
                         errorResult.AddError("Another ESPP Purchase export is already scheduled for today");
@@ -511,7 +511,7 @@ namespace EM.Services.Controllers
                     return CreateResponseFromResult(errorResult);
                 }
 
-                var result = await _connectorRepository.ScheduleESPPPurchaseExport(connectorCompanyFileId.Value, connector.ConnectorId, SessionVars.CompanyID, exportCode, SessionVars.UserID, asOfDate.Value, purchaseDate.Value, ticker, cancellationToken);
+                var result = await _connectorRepository.ScheduleEsppPurchaseExport(connectorCompanyFileId.Value, connector.ConnectorId, SessionVars.CompanyID, exportCode, SessionVars.UserID, asOfDate.Value, purchaseDate.Value, ticker, cancellationToken);
                 return CreateResponseFromResult(result);
             }
             catch (Exception e)
@@ -527,10 +527,10 @@ namespace EM.Services.Controllers
         [Route("esppng/connectorCompanyFiles")]
         [ResponseType(typeof(List<ConnectorCompanyFile>))]
         [Trace]
-        public async Task<HttpResponseMessage> GetESPPNGConnectorCompanyFiles(CancellationToken cancellationToken)
+        public async Task<HttpResponseMessage> GetEsppNGConnectorCompanyFiles(CancellationToken cancellationToken)
         {
             var connector = _connectorRepository.GetConnectorCompanyProfile(SessionVars.CompanyID, ConnectorType.Broker, ConnectorInterfaceType.BDBI);
-            var companyFiles = await _connectorRepository.GetESPPNGConnectorCompanyFiles(SessionVars.CompanyID, connector.ConnectorId, cancellationToken);
+            var companyFiles = await _connectorRepository.GetEsppNGConnectorCompanyFiles(SessionVars.CompanyID, connector.ConnectorId, cancellationToken);
             var dtos = Mapper.Map<List<ConnectorCompanyFileDTO>>(companyFiles);
             return Request.CreateResponseMessage(dtos);
         }

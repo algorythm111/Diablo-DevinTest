@@ -19,7 +19,7 @@ namespace EM.Entities.BackgroundJobs
         }
 
         [Trace]
-        public void UpdateQueuedESPPPurchaseRecordsToPendingState()
+        public void UpdateQueuedEsppPurchaseRecordsToPendingState()
         {
             try
             {

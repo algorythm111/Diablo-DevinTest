@@ -1,5 +1,5 @@
 ﻿namespace admin.status {
-    class AdminStatusESPPNGIntegrationsScheduleExportModalController implements ng.IController {
+    class AdminStatusEsppNGIntegrationsScheduleExportModalController implements ng.IController {
 
         asOfDate: Date;
         exportType: string;
@@ -8,6 +8,7 @@
         ticker: string;
         connectorCompanyFiles: ConnectorCompanyFile[];
         selectedFileType: ConnectorCompanyFile;
+        tickers: string[];
 
         public static readonly $inject = [
             'statusGateway',
@@ -43,8 +44,11 @@
 
         private async init(): Promise<void> {
             try {
-                const getConnectorCompanyFilesResult = await this.statusGateway.getESPPNGConnectorCompanyFiles(this.profile.connectorId);
+                const getConnectorCompanyFilesPromise = this.statusGateway.getEsppNGConnectorCompanyFiles(this.profile.connectorId);
+                const tickersPromise = this.statusGateway.getTickers();
+                const [getConnectorCompanyFilesResult, tickers] = await this.$q.all([getConnectorCompanyFilesPromise, tickersPromise]);
                 this.connectorCompanyFiles = getConnectorCompanyFilesResult.data;
+                this.tickers = ['', ...tickers.data];
                 this.selectedFileType = this.connectorCompanyFiles[0];
             } catch (e) {
                 this.uiAlertsService.createErrorAlert(e);
@@ -75,6 +79,6 @@
     }
     (function () {
         'use strict';
-        angular.module("admin.status").controller("adminStatusESPPNGIntegrationsScheduleExportModalController", AdminStatusESPPNGIntegrationsScheduleExportModalController);
+        angular.module("admin.status").controller("adminStatusEsppNGIntegrationsScheduleExportModalController", AdminStatusEsppNGIntegrationsScheduleExportModalController);
     })();
 }

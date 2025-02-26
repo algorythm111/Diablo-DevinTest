@@ -4,51 +4,54 @@
             <h3 class="modal-title">Schedule Export</h3>
         </div>
         <div class="modal-body">
-
-            <div class="row">
-                <div class="col-sm-12">
-                    <div class="form form-group">
-                        <label class="control-label" for="fileType">File Type:</label>
-                        <treasure-overlay-spinner active="ctrl.isLoading">
+            <treasure-overlay-spinner active="ctrl.isLoading">
+                <div class="row">
+                    <div class="col-sm-12">
+                        <div class="form form-group">
+                            <label class="control-label" for="fileType">File Type:</label>
                             <select class="form-control input-sm" name="fileType" id="fileType"
                                     required
                                     ng-model="ctrl.selectedFileType"
                                     ng-options="item.fileName for item in ctrl.connectorCompanyFiles">
                             </select>
-                        </treasure-overlay-spinner>
-                    </div>
-                </div>
-            </div>
-            <div class="row">
-                <div class="col-sm-12">
-                    <div class="form form-group">
-                        <div class="radio radio-primary">
-                            <input type="radio" id="ToBroker" name="exportType" ng-model="ctrl.exportType" value="K" required>
-                            <label class="control-label" for="ToBroker">Send Extract To Broker</label>
-                        </div>
-                        <div class="radio radio-primary">
-                            <input type="radio" id="ToIssuer" name="exportType" ng-model="ctrl.exportType" value="E">
-                            <label class="control-label" for="ToIssuer">Send Extract To Issuer</label>
-                        </div>
-                        <div class="radio radio-primary">
-                            <input type="radio" id="ToBrokerAndIssuer" name="exportType" ng-model="ctrl.exportType" value="B">
-                            <label class="control-label" for="ToBrokerAndIssuer">Send Extract To Both</label>
                         </div>
                     </div>
                 </div>
-            </div>
-            <div class="row">
-                <div class="col-sm-12">
-                    <div class="form form-group">
-                        <label class="control-label" for="purchaseDate">Purchase Date:</label>
-                        <date-picker-input input-id="purchaseDate" input-name="purchaseDate" is-required="true" date-model="ctrl.purchaseDate"></date-picker-input>
-                    </div>
-                    <div class="form form-group">
-                        <label class="control-label" for="ticker">Ticker:</label>
-                        <input id="ticker" name="ticker" class="form-control input-sm" required type="text" ng-model="ctrl.ticker" />
+                <div class="row">
+                    <div class="col-sm-12">
+                        <div class="form form-group">
+                            <div class="radio radio-primary">
+                                <input type="radio" id="ToBroker" name="exportType" ng-model="ctrl.exportType" value="K" required>
+                                <label class="control-label" for="ToBroker">Send Extract To Broker</label>
+                            </div>
+                            <div class="radio radio-primary">
+                                <input type="radio" id="ToIssuer" name="exportType" ng-model="ctrl.exportType" value="E">
+                                <label class="control-label" for="ToIssuer">Send Extract To Issuer</label>
+                            </div>
+                            <div class="radio radio-primary">
+                                <input type="radio" id="ToBrokerAndIssuer" name="exportType" ng-model="ctrl.exportType" value="B">
+                                <label class="control-label" for="ToBrokerAndIssuer">Send Extract To Both</label>
+                            </div>
+                        </div>
                     </div>
                 </div>
-            </div>
+                <div class="row">
+                    <div class="col-sm-12">
+                        <div class="form form-group">
+                            <label class="control-label" for="purchaseDate">Purchase Date:</label>
+                            <date-picker-input input-id="purchaseDate" input-name="purchaseDate" is-required="true" date-model="ctrl.purchaseDate"></date-picker-input>
+                        </div>
+                        <div class="form form-group">
+                            <label class="control-label" for="ticker">Ticker:</label>
+                            <select class="form-control input-sm" name="ticker" id="ticker"
+                                    required
+                                    ng-model="ctrl.ticker"
+                                    ng-options="item for item in ctrl.tickers">
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </treasure-overlay-spinner>
         </div>
         <div class="modal-footer">
             <button class="btn btn-primary" type="submit" ng-disabled="ctrl.isLoading">

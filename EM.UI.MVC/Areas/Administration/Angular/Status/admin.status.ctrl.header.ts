@@ -41,7 +41,7 @@
             promises.brokerPromise = statusGateway.getBrokerProfile();
             $q.all(promises).then(function (results) {
                 me.connectorInterfaceType = results.brokerPromise.connectorInterfaceType;
-                me.enableESPPNGIntegrationsPage = results.brokerPromise.enableESPPNGIntegrationsPage;
+                me.enableEsppNGIntegrationsPage = results.brokerPromise.enableEsppNGIntegrationsPage;
             });
         }
     }

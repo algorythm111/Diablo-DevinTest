@@ -2,6 +2,6 @@
 {
     public interface INextGenBackgroundJobs
     {
-        void UpdateQueuedESPPPurchaseRecordsToPendingState();
+        void UpdateQueuedEsppPurchaseRecordsToPendingState();
     }
 }

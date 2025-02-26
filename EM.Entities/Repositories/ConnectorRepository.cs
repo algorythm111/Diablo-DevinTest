@@ -64,7 +64,7 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        public List<TransferJob> GetTransferJobsByRole(int companyId, ConnectorType connectorType, ConnectorInterfaceType connectorInterfaceType, int pageSize, int page, int roleId, string esppPlanAdminFileDataTypes = "")
+        public List<TransferJob> GetTransferJobsByRole(int companyId, ConnectorType connectorType, ConnectorInterfaceType connectorInterfaceType, int pageSize, int page, int roleId, IEnumerable<string> esppPlanAdminFileDataTypes = null)
         {
             var transfers = new List<TransferJob>();
 
@@ -353,7 +353,7 @@ namespace EM.Entities.Repositories
                         ShowExportFileNamePrefixField = x.EMS_CONNECTOR.EMS_CONNECTOR_PROPERTY.Any(y => y.KEY == "ShowExportFileNamePrefixField" && y.VALUE == "True"),
                         ShowEnableDisableExportsModal = x.EMS_CONNECTOR.EMS_CONNECTOR_PROPERTY.Any(y => y.KEY == "ShowEnableDisableExportsModal" && y.VALUE == "True"),
                         EnableDeltaExport = x.EMS_CONNECTOR.EMS_CONNECTOR_PROPERTY.Any(y => y.KEY == "EnableDeltaExport" && y.VALUE == "True"),
-                        EnableESPPNGIntegrationsPage = x.EMS_CONNECTOR.EMS_CONNECTOR_PROPERTY.Any(y => y.KEY == "EnableESPPNGIntegrationsPage" && y.VALUE == "True"),
+                        EnableEsppNGIntegrationsPage = x.EMS_CONNECTOR.EMS_CONNECTOR_PROPERTY.Any(y => y.KEY == "EnableEsppNGIntegrationsPage" && y.VALUE == "True"),
                         ShowIncludeFilters = x.EMS_CONNECTOR.EMS_CONNECTOR_PROPERTY.Any(y => y.KEY == "ShowIncludeFilters" && y.VALUE == "True"),
                         HideIncludePreviouslySentRecords = x.EMS_CONNECTOR.EMS_CONNECTOR_PROPERTY.Any(y => y.KEY == "HideIncludePreviouslySentRecords" && y.VALUE == "True"),
                         NextAsOfDate = OracleFunctions.F_EMS_GET_NEXT_AS_OF_DATE(now),
@@ -444,7 +444,7 @@ namespace EM.Entities.Repositories
             profile.BrokerImportFileName = entity.BrokerImportFileName;
             profile.ProcessInboundReleases = entity.ProcessInboundReleases == "Y";
             profile.EnableDeltaExport = entity.EnableDeltaExport;
-            profile.EnableESPPNGIntegrationsPage = entity.EnableESPPNGIntegrationsPage;
+            profile.EnableEsppNGIntegrationsPage = entity.EnableEsppNGIntegrationsPage;
             profile.ShowIncludeFilters = entity.ShowIncludeFilters;
             profile.HideIncludePreviouslySentRecords = entity.HideIncludePreviouslySentRecords;
 
@@ -2514,14 +2514,27 @@ namespace EM.Entities.Repositories
             ConnectorType connectorType, 
             ConnectorInterfaceType connectorInterfaceType,
             int roleId,
-            string esppPlanAdminFileDataTypes = "HRPCDemog,HRPCDemogYTDComp,HRPCDemogYTDTxWthg,HRPCDemogYTDTxWthgComp,HRPCESPPEligibility,HRPCESPPPayroll,HRPCESPPContrib")
+            IEnumerable<string> esppPlanAdminFileDataTypes = null)
         {
             IQueryable<EMS_TRANSFER_QUEUE> transfers = new List<EMS_TRANSFER_QUEUE>().AsQueryable();
             var connectorCompany = GetConnectorCompany(companyId, connectorType, connectorInterfaceType);
+            if (esppPlanAdminFileDataTypes is null)
+            {
+                esppPlanAdminFileDataTypes = new[]
+                {
+                    "HRPCDemog",
+                    "HRPCDemogYTDComp",
+                    "HRPCDemogYTDTxWthg",
+                    "HRPCDemogYTDTxWthgComp",
+                    "HRPCESPPEligibility",
+                    "HRPCESPPPayroll",
+                    "HRPCESPPContrib"
+                };
+            }
 
             if (connectorCompany != null)
             {
-                var fileDataTypes = roleId == 0 ? Array.Empty<string>() : esppPlanAdminFileDataTypes.Split(',');
+                var fileDataTypes = roleId == 0 ? Array.Empty<string>() : esppPlanAdminFileDataTypes.ToArray();
 
                 transfers = context.EMS_TRANSFER_QUEUE.Where(x => x.EMS_CONNECTOR_COMPANY_FILE.COMPANYID == companyId &&
                                     x.EMS_CONNECTOR_COMPANY_FILE.EMS_CONNECTOR_FILE.EMS_CONNECTOR_FILE_TYPE.EMS_CONNECTOR.CONNECTORID == connectorCompany.CONNECTORID &&
@@ -2754,7 +2767,7 @@ namespace EM.Entities.Repositories
                 return null;
         }
 
-        public async Task<List<ConnectorCompanyFile>> GetESPPNGConnectorCompanyFiles(int companyId, int connectorId, CancellationToken cancellationToken = default)
+        public async Task<List<ConnectorCompanyFile>> GetEsppNGConnectorCompanyFiles(int companyId, int connectorId, CancellationToken cancellationToken = default)
         {
             var connectorCompanyFiles = new List<ConnectorCompanyFile>();
             try
@@ -2810,7 +2823,7 @@ namespace EM.Entities.Repositories
             return connectorCompanyFiles;
         }
 
-        public Task<bool> IsScheduledESPPPurchaseExportToBrokerAlreadyExist(int companyId, int connectorId, DateTime scheduleDate, CancellationToken cancellationToken = default)
+        public Task<bool> IsScheduledEsppPurchaseExportToBrokerAlreadyExist(int companyId, int connectorId, DateTime scheduleDate, CancellationToken cancellationToken = default)
         {
             var scheduleDay = scheduleDate.Date;
             var nextDayAfterScheduleDate = scheduleDay.AddDays(1);
@@ -2819,10 +2832,11 @@ namespace EM.Entities.Repositories
                                                           x.EMS_CONNECTOR_COMPANY_FILE.EMS_CONNECTOR_FILE.EMS_CONNECTOR_FILE_TYPE.EMS_CONNECTOR_FILE_DATATYPE.CODE == "ESPPPurchase" &&
                                                           x.DESTINATIONCODE != "E" &&
                                                           x.QUEUETIMESTAMP >= scheduleDay &&
-                                                          x.QUEUETIMESTAMP < nextDayAfterScheduleDate).AnyAsync(cancellationToken);
+                                                          x.QUEUETIMESTAMP < nextDayAfterScheduleDate &&
+                                                          x.QUEUESTATEID != 10).AnyAsync(cancellationToken);
         }
 
-        public async Task<ISaveResult> ScheduleESPPPurchaseExport(int connectorCompanyFileId, int connectorId, int companyId, ExportType exportCode, int userId, DateTime asOfDate, DateTime purchaseDate, string ticker, CancellationToken cancellationToken = default)
+        public async Task<ISaveResult> ScheduleEsppPurchaseExport(int connectorCompanyFileId, int connectorId, int companyId, ExportType exportCode, int userId, DateTime asOfDate, DateTime purchaseDate, string ticker, CancellationToken cancellationToken = default)
         {
             var dest = ConnectorEnumTranslator.TranslateExportType(exportCode);
             var result = new SaveResult();

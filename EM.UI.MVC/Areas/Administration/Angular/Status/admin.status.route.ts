@@ -53,8 +53,8 @@
             }
         });
 
-        $stateProvider.state("ESPPNGIntegrations", {
-            url: "/ESPPNGIntegrations",
+        $stateProvider.state("EsppNGIntegrations", {
+            url: "/EsppNGIntegrations",
             templateUrl: "/EM/Areas/Administration/Angular/Status/admin.status.tmpl.esppngintegrations.html",
             controller: "esppNGIntegrationsController as ctrl",
             onEnter: () => {
