@@ -336,6 +336,10 @@ namespace EM.Entities.Awards.Configurations
                 HasMany(e => e.EMS_GRANT_ATTRIBUTE_OPTION_GRANTS)
                 .WithRequired(r => r.BS__EMS_OPTION_GRANT)
                 .HasForeignKey(k => k.GrantId);
+
+            HasMany(e => e.EMS_GRANT_TRANSFERS_OPTIONS)
+                .WithOptional(r => r.PARENT_OPTION_GRANT)
+                .HasForeignKey(k => k.PARENTOPTIONID);
         }
     }
 }

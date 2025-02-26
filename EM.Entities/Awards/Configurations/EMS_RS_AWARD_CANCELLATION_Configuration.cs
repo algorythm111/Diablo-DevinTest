@@ -43,8 +43,12 @@ namespace EM.Entities.Awards.Configurations
                 Property(e => e.CANCELLATIONCOMMENT)
                 .IsUnicode(false);
 
-            
-                HasMany(e => e.EMS_DEU_CANCELLATION)
+                Property(e => e.DEUISSUEDPOSTPERFEVENT)
+                    .IsFixedLength()
+                    .IsUnicode(false);
+
+
+            HasMany(e => e.EMS_DEU_CANCELLATION)
                 .WithOptional(e => e.EMS_RS_AWARD_CANCELLATION)
                 .WillCascadeOnDelete();
         }

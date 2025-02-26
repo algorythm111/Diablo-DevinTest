@@ -26,7 +26,7 @@
                         </div>
                         <div ng-form="forms.apfForm">
                             <div class="row" ng-if="ctrl.safeForReadOnly">
-                                <div class="col-sm-1 no-padding-right">
+                                <div class="col-sm-2 no-padding-right">
                                     <div class="form form-group">
                                         <label class="control-label" for="awardType">AWARD TYPE</label>
                                         <select class="form-control input input-sm" ng-model="ctrl.apf.awardType" id="awardType" name="awardType" element-modifier="inputValModifier"
@@ -45,14 +45,14 @@
                                     </div>
                                 </div>
 
-                                <div class="col-sm-1 no-padding-right">
+                                <div class="col-sm-2 no-padding-right">
                                     <div class="form form-group">
                                         <label class="control-label" for="awardNumber">AWARD NUMBER</label>
                                         <input ng-model="ctrl.apf.awardNumber" class="form-control input-sm" id="awardNumber" name="awardNumber" type="text" ng-change="forms.apfForm.awardType.$setDirty()" />
                                     </div>
                                 </div>
 
-                                <div class="col-sm-2 no-padding-right">
+                                <div class="col-sm-3 no-padding-right">
                                     <div class="form form-group">
                                         <label class="control-label" for="apf">ANALYTICS PERFORMANCE FACTOR (%)</label>
                                         <input ng-model="ctrl.apf.analyticsPerfFactor" class="form-control input-sm" id="apf" name="apf" type="text" element-modifier="inputValModifier" required />
@@ -68,6 +68,8 @@
                                         </select>
                                     </div>
                                 </div>
+                            </div>
+                            <div class="row" ng-if="ctrl.safeForReadOnly">
                                 <div class="col-sm-2 no-padding-right">
                                     <div class="form form-group">
                                         <label class="control-label" for="grantDate">VESTING DATE</label>
@@ -149,7 +151,7 @@
 
                         <div ng-form="forms.evfForm">
                             <div class="row" ng-if="ctrl.safeForReadOnly">
-                                <div class="col-sm-1 no-padding-right">
+                                <div class="col-sm-2 no-padding-right">
                                     <div class="form form-group">
                                         <label class="control-label" for="awardType">AWARD TYPE</label>
                                         <select class="form-control input input-sm" ng-model="ctrl.evf.awardType" id="awardType" name="awardType" element-modifier="inputValModifier"
@@ -179,20 +181,22 @@
                                     </div>
                                 </div>
 
-                                <div class="col-sm-1 no-padding-right">
+                                <div class="col-sm-2 no-padding-right">
                                     <div class="form form-group">
                                         <label class="control-label" for="awardNumber">AWARD NUMBER</label>
                                         <input ng-model="ctrl.evf.awardNumber" class="form-control input-sm" id="awardNumber" name="awardNumber" type="text" ng-change="forms.evfForm.awardType.$setDirty()" />
                                     </div>
                                 </div>
 
-                                <div class="col-sm-2 no-padding-right">
+                                <div class="col-sm-3 no-padding-right">
                                     <div class="form form-group">
                                         <label class="control-label" for="evf">EXPENSE PERFORMANCE FACTOR (%)</label>
                                         <input ng-model="ctrl.evf.expectedVestFactor" class="form-control input-sm" id="evf" name="evf" type="text" element-modifier="inputValModifier" required />
                                     </div>
                                 </div>
 
+                            </div>
+                            <div class="row" ng-if="ctrl.safeForReadOnly">
                                 <div class="col-sm-2 no-padding-right">
                                     <div class="form form-group">
                                         <label class="control-label" for="plan">PLAN</label>
@@ -202,7 +206,6 @@
                                         </select>
                                     </div>
                                 </div>
-
                                 <div class="col-sm-2 no-padding-right">
                                     <div class="form form-group">
                                         <label class="control-label" for="grantPackageCode">GRANT PACKAGE CODE</label>
@@ -212,9 +215,6 @@
                                         </select>
                                     </div>
                                 </div>
-
-                            </div>
-                            <div class="row" ng-if="ctrl.safeForReadOnly">
                                 <div class="col-sm-2 no-padding-right">
                                     <div class="form form-group">
                                         <label class="control-label" for="vestingDate">VESTING DATE</label>
@@ -295,7 +295,7 @@
                             </div>
                             <div ng-form="forms.epfForm">
                                 <div class="row" ng-if="ctrl.safeForReadOnly">
-                                    <div class="col-sm-1 no-padding-right">
+                                    <div class="col-sm-2 no-padding-right">
                                         <div class="form form-group">
                                             <label class="control-label" for="awardType">AWARD TYPE</label>
                                             <select class="form-control input input-sm" id="awardType" name="awardType" ng-model="ctrl.epf.awardType"
@@ -324,20 +324,22 @@
                                         </div>
                                     </div>
 
-                                    <div class="col-sm-1 no-padding-right">
+                                    <div class="col-sm-2 no-padding-right">
                                         <div class="form form-group">
                                             <label class="control-label" for="awardNumber">AWARD NUMBER</label>
                                             <input ng-model="ctrl.epf.awardNumber" class="form-control input-sm" id="awardNumber" name="awardNumber" type="text" ng-change="forms.epfForm.awardType.$setDirty()" />
                                         </div>
                                     </div>
 
-                                    <div class="col-sm-2 no-padding-right">
+                                    <div class="col-sm-3 no-padding-right">
                                         <div class="form form-group">
                                             <label class="control-label" for="epf">EPS PERFORMANCE FACTOR (%)</label>
                                             <input ng-model="ctrl.epf.performanceFactor" class="form-control input-sm" id="epf" name="epf" type="text" element-modifier="inputValModifier" required />
                                         </div>
                                     </div>
 
+                                </div>
+                                <div class="row" ng-if="ctrl.safeForReadOnly">
                                     <div class="col-sm-2 no-padding-right">
                                         <div class="form form-group">
                                             <label class="control-label" for="plan">PLAN</label>
@@ -357,9 +359,6 @@
                                             </select>
                                         </div>
                                     </div>
-
-                                </div>
-                                <div class="row" ng-if="ctrl.safeForReadOnly">
                                     <div class="col-sm-2 no-padding-right">
                                         <div class="form form-group">
                                             <label class="control-label" for="vestingDate">VESTING DATE</label>

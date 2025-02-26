@@ -98,6 +98,7 @@ namespace settings.utilities {
         selectedMappingField?: MappingField;
         selectedEquityHoldeAttributeMappingField?: EquityHolderAttributeMappingField;
         updateWithNull: boolean;
+        format?: string;
     }
 
     export interface CustomImportLayoutColumn {

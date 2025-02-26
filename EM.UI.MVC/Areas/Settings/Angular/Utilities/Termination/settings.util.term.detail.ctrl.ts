@@ -35,6 +35,9 @@
             awardTypes: ["ISO", "NQSO", "CSAR", "SSAR", "RSA", "RSP", "RSU", "CRSU", "PSS", "PSU", "CPSU", "PNQ"/*, "PIU"*/],
             plans: [],
             terminationReasons: [],
+            userCodes: [],
+            grantCodes: [],
+            countries: [],
             termRuleActions: [
                 // TODO Move these server-side (i.e. as an enum) similar to term reasons?
                 { id: 1, value: 'Accelerate Unvested within a Grace Period, Cancel Balance' },
@@ -52,7 +55,26 @@
             ]
         };
 
+        public criterias = [
+            { id: 1, value: 'Age: Participants Age in years', type: 'qttRange' },
+            { id: 2, value: 'Time of Service', type: 'qttRange' },
+            { id: 3, value: 'Quantity Outstanding Vested', type: 'number' },
+            { id: 4, value: 'Grant Date', type: 'dateRange' },
+            { id: 5, value: 'Last Vest Date', type: 'dateRange' },
+            { id: 6, value: 'Termination Date', type: 'dateRange' },
+            { id: 7, value: 'Hire Date', type: 'dateRange' },
+            { id: 8, value: 'Birth Date', type: 'dateRange' },
+            { id: 11, value: 'Participant', type: 'participant' },
+            { id: 12, value: 'Custom Grant', type: 'grant' },
+            { id: 13, value: 'Country of Residence', type: 'country' },
+            { id: 15, value: 'Performance Start Date', type: 'specificDate' },
+            { id: 16, value: 'Performance End Date', type: 'specificDate' },
+            { id: 14, value: 'Awards Granted', type: 'awardsGranted' },
+        ];
+
         public static readonly $inject = [
+            "$timeout",
+            "$scope",
             "$confirm",
             "$localStorage",
             "$state",
@@ -65,7 +87,11 @@
             "settingsUtilTermService",
         ];
 
+        private prorationSettings: ProrationSettings = null;
+
         constructor(
+            private readonly $timeout,
+            private readonly $scope,
             private readonly $confirm: IConfirmFactory,
             private readonly $localStorage: LocalStorageService,
             private readonly $state: ng.ui.IStateService,
@@ -88,6 +114,7 @@
             }
 
             const id = +this.$stateParams.id;
+            this.resetTermRule();
 
             this.utilitiesMainSvc.isInitialized.intialized = false;
             const promises = [
@@ -98,12 +125,91 @@
             this.$q.all(promises).then(x => {
                 this.options.plans = x[0].plans;
                 this.options.terminationReasons = x[0].terminationReasons;
+                this.options.userCodes = x[0].userCodes;
+                this.options.grantCodes = x[0].grantCodes;
+                this.options.countries = x[0].countries;
                 if (id) this.termRule = x[1];
             }).catch(err => {
                 this.uiAlertsService.clearAlerts();
                 this.uiAlertsService.createErrorAlert(err);
             }).finally(() => {
                 this.utilitiesMainSvc.isInitialized.intialized = true;
+            });
+        };
+
+        updateFields = function (row) {
+            const clearFields = ['operator', 'valueNumber', 'valueText', 'typeRange', 'fromDate', 'toDate', 'date'];
+            clearFields.forEach(field => row[field] = undefined);
+
+            if (row.criteria) {
+                row.selectedType = row.criteria.type;
+            }
+        };
+
+        addCriteriaRow = function (qualification) {
+            qualification.push({ logic: 'and' });
+        };
+
+        removeRow = function (qualification, index) {
+            qualification.splice(index, 1);
+        };
+
+        addQualification = function () {
+            this.termRule.qualifications.push([{}]);
+        };
+
+        submitForm = function () {
+            console.log(this.termRule.qualifications);
+        };
+
+        resetTermRule = function () {
+            this.termRule = {
+                qualifications: [[{}]],
+                id: undefined,
+                action: undefined,
+                terminationRuleName: undefined,
+                plans: undefined,
+                terminationReasons: undefined,
+                awardTypes: undefined
+            };
+        };
+
+        isRowFilled = function (row) {
+            if (!row.criteria) {
+                return false;
+            }
+
+            switch (row.selectedType) {
+                case 'qttRange':
+                    return row.operator && row.valueNumber && row.typeRange;
+                case 'number':
+                    return row.operator && row.valueNumber;
+                case 'dateRange':
+                    return (row.fromDate && row.toDate) && (row.fromDate < row.toDate);
+                case 'participant':
+                    return row.operator && row.selectedItem && row.valueText;
+                case 'grant':
+                    return row.operator && row.selectedItem && row.valueText;
+                case 'country':
+                    return row.operator && row.selectedItem;
+                case 'awardsGranted':
+                    return row.operator && row.valueText;
+                case 'specificDate':
+                    return row.operator && row.date;
+                default:
+                    return false;
+            }
+        };
+
+        validateDateRange = (row: Criteria, i: number, j: number) => {
+            this.$timeout(() => {
+                if (!row.fromDate || !row.toDate) {
+                    return;
+                }
+
+                const valid = row.fromDate < row.toDate;
+                const field = this.$scope.ctrl.termRuleDetailsForm[`toDate_${i}_${j}`];
+                field.$setValidity("invalidRangeDate", valid);
             });
         };
 
@@ -175,7 +281,7 @@
         };
 
         openProrationSettings = () => {
-            this.$uibModal.open({
+            const instance: ng.ui.bootstrap.IModalInstanceService = this.$uibModal.open({
                 templateUrl: '/em/Areas/Settings/Angular/Utilities/Termination/settings.util.term.proration.modal.tmpl.html',
                 controller: 'settingsUtilTermProrationController',
                 controllerAs: 'ctrl',
@@ -183,7 +289,11 @@
                 keyboard: false,
                 size: 'proration', //'xl-auto',
                 resolve: {},
-            })
+            });
+
+            instance.result.then((result: ProrationSettings) => {
+                this.prorationSettings = result;
+            });
         };
 
         onTermRuleActionChange = (): void => {

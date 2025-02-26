@@ -49,10 +49,22 @@ namespace EM.Entities.Repositories
                 .Select(x => lookupValSelector.Invoke(x))
                 .ToListAsync(ct);
 
+            var userCodes = await GetWebsiteObjectCodesAsync(companyId, "ems_optionee_user_codes", 12, "USER", ct);
+            var grantCodes = await GetWebsiteObjectCodesAsync(companyId, "ems_award_grant_codes", 10, "GRANT", ct);
+
+            var countries = await context.BS__LOOKUP_VALUES.AsExpandable()
+                .Where(x => x.COMPANYID == companyId && x.LOOKUPCATEGORYID == (int)LookupCategory.Country)
+                .OrderBy(x => x.VALUE.ToUpper())
+                .Select(x => lookupValSelector.Invoke(x))
+                .ToListAsync(ct);
+
             var options = new TerminationRuleOptions()
             {
                 Plans = plans,
                 TerminationReasons = termReasons,
+                UserCodes = userCodes,
+                GrantCodes = grantCodes,
+                Countries = countries,
             };
 
             return options;
@@ -286,6 +298,30 @@ namespace EM.Entities.Repositories
                 }).OrderBy(x => x.TerminationRuleName.ToUpper());
 
             return query;
+        }
+
+        [Trace]
+        private async Task<List<LookupValueDomain>> GetWebsiteObjectCodesAsync(int companyId, string objectGroup, int qtt, string type, CancellationToken ct)
+        {
+            var result = new List<LookupValueDomain>();
+            var records = await context.EMS_WEB_SITE_OBJECTS
+                .Where(a => a.COMPANYID == companyId && a.OBJECTTYPE == "F" && a.OBJECTGROUP == objectGroup)
+                .OrderBy(a => a.OBJECTID)
+                .ToListAsync(ct);
+
+            for (int i = 1; i <= qtt; i++)
+            {
+                string codeValue = $"{type}CODE{i}";
+                var existingRecord = records.FirstOrDefault(r => r.OBJECTKEY == codeValue);
+
+                result.Add(new LookupValueDomain
+                {
+                    Value = codeValue,
+                    Description = existingRecord != null ? existingRecord.OBJECTVALUE : $"{type} FIELD {i}",
+                });
+            }
+
+            return result;
         }
     }
 }

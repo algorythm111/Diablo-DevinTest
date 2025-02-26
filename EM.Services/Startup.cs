@@ -260,7 +260,11 @@ namespace EM.Services
 
             collection.AddScoped<IGrantAttributeRepository, GrantAttributeRepository>();
             collection.AddScoped<IGrantAttributeMappingRepository, GrantAttributeMappingRepository>();
+
+            //Bulk Accounting Update
             collection.AddScoped<IBulkAccountingUpdateRepository, BulkAccountingUpdateRepository>();
+            collection.AddScoped<IGrantCancellationRepository, GrantCancellationRepository>();
+            collection.AddScoped<IExpenseOverrideRepository, ExpenseOverrideRepository>();
 
 
 
@@ -434,6 +438,7 @@ namespace EM.Services
             collection.AddScoped<ILongSharesBackgroundJobs, LongSharesBackgroundJobs>();
             collection.AddScoped<INotificationBackgroundJobs, NotificationBackgroundJobs>();
             collection.AddScoped<IDeltaFilesBackgroundJobs, DeltaFilesBackgroundJobs>();
+            collection.AddScoped<INextGenBackgroundJobs, NextGenBackgroundJobs>();
             collection.AddScoped<ITaLetterBackgroundJobs, TaLetterBackgroundJobs>();
             collection.AddScoped<IPeriodEndCloseBackgroundJobs, PeriodEndCloseBackgroundJobs>();
             //collection.AddScoped<IOptionExerciseJobs, OptionExerciseJobs>();

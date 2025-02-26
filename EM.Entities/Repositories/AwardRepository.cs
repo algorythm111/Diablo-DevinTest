@@ -1950,6 +1950,14 @@ namespace EM.Entities.Repositories
                 }
                 else
                 {
+                    bool isHybrid = context.EMS_RS_PERFHYBRID_SCHEDULES
+                     .Any(h => h.PERFSCHEDULEID == existingEntity.PERFSCHEDULEID);
+
+                    if (isHybrid)
+                    {
+                        DeleteHybridSchedules((int)existingEntity.PERFSCHEDULEID);
+                    }
+
                     context.EMS_RS_AWARDS.Remove(existingEntity);
                 }
             }
@@ -2387,7 +2395,7 @@ namespace EM.Entities.Repositories
             var p3 = new OracleParameter("InAwardType", "O");
             var p4 = new OracleParameter("InAsOfDate", spoOverride.AsOfDate);
             var p5 = new OracleParameter("InSPBeginDate", spoOverride.ServicePeriodBeginDate);
-
+            
             // If spoOverride.RecognizeUnamortizedExpenseStraightline then calculate
             // spoOverride.ServicePeriodBeginDate using the F_GET_SPO_BEGINDATE function
 
@@ -2404,7 +2412,9 @@ namespace EM.Entities.Repositories
             var p9 = new OracleParameter("InUserID", userId);
             var p10 = new OracleParameter("InRecogUnAmtExpFlag",
                 spoOverride.RecognizeUnamortizedExpenseStraightline ? "Y" : "N");
-            var p11 = new OracleParameter("OutUpdateCnt", OracleDbType.Int32, 1)
+            var p11 = new OracleParameter("InVestingDate", spoOverride.VestingDate);
+            var p12 = new OracleParameter("InMetricNumber", spoOverride.MetricNumber);
+            var p13 = new OracleParameter("OutUpdateCnt", OracleDbType.Int32, 1)
             {
                 Direction = ParameterDirection.Output
             };
@@ -2414,10 +2424,10 @@ namespace EM.Entities.Repositories
                 p1.Value = spoOverride.Id;
             }
 
-            var parameters = new object[] { p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11 };
+            var parameters = new object[] { p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13 };
 
             context.Database.ExecuteSqlCommand(
-                "BEGIN PKG_EMS_OVERRIDES.SP_SAVE_SPO(InSPOID => :InSPOID,InGrantID => :InGrantID,InAwardType => :InAwardType,InAsOfDate => :InAsOfDate,InSPBeginDate => :InSPBeginDate,InSPEndDate => :InSPEndDate,InAsFiltered => :InAsFiltered,InCompanyID => :InCompanyID,InUserID => :InUserID,InRecogUnAmtExpFlag => :InRecogUnAmtExpFlag,OutUpdateCnt => :OutUpdateCnt);END;",
+                "BEGIN PKG_EMS_OVERRIDES.SP_SAVE_SPO(InSPOID => :InSPOID,InGrantID => :InGrantID,InAwardType => :InAwardType,InAsOfDate => :InAsOfDate,InSPBeginDate => :InSPBeginDate,InSPEndDate => :InSPEndDate,InAsFiltered => :InAsFiltered,InCompanyID => :InCompanyID,InUserID => :InUserID,InRecogUnAmtExpFlag => :InRecogUnAmtExpFlag,InVestingDate => :InVestingDate,InMetricNumber => :InMetricNumber,OutUpdateCnt => :OutUpdateCnt);END;",
                 parameters);
         }
 
@@ -2549,7 +2559,9 @@ namespace EM.Entities.Repositories
             var p9 = new OracleParameter("InUserID", userId);
             var p10 = new OracleParameter("InRecogUnAmtExpFlag",
                 spoOverride.RecognizeUnamortizedExpenseStraightline ? "Y" : "N");
-            var p11 = new OracleParameter("OutUpdateCnt", OracleDbType.Int32, 1)
+            var p11 = new OracleParameter("InVestingDate", spoOverride.VestingDate);
+            var p12 = new OracleParameter("InMetricNumber", spoOverride.MetricNumber);
+            var p13 = new OracleParameter("OutUpdateCnt", OracleDbType.Int32, 1)
             {
                 Direction = ParameterDirection.Output
             };
@@ -2558,10 +2570,10 @@ namespace EM.Entities.Repositories
                 p1.Value = spoOverride.Id;
             }
 
-            var parameters = new object[] { p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11 };
+            var parameters = new object[] { p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13 };
 
             context.Database.ExecuteSqlCommand(
-                "BEGIN PKG_EMS_OVERRIDES.SP_SAVE_SPO(InSPOID => :InSPOID,InGrantID => :InGrantID,InAwardType => :InAwardType,InAsOfDate => :InAsOfDate,InSPBeginDate => :InSPBeginDate,InSPEndDate => :InSPEndDate,InAsFiltered => :InAsFiltered,InCompanyID => :InCompanyID,InUserID => :InUserID,InRecogUnAmtExpFlag => :InRecogUnAmtExpFlag,OutUpdateCnt => :OutUpdateCnt);END;",
+                "BEGIN PKG_EMS_OVERRIDES.SP_SAVE_SPO(InSPOID => :InSPOID,InGrantID => :InGrantID,InAwardType => :InAwardType,InAsOfDate => :InAsOfDate,InSPBeginDate => :InSPBeginDate,InSPEndDate => :InSPEndDate,InAsFiltered => :InAsFiltered,InCompanyID => :InCompanyID,InUserID => :InUserID,InRecogUnAmtExpFlag => :InRecogUnAmtExpFlag,InVestingDate => :InVestingDate,InMetricNumber => :InMetricNumber,OutUpdateCnt => :OutUpdateCnt);END;",
                 parameters);
         }
 
@@ -3176,6 +3188,31 @@ namespace EM.Entities.Repositories
             {
                 Log.Error(ex, "Database error while deleting the performance cycle parameter: {ExceptionMessage}", ex.Message);
                 result.Errors.Add("Database error while deleting the performance cycle parameter");
+            }
+            return result;
+        }
+
+        [Trace]
+        public ISaveResult DeleteHybridSchedules(int performanceScheduleId)
+        {
+            var result = new SaveResult();
+
+            try
+            {
+                var oldHybridSchedules = context.EMS_RS_PERFHYBRID_SCHEDULES
+                    .Where(p => p.PERFSCHEDULEID == performanceScheduleId)
+                    .ToList();
+
+                if (oldHybridSchedules.Any())
+                {
+                    context.EMS_RS_PERFHYBRID_SCHEDULES.RemoveRange(oldHybridSchedules);
+                    result.RecordsChanged += context.SaveChanges();
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex, "Database error while deleting hybrid schedules: {ExceptionMessage}", ex.Message);
+                result.Errors.Add("Database error while deleting hybrid schedules");
             }
             return result;
         }
@@ -3863,8 +3900,16 @@ namespace EM.Entities.Repositories
             }
             if (filters.ContainsKey("shareBalance") && filters["shareBalance"].Count > 0)
             {
-                var searchItem = filters["shareBalance"].FirstOrDefault().ToDecimal();
-                predicate = predicate.And(x => OracleFunctions.F_BS__EMS_GRANT_SHARE_BALANCE(x.GRANTID, asOfDate) == searchItem);
+                if (filters["shareBalance"].Count == 2 && filters["shareBalance"][0]?.Trim() == ">")
+                {
+                    var searchItem = filters["shareBalance"][1]?.Trim().ToDecimal();
+                    predicate = predicate.And(x => OracleFunctions.F_BS__EMS_GRANT_SHARE_BALANCE(x.GRANTID, asOfDate) > searchItem);
+                }
+                else
+                {
+                    var searchItem = filters["shareBalance"].FirstOrDefault().ToDecimal();
+                    predicate = predicate.And(x => OracleFunctions.F_BS__EMS_GRANT_SHARE_BALANCE(x.GRANTID, asOfDate) == searchItem);
+                }
             }
             if (filters.ContainsKey("exercisableShares") && filters["exercisableShares"].Count > 0)
             {
@@ -4330,9 +4375,17 @@ namespace EM.Entities.Repositories
             }
             if (filters.ContainsKey("shareBalance") && filters["shareBalance"].Count > 0)
             {
-                var searchItem = filters["shareBalance"].FirstOrDefault().ToDecimal();
-                //predicate = predicate.And(x => OracleFunctions.F_EMS_RS_SHARE_BALANCE(x.RSAWARDID, asOfDate, "N", "N") == searchItem);
-                predicate = predicate.And(x => OracleFunctions.F_EMS_RS_SHARE_OUTSTANDING(x.RSAWARDID, asOfDate) == searchItem);
+                if (filters["shareBalance"].Count == 2 && filters["shareBalance"][0]?.Trim() == ">")
+                {
+                    var searchItem = filters["shareBalance"][1]?.Trim().ToDecimal();
+                    predicate = predicate.And(x => OracleFunctions.F_EMS_RS_SHARE_OUTSTANDING(x.RSAWARDID, asOfDate) > searchItem);
+                }
+                else
+                {
+                    var searchItem = filters["shareBalance"].FirstOrDefault().ToDecimal();
+                    //predicate = predicate.And(x => OracleFunctions.F_EMS_RS_SHARE_BALANCE(x.RSAWARDID, asOfDate, "N", "N") == searchItem);
+                    predicate = predicate.And(x => OracleFunctions.F_EMS_RS_SHARE_OUTSTANDING(x.RSAWARDID, asOfDate) == searchItem);
+                }
             }
             if (filters.ContainsKey("exercisableShares") && filters["exercisableShares"].Count > 0)
             {
@@ -7930,7 +7983,7 @@ namespace EM.Entities.Repositories
                 award.SuspenseEffectiveDate = entity.SuspenseEffectiveDate;
                 award.SuspenseReleaseDate = entity.SuspenseReleaseDate;
                 award.ShareBalance = entity.ShareBalance;
-                award.CancelledShares = entity.CancelledShares - entity.TransferOut.ToDecimal();
+                award.CancelledShares = entity.CancelledShares;
                 award.VisibleToParticipant = entity.VisibleToParticipant;
                 award.SharesVested = entity.SharesVested;
                 award.Prefix = entity.Prefix;
@@ -7960,6 +8013,7 @@ namespace EM.Entities.Repositories
                     stockOption.Prefix = entity.Prefix;
                     stockOption.Suffix = entity.Suffix;
                     stockOption.ShareBalance = stockOption.ShareBalance - stockOption.TransferOut.ToDecimal();
+                    stockOption.GrantStatus = awardTranslator.TranslateGrantStatusWithShareBalance(entity.GrantStatus, stockOption.ShareBalance);
                     stockOption.ExerciseExpirationDate = entity.ExerciseExpirationDate;
                     stockOption.ISO422ID = entity.ISO422ID;
                     if (entity.OptionExpirationDate.HasValue)
@@ -7984,6 +8038,7 @@ namespace EM.Entities.Repositories
                     stockOption.ExercisableShares = entity.ExercisableShares ?? 0;
                     stockOption.MarketPriceAtAward = entity.MarketPriceAtAward;
                     stockOption.OriginalSharesGranted = entity.OriginalSharesGranted;
+                    stockOption.CancelledShares = entity.CancelledShares - entity.TransferOut.ToDecimal();
                 }
                 if (restrictedAward != null)
                 {
@@ -8000,6 +8055,7 @@ namespace EM.Entities.Repositories
                     {
                         restrictedAward.GrantPrice = entity.GrantPrice.ToDecimal();
                     }
+                    restrictedAward.CancelledShares = entity.CancelledShares - entity.SharesTransferOut.ToDecimal();
                     //restrictedAward.ShareBalance = Math.Max(0,
                     //    restrictedAward.SharesGranted - restrictedAward.SharesVested.ToDecimal() - restrictedAward.CancelledShares);
                 }
@@ -8300,7 +8356,7 @@ namespace EM.Entities.Repositories
                 TransferOut = context.EMS_GRANT_TRANSFERS
                        .Where(t => t.PARENTAWARDID == x.RSAWARDID)
                        .Sum(t => (decimal?)t.SHARESTRANSFERRED + (decimal?)t.DIVIDENDSTRANSFERRED) ?? 0,
-
+                SharesTransferOut = x.EMS_GRANT_TRANSFERS.Sum(t => (decimal?)t.SHARESTRANSFERRED) ?? 0,
                 TransferIn = context.EMS_GRANT_TRANSFERS
                         .Where(t => t.AWARDID == x.RSAWARDID)
                         .Sum(t => (decimal?)t.SHARESTRANSFERRED + (decimal?)t.DIVIDENDSTRANSFERRED) ?? 0,
@@ -9069,6 +9125,8 @@ namespace EM.Entities.Repositories
                 if (entity.SERVICEPERIODBEGINDATE != null)
                     item.ServicePeriodBeginDate = entity.SERVICEPERIODBEGINDATE.Value;
                 if (entity.SERVICEPERIODENDDATE != null) item.ServicePeriodEndDate = entity.SERVICEPERIODENDDATE.Value;
+                if (entity.VestingDate != null) item.VestingDate = entity.VestingDate.Value;
+                if (entity.MetricNumber != null) item.MetricNumber = entity.MetricNumber.Value;
                 item.AsOfDate = entity.ASOFDATE;
                 overrides.Add(item);
             }
@@ -9099,6 +9157,8 @@ namespace EM.Entities.Repositories
                 if (entity.SERVICEPERIODBEGINDATE != null)
                     item.ServicePeriodBeginDate = entity.SERVICEPERIODBEGINDATE.Value;
                 if (entity.SERVICEPERIODENDDATE != null) item.ServicePeriodEndDate = entity.SERVICEPERIODENDDATE.Value;
+                if (entity.VestingDate != null) item.VestingDate = entity.VestingDate.Value;
+                if (entity.MetricNumber != null) item.MetricNumber = entity.MetricNumber.Value;
                 item.AsOfDate = entity.ASOFDATE;
                 overrides.Add(item);
             }

@@ -55,3 +55,11 @@ interface ExportFileDefinition {
     isIncluded: boolean;
     isOptional: boolean;
 }
+
+interface ConnectorCompanyFile {
+    connectorCompanyFileId: number;
+    fileName: string;
+    included: boolean;
+    includedInManual: boolean;
+    transferType: string;
+}

@@ -5,8 +5,6 @@
     /// </summary>
     public class GrantAttributeValuesMappingResult
     {
-        public long CompanyId { get; set; }
         public string GrantAttributeValue { get; set; }
-
     }
 }

@@ -2,6 +2,7 @@ interface ITerminationRule {
     id: number;
     terminationRuleName: string;
     plans: LookupValue[];
+    qualifications: Criteria[][];
     terminationReasons: LookupValue[];
     awardTypes: string[];
     action: { id: number, value: string };
@@ -11,3 +12,58 @@ interface ITerminationRuleOptions {
     plans: LookupValue[];
     terminationReasons: LookupValue[];
 }
+
+type DateBeginWithType = 'JanFirstOfGrantYear' | 'GrantDate'  | 'LastVestDate' | 'VestStartDate'; 
+type DateEndWithType = 'IndividualVest' | 'LastVestDate' | 'LastDayOfYearPrior';
+type FractionRoundingType = 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G' | 'H';
+type MinimumRequiredServicePeriodUnit = 'Days' | 'Months' | 'Years';
+type ProrationFractionDateType = 'Exact' | 'FirstDate' | 'LastDate';
+type ProrationRatio = 'Constant' | 'Linear';
+type ProrationRoundingMethod = 'Down' | 'Standard 5/4' | 'Up';
+type TranchesToProrateType = 'CurrentUnvested' | 'Grant' | 'Unvested';
+type VestingOnProratedSharesType = 'A' | 'B' | 'C' | 'D' | 'E' | 'F';
+
+interface ProrationNumerator {
+    endDateType: ProrationFractionDateType;
+    rounding: FractionRoundingType;
+    startDate: DateBeginWithType;
+    startDateType: ProrationFractionDateType;
+}
+
+interface ProrationDenominator extends ProrationNumerator {
+    endDate: DateEndWithType;
+}
+
+interface ProrationSettings {
+    creditForPartialMonths: boolean;
+    creditForMonthOfServiceDay?: number;
+    constantProrationOf?: number;
+    denominator: ProrationDenominator;
+    includeEndDateInProrationPeriod: boolean;
+    minimumRequiredServicePeriod?: number;
+    minimumRequiredServicePeriodType?: MinimumRequiredServicePeriodUnit;
+    monthsConstant?: number;
+    numerator: ProrationNumerator;
+    ratio: ProrationRatio;
+    roundingMethod: ProrationRoundingMethod;
+    roundingPrecision: number;
+    terminationDatePlusMonths?: number;
+    tranchesToProrate: TranchesToProrateType;
+    useEstimatedPerformanceRule: boolean;
+    useHistoricalPeriods: boolean;
+    useMinimumRequiredServicePeriod: boolean;
+    usePerformancePeriod: boolean;
+    vestingOnProratedShares: VestingOnProratedSharesType;
+}
+interface Criteria {
+    operator?: string;
+    valueNumber?: number;
+    valueText?: string;
+    typeRange?: string;
+    selectedType?: string;
+    fromDate?: string;
+    toDate?: string;
+    selectedItem?: string | number;
+    date?: string;
+    logic?: string;
+  }

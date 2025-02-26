@@ -8,5 +8,8 @@ namespace EM.BusinessLogic.Termination
     {
         public List<LookupValueDomain> Plans { get; set; } = new List<LookupValueDomain>();
         public List<LookupValueDomain> TerminationReasons { get; set; } = new List<LookupValueDomain>();
+        public List<LookupValueDomain> Countries { get; set; } = new List<LookupValueDomain>();
+        public List<LookupValueDomain> UserCodes { get; set; } = new List<LookupValueDomain>();
+        public List<LookupValueDomain> GrantCodes { get; set; } = new List<LookupValueDomain>();
     }
 }
