@@ -2823,17 +2823,32 @@ namespace EM.Entities.Repositories
             return connectorCompanyFiles;
         }
 
-        public Task<bool> IsScheduledEsppPurchaseExportToBrokerAlreadyExist(int companyId, int connectorId, DateTime scheduleDate, CancellationToken cancellationToken = default)
+        public async Task<bool> IsScheduledEsppPurchaseExportToBrokerAlreadyExist(int companyId, int connectorId, DateTime scheduleDate, CancellationToken cancellationToken = default)
         {
-            var scheduleDay = scheduleDate.Date;
-            var nextDayAfterScheduleDate = scheduleDay.AddDays(1);
-            return context.EMS_TRANSFER_QUEUE.Where(x => x.EMS_CONNECTOR_COMPANY_FILE.COMPANYID == companyId &&
-                                                          x.EMS_CONNECTOR_COMPANY_FILE.EMS_CONNECTOR_FILE.EMS_CONNECTOR_FILE_TYPE.CONNECTORID == connectorId &&
-                                                          x.EMS_CONNECTOR_COMPANY_FILE.EMS_CONNECTOR_FILE.EMS_CONNECTOR_FILE_TYPE.EMS_CONNECTOR_FILE_DATATYPE.CODE == "ESPPPurchase" &&
-                                                          x.DESTINATIONCODE != "E" &&
-                                                          x.QUEUETIMESTAMP >= scheduleDay &&
-                                                          x.QUEUETIMESTAMP < nextDayAfterScheduleDate &&
-                                                          x.QUEUESTATEID != 10).AnyAsync(cancellationToken);
+            // 1. Get the difference between the server's timezone and the Eastern timezone
+            var easternTimeZone = TimeZoneInfo.FindSystemTimeZoneById("Eastern Standard Time");
+            var serverTimeZone = TimeZoneInfo.Local;
+            var easternTime = TimeZoneInfo.ConvertTime(scheduleDate, easternTimeZone);
+            var serverTime = TimeZoneInfo.ConvertTime(scheduleDate, serverTimeZone);
+            var timeDifference = serverTime - easternTime;
+
+            // 2. Select datetime range in EST between current day 00:00 AM EST until next day 00:00 AM EST
+            var easternDayStart = new DateTime(easternTime.Year, easternTime.Month, easternTime.Day, 0, 0, 0, DateTimeKind.Unspecified);
+            var easternDayEnd = easternDayStart.AddDays(1);
+
+            // 3. Make adjustment based on the time difference
+            var adjustedServerDayStart = easternDayStart + timeDifference;
+            var adjustedServerDayEnd = easternDayEnd + timeDifference;
+
+            // 4. Compare x.QUEUETIMESTAMP which is in local timezone with adjusted time range
+            return await context.EMS_TRANSFER_QUEUE.Where(x => x.EMS_CONNECTOR_COMPANY_FILE.COMPANYID == companyId &&
+                                                               x.EMS_CONNECTOR_COMPANY_FILE.EMS_CONNECTOR_FILE.EMS_CONNECTOR_FILE_TYPE.CONNECTORID == connectorId &&
+                                                               x.EMS_CONNECTOR_COMPANY_FILE.EMS_CONNECTOR_FILE.EMS_CONNECTOR_FILE_TYPE.EMS_CONNECTOR_FILE_DATATYPE.CODE == "ESPPPurchase" &&
+                                                               x.DESTINATIONCODE != "E" &&
+                                                               x.QUEUETIMESTAMP != null &&
+                                                               x.QUEUETIMESTAMP >= adjustedServerDayStart &&
+                                                               x.QUEUETIMESTAMP < adjustedServerDayEnd &&
+                                                               x.QUEUESTATEID != 10).AnyAsync(cancellationToken);
         }
 
         public async Task<ISaveResult> ScheduleEsppPurchaseExport(int connectorCompanyFileId, int connectorId, int companyId, ExportType exportCode, int userId, DateTime asOfDate, DateTime purchaseDate, string ticker, CancellationToken cancellationToken = default)
