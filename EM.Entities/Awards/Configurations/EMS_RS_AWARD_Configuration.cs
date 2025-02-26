@@ -313,6 +313,10 @@ namespace EM.Entities.Awards.Configurations
             HasMany(e => e.EMS_GRANT_ATTRIBUTE_RS_AWARDS)
                 .WithRequired(r => r.EMS_RS_AWARD)
                 .HasForeignKey(k => k.RSAwardId);
+
+            HasMany(e => e.EMS_GRANT_TRANSFERS)
+                .WithRequired(r => r.PARENT_AWARD_GRANT)
+                .HasForeignKey(k => k.PARENTAWARDID);
         }
     }
 }

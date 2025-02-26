@@ -35,6 +35,7 @@ namespace EM.Entities.Awards
             EMS_RS_AWARD_TX_PMNT_METHOD = new HashSet<EMS_RS_AWARD_TX_PMNT_METHOD>();
             EMS_STOCK_REPURCHASE = new HashSet<EMS_STOCK_REPURCHASE>();
             EMS_GRANT_ATTRIBUTE_RS_AWARDS = new HashSet<EMS_GRANT_ATTRIBUTE_RS_AWARD>();
+            EMS_GRANT_TRANSFERS = new HashSet<EMS_GRANT_TRANSFER>();
         }
 
         [Key]
@@ -294,5 +295,7 @@ namespace EM.Entities.Awards
         public virtual BS__LOOKUP_VALUE BS__LOOKUP_VALUE { get; set; }
 
         public virtual BS__LOOKUP_VALUE TaxGroup { get; set; }
+
+        public virtual ICollection<EMS_GRANT_TRANSFER> EMS_GRANT_TRANSFERS { get; set; }
     }
 }
