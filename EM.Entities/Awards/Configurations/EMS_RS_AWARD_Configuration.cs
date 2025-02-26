@@ -315,7 +315,7 @@ namespace EM.Entities.Awards.Configurations
                 .HasForeignKey(k => k.RSAwardId);
 
             HasMany(e => e.EMS_GRANT_TRANSFERS)
-                .WithRequired(r => r.PARENT_AWARD_GRANT)
+                .WithOptional(r => r.PARENT_AWARD_GRANT)
                 .HasForeignKey(k => k.PARENTAWARDID);
         }
     }
