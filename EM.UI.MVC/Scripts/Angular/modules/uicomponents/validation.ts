@@ -159,6 +159,7 @@ angular.module('uic').run([
             defaultErrorMessageResolver.getErrorMessages().then(errorMessages => {
                 errorMessages['inputNumberPrecisionValidationForbiddenValue'] = 'This field has an invalid precision';
                 errorMessages['invalidRepurchaseDateInPiuRepurchaseEvent'] = 'Repurchase date should be same or before today\'s date';
+                errorMessages['invalidRangeDate'] = '\'To\' date should be after \'From\' date';
                 errorMessages['alphanumericOnly'] = 'Only alphanumeric characters are allowed';
                 errorMessages['greaterThanZero'] = 'This value must be greater than zero';
                 errorMessages['notNegative'] = 'This value cannot be negative';
