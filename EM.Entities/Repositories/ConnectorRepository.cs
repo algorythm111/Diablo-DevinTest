@@ -117,7 +117,7 @@ namespace EM.Entities.Repositories
             var validateEditQueueStatus = ConnectorEnumTranslator.TranslateTransferRequestType(TransferEditRequestType.Validate);
             var completedStateIds = new[] { (decimal)TransferQueueState.Completed, (decimal)TransferQueueState.Failed, (decimal)TransferQueueState.Cancelled };
 
-            return QueryTransferQueue(companyId, ConnectorType.Issuer, ConnectorInterfaceType.Boomi, roleId)
+            return QueryTransferQueue(companyId, ConnectorType.CommonIssuer, ConnectorInterfaceType.Boomi, roleId)
                     .Select(x => new ImportStatusLogQueryResult
                     {
                         Id = x.TRANSFERQUEUEID,
@@ -1240,11 +1240,11 @@ namespace EM.Entities.Repositories
                                     new ErrorRow
                                     {
                                         RecNum = y.Key,
-                                        Errors = validationErrors.TryGetValue(y.Key, out var errors) 
+                                        Errors = validationErrors.TryGetValue(y.Key, out var errors)
                                                     ? errors
                                                     //Incase of transfer edit cancellation 
                                                     //Adding "Error details not available" message for rows that are not valid but still don't have errors
-                                                    : (y.First().Status != "V" 
+                                                    : (y.First().Status != "V"
                                                         ? new List<string> { "Error details not available" }
                                                         : new List<string>()),
                                         Row = y.ToDictionary(p => (int)p.CImpLayoutColumnId, q => q.Value)
@@ -1322,7 +1322,7 @@ namespace EM.Entities.Repositories
                     Log.Information(ex, "Client closed connection while staging data of {TransferQueueId}", transferQueueId);
                     transaction.Rollback();
                 }
-                catch(Exception ex)
+                catch (Exception ex)
                 {
                     result.AddError("Error while staging items");
                     Log.Error(ex, "Error while staging items for {TransferQueueId}", transferQueueId);
@@ -1339,9 +1339,9 @@ namespace EM.Entities.Repositories
             try
             {
                 var activeRequest = context.EMS_TRANSFER_EDIT_QUEUE
-                    .FirstOrDefault(x => x.TRANSFERQUEUEID == transferId 
-                                        && x.REQUESTTYPE == "V" 
-                                        && !new[] { (decimal)TransferQueueState.Completed, (decimal)TransferQueueState.Failed,(decimal)TransferQueueState.Cancelled }.Contains(x.STATEID));
+                    .FirstOrDefault(x => x.TRANSFERQUEUEID == transferId
+                                        && x.REQUESTTYPE == "V"
+                                        && !new[] { (decimal)TransferQueueState.Completed, (decimal)TransferQueueState.Failed, (decimal)TransferQueueState.Cancelled }.Contains(x.STATEID));
 
                 if (activeRequest != null)
                 {
@@ -1349,7 +1349,7 @@ namespace EM.Entities.Repositories
                 }
                 result.RecordsChanged = await context.SaveChangesAsync();
             }
-            catch(Exception ex)
+            catch (Exception ex)
             {
                 Log.Error(ex, "Error while cancelling active edit transfer for {TransferId}", transferId);
                 result.AddError("Error while cancelling validation request");
@@ -1367,7 +1367,7 @@ namespace EM.Entities.Repositories
                     .AnyAsync(x => x.TRANSFERQUEUEID == transferId &&
                                       !new[] { (decimal)TransferQueueState.Completed, (decimal)TransferQueueState.Failed, (decimal)TransferQueueState.Cancelled }.Contains(x.STATEID), cancellationToken);
             }
-            catch(Exception ex)
+            catch (Exception ex)
             {
                 Log.Error(ex, "Error while fetching active edit transfer for {TransferId}", transferId);
                 throw;
@@ -1404,7 +1404,7 @@ namespace EM.Entities.Repositories
                 Name = entity.EMS_CONNECTOR_FILE.NAME,
                 Description = entity.EMS_CONNECTOR_FILE.DESCRIPTION,
                 DisplayName = entity.EMS_CONNECTOR_FILE.DISPLAYNAME,
-                TemplateFileName = entity.EMS_CONNECTOR_FILE.TEMPLATEFILENAME,
+                FileNameTemplate = entity.EMS_CONNECTOR_FILE.TEMPLATEFILENAME,
                 Optional = entity.EMS_CONNECTOR_FILE.OPTIONAL,
                 CacheTableName = string.Empty,
                 Included = entity.INCLUDED == "Y",

@@ -13,6 +13,7 @@
         selectedOperationType: CustomImportOperationType;
         customImportOperations: CustomImportOperationType[];
         existingFileTypes: CustomImportLayoutDescriptor[] = [];
+        fileNameTemplate: string;
 
         public static readonly $inject = [
             '$stateParams',
@@ -72,13 +73,14 @@
 
                     if (saveLayoutResult && saveLayoutResult.successful) {
                         const layoutId = saveLayoutResult.createdIds[0];
+                        const connectorCompanyFileId = saveLayoutResult.createdIds[1];
 
-                        const issuerImportResult = await this.customImportGateway.issuerImport({ layoutId: layoutId, fileContent: this.file, actionType: this.action, fileName: this.fileName });
+                        const issuerImportResult = await this.customImportGateway.issuerImport({ layoutId: layoutId, fileContent: this.file, actionType: this.action, fileName: this.fileName, connectorCompanyFileId: connectorCompanyFileId });
 
                         if (issuerImportResult.successful) {
                             this.uiAlertsService.createSavedAlert();
 
-                            window.location.href = '/em/Administration/Status/Index#/Integrations';
+                            window.location.href = '/em/Administration/Status/Index#/ImportStatus';
                         }
                     } else {
                         this.showAlerts(saveLayoutResult.errors);
@@ -195,6 +197,11 @@
                 errorMessages.push('Layout with same name already exists');
             }
 
+            // Validate File Name Template
+            if (!this.validateFileNameTemplate()) {
+                errorMessages.push('File Name Template must include a name and an extension');
+            }
+
             const populatedMappingFields = this.tableRows.filter(x => x.selectedMappingField && !x.selectedMappingField.isEquityHolderAttribute);
             var mappingFieldSet = new Set(populatedMappingFields.map(x => x.selectedMappingField.id));
             if (mappingFieldSet.size !== populatedMappingFields.length) {
@@ -246,7 +253,9 @@
                 fileTypeId: this.fileType.id,
                 layoutName: this.layoutName,
                 connectorFileDataTypeId: this.fileType.connectorFileDataTypeId,
+                connectorFileId: this.fileType.connectorFileId,
                 operationType: this.selectedOperationType.value,
+                fileNameTemplate: this.fileNameTemplate,
                 layoutColumns: this.tableRows.filter(x => x.selectedMappingField).map((x, index) => {
                     return {
                         columnId: x.selectedMappingField.id,
@@ -300,6 +309,12 @@
             }
 
             return operations;
+        }
+
+        private validateFileNameTemplate(): boolean {
+            const regex = /^[^\\\/:*?"<>|]+\.[^\\\/:*?"<>|]+$/;
+            const templateWithoutPlaceholders = this.fileNameTemplate.replace(/%[^%]+%/g, 'placeholder');
+            return regex.test(templateWithoutPlaceholders);
         }
 
         //#endregion

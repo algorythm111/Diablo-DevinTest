@@ -5,6 +5,7 @@
         None,
         Broker,
         Issuer,
-        Provider
+        Provider,
+        CommonIssuer
     }
 }
