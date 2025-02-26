@@ -8,5 +8,5 @@ interface ITerminationRule {
 
 interface ITerminationRuleOptions {
     plans: LookupValue[];
-    terminationReason: LookupValue[];
+    terminationReasons: LookupValue[];
 }
