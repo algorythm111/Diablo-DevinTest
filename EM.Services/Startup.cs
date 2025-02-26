@@ -438,6 +438,7 @@ namespace EM.Services
             collection.AddScoped<ILongSharesBackgroundJobs, LongSharesBackgroundJobs>();
             collection.AddScoped<INotificationBackgroundJobs, NotificationBackgroundJobs>();
             collection.AddScoped<IDeltaFilesBackgroundJobs, DeltaFilesBackgroundJobs>();
+            collection.AddScoped<INextGenBackgroundJobs, NextGenBackgroundJobs>();
             collection.AddScoped<ITaLetterBackgroundJobs, TaLetterBackgroundJobs>();
             collection.AddScoped<IPeriodEndCloseBackgroundJobs, PeriodEndCloseBackgroundJobs>();
             //collection.AddScoped<IOptionExerciseJobs, OptionExerciseJobs>();

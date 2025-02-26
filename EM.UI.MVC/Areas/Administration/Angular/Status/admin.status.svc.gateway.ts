@@ -382,6 +382,30 @@
             return resource.delete().$promise;
         }
         // End Custom Imports
+
+        // ESPP NextGen
+
+        me.getEsppNGConnectorCompanyFiles = function () {
+            var connectorResource = gatewaySvc.createResourceWithParams('/em/api/connector/esppng/connectorCompanyFiles');
+            return connectorResource.query().$promise;
+        };
+
+        me.getEsppNGTransfers = function (pageSize, pageNum) {
+            var esppResource = gatewaySvc.createResourceWithParams('/em/api/connector/esppng/transfers', { pageSize: pageSize, page: pageNum });
+            return esppResource.query().$promise;
+        };
+
+        me.esppNGIntegrationScheduleExport = function (connectorCompanyFileId, asOfDate, exportType, purchaseDate, ticker) {
+            var esppResource = gatewaySvc.createResourceWithParams('/em/api/connector/esppng/scheduleEsppPurchaseExport', { connectorCompanyFileId, asOfDate, exportType, purchaseDate, ticker });
+            return esppResource.set().$promise;
+        };
+
+        me.getTickers = function () {
+            var esppResource = gatewaySvc.createResource('/em/api/securities/tickers');
+            return esppResource.query().$promise;
+        };
+
+        // End ESPP NextGen
     }
 
 })();

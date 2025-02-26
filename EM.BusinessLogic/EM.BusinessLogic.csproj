@@ -349,6 +349,7 @@
     <Compile Include="Awards\Validation\ServicePeriodOverrideValidator.cs" />
     <Compile Include="Awards\Validation\GrantPriceInputValidator.cs" />
     <Compile Include="Awards\Validation\PlanProvisionOverrideValidator.cs" />
+    <Compile Include="BackgroundJobs\INextGenBackgroundJobs.cs" />
     <Compile Include="BulkAccountingUpdate\BulkCancellationExpenseTreatmentToUpdate.cs" />
     <Compile Include="BulkAccountingUpdate\Override\ExpenseOverride\BulkExpenseOverride.cs" />
     <Compile Include="BulkAccountingUpdate\BulkGrantInfo.cs" />

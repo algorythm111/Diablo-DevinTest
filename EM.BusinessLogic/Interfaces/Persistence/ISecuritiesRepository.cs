@@ -1,5 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Securities;
 using EM.BusinessLogic.Securities.Enums;
@@ -36,5 +38,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         IConvertSeriesResult ConvertProposedSecurity(int securityId, int companyId, int userId, int roleId, int equityHolderId);
 
         string GetSecurityCurrency(int securityId, int companyId);
+        Task<List<string>> GetTickers(int companyId, CancellationToken cancellationToken = default);
     }
 }
