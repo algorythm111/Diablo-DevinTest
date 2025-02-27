@@ -443,6 +443,7 @@
     <Compile Include="Awards\EMS_STOCK_REPURCHASE.cs" />
     <Compile Include="Awards\EMS_TRANSFER_VESTING_SEGMENTS.cs" />
     <Compile Include="Awards\Proposed\Configurations\EMS_PROP_RS_TAX_PMNT_METHOD_Configuration.cs" />
+    <Compile Include="BackgroundJobs\NextGenBackgroundJobs.cs" />
     <Compile Include="BackgroundJobs\PeriodEndCloseBackgroundJobs.cs" />
     <Compile Include="BackgroundJobs\TaLetterBackgroundJobs.cs" />
     <Compile Include="BackgroundJobs\DeltaFilesBackgroundJobs.cs" />
@@ -1408,7 +1409,9 @@
     <Compile Include="Reports\EMS_REPORT_ERROR_LOG.cs" />
     <Compile Include="Reports\EMS_REPORT_JSON_DATA.cs" />
     <Compile Include="Repositories\BulkAccountingUpdateRepository.cs" />
+    <Compile Include="Repositories\ExpenseOverrideRepository.cs" />
     <Compile Include="Repositories\CustomImportsRepository.cs" />
+    <Compile Include="Repositories\GrantCancellationRepository.cs" />
     <Compile Include="Repositories\GrantNumberRepository.cs" />
     <Compile Include="Repositories\Logi\EMSAppGlobalCacheRepository.cs" />
     <Compile Include="Repositories\Models\PagingParams.cs" />

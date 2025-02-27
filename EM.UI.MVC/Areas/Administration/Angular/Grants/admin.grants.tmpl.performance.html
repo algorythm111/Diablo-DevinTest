@@ -6,9 +6,7 @@
     </div>
 
     <div class="row">
-
         <div class="col-sm-12">
-
             <uib-accordion close-others="false">
 
                 <!-- Performance Earning Detail -->
@@ -17,7 +15,7 @@
                                      (ctrl.grantService.grant.awardType === 'PIU' && ctrl.grantService.grant.piuVestingType === 'Performance Based')"
                                      class="card card-default" is-open="ctrl.performanceSection.open">
                     <uib-accordion-heading>
-                        <span class="card-heading  no-border no-border">Performance Earning Details</span>
+                        <span class="grant-section-title no-border no-border">Performance Earning Details</span>
                         <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.performanceSection.open, 'glyphicon-chevron-right': !ctrl.performanceSection.open}"></i>
                     </uib-accordion-heading>
                     <div class="card-body">
@@ -93,7 +91,6 @@
                                 </div>
                             </div>
                         </div>
-
                         <div class="row" ng-if="ctrl.grantService.grant.awardType !== 'PNQ'">
 
                             <!-- DEU included section-->
@@ -134,11 +131,14 @@
                             </div>
                         </div>
                     </div>
-
-                    <hr />
-
-                    <div class="row">
-                        <p class="left-buffer grant-section-title">Performance Cycle Segments</p>
+                </uib-accordion-group>
+                <!--Performance Cycle Segments-->
+                <uib-accordion-group class="card card-default " is-open="ctrl.performanceCycleSegmentSection.open">
+                    <uib-accordion-heading>
+                        <span class="grant-section-title no-border no-border">Performance Cycle Segments</span>
+                        <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.performanceCycleSegmentSection.open, 'glyphicon-chevron-right': !ctrl.performanceCycleSegmentSection.open}"></i>
+                    </uib-accordion-heading>
+                    <div class="card-body row">
                         <div ng-if="(ctrl.grantService.grant.awardType === 'PSUM' || ctrl.grantService.grant.awardType === 'PSUB' || ctrl.grantService.grant.awardType === 'CPSUM' || ctrl.grantService.grant.awardType === 'CPSUB') && !ctrl.grantService.grant.isHybridModel">
                             <grant-list options="ctrl.cycleGridOptionsWithDEU" onclickfunc="ctrl.onClickPerfCycleSegment" customclass="grant-detail-column-wrap"></grant-list>
                         </div>
@@ -152,11 +152,14 @@
                             <grant-list options="ctrl.cycleGridOptionsWithoutDEUHybrid" onclickfunc="ctrl.onClickPerfCycleSegment" customclass="grant-detail-column-wrap"></grant-list>
                         </div>
                     </div>
-
-                    <hr />
-
-                    <div class="row">
-                        <p class="left-buffer grant-section-title">Performance Metric Segments</p>
+                </uib-accordion-group>
+                <!--Performance Metric Segments-->
+                <uib-accordion-group class="card card-default" is-open="ctrl.performanceMetricSegmentSection.open">
+                    <uib-accordion-heading>
+                        <span class="grant-section-title no-border no-border">Performance Metric Segments</span>
+                        <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.performanceMetricSegmentSection.open, 'glyphicon-chevron-right': !ctrl.performanceMetricSegmentSection.open}"></i>
+                    </uib-accordion-heading>
+                    <div class="card-body row">
                         <div ng-if="(ctrl.grantService.grant.awardType === 'PSUM' || ctrl.grantService.grant.awardType === 'PSUB' || ctrl.grantService.grant.awardType === 'CPSUM' || ctrl.grantService.grant.awardType === 'CPSUB') && !ctrl.grantService.grant.isHybridModel">
                             <grant-list options="ctrl.metricGridOptionsWithDEU" customclass="grant-detail-column-wrap"></grant-list>
                         </div>
@@ -170,19 +173,33 @@
                             <grant-list options="ctrl.metricGridOptionsWithoutDEUHybrid" customclass="grant-detail-column-wrap"></grant-list>
                         </div>
                     </div>
-
-                    <hr />
-
-                    <div class="row" ng-controller="adminGrantsPerformanceCashAccrued as cashAccruedCtrl">
-                        <p class="left-buffer grant-section-title">Dividend Equivalent - Cash Accrued</p>
-                        <grant-list options="cashAccruedCtrl.gridOptions" customclass="grant-detail-column-wrap"></grant-list>
-                    </div>
-
-
                 </uib-accordion-group>
 
+                <!--DEU Performance Cycle Segment Post Perf. Factor-->
+                <uib-accordion-group class="card card-default" is-open="ctrl.performanceCycleSegmentSectionPostperfFactor.open" ng-if="ctrl.showPostPerfSegment">
+                    <uib-accordion-heading>
+                        <span class="grant-section-title no-border no-border">DEU Performance Cycle Segment Post Perf. Factor</span>
+                        <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.performanceCycleSegmentSectionPostperfFactor.open, 'glyphicon-chevron-right': !ctrl.performanceCycleSegmentSectionPostperfFactor.open}"></i>
+                    </uib-accordion-heading>
+                    <div class="card-body row">
+                        <div>
+                            <grant-list options="ctrl.cycleGridOptionsPostPerf" onclickfunc="ctrl.onClickPerfCycleSegment" customclass="grant-detail-column-wrap"></grant-list>
+                        </div>
+                    </div>
+                </uib-accordion-group>
+
+                <!--Dividend Equivalent - Cash Accrued-->
+                <uib-accordion-group class="card card-default" is-open="ctrl.dividendEquivalentCashAccrucedSection.open">
+                    <uib-accordion-heading>
+                        <span class="grant-section-title no-border no-border">Dividend Equivalent - Cash Accrued</span>
+                        <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.dividendEquivalentCashAccrucedSection.open, 'glyphicon-chevron-right': !ctrl.dividendEquivalentCashAccrucedSection.open}"></i>
+                    </uib-accordion-heading>
+                    <div class="card-body row" ng-controller="adminGrantsPerformanceCashAccrued as cashAccruedCtrl">
+                        <grant-list options="cashAccruedCtrl.gridOptions" customclass="grant-detail-column-wrap"></grant-list>
+                    </div>
+                </uib-accordion-group>
 
             </uib-accordion>
         </div>
     </div>
-</div> 
+</div>

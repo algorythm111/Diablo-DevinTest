@@ -31,7 +31,6 @@
             this.bulkAccountingService.UpdateCancellationExpenseTreatment(this.updateCancellationExpenseTreatment)
                     .then((updatedData) => {
                         this.$uibModalInstance.close(updatedData);
-                        this.uiAlertsService.success("Cancellation Expense Treatment Updated Successfully");
                     })
                     .catch((ex) => {
                         this.$uibModalInstance.close((ex.data.errors.filter((item, index) => ex.data.errors.indexOf(item) === index)).join('|'));

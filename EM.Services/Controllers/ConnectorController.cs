@@ -431,6 +431,109 @@ namespace EM.Services.Controllers
             return CreateResponseFromResult(result);
         }
 
+        [HttpGet]
+        [Route("esppng/transfers")]
+        [ResponseType(typeof(MetaData<List<TransferJobDTO>>))]
+        [Trace]
+        public HttpResponseMessage GetEsppNGTransfers(int pageSize, int page)
+        {
+            const ConnectorType connectorType = ConnectorType.Broker;
+            var bo = _connectorRepository.GetConnectorCompanyProfile(SessionVars.CompanyID, connectorType);
+            var jobs = _connectorRepository.GetTransferJobsByRole(SessionVars.CompanyID, connectorType, bo.ConnectorInterfaceType, pageSize, page, SessionVars.RoleID, new[] { "ESPPPurchase" });
+            var dtos = Mapper.Map<List<TransferJobDTO>>(jobs);
+            return Request.CreateResponseMessage(dtos, jobs.Count);
+        }
+
+        [HttpPost]
+        [Route("esppng/scheduleEsppPurchaseExport")]
+        [ResponseType(typeof(ISaveResult))]
+        [Trace]
+        public async Task<HttpResponseMessage> ScheduleEsppPurchaseExport(int? connectorCompanyFileId, DateTime? asOfDate, string exportType, DateTime? purchaseDate, string ticker, CancellationToken cancellationToken)
+        {
+            try
+            {
+                var exportCode = ConnectorEnumTranslator.TranslateExportType(exportType);
+                var connector = _connectorRepository.GetConnectorCompanyProfile(SessionVars.CompanyID, ConnectorType.Broker);
+                var dateTimeNow = DateTime.Now;
+
+                if (!asOfDate.HasValue)
+                {
+                    asOfDate = dateTimeNow;
+                }
+
+                var errorResult = new SaveResult();
+
+                if (!connectorCompanyFileId.HasValue)
+                {
+                    errorResult.AddError("File type is required");
+                }
+
+                var isConnectorCompanyFileIdValid = await _connectorRepository.IsConnectorCompanyFileIdExist(SessionVars.CompanyID, connector.ConnectorId, connectorCompanyFileId.Value);
+                if (!isConnectorCompanyFileIdValid)
+                {
+                    errorResult.AddError("File type is not valid");
+                }
+
+                if (String.IsNullOrEmpty(ticker))
+                {
+                    errorResult.AddError("Ticker is required");
+                }
+
+                if (String.IsNullOrEmpty(exportType))
+                {
+                    errorResult.AddError("Export Type is required");
+                }
+
+                if (!purchaseDate.HasValue || purchaseDate == DateTime.MinValue)
+                {
+                    errorResult.AddError("Purchase Date is required");
+                }
+
+                if (exportCode != ExportType.ToIssuer)
+                {
+                    if (DateTime.UtcNow.Hour > 21 || DateTime.UtcNow.Hour < 5)
+                    {
+                        errorResult.AddError("Cannot schedule ESPP Purchase export after 4:00 PM ET");
+                    }
+
+                    // Check if there is another ESPP Purchase export scheduled for the same day
+                    var isScheduledEsppPurchaseExportAlreadyExist = await _connectorRepository.IsScheduledEsppPurchaseExportToBrokerAlreadyExist(SessionVars.CompanyID, connector.ConnectorId, dateTimeNow, cancellationToken);
+                    if (isScheduledEsppPurchaseExportAlreadyExist)
+                    {
+                        errorResult.AddError("Another ESPP Purchase export is already scheduled for today");
+                    }
+                }
+
+                var isValid = errorResult.Successful;
+                if (!isValid)
+                {
+                    return CreateResponseFromResult(errorResult);
+                }
+
+                var result = await _connectorRepository.ScheduleEsppPurchaseExport(connectorCompanyFileId.Value, connector.ConnectorId, SessionVars.CompanyID, exportCode, SessionVars.UserID, asOfDate.Value, purchaseDate.Value, ticker, cancellationToken);
+                return CreateResponseFromResult(result);
+            }
+            catch (Exception e)
+            {
+                var exceptionResult = new SaveResult();
+                exceptionResult.AddError("Error scheduling ESPP Purchase export");
+                log.Error(e, "Error scheduling ESPP Purchase export for CompanyId: {CompanyId}", SessionVars.CompanyID);
+                return Request.CreateResponse(HttpStatusCode.BadRequest, exceptionResult);
+            }
+        }
+
+        [HttpGet]
+        [Route("esppng/connectorCompanyFiles")]
+        [ResponseType(typeof(List<ConnectorCompanyFile>))]
+        [Trace]
+        public async Task<HttpResponseMessage> GetEsppNGConnectorCompanyFiles(CancellationToken cancellationToken)
+        {
+            var connector = _connectorRepository.GetConnectorCompanyProfile(SessionVars.CompanyID, ConnectorType.Broker, ConnectorInterfaceType.BDBI);
+            var companyFiles = await _connectorRepository.GetEsppNGConnectorCompanyFiles(SessionVars.CompanyID, connector.ConnectorId, cancellationToken);
+            var dtos = Mapper.Map<List<ConnectorCompanyFileDTO>>(companyFiles);
+            return Request.CreateResponseMessage(dtos);
+        }
+
         /// <summary>
         /// Gets the available import file types for the currently logged in company
         /// </summary>

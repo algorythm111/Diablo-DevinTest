@@ -20,12 +20,12 @@
                 </div>
             </div>
         </div>
-        <div class="row form-group">
+        <div class="row form-group" ng-show="ctrl.selectedFile.cImpLayoutId">
             <div class="col-sm-8">
                 <label class="control-label">ACTION TYPE</label>
                 <div class="radio radio-primary">
                     <input class="form-check-input" type="radio" name="action" id="validateOnly"
-                           ng-model="ctrl.selectedActionType" ng-value="ctrl.actionType.Validate"  ng-disabled="ctrl.isValidateForErrorsOnlyDisabled">
+                           ng-model="ctrl.selectedActionType" ng-value="ctrl.actionType.Validate" ng-disabled="ctrl.isValidateForErrorsOnlyDisabled">
                     <label class="form-check-label" for="validateOnly">Validate for Errors Only</label>
                 </div>
                 <div class="radio radio-primary">
@@ -45,24 +45,25 @@
                 <file-upload loaded-file="ctrl.loadedFile"></file-upload>
             </div>
         </div>
-        <div class="row">
-            <div class="col-sm-8">
+        <div ng-show="ctrl.selectedFile.cImpLayoutId">
+            <div class="row">
                 <label class="control-label">LAYOUT ACTIONS</label>
             </div>
-        </div><div class="row">
-            <div class="col-sm-8">
-                <button class="btn btn-primary" type="button" ng-click="ctrl.openCImpLayoutModifyModal()">
-                    Edit
-                </button>
-                <button class="btn btn-danger" type="button" ng-click="ctrl.deleteLayout()">
-                    Delete
-                </button>
+            <div class="row">
+                <div class="col-sm-8">
+                    <button class="btn btn-primary" type="button" ng-click="ctrl.openCImpLayoutModifyModal()">
+                        Edit
+                    </button>
+                    <button class="btn btn-danger" type="button" ng-click="ctrl.deleteLayout()">
+                        Delete
+                    </button>
+                </div>
             </div>
         </div>
     </treasure-overlay-spinner>
 </div>
 <div class="modal-footer">
-    <button class="btn btn-primary" type="button" ng-click="ctrl.ok()" ng-disabled="!ctrl.loadedFile || !ctrl.selectedActionType">
+    <button class="btn btn-primary" type="button" ng-click="ctrl.ok()" ng-disabled="!ctrl.loadedFile || (!ctrl.selectedActionType && ctrl.selectedFile.cImpLayoutId)">
         Import
     </button>
     <button class="btn btn-secondary" type="button" ng-click="ctrl.cancel()">

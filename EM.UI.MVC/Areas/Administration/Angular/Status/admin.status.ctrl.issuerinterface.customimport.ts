@@ -45,7 +45,8 @@ namespace admin.status {
                 layoutId: this.fileTypes.find(ft => ft.cImpLayoutId === this.selectedFile?.cImpLayoutId).cImpLayoutId,
                 actionType: this.selectedActionType,
                 fileContent: this.loadedFile,
-                fileName: this.fileName
+                fileName: this.fileName,
+                connectorCompanyFileId: this.selectedFile?.connectorCompanyFileId
             } as settings.utilities.ImportFileInfo;
             this.modalAlertService.clearAlerts();
             this.$uibModalInstance.close(returnObj);

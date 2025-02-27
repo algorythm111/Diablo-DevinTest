@@ -453,6 +453,7 @@
     <Compile Include="APIControllerTests\RestrictionControllerTests.cs" />
     <Compile Include="APIControllerTests\GrantAttributeControllerTest.cs" />
     <Compile Include="BackgroundJobsTests\LongSharesBackgroundJobsTests.cs" />
+    <Compile Include="RepositoryTests\GrantCancellationRepositoryTest.cs" />
     <Compile Include="BusinessLogicTests\BulkAccountingUpdate\BulkAccountingUpdateServiceTest.cs" />
     <Compile Include="BusinessLogicTests\BulkAccountingUpdate\Validation\BulkExpenseOverrrideUpdateValidatorTest.cs" />
     <Compile Include="BusinessLogicTests\Companies\Validation\DashboardSettingsValidatorTests.cs" />
@@ -489,6 +490,7 @@
     <Compile Include="LogiServiceTests\LogiDatasourceServiceTest.cs" />
     <Compile Include="LogiServiceTests\LogiReportServiceTest.cs" />
     <Compile Include="RepositoryTests\BulkAccountingUpdateRepositoryTests.cs" />
+    <Compile Include="RepositoryTests\ExpenseOverrideRepositoryTests.cs" />
     <Compile Include="RepositoryTests\GrantAttributeMappingRepositoryTests.cs" />
     <Compile Include="RepositoryTests\GrantAttributeRepositoryTest.cs" />
     <Compile Include="Fixtures\AutoFixtureHelper.cs" />
@@ -758,10 +760,10 @@
     </None>
   </ItemGroup>
   <ItemGroup>
-	<ProjectReference Include="..\EM.BusinessLogic\EM.BusinessLogic.csproj">
-		<Project>{edcdf6a3-552e-4e42-9392-d9dd082fe6e6}</Project>
-		<Name>EM.BusinessLogic</Name>
-	</ProjectReference>
+    <ProjectReference Include="..\EM.BusinessLogic\EM.BusinessLogic.csproj">
+      <Project>{edcdf6a3-552e-4e42-9392-d9dd082fe6e6}</Project>
+      <Name>EM.BusinessLogic</Name>
+    </ProjectReference>
     <ProjectReference Include="..\EM.DTO\EM.DTO.csproj">
       <Project>{0cf25387-c625-418e-816d-6236fbc64a8b}</Project>
       <Name>EM.DTO</Name>

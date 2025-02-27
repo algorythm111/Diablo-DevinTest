@@ -2,6 +2,7 @@
 using EM.BusinessLogic.BulkAccountingUpdate;
 using EM.BusinessLogic.BulkAccountingUpdate.Override;
 using EM.BusinessLogic.BulkAccountingUpdate.Override.CancellationExpenseTreatment;
+using EM.BusinessLogic.BulkAccountingUpdate.Override.ExpenseOverride;
 using EM.BusinessLogic.Interfaces.Results;
 using System;
 using System.Collections.Generic;
@@ -78,15 +79,17 @@ namespace EM.BusinessLogic.Interfaces
         /// <param name="awardIds"></param>
         /// <param name="optionIds"></param>
         /// <returns></returns>
-        Task<ISaveResult> UpdateGrantInfoAsync(int companyId, BulkGrantInfoToUpdate bulkGrantInfoToUpdate,List<long> awardIds, List<long> optionIds);
+        Task<ISaveResult> UpdateGrantInfoAsync(int companyId, BulkGrantInfoToUpdate bulkGrantInfoToUpdate, List<long> awardIds, List<long> optionIds);
 
         /// <summary>
         /// Updates a cancellation expense treatment for selected grants
         /// </summary>
         /// <param name="bulkCancellationExpenseTreatmentToUpdate"></param>
         /// <param name="cancellationIds"></param>
+        /// <param name="userId"></param>
+        /// <param name="companyId"></param>
         /// <returns></returns>
-        Task<ISaveResult> UpdateCancellationExpenseTreatmentAsync(BulkCancellationExpenseTreatmentToUpdate bulkCancellationExpenseTreatmentToUpdate, List<long> cancellationIds);
+        Task<ISaveResult> UpdateCancellationExpenseTreatmentAsync(BulkCancellationExpenseTreatmentToUpdate bulkCancellationExpenseTreatmentToUpdate, long[] cancellationIds, long companyId, int userId);
 
         /// <summary>
         /// Get all service-period override data from repository based on company, awards, & options And return to client.
@@ -122,7 +125,7 @@ namespace EM.BusinessLogic.Interfaces
         /// <param name="userId"></param>
         /// <returns></returns>
         Task<ISaveResult> AddExpenseOverridesAsync(IList<BulkExpenseOverride> newExpenseOverrides, long companyId, int userId);
-        
+
         /// <summary>
         /// Updates expense override to the grant in the database
         /// </summary>
@@ -131,5 +134,13 @@ namespace EM.BusinessLogic.Interfaces
         /// <param name="userId"></param>
         /// <returns></returns>
         Task<ISaveResult> UpdateExpenseOverridesAsync(IList<BulkExpenseOverride> newExpenseOverrides, long companyId, int userId);
+
+        /// <summary>
+        /// Deletes the selected expense override(s)
+        /// </summary>
+        /// <param name="deleteExpenseOverrides"></param>
+        /// <param name="companyId"></param>
+        /// <returns></returns>
+        Task<ISaveResult> DeleteExpenseOverridesAsync(IList<BulkExpenseOverrideDelete> deleteExpenseOverrides, long companyId);
     }
 }

@@ -277,6 +277,11 @@ namespace EM.Services.Controllers
                 errorMessage += $" Missing required mapping fields: {String.Join(", ", validateCustomImportLayoutResult.MissingCustomImportLayoutColumns.Select(x => x.FieldName))}.";
             }
 
+            if (validateCustomImportLayoutResult.InvalidCustomImportLayoutColumnDateFormats.Any())
+            {
+                errorMessage += $" Invalid date formats: {String.Join(", ", validateCustomImportLayoutResult.InvalidCustomImportLayoutColumnDateFormats.Select(x => x))}.";
+            }
+
             if (validateCustomImportLayoutResult.NonNullableInvalidColumns.Any())
             {
                 errorMessage += $" Invalid mapping fields: {String.Join(", ", validateCustomImportLayoutResult.NonNullableInvalidColumns.Select(x => x.FieldName))}.";
@@ -324,10 +329,9 @@ namespace EM.Services.Controllers
                     customImportFile.FileContent = fileArr;
                 }
 
-                var connectorCompanyFileId = await _customImportsRepository.GetConnectorCompanyFileId(customImportFileDTO.LayoutId);
-                var connector = _connectorRepository.GetConnectorCompanyProfile(SessionVars.CompanyID, ConnectorType.Issuer);
+                var connector = _connectorRepository.GetConnectorCompanyProfile(SessionVars.CompanyID, ConnectorType.CommonIssuer);
 
-                var importFileResult = await _customImportsRepository.Import(SessionVars.CompanyID, SessionVars.UserID, connector, connectorCompanyFileId, customImportFile);
+                var importFileResult = await _customImportsRepository.Import(SessionVars.CompanyID, SessionVars.UserID, connector, customImportFile);
                 if (!importFileResult.Successful)
                 {
                     return Request.CreateResponse(HttpStatusCode.BadRequest, importFileResult);
@@ -340,6 +344,38 @@ namespace EM.Services.Controllers
                 var errorResult = new SaveResult();
                 errorResult.AddError("Error importing file");
                 _logger.LogError(e, "Error while importing custom file for {usedId}", SessionVars.UserID);
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errorResult);
+            }
+        }
+
+        /// <summary>
+        /// Updates template file name for a connector company file
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="400">BadRequest. Updating template file name failed</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPost]
+        [Route("connectorCompanyFileName/{connectorCompanyFileId}")]
+        [ResponseType(typeof(ISaveResult))]
+        [Trace]
+        public async Task<HttpResponseMessage> UpdateConnectorCompanyFileName(int connectorCompanyFileId, [FromBody] string fileNameTemplate)
+        {
+            try
+            {
+                var result = await _customImportsRepository.UpdateConnectorCompanyFileNameAsync(SessionVars.CompanyID, SessionVars.UserID, connectorCompanyFileId, fileNameTemplate);
+                if (!result.Successful)
+                {
+                    return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+                }
+                var response = Request.CreateResponse(result);
+                return response;
+            }
+            catch (Exception e)
+            {
+                var errorResult = new SaveResult();
+                errorResult.AddError("Error updating template file name");
+                _logger.LogError(e, "Error while updating template file name for {connectorCompanyFileId}", connectorCompanyFileId);
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errorResult);
             }
         }

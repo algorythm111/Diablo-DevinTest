@@ -2,9 +2,11 @@
 using Datadog.Trace.Annotations;
 using EM.BusinessLogic.Awards;
 using EM.BusinessLogic.Awards.Enums;
-using EM.BusinessLogic.BulkAccountingUpdate.Override;
-using EM.BusinessLogic.BulkAccountingUpdate.Override.Validation;
 using EM.BusinessLogic.BulkAccountingUpdate;
+using EM.BusinessLogic.BulkAccountingUpdate.Override;
+using EM.BusinessLogic.BulkAccountingUpdate.Override.ExpenseOverride;
+using EM.BusinessLogic.BulkAccountingUpdate.Override.Validation;
+using EM.BusinessLogic.BulkAccountingUpdate.Validation;
 using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Features.Enums;
 using EM.BusinessLogic.FieldLevelRestriction.Processors;
@@ -14,6 +16,7 @@ using EM.DTO;
 using EM.DTO.Awards;
 using EM.DTO.BulkAccountingUpdate;
 using EM.DTO.BulkAccountingUpdate.Override;
+using EM.DTO.BulkAccountingUpdate.Override.ExpenseOverride;
 using EM.DTO.Common;
 using EM.DTO.Equityholders;
 using EM.Services.Attributes;
@@ -28,8 +31,6 @@ using System.Net.Http;
 using System.Threading.Tasks;
 using System.Web.Http;
 using System.Web.Http.Description;
-using EM.BusinessLogic.BulkAccountingUpdate.Validation;
-using Microsoft.Extensions.Options;
 
 namespace EM.Services.Controllers
 {
@@ -41,8 +42,7 @@ namespace EM.Services.Controllers
     public class BulkAccountingUpdateController : BaseController
     {
         private readonly MaskingHelper _maskingHelper;
-        private const string InvalidCreateParam = "Invalid request.";
-        private const string InvalidUpdateParam = "Invalid request.";
+        private const string InvalidParam = "Invalid request.";
 
         private readonly IBulkAccountingUpdateService _bulkAccountingUpdateService;
         /// <summary>
@@ -209,12 +209,12 @@ namespace EM.Services.Controllers
         {
             if (updateDto is null)
             {
-                return CreateResponseFromResult(ResultErrorFactory.GetErrorResult(InvalidUpdateParam));
+                return CreateResponseFromResult(ResultErrorFactory.GetErrorResult(InvalidParam));
             }
 
             var grantInfoToUpdate = Mapper.Map<BulkGrantInfoToUpdate>(updateDto);
             await new BulkGrantInfoUpdateValidator().ValidateAndThrowAsync(grantInfoToUpdate);
-            var result = await _bulkAccountingUpdateService.UpdateGrantInfoAsync(SessionVars.CompanyID,grantInfoToUpdate, updateDto.AwardIds, updateDto.OptionIds);
+            var result = await _bulkAccountingUpdateService.UpdateGrantInfoAsync(SessionVars.CompanyID, grantInfoToUpdate, updateDto.AwardIds, updateDto.OptionIds);
             return CreateResponseFromResult(result);
         }
 
@@ -231,12 +231,12 @@ namespace EM.Services.Controllers
         {
             if (updateDto is null)
             {
-                return CreateResponseFromResult(ResultErrorFactory.GetErrorResult(InvalidUpdateParam));
+                return CreateResponseFromResult(ResultErrorFactory.GetErrorResult(InvalidParam));
             }
 
             var cancellationExpenseTreatmentToUpdate = Mapper.Map<BulkCancellationExpenseTreatmentToUpdate>(updateDto);
             await new BulkCancellationExpenseTreatmentUpdateValidator().ValidateAndThrowAsync(cancellationExpenseTreatmentToUpdate);
-            var result = await _bulkAccountingUpdateService.UpdateCancellationExpenseTreatmentAsync(cancellationExpenseTreatmentToUpdate, updateDto.CancellationIds);
+            var result = await _bulkAccountingUpdateService.UpdateCancellationExpenseTreatmentAsync(cancellationExpenseTreatmentToUpdate, updateDto.CancellationIds.ToArray(), SessionVars.CompanyID, SessionVars.UserID);
             return CreateResponseFromResult(result);
         }
 
@@ -253,8 +253,8 @@ namespace EM.Services.Controllers
         [Trace]
         public async Task<HttpResponseMessage> GetServicePeriodOverridesAsync([FromBody] OverrideRequest request)
         {
-            long[] awardIds = request.AwardIds.ToArray();  
-            long[] optionIds = request.OptionIds.ToArray();  
+            long[] awardIds = request.AwardIds.ToArray();
+            long[] optionIds = request.OptionIds.ToArray();
 
             var servicePeriodOverrides = await _bulkAccountingUpdateService.GetServicePeriodOverridesAsync(SessionVars.CompanyID, awardIds, optionIds);
             var servicePeriodOverridesAsResponse = Mapper.Map<IList<ServicePeriodDTO>>(servicePeriodOverrides);
@@ -323,7 +323,7 @@ namespace EM.Services.Controllers
         public async Task<HttpResponseMessage> AddExpenseOverridesAsync([FromBody] IList<BulkExpenseOverrideDTO> createExpenseOverridesDTO)
         {
             if (createExpenseOverridesDTO is null)
-                return CreateResponseFromResult(ResultErrorFactory.GetErrorResult(InvalidCreateParam));
+                return CreateResponseFromResult(ResultErrorFactory.GetErrorResult(InvalidParam));
 
             var newExpenseOverrides = Mapper.Map<IList<BulkExpenseOverride>>(createExpenseOverridesDTO);
             await new BulkExpenseOverrrideValidator().ValidateAndThrowAsync(newExpenseOverrides);
@@ -338,7 +338,7 @@ namespace EM.Services.Controllers
         /// <returns></returns>
         /// <param name="updateExpenseOverridesDTO"></param>
         /// <response code="200">OK</response>
-        /// <response code="400">Error(s) while adding the expense override. See validation results.</response>
+        /// <response code="400">Error(s) while updating the expense override. See validation results.</response>
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token.</response>
         /// <response code="500">Unhandled exception occurred.</response>
         [HttpPut]
@@ -348,13 +348,35 @@ namespace EM.Services.Controllers
         public async Task<HttpResponseMessage> UpdateExpenseOverridesAsync([FromBody] IList<BulkExpenseOverrideDTO> updateExpenseOverridesDTO)
         {
             if (updateExpenseOverridesDTO is null)
-                return CreateResponseFromResult(ResultErrorFactory.GetErrorResult(InvalidUpdateParam));
+                return CreateResponseFromResult(ResultErrorFactory.GetErrorResult(InvalidParam));
 
             var updateExpenseOverrides = Mapper.Map<IList<BulkExpenseOverride>>(updateExpenseOverridesDTO);
             await new BulkExpenseOverrrideUpdateValidator().ValidateAndThrowAsync(updateExpenseOverrides);
             var updateExpenseOverrideResult = await _bulkAccountingUpdateService.UpdateExpenseOverridesAsync(updateExpenseOverrides, SessionVars.CompanyID, SessionVars.UserID);
 
             return CreateResponseFromResult(updateExpenseOverrideResult);
+        }
+
+        /// <summary>
+        /// Deletes the selected expense override(s).
+        /// </summary>
+        /// <returns></returns>
+        /// <param name="deleteExpenseOverridesDTO"></param>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token.</response>
+        /// <response code="500">Unhandled exception occurred.</response>
+        [HttpPost]
+        [Route("ExpenseOverridesDelete")]
+        [ResponseType(typeof(ISaveResult))]
+        [Trace]
+        public async Task<HttpResponseMessage> DeleteExpenseOverridesAsync([FromBody] IList<BulkExpenseOverrideDeleteDTO> deleteExpenseOverridesDTO)
+        {
+            if (deleteExpenseOverridesDTO is null)
+                return CreateResponseFromResult(ResultErrorFactory.GetErrorResult(InvalidParam));
+
+            var deleteExpenseOverrides = Mapper.Map<IList<BulkExpenseOverrideDelete>>(deleteExpenseOverridesDTO);
+            var deleteExpenseOverrideResult = await _bulkAccountingUpdateService.DeleteExpenseOverridesAsync(deleteExpenseOverrides, SessionVars.CompanyID);
+            return CreateResponseFromResult(deleteExpenseOverrideResult);
         }
     }
 }

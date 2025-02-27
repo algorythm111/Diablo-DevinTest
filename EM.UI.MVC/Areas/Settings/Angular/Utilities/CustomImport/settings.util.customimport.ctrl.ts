@@ -12,6 +12,7 @@ namespace settings.utilities {
             type: '',
             fileName: '',
             connectorFileDataTypeId: -1,
+            connectorFileId: -1,
             configs: []
         };
         fileTypes = <FileType[]>[];

@@ -8,6 +8,7 @@ namespace EM.BusinessLogic.Equityholders.Validation
         public TerminationOverrideValidator()
         {
             RuleFor(x => x.Id).NotEmpty().GreaterThan(0);
+            RuleFor(x => (int)x.AwardType).NotEmpty();
             RuleFor(x => x.SharesToCancel).GreaterThanOrEqualTo(0).When(x => x.SharesToCancel.HasValue);
         }
     }

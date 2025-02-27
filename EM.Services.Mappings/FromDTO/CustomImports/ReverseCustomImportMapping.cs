@@ -1,6 +1,6 @@
 ﻿using Datadog.Trace.Annotations;
-using EM.Utilities.Extensions;
 using EM.BusinessLogic.CustomImport.Enums;
+using EM.Utilities.Extensions;
 
 namespace EM.Services.Mappings.FromDTO.CustomImports
 {
@@ -15,9 +15,9 @@ namespace EM.Services.Mappings.FromDTO.CustomImports
         /// <param name="code"></param>
         /// <returns></returns>
         [Trace]
-        public static ActionType MapActionType(string code)
+        public static ActionType? MapActionType(string code)
         {
-            return code.GetValueFromDescription<ActionType>();
+            return code.GetNullableValueFromDescription<ActionType>();
         }
 
         /// <summary>

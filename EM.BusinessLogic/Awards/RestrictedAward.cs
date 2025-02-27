@@ -154,7 +154,7 @@ namespace EM.BusinessLogic.Awards
                     if (!saveResult.Successful) return saveResult;
                     Id = saveResult.CreatedIds.First();
 
-                    // create vesting scheudles
+                    // create vesting schedules
                     repo.CreateVestingSchedules(Id, userId, "RS");
 
                     return saveResult;

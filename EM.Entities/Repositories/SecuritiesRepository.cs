@@ -24,6 +24,8 @@ using System.Data;
 using System.Data.Entity;
 using System.Linq;
 using System.Linq.Expressions;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace EM.Entities.Repositories
 {
@@ -382,6 +384,16 @@ namespace EM.Entities.Repositories
         {
             return context.BS__EMS_SECURITIES.AsExpandable()
                 .FirstOrDefault(x => x.COMPANYID == companyId && x.SECURITYID == securityId)?.STOCKEXCHANGECURRENCY;
+        }
+
+        [Trace]
+        public Task<List<string>> GetTickers(int companyId, CancellationToken cancellationToken = default)
+        {
+            return context.BS__EMS_SECURITIES.AsExpandable()
+                .Where(x => x.COMPANYID == companyId && x.TICKERSYMBOL != null)
+                .Select(x => x.TICKERSYMBOL)
+                .Distinct()
+                .ToListAsync(cancellationToken);
         }
 
         [Trace]

@@ -55,13 +55,13 @@ namespace EM.BusinessLogic.Interfaces.Persistence
 
         List<EVFPerformanceFactor> GetEvfPerformanceFactorsList(int companyId);
         EVFPerformanceFactor GetEvfPerformanceFactor(int companyId, int EVFId);
-        ISaveResult SaveEVFPerformanceFactor(EVFPerformanceFactor performanceFactor);
+        ISaveResult SaveEVFPerformanceFactor(EVFPerformanceFactor performanceFactor, int userId = 0);
         ISaveResult DeleteEVFPerformanceFactor(int performanceFactorId);
 
 
         List<ExpectedPerformanceFactor> GetExpectedPerformanceFactorsList(int companyId);
         ExpectedPerformanceFactor GetExpectedPerformanceFactor(int companyId, int performanceFactorId);
-        ISaveResult SaveExpectedPerformanceFactor(ExpectedPerformanceFactor expectedPerformanceFactor);
+        ISaveResult SaveExpectedPerformanceFactor(ExpectedPerformanceFactor expectedPerformanceFactor, int userId = 0);
         ISaveResult DeleteExpectedPerformanceFactor(int expectedPerformanceFactorId);
 
 

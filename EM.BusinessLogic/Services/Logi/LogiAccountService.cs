@@ -283,11 +283,7 @@ namespace EM.BusinessLogic.Services.Logi
             //Update Composer Role Privilege if Group privilege not synced
             if (!loggedInRoleGroup.IsComposerGroupPrivilegesAdded)
                 await AssignComposerGroupPrivilege(loggedInRoleGroup.GroupId);
-
-            //Sync Report Role privileges
-            var allReportRolePrivilegesSync = await _groupService.AssignReportRolePrivileges(account.UserId);
-            if (!allReportRolePrivilegesSync.IsSuccess)
-                return false;
+          
             var groupOptions = userGroups.Result.Where(x => x.MemberInfo.DisplayName.Contains(ROLE_GROUP_NAME_INITIAL))
                                           .Select(x => x.Id).ToArray();
             var modifyGroupOptions = new LogiModifyGroupOptionsDTO()

@@ -52,6 +52,7 @@ namespace settings.utilities {
         type: string;
         fileName: string;
         connectorFileDataTypeId: number;
+        connectorFileId: number;
         configs: FileTypeConfig[];
     }
 
@@ -97,6 +98,7 @@ namespace settings.utilities {
         selectedMappingField?: MappingField;
         selectedEquityHoldeAttributeMappingField?: EquityHolderAttributeMappingField;
         updateWithNull: boolean;
+        format?: string;
     }
 
     export interface CustomImportLayoutColumn {
@@ -113,9 +115,11 @@ namespace settings.utilities {
         fileTypeId: number;
         layoutName: string;
         connectorFileDataTypeId: number;
+        connectorFileId: number;
         layoutColumns: CustomImportLayoutColumn[];
         actionType: Action;
         operationType: CustomImportOperation;
+        fileNameTemplate: string;
     }
 
     export interface ImportFileInfo {
@@ -123,6 +127,7 @@ namespace settings.utilities {
         actionType: Action;
         fileContent: Uint8Array;
         fileName: string;
+        connectorCompanyFileId: number;
     }
 
     export interface CustomImportOperationType {
@@ -132,10 +137,12 @@ namespace settings.utilities {
 
     export interface CustomImportLayoutDescriptor {
         cImpLayoutId: number;
+        connectorCompanyFileId: number;
         name: string;
         fileTypeName: string;
         fileTypeId: number;
         configs: FileTypeConfig[];
+        fileNameTemplate: string;
     }
 
     export interface ColumnMeta {

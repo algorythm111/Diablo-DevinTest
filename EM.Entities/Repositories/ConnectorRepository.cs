@@ -32,7 +32,6 @@ using System.Linq;
 using System.Security.Cryptography;
 using System.Threading;
 using System.Threading.Tasks;
-using System.Web.UI.WebControls;
 
 namespace EM.Entities.Repositories
 {
@@ -65,11 +64,11 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        public List<TransferJob> GetTransferJobsByRole(int companyId, ConnectorType connectorType, ConnectorInterfaceType connectorInterfaceType, int pageSize, int page, int roleId)
+        public List<TransferJob> GetTransferJobsByRole(int companyId, ConnectorType connectorType, ConnectorInterfaceType connectorInterfaceType, int pageSize, int page, int roleId, IEnumerable<string> esppPlanAdminFileDataTypes = null)
         {
             var transfers = new List<TransferJob>();
 
-            var entities = QueryTransferQueue(companyId, connectorType, connectorInterfaceType, roleId)
+            var entities = QueryTransferQueue(companyId, connectorType, connectorInterfaceType, roleId, esppPlanAdminFileDataTypes)
                     .Select(x => new
                     {
                         x.TRANSFERQUEUEID,
@@ -118,7 +117,7 @@ namespace EM.Entities.Repositories
             var validateEditQueueStatus = ConnectorEnumTranslator.TranslateTransferRequestType(TransferEditRequestType.Validate);
             var completedStateIds = new[] { (decimal)TransferQueueState.Completed, (decimal)TransferQueueState.Failed, (decimal)TransferQueueState.Cancelled };
 
-            return QueryTransferQueue(companyId, ConnectorType.Issuer, ConnectorInterfaceType.Boomi, roleId)
+            return QueryTransferQueue(companyId, ConnectorType.CommonIssuer, ConnectorInterfaceType.Boomi, roleId)
                     .Select(x => new ImportStatusLogQueryResult
                     {
                         Id = x.TRANSFERQUEUEID,
@@ -354,6 +353,7 @@ namespace EM.Entities.Repositories
                         ShowExportFileNamePrefixField = x.EMS_CONNECTOR.EMS_CONNECTOR_PROPERTY.Any(y => y.KEY == "ShowExportFileNamePrefixField" && y.VALUE == "True"),
                         ShowEnableDisableExportsModal = x.EMS_CONNECTOR.EMS_CONNECTOR_PROPERTY.Any(y => y.KEY == "ShowEnableDisableExportsModal" && y.VALUE == "True"),
                         EnableDeltaExport = x.EMS_CONNECTOR.EMS_CONNECTOR_PROPERTY.Any(y => y.KEY == "EnableDeltaExport" && y.VALUE == "True"),
+                        EnableEsppNGIntegrationsPage = x.EMS_CONNECTOR.EMS_CONNECTOR_PROPERTY.Any(y => y.KEY == "EnableEsppNGIntegrationsPage" && y.VALUE == "True"),
                         ShowIncludeFilters = x.EMS_CONNECTOR.EMS_CONNECTOR_PROPERTY.Any(y => y.KEY == "ShowIncludeFilters" && y.VALUE == "True"),
                         HideIncludePreviouslySentRecords = x.EMS_CONNECTOR.EMS_CONNECTOR_PROPERTY.Any(y => y.KEY == "HideIncludePreviouslySentRecords" && y.VALUE == "True"),
                         NextAsOfDate = OracleFunctions.F_EMS_GET_NEXT_AS_OF_DATE(now),
@@ -444,6 +444,7 @@ namespace EM.Entities.Repositories
             profile.BrokerImportFileName = entity.BrokerImportFileName;
             profile.ProcessInboundReleases = entity.ProcessInboundReleases == "Y";
             profile.EnableDeltaExport = entity.EnableDeltaExport;
+            profile.EnableEsppNGIntegrationsPage = entity.EnableEsppNGIntegrationsPage;
             profile.ShowIncludeFilters = entity.ShowIncludeFilters;
             profile.HideIncludePreviouslySentRecords = entity.HideIncludePreviouslySentRecords;
 
@@ -1239,11 +1240,11 @@ namespace EM.Entities.Repositories
                                     new ErrorRow
                                     {
                                         RecNum = y.Key,
-                                        Errors = validationErrors.TryGetValue(y.Key, out var errors) 
+                                        Errors = validationErrors.TryGetValue(y.Key, out var errors)
                                                     ? errors
                                                     //Incase of transfer edit cancellation 
                                                     //Adding "Error details not available" message for rows that are not valid but still don't have errors
-                                                    : (y.First().Status != "V" 
+                                                    : (y.First().Status != "V"
                                                         ? new List<string> { "Error details not available" }
                                                         : new List<string>()),
                                         Row = y.ToDictionary(p => (int)p.CImpLayoutColumnId, q => q.Value)
@@ -1321,7 +1322,7 @@ namespace EM.Entities.Repositories
                     Log.Information(ex, "Client closed connection while staging data of {TransferQueueId}", transferQueueId);
                     transaction.Rollback();
                 }
-                catch(Exception ex)
+                catch (Exception ex)
                 {
                     result.AddError("Error while staging items");
                     Log.Error(ex, "Error while staging items for {TransferQueueId}", transferQueueId);
@@ -1338,9 +1339,9 @@ namespace EM.Entities.Repositories
             try
             {
                 var activeRequest = context.EMS_TRANSFER_EDIT_QUEUE
-                    .FirstOrDefault(x => x.TRANSFERQUEUEID == transferId 
-                                        && x.REQUESTTYPE == "V" 
-                                        && !new[] { (decimal)TransferQueueState.Completed, (decimal)TransferQueueState.Failed,(decimal)TransferQueueState.Cancelled }.Contains(x.STATEID));
+                    .FirstOrDefault(x => x.TRANSFERQUEUEID == transferId
+                                        && x.REQUESTTYPE == "V"
+                                        && !new[] { (decimal)TransferQueueState.Completed, (decimal)TransferQueueState.Failed, (decimal)TransferQueueState.Cancelled }.Contains(x.STATEID));
 
                 if (activeRequest != null)
                 {
@@ -1348,7 +1349,7 @@ namespace EM.Entities.Repositories
                 }
                 result.RecordsChanged = await context.SaveChangesAsync();
             }
-            catch(Exception ex)
+            catch (Exception ex)
             {
                 Log.Error(ex, "Error while cancelling active edit transfer for {TransferId}", transferId);
                 result.AddError("Error while cancelling validation request");
@@ -1366,7 +1367,7 @@ namespace EM.Entities.Repositories
                     .AnyAsync(x => x.TRANSFERQUEUEID == transferId &&
                                       !new[] { (decimal)TransferQueueState.Completed, (decimal)TransferQueueState.Failed, (decimal)TransferQueueState.Cancelled }.Contains(x.STATEID), cancellationToken);
             }
-            catch(Exception ex)
+            catch (Exception ex)
             {
                 Log.Error(ex, "Error while fetching active edit transfer for {TransferId}", transferId);
                 throw;
@@ -1403,7 +1404,7 @@ namespace EM.Entities.Repositories
                 Name = entity.EMS_CONNECTOR_FILE.NAME,
                 Description = entity.EMS_CONNECTOR_FILE.DESCRIPTION,
                 DisplayName = entity.EMS_CONNECTOR_FILE.DISPLAYNAME,
-                TemplateFileName = entity.EMS_CONNECTOR_FILE.TEMPLATEFILENAME,
+                FileNameTemplate = entity.EMS_CONNECTOR_FILE.TEMPLATEFILENAME,
                 Optional = entity.EMS_CONNECTOR_FILE.OPTIONAL,
                 CacheTableName = string.Empty,
                 Included = entity.INCLUDED == "Y",
@@ -2508,23 +2509,41 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        private IQueryable<EMS_TRANSFER_QUEUE> QueryTransferQueue(int companyId, ConnectorType connectorType, ConnectorInterfaceType connectorInterfaceType, int roleId)
+        private IQueryable<EMS_TRANSFER_QUEUE> QueryTransferQueue(
+            int companyId, 
+            ConnectorType connectorType, 
+            ConnectorInterfaceType connectorInterfaceType,
+            int roleId,
+            IEnumerable<string> esppPlanAdminFileDataTypes = null)
         {
             IQueryable<EMS_TRANSFER_QUEUE> transfers = new List<EMS_TRANSFER_QUEUE>().AsQueryable();
             var connectorCompany = GetConnectorCompany(companyId, connectorType, connectorInterfaceType);
+            if (esppPlanAdminFileDataTypes is null)
+            {
+                esppPlanAdminFileDataTypes = new[]
+                {
+                    "HRPCDemog",
+                    "HRPCDemogYTDComp",
+                    "HRPCDemogYTDTxWthg",
+                    "HRPCDemogYTDTxWthgComp",
+                    "HRPCESPPEligibility",
+                    "HRPCESPPPayroll",
+                    "HRPCESPPContrib"
+                };
+            }
 
             if (connectorCompany != null)
             {
-                var FileDataTypes = roleId == 0 ? new string[0] : "HRPCDemog,HRPCDemogYTDComp,HRPCDemogYTDTxWthg,HRPCDemogYTDTxWthgComp,HRPCESPPEligibility,HRPCESPPPayroll,HRPCESPPContrib".Split(',');
+                var fileDataTypes = roleId == 0 ? Array.Empty<string>() : esppPlanAdminFileDataTypes.ToArray();
 
                 transfers = context.EMS_TRANSFER_QUEUE.Where(x => x.EMS_CONNECTOR_COMPANY_FILE.COMPANYID == companyId &&
                                     x.EMS_CONNECTOR_COMPANY_FILE.EMS_CONNECTOR_FILE.EMS_CONNECTOR_FILE_TYPE.EMS_CONNECTOR.CONNECTORID == connectorCompany.CONNECTORID &&
                                     x.QUEUETIMESTAMP.HasValue)
                             .Where(x => roleId == 0
                                         || (roleId == (int)EM.BusinessLogic.Enums.RoleEnum.Stock_Option_Admin
-                                        || !FileDataTypes.Any()
+                                        || !fileDataTypes.Any()
                                         || (roleId == (int)EM.BusinessLogic.Enums.RoleEnum.ESPP_Plan_Admin
-                                        && FileDataTypes.Contains(x.EMS_CONNECTOR_COMPANY_FILE.EMS_CONNECTOR_FILE.EMS_CONNECTOR_FILE_TYPE.EMS_CONNECTOR_FILE_DATATYPE.CODE))));
+                                        && fileDataTypes.Contains(x.EMS_CONNECTOR_COMPANY_FILE.EMS_CONNECTOR_FILE.EMS_CONNECTOR_FILE_TYPE.EMS_CONNECTOR_FILE_DATATYPE.CODE))));
             }
 
             return transfers;
@@ -2746,6 +2765,182 @@ namespace EM.Entities.Repositories
                 return GetDocumentData(excelFileName, directory);
             else
                 return null;
+        }
+
+        public async Task<List<ConnectorCompanyFile>> GetEsppNGConnectorCompanyFiles(int companyId, int connectorId, CancellationToken cancellationToken = default)
+        {
+            var connectorCompanyFiles = new List<ConnectorCompanyFile>();
+            try
+            {
+                var predicate = PredicateBuilder.True<EMS_CONNECTOR_COMPANY_FILE>();
+                predicate = predicate.And(x => x.COMPANYID == companyId);
+                predicate = predicate.And(x => x.EMS_CONNECTOR_FILE.EMS_CONNECTOR_FILE_TYPE.CONNECTORID == connectorId);
+                // For now return only ESPP Purchase export as per requirements
+                predicate = predicate.And(x => x.EMS_CONNECTOR_FILE.EMS_CONNECTOR_FILE_TYPE.EMS_CONNECTOR_FILE_DATATYPE.CODE == "ESPPPurchase");
+
+                var entities = context.EMS_CONNECTOR_COMPANY_FILES.AsExpandable().Where(predicate);
+
+                var connectorCompanayFiles = await entities.Select(x => new
+                {
+                    x.CONNECTORCOMPANYFILEID,
+                    x.FILENAME,
+                    x.EMS_CONNECTOR_FILE.NAME,
+                    x.INCLUDED,
+                    x.TRANSFERPARMS,
+                    x.INCLUDEDINMANUAL,
+                    x.EMS_CONNECTOR_FILE.TRANSFERTYPECODE
+                }).ToListAsync(cancellationToken);
+
+                connectorCompanayFiles.ForEach(ncf =>
+                {
+                    FilterConfigurationDefinition filter = ncf.TRANSFERPARMS != null
+                        ? ConvertFilterConfigurationToObj(ncf.TRANSFERPARMS)
+                        : new FilterConfigurationDefinition();
+
+                    var ncfObject = new ConnectorCompanyFile();
+
+                    ncfObject.ConnectorCompanyFileId = ncf.CONNECTORCOMPANYFILEID.ToInt();
+                    ncfObject.FileName = ncf.NAME;
+                    if (filter != null)
+                    {
+                        if (filter.FileID != null)
+                        {
+                            ncfObject.FileName = filter.FileID;
+                        }
+
+                    }
+                    ncfObject.Included = ncf.INCLUDED == "Y";
+                    ncfObject.IncludedInManual = ncf.INCLUDEDINMANUAL == "Y";
+                    ncfObject.TransferType = ncf.TRANSFERTYPECODE;
+                    connectorCompanyFiles.Add(ncfObject);
+                });
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex, "Unable to get connector company files");
+            }
+
+            return connectorCompanyFiles;
+        }
+
+        public async Task<bool> IsScheduledEsppPurchaseExportToBrokerAlreadyExist(int companyId, int connectorId, DateTime scheduleDate, CancellationToken cancellationToken = default)
+        {
+            // 1. Get the difference between the server's timezone and the Eastern timezone
+            var easternTimeZone = TimeZoneInfo.FindSystemTimeZoneById("Eastern Standard Time");
+            var serverTimeZone = TimeZoneInfo.Local;
+            var easternTime = TimeZoneInfo.ConvertTime(scheduleDate, easternTimeZone);
+            var serverTime = TimeZoneInfo.ConvertTime(scheduleDate, serverTimeZone);
+            var timeDifference = serverTime - easternTime;
+
+            // 2. Select datetime range in EST between current day 00:00 AM EST until next day 00:00 AM EST
+            var easternDayStart = new DateTime(easternTime.Year, easternTime.Month, easternTime.Day, 0, 0, 0, DateTimeKind.Unspecified);
+            var easternDayEnd = easternDayStart.AddDays(1);
+
+            // 3. Make adjustment based on the time difference
+            var adjustedServerDayStart = easternDayStart + timeDifference;
+            var adjustedServerDayEnd = easternDayEnd + timeDifference;
+
+            // 4. Compare x.QUEUETIMESTAMP which is in local timezone with adjusted time range
+            return await context.EMS_TRANSFER_QUEUE.Where(x => x.EMS_CONNECTOR_COMPANY_FILE.COMPANYID == companyId &&
+                                                               x.EMS_CONNECTOR_COMPANY_FILE.EMS_CONNECTOR_FILE.EMS_CONNECTOR_FILE_TYPE.CONNECTORID == connectorId &&
+                                                               x.EMS_CONNECTOR_COMPANY_FILE.EMS_CONNECTOR_FILE.EMS_CONNECTOR_FILE_TYPE.EMS_CONNECTOR_FILE_DATATYPE.CODE == "ESPPPurchase" &&
+                                                               x.DESTINATIONCODE != "E" &&
+                                                               x.QUEUETIMESTAMP != null &&
+                                                               x.QUEUETIMESTAMP >= adjustedServerDayStart &&
+                                                               x.QUEUETIMESTAMP < adjustedServerDayEnd &&
+                                                               x.QUEUESTATEID != 10).AnyAsync(cancellationToken);
+        }
+
+        public async Task<ISaveResult> ScheduleEsppPurchaseExport(int connectorCompanyFileId, int connectorId, int companyId, ExportType exportCode, int userId, DateTime asOfDate, DateTime purchaseDate, string ticker, CancellationToken cancellationToken = default)
+        {
+            var dest = ConnectorEnumTranslator.TranslateExportType(exportCode);
+            var result = new SaveResult();
+
+            try
+            {
+                var p1 = new OracleParameter("in_connectorcompanyfileid", connectorCompanyFileId);
+                var p2 = new OracleParameter("in_connectorid", connectorId);
+                var p3 = new OracleParameter("in_companyid", companyId);
+                var p4 = new OracleParameter("in_destinationcode", dest);
+                var p5 = new OracleParameter("in_userid", userId);
+                var p6 = new OracleParameter("in_asofdate", asOfDate);
+                var p7 = new OracleParameter("in_purchasedate", purchaseDate);
+                var p8 = new OracleParameter("in_ticker", ticker);
+                var p10 = new OracleParameter("out_runid", OracleDbType.Int32);
+                p10.Direction = ParameterDirection.Output;
+                var parameters = new object[] { p1, p2, p3, p4, p5, p6, p7, p8, p10 };
+
+                await context.Database.ExecuteSqlCommandAsync(
+                    "BEGIN pkg_ems_connector_interface.sp_schedule_espp_purchase_export(" +
+                    "in_connectorcompanyfileid => :in_connectorcompanyfileid, " +
+                    "in_connectorid => :in_connectorid, " +
+                    "in_companyid => :in_companyid, " +
+                    "in_destinationcode => :in_destinationcode, " +
+                    "in_userid => :in_userid, " +
+                    "in_asofdate => :in_asofdate, " +
+                    "in_purchasedate => :in_purchasedate, " +
+                    "in_ticker => :in_ticker, " +
+                    "out_runid => :out_runid); " +
+                    "END;", cancellationToken, parameters);
+                if (p10.Value != null)
+                {
+                    result.CreatedIds.Add(p10.Value.ToInt());
+                    if (result.CreatedIds.First() == 0) result.AddError("Import/Export Operations Currently Pending");
+                }
+                result.RecordsChanged++;
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex, "Unable to schedule export");
+                result.AddError("Error submitting schedule export");
+            }
+
+            return result;
+        }
+
+        public void UpdateQueuedEsppPurchaseRecordsToPendingState()
+        {
+            var sql = @"
+                DECLARE
+                  l_connectorid     ems_connector.connectorid%type;
+                BEGIN
+                    IF (F_DBA_GET_EMENVIRONMENT != 'BAML') THEN
+                        --Select ConnectorId for NextGen
+                        select con.connectorid into l_connectorid
+                            from ems_connector con
+                        inner join bs__ems_company com
+                            on con.companyid = com.companyid
+                        inner join EMS_CONNECTOR_TYPE contype
+                            on contype.connectortypeid = con.connectortypeid
+                        inner join EMS_CONNECTOR_INTERFACE_TYPE conint
+                            on con.connectorinterfacetypeid = conint.connectorinterfacetypeid
+                        where upper(com.companyname) = 'NEXTGEN'
+                            and con.connectortypeid = 1
+                            and conint.Connectorinterfacetypecode = 'BDBI';
+
+	                    UPDATE EMS_TRANSFER_QUEUE
+	                    SET QUEUESTATEID = 3
+	                    WHERE EMS_TRANSFER_QUEUE.TRANSFERQUEUEID IN (
+		                    SELECT etq.TRANSFERQUEUEID FROM EMS_TRANSFER_QUEUE etq
+		                    LEFT JOIN EMS_CONNECTOR_COMPANY_FILE eccf ON eccf.CONNECTORCOMPANYFILEID = etq.CONNECTORCOMPANYFILEID
+		                    LEFT JOIN EMS_CONNECTOR_FILE ecf ON ecf.CONNECTORFILEID = eccf.CONNECTORFILEID
+		                    LEFT JOIN EMS_CONNECTOR_FILE_TYPE ecft ON ecft.CONNECTORFILETYPEID = ecf.CONNECTORFILETYPEID
+		                    LEFT JOIN EMS_CONNECTOR_FILE_DATATYPE ecfd ON ecfd.CONNECTORFILEDATATYPEID = ecft.CONNECTORFILEDATATYPEID
+		                    LEFT JOIN EMS_CONNECTOR ec ON ec.CONNECTORID = ecft.CONNECTORID
+		                    WHERE ecfd.CODE = 'ESPPPurchase' AND ecf.TRANSFERTYPECODE = 'P' AND etq.QUEUESTATEID = 1 AND ec.CONNECTORID = l_connectorid
+	                    );
+
+                        COMMIT;
+                    END IF;
+                END;
+            ";
+
+            context.Database.ExecuteSqlCommand(sql);
+        }
+
+        public Task<bool> IsConnectorCompanyFileIdExist(int companyId, int connectorId, int connectorCompanyFileId)
+        {
+            return context.EMS_CONNECTOR_COMPANY_FILES.Where(x => x.COMPANYID == companyId && x.CONNECTORCOMPANYFILEID == connectorCompanyFileId && x.EMS_CONNECTOR_FILE.EMS_CONNECTOR_FILE_TYPE.CONNECTORID == connectorId).AnyAsync();
         }
 
         private Document GetDocumentData(string fileName, string directory)

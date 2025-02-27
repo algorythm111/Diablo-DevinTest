@@ -64,7 +64,7 @@ namespace EM.LogiServices.Common
                 //DateTime expiry of the cache fetch from DB is in UTC hence, comaring it to UTC without converting to universal time
                 //DateTime.Compare(date1,date2) > 0 when date1 is later than date2. 
                 if (dbCacheItem != null && !string.IsNullOrWhiteSpace(dbCacheItem.CacheValue) && DateTime.Compare(dbCacheItem.CacheExpiry, DateTime.UtcNow) > 0)
-                {   
+                {
                     var timeSpan = (dbCacheItem.CacheExpiry - DateTime.UtcNow).TotalMinutes;
                     var cacheEntryOptions = new MemoryCacheEntryOptions().SetAbsoluteExpiration(TimeSpan.FromMinutes(timeSpan)).RegisterPostEvictionCallback(this.AdminTokenExpiryCallback);
                     this.eMSGlobalCache.SetItemToCacheOnly<string>(ADMINTOKEN, token, cacheEntryOptions);
@@ -153,7 +153,7 @@ namespace EM.LogiServices.Common
         {
             var token = await this._logiAPICallHelper.GetAdminLoginToken();
             var sessionDetails = await this.GetSessionDetailAsync(token);
-            if (!string.IsNullOrWhiteSpace(token))
+            if (!string.IsNullOrWhiteSpace(token) && sessionDetails != null && sessionDetails.IsSuccess)
             {
                 var cipherText = SymmetricKeyEncryptDecrypt.EncryptString(_key, token);
                 var timeSpan = (sessionDetails.Result.ValidUntil.ToUniversalTime() - DateTime.UtcNow).TotalMinutes;

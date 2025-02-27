@@ -13,6 +13,7 @@
         selectedOperationType: CustomImportOperationType;
         customImportOperations: CustomImportOperationType[];
         existingFileTypes: CustomImportLayoutDescriptor[] = [];
+        fileNameTemplate: string;
 
         public static readonly $inject = [
             '$stateParams',
@@ -23,6 +24,14 @@
             'equityHolderAttributeSvc',
             '$confirm',
             'uiAlertsService'
+        ];
+
+        public readonly dateFormats = [
+            'M/d/yyyy',
+            'M/d/yyyy h:mm:ss tt',
+            'yyyyMMdd',
+            'MMM dd yyyy h:mm:ss tt',
+            'MMM dd yyyy h:mm:sstt'
         ];
 
         constructor(
@@ -38,7 +47,7 @@
             this.fields = this.$stateParams.fields;
             this.tableRows = this.fields.map(field => ({
                 fieldName: field,
-                updateWithNull: false
+                updateWithNull: false,
             } as TableRow));
             this.fileType = this.$stateParams.fileType;
             this.file = this.$stateParams.file;
@@ -64,13 +73,14 @@
 
                     if (saveLayoutResult && saveLayoutResult.successful) {
                         const layoutId = saveLayoutResult.createdIds[0];
+                        const connectorCompanyFileId = saveLayoutResult.createdIds[1];
 
-                        const issuerImportResult = await this.customImportGateway.issuerImport({ layoutId: layoutId, fileContent: this.file, actionType: this.action, fileName: this.fileName });
+                        const issuerImportResult = await this.customImportGateway.issuerImport({ layoutId: layoutId, fileContent: this.file, actionType: this.action, fileName: this.fileName, connectorCompanyFileId: connectorCompanyFileId });
 
                         if (issuerImportResult.successful) {
                             this.uiAlertsService.createSavedAlert();
 
-                            window.location.href = '/em/Administration/Status/Index#/Integrations';
+                            window.location.href = '/em/Administration/Status/Index#/ImportStatus';
                         }
                     } else {
                         this.showAlerts(saveLayoutResult.errors);
@@ -151,8 +161,9 @@
                     });
                     let getMappingFieldsResponse = await this.customImportGateway.getMappingFields(this.fileType.id);
                     let equityHolderAttributes = await this.equityHolderAttributeSvc.getEquityHolderAttributes();
+
                     this.mappingFields = getMappingFieldsResponse.value;
-                    this.equityHolderAttributeMappingField = equityHolderAttributes .data;
+                    this.equityHolderAttributeMappingField = equityHolderAttributes.data.sort((a, b) => a.name.localeCompare(b.name)); // Needed to override default sort by DisplayOrder to aphabeticall order only for CustomImports
                 } catch (e) {
                     this.uiAlertsService.createErrorAlert(e);
                 } finally {
@@ -186,6 +197,11 @@
                 errorMessages.push('Layout with same name already exists');
             }
 
+            // Validate File Name Template
+            if (!this.validateFileNameTemplate()) {
+                errorMessages.push('File Name Template must include a name and an extension');
+            }
+
             const populatedMappingFields = this.tableRows.filter(x => x.selectedMappingField && !x.selectedMappingField.isEquityHolderAttribute);
             var mappingFieldSet = new Set(populatedMappingFields.map(x => x.selectedMappingField.id));
             if (mappingFieldSet.size !== populatedMappingFields.length) {
@@ -198,6 +214,14 @@
             if (equityHolderAttributeSet.size !== equityHolderAttributes.length) {
                 errorMessages.push('Participant Attribute fields must be unique');
             }
+
+            //Validate Missing Date Formats
+
+            const dateMappingFields = this.tableRows.filter(x => x.selectedMappingField && x.selectedMappingField.type === 'D');
+            const missingFormatDateFields = dateMappingFields.filter(x => !x.format);
+
+            if (missingFormatDateFields.length > 0)
+                errorMessages.push(`Missing date format for mapping fields: ${missingFormatDateFields.map(x => x.fieldName).join(', ')}`);         
 
             // Validate Required Fields
             const requiredColumns = this.mappingFields.filter(x => x.requirementType === RequirementType.Key || x.requirementType === RequirementType.NotNull);
@@ -229,7 +253,9 @@
                 fileTypeId: this.fileType.id,
                 layoutName: this.layoutName,
                 connectorFileDataTypeId: this.fileType.connectorFileDataTypeId,
+                connectorFileId: this.fileType.connectorFileId,
                 operationType: this.selectedOperationType.value,
+                fileNameTemplate: this.fileNameTemplate,
                 layoutColumns: this.tableRows.filter(x => x.selectedMappingField).map((x, index) => {
                     return {
                         columnId: x.selectedMappingField.id,
@@ -237,7 +263,8 @@
                         title: x.fieldName,
                         updateWithNull: x.updateWithNull,
                         isEquityHolderAttribute: x.selectedMappingField.isEquityHolderAttribute,
-                        equityHolderAttributeId: x.selectedEquityHoldeAttributeMappingField?.id
+                        equityHolderAttributeId: x.selectedEquityHoldeAttributeMappingField?.id,
+                        format: x.format
                     };
                 }),
                 actionType: this.action
@@ -282,6 +309,12 @@
             }
 
             return operations;
+        }
+
+        private validateFileNameTemplate(): boolean {
+            const regex = /^[^\\\/:*?"<>|]+\.[^\\\/:*?"<>|]+$/;
+            const templateWithoutPlaceholders = this.fileNameTemplate.replace(/%[^%]+%/g, 'placeholder');
+            return regex.test(templateWithoutPlaceholders);
         }
 
         //#endregion
