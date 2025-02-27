@@ -1,7 +1,7 @@
 interface ITerminationRule {
     id: number;
     plans: LookupValue[];
-    terminationReason: { id: number, value: string };
+    terminationReason: LookupValue;
     awardTypes: string[];
     action: { id: number, value: string };
 }

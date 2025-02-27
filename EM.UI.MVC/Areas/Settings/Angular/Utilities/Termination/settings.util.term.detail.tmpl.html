@@ -12,7 +12,7 @@
                 <div class="form-group">
                     <label class="form-label" for="terminationReason">Termination Reason</label>
                     <select class="form-control input-sm" ng-model="ctrl.termRule.terminationReason" id="terminationReason" element-modifier="inputValModifier"
-                            ng-options="x.id as (x.value | suffix:x.description:' - ') for x in ctrl.options.terminationReasons" required>
+                            ng-options="x as x.value+' - '+x.description for x in ctrl.options.terminationReasons" required>
                         <option value="">-- SELECT --</option>
                     </select>
                 </div>

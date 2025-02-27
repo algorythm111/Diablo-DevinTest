@@ -8,10 +8,9 @@
 
         columnDefs: Readonly<uiGrid.IColumnDef[]> = [
             {
-                field: 'terminationReason.value',
+                field: 'terminationReason',
                 displayName: 'Termination Reason',
-                cellFilter: "join", // eastern time
-                //cellTemplate: '<div class="ui-grid-cell-contents" title="{{row.entity.terminationReason.value}} - {{row.entity.terminationReason.description}}">{{row.entity.terminationReason.value}} - {{row.entity.terminationReason.description}} </div>',
+                cellTemplate: '<div class="ui-grid-cell-contents" title="{{row.entity.terminationReason.value}} - {{row.entity.terminationReason.description}}">{{row.entity.terminationReason.value}} - {{row.entity.terminationReason.description}} </div>',
                 visible: true,
                 filterCellFiltered: true,
                 cellTooltip: true,
