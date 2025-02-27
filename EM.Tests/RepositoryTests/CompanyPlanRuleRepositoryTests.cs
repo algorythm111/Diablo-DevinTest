@@ -15,21 +15,20 @@ using Xunit;
 
 namespace EM.Tests.RepositoryTests
 {
-    // TODO: This is temporary removed from UnitTest because of the dependency on the database. Re-enable it once the database dependency is removed.
-    //[Trait("TestCategory", "UnitTest")]
+    [Trait("TestCategory", "UnitTest")]
     public class CompanyPlanRuleRepositoryTests : BaseTest
     {
         private const string RuleNotFound = "Could not find the rule to delete.";
         private const int COMPANY_ID = 106371; // ABCC Sample Company
         private const decimal PARTICIPANTATTRIBUTEID = 1;
+        private const int USER_ID = 1;
+
         private readonly IOracleContext _dbContextMock;
-        private readonly int _userId;
         private readonly ICompanyPlanRuleRepository _companyPlanRuleRepositoryMock;
 
         public CompanyPlanRuleRepositoryTests()
         {
             _dbContextMock = Substitute.For<IOracleContext>();
-            _userId = SessionScaffolder.GetUserId("ENGR");
             _companyPlanRuleRepositoryMock = Substitute.For<ICompanyPlanRuleRepository>();
         }
 
@@ -43,7 +42,7 @@ namespace EM.Tests.RepositoryTests
 
             // Act
             var sut = CreateSubjectUnderTest(_dbContextMock);
-            var result = await sut.DeleteCompanyLevelPlanRuleAsync(COMPANY_ID, _userId, 0);
+            var result = await sut.DeleteCompanyLevelPlanRuleAsync(COMPANY_ID, USER_ID, 0);
 
             // Assert.
             result.Successful
@@ -74,7 +73,7 @@ namespace EM.Tests.RepositoryTests
 
             // Act
             var sut = CreateSubjectUnderTest(_dbContextMock);
-            var result = await sut.DeleteCompanyLevelPlanRuleAsync(COMPANY_ID, _userId, companyPlanRuleId);
+            var result = await sut.DeleteCompanyLevelPlanRuleAsync(COMPANY_ID, USER_ID, companyPlanRuleId);
 
             // Assert.
             result.Successful
@@ -344,10 +343,10 @@ namespace EM.Tests.RepositoryTests
             });
 
             // Act
-            var result = _companyPlanRuleRepositoryMock.CreateRule(CompanyRuleDto, _userId);
+            var result = _companyPlanRuleRepositoryMock.CreateRule(CompanyRuleDto, USER_ID);
 
             // Assert.
-            _companyPlanRuleRepositoryMock.Received(1).CreateRule(CompanyRuleDto, _userId);
+            _companyPlanRuleRepositoryMock.Received(1).CreateRule(CompanyRuleDto, USER_ID);
         }
 
         [Fact]
@@ -421,10 +420,10 @@ namespace EM.Tests.RepositoryTests
             });
 
             // Act
-            var result = _companyPlanRuleRepositoryMock.UpdateRule(CompanyRuleDto, _userId);
+            var result = _companyPlanRuleRepositoryMock.UpdateRule(CompanyRuleDto, USER_ID);
 
             // Assert.
-            _companyPlanRuleRepositoryMock.Received(1).UpdateRule(CompanyRuleDto, _userId);
+            _companyPlanRuleRepositoryMock.Received(1).UpdateRule(CompanyRuleDto, USER_ID);
         }
 
         [Fact]
