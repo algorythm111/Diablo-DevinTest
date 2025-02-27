@@ -11,18 +11,21 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Xunit;
+using EM.BusinessLogic.Features.Enums;
+using EM.BusinessLogic.Features;
+using EM.Entities.Accounting;
 
 namespace EM.Tests.RepositoryTests
 {
     [Trait("TestCategory", "UnitTest")]
-    public class BulkAccountingUpdateRepositoryTests : BaseTest
+    public class BulkAccountingUpdateRepositoryTestsCopy : BaseTest
     {
         private readonly IOracleContext _dbContextMock;
         private readonly IFieldLevelRestrictionFilterRepository _fieldLevelRestrictionFilterRepository;
         private readonly IFeatureRepository _featureRepository;
         private const int COMPANY_ID = 111751; // AAA Demo Company
 
-        public BulkAccountingUpdateRepositoryTests()
+        public BulkAccountingUpdateRepositoryTestsCopy()
         {
             _dbContextMock = Substitute.For<IOracleContext>();
             _fieldLevelRestrictionFilterRepository = Substitute.For<IFieldLevelRestrictionFilterRepository>();
@@ -89,8 +92,8 @@ namespace EM.Tests.RepositoryTests
             result.Count.Should().Be(2);
 
             // Verify the AmortizationMethod for each entity
-            result[0].AmortizationMethod.Should().Be("Straight Line"); 
-            result[1].AmortizationMethod.Should().Be("Graded"); 
+            result[0].AmortizationMethod.Should().Be("Straight Line");
+            result[1].AmortizationMethod.Should().Be("Graded");
         }
 
         [Fact]
@@ -264,7 +267,6 @@ namespace EM.Tests.RepositoryTests
                 .Should()
                 .Be(4);
         }
-
         private static BulkAccountingUpdateRepository CreateSubjectUnderTest(IOracleContext oracleContext = null, IFeatureRepository featureRepository = null, IFieldLevelRestrictionFilterRepository fieldLevelRestrictionFilterRepository = null)
         {
             return new BulkAccountingUpdateRepository(oracleContext, featureRepository, fieldLevelRestrictionFilterRepository);
