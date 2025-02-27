@@ -108,6 +108,27 @@
 
         ];
 
+        // the grid will use this function to fire on-click
+        vm.onclickfunc = function (row) {
+            if (!row.hasErrors) {
+                return;
+            }
+            var modalInstance = $uibModal.open({
+                templateUrl: '/em/Areas/Administration/Angular/Status/admin.status.modal.brokererrordetail.html',
+                controller: 'statusBrokerErrModalController',
+                controllerAs: 'ctrl',
+                size: 'bulk-edit',
+                scope: $scope,
+                // feed these into the controller
+                resolve: {
+                    brokerlog: row
+                }
+            });
+            modalInstance.result.then(function (result) {
+                return;
+            });
+        }
+
         vm.scheduleExport = function () {
             uiAlertsService.clearAlerts();
             var modalInstance = $uibModal.open({
