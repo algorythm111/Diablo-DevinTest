@@ -45,6 +45,18 @@ namespace EM.Entities.Awards.Configurations
             
                 Property(e => e.GRANTID)
                 .HasPrecision(38, 0);
+
+            Property(e => e.POSTPERFTARGETDEUSFORMETRIC)
+               .HasPrecision(38, 0);
+
+            Property(e => e.POSTPERFINCREMENTALDEUS)
+               .HasPrecision(38, 0);
+
+            Property(e => e.POSTPERFCANCELLEDDEUS)
+               .HasPrecision(38, 0);
+
+            Property(e => e.POSTPERFEVENTDEUSHARES)
+               .HasPrecision(38, 0);
         }
     }
 }

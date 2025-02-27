@@ -7,11 +7,12 @@
         vm.grantService = grantService;
         var precision = $localStorage.userProfileLocal.deuPrecision;
         vm.YNValues = [{ value: true, label: 'Yes' }, { value: false, label: 'No' }];
-
+        vm.showPostPerfSegment = false;
         // accordion controls
 
         vm.performanceSection = { open: true };
         vm.performanceCycleSegmentSection = { open: true };
+        vm.performanceCycleSegmentSectionPostperfFactor = { open: true };
         vm.performanceMetricSegmentSection = { open: true };
         vm.dividendEquivalentCashAccrucedSection = { open: true };
         vm.toggleAllText = "Collapse All";
@@ -19,12 +20,14 @@
             if (vm.toggleAllText === "Collapse All") {
                 vm.performanceSection.open = false;
                 vm.performanceCycleSegmentSection = { open: false };
+                vm.performanceCycleSegmentSectionPostperfFactor = { open: false };
                 vm.performanceMetricSegmentSection = { open: false };
                 vm.dividendEquivalentCashAccrucedSection = { open: false };
                 vm.toggleAllText = "Expand All";
             } else {
                 vm.performanceSection.open = true;
                 vm.performanceCycleSegmentSection = { open: true };
+                vm.performanceCycleSegmentSectionPostperfFactor = { open: true };
                 vm.performanceMetricSegmentSection = { open: true };
                 vm.dividendEquivalentCashAccrucedSection = { open: true };
                 vm.toggleAllText = "Collapse All";
@@ -40,7 +43,8 @@
         vm.metricGridOptionsWithDEUHybrid = {};
         vm.metricGridOptionsWithoutDEU = {};
         vm.metricGridOptionsWithoutDEUHybrid = {};
-
+        vm.cycleGridOptionsPostPerf = {}; 
+        
         // for cycle
         vm.cycleGridOptionsWithDEU.columnDefs = [
             {
@@ -235,6 +239,46 @@
             },
             {
                 field: "bankedSharesForCycle", displayName: "Banked Shares For Cycle", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 100, cellFilter: vm.grantService.formatShareNumber()
+            },
+            {
+                field: "accountingEffectiveDate", displayName: "Accounting Effective Date", enableColumnMenu: false, cellFilter: 'companyDate', filterCellFiltered: true, enableCellEdit: false, type: "date", cellClass: 'grid-align-center', minWidth: 100
+            }
+        ];
+
+        // for cycle
+        vm.cycleGridOptionsPostPerf.columnDefs = [
+            {
+                field: "cycleNumber", displayName: "Cycle Number", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-center', minWidth: 100
+            },
+            {
+                field: "cycleBeginDate", displayName: "Cycle Begin Date", enableColumnMenu: false, cellFilter: 'companyDate', filterCellFiltered: true, enableCellEdit: false, type: "date", cellClass: 'grid-align-center', minWidth: 150
+            },
+            {
+                field: "cycleEndDate", displayName: "Cycle End Date", enableColumnMenu: false, cellFilter: 'companyDate', filterCellFiltered: true, enableCellEdit: false, type: "date", cellClass: 'grid-align-center', minWidth: 100
+            },
+            {
+                field: "vestDate", displayName: "Vesting Date", enableColumnMenu: false, cellFilter: 'companyDate', filterCellFiltered: true, enableCellEdit: false, type: "date", cellClass: 'grid-align-center', minWidth: 100
+            },
+            {
+                field: "cycleLength", displayName: "Cycle Length", enableColumnMenu: false, enableCellEdit: false, type: "number", minWidth: 100
+            },
+            {
+                field: "percentSharesGranted", displayName: "% of Granted Shares", enableColumnMenu: false, enableCellEdit: false, type: "number", minWidth: 100, cellFilter: vm.grantService.formatShareNumber()
+            },
+            {
+                field: "postPerfDEUCycleTargetShares", displayName: "Cycle Target DEUs", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 100, cellFilter: formatNumber()
+            },
+            {
+                field: "postPerfDEUAdjustedTargetShares", displayName: "Adjusted Cycle Target DEUs", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 100, cellFilter: vm.grantService.formatShareNumber()
+            },
+            {
+                field: "postPerfDEUCycleSharesCancelled", displayName: "Cycle DEUs Cancelled", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 100, cellFilter: formatNumber()
+            },
+            {
+                field: "postPerfDEUCycleIncrementalShares", displayName: "Cycle Incremental DEUs", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 100, cellFilter: formatNumber()
+            },
+            {
+                field: "postPerfDEUBankedSharesForCycle", displayName: "Banked DEUs for Cycle", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 100, cellFilter: formatNumber()
             },
             {
                 field: "accountingEffectiveDate", displayName: "Accounting Effective Date", enableColumnMenu: false, cellFilter: 'companyDate', filterCellFiltered: true, enableCellEdit: false, type: "date", cellClass: 'grid-align-center', minWidth: 100
@@ -501,11 +545,19 @@
                     vm.cycleGridOptionsWithDEUHybrid.data = cycleSegments;
                     vm.cycleGridOptionsWithoutDEU.data = cycleSegments;
                     vm.cycleGridOptionsWithoutDEUHybrid.data = cycleSegments;
-
+                    vm.cycleGridOptionsPostPerf.data = cycleSegments;
+                    
                     vm.metricGridOptionsWithDEU.data = metricSegments;
                     vm.metricGridOptionsWithoutDEU.data = metricSegments;
                     vm.metricGridOptionsWithDEUHybrid.data = metricSegments;
                     vm.metricGridOptionsWithoutDEUHybrid.data = metricSegments;
+
+                    if (vm.grantService.isHybridModelEnabled && vm.grantService.getDisplayAwardType() === 'PSUB') {
+                        vm.cycleGridOptionsPostPerf.data.forEach(function (x) {
+                            if (x.postPerfDEUCycleTargetShares)
+                                vm.showPostPerfSegment = true;
+                        });
+                    }
                 }
             }
         }

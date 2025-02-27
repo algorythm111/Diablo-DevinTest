@@ -80,6 +80,11 @@ namespace EM.Entities.Awards
 
         public DateTime? VESTDATE { get; set; }
 
+        public decimal POSTPERFTARGETDEUSFORMETRIC { get; set; }
+        public decimal POSTPERFINCREMENTALDEUS { get; set; }
+        public decimal POSTPERFCANCELLEDDEUS { get; set; }
+        public decimal POSTPERFEVENTDEUSHARES { get; set; }
+
         public virtual BS__EMS_OPTION_GRANT BS__EMS_OPTION_GRANT { get; set; }
 
         public virtual EMS_PERF_SEGMENT_METRIC EMS_PERF_SEGMENT_METRIC { get; set; }

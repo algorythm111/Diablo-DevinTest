@@ -26,6 +26,11 @@ namespace EM.BusinessLogic.Awards
         public decimal DEUAdjustedTargetShares { get; set; }
         public decimal DEUCycleSharesCancelled { get; set; }
         public decimal DEUCycleIncrementalShares { get; set; }
+        public decimal? PostPerfDEUCycleTargetShares { get; set; }
+        public decimal? PostPerfDEUCycleSharesCancelled { get; set; }
+        public decimal? PostPerfDEUCycleIncrementalShares { get; set; }
+        public decimal? PostPerfDEUBankedSharesForCycle { get; set; }
+        public decimal? PostPerfDEUAdjustedTargetShares { get; set; }
         public decimal DEUBankedSharesForCycle { get; set; }
         public decimal PerformanceScheduleId { get; set; }
         public string Unit { get; set; }

@@ -7529,7 +7529,7 @@ namespace EM.Entities.Repositories
                         supportsDeu.DEUSharesCancelledDueToPerformance = (award.AwardType == AwardType.PSUB || award.AwardType == AwardType.PSUH) ? (isPerformanceHybridEnabled ? (perfAward.Cancellations.Sum(canc => canc.DEUsCancelled)) : manualDEUCancellations) : (perfAward.Cancellations.Sum(canc => canc.DEUsCancelled));
                         supportsDeu.DEUIncrementalShares = entity.DEUsIncremental ?? 0;
                         //supportsDeu.ActualDEUSharesEarned = (entity.UnprocessedTargetDEUs ?? 0) + (entity.UnprocessedIncrementalDEUs ?? 0) - (entity.UnprocessedCancelledDEUs ?? 0);
-                        var totalDeuShares = (entity.DEUsGranted ?? 0) + (entity.DEUsIncremental ?? 0) - (entity.DEUsCancelled ?? 0) - manualDEUCancellations;
+                        var totalDeuShares = (entity.DEUsGranted ?? 0) + (entity.DEUsIncremental ?? 0) - supportsDeu.DEUSharesCancelledDueToPerformance;
                         supportsDeu.ActualDEUSharesEarned = (award.AwardType == AwardType.PSUB || award.AwardType == AwardType.PSUH) ? (isPerformanceHybridEnabled ? totalDeuShares : (entity.DEUsGranted ?? 0) - manualDEUCancellations) : totalDeuShares;
                     }
                 }
@@ -8474,6 +8474,10 @@ namespace EM.Entities.Repositories
                         DEUTargetShares = x.TARGETDEUSFORMETRIC,
                         DEUCancelled = (awardType == AwardType.PSUB || awardType == AwardType.PSUH) ? (isPerformanceHybridEnabled ? x.CANCELLEDDEUS : 0) : x.CANCELLEDDEUS,
                         DEUIncremental = (awardType == AwardType.PSUB || awardType == AwardType.PSUH) ? (isPerformanceHybridEnabled ? x.INCREMENTALDEUS : 0) : x.INCREMENTALDEUS,
+                        PostPerfEventDeuShares = x.DATEPROCESSED == null ? x.POSTPERFTARGETDEUSFORMETRIC : x.POSTPERFEVENTDEUSHARES,
+                        PostPerfDEUTargetShares = x.POSTPERFTARGETDEUSFORMETRIC,
+                        PostPerfDEUCancelled = (awardType == AwardType.PSUB) ? (isPerformanceHybridEnabled ? x.POSTPERFCANCELLEDDEUS : 0) : x.POSTPERFCANCELLEDDEUS,
+                        PostPerfDEUIncremental = (awardType == AwardType.PSUB) ? (isPerformanceHybridEnabled ? x.POSTPERFINCREMENTALDEUS : 0) : x.POSTPERFINCREMENTALDEUS,
                         VestDate = x.VESTDATE,
                         VestingScheduleId = (isOption ? x.BS__EMS_OPTION_GRANT.VESTINGSCHEDULEID : x.EMS_RS_AWARD.VESTINGSCHEDULEID),
                         PerformanceTreatmentType = context.EMS_PERF_SEGMENT_METRICS.Where(m => m.SEGMENTMETRICID == x.SEGMENTMETRICID).Select(met => met.PERFTREATMENTTYPEID).FirstOrDefault(),
@@ -8503,15 +8507,17 @@ namespace EM.Entities.Repositories
                         a.DEUCancelled,
                         a.DEUIncremental,
                         a.EventTargetShares,
-                        a.EventDeuShares
+                        a.EventDeuShares,
+                        a.PostPerfDEUCancelled,
+                        a.PostPerfDEUIncremental,
+                        a.PostPerfDEUTargetShares,
+                        a.PostPerfEventDeuShares
                     }).ToList();
-
 
                 decimal manualCancelledShares = 0;
                 decimal targetSharesRemaining = 0;
                 decimal manualCancelledDEUs = 0;
                 decimal targetDEUsRemaining = 0;
-
                 /*
                  * the vest date is required for each bank record 
                  * this might require more backend changes.
@@ -8684,6 +8690,14 @@ namespace EM.Entities.Repositories
                     metricSeg.ActualPerformanceFactor = entity.ActualPerfFactor;
                     metricSeg.ProcessedDate = entity.ProcessedDate;
                     metricSeg.PerformanceTreatmentType = awardTranslator.TranslatePerformanceTreatmentType(entity.PerformanceTreatmentType.ToInt());
+                    if (awardType == AwardType.PSUB && !isHybridModel && isPerformanceHybridEnabled && entity.PostPerfDEUTargetShares > 0)
+                    {
+                        var PostPerfDeuManualCancelledShares = 0;
+                        metricSeg.PostPerfDEUMetricTargetShares = entity.PostPerfDEUTargetShares;
+                        metricSeg.PostPerfDEUMetricAdjustedTargetShares = metricSeg.PostPerfDEUMetricTargetShares - PostPerfDeuManualCancelledShares;
+                        metricSeg.PostPerfDEUMetricSharesCancelled = entity.PostPerfDEUCancelled;
+                        metricSeg.PostPerfDEUMetricIncrementalShares = entity.PostPerfDEUIncremental;
+                    }
                     perfSeg.PerformanceMetricSegments.Add(metricSeg);
                 }
 
@@ -8699,14 +8713,14 @@ namespace EM.Entities.Repositories
                     ? sampleEntitySharesData.Sum(a => a.DEUTargetShares) -
                       sampleEntitySharesData.Sum(a => a.DEUCancelled) +
                       sampleEntitySharesData.Sum(a => a.DEUIncremental)
-                    : 0;
+                    : 0;                
                 perfSeg.CycleNumber = sampleEntity.CycleId.ToInt();
                 perfSeg.CycleBeginDate = sampleEntity.CYCLEBEGINDATE;
                 perfSeg.CycleEndDate = sampleEntity.CYCLEENDDATE;
                 perfSeg.PercentSharesGranted = sampleEntity.PercentGranted;
                 perfSeg.CycleTargetShares = perfSeg.PerformanceMetricSegments.Sum(x => x.MetricTargetShares);
                 perfSeg.ManualCancelledShares = perfSeg.PerformanceMetricSegments.Sum(x => x.MetricManualCancelledShares);//cycleManualCancelledSharesFinal;
-                perfSeg.AdjustedTargetShares = perfSeg.PerformanceMetricSegments.Sum(x => x.MetricAdjustedTargetShares);//cycleManualCancelledSharesFinal;
+                perfSeg.AdjustedTargetShares = perfSeg.PerformanceMetricSegments.Sum(x => x.MetricAdjustedTargetShares);//cycleManualCancelledSharesFinal;                
                 perfSeg.CycleSharesCancelled = sampleEntitySharesData.Sum(x => x.CancelledShares);
                 perfSeg.CycleIncrementalShares = sampleEntitySharesData.Sum(x => x.IncShares);
                 perfSeg.DEUCycleTargetShares = perfSeg.PerformanceMetricSegments.Sum(x => x.DEUMetricTargetShares);
@@ -8718,6 +8732,24 @@ namespace EM.Entities.Repositories
                 perfSeg.Unit = sampleEntity.TimeUnit;
                 perfSeg.VestDate = sampleEntity.VestDate;
                 perfSeg.PerformanceScheduleId = sampleEntity.PerformanceScheduleId;
+                if (awardType == AwardType.PSUB && !isHybridModel && isPerformanceHybridEnabled && perfSeg.PerformanceMetricSegments.Sum(x => x.PostPerfDEUMetricTargetShares) > 0)
+                {
+                    perfSeg.PostPerfDEUCycleTargetShares = perfSeg.PerformanceMetricSegments.Sum(x => x.PostPerfDEUMetricTargetShares);
+                    perfSeg.PostPerfDEUAdjustedTargetShares = perfSeg.PerformanceMetricSegments.Sum(x => x.PostPerfDEUMetricAdjustedTargetShares);
+                    perfSeg.PostPerfDEUCycleSharesCancelled = perfSeg.PerformanceMetricSegments.Sum(x => x.PostPerfDEUMetricSharesCancelled);
+                    perfSeg.PostPerfDEUCycleIncrementalShares = perfSeg.PerformanceMetricSegments.Sum(x => x.PostPerfDEUMetricIncrementalShares);
+                    perfSeg.PostPerfDEUBankedSharesForCycle = sampleEntitySharesData.Where(a => a.ProcessedDate != null).Any()
+                        ? perfSeg.PerformanceMetricSegments.Sum(x => x.PostPerfDEUMetricTargetShares)
+                            + perfSeg.PerformanceMetricSegments.Sum(x => x.PostPerfDEUMetricIncrementalShares)
+                            - perfSeg.PerformanceMetricSegments.Sum(x => x.PostPerfDEUMetricSharesCancelled)
+                           : 0;
+
+                    perfSeg.DEUCycleTargetShares = (decimal)(perfSeg.DEUCycleTargetShares - perfSeg.PostPerfDEUCycleTargetShares);
+                    perfSeg.DEUAdjustedTargetShares = (decimal)(perfSeg.DEUAdjustedTargetShares - perfSeg.PostPerfDEUCycleTargetShares);
+                    perfSeg.DEUCycleSharesCancelled = (decimal)(perfSeg.DEUCycleSharesCancelled - perfSeg.PostPerfDEUCycleSharesCancelled);
+                    perfSeg.DEUCycleIncrementalShares = (decimal)(perfSeg.DEUCycleIncrementalShares - perfSeg.PostPerfDEUCycleIncrementalShares);
+                    perfSeg.DEUBankedSharesForCycle = perfSeg.DEUCycleTargetShares - perfSeg.DEUCycleSharesCancelled - perfSeg.DEUCycleIncrementalShares;
+                }
                 perfSegs.Add(perfSeg);
             }
 
