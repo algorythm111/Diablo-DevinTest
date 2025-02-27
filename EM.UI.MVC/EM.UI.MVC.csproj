@@ -525,6 +525,8 @@
     <TypeScriptCompile Include="Areas\Administration\Angular\Participants\admin.part.ctrl.termOverride.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Status\admin.status.ctrl.esppngintegrations.scheduleexport.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Status\admin.status.ctrl.esppngintegrations.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Status\admin.status.ctrl.customimport.connectorcompanyfiles.ts" />
+    <Content Include="Areas\Administration\Angular\Status\admin.status.ctrl.modal.manageconnectorcompanyfiles.html" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Status\admin.status.ctrl.modifycimplayout.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Status\admin.status.customimport.type.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\Transfers\admin.transactions.transfers.ctrl.detail.ts" />

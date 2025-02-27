@@ -365,21 +365,30 @@
             var resource = gatewaySvc.basicUint8FilePostResource('/em/api/customimport/import', {});
             return resource.set(fileInfo).$promise;
         }
+
         me.getCustomImportLayoutById = function (layoutid) {
             var resource = gatewaySvc.createResourceWithParams('/em/api/customimport/layout/:cImpLayoutId', { cImpLayoutId: layoutid });
             return resource.query().$promise;
         }
+
         me.getMappingFields = function (fileTypeId) {
             var mappingFieldsListResource = gatewaySvc.createResourceWithParams('/em/api/customimport/mappingFields/:fileTypeId', { fileTypeId: fileTypeId });
             return mappingFieldsListResource.query().$promise;
         }
+
         me.saveLayout = function (layout) {
             var fileTypesListResource = gatewaySvc.createResourceWithParams('/em/api/customimport/layout/overwrite');
             return fileTypesListResource.set(layout).$promise;
         }
+
         me.deleteCustomImportLayout = function (layoutId) {
             var resource = gatewaySvc.createResourceWithParams('/em/api/customimport/layout/:cImpLayoutId', { cImpLayoutId: layoutId });
             return resource.delete().$promise;
+        }
+
+        me.updateConnectorCompanyFileName = function (connectorCompanyFileId, fileNameTemplate) {
+            var resource = gatewaySvc.createResourceWithParams('/em/api/customimport/connectorCompanyFileName/:connectorCompanyFileId', { connectorCompanyFileId: connectorCompanyFileId });
+            return resource.set(JSON.stringify(fileNameTemplate)).$promise;
         }
         // End Custom Imports
 

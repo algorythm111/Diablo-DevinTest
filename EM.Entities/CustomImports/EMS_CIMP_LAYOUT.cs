@@ -20,7 +20,7 @@ namespace EM.Entities.CustomImports
         public decimal CIMPFILETYPEID { get; set; }
 
         [Required]
-        public decimal CONNECTORFILEID { get; set; }
+        public decimal CONNECTORCOMPANYFILEID { get; set; }
 
         [Required]
         public decimal COMPANYID { get; set; }
@@ -45,11 +45,11 @@ namespace EM.Entities.CustomImports
         [StringLength(1)]
         public string ISACTIVE { get; set; }
         [Required]
-        public CustomImportOperationType  OPERATIONTYPE { get; set; }
+        public CustomImportOperationType OPERATIONTYPE { get; set; }
 
         public virtual EMS_CIMP_FILE_TYPE EMS_CIMP_FILE_TYPE { get; set; }
 
-        public virtual EMS_CONNECTOR_FILE EMS_CONNECTOR_FILE { get; set; }
+        public virtual EMS_CONNECTOR_COMPANY_FILE EMS_CONNECTOR_COMPANY_FILE { get; set; }
 
         public virtual BS__EMS_COMPANY BS__EMS_COMPANY { get; set; }
 

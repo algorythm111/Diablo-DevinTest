@@ -453,6 +453,7 @@
     <Compile Include="APIControllerTests\RestrictionControllerTests.cs" />
     <Compile Include="APIControllerTests\GrantAttributeControllerTest.cs" />
     <Compile Include="BackgroundJobsTests\LongSharesBackgroundJobsTests.cs" />
+    <Compile Include="RepositoryTests\GrantCancellationRepositoryTest.cs" />
     <Compile Include="BusinessLogicTests\BulkAccountingUpdate\BulkAccountingUpdateServiceTest.cs" />
     <Compile Include="BusinessLogicTests\BulkAccountingUpdate\Validation\BulkExpenseOverrrideUpdateValidatorTest.cs" />
     <Compile Include="BusinessLogicTests\Companies\Validation\DashboardSettingsValidatorTests.cs" />

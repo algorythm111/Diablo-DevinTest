@@ -108,6 +108,29 @@ namespace EM.Tests.APIControllerTests
 
         [Trait("TestCategory", "IntegrationTest")]
         [Fact]
+        public async Task GetCancellationExpenseTreatmentAsync_Test()
+        {
+            //Arrange.
+            var sut = GenerateBulkAccountingUpdateController();
+            var inputData = new OverrideRequest
+            {
+                AwardIds = { 1, 2 },
+                OptionIds = { 1, 2 }
+            };
+
+            //Act
+            var response = await sut.GetCancellationExpenseTreatmentAsync(inputData);
+
+            //Assert
+            response.Should().BeAssignableTo<HttpResponseMessage>();
+            response.StatusCode.Should().Be(HttpStatusCode.OK);
+
+            var cancellationExpenseTreatment = JsonConvert.DeserializeObject<MetaData<List<CancellationExpenseTreatmentDTO>>>(await response.Content.ReadAsStringAsync());
+            cancellationExpenseTreatment.Should().NotBeNull();
+        }
+
+        [Trait("TestCategory", "IntegrationTest")]
+        [Fact]
         public async Task UpdateExpenseOverridesAsync_Test()
         {
             //Arrange

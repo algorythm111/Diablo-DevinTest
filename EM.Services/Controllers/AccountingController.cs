@@ -1079,7 +1079,7 @@ namespace EM.Services.Controllers
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
             }
             factor.CompanyId = SessionVars.CompanyID;
-            var result = factor.Save(_accountingRepository, _accValidationRepository); //if vest factor id (PK) is 0 then create a new vest factor.
+            var result = factor.Save(_accountingRepository, _accValidationRepository,SessionVars.UserID); //if vest factor id (PK) is 0 then create a new vest factor.
 
             if (!result.Successful)
             {
@@ -1114,7 +1114,7 @@ namespace EM.Services.Controllers
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
             }
             factor.CompanyId = SessionVars.CompanyID;
-            var result = factor.Save(_accountingRepository, _accValidationRepository); //if vest factor id (PK) is 0 then create a new vest factor.
+            var result = factor.Save(_accountingRepository, _accValidationRepository,SessionVars.UserID); //if vest factor id (PK) is 0 then create a new vest factor.
 
             if (!result.Successful)
             {
@@ -1205,7 +1205,7 @@ namespace EM.Services.Controllers
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
             }
             factor.CompanyId = SessionVars.CompanyID;
-            var result = factor.Save(_accountingRepository);
+            var result = factor.Save(_accountingRepository,SessionVars.UserID);
 
             if (!result.Successful)
             {
@@ -1240,7 +1240,7 @@ namespace EM.Services.Controllers
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
             }
             factor.CompanyId = SessionVars.CompanyID;
-            var result = factor.Save(_accountingRepository);
+            var result = factor.Save(_accountingRepository, SessionVars.UserID);
 
             if (!result.Successful)
             {

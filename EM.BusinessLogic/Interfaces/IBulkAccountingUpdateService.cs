@@ -86,8 +86,10 @@ namespace EM.BusinessLogic.Interfaces
         /// </summary>
         /// <param name="bulkCancellationExpenseTreatmentToUpdate"></param>
         /// <param name="cancellationIds"></param>
+        /// <param name="userId"></param>
+        /// <param name="companyId"></param>
         /// <returns></returns>
-        Task<ISaveResult> UpdateCancellationExpenseTreatmentAsync(BulkCancellationExpenseTreatmentToUpdate bulkCancellationExpenseTreatmentToUpdate, long[] cancellationIds, long companyId);
+        Task<ISaveResult> UpdateCancellationExpenseTreatmentAsync(BulkCancellationExpenseTreatmentToUpdate bulkCancellationExpenseTreatmentToUpdate, long[] cancellationIds, long companyId, int userId);
 
         /// <summary>
         /// Get all service-period override data from repository based on company, awards, & options And return to client.

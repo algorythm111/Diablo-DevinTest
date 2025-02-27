@@ -30,16 +30,16 @@ namespace EM.BusinessLogic.Accounting.PerformanceFactors
         public List<EquityHolderAttributeDTO> ParticipantAttributes { get; set; }
 
         [Trace]
-        public ISaveResult Save(IAccountingRepository accountingRepository, IAccountingValidationRepository validationRepo)
+        public ISaveResult Save(IAccountingRepository accountingRepository, IAccountingValidationRepository validationRepo,int userId=0)
         {
             if (IsValid)
             {
-                return accountingRepository.SaveEVFPerformanceFactor(this);
+                return accountingRepository.SaveEVFPerformanceFactor(this, userId);
             }
             var result = Validate(validationRepo);
             if (result.IsValid)
             {
-                return Save(accountingRepository, validationRepo);
+                return Save(accountingRepository, validationRepo, userId);
             }
 
             var errFac = new ResultErrorFactory();

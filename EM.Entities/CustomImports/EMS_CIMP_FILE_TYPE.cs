@@ -20,6 +20,14 @@ namespace EM.Entities.CustomImports
         [Required]
         public decimal CONNECTORFILEDATATYPEID { get; set; }
 
+        [Required, MaxLength(1)]
+        public string LAYOUTTYPE { get; set; }
+
+        [Required]
+        public decimal CONNECTORFILEID { get; set; }
+
         public virtual EMS_CONNECTOR_FILE_DATATYPE EMS_CONNECTOR_FILE_DATATYPE { get; set; }
+
+        public virtual EMS_CONNECTOR_FILE EMS_CONNECTOR_FILE { get; set; }
     }
 }

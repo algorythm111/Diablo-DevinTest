@@ -12,6 +12,7 @@ namespace EM.DTO.Connectors
         public int OperationType { get; set; }
         public List<CustomImportLayoutColumnDTO> LayoutColumns { get; set; }
         public string ActionType { get; set; }
+        public string FileNameTemplate { get; set; }
     }
 }
 
