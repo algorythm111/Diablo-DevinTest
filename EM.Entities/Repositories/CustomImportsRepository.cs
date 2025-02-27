@@ -425,7 +425,8 @@ namespace EM.Entities.Repositories
                     !invalidCustomImportLayoutColumnDateFormats.Any() &&
                     !nonNullableInvalidColumns.Any() &&
                     isActionTypeValid &&
-                    isOperationTypeValid)
+                    isOperationTypeValid &&
+                    !isInvalidIgnoredLinesRegex)
                 {
                     isValid = true;
                 }
