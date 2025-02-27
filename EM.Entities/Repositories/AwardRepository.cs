@@ -9157,8 +9157,8 @@ namespace EM.Entities.Repositories
                 if (entity.SERVICEPERIODBEGINDATE != null)
                     item.ServicePeriodBeginDate = entity.SERVICEPERIODBEGINDATE.Value;
                 if (entity.SERVICEPERIODENDDATE != null) item.ServicePeriodEndDate = entity.SERVICEPERIODENDDATE.Value;
-                item.VestingDate = entity.VestingDate.Value;
-                item.MetricNumber = entity.MetricNumber.Value;
+                if (entity.VestingDate != null) item.VestingDate = entity.VestingDate.Value;
+                if (entity.MetricNumber != null) item.MetricNumber = entity.MetricNumber.Value;
                 item.AsOfDate = entity.ASOFDATE;
                 overrides.Add(item);
             }
