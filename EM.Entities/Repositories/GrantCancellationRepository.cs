@@ -5,6 +5,7 @@ using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Features.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
+using EM.BusinessLogic.Users;
 using EM.Entities.Helpers;
 using EM.Entities.Results;
 using LinqKit;
@@ -119,7 +120,7 @@ namespace EM.Entities.Repositories
 
         /// <inheritdoc cref="IBulkAccountingUpdateRepository.UpdateCancellationExpenseTreatmentAsync"/>
         [Trace]
-        public async Task<ISaveResult> UpdateCancellationExpenseTreatmentAsync(BulkCancellationExpenseTreatmentToUpdate bulkCancellationExpenseTreatmentToUpdate, long[] cancellationIds, long companyId)
+        public async Task<ISaveResult> UpdateCancellationExpenseTreatmentAsync(BulkCancellationExpenseTreatmentToUpdate bulkCancellationExpenseTreatmentToUpdate, long[] cancellationIds, long companyId, int userId)
         {
             if (bulkCancellationExpenseTreatmentToUpdate == null)
                 return ResultErrorFactory.GetErrorResult(INVALID_CANCELLATION);
@@ -131,9 +132,17 @@ namespace EM.Entities.Repositories
             var option_cancellations = await context.EMS_OPTION_CANCELLATIONS
                 .Where(optionCancellation => optionCancellation.BS__EMS_OPTION_GRANT.COMPANYID == companyId && cancellationIds.Contains((long)optionCancellation.TRANSACTIONID))
                 .ToListAsync();
+            var systemDateTime= DateTime.Now;
+
             if (option_cancellations.Any())
             {
-                option_cancellations.ForEach(c => c.TRANSACTIONCODE = expenseTreatment);
+                option_cancellations.ForEach(c =>
+                {
+                    c.TRANSACTIONCODE = expenseTreatment;
+                    c.LASTMODDATETIME = systemDateTime;
+                    c.LASTMODUSERID = userId;
+                });
+
             }
 
             var award_cancellations = await context.EMS_RS_AWARD_CANCELLATIONS
@@ -141,7 +150,12 @@ namespace EM.Entities.Repositories
                 .ToListAsync();
             if (award_cancellations.Any())
             {
-                award_cancellations.ForEach(c => c.CANCELLATIONREASON = expenseTreatment);
+                award_cancellations.ForEach(c =>
+                {
+                    c.CANCELLATIONREASON = expenseTreatment;
+                    c.LASTMODDATETIME = systemDateTime;
+                    c.LASTMODUSERID = userId;
+                });
             }
 
             int recordsChanged = await context.SaveChangesAsync();
