@@ -456,6 +456,7 @@
     <Compile Include="Interfaces\IGrantAttributeRepository.cs" />
     <Compile Include="Interfaces\IGrantAttributeService.cs" />
     <Compile Include="Interfaces\IDeltaFilesRepository.cs" />
+    <Compile Include="Interfaces\IGrantInfoRepository.cs" />
     <Compile Include="Interfaces\IXigniteClient.cs" />
     <Compile Include="Companies\CurrencySettings.cs" />
     <Compile Include="Companies\CurrencyInfo.cs" />

@@ -22,6 +22,7 @@ namespace EM.Tests.BusinessLogicTests.BulkAccountingUpdate
         private readonly IBulkAccountingUpdateRepository _bulkAccountingUpdateRepository;
         private readonly IExpenseOverrideRepository _expenseOverrideRepository;
         private readonly IGrantCancellationRepository _grantCancellationRepository;
+        private readonly IGrantInfoRepository _grantInfoRepository;
         private IList<BulkExpenseOverride> _bulkExpenseOverrideToUpdate;
         private IList<BulkExpenseOverrideDelete> _bulkExpenseOverrideToDelete;
 
@@ -31,6 +32,7 @@ namespace EM.Tests.BusinessLogicTests.BulkAccountingUpdate
             _expenseOverrideRepository = Substitute.For<IExpenseOverrideRepository>();
             _bulkAccountingUpdateRepository = Substitute.For<IBulkAccountingUpdateRepository>();
             _grantCancellationRepository = Substitute.For<IGrantCancellationRepository>();
+            _grantInfoRepository = Substitute.For<IGrantInfoRepository>();
         }
         [Fact]
         public async Task GetExpenseOverride_Test()
@@ -55,7 +57,7 @@ namespace EM.Tests.BusinessLogicTests.BulkAccountingUpdate
             var sut = CreateSubjectUnderTest(_bulkAccountingUpdateRepository);
 
             //Act
-            var result = await _bulkAccountingUpdateRepository.GetGrantInfo(AAA_DEMO_COMPANY_COMPANY_ID, Arg.Any<List<long>>(), Arg.Any<List<long>>());
+            var result = await _grantInfoRepository.GetGrantInfo(AAA_DEMO_COMPANY_COMPANY_ID, Arg.Any<List<long>>(), Arg.Any<List<long>>());
 
             //Assert
             result.Should().NotBeNull();
@@ -114,9 +116,9 @@ namespace EM.Tests.BusinessLogicTests.BulkAccountingUpdate
             deleteExpenseOverrideResult.Errors.Count.Should().Be(0);
         }
 
-        private static BulkAccountingUpdateService CreateSubjectUnderTest(IBulkAccountingUpdateRepository bulkAccountingUpdateRepository = null, IExpenseOverrideRepository expenseOverrideRepository = null, IGrantCancellationRepository grantCancellationRepository = null)
+        private static BulkAccountingUpdateService CreateSubjectUnderTest(IBulkAccountingUpdateRepository bulkAccountingUpdateRepository = null, IExpenseOverrideRepository expenseOverrideRepository = null, IGrantCancellationRepository grantCancellationRepository = null ,IGrantInfoRepository grantInfoRepository = null)
         {
-            return new BulkAccountingUpdateService(bulkAccountingUpdateRepository, expenseOverrideRepository, grantCancellationRepository);
+            return new BulkAccountingUpdateService(bulkAccountingUpdateRepository, expenseOverrideRepository, grantCancellationRepository, grantInfoRepository);
         }
     }
 }

@@ -78,8 +78,9 @@ namespace EM.BusinessLogic.Interfaces
         /// <param name="bulkGrantInfoToUpdate"></param>
         /// <param name="awardIds"></param>
         /// <param name="optionIds"></param>
+        /// <param name="userId"></param>
         /// <returns></returns>
-        Task<ISaveResult> UpdateGrantInfoAsync(int companyId, BulkGrantInfoToUpdate bulkGrantInfoToUpdate, List<long> awardIds, List<long> optionIds);
+        Task<ISaveResult> UpdateGrantInfoAsync(int companyId, BulkGrantInfoToUpdate bulkGrantInfoToUpdate, List<long> awardIds, List<long> optionIds, int userId);
 
         /// <summary>
         /// Updates a cancellation expense treatment for selected grants

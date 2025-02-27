@@ -265,7 +265,7 @@ namespace EM.Services
             collection.AddScoped<IBulkAccountingUpdateRepository, BulkAccountingUpdateRepository>();
             collection.AddScoped<IGrantCancellationRepository, GrantCancellationRepository>();
             collection.AddScoped<IExpenseOverrideRepository, ExpenseOverrideRepository>();
-
+            collection.AddScoped<IGrantInfoRepository, GrantInfoRepository>();
 
 
             collection.AddScoped<ISessionInfoRepository, SessionInfoRepository>();

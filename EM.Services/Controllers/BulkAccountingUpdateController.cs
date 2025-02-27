@@ -214,7 +214,7 @@ namespace EM.Services.Controllers
 
             var grantInfoToUpdate = Mapper.Map<BulkGrantInfoToUpdate>(updateDto);
             await new BulkGrantInfoUpdateValidator().ValidateAndThrowAsync(grantInfoToUpdate);
-            var result = await _bulkAccountingUpdateService.UpdateGrantInfoAsync(SessionVars.CompanyID, grantInfoToUpdate, updateDto.AwardIds, updateDto.OptionIds);
+            var result = await _bulkAccountingUpdateService.UpdateGrantInfoAsync(SessionVars.CompanyID, grantInfoToUpdate, updateDto.AwardIds, updateDto.OptionIds, SessionVars.UserID);
             return CreateResponseFromResult(result);
         }
 
