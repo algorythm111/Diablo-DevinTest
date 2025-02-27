@@ -470,7 +470,7 @@
                 },
                 {
                     field: "trancheDate",
-                    displayName: "tranche Date",
+                    displayName: "Vesting Date",
                     enableColumnMenu: false,
                     cellFilter: "companyDate",
                     filterCellFiltered: true,
