@@ -38,17 +38,17 @@ namespace EM.BusinessLogic.Accounting.PerformanceFactors
         }
 
         [Trace]
-        public ISaveResult Save(IAccountingRepository accountingRepository)
+        public ISaveResult Save(IAccountingRepository accountingRepository,int userId=0)
         {
             if (IsValid)
             {
-                return accountingRepository.SaveExpectedPerformanceFactor(this);
+                return accountingRepository.SaveExpectedPerformanceFactor(this, userId);
             }
 
             var result = Validate();
             if (result.IsValid)
             {
-                return Save(accountingRepository);
+                return Save(accountingRepository, userId);
             }
 
             var errFac = new ResultErrorFactory();
