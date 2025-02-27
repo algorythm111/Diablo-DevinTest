@@ -18,14 +18,14 @@ using EM.Entities.Accounting;
 namespace EM.Tests.RepositoryTests
 {
     [Trait("TestCategory", "UnitTest")]
-    public class BulkAccountingUpdateRepositoryTestsCopy : BaseTest
+    public class BulkAccountingUpdateRepositoryTests : BaseTest
     {
         private readonly IOracleContext _dbContextMock;
         private readonly IFieldLevelRestrictionFilterRepository _fieldLevelRestrictionFilterRepository;
         private readonly IFeatureRepository _featureRepository;
         private const int COMPANY_ID = 111751; // AAA Demo Company
 
-        public BulkAccountingUpdateRepositoryTestsCopy()
+        public BulkAccountingUpdateRepositoryTests()
         {
             _dbContextMock = Substitute.For<IOracleContext>();
             _fieldLevelRestrictionFilterRepository = Substitute.For<IFieldLevelRestrictionFilterRepository>();
