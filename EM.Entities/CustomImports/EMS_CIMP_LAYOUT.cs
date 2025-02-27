@@ -28,6 +28,9 @@ namespace EM.Entities.CustomImports
         [Required, MaxLength(200)]
         public string NAME { get; set; }
 
+        [MaxLength(500)]
+        public string IGNOREDLINES { get; set; }
+
         public int? HEADERROWCOUNT { get; set; }
 
         [Required]

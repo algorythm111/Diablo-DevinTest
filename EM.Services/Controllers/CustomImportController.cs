@@ -272,6 +272,11 @@ namespace EM.Services.Controllers
                 errorMessage += " Invalid operation type.";
             }
 
+            if (validateCustomImportLayoutResult.IsInvalidIgnoredLinesRegex)
+            {
+                errorMessage += " Ignored lines field is invalid.";
+            }
+
             if (validateCustomImportLayoutResult.MissingCustomImportLayoutColumns.Any())
             {
                 errorMessage += $" Missing required mapping fields: {String.Join(", ", validateCustomImportLayoutResult.MissingCustomImportLayoutColumns.Select(x => x.FieldName))}.";

@@ -1,6 +1,7 @@
 ﻿using EM.BusinessLogic.Connectors;
 using EM.BusinessLogic.Connectors.Enums;
 using EM.BusinessLogic.CustomImport;
+using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.Entities.CustomImports;
@@ -14,15 +15,10 @@ using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Data.Entity;
-using System.Linq;
-using System.Threading.Tasks;
-using EM.BusinessLogic.CustomImport.Enums;
-using LinqKit;
-using EM.BusinessLogic.DomainServices;
-using EM.DTO.Logi;
-using Syncfusion.Pdf.Parsing;
 using System.Globalization;
-using Newtonsoft.Json.Linq;
+using System.Linq;
+using System.Text.RegularExpressions;
+using System.Threading.Tasks;
 
 namespace EM.Entities.Repositories
 {
@@ -121,6 +117,7 @@ namespace EM.Entities.Repositories
                         CONNECTORFILEID = customImportLayout.ConnectorFileId ?? await GetOrCreateConnectorFileIdForCImp(customImportLayout, companyId),
                         COMPANYID = companyId,
                         NAME = customImportLayout.LayoutName,
+                        IGNOREDLINES = customImportLayout.IgnoredLines,
                         HEADERROWCOUNT = customImportLayout.LayoutColumns.Count,
                         LASTMODDATETIME = DateTime.Now,
                         LASTMODUSERID = userId,
@@ -400,6 +397,13 @@ namespace EM.Entities.Repositories
                     missingCustomImportLayoutColumns.AddRange(missingNotNullMappingFields);
                 }
 
+                var isInvalidIgnoredLinesRegex = true;
+                if (!string.IsNullOrEmpty(customImportLayout.IgnoredLines))
+                {
+                    string pattern = @"^\s*(\d+|\d+-\d+|last \d+)(,\s*(\d+|\d+-\d+|last \d+))*\s*$";
+                    isInvalidIgnoredLinesRegex = !Regex.IsMatch(customImportLayout.IgnoredLines, pattern);
+                }
+
                 var nonNullableInvalidColumns = requiredColumns.Where(x => customImportLayout.LayoutColumns.Any(column => column.ColumnId == x.Id && column.UpdateWithNull)).ToList();
 
                 var configs = await context.EMS_CIMP_FILE_TYPE_CONFIGS.Include(x => x.EMS_CIMP_FILE_TYPE)
@@ -418,7 +422,7 @@ namespace EM.Entities.Repositories
                     isValid = true;
                 }
 
-                return new ValidateCustomImportLayoutResult(isValid, missingCustomImportLayoutColumns, invalidCustomImportLayoutColumnDateFormats, nonNullableInvalidColumns, isActionTypeValid, isOperationTypeValid);
+                return new ValidateCustomImportLayoutResult(isValid, missingCustomImportLayoutColumns, invalidCustomImportLayoutColumnDateFormats, nonNullableInvalidColumns, isActionTypeValid, isInvalidIgnoredLinesRegex, isOperationTypeValid);
             }
             catch (Exception ex)
             {

@@ -113,6 +113,7 @@ namespace settings.utilities {
     export interface CustomImportLayout {
         fileTypeId: number;
         layoutName: string;
+        ignoredLines: string;
         connectorFileDataTypeId: number;
         layoutColumns: CustomImportLayoutColumn[];
         actionType: Action;
