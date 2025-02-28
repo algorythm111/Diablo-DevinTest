@@ -20,8 +20,7 @@ using Xunit;
 
 namespace EM.Tests.BusinessLogicTests.Services
 {
-    // TODO: This is temporary removed from UnitTest because of the dependency on the database. Re-enable it once the database dependency is removed.
-    //[Trait("TestCategory", "UnitTest")] 
+    [Trait("TestCategory", "UnitTest")] 
     public class CompanyPlanRuleServiceTests : BaseTest
     {
         private const string RuleNotFound = "Could not find the rule to delete.";
@@ -29,16 +28,15 @@ namespace EM.Tests.BusinessLogicTests.Services
         private const string RuleAssociatedWithPlan = "Rule is linked to plan : {0} ";
         private const string PlanName = "MockStockOption";
         private const int COMPANY_ID = 106371; // ABCC Sample Company
+        private const int USER_ID = 1;
 
         private readonly ICompanyPlanRuleRepository _companyPlanRuleRepo;
-        private readonly int _userId;
         private readonly ICompanyRuleValidationRepository _companyRuleValidationRepo;
 
         public CompanyPlanRuleServiceTests()
         {
             _companyPlanRuleRepo = Substitute.For<ICompanyPlanRuleRepository>();
             _companyRuleValidationRepo = Substitute.For<ICompanyRuleValidationRepository>();
-            _userId = SessionScaffolder.GetUserId("ENGR");
         }
 
         [Fact]
@@ -51,7 +49,7 @@ namespace EM.Tests.BusinessLogicTests.Services
             _companyPlanRuleRepo.GetCompanyLevelPlanRuleAsync(Arg.Any<int>(), Arg.Any<long>()).Returns((0, string.Empty));
 
             // Act
-            var result = await sut.DeleteCompanyLevelPlanRuleAsync(COMPANY_ID, _userId, 0);
+            var result = await sut.DeleteCompanyLevelPlanRuleAsync(COMPANY_ID, USER_ID, 0);
 
             // Assert.
             result.Successful
@@ -78,7 +76,7 @@ namespace EM.Tests.BusinessLogicTests.Services
             _companyPlanRuleRepo.GetCompanyLevelPlanRuleAsync(Arg.Any<int>(), Arg.Any<long>()).Returns((idToDelete, PlanName));
 
             // Act
-            var result = await sut.DeleteCompanyLevelPlanRuleAsync(COMPANY_ID, _userId, idToDelete);
+            var result = await sut.DeleteCompanyLevelPlanRuleAsync(COMPANY_ID, USER_ID, idToDelete);
 
             // Assert.
             result.Successful
@@ -108,11 +106,11 @@ namespace EM.Tests.BusinessLogicTests.Services
             // Mock
             _companyPlanRuleRepo.GetCompanyLevelPlanRuleAsync(Arg.Any<int>(), Arg.Any<long>())
                 .Returns((idToDelete, string.Empty));
-            _companyPlanRuleRepo.DeleteCompanyLevelPlanRuleAsync(COMPANY_ID, _userId, idToDelete)
+            _companyPlanRuleRepo.DeleteCompanyLevelPlanRuleAsync(COMPANY_ID, USER_ID, idToDelete)
                 .Returns(new SaveResult());
 
             // Act
-            var result = await sut.DeleteCompanyLevelPlanRuleAsync(COMPANY_ID, _userId, idToDelete);
+            var result = await sut.DeleteCompanyLevelPlanRuleAsync(COMPANY_ID, USER_ID, idToDelete);
 
             // Assert.
             result.Successful
@@ -176,7 +174,7 @@ namespace EM.Tests.BusinessLogicTests.Services
             var service = new CompanyPlanRuleService(_companyPlanRuleRepo, _companyRuleValidationRepo);
 
             // Act & Assert
-            Action act = () => service.CreateRule(companyRuleDto, _userId);
+            Action act = () => service.CreateRule(companyRuleDto, USER_ID);
             act.Should().Throw<ValidationException>();
         }
 
@@ -233,7 +231,7 @@ namespace EM.Tests.BusinessLogicTests.Services
             var service = new CompanyPlanRuleService(_companyPlanRuleRepo, _companyRuleValidationRepo);
 
             // Act & Assert
-            Action act = () => service.CreateRule(companyRuleDto, _userId);
+            Action act = () => service.CreateRule(companyRuleDto, USER_ID);
             act.Should().Throw<ValidationException>();
         }
 
@@ -290,16 +288,16 @@ namespace EM.Tests.BusinessLogicTests.Services
             };
             CompanyRuleValidator validator = new CompanyRuleValidator(_companyRuleValidationRepo);
             var validatorResult = validator.Validate(companyRuleDto);
-            _companyPlanRuleRepo.CreateRule(companyRuleDto, _userId).Returns(new SaveResult<long>());
+            _companyPlanRuleRepo.CreateRule(companyRuleDto, USER_ID).Returns(new SaveResult<long>());
             var service = new CompanyPlanRuleService(_companyPlanRuleRepo, _companyRuleValidationRepo);
 
             // Act
-            var result = service.CreateRule(companyRuleDto, _userId);
+            var result = service.CreateRule(companyRuleDto, USER_ID);
 
             // Assert
             validatorResult.IsValid.Should().BeTrue();
             result.Should().NotBeNull();
-            _companyPlanRuleRepo.Received(1).CreateRule(companyRuleDto, _userId);
+            _companyPlanRuleRepo.Received(1).CreateRule(companyRuleDto, USER_ID);
         }
 
         [Fact]
@@ -370,7 +368,7 @@ namespace EM.Tests.BusinessLogicTests.Services
             var service = new CompanyPlanRuleService(_companyPlanRuleRepo, _companyRuleValidationRepo);
 
             // Act & Assert
-            Func<Task> act = async () => await service.UpdateRule(companyRuleDto, _userId);
+            Func<Task> act = async () => await service.UpdateRule(companyRuleDto, USER_ID);
             await act.Should().ThrowAsync<ValidationException>();
         }
 
@@ -427,7 +425,7 @@ namespace EM.Tests.BusinessLogicTests.Services
             var service = new CompanyPlanRuleService(_companyPlanRuleRepo, _companyRuleValidationRepo);
 
             // Act & Assert
-            Func<Task> act = async () => await service.UpdateRule(companyRuleDto, _userId);
+            Func<Task> act = async () => await service.UpdateRule(companyRuleDto, USER_ID);
             await act.Should().ThrowAsync<ValidationException>();
         }
 
@@ -484,16 +482,16 @@ namespace EM.Tests.BusinessLogicTests.Services
             };
             CompanyRuleValidator validator = new CompanyRuleValidator(_companyRuleValidationRepo);
             var validatorResult = validator.Validate(companyRuleDto);
-            _companyPlanRuleRepo.UpdateRule(companyRuleDto, _userId).Returns(new SaveResult());
+            _companyPlanRuleRepo.UpdateRule(companyRuleDto, USER_ID).Returns(new SaveResult());
             var service = new CompanyPlanRuleService(_companyPlanRuleRepo, _companyRuleValidationRepo);
 
             // Act
-            var result = await service.UpdateRule(companyRuleDto, _userId);
+            var result = await service.UpdateRule(companyRuleDto, USER_ID);
 
             // Assert
             validatorResult.IsValid.Should().BeTrue();
             result.Should().NotBeNull();
-            await _companyPlanRuleRepo.Received(1).UpdateRule(companyRuleDto, _userId);
+            await _companyPlanRuleRepo.Received(1).UpdateRule(companyRuleDto, USER_ID);
         }
 
         [Fact]

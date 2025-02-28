@@ -470,7 +470,7 @@
                 },
                 {
                     field: "trancheDate",
-                    displayName: "tranche Date",
+                    displayName: "Vesting Date",
                     enableColumnMenu: false,
                     cellFilter: "companyDate",
                     filterCellFiltered: true,
@@ -659,8 +659,7 @@
                     filterCellFiltered: true,
                     type: "number",
                     minWidth: 100,
-                    visible: this.isPerformanceHybridEnabled && ['PSSB', 'PSSH', 'PSSM', 'PSUB', 'PSUH', 'PSUM',
-                        'CPSUM', 'CPSUH', 'CPSUM', 'PNQ'].includes(this.grantService.grant.awardType),
+                    visible: this.isPerformanceHybridEnabled && this.grantService.isPerformanceAward,
                 },
                 {
                     field: 'recognizeUnamortizedExpenseStraightline',

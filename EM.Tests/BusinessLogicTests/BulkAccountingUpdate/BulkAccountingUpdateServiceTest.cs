@@ -1,6 +1,7 @@
 ﻿using EM.BusinessLogic.BulkAccountingUpdate;
 using EM.BusinessLogic.BulkAccountingUpdate.Override;
 using EM.BusinessLogic.BulkAccountingUpdate.Override.ExpenseOverride;
+using EM.BusinessLogic.BulkAccountingUpdate.Override.CancellationExpenseTreatment;
 using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Services;
@@ -79,6 +80,24 @@ namespace EM.Tests.BusinessLogicTests.BulkAccountingUpdate
             //Assert
             result.Should().NotBeNull();
         }
+
+        [Fact]
+        public async Task GetCancellationExpenseTreatmentAsync_Test()
+        {
+            //Arrange
+            var sut = CreateSubjectUnderTest(_bulkAccountingUpdateRepository, _expenseOverrideRepository, _grantCancellationRepository);
+
+            // Mock
+            _grantCancellationRepository.GetCancellationExpenseTreatmentAsync(Arg.Any<long>(), Arg.Any<long[]>(), Arg.Any<long[]>())
+                                        .Returns(new List<CancellationExpenseTreatment>());
+
+            //Act
+            var result = await sut.GetCancellationExpenseTreatmentAsync(AAA_DEMO_COMPANY_COMPANY_ID, Arg.Any<long[]>(), Arg.Any<long[]>());
+
+            //Assert
+            result.Should().NotBeNull();
+        }
+
 
         [Fact]
         public async Task UpdateExpenseOverridesAsync_Test()

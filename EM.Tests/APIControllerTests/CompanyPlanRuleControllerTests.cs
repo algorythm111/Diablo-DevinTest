@@ -47,8 +47,7 @@ namespace EM.Tests.APIControllerTests
             _random = new Random();
         }
 
-        // TODO: This is temporary removed from UnitTest because of the dependency on the database. Re-enable it once the database dependency is removed.
-        //[Trait("TestCategory", "UnitTest")]
+        [Trait("TestCategory", "UnitTest")]
         [Fact]
         public async Task DeleteCompanyLevelPlanRuleAsyncTestWithMock()
         {
@@ -182,8 +181,7 @@ namespace EM.Tests.APIControllerTests
                 .BeTrue();
         }
 
-        // TODO: This is temporary removed from UnitTest because of the dependency on the database. Re-enable it once the database dependency is removed.
-        //[Trait("TestCategory", "UnitTest")]
+        [Trait("TestCategory", "UnitTest")]
         [Fact]
         public async Task SetGrantRetirementEligibilityAsyncTestWithMock()
         {
@@ -215,8 +213,7 @@ namespace EM.Tests.APIControllerTests
                 .BeTrue();
         }
 
-        // TODO: This is temporary removed from UnitTest because of the dependency on the database. Re-enable it once the database dependency is removed.
-        //[Trait("TestCategory", "UnitTest")]
+        [Trait("TestCategory", "UnitTest")]
         [Fact]
         public void GetDetail_Valid_Test()
         {
@@ -225,6 +222,9 @@ namespace EM.Tests.APIControllerTests
             var companyPlanRuleService = Substitute.For<ICompanyPlanRuleService>();
             var sut = GenerateCompanyPlanRuleController(companyPlanRuleService);
 
+            // Mock
+            companyPlanRuleService.GetRule(Arg.Any<long>())
+                .Returns(new CompanyRuleDTO());
             //Act
             var response = sut.Detail(ruleUID);
 
@@ -292,8 +292,12 @@ namespace EM.Tests.APIControllerTests
 
         private CompanyPlanRuleController GenerateCompanyPlanRuleController(ICompanyPlanRuleService companyPlanRuleService = null)
         {
-            var sUId = SessionScaffolder.DirectSessionGeneration(DefaultUser);
-            SessionScaffolder.Setup(sUId, ROLE_ID, COMPANY_ID);
+            string sUId = string.Empty;
+            if (companyPlanRuleService == null)
+            {
+                sUId = SessionScaffolder.DirectSessionGeneration(DefaultUser);
+                SessionScaffolder.Setup(sUId, ROLE_ID, (int)COMPANY_ID);
+            }
             var controllerContextGenerator = new ContextGenerator();
             var context = string.IsNullOrEmpty(sUId) ?
                 controllerContextGenerator.GenerateEmptyControllerContext() :
