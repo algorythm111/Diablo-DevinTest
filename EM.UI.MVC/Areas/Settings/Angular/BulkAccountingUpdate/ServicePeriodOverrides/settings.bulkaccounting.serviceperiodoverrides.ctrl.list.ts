@@ -1,7 +1,7 @@
 namespace settings.bulkAccountingUpdate {
     class ServicePeriodOverrideController {
 
-        public static readonly $inject = ["bulkAccountingService", "$sessionStorage", "$uibModal", "uiAlertsService","$scope"];
+        public static readonly $inject = ["bulkAccountingService", "$sessionStorage", "$uibModal", "uiAlertsService", "$scope", "$confirm"];
 
         private callingDataSourcePromiseFunction: Function | null;
         private readonly storage: ngStorage.StorageService;
@@ -13,6 +13,8 @@ namespace settings.bulkAccountingUpdate {
             private readonly $uibModal: ng.ui.bootstrap.IModalService,
             private readonly uiAlertService: uic.UiAlertsService,
             private readonly $scope: ng.IScope,
+            private readonly $confirm: IConfirmFactory
+
         ) {
             this.datasourcepromise = this.bulkAccountingService.getServicePeriodOverrides($sessionStorage.grantIds);
             this.watchActionList();
@@ -27,8 +29,11 @@ namespace settings.bulkAccountingUpdate {
                 () => this.selectedRows,
                 (newVal) => {
                     this.actionList.forEach((item) => {
-                        if (item.displayName === "UPDATE" || item.displayName === "ADD NEW OVERRIDE" || item.displayName === "DELETE") {
+                        if (item.displayName === "UPDATE" || item.displayName === "ADD NEW OVERRIDE") {
                             item.disabled = !newVal || newVal.length === 0;
+                        }
+                        if (item.displayName === "DELETE") {
+                            item.disabled = !newVal.some(row => row.overrideId);
                         }
                     });
                 },
@@ -53,7 +58,7 @@ namespace settings.bulkAccountingUpdate {
             },
             {
                 displayName: 'Delete',
-                action: () => null,
+                action: () => this.deleteServicePeriodOverride(),
                 safeForReadOnly: true,
                 disabled: true
             },
@@ -93,6 +98,23 @@ namespace settings.bulkAccountingUpdate {
                         this.uiAlertService.addWarning(warn);
                     }
                 }
+            });
+        }
+
+        private deleteServicePeriodOverride(): void {
+            const overrideIdsToDelete = this.selectedRows.filter(row => row.overrideId).map(row => row.overrideId);
+
+            this.$confirm({ text: "Do you want to proceed with Delete?", title: `Confirm Delete` }, { size: 'sm' }).then(() => {
+                const deleteServicePeriodOverridesPromise = this.bulkAccountingService.deleteServicePeriodOverridesPromise(overrideIdsToDelete);
+                deleteServicePeriodOverridesPromise.then((deleteServicePeriodResult) => {
+                    if (deleteServicePeriodResult.successful) {
+                        this.uiAlertService.success("Service Period Overrides deleted successfully");
+                        this.callingDataSourcePromiseFunction(this.bulkAccountingService.getServicePeriodOverrides(this.$sessionStorage.grantIds));
+                    }
+                }).catch((deleteServicePeriodError) => {
+                    this.uiAlertService.clearAlerts();
+                    this.uiAlertService.createErrorAlert(deleteServicePeriodError);
+                });
             });
         }
         
