@@ -483,6 +483,7 @@
     <Compile Include="Interfaces\Persistence\IFxRateRepository.cs" />
     <Compile Include="Interfaces\Persistence\ISandboxEmailRepository.cs" />
     <Compile Include="Interfaces\Logi\ILogiUserRepository.cs" />
+    <Compile Include="Interfaces\Persistence\IServicePeriodOverrideRepository.cs" />
     <Compile Include="Interfaces\Persistence\ITerminationRepository.cs" />
     <Compile Include="Interfaces\Results\ISaveResultGeneric.cs" />
     <Compile Include="Interfaces\Services\ICompanyPlanRuleService.cs" />

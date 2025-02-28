@@ -79,22 +79,5 @@ namespace EM.BusinessLogic.Interfaces
         /// <returns></returns>
         Task<ISaveResult> UpdateGrantInfoAsync(int companyId, BulkGrantInfoToUpdate bulkGrantInfoToUpdate, List<long> awardIds, List<long> optionIds);
 
-        /// <summary>
-        /// Fetch all service-period override data from database based on company, awards, & options And return to client.
-        /// </summary>
-        /// <param name="companyId"></param>
-        /// <param name="awardIds"></param>
-        /// <param name="optionIds"></param>
-        /// <returns><list type="ServicePeriod"</returns>
-        Task<IList<ServicePeriod>> GetServicePeriodOverridesAsync(long companyId, long[] awardIds, long[] optionIds);
-
-
-        /// <summary>
-        /// Create Service Override for selected grants
-        /// </summary>
-        /// <param name="servicePeriodOverride"></param>
-        /// <param name="userId"></param>
-        /// <returns></returns>
-        Task<ISaveResult> CreateServiceOverridesAsync(IList<ServicePeriod> servicePeriodOverride, int userId, int companyId);
     }
 }

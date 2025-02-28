@@ -266,6 +266,23 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
+        /// Deletes the selected service period override(s).
+        /// </summary>
+        /// <returns></returns>
+        /// <param name="overrideIds"></param>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token.</response>
+        /// <response code="500">Unhandled exception occurred.</response>
+        [HttpPost]
+        [Route("ServicePeriodOverridesDelete")]
+        [ResponseType(typeof(ISaveResult))]
+        [Trace]
+        public async Task<HttpResponseMessage> DeleteServicePeriodOverridesAsync([FromBody] long[] overrideIds)
+        {
+            var deleteServicePeriodResult = await _bulkAccountingUpdateService.DeleteServicePeriodOverridesAsync(overrideIds, SessionVars.CompanyID);
+            return CreateResponseFromResult(deleteServicePeriodResult); 
+        }
+        /// <summary>
         /// Get all cancellation expense treatment data based on company, awards, and options And return to client.
         /// </summary>
         /// <returns></returns>
