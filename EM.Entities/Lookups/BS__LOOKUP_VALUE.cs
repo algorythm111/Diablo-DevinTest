@@ -162,8 +162,8 @@ namespace EM.Entities.Lookups
         [InverseProperty(nameof(EMS_TAX_ITEM_GROUP.BS__LOOKUP_VALUE))]
         public virtual ICollection<EMS_TAX_ITEM_GROUP> TaxGroupItems { get; set; } = new HashSet<EMS_TAX_ITEM_GROUP>();
 
-        [InverseProperty(nameof(EMS_TERM_RULE_TERMREASON.BS__LOOKUP_VALUE))]
-        public virtual ICollection<EMS_TERM_RULE_TERMREASON> TerminationRules { get; set; } = new HashSet<EMS_TERM_RULE_TERMREASON>();
+        [InverseProperty(nameof(EMS_TERM_RULE.BS__LOOKUP_VALUE))]
+        public virtual ICollection<EMS_TERM_RULE> TerminationRules { get; set; } = new HashSet<EMS_TERM_RULE>();
 
         [InverseProperty(nameof(EM.Entities.Taxes.EMS_TAX_ITEM.TaxType))]
         public virtual ICollection<EMS_TAX_ITEM> TaxTypeItems { get; set; } = new HashSet<EMS_TAX_ITEM>();

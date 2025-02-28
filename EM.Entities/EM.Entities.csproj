@@ -1420,7 +1420,6 @@
     <Compile Include="Termination\EMS_TERM_RULE.cs" />
     <Compile Include="Termination\EMS_TERM_RULE_AWARDTYPE.cs" />
     <Compile Include="Termination\EMS_TERM_RULE_PLAN.cs" />
-    <Compile Include="Termination\EMS_TERM_RULE_TERMREASON.cs" />
     <Compile Include="Users\Configurations\EMS_GLOBAL_CACHE_Configuration.cs" />
     <Compile Include="Reports\Logi\Configurations\LOGI_EMS_REPORT_SUBCATEGORY_Configuration.cs" />
     <Compile Include="Reports\Logi\Configurations\LOGI_EMS_REPORT_CATEGORY_Configuration.cs" />
