@@ -8,7 +8,7 @@ using EM.BusinessLogic.Awards.Enums;
 namespace EM.Services.Mappings.ToDTO.BulkAccountingUpdate.Override
 {
     /// <summary>
-    /// Define automapper profile for ServicePeriod to ServicePeriodDTO
+    /// Define automapper profile for cancellationexpensetreatment to cancellationexpensetreatmentDTO
     /// </summary>
     public class ToCancellationExpenseTreatmentDTOProfile : Profile
     {

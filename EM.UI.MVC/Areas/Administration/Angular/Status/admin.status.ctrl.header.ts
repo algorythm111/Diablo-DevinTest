@@ -30,7 +30,8 @@
         }
         if (me.accessibleMenus) {
             for (var j = 0; j < me.accessibleMenus.length; j++) {
-                if (me.accessibleMenus[j].indexOf('ADMINISTRATION.STATUS.ESPPINTEGRATIONS') >= 0) {
+                if (me.accessibleMenus[j].indexOf('ADMINISTRATION.STATUS.ESPPINTEGRATIONS') >= 0 || 
+                    me.accessibleMenus[j].indexOf('ADMINISTRATION.STATUS.ESPPNGINTEGRATIONS') >= 0) {
                     esppCheck = true;
                 }
             }
@@ -40,6 +41,7 @@
             promises.brokerPromise = statusGateway.getBrokerProfile();
             $q.all(promises).then(function (results) {
                 me.connectorInterfaceType = results.brokerPromise.connectorInterfaceType;
+                me.enableEsppNGIntegrationsPage = results.brokerPromise.enableEsppNGIntegrationsPage;
             });
         }
     }

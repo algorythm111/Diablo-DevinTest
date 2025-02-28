@@ -20,6 +20,8 @@ using System.Web.Http;
 using System.Web.Http.Description;
 using Datadog.Trace.Annotations;
 using EM.BusinessLogic.Enums;
+using System.Threading.Tasks;
+using System.Threading;
 
 namespace EM.Services.Controllers
 {
@@ -777,6 +779,26 @@ namespace EM.Services.Controllers
             if (!price.HasValue) return Request.CreateResponse(HttpStatusCode.NotFound);
             var response = Request.CreateResponse(HttpStatusCode.OK, price);
             return response;
+        }
+
+        [HttpGet]
+        [Route("tickers")]
+        [ResponseType(typeof(List<string>))]
+        [Trace]
+        public async Task<HttpResponseMessage> GetTickers(CancellationToken cancellationToken)
+        {
+            try
+            {
+                var tickerSymbols = await securitiesRepository.GetTickers(SessionVars.CompanyID, cancellationToken);
+                return Request.CreateResponseMessage(tickerSymbols);
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex, "Unable to get tickers for the company: {companyId}", SessionVars.CompanyID);
+                var errResult = new SaveResult();
+                errResult.Errors.Add("Error while getting tickers");
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
         }
     }
 }

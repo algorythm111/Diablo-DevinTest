@@ -4,10 +4,13 @@ namespace EM.BusinessLogic.CustomImport
 {
     public class CustomImportLayoutDescriptor
     {
-        public int CImpLayoutId { get; set; }
+        public int? CImpLayoutId { get; set; }
+        public int ConnectorCompanyFileId { get; set; }
         public string Name { get; set; }
         public string FileTypeName { get; set; }
         public int FileTypeId { get; set; }
+        public string LayoutType { get; set; }
+        public string FileNameTemplate { get; set; }
         public IEnumerable<FileTypeConfig> Configs { get; set; }
     }
 }

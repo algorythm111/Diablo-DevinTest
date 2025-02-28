@@ -89,6 +89,8 @@ namespace EM.Entities.Helpers
                     return ConnectorType.Issuer;
                 case "Provider":
                     return ConnectorType.Provider;
+                case "CommonIssuer":
+                    return ConnectorType.CommonIssuer;
                 case "None":
                     return ConnectorType.None;
                 default:
@@ -107,6 +109,8 @@ namespace EM.Entities.Helpers
                     return "Issuer";
                 case ConnectorType.Provider:
                     return "Provider";
+                case ConnectorType.CommonIssuer:
+                    return "CommonIssuer";
                 case ConnectorType.None:
                     return "None";
                 default:

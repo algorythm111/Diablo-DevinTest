@@ -20,7 +20,7 @@ namespace EM.Tests.RepositoryTests
         private readonly IOracleContext _dbContextMock;
         private readonly IFieldLevelRestrictionFilterRepository _fieldLevelRestrictionFilterRepository;
         private readonly IFeatureRepository _featureRepository;
-        private const int COMPANY_ID = 111751; // AAA Demo Company
+        private const int AAA_DEMO_COMPANY_COMPANY_ID = 111751;
 
         public BulkAccountingUpdateRepositoryTests()
         {
@@ -51,7 +51,7 @@ namespace EM.Tests.RepositoryTests
                 },
                 GRANTNUMBER = "1234",
                 GRANTID = 123,
-                COMPANYID = COMPANY_ID,
+                COMPANYID = AAA_DEMO_COMPANY_COMPANY_ID,
                 POSTADOPTEXPALLOC = "S"
             });
 
@@ -74,7 +74,7 @@ namespace EM.Tests.RepositoryTests
                 },
                 AWARDNUMBER = "1234",
                 RSAWARDID = 123,
-                COMPANYID = COMPANY_ID,
+                COMPANYID = AAA_DEMO_COMPANY_COMPANY_ID,
                 POSTADOPTEXPALLOC = "G"
             });
 
@@ -82,15 +82,15 @@ namespace EM.Tests.RepositoryTests
             var sut = CreateSubjectUnderTest(_dbContextMock, _featureRepository, _fieldLevelRestrictionFilterRepository);
             var awardIds = new List<long> { 123 };
             var optionIds = new List<long> { 123 };
-            var result = await sut.GetGrantInfo(COMPANY_ID, awardIds, optionIds);
+            var result = await sut.GetGrantInfo(AAA_DEMO_COMPANY_COMPANY_ID, awardIds, optionIds);
 
             // Assert
             result.Should().NotBeNull();
             result.Count.Should().Be(2);
 
             // Verify the AmortizationMethod for each entity
-            result[0].AmortizationMethod.Should().Be("Straight Line"); 
-            result[1].AmortizationMethod.Should().Be("Graded"); 
+            result[0].AmortizationMethod.Should().Be("Straight Line");
+            result[1].AmortizationMethod.Should().Be("Graded");
         }
 
         [Fact]
@@ -110,10 +110,10 @@ namespace EM.Tests.RepositoryTests
                 {
                     GRANTID = 1,
                     GRANTNUMBER = "Mock_Option_1",
-                    COMPANYID = COMPANY_ID,
+                    COMPANYID = AAA_DEMO_COMPANY_COMPANY_ID,
                     EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER
                     {
-                        COMPANYID = COMPANY_ID,
+                        COMPANYID = AAA_DEMO_COMPANY_COMPANY_ID,
                         FIRSTNAME = "FIRSTNAME"
                     }
                 },
@@ -121,10 +121,10 @@ namespace EM.Tests.RepositoryTests
                 {
                     GRANTID = 2,
                     GRANTNUMBER = "Mock_Option_2",
-                    COMPANYID = COMPANY_ID,
+                    COMPANYID = AAA_DEMO_COMPANY_COMPANY_ID,
                     EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER
                     {
-                        COMPANYID = COMPANY_ID,
+                        COMPANYID = AAA_DEMO_COMPANY_COMPANY_ID,
                         MIDDLENAME = "MIDDLENAME"
                     }
                 },
@@ -132,10 +132,10 @@ namespace EM.Tests.RepositoryTests
                 {
                     GRANTID = 3,
                     GRANTNUMBER = "Mock_Option_3",
-                    COMPANYID = COMPANY_ID,
+                    COMPANYID = AAA_DEMO_COMPANY_COMPANY_ID,
                     EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER
                     {
-                        COMPANYID = COMPANY_ID,
+                        COMPANYID = AAA_DEMO_COMPANY_COMPANY_ID,
                         LASTNAME = "LASTNAME"
                     }
                 }
@@ -147,10 +147,10 @@ namespace EM.Tests.RepositoryTests
                 {
                     RSAWARDID = 1,
                     AWARDNUMBER = "Mock_Award_1",
-                    COMPANYID = COMPANY_ID,
+                    COMPANYID = AAA_DEMO_COMPANY_COMPANY_ID,
                     EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER
                     {
-                        COMPANYID = COMPANY_ID,
+                        COMPANYID = AAA_DEMO_COMPANY_COMPANY_ID,
                         OWNERNAME = "OWNERNAME",
                     }
                 },
@@ -158,10 +158,10 @@ namespace EM.Tests.RepositoryTests
                 {
                     RSAWARDID = 4,
                     AWARDNUMBER = "Mock_Award_2",
-                    COMPANYID = COMPANY_ID,
+                    COMPANYID = AAA_DEMO_COMPANY_COMPANY_ID,
                     EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER
                     {
-                        COMPANYID = COMPANY_ID,
+                        COMPANYID = AAA_DEMO_COMPANY_COMPANY_ID,
                         EQUITYHOLDERCODE = "EQUITYHOLDERCODE"
                     }
                 },
@@ -169,10 +169,10 @@ namespace EM.Tests.RepositoryTests
                 {
                     RSAWARDID = 5,
                     AWARDNUMBER = "Mock_Award_3",
-                    COMPANYID = COMPANY_ID,
+                    COMPANYID = AAA_DEMO_COMPANY_COMPANY_ID,
                     EMS_EQUITYHOLDER= new EMS_EQUITYHOLDER
                     {
-                        COMPANYID = COMPANY_ID,
+                        COMPANYID = AAA_DEMO_COMPANY_COMPANY_ID,
                         FIRSTNAME = "FIRSTNAME",
                         MIDDLENAME = "MIDDLENAME",
                         LASTNAME = "LASTNAME",
@@ -248,7 +248,7 @@ namespace EM.Tests.RepositoryTests
 
 
             // Act
-            var result = await sut.GetServicePeriodOverridesAsync(COMPANY_ID, awardIds, optionIds);
+            var result = await sut.GetServicePeriodOverridesAsync(AAA_DEMO_COMPANY_COMPANY_ID, awardIds, optionIds);
 
             // Assert.
 
@@ -264,7 +264,6 @@ namespace EM.Tests.RepositoryTests
                 .Should()
                 .Be(4);
         }
-
         private static BulkAccountingUpdateRepository CreateSubjectUnderTest(IOracleContext oracleContext = null, IFeatureRepository featureRepository = null, IFieldLevelRestrictionFilterRepository fieldLevelRestrictionFilterRepository = null)
         {
             return new BulkAccountingUpdateRepository(oracleContext, featureRepository, fieldLevelRestrictionFilterRepository);

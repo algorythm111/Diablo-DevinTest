@@ -1,0 +1,38 @@
+<div class="modal-header">
+    <h3 class="modal-title">Manage Automated Files</h3>
+</div>
+<div class="modal-body" ng-form="issuerImportForm" ng-style="{'overflow':'auto'}">
+    <treasure-overlay-spinner active="!ctrl.initialized">
+        <div class="row">
+            <div class="col-sm-12">
+                <modal-alert class="borderless"></modal-alert>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-sm-12">
+                <div class="form form-group">
+                    <label class="control-label" for="fileTypes">FILE TYPE</label>
+                    <select name="fileTypes" id="fileTypes"
+                            class="form-control input-sm" required
+                            ng-model="ctrl.selectedFile"
+                            ng-options="item.name for item in ctrl.fileTypes"></select>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-sm-12">
+                <label class="control-label" for="fileNameTemplate">File Name Template:</label>
+                <input type="text" name="fileNameTemplate" id="fileNameTemplate" class="form-control input-sm"
+                        ng-model="ctrl.selectedFile.fileNameTemplate" />
+            </div>
+        </div>
+    </treasure-overlay-spinner>
+</div>
+<div class="modal-footer">
+    <button class="btn btn-primary" type="button" ng-click="ctrl.ok()">
+        Save
+    </button>
+    <button class="btn btn-secondary" type="button" ng-click="ctrl.cancel()">
+        Cancel
+    </button>
+</div>

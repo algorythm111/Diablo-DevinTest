@@ -2,6 +2,7 @@ interface ITerminationRule {
     id: number;
     terminationRuleName: string;
     plans: LookupValue[];
+    qualifications: Criteria[][];
     terminationReasons: LookupValue[];
     awardTypes: string[];
     action: { id: number, value: string };
@@ -14,7 +15,7 @@ interface ITerminationRuleOptions {
 
 type DateBeginWithType = 'JanFirstOfGrantYear' | 'GrantDate'  | 'LastVestDate' | 'VestStartDate'; 
 type DateEndWithType = 'IndividualVest' | 'LastVestDate' | 'LastDayOfYearPrior';
-type FractionRoundingType = 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G' | 'H' | 'I';
+type FractionRoundingType = 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G' | 'H';
 type MinimumRequiredServicePeriodUnit = 'Days' | 'Months' | 'Years';
 type ProrationFractionDateType = 'Exact' | 'FirstDate' | 'LastDate';
 type ProrationRatio = 'Constant' | 'Linear';
@@ -36,6 +37,7 @@ interface ProrationDenominator extends ProrationNumerator {
 interface ProrationSettings {
     creditForPartialMonths: boolean;
     creditForMonthOfServiceDay?: number;
+    constantProrationOf?: number;
     denominator: ProrationDenominator;
     includeEndDateInProrationPeriod: boolean;
     minimumRequiredServicePeriod?: number;
@@ -53,3 +55,15 @@ interface ProrationSettings {
     usePerformancePeriod: boolean;
     vestingOnProratedShares: VestingOnProratedSharesType;
 }
+interface Criteria {
+    operator?: string;
+    valueNumber?: number;
+    valueText?: string;
+    typeRange?: string;
+    selectedType?: string;
+    fromDate?: string;
+    toDate?: string;
+    selectedItem?: string | number;
+    date?: string;
+    logic?: string;
+  }

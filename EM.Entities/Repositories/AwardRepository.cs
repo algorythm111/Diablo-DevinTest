@@ -2395,7 +2395,7 @@ namespace EM.Entities.Repositories
             var p3 = new OracleParameter("InAwardType", "O");
             var p4 = new OracleParameter("InAsOfDate", spoOverride.AsOfDate);
             var p5 = new OracleParameter("InSPBeginDate", spoOverride.ServicePeriodBeginDate);
-
+            
             // If spoOverride.RecognizeUnamortizedExpenseStraightline then calculate
             // spoOverride.ServicePeriodBeginDate using the F_GET_SPO_BEGINDATE function
 
@@ -2412,7 +2412,9 @@ namespace EM.Entities.Repositories
             var p9 = new OracleParameter("InUserID", userId);
             var p10 = new OracleParameter("InRecogUnAmtExpFlag",
                 spoOverride.RecognizeUnamortizedExpenseStraightline ? "Y" : "N");
-            var p11 = new OracleParameter("OutUpdateCnt", OracleDbType.Int32, 1)
+            var p11 = new OracleParameter("InVestingDate", spoOverride.VestingDate);
+            var p12 = new OracleParameter("InMetricNumber", spoOverride.MetricNumber);
+            var p13 = new OracleParameter("OutUpdateCnt", OracleDbType.Int32, 1)
             {
                 Direction = ParameterDirection.Output
             };
@@ -2422,10 +2424,10 @@ namespace EM.Entities.Repositories
                 p1.Value = spoOverride.Id;
             }
 
-            var parameters = new object[] { p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11 };
+            var parameters = new object[] { p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13 };
 
             context.Database.ExecuteSqlCommand(
-                "BEGIN PKG_EMS_OVERRIDES.SP_SAVE_SPO(InSPOID => :InSPOID,InGrantID => :InGrantID,InAwardType => :InAwardType,InAsOfDate => :InAsOfDate,InSPBeginDate => :InSPBeginDate,InSPEndDate => :InSPEndDate,InAsFiltered => :InAsFiltered,InCompanyID => :InCompanyID,InUserID => :InUserID,InRecogUnAmtExpFlag => :InRecogUnAmtExpFlag,OutUpdateCnt => :OutUpdateCnt);END;",
+                "BEGIN PKG_EMS_OVERRIDES.SP_SAVE_SPO(InSPOID => :InSPOID,InGrantID => :InGrantID,InAwardType => :InAwardType,InAsOfDate => :InAsOfDate,InSPBeginDate => :InSPBeginDate,InSPEndDate => :InSPEndDate,InAsFiltered => :InAsFiltered,InCompanyID => :InCompanyID,InUserID => :InUserID,InRecogUnAmtExpFlag => :InRecogUnAmtExpFlag,InVestingDate => :InVestingDate,InMetricNumber => :InMetricNumber,OutUpdateCnt => :OutUpdateCnt);END;",
                 parameters);
         }
 
@@ -2557,7 +2559,9 @@ namespace EM.Entities.Repositories
             var p9 = new OracleParameter("InUserID", userId);
             var p10 = new OracleParameter("InRecogUnAmtExpFlag",
                 spoOverride.RecognizeUnamortizedExpenseStraightline ? "Y" : "N");
-            var p11 = new OracleParameter("OutUpdateCnt", OracleDbType.Int32, 1)
+            var p11 = new OracleParameter("InVestingDate", spoOverride.VestingDate);
+            var p12 = new OracleParameter("InMetricNumber", spoOverride.MetricNumber);
+            var p13 = new OracleParameter("OutUpdateCnt", OracleDbType.Int32, 1)
             {
                 Direction = ParameterDirection.Output
             };
@@ -2566,10 +2570,10 @@ namespace EM.Entities.Repositories
                 p1.Value = spoOverride.Id;
             }
 
-            var parameters = new object[] { p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11 };
+            var parameters = new object[] { p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13 };
 
             context.Database.ExecuteSqlCommand(
-                "BEGIN PKG_EMS_OVERRIDES.SP_SAVE_SPO(InSPOID => :InSPOID,InGrantID => :InGrantID,InAwardType => :InAwardType,InAsOfDate => :InAsOfDate,InSPBeginDate => :InSPBeginDate,InSPEndDate => :InSPEndDate,InAsFiltered => :InAsFiltered,InCompanyID => :InCompanyID,InUserID => :InUserID,InRecogUnAmtExpFlag => :InRecogUnAmtExpFlag,OutUpdateCnt => :OutUpdateCnt);END;",
+                "BEGIN PKG_EMS_OVERRIDES.SP_SAVE_SPO(InSPOID => :InSPOID,InGrantID => :InGrantID,InAwardType => :InAwardType,InAsOfDate => :InAsOfDate,InSPBeginDate => :InSPBeginDate,InSPEndDate => :InSPEndDate,InAsFiltered => :InAsFiltered,InCompanyID => :InCompanyID,InUserID => :InUserID,InRecogUnAmtExpFlag => :InRecogUnAmtExpFlag,InVestingDate => :InVestingDate,InMetricNumber => :InMetricNumber,OutUpdateCnt => :OutUpdateCnt);END;",
                 parameters);
         }
 
@@ -7525,7 +7529,7 @@ namespace EM.Entities.Repositories
                         supportsDeu.DEUSharesCancelledDueToPerformance = (award.AwardType == AwardType.PSUB || award.AwardType == AwardType.PSUH) ? (isPerformanceHybridEnabled ? (perfAward.Cancellations.Sum(canc => canc.DEUsCancelled)) : manualDEUCancellations) : (perfAward.Cancellations.Sum(canc => canc.DEUsCancelled));
                         supportsDeu.DEUIncrementalShares = entity.DEUsIncremental ?? 0;
                         //supportsDeu.ActualDEUSharesEarned = (entity.UnprocessedTargetDEUs ?? 0) + (entity.UnprocessedIncrementalDEUs ?? 0) - (entity.UnprocessedCancelledDEUs ?? 0);
-                        var totalDeuShares = (entity.DEUsGranted ?? 0) + (entity.DEUsIncremental ?? 0) - (entity.DEUsCancelled ?? 0) - manualDEUCancellations;
+                        var totalDeuShares = (entity.DEUsGranted ?? 0) + (entity.DEUsIncremental ?? 0) - supportsDeu.DEUSharesCancelledDueToPerformance;
                         supportsDeu.ActualDEUSharesEarned = (award.AwardType == AwardType.PSUB || award.AwardType == AwardType.PSUH) ? (isPerformanceHybridEnabled ? totalDeuShares : (entity.DEUsGranted ?? 0) - manualDEUCancellations) : totalDeuShares;
                     }
                 }
@@ -7769,7 +7773,7 @@ namespace EM.Entities.Repositories
                         }
 
                         //update banked cycle shares for performance award type multiplier
-                        if ((performanceRestrictedAward.PerformanceAwardType == PerformanceAwardType.Multiplier || performanceRestrictedAward.AwardType == AwardType.PSUB || performanceRestrictedAward.AwardType == AwardType.PSUH) && performanceRestrictedAward.CombinedCancellations.Any())
+                        if (performanceRestrictedAward.PerformanceAwardType == PerformanceAwardType.Multiplier && performanceRestrictedAward.CombinedCancellations.Any())
                         {
                             var processedSegments = performanceRestrictedAward.PerformanceCycleSegments
                                 .Where(a => a.PerformanceMetricSegments.Any(b => b.ProcessedDate.HasValue)).ToList();
@@ -7779,13 +7783,9 @@ namespace EM.Entities.Repositories
                             {
                                 processedSegments.ForEach(processedSegment =>
                                 {
-                                    var cancelled = performanceRestrictedAward.CombinedCancellations.FirstOrDefault(c => c.VestDate == (performanceRestrictedAward.AwardType == AwardType.PSUB && !award.IsHybridModel
-                                                                                ? processedSegment.VestDate
-                                                                                : processedSegment.CycleEndDate))?.CancelledShares ?? 0;
+                                    var cancelled = performanceRestrictedAward.CombinedCancellations.FirstOrDefault(c => c.VestDate == processedSegment.CycleEndDate)?.CancelledShares ?? 0;
                                     processedSegment.BankedSharesForCycle = Math.Max(processedSegment.CycleTargetShares + processedSegment.CycleIncrementalShares - cancelled, 0);
-                                    var deuCancelled = performanceRestrictedAward.CombinedCancellations.FirstOrDefault(c => c.VestDate == (performanceRestrictedAward.AwardType == AwardType.PSUB && !award.IsHybridModel
-                                                                                ? processedSegment.VestDate
-                                                                                : processedSegment.CycleEndDate))?.DeuCancelledShares ?? 0;
+                                    var deuCancelled = performanceRestrictedAward.CombinedCancellations.FirstOrDefault(c => c.VestDate == processedSegment.CycleEndDate)?.DeuCancelledShares ?? 0;
                                     processedSegment.DEUBankedSharesForCycle = Math.Max(processedSegment.DEUCycleTargetShares + processedSegment.DEUCycleIncrementalShares - deuCancelled, 0);
                                 });
                             }
@@ -7979,7 +7979,7 @@ namespace EM.Entities.Repositories
                 award.SuspenseEffectiveDate = entity.SuspenseEffectiveDate;
                 award.SuspenseReleaseDate = entity.SuspenseReleaseDate;
                 award.ShareBalance = entity.ShareBalance;
-                award.CancelledShares = entity.CancelledShares - entity.TransferOut.ToDecimal();
+                award.CancelledShares = entity.CancelledShares;
                 award.VisibleToParticipant = entity.VisibleToParticipant;
                 award.SharesVested = entity.SharesVested;
                 award.Prefix = entity.Prefix;
@@ -8009,6 +8009,7 @@ namespace EM.Entities.Repositories
                     stockOption.Prefix = entity.Prefix;
                     stockOption.Suffix = entity.Suffix;
                     stockOption.ShareBalance = stockOption.ShareBalance - stockOption.TransferOut.ToDecimal();
+                    stockOption.GrantStatus = awardTranslator.TranslateGrantStatusWithShareBalance(entity.GrantStatus, stockOption.ShareBalance);
                     stockOption.ExerciseExpirationDate = entity.ExerciseExpirationDate;
                     stockOption.ISO422ID = entity.ISO422ID;
                     if (entity.OptionExpirationDate.HasValue)
@@ -8033,6 +8034,7 @@ namespace EM.Entities.Repositories
                     stockOption.ExercisableShares = entity.ExercisableShares ?? 0;
                     stockOption.MarketPriceAtAward = entity.MarketPriceAtAward;
                     stockOption.OriginalSharesGranted = entity.OriginalSharesGranted;
+                    stockOption.CancelledShares = entity.CancelledShares - entity.TransferOut.ToDecimal();
                 }
                 if (restrictedAward != null)
                 {
@@ -8049,6 +8051,7 @@ namespace EM.Entities.Repositories
                     {
                         restrictedAward.GrantPrice = entity.GrantPrice.ToDecimal();
                     }
+                    restrictedAward.CancelledShares = entity.CancelledShares - entity.SharesTransferOut.ToDecimal();
                     //restrictedAward.ShareBalance = Math.Max(0,
                     //    restrictedAward.SharesGranted - restrictedAward.SharesVested.ToDecimal() - restrictedAward.CancelledShares);
                 }
@@ -8333,9 +8336,7 @@ namespace EM.Entities.Repositories
                 PerfScheduleId = x.PERFSCHEDULEID,
                 //ShareBalance = OracleFunctions.F_EMS_RS_SHARE_BALANCE(x.RSAWARDID, asOfDate, "N", "N"),
                 ShareBalance = OracleFunctions.F_EMS_RS_SHARE_OUTSTANDING(x.RSAWARDID, asOfDate),
-                CancelledShares = OracleFunctions.F_EMS_RS_GET_SHARES_FORF(x.RSAWARDID, x.AWARDDATE.Value, asOfDate) + context.EMS_GRANT_TRANSFERS
-                        .Where(t => t.PARENTAWARDID == x.RSAWARDID)
-                        .Sum(t => (decimal?)t.DIVIDENDSTRANSFERRED) ?? 0,
+                CancelledShares = OracleFunctions.F_EMS_RS_GET_SHARES_FORF(x.RSAWARDID, x.AWARDDATE.Value, asOfDate),
                 VisibleToParticipant = x.SHOWPENDINGONPARTICIPANTPORTAL == "Y",
                 AutoGenerated =
                     context.EMS_PERF_SCHEDULES.Where(y => y.PERFSCHEDULEID == x.PERFSCHEDULEID)
@@ -8351,7 +8352,7 @@ namespace EM.Entities.Repositories
                 TransferOut = context.EMS_GRANT_TRANSFERS
                        .Where(t => t.PARENTAWARDID == x.RSAWARDID)
                        .Sum(t => (decimal?)t.SHARESTRANSFERRED + (decimal?)t.DIVIDENDSTRANSFERRED) ?? 0,
-
+                SharesTransferOut = x.EMS_GRANT_TRANSFERS.Sum(t => (decimal?)t.SHARESTRANSFERRED) ?? 0,
                 TransferIn = context.EMS_GRANT_TRANSFERS
                         .Where(t => t.AWARDID == x.RSAWARDID)
                         .Sum(t => (decimal?)t.SHARESTRANSFERRED + (decimal?)t.DIVIDENDSTRANSFERRED) ?? 0,
@@ -8469,6 +8470,10 @@ namespace EM.Entities.Repositories
                         DEUTargetShares = x.TARGETDEUSFORMETRIC,
                         DEUCancelled = (awardType == AwardType.PSUB || awardType == AwardType.PSUH) ? (isPerformanceHybridEnabled ? x.CANCELLEDDEUS : 0) : x.CANCELLEDDEUS,
                         DEUIncremental = (awardType == AwardType.PSUB || awardType == AwardType.PSUH) ? (isPerformanceHybridEnabled ? x.INCREMENTALDEUS : 0) : x.INCREMENTALDEUS,
+                        PostPerfEventDeuShares = x.DATEPROCESSED == null ? x.POSTPERFTARGETDEUSFORMETRIC : x.POSTPERFEVENTDEUSHARES,
+                        PostPerfDEUTargetShares = x.POSTPERFTARGETDEUSFORMETRIC,
+                        PostPerfDEUCancelled = (awardType == AwardType.PSUB) ? (isPerformanceHybridEnabled ? x.POSTPERFCANCELLEDDEUS : 0) : x.POSTPERFCANCELLEDDEUS,
+                        PostPerfDEUIncremental = (awardType == AwardType.PSUB) ? (isPerformanceHybridEnabled ? x.POSTPERFINCREMENTALDEUS : 0) : x.POSTPERFINCREMENTALDEUS,
                         VestDate = x.VESTDATE,
                         VestingScheduleId = (isOption ? x.BS__EMS_OPTION_GRANT.VESTINGSCHEDULEID : x.EMS_RS_AWARD.VESTINGSCHEDULEID),
                         PerformanceTreatmentType = context.EMS_PERF_SEGMENT_METRICS.Where(m => m.SEGMENTMETRICID == x.SEGMENTMETRICID).Select(met => met.PERFTREATMENTTYPEID).FirstOrDefault(),
@@ -8498,15 +8503,17 @@ namespace EM.Entities.Repositories
                         a.DEUCancelled,
                         a.DEUIncremental,
                         a.EventTargetShares,
-                        a.EventDeuShares
+                        a.EventDeuShares,
+                        a.PostPerfDEUCancelled,
+                        a.PostPerfDEUIncremental,
+                        a.PostPerfDEUTargetShares,
+                        a.PostPerfEventDeuShares
                     }).ToList();
-
 
                 decimal manualCancelledShares = 0;
                 decimal targetSharesRemaining = 0;
                 decimal manualCancelledDEUs = 0;
                 decimal targetDEUsRemaining = 0;
-
                 /*
                  * the vest date is required for each bank record 
                  * this might require more backend changes.
@@ -8581,7 +8588,7 @@ namespace EM.Entities.Repositories
                         && (x.CycleId <= lastCycle || countCycle <= 1))
                         .Sum(x => x.TargetShares);
 
-                    targetSharesRemaining = targetSharesRemainingSum;
+                    targetSharesRemaining = targetSharesRemainingSum;                 
                 }
 
                 /*
@@ -8679,6 +8686,14 @@ namespace EM.Entities.Repositories
                     metricSeg.ActualPerformanceFactor = entity.ActualPerfFactor;
                     metricSeg.ProcessedDate = entity.ProcessedDate;
                     metricSeg.PerformanceTreatmentType = awardTranslator.TranslatePerformanceTreatmentType(entity.PerformanceTreatmentType.ToInt());
+                    if (awardType == AwardType.PSUB && !isHybridModel && isPerformanceHybridEnabled && entity.PostPerfDEUTargetShares > 0)
+                    {
+                        var PostPerfDeuManualCancelledShares = 0;
+                        metricSeg.PostPerfDEUMetricTargetShares = entity.PostPerfDEUTargetShares;
+                        metricSeg.PostPerfDEUMetricAdjustedTargetShares = metricSeg.PostPerfDEUMetricTargetShares - PostPerfDeuManualCancelledShares;
+                        metricSeg.PostPerfDEUMetricSharesCancelled = entity.PostPerfDEUCancelled;
+                        metricSeg.PostPerfDEUMetricIncrementalShares = entity.PostPerfDEUIncremental;
+                    }
                     perfSeg.PerformanceMetricSegments.Add(metricSeg);
                 }
 
@@ -8694,14 +8709,14 @@ namespace EM.Entities.Repositories
                     ? sampleEntitySharesData.Sum(a => a.DEUTargetShares) -
                       sampleEntitySharesData.Sum(a => a.DEUCancelled) +
                       sampleEntitySharesData.Sum(a => a.DEUIncremental)
-                    : 0;
+                    : 0;                
                 perfSeg.CycleNumber = sampleEntity.CycleId.ToInt();
                 perfSeg.CycleBeginDate = sampleEntity.CYCLEBEGINDATE;
                 perfSeg.CycleEndDate = sampleEntity.CYCLEENDDATE;
                 perfSeg.PercentSharesGranted = sampleEntity.PercentGranted;
                 perfSeg.CycleTargetShares = perfSeg.PerformanceMetricSegments.Sum(x => x.MetricTargetShares);
                 perfSeg.ManualCancelledShares = perfSeg.PerformanceMetricSegments.Sum(x => x.MetricManualCancelledShares);//cycleManualCancelledSharesFinal;
-                perfSeg.AdjustedTargetShares = perfSeg.PerformanceMetricSegments.Sum(x => x.MetricAdjustedTargetShares);//cycleManualCancelledSharesFinal;
+                perfSeg.AdjustedTargetShares = perfSeg.PerformanceMetricSegments.Sum(x => x.MetricAdjustedTargetShares);//cycleManualCancelledSharesFinal;                
                 perfSeg.CycleSharesCancelled = sampleEntitySharesData.Sum(x => x.CancelledShares);
                 perfSeg.CycleIncrementalShares = sampleEntitySharesData.Sum(x => x.IncShares);
                 perfSeg.DEUCycleTargetShares = perfSeg.PerformanceMetricSegments.Sum(x => x.DEUMetricTargetShares);
@@ -8713,6 +8728,28 @@ namespace EM.Entities.Repositories
                 perfSeg.Unit = sampleEntity.TimeUnit;
                 perfSeg.VestDate = sampleEntity.VestDate;
                 perfSeg.PerformanceScheduleId = sampleEntity.PerformanceScheduleId;
+                if (awardType == AwardType.PSUB || awardType == AwardType.PSUH)
+                {
+                    perfSeg.DEUBankedSharesForCycle = sampleEntitySharesData.Where(a => a.ProcessedDate != null).Any() ? perfSeg.DEUBankedSharesForCycle - perfSeg.ManualCancelledShares : 0;
+                }
+                if (awardType == AwardType.PSUB && !isHybridModel && isPerformanceHybridEnabled && perfSeg.PerformanceMetricSegments.Sum(x => x.PostPerfDEUMetricTargetShares) > 0)
+                {
+                    perfSeg.PostPerfDEUCycleTargetShares = perfSeg.PerformanceMetricSegments.Sum(x => x.PostPerfDEUMetricTargetShares);
+                    perfSeg.PostPerfDEUAdjustedTargetShares = perfSeg.PerformanceMetricSegments.Sum(x => x.PostPerfDEUMetricAdjustedTargetShares);
+                    perfSeg.PostPerfDEUCycleSharesCancelled = perfSeg.PerformanceMetricSegments.Sum(x => x.PostPerfDEUMetricSharesCancelled);
+                    perfSeg.PostPerfDEUCycleIncrementalShares = perfSeg.PerformanceMetricSegments.Sum(x => x.PostPerfDEUMetricIncrementalShares);
+                    perfSeg.PostPerfDEUBankedSharesForCycle = sampleEntitySharesData.Where(a => a.ProcessedDate != null).Any()
+                        ? perfSeg.PerformanceMetricSegments.Sum(x => x.PostPerfDEUMetricTargetShares)
+                            + perfSeg.PerformanceMetricSegments.Sum(x => x.PostPerfDEUMetricIncrementalShares)
+                            - perfSeg.PerformanceMetricSegments.Sum(x => x.PostPerfDEUMetricSharesCancelled)
+                           : 0;
+
+                    perfSeg.DEUCycleTargetShares = (decimal)(perfSeg.DEUCycleTargetShares - perfSeg.PostPerfDEUCycleTargetShares);
+                    perfSeg.DEUAdjustedTargetShares = (decimal)(perfSeg.DEUAdjustedTargetShares - perfSeg.PostPerfDEUCycleTargetShares);
+                    perfSeg.DEUCycleSharesCancelled = (decimal)(perfSeg.DEUCycleSharesCancelled - perfSeg.PostPerfDEUCycleSharesCancelled);
+                    perfSeg.DEUCycleIncrementalShares = (decimal)(perfSeg.DEUCycleIncrementalShares - perfSeg.PostPerfDEUCycleIncrementalShares);
+                    perfSeg.DEUBankedSharesForCycle = (decimal)(perfSeg.DEUBankedSharesForCycle - perfSeg.PostPerfDEUCycleTargetShares + perfSeg.PostPerfDEUCycleSharesCancelled - perfSeg.PostPerfDEUCycleIncrementalShares);
+                }
                 perfSegs.Add(perfSeg);
             }
 
@@ -9120,6 +9157,8 @@ namespace EM.Entities.Repositories
                 if (entity.SERVICEPERIODBEGINDATE != null)
                     item.ServicePeriodBeginDate = entity.SERVICEPERIODBEGINDATE.Value;
                 if (entity.SERVICEPERIODENDDATE != null) item.ServicePeriodEndDate = entity.SERVICEPERIODENDDATE.Value;
+                if (entity.VestingDate != null) item.VestingDate = entity.VestingDate.Value;
+                if (entity.MetricNumber != null) item.MetricNumber = entity.MetricNumber.Value;
                 item.AsOfDate = entity.ASOFDATE;
                 overrides.Add(item);
             }
@@ -9150,6 +9189,8 @@ namespace EM.Entities.Repositories
                 if (entity.SERVICEPERIODBEGINDATE != null)
                     item.ServicePeriodBeginDate = entity.SERVICEPERIODBEGINDATE.Value;
                 if (entity.SERVICEPERIODENDDATE != null) item.ServicePeriodEndDate = entity.SERVICEPERIODENDDATE.Value;
+                if (entity.VestingDate != null) item.VestingDate = entity.VestingDate.Value;
+                if (entity.MetricNumber != null) item.MetricNumber = entity.MetricNumber.Value;
                 item.AsOfDate = entity.ASOFDATE;
                 overrides.Add(item);
             }

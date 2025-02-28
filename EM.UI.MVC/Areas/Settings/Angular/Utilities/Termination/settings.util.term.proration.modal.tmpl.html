@@ -13,7 +13,13 @@
         </select>
       </div>
 
-      <div class="form-group form-group-sm">
+      <div class="form-group" ng-if="ctrl.prorationSettings.ratio === 'Constant'">
+        <label class="control-label" for="constantProrationOf">Constant Proration of</label>
+        <input type="number" class="form-control" min="0" id="constantProrationOf" element-modifier="inputValModifier" required
+               ng-model="ctrl.prorationSettings.constantProrationOf" />
+      </div>
+
+      <div class="form-group">
         <div class="checkbox checkbox-primary">
           <input type="checkbox" id="usePerformancePeriod" ng-model="ctrl.prorationSettings.usePerformancePeriod">
           <label class="control-label" for="usePerformancePeriod">Use Performance Period</label>
@@ -27,7 +33,7 @@
         </div>
       </div>
 
-      <div class="form-group form-group-sm">
+      <div class="form-group">
         <label class="form-label" for="tranchesToProrateGroup">Tranche(s) to Prorate</label>
         <fieldset id="tranchesToProrateGroup">
           <div class="radio radio-primary">
@@ -235,8 +241,7 @@
                 <option value="E">Months Rounding Standard 5/4</option>
                 <option value="F">Months Rounding Up</option>
                 <option value="G">Years Rounding Down</option>
-                <option value="H" ng-if="ctrl.prorationSettings.tranchesToProrate === 'Grant'">Individual Vest</option>
-                <option value="I" ng-disabled="!ctrl.enableMonthsContantSelection">Months Constant</option>
+                <option value="H" ng-disabled="!ctrl.enableMonthsContantSelection">Months Constant</option>
               </select>
             </div>
           </div>
@@ -244,7 +249,8 @@
           <div class="col-sm-2">
             <div class="form-group">
               <label class="control-label" for="denominatorStartDate">Beginning with</label>
-              <select class="form-control" id="denominatorStartDate" ng-model="ctrl.prorationSettings.numerator.startDate" readonly>
+              <select class="form-control" id="denominatorStartDate" ng-model="ctrl.prorationSettings.denominator.startDate" 
+                      ng-class="{ 'disabled' : ctrl.isMonthsConstantSelected }" disabled>
                 <option value="GrantDate">Grant Date</option>
                 <option value="LastVestDate">Last Vest Date</option>
                 <option value="VestStartDate">Vesting Start Date</option>
@@ -256,7 +262,9 @@
           <div class="col-sm-3">
             <div class="form-group">
               <label class="control-label" for="denominatorStartDateType">Start Date Type</label>
-              <select class="form-control" id="denominatorStartDateType" ng-model="ctrl.prorationSettings.numerator.startDateType" readonly>
+              <select class="form-control" id="denominatorStartDateType" 
+                      ng-class="{ 'disabled' : ctrl.isMonthsConstantSelected }"
+                      ng-model="ctrl.prorationSettings.denominator.startDateType" disabled>
                 <option value="Exact">Exact Date</option>
                 <option value="FirstDate">First Date of Activity Month</option>
                 <option value="LastDate">Last Date of Activity Month</option>
@@ -267,8 +275,11 @@
           <div class="col-sm-2">
             <div class="form-group">
               <label class="control-label" for="denominatorEndDate">Ending with</label>
-              <select class="form-control" id="denominatorEndDate" ng-model="ctrl.prorationSettings.denominator.endDate" 
-                      element-modifier="inputValModifier" required>
+              <select class="form-control" id="denominatorEndDate" element-modifier="inputValModifier"
+                      ng-class="{ 'disabled' : ctrl.isMonthsConstantSelected }"
+                      ng-disabled="ctrl.isMonthsConstantSelected"
+                      ng-model="ctrl.prorationSettings.denominator.endDate"
+                      ng-required="!ctrl.isMonthsConstantSelected">
                 <option value="LastVestDate">Last Vest Date</option>
                 <option value="LastDayOfYearPrior">Dec 31 of year prior to last vest date</option>
                 <option value="IndividualVest" ng-if="ctrl.prorationSettings.tranchesToProrate === 'Grant'">Individual vest dates</option>
@@ -279,8 +290,11 @@
           <div class="col-sm-2">
             <div class="form-group">
               <label class="control-label" for="denominatorEndDateType">End Date Type</label>
-              <select class="form-control" id="denominatorEndDateType" ng-model="ctrl.prorationSettings.denominator.endDateType"
-                      element-modifier="inputValModifier" required>
+              <select class="form-control" id="denominatorEndDateType" element-modifier="inputValModifier"
+                      ng-class="{ 'disabled' : ctrl.isMonthsConstantSelected }"
+                      ng-disabled="ctrl.isMonthsConstantSelected"
+                      ng-model="ctrl.prorationSettings.denominator.endDateType"
+                      ng-required="!ctrl.isMonthsConstantSelected">
                 <option value="Exact">Exact Date</option>
                 <option value="FirstDate">First Date of Activity Month</option>
                 <option value="LastDate">Last Date of Activity Month</option>
@@ -291,10 +305,10 @@
 
         <div class="row">
           <div class="col-sm-2">
-            <div class="form-group form-group-sm" ng-if="ctrl.showMonthsConstantInput">
+            <div class="form-group" ng-if="ctrl.isMonthsConstantSelected">
               <label class="control-label" for="monthsConstant">Months Constant</label>
-              <input type="number" class="form-control input-sm" min="0" step="1" element-modifier="inputValModifier" 
-                     ng-model="ctrl.prorationSettings.monthsContstant" required />
+              <input type="number" class="form-control" min="0" step="1" element-modifier="inputValModifier" 
+                     ng-model="ctrl.prorationSettings.monthsConstant" required>
             </div>
           </div>
         </div>

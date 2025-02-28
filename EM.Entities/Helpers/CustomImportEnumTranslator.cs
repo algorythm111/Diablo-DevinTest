@@ -1,7 +1,7 @@
 ﻿using Datadog.Trace.Annotations;
+using EM.BusinessLogic.CustomImport;
 using EM.BusinessLogic.CustomImport.Enums;
 using System;
-using EM.BusinessLogic.CustomImport;
 
 namespace EM.Entities.Helpers
 {
@@ -24,7 +24,7 @@ namespace EM.Entities.Helpers
         }
 
         [Trace]
-        public static string TranslateActionType(ActionType code)
+        public static string TranslateActionType(ActionType? code)
         {
             switch (code)
             {

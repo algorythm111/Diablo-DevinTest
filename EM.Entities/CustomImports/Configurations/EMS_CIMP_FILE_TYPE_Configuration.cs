@@ -18,13 +18,26 @@ namespace EM.Entities.CustomImports.Configurations
                 .IsRequired()
                 .HasMaxLength(200);
 
+            Property(e => e.LAYOUTTYPE)
+                .IsRequired()
+                .HasMaxLength(1);
+
             Property(e => e.CONNECTORFILEDATATYPEID)
+                .IsRequired()
+                .HasPrecision(19, 0);
+
+            Property(e => e.CONNECTORFILEID)
                 .IsRequired()
                 .HasPrecision(19, 0);
 
             HasRequired(e => e.EMS_CONNECTOR_FILE_DATATYPE)
                 .WithMany()
                 .HasForeignKey(e => e.CONNECTORFILEDATATYPEID)
+                .WillCascadeOnDelete();
+
+            HasRequired(e => e.EMS_CONNECTOR_FILE)
+                .WithMany()
+                .HasForeignKey(e => e.CONNECTORFILEID)
                 .WillCascadeOnDelete();
         }
     }

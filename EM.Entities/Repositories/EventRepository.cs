@@ -2054,7 +2054,7 @@ namespace EM.Entities.Repositories
             var bankingAwards = from bank in context.EMS_RS_AWARD_BANKING
                                 join award in context.EMS_RS_AWARDS.AsExpandable().Where(predicate) on new { A = (decimal)bank.RSAWARDID } equals
                                 new { A = award.RSAWARDID }
-                                where bank.CYCLEENDDATE == context.EMS_RS_AWARD_BANKING.Where(b => b.DATEPROCESSED != null && b.RSAWARDID == bank.RSAWARDID).Max(b => b.CYCLEENDDATE)
+                                where !isHybridModel || (isHybridModel && bank.CYCLEENDDATE == context.EMS_RS_AWARD_BANKING.Where(b => b.DATEPROCESSED != null && b.RSAWARDID == bank.RSAWARDID).Max(b => b.CYCLEENDDATE))
                                 group bank by bank.RSAWARDID
                 into grp
                                 select new

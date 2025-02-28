@@ -68,6 +68,7 @@ namespace EM.BusinessLogic.Awards
         public decimal? SharesGranted { get; set; }
         public decimal? TransferIn { get; set; }
         public decimal? TransferOut { get; set; }
+        public decimal? SharesTransferOut { get; set; }
         public decimal? MarketPriceAtAward { get; set; }
         public decimal? SharesScheduledToVest { get; set; }
         public decimal? ExercisedShares { get; set; }

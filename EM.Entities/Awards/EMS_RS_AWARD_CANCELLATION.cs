@@ -47,6 +47,9 @@ namespace EM.Entities.Awards
 
         [StringLength(1000)]
         public string CANCELLATIONCOMMENT { get; set; }
+        
+        [StringLength(1)]
+        public string DEUISSUEDPOSTPERFEVENT { get; set; }
 
         public virtual ICollection<EMS_DEU_CANCELLATION> EMS_DEU_CANCELLATION { get; set; }
 

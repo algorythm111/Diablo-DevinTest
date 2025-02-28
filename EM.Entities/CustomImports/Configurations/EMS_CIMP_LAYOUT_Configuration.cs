@@ -17,7 +17,7 @@ namespace EM.Entities.CustomImports.Configurations
             Property(e => e.CIMPFILETYPEID)
                 .IsRequired();
 
-            Property(e => e.CONNECTORFILEID)
+            Property(e => e.CONNECTORCOMPANYFILEID)
                 .IsRequired();
 
             Property(e => e.COMPANYID)
@@ -33,7 +33,7 @@ namespace EM.Entities.CustomImports.Configurations
             Property(e => e.ACTIONTYPE)
                 .IsRequired()
                 .HasMaxLength(1);
-            Property(e=>e.ISACTIVE)
+            Property(e => e.ISACTIVE)
                 .IsRequired()
                 .HasMaxLength(1);
             Property(e => e.OPERATIONTYPE)
@@ -44,9 +44,9 @@ namespace EM.Entities.CustomImports.Configurations
                 .HasForeignKey(e => e.CIMPFILETYPEID)
                 .WillCascadeOnDelete();
 
-            HasRequired(e => e.EMS_CONNECTOR_FILE)
+            HasRequired(e => e.EMS_CONNECTOR_COMPANY_FILE)
                 .WithMany()
-                .HasForeignKey(e => e.CONNECTORFILEID)
+                .HasForeignKey(e => e.CONNECTORCOMPANYFILEID)
                 .WillCascadeOnDelete();
 
             HasRequired(e => e.BS__EMS_COMPANY)

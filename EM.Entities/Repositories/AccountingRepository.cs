@@ -17,6 +17,7 @@ using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Securities;
 using EM.BusinessLogic.Taxes;
+using EM.BusinessLogic.Users;
 using EM.DTO.Companies;
 using EM.Entities.Accounting;
 using EM.Entities.Companies;
@@ -2109,7 +2110,7 @@ namespace EM.Entities.Repositories
         #region Expected Vest Factor Performance Factor
         // TODO : handle the association for MSSB
         [Trace]
-        public ISaveResult SaveEVFPerformanceFactor(EVFPerformanceFactor performanceFactor)
+        public ISaveResult SaveEVFPerformanceFactor(EVFPerformanceFactor performanceFactor, int userId=0)
         {
             var result = new SaveResult();
             var awardTypeTranslator = new AwardEnumTranslator();
@@ -2215,11 +2216,11 @@ namespace EM.Entities.Repositories
             }
             if (performanceFactor.Id > 0)
             {
-                result = PersistEVFPerformanceFactor(performanceFactor, false);
+                result = PersistEVFPerformanceFactor(performanceFactor, false,userId);
             }
             else
             {
-                result = PersistEVFPerformanceFactor(performanceFactor, true);
+                result = PersistEVFPerformanceFactor(performanceFactor, true, userId);
             }
 
             return result;
@@ -2271,7 +2272,7 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private SaveResult PersistEVFPerformanceFactor(EVFPerformanceFactor performanceFactor, bool createNew)
+        private SaveResult PersistEVFPerformanceFactor(EVFPerformanceFactor performanceFactor, bool createNew, int userId = 0)
         {
             var result = new SaveResult();
             var awardTypeTranslator = new AwardEnumTranslator();
@@ -2309,6 +2310,8 @@ namespace EM.Entities.Repositories
             entity.SOURCE_FLAG = "O"; //means it's being set from UI
             entity.CYCLE = (performanceFactor.VestingDate == DateTime.MinValue || performanceFactor.VestingDate == default) ? (DateTime?)null : performanceFactor.VestingDate;
             entity.METRIC = performanceFactor.MetricNumber;
+            entity.LASTMODUSERID = userId;
+            entity.LASTMODDATETIME = DateTime.Now;
             try
             {
                 if (createNew)
@@ -2458,7 +2461,7 @@ namespace EM.Entities.Repositories
         #region Expected Performance Factors
 
         [Trace]
-        public ISaveResult SaveExpectedPerformanceFactor(ExpectedPerformanceFactor expectedPerformanceFactor)
+        public ISaveResult SaveExpectedPerformanceFactor(ExpectedPerformanceFactor expectedPerformanceFactor, int userId=0)
         {
             var result = new SaveResult();
             var awardTypeTranslator = new AwardEnumTranslator();
@@ -2530,7 +2533,7 @@ namespace EM.Entities.Repositories
                 }
             }
 
-            result = PersistExpectedPerformanceFactor(expectedPerformanceFactor, expectedPerformanceFactor.Id == 0);
+            result = PersistExpectedPerformanceFactor(expectedPerformanceFactor, expectedPerformanceFactor.Id == 0,userId);
 
             return result;
         }
@@ -2561,7 +2564,7 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private SaveResult PersistExpectedPerformanceFactor(ExpectedPerformanceFactor expectedPerformanceFactor, bool createNew)
+        private SaveResult PersistExpectedPerformanceFactor(ExpectedPerformanceFactor expectedPerformanceFactor, bool createNew,int userId)
         {
             var result = new SaveResult();
             var translator = new AwardEnumTranslator();
@@ -2594,6 +2597,8 @@ namespace EM.Entities.Repositories
             entity.PERFORMANCEFACTOR = expectedPerformanceFactor.PerformanceFactor;
             entity.STOCKOPTIONPLANID = expectedPerformanceFactor.Plan;
             entity.GRANTPACKAGECODEID = expectedPerformanceFactor.GrantPackageCodeId;
+            entity.LASTMODDATETIME = DateTime.Now;
+            entity.LASTMODUSERID = userId;
             entity.SOURCE_FLAG = "O"; // Source flag can be "O" or "P". O => evf from supplemental file or from UI. P => evf record set by importer. Hence, hard coding it to O. See column comments.
             entity.CYCLE = (expectedPerformanceFactor.VestingDate == DateTime.MinValue || expectedPerformanceFactor.VestingDate == default) ? (DateTime?)null : expectedPerformanceFactor.VestingDate;
             entity.METRIC = expectedPerformanceFactor.MetricNumber;
