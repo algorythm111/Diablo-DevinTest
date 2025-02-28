@@ -135,7 +135,7 @@ namespace EM.Tests.APIControllerTests
         {
             //Arrange
             var sut = GenerateBulkAccountingUpdateController();
-            List<long> overrideIds = new List<long> { 1, 2 };
+            long[] overrideIds = new long[] { 1, 2 };
 
             //Act
             var deleteServicePeriodOverrideResponse = await sut.DeleteServicePeriodOverridesAsync(overrideIds);

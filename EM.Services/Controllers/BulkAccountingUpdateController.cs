@@ -277,7 +277,7 @@ namespace EM.Services.Controllers
         [Route("ServicePeriodOverridesDelete")]
         [ResponseType(typeof(ISaveResult))]
         [Trace]
-        public async Task<HttpResponseMessage> DeleteServicePeriodOverridesAsync([FromBody] List<long> overrideIds)
+        public async Task<HttpResponseMessage> DeleteServicePeriodOverridesAsync([FromBody] long[] overrideIds)
         {
             var deleteServicePeriodResult = await _bulkAccountingUpdateService.DeleteServicePeriodOverridesAsync(overrideIds, SessionVars.CompanyID);
             return CreateResponseFromResult(deleteServicePeriodResult); 

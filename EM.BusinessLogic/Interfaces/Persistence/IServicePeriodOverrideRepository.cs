@@ -5,6 +5,9 @@ using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.Interfaces.Persistence
 {
+    /// <summary>
+    /// Expose the contract for working with service period override bulk update database operation..
+    /// </summary>
     public interface IServicePeriodOverrideRepository
     {
         /// <summary>
@@ -30,6 +33,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         /// <param name="overrideIds"></param>
         /// <param name="companyId"></param>
         /// <returns></returns>
-        Task<ISaveResult> DeleteServicePeriodOverridesAsync(List<long> overrideIds, long companyId);
+        Task<ISaveResult> DeleteServicePeriodOverridesAsync(long[] overrideIds, long companyId);
     }
 }

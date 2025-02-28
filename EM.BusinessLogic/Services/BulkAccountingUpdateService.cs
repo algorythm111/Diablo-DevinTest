@@ -41,7 +41,7 @@ namespace EM.BusinessLogic.Services
 
         /// <inheritdoc cref="IBulkAccountingUpdateService.DeleteServicePeriodOverridesAsync"/>
         [Trace]
-        public async Task<ISaveResult> DeleteServicePeriodOverridesAsync(List<long> overrideIds, long companyId)
+        public async Task<ISaveResult> DeleteServicePeriodOverridesAsync(long[] overrideIds, long companyId)
         {
             return await _servicePeriodOverrideRepository.DeleteServicePeriodOverridesAsync(overrideIds, companyId);
         }

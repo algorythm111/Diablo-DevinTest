@@ -6,6 +6,9 @@ using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.Interfaces
 {
+    /// <summary>
+    /// Expose the contract for working with expense override bulk update database operation..
+    /// </summary>
     public interface IExpenseOverrideRepository
     {
         /// <summary>

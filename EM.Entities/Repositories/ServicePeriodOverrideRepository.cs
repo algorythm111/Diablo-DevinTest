@@ -15,6 +15,9 @@ using System.Threading.Tasks;
 
 namespace EM.Entities.Repositories
 {
+    /// <summary>
+    /// Defining the contract for working with Service period overrides bulk Updates DB operations
+    /// </summary>
     public class ServicePeriodOverrideRepository : SessionInfoRepository, IServicePeriodOverrideRepository
     {
         private const string AWARDTYPE_OPTION = "O";
@@ -32,9 +35,9 @@ namespace EM.Entities.Repositories
 
             if (servicePeriodOverride == null) return ResultErrorFactory.GetErrorResult(InvalidServicePeriodOverrides);
 
-            var optionIds = servicePeriodOverride.Where(sp => sp.OptionId != null).Select(sp => sp.OptionId).ToList();
-            var awardIds = servicePeriodOverride.Where(sp => sp.AwardId != null).Select(sp => sp.AwardId).ToList();
-            var asOfDates = servicePeriodOverride.Select(sp => sp.AsOfDate).ToList();
+            var optionIds = servicePeriodOverride.Where(sp => sp.OptionId != null).Select(sp => sp.OptionId);
+            var awardIds = servicePeriodOverride.Where(sp => sp.AwardId != null).Select(sp => sp.AwardId);
+            var asOfDates = servicePeriodOverride.Select(sp => sp.AsOfDate);
             var grantIds = optionIds.Concat(awardIds);
 
             var options = await context.BS__EMS_OPTION_GRANTS.Where(g => optionIds.Contains((long)g.GRANTID) && g.COMPANYID == companyId).ToListAsync();
@@ -160,7 +163,7 @@ namespace EM.Entities.Repositories
 
         /// <inheritdoc cref="IServicePeriodOverrideRepository.DeleteServicePeriodOverridesAsync"/>
         [Trace]
-        public async Task<ISaveResult> DeleteServicePeriodOverridesAsync(List<long> overrideIds, long companyId)
+        public async Task<ISaveResult> DeleteServicePeriodOverridesAsync(long[] overrideIds, long companyId)
         {
             var servicePeriodOverridesToDelete = await context.EMS_SERVICE_PERIOD_OVERRIDES
                 .AsExpandable()

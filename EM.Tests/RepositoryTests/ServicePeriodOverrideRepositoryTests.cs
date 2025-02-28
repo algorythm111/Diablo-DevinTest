@@ -199,7 +199,7 @@ namespace EM.Tests.RepositoryTests
         {
             //Arrange
             var sut = CreateSubjectUnderTest(_dbContextMock);
-            List<long> overrideIds = new List<long> { 1 };
+            long[] overrideIds = new long[] { 1 };
             var systemDate = DateTime.Now;
 
             //Mock

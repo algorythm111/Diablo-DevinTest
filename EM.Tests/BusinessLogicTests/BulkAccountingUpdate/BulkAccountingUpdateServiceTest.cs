@@ -106,10 +106,10 @@ namespace EM.Tests.BusinessLogicTests.BulkAccountingUpdate
             var sut = CreateSubjectUnderTest(_bulkAccountingUpdateRepository, _expenseOverrideRepository, _grantCancellationRepository, _servicePeriodOverrideRepository);
 
             //Mock
-            _servicePeriodOverrideRepository.DeleteServicePeriodOverridesAsync(Arg.Any<List<long>>(), Arg.Any<long>()).Returns(new SaveResult());
+            _servicePeriodOverrideRepository.DeleteServicePeriodOverridesAsync(Arg.Any<long[]>(), Arg.Any<long>()).Returns(new SaveResult());
 
             //Act
-            var deleteServicePeriodOverrideResult = await sut.DeleteServicePeriodOverridesAsync(Arg.Any<List<long>>(), AAA_DEMO_COMPANY_COMPANY_ID);
+            var deleteServicePeriodOverrideResult = await sut.DeleteServicePeriodOverridesAsync(Arg.Any<long[]>(), AAA_DEMO_COMPANY_COMPANY_ID);
 
             //Assert
             deleteServicePeriodOverrideResult.Should().NotBeNull();
