@@ -24,10 +24,12 @@
             'FlatEstimated': "Flat Estimated",
             'Actual': "Actual"
         };
-
+        vm.forfeitureMethodsReverse = Object.fromEntries(Object.entries(vm.forfeitureMethods)
+            .map(([key, value]) => [value, key])
+        );
         vm.getForfeitureMethods = function () {
             const forfeitureMethodForEditDropdown = Object.keys(vm.forfeitureMethods)
-                .map(key => ({ value: vm.forfeitureMethods[key], id: key }));
+                .map(key => ({ value: vm.forfeitureMethods[key], Id: key }));
             return forfeitureMethodForEditDropdown;
         }
         vm.getVestingPeriodOptions = function () {
@@ -208,7 +210,8 @@
                 vestingPeriod: rowEntity.vestingPeriod === "--ALL--" ? null : rowEntity.vestingPeriod,
                 awardType: rowEntity.awardType === "--ALL--" ? null : rowEntity.awardType,
                 asOfDate: rowEntity.asOfDate,
-                forfeitureExperiencePercentage: rowEntity.forfeitureExperiencePercentage
+                forfeitureExperiencePercentage: rowEntity.forfeitureExperiencePercentage,
+                forfeitureMethod: vm.forfeitureMethodsReverse[rowEntity.forfeitureMethod]
             }
             var savePromise = accountingSvc.updateEstimatedForfeitureRate(taxEntity);
             savePromise.then(function (result) {
