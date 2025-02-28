@@ -84,6 +84,8 @@
         vm.loadDropDownFiscalPeriodWithAll =  function () {
             var promise = accountingGatewaySvc.getFiscalPeriodsListPromise();
             promise.then(function (data) {
+
+                vm.fiscalPeriodList = [];
                 for (var i = 0; i < data.length; i++) {
                     var period = data[i];
                     vm.fiscalPeriodList.push({ id: period.id, value: period.fiscalPeriodCode + " - " + period.fiscalPeriodFrequency })
