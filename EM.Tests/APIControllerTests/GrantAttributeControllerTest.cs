@@ -324,8 +324,7 @@ namespace EM.Tests.APIControllerTests
                 .Be(0);
         }
 
-        // TODO: This is temporary removed from UnitTest because of the dependency on the database. Re-enable it once the database dependency is removed.
-        //[Trait("TestCategory", "UnitTest")]
+        [Trait("TestCategory", "UnitTest")]
         [Fact]
         public async Task UpdateGrantAttributeAsync_Test()
         {
@@ -380,8 +379,7 @@ namespace EM.Tests.APIControllerTests
                 .Be(0);
         }
 
-        // TODO: This is temporary removed from UnitTest because of the dependency on the database. Re-enable it once the database dependency is removed.
-        //[Trait("TestCategory", "UnitTest")]
+        [Trait("TestCategory", "UnitTest")]
         [Fact]
         public async Task UpdateGrantAttributeAsync_Invalid_Test()
         {
@@ -419,8 +417,7 @@ namespace EM.Tests.APIControllerTests
                 .Be(InvalidCreateParam);
         }
 
-        // TODO: This is temporary removed from UnitTest because of the dependency on the database. Re-enable it once the database dependency is removed.
-        //[Trait("TestCategory", "UnitTest")]
+        [Trait("TestCategory", "UnitTest")]
         [Fact]
         public async Task DeleteGrantAttributeAsync_Test()
         {
@@ -447,8 +444,7 @@ namespace EM.Tests.APIControllerTests
                 .Be(0);
         }
 
-        // TODO: This is temporary removed from UnitTest because of the dependency on the database. Re-enable it once the database dependency is removed.
-        //[Trait("TestCategory", "UnitTest")]
+        [Trait("TestCategory", "UnitTest")]
         [Fact]
         public async Task DeleteGrantAttributeAsync_Invalid_Test()
         {
@@ -474,8 +470,7 @@ namespace EM.Tests.APIControllerTests
                 .Be(0);
         }
 
-        // TODO: This is temporary removed from UnitTest because of the dependency on the database. Re-enable it once the database dependency is removed.
-        //[Trait("TestCategory", "UnitTest")]
+        [Trait("TestCategory", "UnitTest")]
         [Fact]
         public async Task GetGrantAttributeById_Test()
         {
@@ -515,8 +510,7 @@ namespace EM.Tests.APIControllerTests
             result.Should().NotBeNull();
         }
 
-        // TODO: This is temporary removed from UnitTest because of the dependency on the database. Re-enable it once the database dependency is removed.
-        //[Trait("TestCategory", "UnitTest")]
+        [Trait("TestCategory", "UnitTest")]
         [Fact]
         public async Task GetGrantAttributeForAutocomplete_Test()
         {
