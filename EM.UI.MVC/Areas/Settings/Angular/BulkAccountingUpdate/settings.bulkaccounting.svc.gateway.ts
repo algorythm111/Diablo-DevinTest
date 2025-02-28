@@ -59,6 +59,11 @@
             return servicePeriodOverrideResource.set(servicePeriodOverrides).$promise;
         }
 
+        public deleteServicePeriodOverridesPromise(servicePeriodOverridesToDelete) {
+            const deleteServicePeriodOverrideResource = this.gatewaySvc.createResourceWithParams(this.bulkAccountingUrl + '/ServicePeriodOverridesDelete');
+            return deleteServicePeriodOverrideResource.save(servicePeriodOverridesToDelete).$promise;
+        }
+
         public loadParticipantAttributes() {
             const loadParticipantAttributesPromise = this.gatewaySvc.createResource(this.bulkAccountingUrl + '/LoadParticipantAttribute');
             return loadParticipantAttributesPromise.query().$promise;

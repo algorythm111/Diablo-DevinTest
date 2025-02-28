@@ -131,6 +131,27 @@ namespace EM.Tests.APIControllerTests
 
         [Trait("TestCategory", "IntegrationTest")]
         [Fact]
+        public async Task DeleteServicePeriodOverridesAsync_Test()
+        {
+            //Arrange
+            var sut = GenerateBulkAccountingUpdateController();
+            List<long> overrideIds = new List<long> { 1, 2 };
+
+            //Act
+            var deleteServicePeriodOverrideResponse = await sut.DeleteServicePeriodOverridesAsync(overrideIds);
+
+            //Assert
+            deleteServicePeriodOverrideResponse.Should().BeAssignableTo<HttpResponseMessage>();
+            deleteServicePeriodOverrideResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+            var deleteServicePeriodOverrideResult = JsonConvert.DeserializeObject<SaveResult>(await deleteServicePeriodOverrideResponse.Content.ReadAsStringAsync());
+
+            deleteServicePeriodOverrideResult.Should().NotBeNull();
+            deleteServicePeriodOverrideResult.Successful.Should().BeTrue();
+            deleteServicePeriodOverrideResult.Errors.Count.Should().Be(0);
+        }
+
+        [Trait("TestCategory", "IntegrationTest")]
+        [Fact]
         public async Task UpdateExpenseOverridesAsync_Test()
         {
             //Arrange

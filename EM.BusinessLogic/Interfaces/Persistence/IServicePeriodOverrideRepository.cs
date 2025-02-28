@@ -1,0 +1,35 @@
+﻿using EM.BusinessLogic.BulkAccountingUpdate.Override;
+using EM.BusinessLogic.Interfaces.Results;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+
+namespace EM.BusinessLogic.Interfaces.Persistence
+{
+    public interface IServicePeriodOverrideRepository
+    {
+        /// <summary>
+        /// Create Service Override for selected grants
+        /// </summary>
+        /// <param name="servicePeriodOverride"></param>
+        /// <param name="userId"></param>
+        /// <returns></returns>
+        Task<ISaveResult> CreateServiceOverridesAsync(IList<ServicePeriod> servicePeriodOverride, int userId, int companyId);
+
+        /// <summary>
+        /// Fetch all service-period override data from database based on company, awards, & options And return to client.
+        /// </summary>
+        /// <param name="companyId"></param>
+        /// <param name="awardIds"></param>
+        /// <param name="optionIds"></param>
+        /// <returns><list type="ServicePeriod"</returns>
+        Task<IList<ServicePeriod>> GetServicePeriodOverridesAsync(long companyId, long[] awardIds, long[] optionIds);
+
+        /// <summary>
+        /// Deletes the selected service period override(s)
+        /// </summary>
+        /// <param name="overrideIds"></param>
+        /// <param name="companyId"></param>
+        /// <returns></returns>
+        Task<ISaveResult> DeleteServicePeriodOverridesAsync(List<long> overrideIds, long companyId);
+    }
+}
