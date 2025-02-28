@@ -11,7 +11,7 @@ namespace EM.BusinessLogic.Interfaces
     /// <summary>
     /// Expose the contract for working with grant database operation.
     /// </summary>
-    public interface IGrantInfoRepository
+    public interface IGrantRepository
     {
         /// <summary>
         /// Returns all the grantInfo details of the selected grants.
@@ -31,7 +31,7 @@ namespace EM.BusinessLogic.Interfaces
         /// <param name="optionIds"></param>
         /// <param name="userId"></param>
         /// <returns></returns>
-        Task<ISaveResult> UpdateGrantInfoAsync(int companyId, BulkGrantInfoToUpdate bulkGrantInfoToUpdate, List<long> awardIds, List<long> optionIds,int userId);
+        Task<ISaveResult> UpdateGrantInfoAsync(int companyId, BulkGrantInfoToUpdate bulkGrantInfoToUpdate, List<long> awardIds, List<long> optionIds, int userId);
 
     }
 }

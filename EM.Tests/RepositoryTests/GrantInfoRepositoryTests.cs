@@ -94,9 +94,9 @@ namespace EM.Tests.RepositoryTests
             result[1].AmortizationMethod.Should().Be("Graded");
         }
 
-        private static GrantInfoRepository CreateSubjectUnderTest(IOracleContext oracleContext = null, IFeatureRepository featureRepository = null, IFieldLevelRestrictionFilterRepository fieldLevelRestrictionFilterRepository = null)
+        private static GrantRepository CreateSubjectUnderTest(IOracleContext oracleContext = null, IFeatureRepository featureRepository = null, IFieldLevelRestrictionFilterRepository fieldLevelRestrictionFilterRepository = null)
         {
-            return new GrantInfoRepository(oracleContext, featureRepository, fieldLevelRestrictionFilterRepository);
+            return new GrantRepository(oracleContext, featureRepository, fieldLevelRestrictionFilterRepository);
         }
     }
 }

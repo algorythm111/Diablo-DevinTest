@@ -17,15 +17,13 @@ using System.Threading.Tasks;
 
 namespace EM.Entities.Repositories
 {
-    public class GrantInfoRepository : SessionInfoRepository, IGrantInfoRepository
+    public class GrantRepository : SessionInfoRepository, IGrantRepository
     {
-        private readonly IFeatureRepository _featureRepository;
         private readonly IFieldLevelRestrictionFilterRepository _fieldLevelRestrictionFilterRepository;
 
-        public GrantInfoRepository(IOracleContext dbContext, IFeatureRepository featureRepository , IFieldLevelRestrictionFilterRepository fieldLevelRestrictionFilterRepository)
+        public GrantRepository(IOracleContext dbContext, IFeatureRepository featureRepository , IFieldLevelRestrictionFilterRepository fieldLevelRestrictionFilterRepository)
             : base(dbContext)
         {
-            _featureRepository = featureRepository;
             _fieldLevelRestrictionFilterRepository = fieldLevelRestrictionFilterRepository;
 
         }
