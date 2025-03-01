@@ -266,6 +266,7 @@ namespace EM.Services
             collection.AddScoped<IGrantCancellationRepository, GrantCancellationRepository>();
             collection.AddScoped<IExpenseOverrideRepository, ExpenseOverrideRepository>();
             collection.AddScoped<IServicePeriodOverrideRepository, ServicePeriodOverrideRepository>();
+            collection.AddScoped<IFairValueOverrideRepository, FairValueOverrideRepository>();
 
 
 

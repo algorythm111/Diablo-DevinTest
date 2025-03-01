@@ -40,6 +40,16 @@
                         currentContext.set('SETTINGS.BULKACCOUNTINGUPDATE.SERVICEPERIODOVERRIDES');
                     }
                 });
+
+            this.$stateProvider.state("fairValueOverride",
+                {
+                    url: "/fairValueOverride",
+                    templateUrl: '/EM/Areas/Settings/Angular/BulkAccountingUpdate/FairValueOverrides/settings.bulkaccounting.fairvalueoverride.tmpl.list.html',
+                    controller: "fairValueOverrideController as ctrl",
+                    onEnter: function () {
+                        currentContext.set('SETTINGS.BULKACCOUNTINGUPDATE.FAIRVALUEOVERRIDES');
+                    }
+                });
             this.$stateProvider.state("cancellationExpenseTreatment",
                 {
                     url: "/cancellationExpenseTreatment",

@@ -150,5 +150,14 @@ namespace EM.BusinessLogic.Interfaces
         /// <param name="companyId"></param>
         /// <returns></returns>
         Task<ISaveResult> DeleteServicePeriodOverridesAsync(long[] overrideIds, long companyId);
+
+        /// <summary>
+        /// Get all fair value override data from repository based on company, awards, & options And return to client.
+        /// </summary>
+        /// <param name="companyId"></param>
+        /// <param name="awardIds"></param>
+        /// <param name="optionIds"></param>
+        /// <returns><list type="FairValueOverride"</returns>
+        Task<IList<FairValueOverride>> GetFairValueOverridesAsync(long companyId, long[] awardIds, long[] optionIds);
     }
 }

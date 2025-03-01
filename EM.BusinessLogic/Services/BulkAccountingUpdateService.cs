@@ -22,13 +22,16 @@ namespace EM.BusinessLogic.Services
         private readonly IExpenseOverrideRepository _expenseOverrideRepository;
         private readonly IGrantCancellationRepository _grantCancellationRepo;
         private readonly IServicePeriodOverrideRepository _servicePeriodOverrideRepository;
+        private readonly IFairValueOverrideRepository _fairValueOverrideRepository;
 
-        public BulkAccountingUpdateService(IBulkAccountingUpdateRepository bulkAccountingUpdateRepository, IExpenseOverrideRepository expenseOverrideRepository, IGrantCancellationRepository grantCancellationRepo, IServicePeriodOverrideRepository servicePeriodOverrideRepository)
+        public BulkAccountingUpdateService(IBulkAccountingUpdateRepository bulkAccountingUpdateRepository, IExpenseOverrideRepository expenseOverrideRepository, 
+            IGrantCancellationRepository grantCancellationRepo,IServicePeriodOverrideRepository servicePeriodOverrideRepository, IFairValueOverrideRepository fairValueOverrideRepository)
         {
             _bulkAccountingUpdateRepository = bulkAccountingUpdateRepository;
             _expenseOverrideRepository = expenseOverrideRepository;
             _grantCancellationRepo = grantCancellationRepo;
             _servicePeriodOverrideRepository = servicePeriodOverrideRepository;
+            _fairValueOverrideRepository = fairValueOverrideRepository;
         }
 
         // Service Period Override Methods
@@ -147,6 +150,14 @@ namespace EM.BusinessLogic.Services
         {
             var result = await _bulkAccountingUpdateRepository.UpdateGrantInfoAsync(companyId, bulkGrantInfoToUpdate, awardIds, optionIds);
             return result;
+        }
+
+        // Fair value Override Methods
+        /// <inheritdoc cref="IBulkAccountingUpdateService.GetFairValueOverridesAsync"/>
+        [Trace]
+        public Task<IList<FairValueOverride>> GetFairValueOverridesAsync(long companyId, long[] awardIds, long[] optionIds)
+        {
+            return _fairValueOverrideRepository.GetFairValueOverridesAsync(companyId, awardIds, optionIds);
         }
     }
 }

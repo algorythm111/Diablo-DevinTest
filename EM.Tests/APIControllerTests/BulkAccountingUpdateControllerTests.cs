@@ -227,6 +227,29 @@ namespace EM.Tests.APIControllerTests
             deleteExpenseOverrideResult.Errors.Count.Should().Be(0);
         }
 
+        [Trait("TestCategory", "IntegrationTest")]
+        [Fact]
+        public async Task GetFairValueOverridesAsync_Test()
+        {
+            //Arrange.
+            var sut = GenerateBulkAccountingUpdateController();
+            var inputData = new OverrideRequest
+            {
+                AwardIds = { 7848172 },
+                OptionIds = { 9174188 }
+            };
+
+            //Act
+            var response = await sut.GetFairValueOverridesAsync(inputData);
+
+            //Assert
+            response.Should().BeAssignableTo<HttpResponseMessage>();
+            response.StatusCode.Should().Be(HttpStatusCode.OK);
+
+            var fairValueOverride = JsonConvert.DeserializeObject<MetaData<List<FairValueDTO>>>(await response.Content.ReadAsStringAsync());
+            fairValueOverride.Should().NotBeNull();
+        }
+
         private BulkAccountingUpdateController GenerateBulkAccountingUpdateController(IBulkAccountingUpdateService bulkAccountingUpdateService = null, MaskingHelper maskingHelper = null)
         {
             string sUId = string.Empty;

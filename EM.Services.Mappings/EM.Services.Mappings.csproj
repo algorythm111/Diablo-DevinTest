@@ -171,6 +171,7 @@
     <Compile Include="FromDTO\BulkAccountingUpdate\FromBulkCancellationExpenseTreatmentUpdateDTOProfile.cs" />
     <Compile Include="FromDTO\BulkAccountingUpdate\Overrides\FromBulkExpenseOverrideDeleteDTOProfile.cs" />
     <Compile Include="FromDTO\BulkAccountingUpdate\Overrides\FromBulkExpenseOverrideDTOProfile.cs" />
+    <Compile Include="FromDTO\BulkAccountingUpdate\Overrides\FromFairValueDTOProfile.cs" />
     <Compile Include="FromDTO\BulkAccountingUpdate\Overrides\FromServicePeriodDTOProfile.cs" />
     <Compile Include="FromDTO\Common\FromAddressDTOProfile.cs" />
     <Compile Include="FromDTO\Common\FromContactInfoDTOProfile.cs" />
@@ -236,6 +237,7 @@
     <Compile Include="ToDTO\BulkAccountingUpdate\Override\ToBulkExpenseOverrideDTOProfile.cs" />
     <Compile Include="ToDTO\BulkAccountingUpdate\Override\ToBulkGrantInfoDTOProfile.cs" />
     <Compile Include="ToDTO\BulkAccountingUpdate\Override\ToCancellationExpenseTreatmentDTOProfile.cs" />
+    <Compile Include="ToDTO\BulkAccountingUpdate\Override\ToFairValueDTOProfile.cs" />
     <Compile Include="ToDTO\BulkAccountingUpdate\Override\ToServicePeriodDTOProfile.cs" />
     <Compile Include="ToDTO\Connectors\ToTransferErrorRowsDTOProfile.cs" />
     <Compile Include="ToDTO\CustomImports\ToCustomImportLayoutDTOProfile.cs" />

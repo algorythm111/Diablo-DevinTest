@@ -34,8 +34,8 @@
                         <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('SETTINGS.BULKACCOUNTINGUPDATE.EXPENSEOVERRIDE') > 0">
                             <a href="#" role="tab" ui-sref="expenseOverride" ui-sref-active="tab-title-active">{{headerCtrl.expenseOverridePageName}}</a>
                         </li>
-                        <li role="presentation">
-                            <a href="#" role="tab" ui-sref="" ui-sref-active="tab-title-active">{{headerCtrl.fairValueOverridesPageName}}</a>
+                        <li role="presentation" ng-if="headerCtrl.fairValueOverridesIsAccessible">
+                            <a href="#" role="tab" ui-sref="fairValueOverride" ui-sref-active="tab-title-active">{{headerCtrl.fairValueOverridesPageName}}</a>
                         </li>
                         <li role="presentation">
                             <a href="#" role="tab" ui-sref="" ui-sref-active="tab-title-active">{{headerCtrl.forfeitureValueOverrides}}</a>

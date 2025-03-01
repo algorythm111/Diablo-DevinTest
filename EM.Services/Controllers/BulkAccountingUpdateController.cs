@@ -280,7 +280,7 @@ namespace EM.Services.Controllers
         public async Task<HttpResponseMessage> DeleteServicePeriodOverridesAsync([FromBody] long[] overrideIds)
         {
             var deleteServicePeriodResult = await _bulkAccountingUpdateService.DeleteServicePeriodOverridesAsync(overrideIds, SessionVars.CompanyID);
-            return CreateResponseFromResult(deleteServicePeriodResult); 
+            return CreateResponseFromResult(deleteServicePeriodResult);
         }
         /// <summary>
         /// Get all cancellation expense treatment data based on company, awards, and options And return to client.
@@ -394,6 +394,24 @@ namespace EM.Services.Controllers
             var deleteExpenseOverrides = Mapper.Map<IList<BulkExpenseOverrideDelete>>(deleteExpenseOverridesDTO);
             var deleteExpenseOverrideResult = await _bulkAccountingUpdateService.DeleteExpenseOverridesAsync(deleteExpenseOverrides, SessionVars.CompanyID);
             return CreateResponseFromResult(deleteExpenseOverrideResult);
+        }
+
+        [HttpPost]
+        [Route("FairValueOverridesList")]
+        [ResponseType(typeof(MetaData<IList<FairValueDTO>>))]
+        [Trace]
+        public async Task<HttpResponseMessage> GetFairValueOverridesAsync([FromBody] OverrideRequest request)
+        {
+            long[] awardIds = request.AwardIds.ToArray();
+            long[] optionIds = request.OptionIds.ToArray();
+
+            var fairValueOverrides = await _bulkAccountingUpdateService.GetFairValueOverridesAsync(SessionVars.CompanyID, awardIds, optionIds);
+            var fairValueOverridesAsResponse = Mapper.Map<IList<FairValueDTO>>(fairValueOverrides);
+
+            _maskingHelper.FetchConfiguration(SessionVars.CompanyID, SessionVars.UserID);
+            _maskingHelper.Mask<IList<FairValueDTO>>(fairValueOverridesAsResponse);
+
+            return Request.CreateResponseMessage(fairValueOverridesAsResponse);
         }
     }
 }
