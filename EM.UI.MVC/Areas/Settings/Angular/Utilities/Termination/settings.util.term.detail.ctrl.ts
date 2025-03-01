@@ -108,7 +108,6 @@
 
         $onInit = () => {
             this.uiAlertsService.clearAlerts();
-
             if (this.$localStorage.userProfileLocal.showPIU) {
                 this.options.awardTypes.push("PIU");
             }
@@ -223,9 +222,7 @@
             }
 
             // TODO the 'required' validation isn't working for multi-selects, thus using this workaround
-            if (!Array.isArray(this.termRule.awardTypes) || !this.termRule.awardTypes.length
-                || !Array.isArray(this.termRule.plans) || !this.termRule.plans.length
-                || !Array.isArray(this.termRule.terminationReasons) || !this.termRule.terminationReasons.length) {
+            if (!Array.isArray(this.termRule.awardTypes) || !this.termRule.awardTypes.length || !Array.isArray(this.termRule.plans) || !this.termRule.plans.length) {
                 this.uiAlertsService.danger("Please select at least one grant type, plan and termination reason.");
                 return;
             }

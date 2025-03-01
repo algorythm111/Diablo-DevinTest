@@ -101,10 +101,8 @@
                     grantType: expenseOverriderow.grantType,
                     asOfDate: expenseOverriderow.asOfDate
                 }));
-            const confirmationText = `Do you want to proceed with Delete?
-            Click Ok to proceed or cancel to return.`;
 
-            this.$confirm({text: confirmationText, title: `Confirm Delete`}, { size: 'sm' }).then(() => {
+            this.$confirm({ text: "Do you want to proceed with Delete?", title: `Confirm Delete`}, { size: 'sm' }).then(() => {
                 const deleteExpenseOverridePromise = this.bulkAccountingService.deleteExpenseOverrides(expenseOverridesToDelete);
                 deleteExpenseOverridePromise.then((result) => {
                     if (result.successful) {
