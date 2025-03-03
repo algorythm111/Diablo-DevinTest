@@ -22,6 +22,7 @@ namespace EM.Tests.BusinessLogicTests.BulkAccountingUpdate
         private const int USER_ID = 1;
         private readonly IBulkAccountingUpdateRepository _bulkAccountingUpdateRepository;
         private readonly IExpenseOverrideRepository _expenseOverrideRepository;
+        private readonly IServicePeriodOverrideRepository _servicePeriodOverrideRepository;
         private readonly IGrantCancellationRepository _grantCancellationRepository;
         private readonly IGrantRepository _grantRepository;
         private IList<BulkExpenseOverride> _bulkExpenseOverrideToUpdate;
@@ -34,6 +35,7 @@ namespace EM.Tests.BusinessLogicTests.BulkAccountingUpdate
             _bulkAccountingUpdateRepository = Substitute.For<IBulkAccountingUpdateRepository>();
             _grantCancellationRepository = Substitute.For<IGrantCancellationRepository>();
             _grantRepository = Substitute.For<IGrantRepository>();
+            _servicePeriodOverrideRepository = Substitute.For<IServicePeriodOverrideRepository>();
         }
         [Fact]
         public async Task GetExpenseOverride_Test()
@@ -68,10 +70,10 @@ namespace EM.Tests.BusinessLogicTests.BulkAccountingUpdate
         public async Task GetServicePeriodOverridesAsync_Test()
         {
             //Arrange
-            var sut = CreateSubjectUnderTest(_bulkAccountingUpdateRepository, _expenseOverrideRepository);
+            var sut = CreateSubjectUnderTest(_bulkAccountingUpdateRepository, _expenseOverrideRepository, _grantCancellationRepository, _servicePeriodOverrideRepository);
 
             // Mock
-            _bulkAccountingUpdateRepository.GetServicePeriodOverridesAsync(Arg.Any<long>(), Arg.Any<long[]>(), Arg.Any<long[]>())
+            _servicePeriodOverrideRepository.GetServicePeriodOverridesAsync(Arg.Any<long>(), Arg.Any<long[]>(), Arg.Any<long[]>())
                                         .Returns(new List<ServicePeriod>());
 
             //Act
@@ -98,6 +100,22 @@ namespace EM.Tests.BusinessLogicTests.BulkAccountingUpdate
             result.Should().NotBeNull();
         }
 
+
+        [Fact]
+        public async Task DeleteServicePeriodOverridesAsync_Test()
+        {
+            //Arrange
+            var sut = CreateSubjectUnderTest(_bulkAccountingUpdateRepository, _expenseOverrideRepository, _grantCancellationRepository, _servicePeriodOverrideRepository);
+
+            //Mock
+            _servicePeriodOverrideRepository.DeleteServicePeriodOverridesAsync(Arg.Any<long[]>(), Arg.Any<long>()).Returns(new SaveResult());
+
+            //Act
+            var deleteServicePeriodOverrideResult = await sut.DeleteServicePeriodOverridesAsync(Arg.Any<long[]>(), AAA_DEMO_COMPANY_COMPANY_ID);
+
+            //Assert
+            deleteServicePeriodOverrideResult.Should().NotBeNull();
+        }
 
         [Fact]
         public async Task UpdateExpenseOverridesAsync_Test()
@@ -135,9 +153,9 @@ namespace EM.Tests.BusinessLogicTests.BulkAccountingUpdate
             deleteExpenseOverrideResult.Errors.Count.Should().Be(0);
         }
 
-        private static BulkAccountingUpdateService CreateSubjectUnderTest(IBulkAccountingUpdateRepository bulkAccountingUpdateRepository = null, IExpenseOverrideRepository expenseOverrideRepository = null, IGrantCancellationRepository grantCancellationRepository = null, IGrantRepository grantRepository = null)
+        private static BulkAccountingUpdateService CreateSubjectUnderTest(IBulkAccountingUpdateRepository bulkAccountingUpdateRepository = null, IExpenseOverrideRepository expenseOverrideRepository = null, IGrantCancellationRepository grantCancellationRepository = null, IGrantRepository grantRepository = null, IServicePeriodOverrideRepository servicePeriodOverrideRepository = null)
         {
-            return new BulkAccountingUpdateService(bulkAccountingUpdateRepository, expenseOverrideRepository, grantCancellationRepository, grantRepository);
+            return new BulkAccountingUpdateService(bulkAccountingUpdateRepository, expenseOverrideRepository, grantCancellationRepository, grantRepository, servicePeriodOverrideRepository);
         }
     }
 }

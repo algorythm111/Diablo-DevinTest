@@ -718,6 +718,7 @@
     <Compile Include="RepositoryTests\SearchRepositoryTests.cs" />
     <Compile Include="RepositoryTests\Section16RepositoryTests.cs" />
     <Compile Include="RepositoryTests\SecuritiesRepositoryTest.cs" />
+    <Compile Include="RepositoryTests\ServicePeriodOverrideRepositoryTests.cs" />
     <Compile Include="RepositoryTests\SiteRepositoryTests.cs" />
     <Compile Include="RepositoryTests\NotificationRepositoryTests.cs" />
     <Compile Include="RepositoryTests\TokenStoreRepositoryTests.cs" />

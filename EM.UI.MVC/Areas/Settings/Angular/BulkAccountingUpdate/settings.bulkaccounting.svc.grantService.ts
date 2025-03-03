@@ -112,6 +112,10 @@
             return this.bulkAccountingGateway.createServicePeriodOverrides(servicePeriodOverrides);
         }
 
+        public deleteServicePeriodOverridesPromise(servicePeriodOverridesToDelete) {
+            return this.bulkAccountingGateway.deleteServicePeriodOverridesPromise(servicePeriodOverridesToDelete);
+        }
+
         public getGrantInfo(grantIds) {
             const getGrantInfoPromise = this.bulkAccountingGateway.getGrantInfo(grantIds);
             return getGrantInfoPromise;

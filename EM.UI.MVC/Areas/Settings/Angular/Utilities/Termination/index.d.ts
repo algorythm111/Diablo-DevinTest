@@ -1,9 +1,8 @@
 interface ITerminationRule {
     id: number;
-    terminationRuleName: string;
     plans: LookupValue[];
     qualifications: Criteria[][];
-    terminationReasons: LookupValue[];
+    terminationReason: LookupValue;
     awardTypes: string[];
     action: { id: number, value: string };
 }

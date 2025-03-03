@@ -143,5 +143,13 @@ namespace EM.BusinessLogic.Interfaces
         /// <param name="companyId"></param>
         /// <returns></returns>
         Task<ISaveResult> DeleteExpenseOverridesAsync(IList<BulkExpenseOverrideDelete> deleteExpenseOverrides, long companyId);
+
+        /// <summary>
+        /// Deletes the selected service period override(s)
+        /// </summary>
+        /// <param name="overrideIds"></param>
+        /// <param name="companyId"></param>
+        /// <returns></returns>
+        Task<ISaveResult> DeleteServicePeriodOverridesAsync(long[] overrideIds, long companyId);
     }
 }

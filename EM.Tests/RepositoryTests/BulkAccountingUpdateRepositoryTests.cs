@@ -200,6 +200,134 @@ namespace EM.Tests.RepositoryTests
                 .Should()
                 .Be(4);
         }
+                    SERVICEPERIODENDDATE = systemDate,
+                    RECOGNIZEUNAMTEXP = "Y",
+                    AWARDTYPE = "O"
+                },
+                new EMS_SERVICE_PERIOD_OVERRIDE
+                {
+                    SERVICEPERIODOVERRIDEID = 3,
+                    AWARDID = 3,
+                    ASOFDATE = systemDate,
+                    SERVICEPERIODBEGINDATE = systemDate,
+                    SERVICEPERIODENDDATE = systemDate,
+                    RECOGNIZEUNAMTEXP = "Y",
+                    AWARDTYPE = "O"
+                },
+                new EMS_SERVICE_PERIOD_OVERRIDE
+                {
+                    SERVICEPERIODOVERRIDEID = 4,
+                    AWARDID = 1,
+                    ASOFDATE = systemDate,
+                    SERVICEPERIODBEGINDATE = systemDate,
+                    SERVICEPERIODENDDATE = systemDate,
+                    RECOGNIZEUNAMTEXP = "N",
+                    AWARDTYPE ="R"
+                },
+                new EMS_SERVICE_PERIOD_OVERRIDE
+                {
+                    SERVICEPERIODOVERRIDEID = 5,
+                    AWARDID = 4,
+                    ASOFDATE = systemDate,
+                    SERVICEPERIODBEGINDATE = systemDate,
+                    SERVICEPERIODENDDATE = systemDate,
+                    RECOGNIZEUNAMTEXP = "Y",
+                    AWARDTYPE = "R"
+                },
+                new EMS_SERVICE_PERIOD_OVERRIDE
+                {
+                    SERVICEPERIODOVERRIDEID = 6,
+                    AWARDID = 5,
+                    ASOFDATE = systemDate,
+                    SERVICEPERIODBEGINDATE = systemDate,
+                    SERVICEPERIODENDDATE = systemDate,
+                    RECOGNIZEUNAMTEXP = "Y",
+                    AWARDTYPE = "R"
+                }
+            });
+
+
+            // Act
+            var result = await sut.GetServicePeriodOverridesAsync(AAA_DEMO_COMPANY_COMPANY_ID, awardIds, optionIds);
+
+            // Assert.
+
+            result.Count
+                .Should()
+                .Be(6);
+
+            result.Count(x => x.UnamortizedExpense.ToUpper().Equals("N"))
+                .Should()
+                .Be(2);
+
+            result.Count(x => x.UnamortizedExpense.ToUpper().Equals("Y"))
+                .Should()
+                .Be(4);
+        }
+                    SERVICEPERIODENDDATE = systemDate,
+                    RECOGNIZEUNAMTEXP = "Y",
+                    AWARDTYPE = "O"
+                },
+                new EMS_SERVICE_PERIOD_OVERRIDE
+                {
+                    SERVICEPERIODOVERRIDEID = 3,
+                    AWARDID = 3,
+                    ASOFDATE = systemDate,
+                    SERVICEPERIODBEGINDATE = systemDate,
+                    SERVICEPERIODENDDATE = systemDate,
+                    RECOGNIZEUNAMTEXP = "Y",
+                    AWARDTYPE = "O"
+                },
+                new EMS_SERVICE_PERIOD_OVERRIDE
+                {
+                    SERVICEPERIODOVERRIDEID = 4,
+                    AWARDID = 1,
+                    ASOFDATE = systemDate,
+                    SERVICEPERIODBEGINDATE = systemDate,
+                    SERVICEPERIODENDDATE = systemDate,
+                    RECOGNIZEUNAMTEXP = "N",
+                    AWARDTYPE ="R"
+                },
+                new EMS_SERVICE_PERIOD_OVERRIDE
+                {
+                    SERVICEPERIODOVERRIDEID = 5,
+                    AWARDID = 4,
+                    ASOFDATE = systemDate,
+                    SERVICEPERIODBEGINDATE = systemDate,
+                    SERVICEPERIODENDDATE = systemDate,
+                    RECOGNIZEUNAMTEXP = "Y",
+                    AWARDTYPE = "R"
+                },
+                new EMS_SERVICE_PERIOD_OVERRIDE
+                {
+                    SERVICEPERIODOVERRIDEID = 6,
+                    AWARDID = 5,
+                    ASOFDATE = systemDate,
+                    SERVICEPERIODBEGINDATE = systemDate,
+                    SERVICEPERIODENDDATE = systemDate,
+                    RECOGNIZEUNAMTEXP = "Y",
+                    AWARDTYPE = "R"
+                }
+            });
+
+
+            // Act
+            var result = await sut.GetServicePeriodOverridesAsync(AAA_DEMO_COMPANY_COMPANY_ID, awardIds, optionIds);
+
+            // Assert.
+
+            result.Count
+                .Should()
+                .Be(6);
+
+            result.Count(x => x.UnamortizedExpense.ToUpper().Equals("N"))
+                .Should()
+                .Be(2);
+
+            result.Count(x => x.UnamortizedExpense.ToUpper().Equals("Y"))
+                .Should()
+                .Be(4);
+        }
         private static BulkAccountingUpdateRepository CreateSubjectUnderTest(IOracleContext oracleContext = null, IFeatureRepository featureRepository = null, IFieldLevelRestrictionFilterRepository fieldLevelRestrictionFilterRepository = null)
         {
             return new BulkAccountingUpdateRepository(oracleContext, featureRepository, fieldLevelRestrictionFilterRepository);

@@ -21,56 +21,41 @@ namespace EM.BusinessLogic.Services
         private readonly IBulkAccountingUpdateRepository _bulkAccountingUpdateRepository;
         private readonly IExpenseOverrideRepository _expenseOverrideRepository;
         private readonly IGrantCancellationRepository _grantCancellationRepo;
+        private readonly IServicePeriodOverrideRepository _servicePeriodOverrideRepository;
         private readonly IGrantRepository _grantRepo;
 
-        public BulkAccountingUpdateService(IBulkAccountingUpdateRepository bulkAccountingUpdateRepository, IExpenseOverrideRepository expenseOverrideRepository, IGrantCancellationRepository grantCancellationRepo, IGrantRepository grantRepo)
+        public BulkAccountingUpdateService(IBulkAccountingUpdateRepository bulkAccountingUpdateRepository, IExpenseOverrideRepository expenseOverrideRepository, IGrantCancellationRepository grantCancellationRepo, IServicePeriodOverrideRepository servicePeriodOverrideRepository, IGrantRepository grantRepo))
         {
             _bulkAccountingUpdateRepository = bulkAccountingUpdateRepository;
             _expenseOverrideRepository = expenseOverrideRepository;
             _grantCancellationRepo = grantCancellationRepo;
+            _servicePeriodOverrideRepository = servicePeriodOverrideRepository;
             _grantRepo = grantRepo;
         }
 
-        /// <inheritdoc cref="IBulkAccountingUpdateService.AwardAndOptionsListAsync"/>
-
+        // Service Period Override Methods
+        /// <inheritdoc cref="IBulkAccountingUpdateService.GetServicePeriodOverridesAsync"/>
         [Trace]
-        public async Task<List<IAward>> AwardAndOptionsListAsync(int userId, int companyId, int pageSize, int grantsLoaded, int awardsLoaded,
-               Dictionary<string, List<string>> filters, DateTime asOfDate, string sortColumn = "Id", bool sortDescending = false, bool loadAll = false)
+        public Task<IList<ServicePeriod>> GetServicePeriodOverridesAsync(long companyId, long[] awardIds, long[] optionIds)
         {
-            var awards = await _bulkAccountingUpdateRepository.AwardAndOptionsListAsync(userId, companyId, pageSize, grantsLoaded, awardsLoaded,
-              filters, asOfDate, sortColumn, sortDescending, loadAll);
-            return awards;
-        }
-        /// <inheritdoc cref="IBulkAccountingUpdateService.CountAllRestrictedAwardsAsync"/>
-        [Trace]
-        public async Task<int> CountAllRestrictedAwardsAsync(int userId, int companyId, Dictionary<string, List<string>> filters)
-        {
-            var count = await _bulkAccountingUpdateRepository.CountAllRestrictedAwardsAsync(userId, companyId, filters);
-            return count;
-        }
-        /// <inheritdoc cref="IBulkAccountingUpdateService.CountAllOptionsAsync"/> 
-        [Trace]
-        public async Task<int> CountAllOptionsAsync(int userId, int companyId, Dictionary<string, List<string>> filters)
-        {
-            var count = await _bulkAccountingUpdateRepository.CountAllOptionsAsync(userId, companyId, filters);
-            return count;
-        }
-        /// <inheritdoc cref="IBulkAccountingUpdateService.GetExperienceGroupAsync"/>
-        [Trace]
-        public async Task<BulkAccounting> GetExperienceGroupAsync(int companyId)
-        {
-            var experienceGroups = await _bulkAccountingUpdateRepository.GetExperienceGroupAsync(companyId);
-
-            return experienceGroups;
+            return _servicePeriodOverrideRepository.GetServicePeriodOverridesAsync(companyId, awardIds, optionIds);
         }
 
-        /// <inheritdoc cref="IBulkAccountingUpdateService.GetGrantInfo"/>
-        public async Task<IList<BulkGrantInfo>> GetGrantInfo(long companyID, List<long> awardIds, List<long> optionIds)
+        /// <inheritdoc cref="IBulkAccountingUpdateService.DeleteServicePeriodOverridesAsync"/>
+        [Trace]
+        public async Task<ISaveResult> DeleteServicePeriodOverridesAsync(long[] overrideIds, long companyId)
         {
-            var grantInfo = await _grantRepo.GetGrantInfo(companyID, awardIds, optionIds);
-            return grantInfo;
+            return await _servicePeriodOverrideRepository.DeleteServicePeriodOverridesAsync(overrideIds, companyId);
         }
 
+        /// <inheritdoc cref="IBulkAccountingUpdateService.CreateServiceOverridesAsync"/>
+        [Trace]
+        public async Task<ISaveResult> CreateServiceOverridesAsync(IList<ServicePeriod> servicePeriodOverride, int userId, int companyId)
+        {
+            return await _servicePeriodOverrideRepository.CreateServiceOverridesAsync(servicePeriodOverride, userId, companyId);
+        }
+
+        // Expense Override Methods
         /// <inheritdoc cref="IBulkAccountingUpdateService.GetExpenseOverrides"/>
         public async Task<IList<BulkExpenseOverride>> GetExpenseOverrides(long companyID, List<long> awardIds, List<long> optionIds)
         {
@@ -78,32 +63,12 @@ namespace EM.BusinessLogic.Services
             return expenseOverrides;
         }
 
-        /// <inheritdoc cref="IBulkAccountingUpdateService.GetServicePeriodOverridesAsync"/>
-        [Trace]
-        public Task<IList<ServicePeriod>> GetServicePeriodOverridesAsync(long companyId, long[] awardIds, long[] optionIds)
-        {
-            return _bulkAccountingUpdateRepository.GetServicePeriodOverridesAsync(companyId, awardIds, optionIds);
-        }
-
-        /// <inheritdoc cref="IBulkAccountingUpdateService.GetCancellationExpenseTreatmentAsync"/>
-        [Trace]
-        public Task<IList<CancellationExpenseTreatment>> GetCancellationExpenseTreatmentAsync(long companyId, long[] awardIds, long[] optionIds)
-        {
-            return _grantCancellationRepo.GetCancellationExpenseTreatmentAsync(companyId, awardIds, optionIds);
-        }
-
-        /// <inheritdoc cref="IBulkAccountingUpdateService.CreateServiceOverridesAsync"/>
-        [Trace]
-        public async Task<ISaveResult> CreateServiceOverridesAsync(IList<ServicePeriod> servicePeriodOverride, int userId, int companyId)
-        {
-            return await _bulkAccountingUpdateRepository.CreateServiceOverridesAsync(servicePeriodOverride, userId, companyId);
-        }
-
         /// <inheritdoc cref="IBulkAccountingUpdateService.AddExpenseOverridesAsync"/>
         [Trace]
         public async Task<ISaveResult> AddExpenseOverridesAsync(IList<BulkExpenseOverride> newExpenseOverrides, long companyId, int userId)
         {
-            return await _expenseOverrideRepository.AddExpenseOverridesAsync(newExpenseOverrides, companyId, userId);
+            var grantInfo = await _grantRepo.GetGrantInfo(companyID, awardIds, optionIds);
+            return grantInfo;
         }
 
         /// <inheritdoc cref="IBulkAccountingUpdateService.UpdateExpenseOverridesAsync"/>
@@ -120,12 +85,12 @@ namespace EM.BusinessLogic.Services
             return await _expenseOverrideRepository.DeleteExpenseOverridesAsync(deleteExpenseOverrides, companyId);
         }
 
-        /// <inheritdoc cref="IBulkAccountingUpdateService.UpdateGrantInfoAsync"/>
+        // Cancellation Expense Treatment Methods
+        /// <inheritdoc cref="IBulkAccountingUpdateService.GetCancellationExpenseTreatmentAsync"/>
         [Trace]
-        public async Task<ISaveResult> UpdateGrantInfoAsync(int companyId, BulkGrantInfoToUpdate bulkGrantInfoToUpdate, List<long> awardIds, List<long> optionIds, int userId)
+        public Task<IList<CancellationExpenseTreatment>> GetCancellationExpenseTreatmentAsync(long companyId, long[] awardIds, long[] optionIds)
         {
-            var result = await _grantRepo.UpdateGrantInfoAsync(companyId, bulkGrantInfoToUpdate, awardIds, optionIds,userId);
-            return result;
+            return _grantCancellationRepo.GetCancellationExpenseTreatmentAsync(companyId, awardIds, optionIds);
         }
 
         /// <inheritdoc cref="IBulkAccountingUpdateService.UpdateCancellationExpenseTreatmentAsync"/>
@@ -133,6 +98,49 @@ namespace EM.BusinessLogic.Services
         public async Task<ISaveResult> UpdateCancellationExpenseTreatmentAsync(BulkCancellationExpenseTreatmentToUpdate bulkCancellationExpenseTreatmentToUpdate, long[] cancellationIds, long companyId, int userId)
         {
             var result = await _grantCancellationRepo.UpdateCancellationExpenseTreatmentAsync(bulkCancellationExpenseTreatmentToUpdate, cancellationIds, companyId,userId);
+            return result;
+        }
+
+        // Other Bulk Accounting Update Methods
+        /// <inheritdoc cref="IBulkAccountingUpdateService.AwardAndOptionsListAsync"/>
+        [Trace]
+        public async Task<List<IAward>> AwardAndOptionsListAsync(int userId, int companyId, int pageSize, int grantsLoaded, int awardsLoaded,
+               Dictionary<string, List<string>> filters, DateTime asOfDate, string sortColumn = "Id", bool sortDescending = false, bool loadAll = false)
+        {
+            var awards = await _bulkAccountingUpdateRepository.AwardAndOptionsListAsync(userId, companyId, pageSize, grantsLoaded, awardsLoaded,
+              filters, asOfDate, sortColumn, sortDescending, loadAll);
+            return awards;
+        }
+
+        /// <inheritdoc cref="IBulkAccountingUpdateService.CountAllRestrictedAwardsAsync"/>
+        [Trace]
+        public async Task<int> CountAllRestrictedAwardsAsync(int userId, int companyId, Dictionary<string, List<string>> filters)
+        {
+            var count = await _bulkAccountingUpdateRepository.CountAllRestrictedAwardsAsync(userId, companyId, filters);
+            return count;
+        }
+
+        /// <inheritdoc cref="IBulkAccountingUpdateService.CountAllOptionsAsync"/> 
+        [Trace]
+        public async Task<int> CountAllOptionsAsync(int userId, int companyId, Dictionary<string, List<string>> filters)
+        {
+            var count = await _bulkAccountingUpdateRepository.CountAllOptionsAsync(userId, companyId, filters);
+            return count;
+        }
+
+        /// <inheritdoc cref="IBulkAccountingUpdateService.GetExperienceGroupAsync"/>
+        [Trace]
+        public async Task<ISaveResult> UpdateGrantInfoAsync(int companyId, BulkGrantInfoToUpdate bulkGrantInfoToUpdate, List<long> awardIds, List<long> optionIds, int userId)
+        {
+            var result = await _grantRepo.UpdateGrantInfoAsync(companyId, bulkGrantInfoToUpdate, awardIds, optionIds,userId);
+            return result;
+        }
+
+        /// <inheritdoc cref="IBulkAccountingUpdateService.UpdateGrantInfoAsync"/>
+        [Trace]
+        public async Task<ISaveResult> UpdateGrantInfoAsync(int companyId, BulkGrantInfoToUpdate bulkGrantInfoToUpdate, List<long> awardIds, List<long> optionIds)
+        {
+            var result = await _bulkAccountingUpdateRepository.UpdateGrantInfoAsync(companyId, bulkGrantInfoToUpdate, awardIds, optionIds);
             return result;
         }
     }
