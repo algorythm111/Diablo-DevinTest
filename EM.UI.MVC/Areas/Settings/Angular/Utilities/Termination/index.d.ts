@@ -4,7 +4,6 @@ interface ITerminationRule {
     qualifications: Criteria[][];
     terminationReason: LookupValue;
     awardTypes: string[];
-    action: { id: number, value: string };
 }
 
 interface ITerminationRuleOptions {
@@ -12,7 +11,7 @@ interface ITerminationRuleOptions {
     terminationReasons: LookupValue[];
 }
 
-type DateBeginWithType = 'JanFirstOfGrantYear' | 'GrantDate'  | 'LastVestDate' | 'VestStartDate'; 
+type DateBeginWithType = 'JanFirstOfGrantYear' | 'GrantDate' | 'LastVestDate' | 'VestStartDate';
 type DateEndWithType = 'IndividualVest' | 'LastVestDate' | 'LastDayOfYearPrior';
 type FractionRoundingType = 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G' | 'H';
 type MinimumRequiredServicePeriodUnit = 'Days' | 'Months' | 'Years';
@@ -65,4 +64,4 @@ interface Criteria {
     selectedItem?: string | number;
     date?: string;
     logic?: string;
-  }
+}

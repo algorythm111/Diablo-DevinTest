@@ -28,6 +28,11 @@
                 safeForReadOnly: false,
                 hide: () => !this.termRule?.id,
                 disabled: () => !this.utilitiesMainSvc.isInitialized.intialized,
+            },
+            {
+                // TODO for testing only. Remove before release!
+                displayName: "Proration Settings",
+                action: () => this.openProrationSettings(),
             }
         ];
 
@@ -52,27 +57,28 @@
                 { id: 10, value: 'Status Event Description' },
                 { id: 11, value: 'Stock Options and Awards Vesting Acceleration (Effective Date)' },
                 { id: 12, value: 'Do Nothing' }
-            ]
+            ],
+            criterias: [
+                { id: 1, value: 'Age: Participants Age in years', type: 'qttRange' },
+                { id: 2, value: 'Time of Service', type: 'qttRange' },
+                { id: 3, value: 'Quantity Outstanding Vested', type: 'number' },
+                { id: 4, value: 'Grant Date', type: 'dateRange' },
+                { id: 5, value: 'Last Vest Date', type: 'dateRange' },
+                { id: 6, value: 'Termination Date', type: 'dateRange' },
+                { id: 7, value: 'Hire Date', type: 'dateRange' },
+                { id: 8, value: 'Birth Date', type: 'dateRange' },
+                { id: 11, value: 'Participant', type: 'participant' },
+                { id: 12, value: 'Custom Grant', type: 'grant' },
+                { id: 13, value: 'Country of Residence', type: 'country' },
+                { id: 15, value: 'Performance Start Date', type: 'specificDate' },
+                { id: 16, value: 'Performance End Date', type: 'specificDate' },
+                { id: 14, value: 'Awards Granted', type: 'awardsGranted' },
+            ],
         };
 
-        public criterias = [
-            { id: 1, value: 'Age: Participants Age in years', type: 'qttRange' },
-            { id: 2, value: 'Time of Service', type: 'qttRange' },
-            { id: 3, value: 'Quantity Outstanding Vested', type: 'number' },
-            { id: 4, value: 'Grant Date', type: 'dateRange' },
-            { id: 5, value: 'Last Vest Date', type: 'dateRange' },
-            { id: 6, value: 'Termination Date', type: 'dateRange' },
-            { id: 7, value: 'Hire Date', type: 'dateRange' },
-            { id: 8, value: 'Birth Date', type: 'dateRange' },
-            { id: 11, value: 'Participant', type: 'participant' },
-            { id: 12, value: 'Custom Grant', type: 'grant' },
-            { id: 13, value: 'Country of Residence', type: 'country' },
-            { id: 15, value: 'Performance Start Date', type: 'specificDate' },
-            { id: 16, value: 'Performance End Date', type: 'specificDate' },
-            { id: 14, value: 'Awards Granted', type: 'awardsGranted' },
-        ];
+        private prorationSettings: ProrationSettings = null; // TODO move to qualifications
 
-        public static readonly $inject = [
+        static readonly $inject = [
             "$timeout",
             "$scope",
             "$confirm",
@@ -86,8 +92,6 @@
             "validationService",
             "settingsUtilTermService",
         ];
-
-        private prorationSettings: ProrationSettings = null;
 
         constructor(
             private readonly $timeout,
@@ -103,7 +107,7 @@
             private readonly validationService: ValidationService,
             private readonly settingsUtilTermService: SettingsUtilTermService,
         ) {
-            this.$onInit();
+            this.$onInit(); // TODO should be automatically callsed by the router
         }
 
         $onInit = () => {
@@ -136,7 +140,11 @@
             });
         };
 
-        updateFields = function (row) {
+        public get isAddQualificationDisabled() {
+            return this.termRule.qualifications?.length >= 3;
+        }
+
+        public updateFields = (row) => {
             const clearFields = ['operator', 'valueNumber', 'valueText', 'typeRange', 'fromDate', 'toDate', 'date'];
             clearFields.forEach(field => row[field] = undefined);
 
@@ -145,35 +153,34 @@
             }
         };
 
-        addCriteriaRow = function (qualification) {
+        public addCriteriaRow = (qualification) => {
             qualification.push({ logic: 'and' });
         };
 
-        removeRow = function (qualification, index) {
+        public removeRow = (qualification, index) => {
             qualification.splice(index, 1);
         };
 
-        addQualification = function () {
+        public addQualification = () => {
+            if (!Array.isArray(this.termRule.qualifications)) {
+                this.termRule.qualifications = [];
+            }
             this.termRule.qualifications.push([{}]);
         };
 
-        submitForm = function () {
-            console.log(this.termRule.qualifications);
+        public deleteQualification = (index: number) => {
+            if (Array.isArray(this.termRule.qualifications)) {
+                this.termRule.qualifications.splice(index, 1);
+            }
         };
 
-        resetTermRule = function () {
+        private resetTermRule = () => {
             this.termRule = {
-                qualifications: [[{}]],
-                id: undefined,
-                action: undefined,
-                terminationRuleName: undefined,
-                plans: undefined,
-                terminationReasons: undefined,
-                awardTypes: undefined
-            };
+                qualifications: [],
+            } as ITerminationRule;
         };
 
-        isRowFilled = function (row) {
+        public isRowFilled = (row) => {
             if (!row.criteria) {
                 return false;
             }
@@ -200,7 +207,7 @@
             }
         };
 
-        validateDateRange = (row: Criteria, i: number, j: number) => {
+        public validateDateRange = (row: Criteria, i: number, j: number) => {
             this.$timeout(() => {
                 if (!row.fromDate || !row.toDate) {
                     return;
@@ -212,7 +219,7 @@
             });
         };
 
-        saveChanges = (exitAfterSave = false) => {
+        private saveChanges = (exitAfterSave = false) => {
             this.uiAlertsService.clearAlerts();
 
             if (this.termRuleDetailsForm.$invalid) {
@@ -250,7 +257,7 @@
             });
         };
 
-        deleteTermRule = () => {
+        private deleteTermRule = () => {
             if (!this.termRule.id) return;
 
             this.$confirm({
@@ -277,7 +284,7 @@
             });
         };
 
-        openProrationSettings = () => {
+        private openProrationSettings = () => {
             const instance: ng.ui.bootstrap.IModalInstanceService = this.$uibModal.open({
                 templateUrl: '/em/Areas/Settings/Angular/Utilities/Termination/settings.util.term.proration.modal.tmpl.html',
                 controller: 'settingsUtilTermProrationController',
@@ -293,8 +300,8 @@
             });
         };
 
-        onTermRuleActionChange = (): void => {
-            if (this.termRule.action?.id === 7) {
+        public onTermRuleActionChange = (action): void => {
+            if (action?.id === 7) {
                 this.openProrationSettings();
             }
         };
