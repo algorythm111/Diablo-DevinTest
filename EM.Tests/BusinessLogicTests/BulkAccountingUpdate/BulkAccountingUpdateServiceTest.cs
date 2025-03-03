@@ -24,6 +24,7 @@ namespace EM.Tests.BusinessLogicTests.BulkAccountingUpdate
         private readonly IExpenseOverrideRepository _expenseOverrideRepository;
         private readonly IServicePeriodOverrideRepository _servicePeriodOverrideRepository;
         private readonly IGrantCancellationRepository _grantCancellationRepository;
+        private readonly IFairValueOverrideRepository _fairValueOverrideRepository;
         private IList<BulkExpenseOverride> _bulkExpenseOverrideToUpdate;
         private IList<BulkExpenseOverrideDelete> _bulkExpenseOverrideToDelete;
 
@@ -34,6 +35,7 @@ namespace EM.Tests.BusinessLogicTests.BulkAccountingUpdate
             _bulkAccountingUpdateRepository = Substitute.For<IBulkAccountingUpdateRepository>();
             _grantCancellationRepository = Substitute.For<IGrantCancellationRepository>();
             _servicePeriodOverrideRepository = Substitute.For<IServicePeriodOverrideRepository>();
+            _fairValueOverrideRepository = Substitute.For<IFairValueOverrideRepository>();
         }
         [Fact]
         public async Task GetExpenseOverride_Test()
@@ -149,6 +151,23 @@ namespace EM.Tests.BusinessLogicTests.BulkAccountingUpdate
             //Assert
             deleteExpenseOverrideResult.Successful.Should().BeTrue();
             deleteExpenseOverrideResult.Errors.Count.Should().Be(0);
+        }
+
+        [Fact]
+        public async Task GetFairValueOverridesAsync_Test()
+        {
+            // Arrange
+            var sut = CreateSubjectUnderTest(_bulkAccountingUpdateRepository, _expenseOverrideRepository, _grantCancellationRepository, _servicePeriodOverrideRepository, _fairValueOverrideRepository);
+
+            // Mock
+            _fairValueOverrideRepository.GetFairValueOverridesAsync(Arg.Any<long>(), Arg.Any<long[]>(), Arg.Any<long[]>())
+                                       .Returns(new List<FairValueOverride>());
+
+            // Act
+            var result = await sut.GetFairValueOverridesAsync(AAA_DEMO_COMPANY_COMPANY_ID, Arg.Any<long[]>(), Arg.Any<long[]>());
+
+            // Assert
+            result.Should().NotBeNull();
         }
 
         private static BulkAccountingUpdateService CreateSubjectUnderTest(IBulkAccountingUpdateRepository bulkAccountingUpdateRepository = null, IExpenseOverrideRepository expenseOverrideRepository = null, IGrantCancellationRepository grantCancellationRepository = null, IServicePeriodOverrideRepository servicePeriodOverrideRepository = null, IFairValueOverrideRepository fairValueOverrideRepository = null)
