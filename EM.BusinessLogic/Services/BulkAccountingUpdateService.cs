@@ -22,15 +22,15 @@ namespace EM.BusinessLogic.Services
         private readonly IExpenseOverrideRepository _expenseOverrideRepository;
         private readonly IGrantCancellationRepository _grantCancellationRepo;
         private readonly IServicePeriodOverrideRepository _servicePeriodOverrideRepository;
-        private readonly IGrantRepository _grantRepo;
+        private readonly IGrantRepository _grantRepository;
 
-        public BulkAccountingUpdateService(IBulkAccountingUpdateRepository bulkAccountingUpdateRepository, IExpenseOverrideRepository expenseOverrideRepository, IGrantCancellationRepository grantCancellationRepo, IServicePeriodOverrideRepository servicePeriodOverrideRepository, IGrantRepository grantRepo))
+        public BulkAccountingUpdateService(IBulkAccountingUpdateRepository bulkAccountingUpdateRepository, IExpenseOverrideRepository expenseOverrideRepository, IGrantCancellationRepository grantCancellationRepo, IServicePeriodOverrideRepository servicePeriodOverrideRepository, IGrantRepository grantRepository)
         {
             _bulkAccountingUpdateRepository = bulkAccountingUpdateRepository;
             _expenseOverrideRepository = expenseOverrideRepository;
             _grantCancellationRepo = grantCancellationRepo;
             _servicePeriodOverrideRepository = servicePeriodOverrideRepository;
-            _grantRepo = grantRepo;
+            _grantRepository = grantRepository;
         }
 
         // Service Period Override Methods
@@ -67,8 +67,7 @@ namespace EM.BusinessLogic.Services
         [Trace]
         public async Task<ISaveResult> AddExpenseOverridesAsync(IList<BulkExpenseOverride> newExpenseOverrides, long companyId, int userId)
         {
-            var grantInfo = await _grantRepo.GetGrantInfo(companyID, awardIds, optionIds);
-            return grantInfo;
+            return await _expenseOverrideRepository.AddExpenseOverridesAsync(newExpenseOverrides, companyId, userId);
         }
 
         /// <inheritdoc cref="IBulkAccountingUpdateService.UpdateExpenseOverridesAsync"/>
@@ -97,7 +96,7 @@ namespace EM.BusinessLogic.Services
         [Trace]
         public async Task<ISaveResult> UpdateCancellationExpenseTreatmentAsync(BulkCancellationExpenseTreatmentToUpdate bulkCancellationExpenseTreatmentToUpdate, long[] cancellationIds, long companyId, int userId)
         {
-            var result = await _grantCancellationRepo.UpdateCancellationExpenseTreatmentAsync(bulkCancellationExpenseTreatmentToUpdate, cancellationIds, companyId,userId);
+            var result = await _grantCancellationRepo.UpdateCancellationExpenseTreatmentAsync(bulkCancellationExpenseTreatmentToUpdate, cancellationIds, companyId, userId);
             return result;
         }
 
@@ -130,17 +129,25 @@ namespace EM.BusinessLogic.Services
 
         /// <inheritdoc cref="IBulkAccountingUpdateService.GetExperienceGroupAsync"/>
         [Trace]
-        public async Task<ISaveResult> UpdateGrantInfoAsync(int companyId, BulkGrantInfoToUpdate bulkGrantInfoToUpdate, List<long> awardIds, List<long> optionIds, int userId)
+        public async Task<BulkAccounting> GetExperienceGroupAsync(int companyId)
         {
-            var result = await _grantRepo.UpdateGrantInfoAsync(companyId, bulkGrantInfoToUpdate, awardIds, optionIds,userId);
-            return result;
+            var experienceGroups = await _bulkAccountingUpdateRepository.GetExperienceGroupAsync(companyId);
+
+            return experienceGroups;
+        }
+
+        /// <inheritdoc cref="IBulkAccountingUpdateService.GetGrantInfo"/>
+        public async Task<IList<BulkGrantInfo>> GetGrantInfo(long companyID, List<long> awardIds, List<long> optionIds)
+        {
+            var grantInfo = await _grantRepository.GetGrantInfo(companyID, awardIds, optionIds);
+            return grantInfo;
         }
 
         /// <inheritdoc cref="IBulkAccountingUpdateService.UpdateGrantInfoAsync"/>
         [Trace]
-        public async Task<ISaveResult> UpdateGrantInfoAsync(int companyId, BulkGrantInfoToUpdate bulkGrantInfoToUpdate, List<long> awardIds, List<long> optionIds)
+        public async Task<ISaveResult> UpdateGrantInfoAsync(int companyId, BulkGrantInfoToUpdate bulkGrantInfoToUpdate, List<long> awardIds, List<long> optionIds, int userId)
         {
-            var result = await _bulkAccountingUpdateRepository.UpdateGrantInfoAsync(companyId, bulkGrantInfoToUpdate, awardIds, optionIds);
+            var result = await _grantRepository.UpdateGrantInfoAsync(companyId, bulkGrantInfoToUpdate, awardIds, optionIds, userId);
             return result;
         }
     }

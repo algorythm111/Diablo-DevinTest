@@ -480,64 +480,6 @@ namespace EM.Entities.Repositories
             }
         }
 
-        /// <inheritdoc cref="IBulkAccountingUpdateRepository.GetServicePeriodOverridesAsync"/>
-        [Trace]
-        public async Task<IList<ServicePeriod>> GetServicePeriodOverridesAsync(long companyId, long[] awardIds, long[] optionIds)
-        {
-            var optionEntities = await context.BS__EMS_OPTION_GRANTS
-                .AsNoTracking()
-                .AsExpandable()
-                .Where(optionGrant => optionGrant.COMPANYID == companyId && optionIds.Contains((long)optionGrant.GRANTID))
-                 .LeftJoin(context.EMS_SERVICE_PERIOD_OVERRIDES.Where(servicePeriodOverride => servicePeriodOverride.AWARDTYPE.ToUpper().Equals(AWARDTYPE_OPTION)), Option => Option.GRANTID, Override => Override.AWARDID,
-                    (Option, Override) => new { Option, Override }
-                )
-                 .Select(servicePeriod => new ServicePeriod
-                 {
-                     OptionId = (long)servicePeriod.Option.GRANTID,
-                     OverrideId = (long)servicePeriod.Override.SERVICEPERIODOVERRIDEID,
-                     FirstName = servicePeriod.Option.EMS_EQUITYHOLDER.FIRSTNAME,
-                     MiddleName = servicePeriod.Option.EMS_EQUITYHOLDER.MIDDLENAME,
-                     LastName = servicePeriod.Option.EMS_EQUITYHOLDER.LASTNAME,
-                     OwnerName = servicePeriod.Option.EMS_EQUITYHOLDER.OWNERNAME,
-                     EquityHolderCode = servicePeriod.Option.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
-                     GrantNumber = servicePeriod.Option.GRANTNUMBER,
-                     AsOfDate = servicePeriod.Override.ASOFDATE,
-                     BeginDate = servicePeriod.Override.SERVICEPERIODBEGINDATE,
-                     EndDate = servicePeriod.Override.SERVICEPERIODENDDATE,
-                     UnamortizedExpense = servicePeriod.Override.RECOGNIZEUNAMTEXP
-                 })
-                 .ToListAsync();
-
-
-            var awardEntities = context.EMS_RS_AWARDS
-                .AsNoTracking()
-                .AsExpandable()
-                 .Where(rsAward => rsAward.COMPANYID == companyId && awardIds.Contains((long)rsAward.RSAWARDID))
-                 .LeftJoin(context.EMS_SERVICE_PERIOD_OVERRIDES.Where(servicePeriodOverride => servicePeriodOverride.AWARDTYPE.ToUpper().Equals(AWARDTYPE_RESTRICTION)), Award => Award.RSAWARDID, Override => Override.AWARDID,
-                    (Award, Override) => new { Award, Override }
-                )
-                .Select(servicePeriod => new ServicePeriod
-                {
-                    AwardId = (long)servicePeriod.Award.RSAWARDID,
-                    OverrideId = (long)servicePeriod.Override.SERVICEPERIODOVERRIDEID,
-                    FirstName = servicePeriod.Award.EMS_EQUITYHOLDER.FIRSTNAME,
-                    MiddleName = servicePeriod.Award.EMS_EQUITYHOLDER.MIDDLENAME,
-                    LastName = servicePeriod.Award.EMS_EQUITYHOLDER.LASTNAME,
-                    OwnerName = servicePeriod.Award.EMS_EQUITYHOLDER.OWNERNAME,
-                    EquityHolderCode = servicePeriod.Award.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
-                    GrantNumber = servicePeriod.Award.AWARDNUMBER,
-                    AsOfDate = servicePeriod.Override.ASOFDATE,
-                    BeginDate = servicePeriod.Override.SERVICEPERIODBEGINDATE,
-                    EndDate = servicePeriod.Override.SERVICEPERIODENDDATE,
-                    UnamortizedExpense = servicePeriod.Override.RECOGNIZEUNAMTEXP
-                });
-
-
-            optionEntities.AddRange(awardEntities);
-
-            return optionEntities.OrderBy(x => x.GrantNumber).ThenBy(x => x.AsOfDate).ToList();
-        }
-
         [Trace]
         private QueryFutureEnumerable<BS__LOOKUP_VALUE> RetrieveLookupAsFuture(LookupCategory category, int? companyId = null, List<string> values = null)
         {
