@@ -405,11 +405,11 @@ namespace EM.Entities.Repositories
                     missingCustomImportLayoutColumns.AddRange(missingNotNullMappingFields);
                 }
 
-                var isInvalidIgnoredLinesRegex = true;
+                var isInvalidIgnoredLinesRegex = false;
                 if (!string.IsNullOrEmpty(customImportLayout.IgnoredLines))
                 {
                     string pattern = @"^\s*(\d+|\d+-\d+|last \d+)(,\s*(\d+|\d+-\d+|last \d+))*\s*$";
-                    isInvalidIgnoredLinesRegex = !Regex.IsMatch(customImportLayout.IgnoredLines, pattern);
+                    isInvalidIgnoredLinesRegex = !Regex.IsMatch(customImportLayout.IgnoredLines, pattern, RegexOptions.IgnoreCase);
                 }
 
                 var nonNullableInvalidColumns = requiredColumns.Where(x => customImportLayout.LayoutColumns.Any(column => column.ColumnId == x.Id && column.UpdateWithNull)).ToList();

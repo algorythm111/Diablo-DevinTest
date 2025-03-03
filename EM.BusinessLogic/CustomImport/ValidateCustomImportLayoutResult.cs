@@ -15,6 +15,7 @@ namespace EM.BusinessLogic.CustomImport
             MissingCustomImportLayoutColumns = missingCustomImportLayoutColumns;
             InvalidCustomImportLayoutColumnDateFormats = invalidCustomImportLayoutColumnDateFormats;
             NonNullableInvalidColumns = nonNullableInvalidColumns;
+            IsActionTypeValid = isActionTypeValid;
             IsInvalidIgnoredLinesRegex = isInvalidIgnoredLinesRegex;
             IsOperationTypeValid = isOperationTypeValid;
             IsValid = isValid;
