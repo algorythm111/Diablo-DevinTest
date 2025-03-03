@@ -1412,6 +1412,7 @@
     <Compile Include="Repositories\ExpenseOverrideRepository.cs" />
     <Compile Include="Repositories\CustomImportsRepository.cs" />
     <Compile Include="Repositories\GrantCancellationRepository.cs" />
+    <Compile Include="Repositories\GrantRepository.cs" />
     <Compile Include="Repositories\GrantNumberRepository.cs" />
     <Compile Include="Repositories\Logi\EMSAppGlobalCacheRepository.cs" />
     <Compile Include="Repositories\Models\PagingParams.cs" />

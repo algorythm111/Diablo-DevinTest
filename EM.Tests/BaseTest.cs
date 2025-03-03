@@ -513,6 +513,7 @@ namespace EM.Tests
             collection.AddScoped<IServicePeriodOverrideRepository, ServicePeriodOverrideRepository>();
             collection.AddScoped<IExpenseOverrideRepository, ExpenseOverrideRepository>();
             collection.AddScoped<IGrantCancellationRepository, GrantCancellationRepository>();
+            collection.AddScoped<IGrantRepository, GrantRepository>();
             collection.AddScoped<IEquityHolderAttributeMappingService, EquityHolderAttributeMappingService>();
             collection.AddScoped<IReportRestrictionService, ReportRestrictionService>();
             collection.AddScoped<IRestrictionService, RestrictionService>();

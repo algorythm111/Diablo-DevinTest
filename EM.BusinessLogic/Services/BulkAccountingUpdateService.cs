@@ -22,13 +22,15 @@ namespace EM.BusinessLogic.Services
         private readonly IExpenseOverrideRepository _expenseOverrideRepository;
         private readonly IGrantCancellationRepository _grantCancellationRepo;
         private readonly IServicePeriodOverrideRepository _servicePeriodOverrideRepository;
+        private readonly IGrantRepository _grantRepository;
 
-        public BulkAccountingUpdateService(IBulkAccountingUpdateRepository bulkAccountingUpdateRepository, IExpenseOverrideRepository expenseOverrideRepository, IGrantCancellationRepository grantCancellationRepo, IServicePeriodOverrideRepository servicePeriodOverrideRepository)
+        public BulkAccountingUpdateService(IBulkAccountingUpdateRepository bulkAccountingUpdateRepository, IExpenseOverrideRepository expenseOverrideRepository, IGrantCancellationRepository grantCancellationRepo, IServicePeriodOverrideRepository servicePeriodOverrideRepository, IGrantRepository grantRepository)
         {
             _bulkAccountingUpdateRepository = bulkAccountingUpdateRepository;
             _expenseOverrideRepository = expenseOverrideRepository;
             _grantCancellationRepo = grantCancellationRepo;
             _servicePeriodOverrideRepository = servicePeriodOverrideRepository;
+            _grantRepository = grantRepository;
         }
 
         // Service Period Override Methods
@@ -94,7 +96,7 @@ namespace EM.BusinessLogic.Services
         [Trace]
         public async Task<ISaveResult> UpdateCancellationExpenseTreatmentAsync(BulkCancellationExpenseTreatmentToUpdate bulkCancellationExpenseTreatmentToUpdate, long[] cancellationIds, long companyId, int userId)
         {
-            var result = await _grantCancellationRepo.UpdateCancellationExpenseTreatmentAsync(bulkCancellationExpenseTreatmentToUpdate, cancellationIds, companyId,userId);
+            var result = await _grantCancellationRepo.UpdateCancellationExpenseTreatmentAsync(bulkCancellationExpenseTreatmentToUpdate, cancellationIds, companyId, userId);
             return result;
         }
 
@@ -137,15 +139,15 @@ namespace EM.BusinessLogic.Services
         /// <inheritdoc cref="IBulkAccountingUpdateService.GetGrantInfo"/>
         public async Task<IList<BulkGrantInfo>> GetGrantInfo(long companyID, List<long> awardIds, List<long> optionIds)
         {
-            var grantInfo = await _bulkAccountingUpdateRepository.GetGrantInfo(companyID, awardIds, optionIds);
+            var grantInfo = await _grantRepository.GetGrantInfo(companyID, awardIds, optionIds);
             return grantInfo;
         }
 
         /// <inheritdoc cref="IBulkAccountingUpdateService.UpdateGrantInfoAsync"/>
         [Trace]
-        public async Task<ISaveResult> UpdateGrantInfoAsync(int companyId, BulkGrantInfoToUpdate bulkGrantInfoToUpdate, List<long> awardIds, List<long> optionIds)
+        public async Task<ISaveResult> UpdateGrantInfoAsync(int companyId, BulkGrantInfoToUpdate bulkGrantInfoToUpdate, List<long> awardIds, List<long> optionIds, int userId)
         {
-            var result = await _bulkAccountingUpdateRepository.UpdateGrantInfoAsync(companyId, bulkGrantInfoToUpdate, awardIds, optionIds);
+            var result = await _grantRepository.UpdateGrantInfoAsync(companyId, bulkGrantInfoToUpdate, awardIds, optionIds, userId);
             return result;
         }
     }
