@@ -6,6 +6,7 @@ namespace EM.DTO.Connectors
     {
         public int FileTypeId { get; set; }
         public string LayoutName { get; set; }
+        public string IgnoredLines { get; set; }
         public int? ConnectorFileDataTypeId { get; set; }
         public int? ConnectorFileId { get; set; }
         public int OperationType { get; set; }

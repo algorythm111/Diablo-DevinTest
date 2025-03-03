@@ -114,6 +114,7 @@ namespace settings.utilities {
     export interface CustomImportLayout {
         fileTypeId: number;
         layoutName: string;
+        ignoredLines: string;
         connectorFileDataTypeId: number;
         connectorFileId: number;
         layoutColumns: CustomImportLayoutColumn[];

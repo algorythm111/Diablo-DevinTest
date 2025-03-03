@@ -17,6 +17,7 @@ using System.Data;
 using System.Data.Entity;
 using System.Globalization;
 using System.Linq;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 
 namespace EM.Entities.Repositories
@@ -124,6 +125,7 @@ namespace EM.Entities.Repositories
                         CONNECTORCOMPANYFILEID = customImportLayout.ConnectorCompanyFileId ?? await CreateConnectorCompanyFile(customImportLayout, companyId, userId),
                         COMPANYID = companyId,
                         NAME = customImportLayout.LayoutName,
+                        IGNOREDLINES = customImportLayout.IgnoredLines,
                         HEADERROWCOUNT = customImportLayout.LayoutColumns.Count,
                         LASTMODDATETIME = DateTime.Now,
                         LASTMODUSERID = userId,
@@ -403,6 +405,13 @@ namespace EM.Entities.Repositories
                     missingCustomImportLayoutColumns.AddRange(missingNotNullMappingFields);
                 }
 
+                var isInvalidIgnoredLinesRegex = false;
+                if (!string.IsNullOrEmpty(customImportLayout.IgnoredLines))
+                {
+                    string pattern = @"^\s*(\d+|\d+-\d+|last \d+)(,\s*(\d+|\d+-\d+|last \d+))*\s*$";
+                    isInvalidIgnoredLinesRegex = !Regex.IsMatch(customImportLayout.IgnoredLines, pattern, RegexOptions.IgnoreCase);
+                }
+
                 var nonNullableInvalidColumns = requiredColumns.Where(x => customImportLayout.LayoutColumns.Any(column => column.ColumnId == x.Id && column.UpdateWithNull)).ToList();
 
                 var configs = await context.EMS_CIMP_FILE_TYPE_CONFIGS.Include(x => x.EMS_CIMP_FILE_TYPE)
@@ -416,12 +425,13 @@ namespace EM.Entities.Repositories
                     !invalidCustomImportLayoutColumnDateFormats.Any() &&
                     !nonNullableInvalidColumns.Any() &&
                     isActionTypeValid &&
-                    isOperationTypeValid)
+                    isOperationTypeValid &&
+                    !isInvalidIgnoredLinesRegex)
                 {
                     isValid = true;
                 }
 
-                return new ValidateCustomImportLayoutResult(isValid, missingCustomImportLayoutColumns, invalidCustomImportLayoutColumnDateFormats, nonNullableInvalidColumns, isActionTypeValid, isOperationTypeValid);
+                return new ValidateCustomImportLayoutResult(isValid, missingCustomImportLayoutColumns, invalidCustomImportLayoutColumnDateFormats, nonNullableInvalidColumns, isActionTypeValid, isInvalidIgnoredLinesRegex, isOperationTypeValid);
             }
             catch (Exception ex)
             {

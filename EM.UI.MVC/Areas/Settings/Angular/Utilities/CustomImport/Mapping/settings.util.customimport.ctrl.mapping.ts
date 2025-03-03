@@ -7,6 +7,7 @@
         equityHolderAttributeMappingField: EquityHolderAttributeMappingField[] = [];
         tableRows: TableRow[];
         layoutName: string;
+        ignoredLines: string;
         file: Uint8Array;
         action: Action;
         fileName: string;
@@ -242,6 +243,11 @@
                 errorMessages.push(`Missing required mapping fields: ${missingCustomImportLayoutColumns.map(x => x.fieldName).join(', ')}`);
             }
 
+            const ignoredLinesPattern = /^\s*(\d+|\d+-\d+|last \d+)(,\s*(\d+|\d+-\d+|last \d+))*\s*$/i;
+            if (this.ignoredLines && !ignoredLinesPattern.test(this.ignoredLines)) {
+                errorMessages.push('Invalid format for ignoredLines lines. Expected formats: "1,2,3" or "4-5" or "last 4".');
+            }
+
             return {
                 isValid: errorMessages.length === 0,
                 errorMessages: errorMessages,
@@ -252,6 +258,7 @@
             return {
                 fileTypeId: this.fileType.id,
                 layoutName: this.layoutName,
+                ignoredLines: this.ignoredLines,
                 connectorFileDataTypeId: this.fileType.connectorFileDataTypeId,
                 connectorFileId: this.fileType.connectorFileId,
                 operationType: this.selectedOperationType.value,
