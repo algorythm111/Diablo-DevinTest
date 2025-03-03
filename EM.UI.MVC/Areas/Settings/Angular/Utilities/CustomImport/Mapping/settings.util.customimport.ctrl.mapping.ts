@@ -243,7 +243,7 @@
                 errorMessages.push(`Missing required mapping fields: ${missingCustomImportLayoutColumns.map(x => x.fieldName).join(', ')}`);
             }
 
-            const ignoredLinesPattern = /^\s*(\d+|\d+-\d+|last \d+)(,\s*(\d+|\d+-\d+|last \d+))*\s*$/;
+            const ignoredLinesPattern = /^\s*(\d+|\d+-\d+|last \d+)(,\s*(\d+|\d+-\d+|last \d+))*\s*$/i;
             if (this.ignoredLines && !ignoredLinesPattern.test(this.ignoredLines)) {
                 errorMessages.push('Invalid format for ignoredLines lines. Expected formats: "1,2,3" or "4-5" or "last 4".');
             }
