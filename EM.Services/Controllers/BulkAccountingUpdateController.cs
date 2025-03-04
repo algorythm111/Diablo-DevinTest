@@ -402,14 +402,14 @@ namespace EM.Services.Controllers
         [Trace]
         public async Task<HttpResponseMessage> GetFairValueOverridesAsync([FromBody] OverrideRequest request)
         {
-            long[] awardIds = request.AwardIds.ToArray();
-            long[] optionIds = request.OptionIds.ToArray();
+            var awardIds = request.AwardIds.ToArray();
+            var optionIds = request.OptionIds.ToArray();
 
             var fairValueOverrides = await _bulkAccountingUpdateService.GetFairValueOverridesAsync(SessionVars.CompanyID, awardIds, optionIds);
             var fairValueOverridesAsResponse = Mapper.Map<IList<FairValueDTO>>(fairValueOverrides);
 
             _maskingHelper.FetchConfiguration(SessionVars.CompanyID, SessionVars.UserID);
-            _maskingHelper.Mask<IList<FairValueDTO>>(fairValueOverridesAsResponse);
+            _maskingHelper.Mask(fairValueOverridesAsResponse);
 
             return Request.CreateResponseMessage(fairValueOverridesAsResponse);
         }

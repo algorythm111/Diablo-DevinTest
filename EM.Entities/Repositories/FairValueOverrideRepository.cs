@@ -1,8 +1,10 @@
 ﻿using Datadog.Trace.Annotations;
 using EM.BusinessLogic.Accounting.ValuationAssumptions;
+using EM.BusinessLogic.Awards.Helpers;
 using EM.BusinessLogic.BulkAccountingUpdate.Override;
 using EM.BusinessLogic.Features.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
+using EM.Entities.Helpers;
 using LinqKit;
 using System;
 using System.Collections.Generic;
@@ -18,6 +20,7 @@ namespace EM.Entities.Repositories
     public class FairValueOverrideRepository : SessionInfoRepository, IFairValueOverrideRepository
     {
         private readonly IFeatureRepository _featureRepository;
+
         public FairValueOverrideRepository(IOracleContext databaseContext, IFeatureRepository featureRepository) : base(databaseContext)
         {
             _featureRepository = featureRepository;
@@ -30,113 +33,105 @@ namespace EM.Entities.Repositories
             var isPerformanceHybridEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.PerformanceHybridModel, companyId).Enabled;
             var fairValueOverridesOption = await GetFairValueOverridesForOptions(companyId, optionIds, isPerformanceHybridEnabled);
             var fairValueOverridesAward = await GetFairValueOverridesForAwards(companyId, awardIds, isPerformanceHybridEnabled);
-            var fairValueOverrides = fairValueOverridesOption.Concat(fairValueOverridesAward).ToList();
-            return fairValueOverrides;
+            return fairValueOverridesOption.Concat(fairValueOverridesAward).ToList();
         }
+
         private async Task<IList<FairValueOverride>> GetFairValueOverridesForAwards(long companyId, long[] awardIds, bool isPerformanceHybridEnabled)
         {
-
+            var awardTranslator = new AwardEnumTranslator();
             var awards = await context.EMS_RS_AWARDS
-                 .AsNoTracking()
-                 .AsExpandable()
-                  .Where(rsAward => rsAward.COMPANYID == companyId && awardIds.Contains((long)rsAward.RSAWARDID))
-                  .LeftJoin(context.EMS_RS_FAIR_VALUE_DETAILS, Award => Award.RSAWARDID, Override => Override.AWARDID,
-                     (Award, Override) => new { Award, Override }
-                 )
-                 .Select(fairValueOverride => new
-                 {
-
-                     AwardId = fairValueOverride.Award.RSAWARDID,
-                     OverrideId = fairValueOverride.Override.RSFVID,
-                     FirstName = fairValueOverride.Award.EMS_EQUITYHOLDER.FIRSTNAME,
-                     MiddleName = fairValueOverride.Award.EMS_EQUITYHOLDER.MIDDLENAME,
-                     LastName = fairValueOverride.Award.EMS_EQUITYHOLDER.LASTNAME,
-                     OwnerName = fairValueOverride.Award.EMS_EQUITYHOLDER.OWNERNAME,
-                     EquityHolderCode = fairValueOverride.Award.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
-                     GrantNumber = fairValueOverride.Award.AWARDNUMBER,
-                     AsOfDate = (DateTime?)fairValueOverride.Override.ASOFDATE,
-                     FairValue = fairValueOverride.Override.FAIRVALUE,
-                     PurchasePrice = fairValueOverride.Override.PURCHASEPRICE,
-                     VestDate = fairValueOverride.Override.TRANCHEDATE,
-                     Metric = fairValueOverride.Override.METRIC,
-                     MarketPrice = fairValueOverride.Override.FAIRMARKETVALUE
-                 }).OrderBy(fairValueOverride => fairValueOverride.GrantNumber)
-                 .ThenBy(fairValueOverride => fairValueOverride.AsOfDate)
-                 .ToListAsync();
-
-            var fairValueOverrides = new List<FairValueOverride>();
-            foreach (var award in awards)
-            {
-                fairValueOverrides.Add(new FairValueOverride
+                .AsNoTracking()
+                .AsExpandable()
+                .Where(rsAward => rsAward.COMPANYID == companyId && awardIds.Contains((long)rsAward.RSAWARDID))
+                .LeftJoin(context.EMS_RS_FAIR_VALUE_DETAILS, Award => Award.RSAWARDID, Override => Override.AWARDID,
+                    (Award, Override) => new { Award, Override })
+                .Select(fairValueOverride => new
                 {
-                    AwardId = (long)award.AwardId,
-                    OverrideId = (long)award.OverrideId,
-                    FirstName = award.FirstName,
-                    MiddleName = award.MiddleName,
-                    LastName = award.LastName,
-                    OwnerName = award.OwnerName,
-                    EquityHolderCode = award.EquityHolderCode,
-                    GrantNumber = award.GrantNumber,
-                    AsOfDate = award.AsOfDate,
-                    FairValue = string.IsNullOrEmpty(award.FairValue) ? (decimal?)null : Convert.ToDecimal(award.FairValue),
-                    PurchasePrice = string.IsNullOrEmpty(award.PurchasePrice) ? (decimal?)null : Convert.ToDecimal(award.PurchasePrice),
-                    VestDate = isPerformanceHybridEnabled ? award.VestDate : null,
-                    Metric = isPerformanceHybridEnabled ? award.Metric : null,
-                    MarketPrice = string.IsNullOrEmpty(award.MarketPrice) ? (decimal?)null : Convert.ToDecimal(award.MarketPrice)
-                });
-            }
-            return fairValueOverrides;
+                    fairValueOverride.Award.RSAWARDID,
+                    fairValueOverride.Award.RESTRICTEDSTOCKTYPECODE,
+                    fairValueOverride.Override.RSFVID,
+                    fairValueOverride.Award.EMS_EQUITYHOLDER.FIRSTNAME,
+                    fairValueOverride.Award.EMS_EQUITYHOLDER.MIDDLENAME,
+                    fairValueOverride.Award.EMS_EQUITYHOLDER.LASTNAME,
+                    fairValueOverride.Award.EMS_EQUITYHOLDER.OWNERNAME,
+                    fairValueOverride.Award.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
+                    fairValueOverride.Award.AWARDNUMBER,
+                    fairValueOverride.Override.ASOFDATE,
+                    fairValueOverride.Override.FAIRVALUE,
+                    fairValueOverride.Override.PURCHASEPRICE,
+                    fairValueOverride.Override.TRANCHEDATE,
+                    fairValueOverride.Override.METRIC,
+                    fairValueOverride.Override.FAIRMARKETVALUE
+                })
+                .OrderBy(fairValueOverride => fairValueOverride.AWARDNUMBER)
+                .ThenBy(fairValueOverride => fairValueOverride.ASOFDATE)
+                .ToListAsync();
+
+            return awards.Select(award => new FairValueOverride
+            {
+                AwardId = (long)award.RSAWARDID,
+                OverrideId = (long)award.RSFVID,
+                FirstName = award.FIRSTNAME,
+                MiddleName = award.MIDDLENAME,
+                LastName = award.LASTNAME,
+                OwnerName = award.OWNERNAME,
+                EquityHolderCode = award.EQUITYHOLDERCODE,
+                GrantNumber = award.AWARDNUMBER,
+                AsOfDate = award.ASOFDATE,
+                FairValue = string.IsNullOrEmpty(award.FAIRVALUE) ? (decimal?)null : Convert.ToDecimal(award.FAIRVALUE),
+                PurchasePrice = string.IsNullOrEmpty(award.PURCHASEPRICE) ? (decimal?)null : Convert.ToDecimal(award.PURCHASEPRICE),
+                VestDate = isPerformanceHybridEnabled ? award.TRANCHEDATE : null,
+                Metric = isPerformanceHybridEnabled && awardTranslator.TranslateAwardType(award.RESTRICTEDSTOCKTYPECODE).IsPerformance() ? award.METRIC : null,
+                MarketPrice = string.IsNullOrEmpty(award.FAIRMARKETVALUE) ? (decimal?)null : Convert.ToDecimal(award.FAIRMARKETVALUE)
+            }).ToList();
         }
+
         private async Task<IList<FairValueOverride>> GetFairValueOverridesForOptions(long companyId, long[] optionIds, bool isPerformanceHybridEnabled)
         {
+            var awardTranslator = new AwardEnumTranslator();
             var options = await context.BS__EMS_OPTION_GRANTS
                 .AsNoTracking()
                 .AsExpandable()
                 .Where(optionGrant => optionGrant.COMPANYID == companyId && optionIds.Contains((long)optionGrant.GRANTID))
-                 .LeftJoin(context.EMS_OPTION_FAIR_VALUE_DETAILS, Option => Option.GRANTID, Override => Override.GRANTID,
-                    (Option, Override) => new { Option, Override }
-                )
-                 .Select(fairValueOverride => new
-                 {
-                     GrantId = fairValueOverride.Option.GRANTID,
-                     OverrideId = fairValueOverride.Override.OPTFVID,
-                     FirstName = fairValueOverride.Option.EMS_EQUITYHOLDER.FIRSTNAME,
-                     MiddleName = fairValueOverride.Option.EMS_EQUITYHOLDER.MIDDLENAME,
-                     LastName = fairValueOverride.Option.EMS_EQUITYHOLDER.LASTNAME,
-                     OwnerName = fairValueOverride.Option.EMS_EQUITYHOLDER.OWNERNAME,
-                     EquityHolderCode = fairValueOverride.Option.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
-                     GrantNumber = fairValueOverride.Option.GRANTNUMBER,
-                     AsOfDate = fairValueOverride.Override.ASOFDATE,
-                     FairValue = fairValueOverride.Override.FAIRVALUE,
-                     VestDate = fairValueOverride.Override.TRANCHEENDDATE,
-                     Metric = fairValueOverride.Override.METRIC,
-                     MarketPrice = fairValueOverride.Override.MARKETPRICEATGRANT
-                 }).OrderBy(fairValueOverride => fairValueOverride.GrantNumber)
-                 .ThenBy(fairValueOverride => fairValueOverride.AsOfDate)
-                 .ToListAsync();
-
-            var fairValueOverrides = new List<FairValueOverride>();
-            foreach (var option in options)
-            {
-                fairValueOverrides.Add(new FairValueOverride
+                .LeftJoin(context.EMS_OPTION_FAIR_VALUE_DETAILS, Option => Option.GRANTID, Override => Override.GRANTID,
+                    (Option, Override) => new { Option, Override })
+                .Select(fairValueOverride => new
                 {
-                    OptionId = (long)option.GrantId,
-                    OverrideId = (long)option.OverrideId,
-                    FirstName = option.FirstName,
-                    MiddleName = option.MiddleName,
-                    LastName = option.LastName,
-                    OwnerName = option.OwnerName,
-                    EquityHolderCode = option.EquityHolderCode,
-                    GrantNumber = option.GrantNumber,
-                    AsOfDate = option.AsOfDate,
-                    FairValue = option.FairValue,
-                    VestDate = isPerformanceHybridEnabled ? option.VestDate : null,
-                    Metric = isPerformanceHybridEnabled ? option.Metric : null,
-                    MarketPrice = option.MarketPrice
-                });
-            }
-            return fairValueOverrides;
-        }
+                    fairValueOverride.Option.GRANTID,
+                    fairValueOverride.Option.OPTIONTYPECODE,
+                    fairValueOverride.Override.OPTFVID,
+                    fairValueOverride.Option.EMS_EQUITYHOLDER.FIRSTNAME,
+                    fairValueOverride.Option.EMS_EQUITYHOLDER.MIDDLENAME,
+                    fairValueOverride.Option.EMS_EQUITYHOLDER.LASTNAME,
+                    fairValueOverride.Option.EMS_EQUITYHOLDER.OWNERNAME,
+                    fairValueOverride.Option.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
+                    fairValueOverride.Option.GRANTNUMBER,
+                    fairValueOverride.Override.ASOFDATE,
+                    fairValueOverride.Override.FAIRVALUE,
+                    fairValueOverride.Override.TRANCHEENDDATE,
+                    fairValueOverride.Override.METRIC,
+                    fairValueOverride.Override.MARKETPRICEATGRANT
+                })
+                .OrderBy(fairValueOverride => fairValueOverride.GRANTNUMBER)
+                .ThenBy(fairValueOverride => fairValueOverride.ASOFDATE)
+                .ToListAsync();
 
+            return options.Select(option => new FairValueOverride
+            {
+                OptionId = (long)option.GRANTID,
+                OverrideId = (long)option.OPTFVID,
+                FirstName = option.FIRSTNAME,
+                MiddleName = option.MIDDLENAME,
+                LastName = option.LASTNAME,
+                OwnerName = option.OWNERNAME,
+                EquityHolderCode = option.EQUITYHOLDERCODE,
+                GrantNumber = option.GRANTNUMBER,
+                AsOfDate = option.ASOFDATE,
+                FairValue = option.FAIRVALUE,
+                VestDate = isPerformanceHybridEnabled ? option.TRANCHEENDDATE : null,
+                Metric = isPerformanceHybridEnabled && awardTranslator.TranslateAwardType(option.OPTIONTYPECODE).IsPerformance() ? option.METRIC : null,
+                MarketPrice = option.MARKETPRICEATGRANT
+            }).ToList();
+        }
     }
 }

@@ -1,5 +1,4 @@
-﻿using EM.BusinessLogic.BulkAccountingUpdate.Override;
-using EM.BusinessLogic.Features;
+﻿using EM.BusinessLogic.Features;
 using EM.BusinessLogic.Features.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.Entities;
@@ -45,13 +44,13 @@ namespace EM.Tests.RepositoryTests
 
             _dbContextMock.WithMockData(optionGrant => optionGrant.BS__EMS_OPTION_GRANTS, new BS__EMS_OPTION_GRANT[]
             {
-                 new BS__EMS_OPTION_GRANT { COMPANYID = companyId, GRANTID = 4, EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER { FIRSTNAME = "John", LASTNAME = "Doe" } },
-                new BS__EMS_OPTION_GRANT { COMPANYID = companyId, GRANTID = 5, EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER { FIRSTNAME = "Jane", LASTNAME = "Smith" } }
+                 new BS__EMS_OPTION_GRANT { COMPANYID = companyId, GRANTID = 4, OPTIONTYPECODE = "PNQ", EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER { FIRSTNAME = "John", LASTNAME = "Doe" } },
+                new BS__EMS_OPTION_GRANT { COMPANYID = companyId, GRANTID = 5, OPTIONTYPECODE = "PNQ", EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER { FIRSTNAME = "Jane", LASTNAME = "Smith" } }
             });
             _dbContextMock.WithMockData(awardGrant => awardGrant.EMS_RS_AWARDS, new EMS_RS_AWARD[]
             {
-                 new EMS_RS_AWARD { COMPANYID = companyId, RSAWARDID = 1, EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER { FIRSTNAME = "Alice", LASTNAME = "Johnson" } },
-                new EMS_RS_AWARD { COMPANYID = companyId, RSAWARDID = 2, EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER { FIRSTNAME = "Bob", LASTNAME = "Brown" } }
+                 new EMS_RS_AWARD { COMPANYID = companyId, RSAWARDID = 1, RESTRICTEDSTOCKTYPECODE = "PSU", EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER { FIRSTNAME = "Alice", LASTNAME = "Johnson" } },
+                new EMS_RS_AWARD { COMPANYID = companyId, RSAWARDID = 2, RESTRICTEDSTOCKTYPECODE = "PSU", EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER { FIRSTNAME = "Bob", LASTNAME = "Brown" } }
             });
 
             _dbContextMock.WithMockData(optionFVDetails => optionFVDetails.EMS_OPTION_FAIR_VALUE_DETAILS, new EMS_OPTION_FAIR_VALUE_DETAILS[]
