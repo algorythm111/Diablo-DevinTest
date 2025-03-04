@@ -37,6 +37,15 @@
                 </div>
                 <div class="row">
                     <div class="col-sm-12">
+                        <div class="checkbox checkbox-primary">
+                            <input type="checkbox" id="IncludeCorrection" ng-model="ctrl.includeCorrection" />
+                            <label class="control-label" for="IncludeCorrection">Include Corrections</label>
+                        </div>
+                    </div>
+
+                </div>
+                <div class="row">
+                    <div class="col-sm-12">
                         <div class="form form-group">
                             <label class="control-label" for="purchaseDate">Purchase Date:</label>
                             <date-picker-input input-id="purchaseDate" input-name="purchaseDate" is-required="true" date-model="ctrl.purchaseDate"></date-picker-input>

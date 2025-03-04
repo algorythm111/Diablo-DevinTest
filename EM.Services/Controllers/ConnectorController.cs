@@ -448,7 +448,7 @@ namespace EM.Services.Controllers
         [Route("esppng/scheduleEsppPurchaseExport")]
         [ResponseType(typeof(ISaveResult))]
         [Trace]
-        public async Task<HttpResponseMessage> ScheduleEsppPurchaseExport(int? connectorCompanyFileId, DateTime? asOfDate, string exportType, DateTime? purchaseDate, string ticker, CancellationToken cancellationToken)
+        public async Task<HttpResponseMessage> ScheduleEsppPurchaseExport(int? connectorCompanyFileId, DateTime? asOfDate, string exportType, DateTime? purchaseDate, string ticker,bool includeCorrection, CancellationToken cancellationToken)
         {
             try
             {
