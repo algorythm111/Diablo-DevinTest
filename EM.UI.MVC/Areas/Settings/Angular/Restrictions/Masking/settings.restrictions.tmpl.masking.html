@@ -1,7 +1,7 @@
 ﻿<div class="tabbedlist" ui-view="main">
     <div class="row title-bar right-buffer-sm left-buffer-sm">
         <div class="col-sm-4 pull-left">
-            <h1>Masking</h1>
+            <h1>Access Restriction</h1>
         </div>
         <div class="col-sm-2 pull-right text-right">
             <actions-dropdown action-list="ctrl.actionList" action-menu-name="ACTIONS" btn-sz-class="btn-lg"></actions-dropdown>
@@ -18,7 +18,7 @@
         </div>
         <div class="col-md-2">
             <label></label>
-            <div class="form form-group">
+            <div class="form form-group" style="padding-top: 1vh;">
                 <button type="button" class="form-control input-sm btn btn-primary" id="addMasking" ng-click="ctrl.saveMaskEntity()">
                     ADD NEW
                 </button>
@@ -26,7 +26,7 @@
         </div>
         <div class="col-md-2">
             <label></label>
-            <div class="form form-group">
+            <div class="form form-group" style="padding-top: 1vh;">
                 <button type="button" class="form-control input-sm btn btn-destructive" id="deleteMasking" ng-click="ctrl.deleteMaskEntities()" ng-disabled="(ctrl.maskingEntities|filter:{selected:true}).length == 0">
                     DELETE SELECTED
                 </button>
