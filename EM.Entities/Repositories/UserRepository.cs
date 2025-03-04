@@ -349,6 +349,18 @@ namespace EM.Entities.Repositories
             // Adding Masking Restriction Settings
             dto.MaskingRestrictions = new List<string>();
             dto.AccessRestrictionConfigurations = new List<AccessRestrictionConfigurationDTO>();
+            var restrictedPaths = await context.EMS_EQUITYHOLDER_MASK_ENTITY
+                                            .Where(x => x.COMPANYID == companyId && x.EMS_EQUITYHOLDER_MASK_USER_MAPPING.Any(y => y.USERID == userId))
+                                            .SelectMany(entity =>
+                                                entity.EMS_EQUITYHOLDER_MASK_GROUP_VALUE.Where(x => x.RESTRICTIONVALUE.Contains("w"))
+                                                .Join(context.EMS_EQUITYHOLDER_MASK_GROUP,
+                                                    groupValue => groupValue.GROUPID,
+                                                    group => group.GROUPID,
+                                                    (groupValue, group) => group.ROUTE)
+                                                .Where(x => !string.IsNullOrEmpty(x)))
+                                            .ToListAsync();
+            dto.ReadonlyMenusForRole.AddRange(restrictedPaths);
+            dto.ReadonlyMenusForRole = dto.ReadonlyMenusForRole.Distinct().ToList();
 
             // Groups
             var groups = context.EMS_EQUITYHOLDER_MASK_USER_MAPPING
