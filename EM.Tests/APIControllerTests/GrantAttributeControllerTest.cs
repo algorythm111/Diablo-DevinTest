@@ -1,5 +1,6 @@
 ﻿using EM.BusinessLogic.GrantAttribute;
 using EM.BusinessLogic.Interfaces;
+using EM.BusinessLogic.Services;
 using EM.DTO;
 using EM.DTO.GrantAttribute;
 using EM.DTO.GrantAttribute.Enums;
@@ -29,6 +30,7 @@ namespace EM.Tests.APIControllerTests
         private const string NameAlreadyExists = "Grant Attribute name already exists.";
         private const int COMPANY_ID = 106371; // ABCC Sample Company
         private const int ROLE_ID = 22; // SOA
+        private const int GRANTATTRIBUTEID = 1;
 
         private readonly IGrantAttributeService _grantAttributeService;
         private readonly CancellationTokenSource _tokenSource = new CancellationTokenSource();
@@ -243,8 +245,7 @@ namespace EM.Tests.APIControllerTests
             fetchedPa.Should().NotBeNull();
         }
 
-        // TODO: This is temporary removed from UnitTest because of the dependency on the database. Re-enable it once the database dependency is removed.
-        //[Trait("TestCategory", "UnitTest")]
+        [Trait("TestCategory", "UnitTest")]
         [Fact]
         public async Task CreateGrantAttributeAsync_Invalid_Test()
         {
@@ -282,8 +283,7 @@ namespace EM.Tests.APIControllerTests
                 .Be(InvalidCreateParam);
         }
 
-        // TODO: This is temporary removed from UnitTest because of the dependency on the database. Re-enable it once the database dependency is removed.
-        //[Trait("TestCategory", "UnitTest")]
+        [Trait("TestCategory", "UnitTest")]
         [Fact]
         public async Task UpdateGrantDisplayOrderAsync_Test()
         {
@@ -324,8 +324,7 @@ namespace EM.Tests.APIControllerTests
                 .Be(0);
         }
 
-        // TODO: This is temporary removed from UnitTest because of the dependency on the database. Re-enable it once the database dependency is removed.
-        //[Trait("TestCategory", "UnitTest")]
+        [Trait("TestCategory", "UnitTest")]
         [Fact]
         public async Task UpdateGrantAttributeAsync_Test()
         {
@@ -380,8 +379,7 @@ namespace EM.Tests.APIControllerTests
                 .Be(0);
         }
 
-        // TODO: This is temporary removed from UnitTest because of the dependency on the database. Re-enable it once the database dependency is removed.
-        //[Trait("TestCategory", "UnitTest")]
+        [Trait("TestCategory", "UnitTest")]
         [Fact]
         public async Task UpdateGrantAttributeAsync_Invalid_Test()
         {
@@ -419,8 +417,7 @@ namespace EM.Tests.APIControllerTests
                 .Be(InvalidCreateParam);
         }
 
-        // TODO: This is temporary removed from UnitTest because of the dependency on the database. Re-enable it once the database dependency is removed.
-        //[Trait("TestCategory", "UnitTest")]
+        [Trait("TestCategory", "UnitTest")]
         [Fact]
         public async Task DeleteGrantAttributeAsync_Test()
         {
@@ -447,8 +444,7 @@ namespace EM.Tests.APIControllerTests
                 .Be(0);
         }
 
-        // TODO: This is temporary removed from UnitTest because of the dependency on the database. Re-enable it once the database dependency is removed.
-        //[Trait("TestCategory", "UnitTest")]
+        [Trait("TestCategory", "UnitTest")]
         [Fact]
         public async Task DeleteGrantAttributeAsync_Invalid_Test()
         {
@@ -474,18 +470,20 @@ namespace EM.Tests.APIControllerTests
                 .Be(0);
         }
 
-        // TODO: This is temporary removed from UnitTest because of the dependency on the database. Re-enable it once the database dependency is removed.
-        //[Trait("TestCategory", "UnitTest")]
+        [Trait("TestCategory", "UnitTest")]
         [Fact]
         public async Task GetGrantAttributeById_Test()
         {
             //Arrange.           
             var sut = GenerateGrantAttributeController(_grantAttributeService);
-            _grantAttributeService.GetGrantAttributeByIdAsync(default, COMPANY_ID)
-                .Returns(new GrantAttributeResult());
+            _grantAttributeService.GetGrantAttributeByIdAsync(Arg.Any<decimal>(), Arg.Any<int>())
+                .Returns(new GrantAttributeResult()
+                {
+                    Id = GRANTATTRIBUTEID,
+                });
 
             //Act
-            var response = await sut.GetGrantAttributeByIdAsync(default);
+            var response = await sut.GetGrantAttributeByIdAsync(GRANTATTRIBUTEID);
 
             //Assert
             response.Should().BeAssignableTo<HttpResponseMessage>();
@@ -512,8 +510,7 @@ namespace EM.Tests.APIControllerTests
             result.Should().NotBeNull();
         }
 
-        // TODO: This is temporary removed from UnitTest because of the dependency on the database. Re-enable it once the database dependency is removed.
-        //[Trait("TestCategory", "UnitTest")]
+        [Trait("TestCategory", "UnitTest")]
         [Fact]
         public async Task GetGrantAttributeForAutocomplete_Test()
         {
@@ -565,8 +562,12 @@ namespace EM.Tests.APIControllerTests
         private GrantAttributeController GenerateGrantAttributeController(
             IGrantAttributeService grantAttributeService = null)
         {
-            var sUId = SessionScaffolder.DirectSessionGeneration(DefaultUser);
-            SessionScaffolder.Setup(sUId, ROLE_ID, COMPANY_ID);
+            string sUId = string.Empty;
+            if (grantAttributeService == null)
+            {
+                sUId = SessionScaffolder.DirectSessionGeneration(DefaultUser);
+                SessionScaffolder.Setup(sUId, ROLE_ID, COMPANY_ID);
+            }
             var controllerContextGenerator = new ContextGenerator();
             var context = string.IsNullOrEmpty(sUId)
                 ? controllerContextGenerator.GenerateEmptyControllerContext()
