@@ -24,7 +24,14 @@
             'FlatEstimated': "Flat Estimated",
             'Actual': "Actual"
         };
-
+        vm.forfeitureMethodsReverse = Object.fromEntries(Object.entries(vm.forfeitureMethods)
+            .map(([key, value]) => [value, key])
+        );
+        vm.getForfeitureMethods = function () {
+            const forfeitureMethodForEditDropdown = Object.keys(vm.forfeitureMethods)
+                .map(key => ({ value: vm.forfeitureMethods[key], Id: key }));
+            return forfeitureMethodForEditDropdown;
+        }
         vm.getVestingPeriodOptions = function () {
             var vestingPeriods = [
                 {
@@ -124,8 +131,18 @@
                     field: 'forfeitureMethod',
                     displayName: 'Forfeiture Method',
                     enableColumnMenu: false,
+                    visible: vm.isPerformanceHybridEnabled,
                     filter: { type: 'select' },
-                    visible: vm.isPerformanceHybridEnabled
+                    enableCellEdit: vm.safeForReadOnly,
+                    editableCellTemplate: "<div>" +
+                        "<form name=\"inputForm\">" +
+                        "<select ng-class=\"'colt' + col.uid\" ui-grid-edit-dropdown ng-model=\"MODEL_COL_FIELD\" " +
+                        "ng-options=\"field.value as field.value CUSTOM_FILTERS " +
+                        "for field in editDropdownOptionsArray\">" +
+                        "</select>" +
+                        "</form>" +
+                        "</div>",
+                    editDropdownOptionsFunction: vm.getForfeitureMethods,
                 }
             ]
         };
@@ -193,7 +210,8 @@
                 vestingPeriod: rowEntity.vestingPeriod === "--ALL--" ? null : rowEntity.vestingPeriod,
                 awardType: rowEntity.awardType === "--ALL--" ? null : rowEntity.awardType,
                 asOfDate: rowEntity.asOfDate,
-                forfeitureExperiencePercentage: rowEntity.forfeitureExperiencePercentage
+                forfeitureExperiencePercentage: rowEntity.forfeitureExperiencePercentage,
+                forfeitureMethod: vm.forfeitureMethodsReverse[rowEntity.forfeitureMethod]
             }
             var savePromise = accountingSvc.updateEstimatedForfeitureRate(taxEntity);
             savePromise.then(function (result) {
