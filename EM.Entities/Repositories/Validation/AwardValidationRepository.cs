@@ -385,6 +385,12 @@ namespace EM.Entities.Repositories.Validation
         {
             return _featureRepository.IsFeatureEnabled(featureCode, companyId);
         }
+
+        [Trace]
+        public bool IsChildGrant(int awardId, decimal companyId)
+        {
+            return _awardRepository.IsChildGrant(awardId, companyId);
+        }
     }
 }
 

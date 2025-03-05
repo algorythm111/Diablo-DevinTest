@@ -79,7 +79,11 @@ namespace EM.BusinessLogic.Awards.Validation
         [Trace]
         private bool IsTransferEnabledAndChildGrant(BaseAward baseAward)
         {
-            return _repo.IsFeatureEnabled(FeatureCode.EnableGrantTransfer, baseAward.CompanyId).Enabled && baseAward.TransferData != null;
+            var isTransferFeatureEnabled = _repo.IsFeatureEnabled(FeatureCode.EnableGrantTransfer, baseAward.CompanyId).Enabled;
+            var isChildGrantCreation = baseAward.TransferData != null;
+            var isChildGrantUpdation = _repo.IsChildGrant(baseAward.Id, baseAward.CompanyId);
+
+            return isTransferFeatureEnabled && (isChildGrantCreation || isChildGrantUpdation);
         }
     }
 }

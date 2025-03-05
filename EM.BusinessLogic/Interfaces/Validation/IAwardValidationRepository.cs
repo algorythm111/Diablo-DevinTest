@@ -32,5 +32,6 @@ namespace EM.BusinessLogic.Interfaces.Validation
         bool HasSecurityCurrency(int companyId, int planId);
         List<PerformanceCycleSegment> GetOriginalPerformanceCycles(int awardId, AwardType awardType);
         IsFeatureEnabledResult IsFeatureEnabled(FeatureCode featureCode, decimal companyId);
+        bool IsChildGrant(int awardId, decimal companyId);
     }
 }

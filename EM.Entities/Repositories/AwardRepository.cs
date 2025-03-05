@@ -11719,5 +11719,11 @@ namespace EM.Entities.Repositories
             }
             return awardAndOptions;
         }
+
+        [Trace]
+        public bool IsChildGrant(int awardId, decimal companyId)
+        {
+            return context.EMS_GRANT_TRANSFERS.Any(t => t.COMPANYID == companyId && (t.OPTIONID == (decimal)awardId || t.AWARDID == (decimal)awardId));
+        }
     }
 }
