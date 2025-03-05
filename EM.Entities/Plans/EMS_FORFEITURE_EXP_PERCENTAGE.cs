@@ -45,13 +45,9 @@ namespace EM.Entities.Plans
 
         public int? METRICNUMBER { get; set; }
 
-        public string METRICNAME { get; set; }
-
         public DateTime? VESTINGDATE { get; set; }
 
         public string FORFEITUREMETHOD { get; set; }
-
-        public DateTime? TRANCHEDATE { get; set; }
 
         public virtual BS__EMS_COMPANY BS__EMS_COMPANY { get; set; }
 
