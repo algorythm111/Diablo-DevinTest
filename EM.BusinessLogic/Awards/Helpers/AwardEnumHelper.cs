@@ -32,6 +32,20 @@ namespace EM.BusinessLogic.Awards.Helpers
         }
 
         [Trace]
+        public static bool IsBasePerformanceGrant(this AwardType awardType)
+        {
+            var performanceBaseTypes = new List<AwardType> 
+            { 
+                AwardType.PNQ,
+                AwardType.PSS,
+                AwardType.CPSU,
+                AwardType.PSU
+            };
+            if (performanceBaseTypes.Contains(awardType)) return true;
+            return false;
+        }
+
+        [Trace]
         public static bool IsPerformance(this AwardType awardType, bool isPerformanceBased)
         {
             var perfTypes = new List<AwardType>

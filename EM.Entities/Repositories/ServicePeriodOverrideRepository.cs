@@ -1,9 +1,11 @@
 ﻿using Datadog.Trace.Annotations;
 using EM.BusinessLogic.BulkAccountingUpdate.Override;
 using EM.BusinessLogic.DomainServices;
+using EM.BusinessLogic.Features.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.Entities.Awards;
+using EM.Entities.Helpers;
 using EM.Entities.Results;
 using EM.Utilities.Extensions;
 using LinqKit;
@@ -23,9 +25,11 @@ namespace EM.Entities.Repositories
         private const string AWARDTYPE_OPTION = "O";
         private const string AWARDTYPE_RESTRICTION = "R";
         private const string InvalidServicePeriodOverrides = "Invalid  Service Period Overrides";
+        private readonly IFeatureRepository _featureRepository;
 
-        public ServicePeriodOverrideRepository(IOracleContext databaseContext) : base(databaseContext)
+        public ServicePeriodOverrideRepository(IOracleContext databaseContext, IFeatureRepository featureRepository) : base(databaseContext)
         {
+            _featureRepository = featureRepository;
         }
 
         ///<inheritdoc cref="IServicePeriodOverrideRepository.CreateServiceOverridesAsync"/>
@@ -104,9 +108,11 @@ namespace EM.Entities.Repositories
         }
 
     /// <inheritdoc cref="IServicePeriodOverrideRepository.GetServicePeriodOverridesAsync"/>
-    [Trace]
+        [Trace]
         public async Task<IList<ServicePeriod>> GetServicePeriodOverridesAsync(long companyId, long[] awardIds, long[] optionIds)
         {
+            var awardTypeTranslator = new AwardEnumTranslator();
+            var isPerformanceHybridModelFeatureEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.PerformanceHybridModel, companyId).Enabled;
             var optionEntities = await context.BS__EMS_OPTION_GRANTS
                 .AsNoTracking()
                 .AsExpandable()
@@ -127,7 +133,10 @@ namespace EM.Entities.Repositories
                      AsOfDate = servicePeriod.Override.ASOFDATE,
                      BeginDate = servicePeriod.Override.SERVICEPERIODBEGINDATE,
                      EndDate = servicePeriod.Override.SERVICEPERIODENDDATE,
-                     UnamortizedExpense = servicePeriod.Override.RECOGNIZEUNAMTEXP
+                     UnamortizedExpense = isPerformanceHybridModelFeatureEnabled ? servicePeriod.Override.RECOGNIZEUNAMTEXP : "",
+                     VestingDate = isPerformanceHybridModelFeatureEnabled ? servicePeriod.Override.VestingDate : null,
+                     MetricNumber = isPerformanceHybridModelFeatureEnabled ? servicePeriod.Override.MetricNumber : null,
+                     GrantTypeCode = servicePeriod.Option.OPTIONTYPECODE
                  })
                  .ToListAsync();
 
@@ -152,7 +161,10 @@ namespace EM.Entities.Repositories
                     AsOfDate = servicePeriod.Override.ASOFDATE,
                     BeginDate = servicePeriod.Override.SERVICEPERIODBEGINDATE,
                     EndDate = servicePeriod.Override.SERVICEPERIODENDDATE,
-                    UnamortizedExpense = servicePeriod.Override.RECOGNIZEUNAMTEXP
+                    UnamortizedExpense = servicePeriod.Override.RECOGNIZEUNAMTEXP,
+                    VestingDate = isPerformanceHybridModelFeatureEnabled ? servicePeriod.Override.VestingDate : null,
+                    MetricNumber = isPerformanceHybridModelFeatureEnabled ? servicePeriod.Override.MetricNumber : null,
+                    GrantTypeCode = servicePeriod.Award.RESTRICTEDSTOCKTYPECODE
                 });
 
 

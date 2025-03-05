@@ -1,11 +1,11 @@
-﻿using EM.Entities;
+﻿using EM.BusinessLogic.Interfaces.Persistence;
+using EM.Entities;
 using EM.Entities.Awards;
 using EM.Entities.Equityholders;
 using EM.Entities.Repositories;
 using FluentAssertions;
 using NSubstitute;
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Xunit;
@@ -16,11 +16,13 @@ namespace EM.Tests.RepositoryTests
     public class ServicePeriodOverrideRepositoryTests : BaseTest
     {
         private readonly IOracleContext _dbContextMock;
+        private readonly IFeatureRepository _featureRepository;
         private const int AAA_DEMO_COMPANY_ID = 111751; 
 
         public ServicePeriodOverrideRepositoryTests()
         {
             _dbContextMock = Substitute.For<IOracleContext>();
+            _featureRepository = Substitute.For<IFeatureRepository>();
         }
         [Fact]
         public async Task GetServicePeriodOverridesAsync_Test()
@@ -29,7 +31,7 @@ namespace EM.Tests.RepositoryTests
             var awardIds = new long[] { 1, 4, 5 };
             var optionIds = new long[] { 1, 2, 3 };
             var systemDate = DateTime.Now;
-            var sut = CreateSubjectUnderTest(_dbContextMock);
+            var sut = CreateSubjectUnderTest(_dbContextMock, _featureRepository);
 
             // Mock
 
@@ -227,9 +229,9 @@ namespace EM.Tests.RepositoryTests
             deleteServicePeriodOverrideResult.Errors.Count.Should().Be(0);
         }
 
-        private static ServicePeriodOverrideRepository CreateSubjectUnderTest(IOracleContext oracleContext = null)
+        private static ServicePeriodOverrideRepository CreateSubjectUnderTest(IOracleContext oracleContext = null, IFeatureRepository featureRepository = null)
         {
-            return new ServicePeriodOverrideRepository(oracleContext);
+            return new ServicePeriodOverrideRepository(oracleContext, featureRepository);
         }
     }
 }
