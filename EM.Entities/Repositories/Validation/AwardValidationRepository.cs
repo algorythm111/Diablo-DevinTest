@@ -14,6 +14,8 @@ using EM.Entities.Results;
 using EM.Utilities.Extensions;
 using Datadog.Trace.Annotations;
 using Oracle.ManagedDataAccess.Client;
+using EM.BusinessLogic.Features;
+using EM.BusinessLogic.Features.Enums;
 
 namespace EM.Entities.Repositories.Validation
 {
@@ -25,17 +27,19 @@ namespace EM.Entities.Repositories.Validation
         private readonly IEquityHolderRepository _equityHolderRepository;
         private readonly IAwardRepository _awardRepository;
         private readonly IPlanRepository _planRepository;
+        private readonly IFeatureRepository _featureRepository;
 
         private EquityHolder _equityHolder;
         private List<PerformanceCycleSegment> _performanceCycleSegment;
 
-        public AwardValidationRepository(IOracleContext dbContext, ISecuritiesRepository securitiesRepository, ICompanyRepository companyRepository, IEquityHolderRepository equityHolderRepository, IAwardRepository awardRepository, IPlanRepository planRepository) : base(dbContext)
+        public AwardValidationRepository(IOracleContext dbContext, ISecuritiesRepository securitiesRepository, ICompanyRepository companyRepository, IEquityHolderRepository equityHolderRepository, IAwardRepository awardRepository, IPlanRepository planRepository, IFeatureRepository featureRepository) : base(dbContext)
         {
             _securitiesRepository = securitiesRepository;
             _companyRepository = companyRepository;
             _equityHolderRepository = equityHolderRepository;
             _awardRepository = awardRepository;
             _planRepository = planRepository;
+            _featureRepository = featureRepository;
         }
 
         [Trace]
@@ -374,6 +378,12 @@ namespace EM.Entities.Repositories.Validation
                 _performanceCycleSegment = _awardRepository.GetPerformanceCycleSegments(awardId, false, awardType);
             }
             return _performanceCycleSegment;
+        }
+
+        [Trace]
+        public IsFeatureEnabledResult IsFeatureEnabled(FeatureCode featureCode, decimal companyId)
+        {
+            return _featureRepository.IsFeatureEnabled(featureCode, companyId);
         }
     }
 }
