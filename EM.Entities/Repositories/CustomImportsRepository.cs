@@ -318,6 +318,7 @@ namespace EM.Entities.Repositories
                     {
                         FileTypeId = (int)layout.CIMPFILETYPEID,
                         LayoutName = layout.NAME,
+                        IgnoredLines = layout.IGNOREDLINES,
                         ConnectorFileId = (int)layout.EMS_CONNECTOR_COMPANY_FILE.EMS_CONNECTOR_FILE.CONNECTORFILEID,
                         ConnectorFileDataTypeId = (int)layout.EMS_CONNECTOR_COMPANY_FILE.CONNECTORCOMPANYFILEID,
                         OperationType = layout.OPERATIONTYPE,

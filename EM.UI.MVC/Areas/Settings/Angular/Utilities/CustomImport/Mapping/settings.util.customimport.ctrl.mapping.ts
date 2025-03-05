@@ -210,8 +210,8 @@
             }
 
             // Validate EquityHolderAttribute
-            const equityHolderAttributes = this.tableRows.filter(x => x.selectedEquityHoldeAttributeMappingField);
-            var equityHolderAttributeSet = new Set(equityHolderAttributes.map(x => x.selectedEquityHoldeAttributeMappingField.id));
+            const equityHolderAttributes = this.tableRows.filter(x => x.selectedEquityHolderAttributeMappingField);
+            var equityHolderAttributeSet = new Set(equityHolderAttributes.map(x => x.selectedEquityHolderAttributeMappingField.id));
             if (equityHolderAttributeSet.size !== equityHolderAttributes.length) {
                 errorMessages.push('Participant Attribute fields must be unique');
             }
@@ -270,7 +270,7 @@
                         title: x.fieldName,
                         updateWithNull: x.updateWithNull,
                         isEquityHolderAttribute: x.selectedMappingField.isEquityHolderAttribute,
-                        equityHolderAttributeId: x.selectedEquityHoldeAttributeMappingField?.id,
+                        equityHolderAttributeId: x.selectedEquityHolderAttributeMappingField?.id,
                         format: x.format
                     };
                 }),

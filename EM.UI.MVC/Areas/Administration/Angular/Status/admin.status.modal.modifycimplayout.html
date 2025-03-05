@@ -24,6 +24,14 @@
                         </select>
                     </div>
                 </div>
+                <div class="row form-group" title="Example value: '2, 3, 4, 8-10, last 8'">
+                    <div class="col-xs-2 col-sm-2">
+                        <label class="ignored-label" for="ignored">Ignored Rows</label>
+                    </div>
+                    <div class="col-xs-2 col-sm-2">
+                        <input class="form-control" ng-model="ctrl.ignoredLines" type="text" name="ignored" id="ignored">
+                    </div>
+                </div>
                 <table class="table table-bordered">
                     <thead>
                         <tr class="row">
@@ -47,7 +55,7 @@
                                 </div>
                                 <div class="row form-group" ng-show="tableRow.selectedMappingField && tableRow.selectedMappingField.isEquityHolderAttribute">
                                     <div class="col-xs-12">
-                                        <input type="text" name="participant-attribute-field-map-{{$index}}" id="participant-attribute-field-map-{{$index}}" ng-model="tableRow.selectedEquityHoldeAttributeMappingField" placeholder="Select a Participant Attribute Field..."
+                                        <input type="text" name="participant-attribute-field-map-{{$index}}" id="participant-attribute-field-map-{{$index}}" ng-model="tableRow.selectedEquityHolderAttributeMappingField" placeholder="Select a Participant Attribute Field..."
                                                uib-typeahead="equityHolderAttributeMappingField as equityHolderAttributeMappingField.name for equityHolderAttributeMappingField in ctrl.equityHolderAttributeMappingField | filter:{name:$viewValue}" typeahead-select-on-exact="true"
                                                class="form-control" typeahead-show-hint="true" typeahead-min-length="0" autocomplete="off">
                                     </div>
@@ -55,15 +63,10 @@
                             </td>
                             <td class="col-xs-4">
                                 <div class="additional-information-cell">
-                                    <div class="row form-group" ng-show="tableRow.selectedMappingField && tableRow.selectedMappingField.type === 'Date'">
-                                        <div class="col-xs-4 col-md-3">
-                                            <label for="date-format">Date Format</label>
-                                        </div>
-                                        <div class="col-xs-8 col-md-9">
-                                            <select class="form-control" name="date-format" id="date-format">
-                                                <option value="1">YYYY-MM-DD</option>
-                                            </select>
-                                        </div>
+                                    <div class="col-md-12 row form-group" ng-show="tableRow.selectedMappingField && tableRow.selectedMappingField.type === 'D'">
+                                        <input type="text" name="additional-field-map-{{$index}}" id="additional-field-map-{{$index}}" ng-model="tableRow.format" ng-change="" placeholder="Select Date Format..."
+                                               uib-typeahead="item for item in ctrl.dateFormats | filter:$viewValue" typeahead-select-on-exact="true"
+                                               class="form-control" typeahead-show-hint="true" typeahead-min-length="0" autocomplete="off">
                                     </div>
                                     <div class="blank form-group checkbox checkbox-default" ng-show="ctrl.shouldShowOverwriteExistingDataCheckbox(tableRow.selectedMappingField)">
                                         <input type="checkbox" ng-model="tableRow.updateWithNull" name="blank-{{$index}}" id="blank-{{$index}}">
