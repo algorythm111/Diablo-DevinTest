@@ -355,8 +355,7 @@ namespace EM.Entities.Repositories
             entity.ALLVESTINGYEARS = forfeiturePercentage.VestingPeriod == null ? "Y" : "N";
             entity.ASOFDATE = forfeiturePercentage.AsOfDate;
             entity.METRICNUMBER = forfeiturePercentage.MetricNumber;
-            entity.METRICNAME = forfeiturePercentage.MetricName;
-            entity.TRANCHEDATE = forfeiturePercentage.TrancheDate;
+            entity.VESTINGDATE = forfeiturePercentage.VestingDate;
 
             if (isPerformanceHybridEnabled)
                 entity.FORFEITUREMETHOD = accountingEnumTranslator.TranslateForfeitureMethod(forfeiturePercentage.ForfeitureMethod);
@@ -400,8 +399,7 @@ namespace EM.Entities.Repositories
                     StatisticalForfeitureExperiencePercentage = x.STATISTICALFORFEITUREPCT,
                     ForfeitureMethod = x.FORFEITUREMETHOD,
                     MetricNumber = x.METRICNUMBER,
-                    MetricName = x.METRICNAME,
-                    TrancheDate = x.TRANCHEDATE
+                    VestingDate = x.VESTINGDATE
                 }
             );
 
@@ -417,9 +415,8 @@ namespace EM.Entities.Repositories
                 forfeiturePercentage.StatisticalForfeitureExperiencePercentage = entity.StatisticalForfeitureExperiencePercentage.ToDecimal();
                 forfeiturePercentage.ForfeitureMethod = accountingEnumTranslator.TranslateForfeitureMethod(entity.ForfeitureMethod);
                 forfeiturePercentage.IsPerformanceHybridEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.PerformanceHybridModel, companyId).Enabled;
-                forfeiturePercentage.MetricNumber = entity.MetricNumber;
-                forfeiturePercentage.MetricName = entity.MetricName;
-                forfeiturePercentage.TrancheDate = entity.TrancheDate;
+                forfeiturePercentage.MetricNumber = entity.MetricNumber;                
+                forfeiturePercentage.VestingDate = entity.VestingDate;
                 forfeiturePercentages.Add(forfeiturePercentage);
             }
 

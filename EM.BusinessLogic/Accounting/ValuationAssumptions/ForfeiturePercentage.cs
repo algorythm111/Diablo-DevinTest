@@ -23,8 +23,7 @@ namespace EM.BusinessLogic.Accounting.ValuationAssumptions
         public ForfeitureMethod ForfeitureMethod { get; set; }
         public bool IsPerformanceHybridEnabled { get; set; }
         public int? MetricNumber { get; set; }
-        public string MetricName { get; set; }
-        public DateTime? TrancheDate { get; set; }
+        public DateTime? VestingDate { get; set; }
 
         [Trace]
         public ISaveResult Save(IAccountingRepository accountingRepository)
