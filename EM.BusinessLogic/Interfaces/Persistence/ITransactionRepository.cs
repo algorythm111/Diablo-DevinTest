@@ -36,6 +36,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         ISaveResult AddTaxItemToRSEvent(int companyId, int rsEventId, int userId, bool isRate, decimal rateOrAmount, decimal? taxitempaidamount, decimal? taxitemdueamount, decimal? taxitemresidualamount, string taxItemName, decimal? annualSalaryLimit, int taxItemId, string taxItemCode);
         ISaveResult ReloadTaxesForRSEvent(int companyId, int rsEventId, int userId);
         ISaveResult DeleteTaxItemFromRSEvent(int companyId, int rsEventId, int taxSequenceNumber, int userId);
+        ISaveResult UpdateTaxItems(int companyId, OptionExercise exer);
         SecurityTransaction GetSecurityTransaction(int companyId, int securityTransactionId);
         List<SecurityTransaction> GetSecurityTransactionsByAward(int companyId, int awardId);
         List<SecurityTransaction> GetSecurityTransactionsByExercise(int companyId, int exerciseId);

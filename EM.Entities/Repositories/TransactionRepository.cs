@@ -825,7 +825,7 @@ namespace EM.Entities.Repositories
             if (useConnection)
             {
                 result = PersistExercise(companyId, userId, roleId, null, null, exer, recalculate);
-                            }
+            }
             else
             {
                 using (var ctx = context.Database.Connection)
@@ -952,7 +952,22 @@ namespace EM.Entities.Repositories
                 TAXITEMCODE = code
             };
             context.EMS_TRANSACTION_TAX_LISTS.Add(newEntry);
+            if (exercise.TaxPayment == TaxPaymentMethod.WithholdToCover || exercise.TaxPayment == TaxPaymentMethod.SellToCover)
+            {
+                var updateTaxPaidParams = new[]
+                {
+                        new OracleParameter("InTransactionID", OracleDbType.Decimal).Value = exerciseId,
+                        new OracleParameter("InTransactionTypeCode", OracleDbType.Varchar2).Value =
+                            trans.TranslateTransactionType(exercise.TransactionType, true),
+                        new OracleParameter("InCompanyID", OracleDbType.Decimal).Value = companyId,
+                        new OracleParameter("InTaxPaid", OracleDbType.Decimal).Value = 0,
+                        new OracleParameter("InAdditionalTaxPaid", OracleDbType.Decimal).Value = 0,
+                };
 
+                context.Database.ExecuteSqlCommand(
+                    "BEGIN PKG_EMS_TAXES.UPDATE_TAXPAID_TO_DEFAULT_TAX_ITEM(InTransactionID  => :InTransactionID,InTransactionTypeCode => :InTransactionTypeCode,InCompanyID => :InCompanyID, InTaxPaid => :InTaxPaid, InAdditionalTaxPaid => :InAdditionalTaxPaid); END;",
+                    updateTaxPaidParams);
+            }
 
             try
             {
@@ -2413,26 +2428,25 @@ namespace EM.Entities.Repositories
                 // check for required approvals. this is new code as approvals seem borked in legacy.
                 ProcessApprovalNotications(id, userId, roleId);
             }
-            if (exer != null)
-            {
-                UpdateTaxItems(companyId, exer);
-            }
+
             return result;
 
         }
         [Trace]
-        private void UpdateTaxItems(int companyId, OptionExercise exer)
+        public ISaveResult UpdateTaxItems(int companyId, OptionExercise exer)
         {
 
+            var result = new SaveResult();
 
             if (exer.TaxItems != null && exer.TaxItems.Any())
             {
+
                 // Assume you have a collection of taxItems that you want to update
                 foreach (var taxItem in exer.TaxItems) // taxItems is a collection you're iterating over
                 {
                     // Retrieve the existing entity from the database based on the TRANSACTIONID and SEQUENCENUM
                     var existingTaxItem = context.EMS_TRANSACTION_TAX_LISTS
-                        .FirstOrDefault(t => t.TRANSACTIONID == exer.Id && t.TAXITEMNAME == taxItem.TaxItemName && t.RATEORAMOUNT == taxItem.Rate);
+                        .FirstOrDefault(t => t.TRANSACTIONID == exer.Id && t.TAXITEMNAME == taxItem.TaxItemName && t.RATEORAMOUNT == taxItem.Rate && t.COMPANYID == companyId && t.SEQUENCENUM == taxItem.SequenceNumber);
 
                     if (existingTaxItem != null)
                     {
@@ -2450,7 +2464,6 @@ namespace EM.Entities.Repositories
                         Console.WriteLine($"Tax item not found for TransactionID: {exer.Id} and SequenceNumber: {taxItem.SequenceNumber}");
                     }
                 }
-                var result = new SaveResult();
                 try
                 {
                     result.RecordsChanged = context.SaveChanges();
@@ -2463,6 +2476,8 @@ namespace EM.Entities.Repositories
 
 
             }
+
+            return result;
         }
 
         [Trace]
