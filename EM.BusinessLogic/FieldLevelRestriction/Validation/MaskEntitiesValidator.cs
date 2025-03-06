@@ -15,7 +15,8 @@ namespace EM.BusinessLogic.FieldLevelRestriction.Validation
         public const string uniqueEntity = "Entity Name already exists";
         public MaskEntitiesValidator(IMaskEntitiesValidationRepository repo)
         {
-            RuleFor(x => x.MaskName).NotEmpty().MaximumLength(50);
+            RuleFor(x => x.MaskName).NotEmpty().WithMessage("'Access Restriction Name' must not be empty.");
+            RuleFor(x => x.MaskName).MaximumLength(50);
             RuleFor(x => x.CompanyId).NotEmpty();
             RuleFor(x => x).Must(x => IsNameUnique(repo, x.MaskName, x.CompanyId)).WithMessage(uniqueEntity);
         }
