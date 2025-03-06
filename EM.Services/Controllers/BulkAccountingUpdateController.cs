@@ -17,6 +17,7 @@ using EM.DTO.Awards;
 using EM.DTO.BulkAccountingUpdate;
 using EM.DTO.BulkAccountingUpdate.Override;
 using EM.DTO.BulkAccountingUpdate.Override.ExpenseOverride;
+using EM.DTO.BulkAccountingUpdate.Override.ForfeitureRateOverride;
 using EM.DTO.Common;
 using EM.DTO.Equityholders;
 using EM.Services.Attributes;
@@ -305,6 +306,31 @@ namespace EM.Services.Controllers
             _maskingHelper.Mask<IList<CancellationExpenseTreatmentDTO>>(cancellationExpenseTreatmentAsResponse);
 
             return Request.CreateResponseMessage(cancellationExpenseTreatmentAsResponse);
+        }
+
+        /// <summary>
+        /// Get all Forfeiture Rate Override data based on company, awards, and options And return to client.
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        /// <response code="500">Unhandled exception occurred.</response>
+        [HttpPost]
+        [Route("forfeitureRateOverrideList")]
+        [ResponseType(typeof(MetaData<IList<forfeitureRateOverrideDTO>>))]
+        [Trace]
+        public async Task<HttpResponseMessage> GetForfeitureRateOverridesAsync([FromBody] OverrideRequest request)
+        {
+            long[] awardIds = request.AwardIds.ToArray();
+            long[] optionIds = request.OptionIds.ToArray();
+
+            var forfeitureRateOverride = await _bulkAccountingUpdateService.GetForfeitureRateOverridesAsync(SessionVars.CompanyID, awardIds, optionIds);
+            var forfeitureRateOverrideAsResponse = Mapper.Map<IList<forfeitureRateOverrideDTO>>(forfeitureRateOverride);
+
+            _maskingHelper.FetchConfiguration(SessionVars.CompanyID, SessionVars.UserID);
+            _maskingHelper.Mask<IList<forfeitureRateOverrideDTO>>(forfeitureRateOverrideAsResponse);
+
+            return Request.CreateResponseMessage(forfeitureRateOverrideAsResponse);
         }
 
         /// <summary>

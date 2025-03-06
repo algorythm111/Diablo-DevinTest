@@ -4,6 +4,7 @@ using EM.BusinessLogic.BulkAccountingUpdate;
 using EM.BusinessLogic.BulkAccountingUpdate.Override;
 using EM.BusinessLogic.BulkAccountingUpdate.Override.CancellationExpenseTreatment;
 using EM.BusinessLogic.BulkAccountingUpdate.Override.ExpenseOverride;
+using EM.BusinessLogic.BulkAccountingUpdate.Override.ForfeitureRateOverride;
 using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
@@ -23,14 +24,16 @@ namespace EM.BusinessLogic.Services
         private readonly IGrantCancellationRepository _grantCancellationRepo;
         private readonly IServicePeriodOverrideRepository _servicePeriodOverrideRepository;
         private readonly IGrantRepository _grantRepository;
+        private readonly IGrantForfeitureRateOverrideRepository _grantForfeitureRateOverrideRepository;
 
-        public BulkAccountingUpdateService(IBulkAccountingUpdateRepository bulkAccountingUpdateRepository, IExpenseOverrideRepository expenseOverrideRepository, IGrantCancellationRepository grantCancellationRepo, IServicePeriodOverrideRepository servicePeriodOverrideRepository, IGrantRepository grantRepository)
+        public BulkAccountingUpdateService(IBulkAccountingUpdateRepository bulkAccountingUpdateRepository, IExpenseOverrideRepository expenseOverrideRepository, IGrantCancellationRepository grantCancellationRepo,IGrantForfeitureRateOverrideRepository grantForfeitureRateOverrideRepository,IServicePeriodOverrideRepository servicePeriodOverrideRepository,IGrantRepository grantRepository)
         {
             _bulkAccountingUpdateRepository = bulkAccountingUpdateRepository;
             _expenseOverrideRepository = expenseOverrideRepository;
             _grantCancellationRepo = grantCancellationRepo;
             _servicePeriodOverrideRepository = servicePeriodOverrideRepository;
             _grantRepository = grantRepository;
+            _grantForfeitureRateOverrideRepository = grantForfeitureRateOverrideRepository;
         }
 
         // Service Period Override Methods
@@ -92,7 +95,15 @@ namespace EM.BusinessLogic.Services
             return _grantCancellationRepo.GetCancellationExpenseTreatmentAsync(companyId, awardIds, optionIds);
         }
 
-        /// <inheritdoc cref="IBulkAccountingUpdateService.UpdateCancellationExpenseTreatmentAsync"/>
+
+        /// <inheritdoc cref="IBulkAccountingUpdateService.GetForfeitureRateOverridesAsync"/>
+        [Trace]
+        public Task<IList<ForfeitureRateOverride>> GetForfeitureRateOverridesAsync(long companyId, long[] awardIds, long[] optionIds)
+        {
+            return _grantForfeitureRateOverrideRepository.GetForfeitureRateOverrideAsync(companyId, awardIds, optionIds);
+        }
+
+        /// <inheritdoc cref="IBulkAccountingUpdateService.CreateServiceOverridesAsync"/>
         [Trace]
         public async Task<ISaveResult> UpdateCancellationExpenseTreatmentAsync(BulkCancellationExpenseTreatmentToUpdate bulkCancellationExpenseTreatmentToUpdate, long[] cancellationIds, long companyId, int userId)
         {

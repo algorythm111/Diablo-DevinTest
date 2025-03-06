@@ -1,6 +1,7 @@
 ﻿using EM.BusinessLogic.FieldLevelRestriction.Processors;
 using EM.BusinessLogic.Interfaces;
 using EM.DTO;
+using EM.DTO.Awards;
 using EM.DTO.BulkAccountingUpdate;
 using EM.DTO.BulkAccountingUpdate.Override;
 using EM.DTO.BulkAccountingUpdate.Override.ExpenseOverride;
@@ -127,6 +128,29 @@ namespace EM.Tests.APIControllerTests
 
             var cancellationExpenseTreatment = JsonConvert.DeserializeObject<MetaData<List<CancellationExpenseTreatmentDTO>>>(await response.Content.ReadAsStringAsync());
             cancellationExpenseTreatment.Should().NotBeNull();
+        }
+
+        [Trait("TestCategory", "IntegrationTest")]
+        [Fact]
+        public async Task GetForfeitureRateOverrideAsync_Test()
+        {
+            //Arrange.
+            var sut = GenerateBulkAccountingUpdateController();
+            var inputData = new OverrideRequest
+            {
+                AwardIds = { 1, 2 },
+                OptionIds = { 1, 2 }
+            };
+
+            //Act
+            var response = await sut.GetForfeitureRateOverridesAsync(inputData);
+
+            //Assert
+            response.Should().BeAssignableTo<HttpResponseMessage>();
+            response.StatusCode.Should().Be(HttpStatusCode.OK);
+
+            var forfeitureRateOverride = JsonConvert.DeserializeObject<MetaData<List<ForfeitureRateOverrideDTO>>>(await response.Content.ReadAsStringAsync());
+            forfeitureRateOverride.Should().NotBeNull();
         }
 
         [Trait("TestCategory", "IntegrationTest")]

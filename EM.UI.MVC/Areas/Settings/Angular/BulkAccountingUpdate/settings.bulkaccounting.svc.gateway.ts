@@ -45,6 +45,15 @@
             return cancellationExpenseTreatmentPromiseResource.save(data).$promise;
         }
 
+        public getForfeitureRateOverridePromise(grantIds) {
+            const data = {
+                awardIds: grantIds.awardIds,
+                optionIds: grantIds.optionIds
+            };
+            const forfeitureRateOverridePromiseResource = this.gatewaySvc.createResourceWithParams(this.bulkAccountingUrl + '/forfeitureRateOverrideList');
+            return forfeitureRateOverridePromiseResource.save(data).$promise;
+        }
+
         public getServicePeriodOverrides(grantIds) {
             const data = {
                 awardIds: grantIds.awardIds,

@@ -474,6 +474,7 @@
     <Content Include="Areas\Settings\Angular\BulkAccountingUpdate\CancellationExpenseTreatment\settings.bulkaccounting.cancellationexpensetreatmentPopUp.html" />
     <Content Include="Areas\Settings\Angular\BulkAccountingUpdate\ExpenseOverrides\settings.bulkaccounting.ctrl.expenseOverridePopup.js" />
     <Content Include="Areas\Settings\Angular\BulkAccountingUpdate\ExpenseOverrides\settings.bulkaccounting.tmpl.expenseOverride.html" />
+    <Content Include="Areas\Settings\Angular\BulkAccountingUpdate\ForfeitureRateOverrides\settings.bulkaccounting.forfeitureRateOverride.tmpl.list.html" />
     <Content Include="Areas\Settings\Angular\BulkAccountingUpdate\GrantInfos\settings.bulkaccounting.ctrl.grantInfoUpdate.html" />
     <Content Include="Areas\Settings\Angular\BulkAccountingUpdate\ExpenseOverrides\settings.bulkaccounting.tmpl.ExpenseOverridePopup.html" />
     <Content Include="Areas\Settings\Angular\BulkAccountingUpdate\GrantInfos\settings.bulkaccounting.tmpl.grantInfo.html" />
@@ -549,6 +550,7 @@
     <TypeScriptCompile Include="Areas\Settings\Angular\BulkAccountingUpdate\CancellationExpenseTreatment\settings.bulkaccounting.cancellationexpensetreatmentPopUp.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\BulkAccountingUpdate\ExpenseOverrides\settings.bulkaccounting.ctrl.expenseOverride.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\BulkAccountingUpdate\ExpenseOverrides\settings.bulkaccounting.ctrl.expenseOverridePopup.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\BulkAccountingUpdate\ForfeitureRateOverrides\settings.bulkaccounting.forfeitureRateOverride.ctrl.list.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\BulkAccountingUpdate\GrantInfos\settings.bulkaccounting.ctrl.grantInfo.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\BulkAccountingUpdate\ServicePeriodOverrides\settings.bulkaccounting.ctrl.serviceperiodoverridePopup.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\BulkAccountingUpdate\ServicePeriodOverrides\settings.bulkaccounting.serviceperiodoverrides.ctrl.list.ts" />
