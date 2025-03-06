@@ -31,6 +31,11 @@ namespace EM.BusinessLogic.Awards.Helpers
             return false;
         }
 
+        /// <summary>
+        /// Returns true if the awardtype is performance base type.
+        /// </summary>
+        /// <param name="awardType"></param>
+        /// <returns></returns>
         [Trace]
         public static bool IsBasePerformanceGrant(this AwardType awardType)
         {
@@ -41,8 +46,7 @@ namespace EM.BusinessLogic.Awards.Helpers
                 AwardType.CPSU,
                 AwardType.PSU
             };
-            if (performanceBaseTypes.Contains(awardType)) return true;
-            return false;
+            return performanceBaseTypes.Contains(awardType);
         }
 
         [Trace]

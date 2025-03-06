@@ -107,11 +107,10 @@ namespace EM.Entities.Repositories
             }
         }
 
-    /// <inheritdoc cref="IServicePeriodOverrideRepository.GetServicePeriodOverridesAsync"/>
+        /// <inheritdoc cref="IServicePeriodOverrideRepository.GetServicePeriodOverridesAsync"/>
         [Trace]
         public async Task<IList<ServicePeriod>> GetServicePeriodOverridesAsync(long companyId, long[] awardIds, long[] optionIds)
         {
-            var awardTypeTranslator = new AwardEnumTranslator();
             var isPerformanceHybridModelFeatureEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.PerformanceHybridModel, companyId).Enabled;
             var optionEntities = await context.BS__EMS_OPTION_GRANTS
                 .AsNoTracking()
@@ -133,7 +132,7 @@ namespace EM.Entities.Repositories
                      AsOfDate = servicePeriod.Override.ASOFDATE,
                      BeginDate = servicePeriod.Override.SERVICEPERIODBEGINDATE,
                      EndDate = servicePeriod.Override.SERVICEPERIODENDDATE,
-                     UnamortizedExpense = isPerformanceHybridModelFeatureEnabled ? servicePeriod.Override.RECOGNIZEUNAMTEXP : "",
+                     UnamortizedExpense = isPerformanceHybridModelFeatureEnabled ? "" : servicePeriod.Override.RECOGNIZEUNAMTEXP,
                      VestingDate = isPerformanceHybridModelFeatureEnabled ? servicePeriod.Override.VestingDate : null,
                      MetricNumber = isPerformanceHybridModelFeatureEnabled ? servicePeriod.Override.MetricNumber : null,
                      GrantTypeCode = servicePeriod.Option.OPTIONTYPECODE
@@ -161,7 +160,7 @@ namespace EM.Entities.Repositories
                     AsOfDate = servicePeriod.Override.ASOFDATE,
                     BeginDate = servicePeriod.Override.SERVICEPERIODBEGINDATE,
                     EndDate = servicePeriod.Override.SERVICEPERIODENDDATE,
-                    UnamortizedExpense = servicePeriod.Override.RECOGNIZEUNAMTEXP,
+                    UnamortizedExpense = isPerformanceHybridModelFeatureEnabled ? "" : servicePeriod.Override.RECOGNIZEUNAMTEXP,
                     VestingDate = isPerformanceHybridModelFeatureEnabled ? servicePeriod.Override.VestingDate : null,
                     MetricNumber = isPerformanceHybridModelFeatureEnabled ? servicePeriod.Override.MetricNumber : null,
                     GrantTypeCode = servicePeriod.Award.RESTRICTEDSTOCKTYPECODE

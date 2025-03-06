@@ -1,11 +1,15 @@
-﻿using EM.BusinessLogic.Interfaces.Persistence;
+﻿using EM.BusinessLogic.Features;
+using EM.BusinessLogic.Features.Enums;
+using EM.BusinessLogic.Interfaces.Persistence;
 using EM.Entities;
 using EM.Entities.Awards;
 using EM.Entities.Equityholders;
+using EM.Entities.Features;
 using EM.Entities.Repositories;
 using FluentAssertions;
 using NSubstitute;
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Xunit;
@@ -176,7 +180,38 @@ namespace EM.Tests.RepositoryTests
                     AWARDTYPE = "R"
                 }
             });
+            _dbContextMock.WithMockData(c => c.EMS_FEATURES, new EMS_FEATURE
+            {
+                FEATUREID = 201,
+                DESCRIPTION = "Performance Hybrid",
+                FEATURECODE = FeatureCode.PerformanceHybridModel.ToString(),
+                EMS_FEATURE_COMPANY = new List<EMS_FEATURE_COMPANY>
+                { 
+                    new EMS_FEATURE_COMPANY
+                    {
+                        COMPANYID = AAA_DEMO_COMPANY_ID,
+                        ENABLED = "Y",
+                    }
+                },
+                EMS_FEATURE_PARTNER = new List<EMS_FEATURE_PARTNER>
+                {
+                    new EMS_FEATURE_PARTNER
+                    {
+                        ENABLED = "Y",
+                        EMS_FEATURE_PARTNER_ISSUER = new List<EMS_FEATURE_PARTNER_ISSUER>()
+                        {
+                            new EMS_FEATURE_PARTNER_ISSUER()
+                            {
+                                ENABLED = "Y",
+                                COMPANYID = AAA_DEMO_COMPANY_ID,
+                            }
+                        },
+                    }
+                }
+            });
 
+            var isPerformanceHybridEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.PerformanceHybridModel, AAA_DEMO_COMPANY_ID)
+              .Returns(new IsFeatureEnabledResult(null, true, false, null));
 
             // Act
             var result = await sut.GetServicePeriodOverridesAsync(AAA_DEMO_COMPANY_ID, awardIds, optionIds);
