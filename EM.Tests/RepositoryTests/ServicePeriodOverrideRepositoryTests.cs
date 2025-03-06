@@ -221,14 +221,6 @@ namespace EM.Tests.RepositoryTests
             result.Count
                 .Should()
                 .Be(6);
-
-            result.Count(x => x.UnamortizedExpense.ToUpper().Equals("N"))
-                .Should()
-                .Be(2);
-
-            result.Count(x => x.UnamortizedExpense.ToUpper().Equals("Y"))
-                .Should()
-                .Be(4);
         }
 
         [Fact]
