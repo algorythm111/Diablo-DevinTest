@@ -2170,15 +2170,13 @@ namespace EM.Entities.Repositories
                                                                                                     a.CANCELLATIONCOMMENT == "System Generated Termination"))).Sum(a => a.SHARESCANCELLED)
                                      }).ToList();
 
-
-
             performanceAwards.ForEach(a =>
             {
                 var ManualOrTerminationCancels = (a.ManualOrTerminationCancels == null ? 0 : (int)a.ManualOrTerminationCancels);
 
                 decimal? cycleBankedDeus = null;
                 decimal? numberOfEventShares = null;
-                if (isHybridModel && isVestWithDefferal)
+                if (isHybridModel && isVestWithDefferal && a.AwardType.ToLower() == AwardType.PSU.ToString().ToLower())
                 {
                     var perfCycles = _awardRepository.GetPerformanceCycleSegments((int)a.Id, false, AwardType.PSUH, isHybridModel);
                     cycleBankedDeus = perfCycles?.FirstOrDefault(x => x.VestDate == a.VestDate)?.DEUBankedSharesForCycle;
@@ -2351,8 +2349,6 @@ namespace EM.Entities.Repositories
                                          PerformanceFactor = 0,
                                          StockOptionPlanId = award.STOCKOPTIONPLANID
                                      }).ToList();
-
-
 
             performanceAwards.ForEach(a =>
             {
