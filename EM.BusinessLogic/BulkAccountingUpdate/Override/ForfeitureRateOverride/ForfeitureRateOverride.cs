@@ -2,6 +2,9 @@
 
 namespace EM.BusinessLogic.BulkAccountingUpdate.Override.ForfeitureRateOverride
 {
+    /// <summary>
+    /// This class represent all data-points for forfeitureRate override
+    /// </summary>
     public class ForfeitureRateOverride : BaseBulkAccountingOverride
     {
         public long? ForfeitureRateId { get; set; }

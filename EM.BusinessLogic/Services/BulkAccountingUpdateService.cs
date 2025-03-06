@@ -87,7 +87,6 @@ namespace EM.BusinessLogic.Services
             return await _expenseOverrideRepository.DeleteExpenseOverridesAsync(deleteExpenseOverrides, companyId);
         }
 
-        // Cancellation Expense Treatment Methods
         /// <inheritdoc cref="IBulkAccountingUpdateService.GetCancellationExpenseTreatmentAsync"/>
         [Trace]
         public Task<IList<CancellationExpenseTreatment>> GetCancellationExpenseTreatmentAsync(long companyId, long[] awardIds, long[] optionIds)
@@ -103,7 +102,7 @@ namespace EM.BusinessLogic.Services
             return _grantForfeitureRateOverrideRepository.GetForfeitureRateOverrideAsync(companyId, awardIds, optionIds);
         }
 
-        /// <inheritdoc cref="IBulkAccountingUpdateService.CreateServiceOverridesAsync"/>
+        /// <inheritdoc cref="IBulkAccountingUpdateService.UpdateCancellationExpenseTreatmentAsync"/>
         [Trace]
         public async Task<ISaveResult> UpdateCancellationExpenseTreatmentAsync(BulkCancellationExpenseTreatmentToUpdate bulkCancellationExpenseTreatmentToUpdate, long[] cancellationIds, long companyId, int userId)
         {
