@@ -65,6 +65,7 @@ namespace EM.DTO.Users
         [JsonProperty(ItemConverterType = typeof(StringEnumConverter))]
         public List<UserProfileFeatures> EnabledFeatures { get; set; }
         public List<string> MaskingRestrictions { get; set; }
+        [JsonProperty(ItemConverterType = typeof(StringEnumConverter))]
         public List<AccessRestrictionConfigurationDTO> AccessRestrictionConfigurations { get; set; }
     }
 }
