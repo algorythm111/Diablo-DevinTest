@@ -96,7 +96,7 @@ namespace settings.utilities {
     export interface TableRow {
         fieldName: string;
         selectedMappingField?: MappingField;
-        selectedEquityHoldeAttributeMappingField?: EquityHolderAttributeMappingField;
+        selectedEquityHolderAttributeMappingField?: EquityHolderAttributeMappingField;
         updateWithNull: boolean;
         format?: string;
     }
