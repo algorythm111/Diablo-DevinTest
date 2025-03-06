@@ -2,6 +2,8 @@
 using System.Collections.Generic;
 using EM.BusinessLogic.Awards;
 using EM.BusinessLogic.Awards.Enums;
+using EM.BusinessLogic.Features.Enums;
+using EM.BusinessLogic.Features;
 using EM.BusinessLogic.Interfaces.Results;
 
 namespace EM.BusinessLogic.Interfaces.Validation
@@ -29,5 +31,7 @@ namespace EM.BusinessLogic.Interfaces.Validation
         bool IsMulticurrencyEnabled(int companyId);
         bool HasSecurityCurrency(int companyId, int planId);
         List<PerformanceCycleSegment> GetOriginalPerformanceCycles(int awardId, AwardType awardType);
+        IsFeatureEnabledResult IsFeatureEnabled(FeatureCode featureCode, decimal companyId);
+        bool IsChildGrant(int awardId, decimal companyId);
     }
 }

@@ -6565,7 +6565,6 @@ namespace EM.Entities.Repositories
                     }
 
                     award.BrokerData = new BrokerData { BrokerCodes = brokerCodes };
-                    award.TransferData = new TransferData();
                     award.GrantCodes = grantCodes;
 
                     //connectorKeyValues Grant section 
@@ -7671,7 +7670,6 @@ namespace EM.Entities.Repositories
                     }
 
                     award.BrokerData = new BrokerData { BrokerCodes = brokerCodes };
-                    award.TransferData = new TransferData();
                     award.GrantCodes = grantCodes;
 
                     //connectorKeyValues Award section 
@@ -8268,13 +8266,6 @@ namespace EM.Entities.Repositories
                           && s.GRANTNUMBER == x.GRANTNUMBER + "N"
                           && s.COMPANYID == x.COMPANYID),
                     ISO422ID = x.ISO422ID,
-                    TransferData = context.EMS_GRANT_TRANSFERS.Where(y => y.OPTIONID == x.GRANTID).Select(y => new TransferData
-                    {
-                        TransferId = y.TRANSFERID,
-                        TransactionId = y.TRANSACTIONID,
-                        CancellationTranNumber = y.CANCELLATIONTRANNUMBER,
-                        ParentOptionId = y.PARENTOPTIONID
-                    }).FirstOrDefault()
                 });
             return entities;
         }
@@ -8392,13 +8383,6 @@ namespace EM.Entities.Repositories
                     select award.RSAWARDID
                 ).Any(id => id == x.RSAWARDID),
                 RelatedISOSplitGrantPresent = false,
-                TransferData = context.EMS_GRANT_TRANSFERS.Where(y => y.AWARDID == x.RSAWARDID).Select(y => new TransferData
-                {
-                    TransferId = y.TRANSFERID,
-                    TransactionId = y.TRANSACTIONID,
-                    CancellationTranNumber = y.CANCELLATIONTRANNUMBER,
-                    ParentAwardId = y.PARENTAWARDID
-                }).FirstOrDefault()
             });
             return entities;
         }
@@ -11732,6 +11716,12 @@ namespace EM.Entities.Repositories
                 }
             }
             return awardAndOptions;
+        }
+
+        [Trace]
+        public bool IsChildGrant(int awardId, decimal companyId)
+        {
+            return context.EMS_GRANT_TRANSFERS.Any(t => t.COMPANYID == companyId && (t.OPTIONID == (decimal)awardId || t.AWARDID == (decimal)awardId));
         }
     }
 }

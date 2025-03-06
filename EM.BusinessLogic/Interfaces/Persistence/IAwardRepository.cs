@@ -169,5 +169,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         ISaveResult DeleteOptionCancellationByTranId(int id, decimal CancTranNumber, int userId);
         ISaveResult DeleteVestSegmentAtTrancheLevel(decimal transferId);
         ISaveResult DeleteHybridSchedules(int performanceScheduleId);
+        bool IsChildGrant(int awardId, decimal companyId);
     }
 }

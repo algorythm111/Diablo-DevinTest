@@ -2,6 +2,7 @@
 using EM.BusinessLogic.Interfaces.Validation;
 using FluentValidation;
 using Datadog.Trace.Annotations;
+using EM.BusinessLogic.Features.Enums;
 
 namespace EM.BusinessLogic.Awards.Validation
 {
@@ -31,8 +32,11 @@ namespace EM.BusinessLogic.Awards.Validation
             //RuleFor(x => x).Must(x => HasMarketPrice(x)).When(x => IsPublicCompany(x)).WithMessage("Public companies must have a market price available on the grant date");
 
             RuleFor(x => x.GrantDate).NotEmpty().WithMessage("Grant date is required");
-            RuleFor(x => x).Must(ValidateHireDate).WithMessage("Grant date cannot be before hire date");
-            RuleFor(x => x).Must(ValidateTermDate).WithMessage("Grant date cannot be after termination date");
+            When(x => !IsTransferEnabledAndChildGrant(x), () =>
+            {
+                RuleFor(x => x).Must(ValidateHireDate).WithMessage("Grant date cannot be before hire date");
+                RuleFor(x => x).Must(ValidateTermDate).WithMessage("Grant date cannot be after termination date");
+            });
             RuleForEach(x => x.ForfeitureRateOverrides).SetValidator(new ForfeitureRateOverrideValidator());
             RuleForEach(x => x.ExpenseOverrides).SetValidator(new ExpenseOverrideValidator());
             RuleFor(x => x.PlanProvisionOverride).SetValidator(new PlanProvisionOverrideValidator());
@@ -70,6 +74,16 @@ namespace EM.BusinessLogic.Awards.Validation
         private bool IsUniqueGrantNumber(BaseAward baseAward)
         {
             return !_repo.IsDuplicateGrantNumber(baseAward);
+        }
+
+        [Trace]
+        private bool IsTransferEnabledAndChildGrant(BaseAward baseAward)
+        {
+            var isTransferFeatureEnabled = _repo.IsFeatureEnabled(FeatureCode.EnableGrantTransfer, baseAward.CompanyId).Enabled;
+            var isChildGrantCreation = baseAward.TransferData != null;
+            var isChildGrantUpdation = _repo.IsChildGrant(baseAward.Id, baseAward.CompanyId);
+
+            return isTransferFeatureEnabled && (isChildGrantCreation || isChildGrantUpdation);
         }
     }
 }
