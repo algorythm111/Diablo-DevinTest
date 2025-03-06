@@ -605,16 +605,6 @@
                                        ng-model="ctrl.participantService.equityHolder.equityHolderInfo.taxGroup" id="taxGroup" />
                             </div>
                         </div>
-                        <div class="col-sm-3">
-                            <div class="form form-group" ng-if="!ctrl.participantService.isnewppt">
-                                <label class="form-label" for="taxGroupAsOf">SAVE AS OF</label>
-                                <span class="pull-right icon-btn fa fa-calendar-check-o fa-md" ng-if="!ctrl.participantService.isComponentMasked('f_TAX GROUP')" id="taxGroupHistory" ng-click="ctrl.taxGroupHistory()" title="View History"></span>
-                                <date-picker-input input-id="taxGroupAsOf" input-name="taxGroupAsOf" is-required="ctrl.participantService.equityHolder.equityHolderInfo.taxGroup"
-                                                   is-disabled="ctrl.particiantInfoDisabled || ctrl.participantService.isComponentMasked('f_TAX GROUP')"
-                                                   ng-class="{'blur-field': ctrl.participantService.isComponentMasked('f_TAX GROUP')}"
-                                                   date-model="ctrl.participantService.equityHolder.equityHolderInfo.taxGroupAsOf"></date-picker-input>
-                            </div>
-                        </div>
                     </div>
 
                     <div class="row">
