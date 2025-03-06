@@ -87,8 +87,18 @@ namespace settings.restrictions{
             this.restrictionDefined = [];
             this.maskingSvc.getMaskingEntitiyMembers(id).then((data: any) => {
                 if (!data) return;
-                for (let d of data) {
-                    this.constructTree(d, tempMaskMembers[0]);
+                
+                let pending = true;
+                while (pending) {
+                    pending = false;
+                    for (let d of data) {
+                        if (!d.isAttached) {
+                            d.isAttached = this.constructTree(d, tempMaskMembers[0]);
+                        }
+                        if (!d.isAttached) {
+                            pending = true;
+                        }
+                    }
                 }
                 this.maskMembers = tempMaskMembers[0].nodes;
                 this.initializeParentSelection(tempMaskMembers[0]);
@@ -289,9 +299,14 @@ namespace settings.restrictions{
                 curMember.nodes.push(node);
             } else {
                 for (let d of curMember.nodes) {
-                    this.constructTree(newMember, d);
-                }
+                    if(this.constructTree(newMember, d))
+                    {
+                        return true;
+                    }
+                }                
+                return false;
             }
+            return true;
         }
 
         flattenTree(node) {
