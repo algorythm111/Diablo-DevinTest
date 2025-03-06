@@ -18,7 +18,6 @@ namespace admin.status {
             "statusGateway",
             "$scope",
             "$uibModalInstance",
-            "gatewaySvc",
             "cImplog",
             "$confirm"
         ];
@@ -34,7 +33,6 @@ namespace admin.status {
             private readonly statusGateway,
             private readonly $scope: ng.IScope,
             private readonly $uibModalInstance: ng.ui.bootstrap.IModalInstanceService,
-            private readonly gatewaySvc,
             private readonly cImplog: CImpLog,
             private readonly $confirm
         ) {
@@ -78,16 +76,14 @@ namespace admin.status {
                         this.watchForOperationTypeChanges();
                     }
                     else {
-                        this.$confirm({ text: result.errors.join('\n'), title: 'Error' },
-                            { size: 'sm' }, {})
-                            .then(() => {
-                                return;
-                            }, () => {
-                                return;
-                            });
+                        this.showErrorMessage(result.errors.join('\n'));
                         this.$uibModalInstance.close(null);
                     }
+                }).catch((error) => {
+                    this.showErrorMessage('Error loading custom import layout.');
                 });
+            }).catch((error) => {
+                this.showErrorMessage('Error loading custom import layout.');
             });
         }
         private watchForChanges(): void {
@@ -101,6 +97,16 @@ namespace admin.status {
                 },
                 true
             );
+        }
+
+        private showErrorMessage(message: string): void {
+            this.$confirm({ text: message, title: 'Error' },
+                { size: 'sm' }, {})
+                .then(() => {
+                    return;
+                }, () => {
+                    return;
+                })
         }
 
         private setCustomImportOperations(): void {
@@ -157,11 +163,17 @@ namespace admin.status {
                 errorMessages.push('Column order must be unique.');
             }
 
-            const populatedMappingFields = this.tableRows.filter(x => x.selectedMappingField);
+            const populatedMappingFields = this.tableRows.filter(x => x.selectedMappingField && !x.selectedMappingField.isEquityHolderAttribute);
             var mappingFieldSet = new Set(populatedMappingFields.map(x => x.selectedMappingField.id));
             if (mappingFieldSet.size !== populatedMappingFields.length) {
-                isValid = false;
-                errorMessages.push('Mapping fields must be unique.');
+                errorMessages.push('Mapping fields must be unique');
+            }
+
+            // Validate EquityHolderAttribute
+            const equityHolderAttributes = this.tableRows.filter(x => x.selectedEquityHolderAttributeMappingField);
+            var equityHolderAttributeSet = new Set(equityHolderAttributes.map(x => x.selectedEquityHolderAttributeMappingField.id));
+            if (equityHolderAttributeSet.size !== equityHolderAttributes.length) {
+                errorMessages.push('Participant Attribute fields must be unique');
             }
 
             // Validate Required Fields
@@ -197,13 +209,7 @@ namespace admin.status {
             const validationResult = this.validateLayout();
 
             if (!validationResult.isValid) {
-                this.$confirm({ text: validationResult.errorMessages.join('\n'), title: 'Error' },
-                    { size: 'sm' }, {})
-                    .then(() => {
-                        return;
-                    }, () => {
-                        return;
-                    });
+                this.showErrorMessage(validationResult.errorMessages.join('\n'));
                 return;
             }
 
@@ -231,6 +237,8 @@ namespace admin.status {
             var saveLayoutResultPromise = this.statusGateway.saveLayout(layout);
             saveLayoutResultPromise.then((res) => {
                 this.$uibModalInstance.close(res);
+            }).catch((error) => {
+                this.showErrorMessage('Error updating Layout.');
             });
         }
         public close(): void {
