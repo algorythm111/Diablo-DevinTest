@@ -697,6 +697,9 @@ namespace EM.Tests.BusinessObjectTests.Securities.Mocks
             throw new NotImplementedException();
         }
 
-       
+        public ISaveResult UpdateTaxItems(int companyId, OptionExercise exer)
+        {
+            throw new NotImplementedException();
+        }
     }
 }
