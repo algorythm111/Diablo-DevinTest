@@ -1,5 +1,6 @@
 namespace EM.Entities.Features
 {
+    using EM.Entities.CustomImports;
     using EM.Entities.PartnerIntegration;
     using System;
     using System.Collections.Generic;

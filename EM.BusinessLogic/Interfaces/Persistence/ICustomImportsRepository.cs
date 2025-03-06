@@ -8,7 +8,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
 {
     public interface ICustomImportsRepository
     {
-        Task<List<MappingField>> GetMappingFieldsAsync(decimal fileTypeId);
+        Task<List<MappingField>> GetMappingFieldsAsync(int companyId, decimal fileTypeId);
         Task<List<FileType>> GetFileTypes();
         Task<ISaveResult> SaveLayout(CustomImportLayout customImportLayout, int companyId, int userId, bool overwrite);
         Task<ISaveResult> Import(int companyId, int userId, ConnectorCompanyProfile connector, CustomImportFile customImportFile);

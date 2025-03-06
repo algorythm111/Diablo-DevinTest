@@ -686,6 +686,7 @@ namespace EM.Entities
         DbSet<EMS_CIMP_FILE_TYPE> EMS_CIMP_FILE_TYPES { get; set; }
         DbSet<EMS_CIMP_FILE_TYPE_CONFIG> EMS_CIMP_FILE_TYPE_CONFIGS { get; set; }
         DbSet<EMS_CIMP_COLUMN> EMS_CIMP_COLUMNS { get; set; }
+        DbSet<EMS_CIMP_COLUMN_FEATURE_RELATION> EMS_CIMP_COLUMN_FEATURE_RELATIONS { get; set; }
         DbSet<EMS_CIMP_LAYOUT> EMS_CIMP_LAYOUTS { get; set; }
         DbSet<EMS_CIMP_LAYOUT_COLUMN> EMS_CIMP_LAYOUT_COLUMNS { get; set; }
         DbSet<EMS_CIMP_STAGING> EMS_CIMP_STAGINGS { get; set; }
