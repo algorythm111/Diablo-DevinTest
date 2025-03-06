@@ -39,12 +39,15 @@ namespace EM.Entities.Repositories
         private readonly IFieldLevelRestrictionFilterRepository _fieldLevelRestrictionFilterRepository;
         private Expression<Func<EMS_EQUITYHOLDER, bool>> restrictionPredicate;
         private readonly IFeatureRepository _featureRepository;
+        private readonly IAwardRepository _awardRepository;
         private const string PSUAward = "PSU";
 
-        public EventRepository(IOracleContext dbContext, IFieldLevelRestrictionFilterRepository fieldLevelRestrictionFilterRepository, IFeatureRepository featureRepository) : base(dbContext)
+        public EventRepository(IOracleContext dbContext, IFieldLevelRestrictionFilterRepository fieldLevelRestrictionFilterRepository,
+            IFeatureRepository featureRepository, IAwardRepository awardRepository) : base(dbContext)
         {
             _fieldLevelRestrictionFilterRepository = fieldLevelRestrictionFilterRepository;
             _featureRepository = featureRepository;
+            _awardRepository = awardRepository;
         }
 
         [Trace]
@@ -1118,7 +1121,7 @@ namespace EM.Entities.Repositories
                     awards = performanceAwardType == PerformanceAwardType.Multiplier
                         ? GetAwardsToProcessForMultiplierOption(companyId, predicate, performanceFactor, vestBeginDate,
                             vestEndDate, performanceEventType)
-                        : GetAwardsToProcessForBankingOption(companyId, predicate, vestBeginDate, vestEndDate, PerformanceAwardType.Hybrid == performanceAwardType);
+                        : GetAwardsToProcessForBankingOption(companyId, predicate, vestBeginDate, vestEndDate, PerformanceAwardType.Hybrid == performanceAwardType, false);
                     break;
                 case PerformanceEventType.VestWithDeferral:
                     predicate = predicate.And(a => a.STATUS.Equals("A"));
@@ -1133,7 +1136,7 @@ namespace EM.Entities.Repositories
                     awards = performanceAwardType == PerformanceAwardType.Multiplier
                         ? GetAwardsToProcessForMultiplierOption(companyId, predicate, performanceFactor, vestBeginDate,
                             vestEndDate, performanceEventType)
-                        : GetAwardsToProcessForBankingOption(companyId, predicate, vestBeginDate, vestEndDate, PerformanceAwardType.Hybrid == performanceAwardType);
+                        : GetAwardsToProcessForBankingOption(companyId, predicate, vestBeginDate, vestEndDate, PerformanceAwardType.Hybrid == performanceAwardType, true);
                     break;
 
                 case PerformanceEventType.DEUVestedNotReleased:
@@ -1169,7 +1172,7 @@ namespace EM.Entities.Repositories
                     awards = performanceAwardType == PerformanceAwardType.Multiplier
                         ? GetAwardsToProcessForMultiplierOption(companyId, predicate, performanceFactor, vestBeginDate,
                             vestEndDate, performanceEventType)
-                        : GetAwardsToProcessForBankingOption(companyId, predicate, vestBeginDate, vestEndDate, PerformanceAwardType.Hybrid == performanceAwardType);
+                        : GetAwardsToProcessForBankingOption(companyId, predicate, vestBeginDate, vestEndDate, PerformanceAwardType.Hybrid == performanceAwardType, false);
                     break;
 
                 case PerformanceEventType.DeferredRelease:
@@ -2024,7 +2027,7 @@ namespace EM.Entities.Repositories
         /// <param name="vestEndDate"></param>
         /// <returns></returns>
         [Trace]
-        private List<InterimPerformanceAward> GetAwardsToProcessForBankingOption(int companyId, Expression<Func<EMS_RS_AWARD, bool>> predicate, DateTime vestBeginDate, DateTime vestEndDate, bool isHybridModel)
+        private List<InterimPerformanceAward> GetAwardsToProcessForBankingOption(int companyId, Expression<Func<EMS_RS_AWARD, bool>> predicate, DateTime vestBeginDate, DateTime vestEndDate, bool isHybridModel, bool isVestWithDefferal)
         {
             var awards = new List<InterimPerformanceAward>();
             var hybridModel = isHybridModel ? "Y" : "N";
@@ -2167,12 +2170,18 @@ namespace EM.Entities.Repositories
                                                                                                     a.CANCELLATIONCOMMENT == "System Generated Termination"))).Sum(a => a.SHARESCANCELLED)
                                      }).ToList();
 
-
-
             performanceAwards.ForEach(a =>
             {
                 var ManualOrTerminationCancels = (a.ManualOrTerminationCancels == null ? 0 : (int)a.ManualOrTerminationCancels);
 
+                decimal? cycleBankedDeus = null;
+                decimal? numberOfEventShares = null;
+                if (isHybridModel && isVestWithDefferal && a.AwardType.ToLower() == AwardType.PSU.ToString().ToLower())
+                {
+                    var perfCycles = _awardRepository.GetPerformanceCycleSegments((int)a.Id, false, AwardType.PSUH, isHybridModel);
+                    cycleBankedDeus = perfCycles?.FirstOrDefault(x => x.VestDate == a.VestDate)?.DEUBankedSharesForCycle;
+                    numberOfEventShares = perfCycles?.FirstOrDefault(x => x.VestDate == a.VestDate)?.BankedSharesForCycle;
+                }
                 var performanceAward = new InterimPerformanceAward
                 {
                     Id = (int)a.Id,
@@ -2209,7 +2218,9 @@ namespace EM.Entities.Repositories
                     DeusToEarn = a.DeusToEarn, // always 0
                     MarketPriceAtVest = GetMarketPriceForPerformanceEventPreProcess(a.VestDate, (int)a.StockOptionPlanId, a.RestrictedStockTypeCode),
                     BankingFullyProcessed = VerifyAllBankingProcessed((int)a.Id, a.VestDate),
-                    MarketPriceDate = GetMarketPriceDateForPerfEventPreProcess(a.VestDate, (int)a.StockOptionPlanId, a.RestrictedStockTypeCode)
+                    MarketPriceDate = GetMarketPriceDateForPerfEventPreProcess(a.VestDate, (int)a.StockOptionPlanId, a.RestrictedStockTypeCode),
+                    BankedDeusForCycle = cycleBankedDeus,
+                    NumberOfEventShares = numberOfEventShares
                 };
                 if (a.EventTargetShares != 0)
                 {
@@ -2339,11 +2350,8 @@ namespace EM.Entities.Repositories
                                          StockOptionPlanId = award.STOCKOPTIONPLANID
                                      }).ToList();
 
-
-
             performanceAwards.ForEach(a =>
             {
-
                 if ((a.ReleaseDate.HasValue && a.ReleaseDate <= DateTime.Now) ||
                     (a.ReleaseAtTerminationFlag.ToLower().Equals("y") && a.TermDate.HasValue &&
                      a.TermDate <= DateTime.Now))
@@ -2696,7 +2704,7 @@ namespace EM.Entities.Repositories
                                                                         {
                                                                             deusharescancelled = (decimal?)ctdeu.SHARESCANCELLED
                                                                         })
-                                                                    .Sum(a => a.deusharescancelled)            
+                                                                    .Sum(a => a.deusharescancelled)
                                        };
             var vestingScheduleMinVestList = vestingScheduleAward.Where(v => v.VestDate >= v.CycleEndDate && v.DatePerformanceFactorApplied == null)
                 .GroupBy(v => new { v.RSAWARDID, v.VestingScheduleId })
@@ -2768,7 +2776,7 @@ namespace EM.Entities.Repositories
                     TargetSharesRemaining = banking.TargetSharesRemaining == null ? 0 : banking.TargetSharesRemaining,
                     DeuSharesManualCancels = isPerformanceHybridEnabled && award.RESTRICTEDSTOCKTYPECODE == PSUAward && vestingSchedule.DeuSharesManualCancels != null ? vestingSchedule.DeuSharesManualCancels : 0,
                     TargetDEUSharesRemaining = isPerformanceHybridEnabled && award.RESTRICTEDSTOCKTYPECODE == PSUAward && banking.TargetDEUSharesRemaining != null ? banking.TargetDEUSharesRemaining : 0,
-                    VestDate = isPerformanceHybridEnabled && award.RESTRICTEDSTOCKTYPECODE == PSUAward ? vestingSchedule.VestDate: null
+                    VestDate = isPerformanceHybridEnabled && award.RESTRICTEDSTOCKTYPECODE == PSUAward ? vestingSchedule.VestDate : null
                 };
 
             var performanceAwards1 = (from award in performanceAwards
@@ -2816,17 +2824,17 @@ namespace EM.Entities.Repositories
                                           award.StockOptionPlanName,
                                           award.Relationship,
                                           award.EquityholderStatus,
-                                          DeuEventShares = isPerformanceHybridEnabled && award.RestrictedStockTypeCode == PSUAward ? 
+                                          DeuEventShares = isPerformanceHybridEnabled && award.RestrictedStockTypeCode == PSUAward ?
                                                               award.DeuEventShares - (award.DeuSharesManualCancels > award.TargetDEUSharesRemaining ?
                                                                   ((award.DeuEventShares <= (award.DeuSharesManualCancels - award.TargetDEUSharesRemaining)) ? award.DeuEventShares : award.DeuSharesManualCancels - award.TargetDEUSharesRemaining)
                                                                   : 0)
                                                            : null,
                                           DeuCancelledShares = isPerformanceHybridEnabled && award.RestrictedStockTypeCode == PSUAward ?
                                                                     performanceFactor < 100
-                                                                         ? OracleFunctions.F_EMS_ROUND_VALUE(award.StockOptionPlanId, 5, 
+                                                                         ? OracleFunctions.F_EMS_ROUND_VALUE(award.StockOptionPlanId, 5,
                                                                             (award.DeuEventShares - (award.DeuSharesManualCancels > award.TargetDEUSharesRemaining ?
                                                                               ((award.DeuEventShares <= (award.DeuSharesManualCancels - award.TargetDEUSharesRemaining)) ? award.DeuEventShares : award.DeuSharesManualCancels - award.TargetDEUSharesRemaining)
-                                                                              : 0)) 
+                                                                              : 0))
                                                                              * (1 - performanceFactor / 100), 0, 1)
                                                                          : 0
                                                                  : (decimal?)null,

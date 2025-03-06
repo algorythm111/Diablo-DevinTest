@@ -11,6 +11,7 @@ namespace EM.DTO.Transactions
         public string MetricName { get; set; }
         public decimal? EventTargetShares { get; set; }
         public decimal? EventDeuShares { get; set; }
+        public decimal? BankedDeusForCycle { get; set; }
         public DateTime? EventDate { get; set; }
         public decimal? CancelledShares { get; set; }
         public decimal? IncrementalShares { get; set; }
