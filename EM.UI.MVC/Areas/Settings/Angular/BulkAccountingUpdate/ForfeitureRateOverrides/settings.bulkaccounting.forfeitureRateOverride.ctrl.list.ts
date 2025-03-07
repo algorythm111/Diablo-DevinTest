@@ -58,7 +58,7 @@ namespace settings.bulkAccountingUpdate {
                 visible: true
             },
             {
-                field: "trancheDate",
+                field: "vestingDate",
                 displayName: "VESTING DATE",
                 cellFilter: "companyDate",
                 filterCellFiltered: true,
