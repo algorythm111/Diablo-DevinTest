@@ -128,7 +128,7 @@ namespace EM.Entities.Equityholders
         public string PROHIBITOPTIONLONGSHARES { get; set; }
         public string PROHIBITRSLONGSHARES { get; set; }
 
-        [ForeignKey(nameof(TaxGroup))]
+        //[ForeignKey(nameof(TaxGroup))] : todo need to changes after testing
         public decimal? TAXGROUPLOOKUPID { get; set; }
         public string PRECLEARANCEREQD { get; set; }
         [StringLength(1)]
