@@ -33,7 +33,7 @@ namespace EM.Tests.RepositoryTests
             var awardIds = new long[] { 1, 4, 5 };
             var optionIds = new long[] { 1, 2, 3 };
             var systemDate = DateTime.Now;
-            var sut = CreateSubjectUnderTest(_dbContextMock);
+            var sut = CreateSubjectUnderTest(_dbContextMock,_featureRepository);
             var isPerformanceHybridEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.PerformanceHybridModel, AAA_DEMO_COMPANY_ID)
               .Returns(new IsFeatureEnabledResult(null, true, false, null));
             // Mock
@@ -45,6 +45,7 @@ namespace EM.Tests.RepositoryTests
                     GRANTID = 1,
                     GRANTNUMBER = "Mock_Option_1",
                     COMPANYID = AAA_DEMO_COMPANY_ID,
+                    OPTIONTYPECODE="SSAR",
                     EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER
                     {
                         COMPANYID = AAA_DEMO_COMPANY_ID,
@@ -61,6 +62,7 @@ namespace EM.Tests.RepositoryTests
                     RSAWARDID = 5,
                     AWARDNUMBER = "Mock_Award_3",
                     COMPANYID = AAA_DEMO_COMPANY_ID,
+                    RESTRICTEDSTOCKTYPECODE="CPSU",
                     EMS_EQUITYHOLDER= new EMS_EQUITYHOLDER
                     {
                         COMPANYID = AAA_DEMO_COMPANY_ID,
