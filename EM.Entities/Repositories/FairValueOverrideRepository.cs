@@ -33,7 +33,10 @@ namespace EM.Entities.Repositories
             var isPerformanceHybridEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.PerformanceHybridModel, companyId).Enabled;
             var fairValueOverridesOption = await GetFairValueOverridesForOptions(companyId, optionIds, isPerformanceHybridEnabled);
             var fairValueOverridesAward = await GetFairValueOverridesForAwards(companyId, awardIds, isPerformanceHybridEnabled);
-            return fairValueOverridesOption.Concat(fairValueOverridesAward).ToList();
+            return fairValueOverridesOption.Concat(fairValueOverridesAward)
+                .OrderBy(fairValueOverride => fairValueOverride.GrantNumber)
+                .ThenBy(fairValueOverride => fairValueOverride.AsOfDate)
+                .ToList();
         }
 
         private async Task<IList<FairValueOverride>> GetFairValueOverridesForAwards(long companyId, long[] awardIds, bool isPerformanceHybridEnabled)
@@ -43,7 +46,7 @@ namespace EM.Entities.Repositories
                 .AsNoTracking()
                 .AsExpandable()
                 .Where(rsAward => rsAward.COMPANYID == companyId && awardIds.Contains((long)rsAward.RSAWARDID))
-                .LeftJoin(context.EMS_RS_FAIR_VALUE_DETAILS, Award => Award.RSAWARDID, Override => Override.AWARDID,
+                    .LeftJoin(context.EMS_RS_FAIR_VALUE_DETAILS, Award => Award.RSAWARDID, Override => Override.AWARDID,
                     (Award, Override) => new { Award, Override })
                 .Select(fairValueOverride => new
                 {
@@ -62,10 +65,7 @@ namespace EM.Entities.Repositories
                     fairValueOverride.Override.TRANCHEDATE,
                     fairValueOverride.Override.METRIC,
                     fairValueOverride.Override.FAIRMARKETVALUE
-                })
-                .OrderBy(fairValueOverride => fairValueOverride.AWARDNUMBER)
-                .ThenBy(fairValueOverride => fairValueOverride.ASOFDATE)
-                .ToListAsync();
+                }).ToListAsync();
 
             return awards.Select(award => new FairValueOverride
             {
@@ -111,11 +111,8 @@ namespace EM.Entities.Repositories
                     fairValueOverride.Override.TRANCHEENDDATE,
                     fairValueOverride.Override.METRIC,
                     fairValueOverride.Override.MARKETPRICEATGRANT
-                })
-                .OrderBy(fairValueOverride => fairValueOverride.GRANTNUMBER)
-                .ThenBy(fairValueOverride => fairValueOverride.ASOFDATE)
-                .ToListAsync();
-
+                }).ToListAsync();
+            
             return options.Select(option => new FairValueOverride
             {
                 OptionId = (long)option.GRANTID,

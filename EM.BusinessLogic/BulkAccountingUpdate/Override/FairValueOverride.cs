@@ -13,5 +13,6 @@ namespace EM.BusinessLogic.BulkAccountingUpdate.Override
         public decimal? Metric { get; set; }
         public decimal? PurchasePrice { get; set; }
         public decimal? MarketPrice { get; set; }
+        public DateTime? AsOfDate { get; set; }
     }
 }
