@@ -23,5 +23,6 @@ namespace EM.DTO.BulkAccountingUpdate.Enum
             StraightLine,
             Graded
         }
+       
     }
 }

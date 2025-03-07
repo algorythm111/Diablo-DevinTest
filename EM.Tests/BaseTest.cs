@@ -512,7 +512,7 @@ namespace EM.Tests
             collection.AddScoped<IBulkAccountingUpdateRepository, BulkAccountingUpdateRepository>();
             collection.AddScoped<IServicePeriodOverrideRepository, ServicePeriodOverrideRepository>();
             collection.AddScoped<IExpenseOverrideRepository, ExpenseOverrideRepository>();
-            collection.AddScoped<IGrantForfeitureRateOverrideRepository,GrantForfeitureRateOverrideRepository>();
+            collection.AddScoped<IForfeitureRateOverrideRepository,ForfeitureRateOverrideRepository>();
             collection.AddScoped<IGrantCancellationRepository, GrantCancellationRepository>();
             collection.AddScoped<IGrantRepository, GrantRepository>();
             collection.AddScoped<IEquityHolderAttributeMappingService, EquityHolderAttributeMappingService>();

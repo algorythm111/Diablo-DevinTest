@@ -32,6 +32,7 @@ using System.Net.Http;
 using System.Threading.Tasks;
 using System.Web.Http;
 using System.Web.Http.Description;
+using ForfeitureRateOverrideDTO = EM.DTO.BulkAccountingUpdate.Override.ForfeitureRateOverride.ForfeitureRateOverrideDTO;
 
 namespace EM.Services.Controllers
 {
@@ -317,7 +318,7 @@ namespace EM.Services.Controllers
         /// <response code="500">Unhandled exception occurred.</response>
         [HttpPost]
         [Route("forfeitureRateOverrideList")]
-        [ResponseType(typeof(MetaData<IList<forfeitureRateOverrideDTO>>))]
+        [ResponseType(typeof(MetaData<IList<ForfeitureRateOverrideDTO>>))]
         [Trace]
         public async Task<HttpResponseMessage> GetForfeitureRateOverridesAsync([FromBody] OverrideRequest request)
         {
@@ -325,10 +326,10 @@ namespace EM.Services.Controllers
             long[] optionIds = request.OptionIds.ToArray();
 
             var forfeitureRateOverride = await _bulkAccountingUpdateService.GetForfeitureRateOverridesAsync(SessionVars.CompanyID, awardIds, optionIds);
-            var forfeitureRateOverrideAsResponse = Mapper.Map<IList<forfeitureRateOverrideDTO>>(forfeitureRateOverride);
+            var forfeitureRateOverrideAsResponse = Mapper.Map<IList<ForfeitureRateOverrideDTO>>(forfeitureRateOverride);
 
             _maskingHelper.FetchConfiguration(SessionVars.CompanyID, SessionVars.UserID);
-            _maskingHelper.Mask<IList<forfeitureRateOverrideDTO>>(forfeitureRateOverrideAsResponse);
+            _maskingHelper.Mask<IList<ForfeitureRateOverrideDTO>>(forfeitureRateOverrideAsResponse);
 
             return Request.CreateResponseMessage(forfeitureRateOverrideAsResponse);
         }

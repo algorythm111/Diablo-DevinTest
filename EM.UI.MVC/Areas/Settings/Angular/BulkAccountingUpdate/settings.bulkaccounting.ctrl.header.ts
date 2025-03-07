@@ -23,7 +23,7 @@
         ) {
             this.servicePeriodOverridesIsAccessible = this.accessibleMenus.indexOf('SETTINGS.BULKACCOUNTINGUPDATE.SERVICEPERIODOVERRIDES') > 0;
             this.cancellationExpenseOverrideIsAccessible = this.accessibleMenus.indexOf('SETTINGS.BULKACCOUNTINGUPDATE.CANCELLATIONEXPENSETREATMENT') > 0;
-            this.forfeitureRateOverrideIsAccessible = this.accessibleMenus.indexOf('SETTINGS.BULKACCOUNTINGUPDATE.FORFEITURERATEOVERRIDE')>0
+            this.forfeitureRateOverrideIsAccessible = this.accessibleMenus.indexOf('SETTINGS.BULKACCOUNTINGUPDATE.FORFEITURERATEOVERRIDE') > 0
         }
 
 

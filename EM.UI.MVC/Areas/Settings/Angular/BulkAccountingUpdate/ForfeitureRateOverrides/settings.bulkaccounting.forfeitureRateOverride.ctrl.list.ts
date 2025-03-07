@@ -4,10 +4,9 @@ namespace settings.bulkAccountingUpdate {
         public static readonly $inject = ["bulkAccountingService", "$scope", "$localStorage","$sessionStorage"];
 
         private callingDataSourcePromiseFunction: Function | null;
-        private readonly storage: ngStorage.StorageService;
         private readonly selectedRows: any;
-        private datasourcepromise: any;
-        private isPerformanceHybridEnabled: boolean = this.$localStorage.userProfileLocal.enabledHybridModel;
+        private readonly datasourcepromise: any;
+        private readonly isPerformanceHybridEnabled: boolean = this.$localStorage.userProfileLocal.enabledHybridModel;
 
         constructor(
             private readonly bulkAccountingService: BulkAccountingService,
@@ -44,45 +43,32 @@ namespace settings.bulkAccountingUpdate {
                 visible: true
             },
             {
-                field: 'AwardType',
-                displayName: 'AWARD TYPE',
-                visible: true
-            },
-            {
                 field: "asOfDate",
                 displayName: "AS OF DATE",
-                enableColumnMenu: false,
                 cellFilter: "companyDate",
                 filterCellFiltered: true,
                 cellClass: 'grid-align-center',
-                enableCellEdit: false,
                 type: "date",
                 visible: true
             },
             {
                 field: "forfeiturePercentage",
-                displayName: "FORFEITURE PERCENTAGE %",
-                enableColumnMenu: false,
-                enableCellEdit: false,
+                displayName: "FORFEITURE PERCENTAGE (%)",
                 type: "number",
                 visible: true
             },
             {
                 field: "trancheDate",
                 displayName: "VESTING DATE",
-                enableColumnMenu: false,
                 cellFilter: "companyDate",
                 filterCellFiltered: true,
                 cellClass: 'grid-align-center',
-                enableCellEdit: false,
                 type: "date",
                 visible:this.isPerformanceHybridEnabled 
             },
             {
                 field: "metricNumber",
                 displayName: "METRIC NUMBER",
-                enableColumnMenu: false,
-                enableCellEdit: false,
                 filterCellFiltered: true,
                 type: "number",
                 visible:this.isPerformanceHybridEnabled

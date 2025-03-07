@@ -1,8 +1,8 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
+using EM.BusinessLogic.Features.Enums;
+using EM.BusinessLogic.Features;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.Entities;
 using EM.Entities.Awards;
@@ -16,13 +16,15 @@ using Xunit;
 namespace EM.Tests.RepositoryTests
 {
     [Trait("TestCategory", "UnitTest")]
-    public class GrantForfeaitureRepositoryTest
+    public class ForfeitureRepositoryTest
     {
         private readonly IOracleContext _dbContextMock;
         private const int AAA_DEMO_COMPANY_ID = 111751;
-        public GrantForfeaitureRepositoryTest()
+        private readonly IFeatureRepository _featureRepository;
+        public ForfeitureRepositoryTest()
         {
             _dbContextMock = Substitute.For<IOracleContext>();
+            _featureRepository = Substitute.For<IFeatureRepository>();
         }
         [Fact]
         public async Task GetforfeitureRateOverrideAsync_Test()
@@ -32,7 +34,8 @@ namespace EM.Tests.RepositoryTests
             var optionIds = new long[] { 1, 2, 3 };
             var systemDate = DateTime.Now;
             var sut = CreateSubjectUnderTest(_dbContextMock);
-
+            var isPerformanceHybridEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.PerformanceHybridModel, AAA_DEMO_COMPANY_ID)
+              .Returns(new IsFeatureEnabledResult(null, true, false, null));
             // Mock
 
             _dbContextMock.WithMockData(optionGrant => optionGrant.BS__EMS_OPTION_GRANTS, new BS__EMS_OPTION_GRANT[]
@@ -107,9 +110,9 @@ namespace EM.Tests.RepositoryTests
 
 
         }
-        private static GrantForfeitureRateOverrideRepository CreateSubjectUnderTest(IOracleContext oracleContext = null)
+        private static ForfeitureRateOverrideRepository CreateSubjectUnderTest(IOracleContext oracleContext = null, IFeatureRepository featureRepository = null)
         {
-            return new GrantForfeitureRateOverrideRepository(oracleContext);
+            return new ForfeitureRateOverrideRepository(oracleContext, featureRepository);
         }
     }
 }

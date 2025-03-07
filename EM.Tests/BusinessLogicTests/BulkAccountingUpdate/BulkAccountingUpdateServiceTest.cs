@@ -28,7 +28,7 @@ namespace EM.Tests.BusinessLogicTests.BulkAccountingUpdate
         private readonly IGrantRepository _grantRepository;
         private IList<BulkExpenseOverride> _bulkExpenseOverrideToUpdate;
         private IList<BulkExpenseOverrideDelete> _bulkExpenseOverrideToDelete;
-        private readonly IGrantForfeitureRateOverrideRepository _grantForfeitureRateOverrideRepository;
+        private readonly IForfeitureRateOverrideRepository _grantForfeitureRateOverrideRepository;
 
         public BulkAccountingUpdateServiceTest()
         {
@@ -36,7 +36,7 @@ namespace EM.Tests.BusinessLogicTests.BulkAccountingUpdate
             _expenseOverrideRepository = Substitute.For<IExpenseOverrideRepository>();
             _bulkAccountingUpdateRepository = Substitute.For<IBulkAccountingUpdateRepository>();
             _grantCancellationRepository = Substitute.For<IGrantCancellationRepository>();
-            _grantForfeitureRateOverrideRepository=Substitute.For<IGrantForfeitureRateOverrideRepository>();
+            _grantForfeitureRateOverrideRepository = Substitute.For<IForfeitureRateOverrideRepository>();
             _grantRepository = Substitute.For<IGrantRepository>();
             _servicePeriodOverrideRepository = Substitute.For<IServicePeriodOverrideRepository>();
         }
@@ -73,7 +73,7 @@ namespace EM.Tests.BusinessLogicTests.BulkAccountingUpdate
         public async Task GetServicePeriodOverridesAsync_Test()
         {
             //Arrange
-            var sut = CreateSubjectUnderTest(_bulkAccountingUpdateRepository, _expenseOverrideRepository, _grantCancellationRepository, _grantForfeitureRateOverrideRepository,_servicePeriodOverrideRepository, _grantRepository);
+            var sut = CreateSubjectUnderTest(_bulkAccountingUpdateRepository, _expenseOverrideRepository, _grantCancellationRepository, _grantForfeitureRateOverrideRepository, _servicePeriodOverrideRepository, _grantRepository);
 
             // Mock
             _servicePeriodOverrideRepository.GetServicePeriodOverridesAsync(Arg.Any<long>(), Arg.Any<long[]>(), Arg.Any<long[]>())
@@ -125,7 +125,7 @@ namespace EM.Tests.BusinessLogicTests.BulkAccountingUpdate
         public async Task DeleteServicePeriodOverridesAsync_Test()
         {
             //Arrange
-            var sut = CreateSubjectUnderTest(_bulkAccountingUpdateRepository, _expenseOverrideRepository, _grantCancellationRepository,_grantForfeitureRateOverrideRepository,_servicePeriodOverrideRepository,_grantRepository);
+            var sut = CreateSubjectUnderTest(_bulkAccountingUpdateRepository, _expenseOverrideRepository, _grantCancellationRepository, _grantForfeitureRateOverrideRepository, _servicePeriodOverrideRepository, _grantRepository);
 
             //Mock
             _servicePeriodOverrideRepository.DeleteServicePeriodOverridesAsync(Arg.Any<long[]>(), Arg.Any<long>()).Returns(new SaveResult());
@@ -173,9 +173,9 @@ namespace EM.Tests.BusinessLogicTests.BulkAccountingUpdate
             deleteExpenseOverrideResult.Errors.Count.Should().Be(0);
         }
 
-        private static BulkAccountingUpdateService CreateSubjectUnderTest(IBulkAccountingUpdateRepository bulkAccountingUpdateRepository = null, IExpenseOverrideRepository expenseOverrideRepository = null, IGrantCancellationRepository grantCancellationRepository = null,IGrantForfeitureRateOverrideRepository grantForfeitureRateOverrideRepository=null,IServicePeriodOverrideRepository servicePeriodOverrideRepository=null,IGrantRepository grantRepository=null)
+        private static BulkAccountingUpdateService CreateSubjectUnderTest(IBulkAccountingUpdateRepository bulkAccountingUpdateRepository = null, IExpenseOverrideRepository expenseOverrideRepository = null, IGrantCancellationRepository grantCancellationRepository = null, IForfeitureRateOverrideRepository grantForfeitureRateOverrideRepository = null, IServicePeriodOverrideRepository servicePeriodOverrideRepository = null, IGrantRepository grantRepository = null)
         {
-            return new BulkAccountingUpdateService(bulkAccountingUpdateRepository, expenseOverrideRepository, grantCancellationRepository, grantForfeitureRateOverrideRepository,servicePeriodOverrideRepository, grantRepository);
+            return new BulkAccountingUpdateService(bulkAccountingUpdateRepository, expenseOverrideRepository, grantCancellationRepository, grantForfeitureRateOverrideRepository, servicePeriodOverrideRepository, grantRepository);
         }
     }
 }

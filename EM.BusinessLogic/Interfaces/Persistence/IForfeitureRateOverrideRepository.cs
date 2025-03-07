@@ -5,9 +5,9 @@ using System.Text;
 using System.Threading.Tasks;
 using EM.BusinessLogic.BulkAccountingUpdate.Override.ForfeitureRateOverride;
 
-namespace EM.BusinessLogic.Interfaces
+namespace EM.BusinessLogic.Interfaces.Persistence
 {
-    public interface IGrantForfeitureRateOverrideRepository
+    public interface IForfeitureRateOverrideRepository
     {
         /// <summary>
         /// Fetch all Grant Forfeiture Rate override data from database based on company, awards, & options And return to client.

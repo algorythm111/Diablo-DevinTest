@@ -24,9 +24,9 @@ namespace EM.BusinessLogic.Services
         private readonly IGrantCancellationRepository _grantCancellationRepo;
         private readonly IServicePeriodOverrideRepository _servicePeriodOverrideRepository;
         private readonly IGrantRepository _grantRepository;
-        private readonly IGrantForfeitureRateOverrideRepository _grantForfeitureRateOverrideRepository;
+        private readonly IForfeitureRateOverrideRepository _grantForfeitureRateOverrideRepository;
 
-        public BulkAccountingUpdateService(IBulkAccountingUpdateRepository bulkAccountingUpdateRepository, IExpenseOverrideRepository expenseOverrideRepository, IGrantCancellationRepository grantCancellationRepo,IGrantForfeitureRateOverrideRepository grantForfeitureRateOverrideRepository,IServicePeriodOverrideRepository servicePeriodOverrideRepository,IGrantRepository grantRepository)
+        public BulkAccountingUpdateService(IBulkAccountingUpdateRepository bulkAccountingUpdateRepository, IExpenseOverrideRepository expenseOverrideRepository, IGrantCancellationRepository grantCancellationRepo,IForfeitureRateOverrideRepository grantForfeitureRateOverrideRepository,IServicePeriodOverrideRepository servicePeriodOverrideRepository,IGrantRepository grantRepository)
         {
             _bulkAccountingUpdateRepository = bulkAccountingUpdateRepository;
             _expenseOverrideRepository = expenseOverrideRepository;

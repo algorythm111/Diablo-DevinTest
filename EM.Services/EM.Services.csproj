@@ -747,6 +747,10 @@
     <Folder Include="Views\LogiDatasource\" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="$(SolutionDir)\EM.Entities\EM.Entities.csproj">
+      <Project>{8149ee10-aa21-4edd-ab3a-b1fdd39304fc}</Project>
+      <Name>EM.Entities</Name>
+    </ProjectReference>
     <ProjectReference Include="$(SolutionDir)\EM.Identity\EM.Identity.csproj">
       <Project>{865add05-729f-492e-a877-7cf5201fd4b3}</Project>
       <Name>EM.Identity</Name>
@@ -759,17 +763,13 @@
       <Project>{794acfe2-fc1d-47d5-9def-04d3ab9564c9}</Project>
       <Name>EM.Utilities</Name>
     </ProjectReference>
-    <ProjectReference Include="$(SolutionDir)\EM.BusinessLogic\EM.BusinessLogic.csproj">
-      <Project>{edcdf6a3-552e-4e42-9392-d9dd082fe6e6}</Project>
-      <Name>EM.BusinessLogic</Name>
-    </ProjectReference>
+	<ProjectReference Include="$(SolutionDir)\EM.BusinessLogic\EM.BusinessLogic.csproj">
+		<Project>{edcdf6a3-552e-4e42-9392-d9dd082fe6e6}</Project>
+		<Name>EM.BusinessLogic</Name>
+	</ProjectReference>
     <ProjectReference Include="..\EM.DTO\EM.DTO.csproj">
       <Project>{0cf25387-c625-418e-816d-6236fbc64a8b}</Project>
       <Name>EM.DTO</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\EM.Entities\EM.Entities.csproj">
-      <Project>{8149ee10-aa21-4edd-ab3a-b1fdd39304fc}</Project>
-      <Name>EM.Entities</Name>
     </ProjectReference>
     <ProjectReference Include="..\EM.Imports\EM.Imports.csproj">
       <Project>{b3d0148f-f35d-4a20-9c88-64721d80d7f8}</Project>
