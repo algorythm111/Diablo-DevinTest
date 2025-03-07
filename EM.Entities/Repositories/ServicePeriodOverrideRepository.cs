@@ -132,7 +132,7 @@ namespace EM.Entities.Repositories
                      AsOfDate = servicePeriod.Override.ASOFDATE,
                      BeginDate = servicePeriod.Override.SERVICEPERIODBEGINDATE,
                      EndDate = servicePeriod.Override.SERVICEPERIODENDDATE,
-                     UnamortizedExpense = isPerformanceHybridModelFeatureEnabled ? "" : servicePeriod.Override.RECOGNIZEUNAMTEXP,
+                     UnamortizedExpense = !isPerformanceHybridModelFeatureEnabled ? servicePeriod.Override.RECOGNIZEUNAMTEXP : null,
                      VestingDate = isPerformanceHybridModelFeatureEnabled ? servicePeriod.Override.VestingDate : null,
                      MetricNumber = isPerformanceHybridModelFeatureEnabled ? servicePeriod.Override.MetricNumber : null,
                      GrantTypeCode = servicePeriod.Option.OPTIONTYPECODE
@@ -160,7 +160,7 @@ namespace EM.Entities.Repositories
                     AsOfDate = servicePeriod.Override.ASOFDATE,
                     BeginDate = servicePeriod.Override.SERVICEPERIODBEGINDATE,
                     EndDate = servicePeriod.Override.SERVICEPERIODENDDATE,
-                    UnamortizedExpense = isPerformanceHybridModelFeatureEnabled ? "" : servicePeriod.Override.RECOGNIZEUNAMTEXP,
+                    UnamortizedExpense = !isPerformanceHybridModelFeatureEnabled ? servicePeriod.Override.RECOGNIZEUNAMTEXP : null,
                     VestingDate = isPerformanceHybridModelFeatureEnabled ? servicePeriod.Override.VestingDate : null,
                     MetricNumber = isPerformanceHybridModelFeatureEnabled ? servicePeriod.Override.MetricNumber : null,
                     GrantTypeCode = servicePeriod.Award.RESTRICTEDSTOCKTYPECODE
