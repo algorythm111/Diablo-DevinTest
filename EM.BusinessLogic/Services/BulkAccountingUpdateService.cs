@@ -24,16 +24,16 @@ namespace EM.BusinessLogic.Services
         private readonly IGrantCancellationRepository _grantCancellationRepo;
         private readonly IServicePeriodOverrideRepository _servicePeriodOverrideRepository;
         private readonly IGrantRepository _grantRepository;
-        private readonly IForfeitureRateOverrideRepository _grantForfeitureRateOverrideRepository;
+        private readonly IForfeitureRateOverrideRepository _forfeitureRateOverrideRepository;
 
-        public BulkAccountingUpdateService(IBulkAccountingUpdateRepository bulkAccountingUpdateRepository, IExpenseOverrideRepository expenseOverrideRepository, IGrantCancellationRepository grantCancellationRepo,IForfeitureRateOverrideRepository grantForfeitureRateOverrideRepository,IServicePeriodOverrideRepository servicePeriodOverrideRepository,IGrantRepository grantRepository)
+        public BulkAccountingUpdateService(IBulkAccountingUpdateRepository bulkAccountingUpdateRepository, IExpenseOverrideRepository expenseOverrideRepository, IGrantCancellationRepository grantCancellationRepo,IForfeitureRateOverrideRepository forfeitureRateOverrideRepository, IServicePeriodOverrideRepository servicePeriodOverrideRepository,IGrantRepository grantRepository)
         {
             _bulkAccountingUpdateRepository = bulkAccountingUpdateRepository;
             _expenseOverrideRepository = expenseOverrideRepository;
             _grantCancellationRepo = grantCancellationRepo;
             _servicePeriodOverrideRepository = servicePeriodOverrideRepository;
             _grantRepository = grantRepository;
-            _grantForfeitureRateOverrideRepository = grantForfeitureRateOverrideRepository;
+            _forfeitureRateOverrideRepository = forfeitureRateOverrideRepository;
         }
 
         // Service Period Override Methods
@@ -99,7 +99,7 @@ namespace EM.BusinessLogic.Services
         [Trace]
         public Task<IList<ForfeitureRateOverride>> GetForfeitureRateOverridesAsync(long companyId, long[] awardIds, long[] optionIds)
         {
-            return _grantForfeitureRateOverrideRepository.GetForfeitureRateOverrideAsync(companyId, awardIds, optionIds);
+            return _forfeitureRateOverrideRepository.GetForfeitureRateOverrideAsync(companyId, awardIds, optionIds);
         }
 
         /// <inheritdoc cref="IBulkAccountingUpdateService.UpdateCancellationExpenseTreatmentAsync"/>
