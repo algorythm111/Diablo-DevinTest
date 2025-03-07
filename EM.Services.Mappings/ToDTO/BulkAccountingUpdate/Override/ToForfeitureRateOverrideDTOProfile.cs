@@ -5,14 +5,13 @@ using EM.BusinessLogic.BulkAccountingUpdate.Override.ForfeitureRateOverride;
 using EM.DTO.BulkAccountingUpdate.Override.ForfeitureRateOverride;
 using EM.Entities.Helpers;
 using EM.BusinessLogic.Awards.Helpers;
-using System.Data.SqlClient;
 
-namespace EM.Services.Mappings.ToDTO.Awards
+namespace EM.Services.Mappings.ToDTO.BulkAccountingUpdate.Override
 {
     /// <summary>
     /// ForfeitureRateOverride to forfeitureRateOverrideDTO
     /// </summary>
-    public class ToForfeitureRateDTOProfile : Profile
+    public class ToForfeitureRateOverrideDTOProfile : Profile
     {
         private readonly AwardEnumTranslator _awardEnumTranslator = new AwardEnumTranslator();
         /// <summary>
@@ -37,8 +36,8 @@ namespace EM.Services.Mappings.ToDTO.Awards
                 return false;
             }
 
-            AwardType awardType = _awardEnumTranslator.TranslateAwardType(forfeitureRateOverride.AwardType);
-            return AwardEnumHelper.IsPerformance(awardType);
+            return _awardEnumTranslator.TranslateAwardType(forfeitureRateOverride.AwardType).IsPerformance();
+            
 
         }
     }

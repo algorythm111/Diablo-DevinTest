@@ -37,7 +37,7 @@ namespace EM.Entities.Repositories
                .AsNoTracking()
                .AsExpandable()
                .Where(optionGrant => optionGrant.COMPANYID == companyId && optionIds.Contains((long)optionGrant.GRANTID))
-                .LeftJoin(context.EMS_FORFEITURE_EXP_PERCENTAGES, Option => new { grantId = (decimal?)Option.GRANTID, optionCode = Option.OPTIONTYPECODE }, Override => new { grantId = Override.AWARDID, optionCode = Override.AWARDTYPE },
+                .LeftJoin(context.EMS_FORFEITURE_EXP_PERCENTAGES, Option => new { grantId = (long?)Option.GRANTID, optionCode = Option.OPTIONTYPECODE }, Override => new { grantId = (long?)Override.AWARDID, optionCode = Override.AWARDTYPE },
                    (Option, Override) => new { Option, Override })
                 .Select(forfeitureRateOverride => new ForfeitureRateOverride
                 {
@@ -62,7 +62,7 @@ namespace EM.Entities.Repositories
                 .AsNoTracking()
                 .AsExpandable()
                  .Where(rsAward => rsAward.COMPANYID == companyId && awardIds.Contains((long)rsAward.RSAWARDID))
-                 .LeftJoin(context.EMS_FORFEITURE_EXP_PERCENTAGES, Award => new { rsawardId = (decimal?)Award.RSAWARDID, stockTypeCode = Award.RESTRICTEDSTOCKTYPECODE }, Override => new { rsawardId = Override.AWARDID, stockTypeCode = Override.AWARDTYPE },
+                 .LeftJoin(context.EMS_FORFEITURE_EXP_PERCENTAGES, Award => new { rsawardId = (long?)Award.RSAWARDID, stockTypeCode = Award.RESTRICTEDSTOCKTYPECODE }, Override => new { rsawardId =(long?) Override.AWARDID, stockTypeCode = Override.AWARDTYPE },
                     (Award, Override) => new { Award, Override })
                 .Select(forfeitureRateOverride => new ForfeitureRateOverride
                 {
