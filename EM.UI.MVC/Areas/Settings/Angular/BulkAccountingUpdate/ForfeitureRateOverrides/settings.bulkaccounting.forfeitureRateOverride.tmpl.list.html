@@ -1,0 +1,12 @@
+﻿<div class="tabbedList">
+    <treasure-overlay-spinner active="ctrl.isLoading">
+        <list-page name="{{ctrl.pageName}}"
+                   datasourcepromise="ctrl.datasourcepromise"
+                   actionlist="ctrl.actionList"
+                   columndefs="ctrl.columnDefs"
+                   callingdatasourcepromise="ctrl.setCallingDataSourcePromiseFunction(theDirFn)"
+                   selectedRows="ctrl.selectedRows"
+                   preventRowClick="true">
+        </list-page>
+    </treasure-overlay-spinner>
+</div>

@@ -106,6 +106,11 @@
             return getCancellationExpenseTreatmentPromise;
         }
 
+        public getForfeitureRateOverride(grantIds) {
+            const getForfeitureRateOverridePromise = this.bulkAccountingGateway.getForfeitureRateOverridePromise(grantIds);
+            return getForfeitureRateOverridePromise;
+        }
+
         public getServicePeriodOverrides(grantIds) {
             return this.bulkAccountingGateway.getServicePeriodOverrides(grantIds);
         }

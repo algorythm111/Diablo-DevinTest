@@ -234,6 +234,7 @@
     <Compile Include="ToDTO\Awards\ToBulkAccountingDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\ToTerminationOverrideDTOProfile.cs" />
     <Compile Include="ToDTO\BulkAccountingUpdate\Override\ToBulkExpenseOverrideDTOProfile.cs" />
+    <Compile Include="ToDTO\BulkAccountingUpdate\Override\ToForfeitureRateOverrideDTOProfile.cs" />
     <Compile Include="ToDTO\BulkAccountingUpdate\Override\ToBulkGrantInfoDTOProfile.cs" />
     <Compile Include="ToDTO\BulkAccountingUpdate\Override\ToCancellationExpenseTreatmentDTOProfile.cs" />
     <Compile Include="ToDTO\BulkAccountingUpdate\Override\ToServicePeriodDTOProfile.cs" />
@@ -1042,7 +1043,7 @@
       <Name>EM.DTO</Name>
     </ProjectReference>
     <ProjectReference Include="..\EM.Entities\EM.Entities.csproj">
-      <Project>{8149ee10-aa21-4edd-ab3a-b1fdd39304fc}</Project>
+      <Project>{8149EE10-AA21-4EDD-AB3A-B1FDD39304FC}</Project>
       <Name>EM.Entities</Name>
     </ProjectReference>
     <ProjectReference Include="..\EM.Utilities\EM.Utilities.csproj">
