@@ -78,11 +78,11 @@ namespace EM.Entities.Repositories
                 EquityHolderCode = award.EQUITYHOLDERCODE,
                 GrantNumber = award.AWARDNUMBER,
                 AsOfDate = award.ASOFDATE,
-                FairValue = string.IsNullOrEmpty(award.FAIRVALUE) ? (decimal?)null : Convert.ToDecimal(award.FAIRVALUE),
-                PurchasePrice = string.IsNullOrEmpty(award.PURCHASEPRICE) ? (decimal?)null : Convert.ToDecimal(award.PURCHASEPRICE),
+                FairValue = string.IsNullOrWhiteSpace(award.FAIRVALUE) ? (decimal?)null : Convert.ToDecimal(award.FAIRVALUE),
+                PurchasePrice = string.IsNullOrWhiteSpace(award.PURCHASEPRICE) ? (decimal?)null : Convert.ToDecimal(award.PURCHASEPRICE),
                 VestDate = isPerformanceHybridEnabled ? award.TRANCHEDATE : null,
                 Metric = isPerformanceHybridEnabled && awardTranslator.TranslateAwardType(award.RESTRICTEDSTOCKTYPECODE).IsPerformance() ? award.METRIC : null,
-                MarketPrice = string.IsNullOrEmpty(award.FAIRMARKETVALUE) ? (decimal?)null : Convert.ToDecimal(award.FAIRMARKETVALUE)
+                MarketPrice = string.IsNullOrWhiteSpace(award.FAIRMARKETVALUE) ? (decimal?)null : Convert.ToDecimal(award.FAIRMARKETVALUE)
             }).ToList();
         }
 

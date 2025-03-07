@@ -1067,25 +1067,20 @@ div[id="reports.audit"] {
 
 .active-tree-node {
     padding: 3px;
-    background-color: $isw-primary-green;
+    background-color: $isw-primary-blue;
     color: #fff;
     border-radius: 2px;
 }
 
 .tree-additional-label {
-    background-color: $isw-primary-blue;
-    color: white;
+    background-color: #ccc;
+    color: black;
     padding: 2px 4px;
     font-weight: bold;
-    font-size: x-small;
-    border-radius: 50%;
+    font-size: small;
     margin-left: 2px;
 }
 
-.tree-additional-label-empty {
-    color: $isw-primary-blue;
-    font-size: large
-}
 
 .blur-field {
     filter: blur(3px);

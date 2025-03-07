@@ -96,7 +96,7 @@ namespace settings.utilities {
     export interface TableRow {
         fieldName: string;
         selectedMappingField?: MappingField;
-        selectedEquityHoldeAttributeMappingField?: EquityHolderAttributeMappingField;
+        selectedEquityHolderAttributeMappingField?: EquityHolderAttributeMappingField;
         updateWithNull: boolean;
         format?: string;
     }
@@ -114,6 +114,7 @@ namespace settings.utilities {
     export interface CustomImportLayout {
         fileTypeId: number;
         layoutName: string;
+        ignoredLines: string;
         connectorFileDataTypeId: number;
         connectorFileId: number;
         layoutColumns: CustomImportLayoutColumn[];

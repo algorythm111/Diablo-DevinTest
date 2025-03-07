@@ -9,12 +9,14 @@ namespace EM.BusinessLogic.CustomImport
             List<string> invalidCustomImportLayoutColumnDateFormats,
             List<MappingField> nonNullableInvalidColumns, 
             bool isActionTypeValid, 
+            bool isInvalidIgnoredLinesRegex,
             bool isOperationTypeValid)
         {
             MissingCustomImportLayoutColumns = missingCustomImportLayoutColumns;
             InvalidCustomImportLayoutColumnDateFormats = invalidCustomImportLayoutColumnDateFormats;
             NonNullableInvalidColumns = nonNullableInvalidColumns;
             IsActionTypeValid = isActionTypeValid;
+            IsInvalidIgnoredLinesRegex = isInvalidIgnoredLinesRegex;
             IsOperationTypeValid = isOperationTypeValid;
             IsValid = isValid;
         }
@@ -26,6 +28,7 @@ namespace EM.BusinessLogic.CustomImport
         public List<MappingField> NonNullableInvalidColumns { get; }
 
         public bool IsActionTypeValid { get; }
+        public bool IsInvalidIgnoredLinesRegex { get; }
 
         public bool IsOperationTypeValid { get; }
 

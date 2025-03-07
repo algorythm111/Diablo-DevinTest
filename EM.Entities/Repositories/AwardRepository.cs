@@ -2351,12 +2351,11 @@ namespace EM.Entities.Repositories
             var p12 = new OracleParameter("InCompanyID", companyId);
             var p13 = new OracleParameter("InUserID", userId);
             var p14 = new OracleParameter("InMetricNumber", forfOverride.MetricNumber);
-            var p15 = new OracleParameter("InMetricName", forfOverride.MetricName);
-            var p16 = new OracleParameter("InTrancheDate", forfOverride.TrancheDate);
-            var p17 = new OracleParameter("OutUpdateCnt", OracleDbType.Int32, 1);
+            var p15 = new OracleParameter("InVestingDate", forfOverride.VestingDate);
+            var p16 = new OracleParameter("OutUpdateCnt", OracleDbType.Int32, 1);
 
-            var parameters = new object[] { p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14, p15, p16, p17 };
-            p17.Direction = ParameterDirection.Output;
+            var parameters = new object[] { p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14, p15, p16 };
+            p16.Direction = ParameterDirection.Output;
             if (forfOverride.Id > 0) p1.Value = forfOverride.Id;
 
             int lookupCatId = (int)LookupCategory.ExperienceGroup;
@@ -2382,7 +2381,7 @@ namespace EM.Entities.Repositories
                 "BEGIN PKG_EMS_OVERRIDES.SP_SAVE_OPT_FORF(InForfeitureExpPctID => :InForfeitureExpPctID,InAsOfDate => :InAsOfDate,InExperienceGroupID => :InExperienceGroupID," +
                 "InVestingYears => :InVestingYears,InStatForfPct => :InStatForfPct,InForfeiturePct => :InForfeiturePct,InAllExpGroups => :InAllExpGroups,InAllVestingYrs => :InAllVestingYrs," +
                 "InBeginDate => :InBeginDate,InAwardID => :InAwardID,InAsFiltered => :InAsFiltered,InCompanyID => :InCompanyID,InUserID => :InUserID," +
-                "InMetricNumber => :InMetricNumber,InMetricName => :InMetricName,InTrancheDate => :InTrancheDate, OutUpdateCnt => :OutUpdateCnt);END;",
+                "InMetricNumber => :InMetricNumber,InVestingDate => :InVestingDate, OutUpdateCnt => :OutUpdateCnt);END;",
                 parameters);
         }
 
@@ -6566,7 +6565,6 @@ namespace EM.Entities.Repositories
                     }
 
                     award.BrokerData = new BrokerData { BrokerCodes = brokerCodes };
-                    award.TransferData = new TransferData();
                     award.GrantCodes = grantCodes;
 
                     //connectorKeyValues Grant section 
@@ -7672,7 +7670,6 @@ namespace EM.Entities.Repositories
                     }
 
                     award.BrokerData = new BrokerData { BrokerCodes = brokerCodes };
-                    award.TransferData = new TransferData();
                     award.GrantCodes = grantCodes;
 
                     //connectorKeyValues Award section 
@@ -9044,9 +9041,8 @@ namespace EM.Entities.Repositories
                 item.StatisticalForfeiturePercentage = entity.STATISTICALFORFEITUREPCT;
                 item.VestingYears = entity.VESTINGYEARS?.ToInt();
                 item.AsOfDate = entity.ASOFDATE;
-                item.TrancheDate = entity.TRANCHEDATE;
+                item.VestingDate = entity.VESTINGDATE;
                 item.MetricNumber = entity.METRICNUMBER?.ToInt();
-                item.MetricName = entity.METRICNAME;
 
                 if (entity.EXPERIENCEGROUPID.HasValue)
                 {
@@ -11734,6 +11730,12 @@ namespace EM.Entities.Repositories
                 }
             }
             return awardAndOptions;
+        }
+
+        [Trace]
+        public bool IsChildGrant(int awardId, decimal companyId)
+        {
+            return context.EMS_GRANT_TRANSFERS.Any(t => t.COMPANYID == companyId && (t.OPTIONID == (decimal)awardId || t.AWARDID == (decimal)awardId));
         }
     }
 }

@@ -190,7 +190,14 @@ namespace EM.Services.Controllers
         public HttpResponseMessage SubmitUpdatedExercise(int id, OptionExerciseDTO exerciseDto)
         {
             var bo = Mapper.Map<OptionExercise>(exerciseDto);
-            var result = bo.Update(_transactionRepository, _transValRepository, SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID, false);
+
+            var result = _transactionRepository.UpdateTaxItems(SessionVars.CompanyID, bo);
+            if (!result.Successful)
+            {
+                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+            }
+
+            result = bo.Update(_transactionRepository, _transValRepository, SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID, false);
             if (!result.Successful)
             {
                 return Request.CreateResponse(HttpStatusCode.BadRequest, result);

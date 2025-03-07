@@ -333,7 +333,7 @@
                 asOfDate: null as Date,
                 forfeiturePercentage: null,
                 metricNumber: null,
-                trancheDate: null as Date
+                vestingDate: null as Date
             };
         }
 
@@ -469,7 +469,7 @@
                     minWidth: 150,
                 },
                 {
-                    field: "trancheDate",
+                    field: "vestingDate",
                     displayName: "Vesting Date",
                     enableColumnMenu: false,
                     cellFilter: "companyDate",
