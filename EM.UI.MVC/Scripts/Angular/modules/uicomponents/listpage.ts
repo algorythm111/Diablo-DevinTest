@@ -180,7 +180,7 @@
 
             // set up column onClicks if defined
             vm.onClickColumns = vm.columnDefs
-                .filter((column: UiGridColumnDef) => column.onClick)
+                ?.filter((column: UiGridColumnDef) => column.onClick)
                 .map((column: UiGridColumnDef) => column.field);
 
             // external parameter - base URL for detail pages
@@ -211,9 +211,9 @@
             vm.gridOptions.infiniteScrollRowsFromEnd = 50;
             vm.gridOptions.infiniteScrollDown = true;
             vm.gridOptions.infiniteScrollUp = false;
-            vm.hasColumns = vm.columnDefs.length > 0;
+            vm.hasColumns = vm.columnDefs?.length > 0;
             // when no columns, disable auto generate columns
-            if (vm.columnDefs.length === 0) {
+            if (!vm.columnDefs?.length) {
                 vm.gridOptions.data = [];
             }
 
@@ -260,7 +260,7 @@
             // default row template for what it should look like. Out of the box, we added onClick. If grid editing capability is required, we'll need to rewrite this.
             if (!vm.preventRowClick) {
                 // provide column click navigation if configured
-                const colOnClickEnabled = vm.onClickColumns.length > 0 && angular.isDefined(vm.onClickColFunc);
+                const colOnClickEnabled = vm.onClickColumns?.length > 0 && angular.isDefined(vm.onClickColFunc);
 
                 if (colOnClickEnabled) {
                     vm.columnDefs
@@ -1460,7 +1460,7 @@
                 : "";
         }
         function performMasking() {
-            vm.columnDefs = vm.columnDefs.filter(item =>
+            vm.columnDefs = vm.columnDefs?.filter(item =>
                 !(item.maskColumns?.split('|').some(m => maskingRestrictions.includes(m)))
             );
         }
@@ -1487,7 +1487,7 @@
 
         function getColumnDefs(): UiGridColumnDef[] {
             let columnDefs = [] as UiGridColumnDef[];
-            const originalCols = [...vm.columnDefs];
+            const originalCols = Array.isArray(vm.columnDefs) ? [...vm.columnDefs] : null;
             const sessionCols = getFromLocalStorage<UiGridColumnDef[]>("columnDefs");
             let isColsUnchanged = true;
 
