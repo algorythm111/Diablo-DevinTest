@@ -11,7 +11,7 @@
             <div class="row">
                 <div class="col-sm-3">
                     <div class="form-group">
-                        <label class="form-label" for="terminationReason">Termination Reason</label>
+                        <label class="control-label" for="terminationReason">Termination Reason</label>
                         <select class="form-control input-sm" ng-model="ctrl.termRule.terminationReason" id="terminationReason" element-modifier="inputValModifier"
                                 ng-options="x as x.value + ' - ' + x.description for x in ctrl.options.terminationReasons track by x.id" required>
                         </select>
@@ -19,24 +19,24 @@
                 </div>
                 <div class="col-sm-3">
                     <div class="form-group">
-                        <label class="form-label" for="plans">Plans</label>
+                        <label class="control-label" for="plans">Plans</label>
                         <multiselect class="multiselect" ng-model="ctrl.termRule.plans" id="plans" element-modifier="inputValModifier"
                                      options="x.id as x.value for x in ctrl.options.plans" complex-models="true" multiple="true" header="-- SELECT --" show-all="true" required />
                     </div>
                 </div>
                 <div class="col-sm-2">
                     <div class="form-group">
-                        <label class="form-label" for="awardTypes">Applicable Grant Types</label>
+                        <label class="control-label" for="awardTypes">Applicable Grant Types</label>
                         <multiselect class="multiselect" ng-model="ctrl.termRule.awardTypes" id="awardTypes" element-modifier="inputValModifier"
                                      options="x for x in ctrl.options.awardTypes" multiple="true" header="-- SELECT --" show-all="true" enable-filter="false" required />
                     </div>
                 </div>
             </div>
             <div class="row">
-                <div class="col-sm-4">
+                <div class="col-sm-5">
                     <div class="form-group">
-                        <label class="form-label" for="termRuleAction">Termination Action</label>
-                        <select class="form-control input-sm" element-modifier="inputValModifier" id="termRuleAction"
+                        <label class="control-label" for="elseAction">Termination Action</label>
+                        <select class="form-control input-sm" element-modifier="inputValModifier" id="elseAction"
                                 ng-options="a.id as a.value for a in ctrl.options.terminationActions" ng-model="ctrl.termRule.terminationAction">
                         </select>
                         <span class="help-block">Occurs when no qualifications match.</span>
@@ -62,8 +62,8 @@
                 <div ng-repeat="row in qualification.criterias">
                     <div class="row row-container">
                         <div class="col-md-1 form-group">
-                            <label class="form-label">&nbsp;&nbsp;</label>
-                            <input ng-if="$first" class="form-control input-sm" disabled value="If" />
+                            <label for="if_{{$parent.$index}}_{{$index}}">&nbsp;&nbsp;</label>
+                            <input ng-if="$first" class="form-control input-sm text-right" id="if_{{$parent.$index}}_{{$index}}" disabled value="If" />
                             <select ng-if="!$first" ng-model="qualification.criterias[$index].logic"
                                     class="form-control input-sm" required element-modifier="inputValModifier">
                                 <option value="AND">And</option>
@@ -91,6 +91,7 @@
                                 <div class="col-md-4 form-group">
                                     <label for="valueNumber_{{$parent.$index}}_{{$index}}" class="form-label">Value</label>
                                     <input id="valueNumber_{{$parent.$index}}_{{$index}}" type="number" ng-model="row.valueNumber"
+                                           ng-keyup="$event.keyCode == 13 && ctrl.addCriteriaRow(qualification)"
                                            class="form-control input-sm" placeholder="Value" required element-modifier="inputValModifier">
                                 </div>
                                 <div class="col-md-4 form-group">
@@ -118,27 +119,34 @@
                             </div>
                             <div ng-switch-when="participant">
                                 <div class="col-md-4 form-group">
-                                    <label for="operator_{{$parent.$index}}_{{$index}}" class="form-label">Operator</label>
-                                    <select id="operator_{{$parent.$index}}_{{$index}}" ng-model="row.operator" class="form-control input-sm"
-                                            required element-modifier="inputValModifier">
-                                        <option value="=">Is</option>
-                                        <option value="<>">Is Not</option>
-                                    </select>
-                                </div>
-                                <div class="col-md-4 form-group">
-                                    <label for="selectedItem_{{$parent.$index}}_{{$index}}" class="form-label">Participant Defined Fields</label>
+                                    <label for="selectedItem_{{$parent.$index}}_{{$index}}" class="form-label">Participant Defined Field</label>
                                     <select id="selectedItem_{{$parent.$index}}_{{$index}}" ng-model="row.selectedItem"
                                             ng-options="item.value as item.description for item in ctrl.options.userCodes"
                                             class="form-control input-sm" required element-modifier="inputValModifier"></select>
                                 </div>
                                 <div class="col-md-4 form-group">
+                                    <label for="operator_{{$parent.$index}}_{{$index}}" class="form-label">Operator</label>
+                                    <select id="operator_{{$parent.$index}}_{{$index}}" ng-model="row.operator" class="form-control input-sm"
+                                            required element-modifier="inputValModifier">
+                                        <option value="=">Is</option>
+                                        <option value="<>">Is Not</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4 form-group">
                                     <label for="valueText_{{$parent.$index}}_{{$index}}" class="form-label">Value</label>
                                     <input id="valueText_{{$parent.$index}}_{{$index}}" type="text" ng-model="row.valueText"
                                            class="form-control input-sm" placeholder="Value" ng-maxlength="100" required
+                                           ng-keyup="$event.keyCode == 13 && ctrl.addCriteriaRow(qualification)"
                                            element-modifier="inputValModifier">
                                 </div>
                             </div>
                             <div ng-switch-when="grant">
+                                <div class="col-md-4 form-group">
+                                    <label for="selectedItem_{{$parent.$index}}_{{$index}}" class="form-label">Grant Defined Field</label>
+                                    <select id="selectedItem_{{$parent.$index}}_{{$index}}" ng-model="row.selectedItem"
+                                            ng-options="item.value as item.description for item in ctrl.options.grantCodes"
+                                            class="form-control input-sm" required element-modifier="inputValModifier"></select>
+                                </div>
                                 <div class="col-md-4 form-group">
                                     <label for="operator_{{$parent.$index}}_{{$index}}" class="form-label">Operator</label>
                                     <select id="operator_{{$parent.$index}}_{{$index}}" ng-model="row.operator" class="form-control input-sm"
@@ -148,15 +156,10 @@
                                     </select>
                                 </div>
                                 <div class="col-md-4 form-group">
-                                    <label for="selectedItem_{{$parent.$index}}_{{$index}}" class="form-label">Grant Defined Fields</label>
-                                    <select id="selectedItem_{{$parent.$index}}_{{$index}}" ng-model="row.selectedItem"
-                                            ng-options="item.value as item.description for item in ctrl.options.grantCodes"
-                                            class="form-control input-sm" required element-modifier="inputValModifier"></select>
-                                </div>
-                                <div class="col-md-4 form-group">
                                     <label for="valueText_{{$parent.$index}}_{{$index}}" class="form-label">Value</label>
                                     <input id="valueText_{{$parent.$index}}_{{$index}}" type="text" ng-model="row.valueText"
                                            class="form-control input-sm" placeholder="Value" required ng-maxlength="100"
+                                           ng-keyup="$event.keyCode == 13 && ctrl.addCriteriaRow(qualification)"
                                            element-modifier="inputValModifier">
                                 </div>
                             </div>
@@ -189,6 +192,7 @@
                                     <label for="valueText_{{$parent.$index}}_{{$index}}" class="form-label">Value</label>
                                     <input id="valueText_{{$parent.$index}}_{{$index}}" type="text" ng-model="row.valueText"
                                            class="form-control input-sm" placeholder="Value" ng-maxlength="100" required
+                                           ng-keyup="$event.keyCode == 13 && ctrl.addCriteriaRow(qualification)"
                                            element-modifier="inputValModifier">
                                 </div>
                             </div>
@@ -205,29 +209,30 @@
                                 <div class="col-md-6 form-group">
                                     <label for="valueNumber_{{$parent.$index}}_{{$index}}" class="form-label">Value</label>
                                     <input id="valueNumber_{{$parent.$index}}_{{$index}}" type="number" ng-model="row.valueNumber"
+                                           ng-keyup="$event.keyCode == 13 && ctrl.addCriteriaRow(qualification)"
                                            class="form-control input-sm" placeholder="Value" required element-modifier="inputValModifier">
                                 </div>
                             </div>
                         </div>
                         <div class="col-md-1 form-group text-right" ng-if="qualification.criterias.length > 1">
-                            <button ng-click="ctrl.removeRow(qualification, $index)" class="btn btn-danger btn-lg top-buffer25">Delete</button>
+                            <button ng-click="ctrl.removeCriteriaRow(qualification, $index)" class="btn btn-danger btn-lg top-buffer25">Delete</button>
                         </div>
                     </div>
                 </div>
                 <div class="row">
                     <div class="col-sm-1 form-group">
-                        <label class="form-label">&nbsp;&nbsp;</label>
-                        <input class="form-control input-sm" value="Then" disabled />
+                        <label for="then_{{$parent.$index}}_{{$index}}">&nbsp;&nbsp;</label>
+                        <input class="form-control input-sm text-right" id="then_{{$parent.$index}}_{{$index}}" value="Then" disabled />
                     </div>
-                    <div class="col-sm-4">
+                    <div class="col-sm-5">
                         <div class="form-group">
-                            <label class="form-label" for="qualificationAction_{{$parent.$index}}_{{$index}}">&nbsp;&nbsp;</label>
+                            <label class="control-label" for="qualificationAction_{{$parent.$index}}_{{$index}}">Termination Action</label>
                             <select class="form-control input-sm" element-modifier="inputValModifier" id="qualificationAction_{{$parent.$index}}_{{$index}}"
                                     ng-options="a.id as a.value for a in ctrl.options.terminationActions" ng-model="qualification.terminationAction">
                             </select>
                         </div>
                     </div>
-                    <div class="col-sm-5">
+                    <div class="col-sm-4">
                         <div ng-if="qualification.terminationAction === '7'">
                             <button class="btn btn-default btn-lg top-buffer25" type="button" id="prorationSettingsBtn_{{$parent.$index}}_{{$index}}"
                                     ng-click="ctrl.openProrationSettings()">
@@ -236,7 +241,7 @@
                         </div>
                     </div>
                     <div class="col-sm-2 text-right">
-                        <button ng-click="ctrl.addCriteriaRow(qualification)" ng-disabled="!ctrl.isRowFilled(qualification.criterias[qualification.criterias.length - 1])" class="btn btn-lg btn-default top-buffer25">Add Row</button>
+                        <button ng-click="ctrl.addCriteriaRow(qualification)" ng-disabled="ctrl.isAddCriteriaRowDisabled(qualification)" class="btn btn-lg btn-default top-buffer25">Add Row</button>
                     </div>
                 </div>
             </div>

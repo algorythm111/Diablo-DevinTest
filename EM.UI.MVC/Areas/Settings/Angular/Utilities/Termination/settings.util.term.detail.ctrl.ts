@@ -3,7 +3,9 @@
 
         public termRuleDetailsForm: ng.IFormController;
 
-        public termRule: ITerminationRule;
+        public termRule = {
+            qualifications: [],
+        } as ITerminationRule;
 
         public actionList: Readonly<uic.types.ICallbackAction[]> = [
             {
@@ -102,7 +104,7 @@
             private readonly validationService: ValidationService,
             private readonly settingsUtilTermService: SettingsUtilTermService,
         ) {
-            this.$onInit(); // TODO should be automatically callsed by the router
+            this.$onInit(); // TODO should be automatically called by the router
         }
 
         $onInit = () => {
@@ -112,7 +114,6 @@
             }
 
             const id = +this.$stateParams.id;
-            this.resetTermRule();
 
             this.utilitiesMainSvc.isInitialized.intialized = false;
             const promises = [
@@ -134,7 +135,6 @@
                         q.criterias.forEach(c => {
                             angular.isString(c.fromDate) && (c.fromDate = new Date(c.fromDate.slice(0, -1)));
                             angular.isString(c.toDate) && (c.toDate = new Date(c.toDate.slice(0, -1)));
-
                         });
                     });
                 } else {
@@ -153,6 +153,10 @@
             return this.termRule.qualifications?.length >= 3;
         }
 
+        public isAddCriteriaRowDisabled(qualification: Qualification) {
+            return !this.isRowFilled(qualification.criterias[qualification.criterias.length - 1])
+        }
+
         public updateFields = (row) => {
             const clearFields = ['operator', 'valueNumber', 'valueText', 'typeRange', 'fromDate', 'toDate'];
             clearFields.forEach(field => row[field] = undefined);
@@ -165,11 +169,14 @@
         };
 
         public addCriteriaRow = (qualification: Qualification) => {
-            qualification.criterias?.push({ logic: 'AND' });
+            if (!this.isAddCriteriaRowDisabled(qualification)) {
+                qualification.criterias?.push({ logic: 'AND' });
+            }
         };
 
-        public removeRow = (qualification: Qualification, index: number) => {
+        public removeCriteriaRow = (qualification: Qualification, index: number) => {
             qualification.criterias?.splice(index, 1);
+            this.termRuleDetailsForm.$setDirty();
         };
 
         public addQualification = () => {
@@ -182,16 +189,39 @@
         public deleteQualification = (index: number) => {
             if (Array.isArray(this.termRule.qualifications)) {
                 this.termRule.qualifications.splice(index, 1);
+                this.termRuleDetailsForm.$setDirty();
             }
         };
 
-        private resetTermRule = () => {
-            this.termRule = {
-                qualifications: [],
-            } as ITerminationRule;
+        public validateDateRange = (row: Criteria, i: number, j: number) => {
+            this.$timeout(() => {
+                if (!row.fromDate || !row.toDate) {
+                    return;
+                }
+
+                const valid = row.fromDate <= row.toDate;
+                const field = this.$scope.ctrl.termRuleDetailsForm[`toDate_${i}_${j}`];
+                field.$setValidity("invalidRangeDate", valid);
+            });
         };
 
-        public isRowFilled = (row) => {
+        public openProrationSettings = () => {
+            const instance: ng.ui.bootstrap.IModalInstanceService = this.$uibModal.open({
+                templateUrl: '/em/Areas/Settings/Angular/Utilities/Termination/settings.util.term.proration.modal.tmpl.html',
+                controller: 'settingsUtilTermProrationController',
+                controllerAs: 'ctrl',
+                backdrop: 'static',
+                keyboard: false,
+                size: 'proration', //'xl-auto',
+                resolve: {},
+            });
+
+            instance.result.then((result: ProrationSettings) => {
+                this.prorationSettings = result;
+            });
+        };
+
+        private isRowFilled = (row) => {
             if (!row.criteria) {
                 return false;
             }
@@ -216,18 +246,6 @@
                 default:
                     return false;
             }
-        };
-
-        public validateDateRange = (row: Criteria, i: number, j: number) => {
-            this.$timeout(() => {
-                if (!row.fromDate || !row.toDate) {
-                    return;
-                }
-
-                const valid = row.fromDate < row.toDate;
-                const field = this.$scope.ctrl.termRuleDetailsForm[`toDate_${i}_${j}`];
-                field.$setValidity("invalidRangeDate", valid);
-            });
         };
 
         private saveChanges = (exitAfterSave = false) => {
@@ -297,22 +315,6 @@
                     .finally(() => {
                         this.utilitiesMainSvc.isInitialized.intialized = true;
                     });
-            });
-        };
-
-        public openProrationSettings = () => {
-            const instance: ng.ui.bootstrap.IModalInstanceService = this.$uibModal.open({
-                templateUrl: '/em/Areas/Settings/Angular/Utilities/Termination/settings.util.term.proration.modal.tmpl.html',
-                controller: 'settingsUtilTermProrationController',
-                controllerAs: 'ctrl',
-                backdrop: 'static',
-                keyboard: false,
-                size: 'proration', //'xl-auto',
-                resolve: {},
-            });
-
-            instance.result.then((result: ProrationSettings) => {
-                this.prorationSettings = result;
             });
         };
 
