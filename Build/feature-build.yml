@@ -6,9 +6,11 @@ trigger:
     - refs/heads/develop
     - refs/heads/master
     - refs/heads/releases/*
+    - refs/heads/hotfixes/*
   paths:
     exclude:
     - build/**
+    - em.tests/**
   batch: True
 name: $(Build.DefinitionName)_$(FeatureVersion)$(rev:.r)
 jobs:
