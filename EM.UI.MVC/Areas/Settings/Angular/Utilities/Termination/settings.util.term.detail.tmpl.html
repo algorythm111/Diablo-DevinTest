@@ -31,6 +31,21 @@
                 </div>
             </div>
         </div>
+        <div class="row">
+            <div class="col-sm-4">
+                <div class="form-group">
+                    <label class="form-label" for="termRuleAction">Default Action</label>
+                    <select class="form-control input-sm" element-modifier="inputValModifier" id="termRuleAction"
+                            ng-options="a.id as a.value for a in ctrl.options.terminationActions" ng-model="ctrl.termRule.terminationAction">
+                    </select>
+                </div>
+            </div>
+            <div class="col-sm-4" ng-if="ctrl.termRule.terminationAction === 7">
+                <button class="btn btn-default top-buffer25" type="button" id="prorationSettingsBtn" ng-click="ctrl.openProrationSettings()">
+                    Proration Settings
+                </button>
+            </div>
+        </div>
     </div>
 </div>
 <div class="card card-section" ng-repeat="qualification in ctrl.termRule.qualifications">
@@ -41,7 +56,7 @@
         </button>
     </div>
     <div class="card-body">
-        <div ng-repeat="row in qualification">
+        <div ng-repeat="row in qualification.criterias">
             <div class="row row-container">
                 <div class="col-md-3 form-group">
                     <label for="criteria_{{$parent.$index}}_{{$index}}" class="form-label">Criteria</label>
@@ -50,7 +65,7 @@
                             ng-change="ctrl.updateFields(row)" required element-modifier="inputValModifier">
                     </select>
                 </div>
-                <div class="col-md-7" ng-switch="row.selectedType">
+                <div class="col-md-7" ng-switch="row.criteria.type">
                     <div ng-switch-when="qttRange">
                         <div class="col-md-4 form-group">
                             <label for="operator_{{$parent.$index}}_{{$index}}" class="form-label">Operator</label>
@@ -69,10 +84,9 @@
                         <div class="col-md-4 form-group">
                             <label for="typeRange_{{$parent.$index}}_{{$index}}" class="form-label">Type</label>
                             <select id="typeRange_{{$parent.$index}}_{{$index}}" ng-model="row.typeRange"
+                                    ng-options="x.id as x.value for x in row.criteria.qttOptions"
+                                    ng-disabled="row.criteria.qttOptions && row.criteria.qttOptions.length === 1"
                                     class="form-control input-sm" required element-modifier="inputValModifier">
-                                <option value="days">Days</option>
-                                <option value="months">Months</option>
-                                <option value="years">Years</option>
                             </select>
                         </div>
                     </div>
@@ -160,26 +174,10 @@
                             </select>
                         </div>
                         <div class="col-md-6 form-group">
-                            <label for="valueText_{{$parent.$index}}_{{$index}}" class="form-label">Criteria</label>
+                            <label for="valueText_{{$parent.$index}}_{{$index}}" class="form-label">Value</label>
                             <input id="valueText_{{$parent.$index}}_{{$index}}" type="text" ng-model="row.valueText"
-                                   class="form-control input-sm" placeholder="Criteria" ng-maxlength="100" required
+                                   class="form-control input-sm" placeholder="Value" ng-maxlength="100" required
                                    element-modifier="inputValModifier">
-                        </div>
-                    </div>
-                    <div ng-switch-when="specificDate">
-                        <div class="col-md-6 form-group">
-                            <label for="operator_{{$parent.$index}}_{{$index}}" class="form-label">Operator</label>
-                            <select id="operator_{{$parent.$index}}_{{$index}}" ng-model="row.operator" class="form-control input-sm"
-                                    required element-modifier="inputValModifier">
-                                <option value="is">Is</option>
-                                <option value="isNot">Is Not</option>
-                            </select>
-                        </div>
-                        <div class="col-md-6 form-group">
-                            <label for="date_{{$parent.$index}}_{{$index}}" class="form-label">Date</label>
-                            <date-picker-input input-id="date_{{$parent.$index}}_{{$index}}"
-                                               input-name="date_{{$parent.$index}}_{{$index}}"
-                                               date-model="row.date" is-required="true" element-modifier="inputValModifier">
                         </div>
                     </div>
                     <div ng-switch-when="number">
@@ -223,19 +221,17 @@
         <div class="row">
             <div class="col-sm-4">
                 <div class="form-group">
-                    <label class="form-label" for="termRuleAction">Then</label>
-                    <multiselect class="multiselect" element-modifier="inputValModifier" header="-- SELECT --" id="termRuleAction" multiple="false"
-                                 options="a.id as a.value for a in ctrl.options.termRuleActions" ng-model="qualification.thenAction" show-all="true"
-                                 complex-models="true" enable-filter="false" ng-change="ctrl.onTermRuleActionChange(qualification.thenAction)" />
+                    <label class="form-label" for="qualificationAction_{{$parent.$index}}_{{$index}}">Then</label>
+                    <select class="form-control input-sm" element-modifier="inputValModifier" id="qualificationAction_{{$parent.$index}}_{{$index}}"
+                            ng-options="a.id as a.value for a in ctrl.options.terminationActions" ng-model="qualification.terminationAction">
+                    </select>
                 </div>
             </div>
-            <div class="col-sm-4">
-                <div class="form-group">
-                    <label class="form-label" for="termRuleAction">Else</label>
-                    <multiselect class="multiselect" element-modifier="inputValModifier" header="-- SELECT --" id="termRuleAction" multiple="false"
-                                 options="a.id as a.value for a in ctrl.options.termRuleActions" ng-model="qualification.elseAction" show-all="true"
-                                 complex-models="true" enable-filter="false" ng-change="ctrl.onTermRuleActionChange(qualification.elseAction)" />
-                </div>
+            <div class="col-sm-4" ng-if="qualification.terminationAction === 7">
+                <button class="btn btn-default top-buffer25" type="button" id="prorationSettingsBtn_{{$parent.$index}}_{{$index}}"
+                        ng-click="ctrl.openProrationSettings()">
+                    Proration Settings
+                </button>
             </div>
         </div>
     </div>
@@ -247,4 +243,3 @@
         </button>
     </div>
 </div>
-

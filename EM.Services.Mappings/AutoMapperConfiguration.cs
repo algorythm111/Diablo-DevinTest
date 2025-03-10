@@ -1,6 +1,5 @@
 ﻿using AutoMapper;
 using Datadog.Trace.Annotations;
-using EM.DTO.GrantAttribute;
 using EM.Services.Mappings.FromDTO;
 using EM.Services.Mappings.FromDTO.Accounting;
 using EM.Services.Mappings.FromDTO.Analytics;
@@ -93,6 +92,7 @@ using EM.Services.Mappings.ToDTO.Transasctions.Enums;
 using EM.Services.Mappings.ToDTO.Users;
 using EM.Services.Mappings.ToDTO.Workflow;
 using EM.Services.Mappings.ToDTO.Workflow.Enums;
+using ToForfeitureRateOverrideDTOProfile = EM.Services.Mappings.ToDTO.BulkAccountingUpdate.Override.ToForfeitureRateOverrideDTOProfile;
 
 namespace EM.Services.Mappings
 {
@@ -465,6 +465,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToServicePeriodDTOProfile());
                 config.AddProfile(new FromServicePeriodDTOProfile());
                 config.AddProfile(new ToCancellationExpenseTreatmentDTOProfile());
+                config.AddProfile(new ToForfeitureRateOverrideDTOProfile());
                 config.AddProfile(new FromFairValueDTOProfile());
                 config.AddProfile(new ToFairValueDTOProfile());
 

@@ -1,6 +1,10 @@
-﻿using EM.Entities;
+﻿using EM.BusinessLogic.Features;
+using EM.BusinessLogic.Features.Enums;
+using EM.BusinessLogic.Interfaces.Persistence;
+using EM.Entities;
 using EM.Entities.Awards;
 using EM.Entities.Equityholders;
+using EM.Entities.Features;
 using EM.Entities.Repositories;
 using FluentAssertions;
 using NSubstitute;
@@ -16,11 +20,13 @@ namespace EM.Tests.RepositoryTests
     public class ServicePeriodOverrideRepositoryTests : BaseTest
     {
         private readonly IOracleContext _dbContextMock;
+        private readonly IFeatureRepository _featureRepository;
         private const int AAA_DEMO_COMPANY_ID = 111751; 
 
         public ServicePeriodOverrideRepositoryTests()
         {
             _dbContextMock = Substitute.For<IOracleContext>();
+            _featureRepository = Substitute.For<IFeatureRepository>();
         }
         [Fact]
         public async Task GetServicePeriodOverridesAsync_Test()
@@ -29,7 +35,7 @@ namespace EM.Tests.RepositoryTests
             var awardIds = new long[] { 1, 4, 5 };
             var optionIds = new long[] { 1, 2, 3 };
             var systemDate = DateTime.Now;
-            var sut = CreateSubjectUnderTest(_dbContextMock);
+            var sut = CreateSubjectUnderTest(_dbContextMock, _featureRepository);
 
             // Mock
 
@@ -174,7 +180,38 @@ namespace EM.Tests.RepositoryTests
                     AWARDTYPE = "R"
                 }
             });
+            _dbContextMock.WithMockData(c => c.EMS_FEATURES, new EMS_FEATURE
+            {
+                FEATUREID = 201,
+                DESCRIPTION = "Performance Hybrid",
+                FEATURECODE = FeatureCode.PerformanceHybridModel.ToString(),
+                EMS_FEATURE_COMPANY = new List<EMS_FEATURE_COMPANY>
+                { 
+                    new EMS_FEATURE_COMPANY
+                    {
+                        COMPANYID = AAA_DEMO_COMPANY_ID,
+                        ENABLED = "Y",
+                    }
+                },
+                EMS_FEATURE_PARTNER = new List<EMS_FEATURE_PARTNER>
+                {
+                    new EMS_FEATURE_PARTNER
+                    {
+                        ENABLED = "Y",
+                        EMS_FEATURE_PARTNER_ISSUER = new List<EMS_FEATURE_PARTNER_ISSUER>()
+                        {
+                            new EMS_FEATURE_PARTNER_ISSUER()
+                            {
+                                ENABLED = "Y",
+                                COMPANYID = AAA_DEMO_COMPANY_ID,
+                            }
+                        },
+                    }
+                }
+            });
 
+            var isPerformanceHybridEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.PerformanceHybridModel, AAA_DEMO_COMPANY_ID)
+              .Returns(new IsFeatureEnabledResult(null, true, false, null));
 
             // Act
             var result = await sut.GetServicePeriodOverridesAsync(AAA_DEMO_COMPANY_ID, awardIds, optionIds);
@@ -184,14 +221,6 @@ namespace EM.Tests.RepositoryTests
             result.Count
                 .Should()
                 .Be(6);
-
-            result.Count(x => x.UnamortizedExpense.ToUpper().Equals("N"))
-                .Should()
-                .Be(2);
-
-            result.Count(x => x.UnamortizedExpense.ToUpper().Equals("Y"))
-                .Should()
-                .Be(4);
         }
 
         [Fact]
@@ -227,9 +256,9 @@ namespace EM.Tests.RepositoryTests
             deleteServicePeriodOverrideResult.Errors.Count.Should().Be(0);
         }
 
-        private static ServicePeriodOverrideRepository CreateSubjectUnderTest(IOracleContext oracleContext = null)
+        private static ServicePeriodOverrideRepository CreateSubjectUnderTest(IOracleContext oracleContext = null, IFeatureRepository featureRepository = null)
         {
-            return new ServicePeriodOverrideRepository(oracleContext);
+            return new ServicePeriodOverrideRepository(oracleContext, featureRepository);
         }
     }
 }

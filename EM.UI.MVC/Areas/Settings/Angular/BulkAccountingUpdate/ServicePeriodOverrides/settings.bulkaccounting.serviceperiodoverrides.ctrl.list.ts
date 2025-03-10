@@ -6,6 +6,7 @@ namespace settings.bulkAccountingUpdate {
         private callingDataSourcePromiseFunction: Function | null;
         private readonly storage: ngStorage.StorageService;
         private readonly selectedRows: any;
+        private readonly isPerformanceHybridModelEnabled: boolean = false;
 
         constructor(
             private readonly bulkAccountingService: BulkAccountingService,
@@ -18,6 +19,7 @@ namespace settings.bulkAccountingUpdate {
         ) {
             this.datasourcepromise = this.bulkAccountingService.getServicePeriodOverrides($sessionStorage.grantIds);
             this.watchActionList();
+            this.isPerformanceHybridModelEnabled = this.bulkAccountingService.isPerformanceHybridEnabled;
         }
 
         public setCallingDataSourcePromiseFunction(directiveFn: Function) {
@@ -71,7 +73,9 @@ namespace settings.bulkAccountingUpdate {
             { field: 'asOfDate', displayName: 'AS OF DATE', visible: true, cellFilter: "companyDate", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
             { field: 'beginDate', displayName: 'SERVICE PERIOD BEGIN DATE', visible: true, cellFilter: "companyDate", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
             { field: 'endDate', displayName: 'SERVICE PERIOD END DATE', visible: true, cellFilter: "companyDate", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
-            { field: 'unamortizedExpense', displayName: 'RECOGNIZE UNAMORTIZED EXPENSE STRAIGHTLINE FROM AS OF DATE', visible: true, cellFilter: "yesNo", filter: { type: 'select' }, filterCellFiltered: true },
+            { field: 'vestingDate', displayName: 'VESTING DATE', enableColumnMenu: false, cellFilter: "companyDate", filterCellFiltered: true, cellClass: 'grid-align-center', type: "date", visible: !this.isPerformanceHybridModelEnabled, removeFromAvailable: this.isPerformanceHybridModelEnabled },
+            { field: 'metricNumber', displayName: 'METRIC NUMBER', enableColumnMenu: false, filterCellFiltered: true, cellClass: 'grid-align-center', type: "number", visible: !this.isPerformanceHybridModelEnabled, removeFromAvailable: this.isPerformanceHybridModelEnabled },
+            { field: 'unamortizedExpense', displayName: 'RECOGNIZE UNAMORTIZED EXPENSE STRAIGHTLINE FROM AS OF DATE', visible: this.isPerformanceHybridModelEnabled, cellFilter: "yesNo", filter: { type: 'select' }, filterCellFiltered: true, removeFromAvailable: !this.isPerformanceHybridModelEnabled },
             { field: 'overrideId', displayName: 'OVERRIDE ID', visible: false, removeFromAvailable: true },
             { field: 'awardId', displayName: 'AWARD ID', visible: false, removeFromAvailable: true },
             { field: 'optionId', displayName: 'OPTION ID', visible: false, removeFromAvailable: true },

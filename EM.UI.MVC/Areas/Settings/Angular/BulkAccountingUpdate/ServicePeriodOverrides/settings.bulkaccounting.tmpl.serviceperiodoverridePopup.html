@@ -61,10 +61,10 @@
             </div>
 
             <!-- Recognize Unamortized Expense Straightline from the As of Date -->
-            <div class="row">
+            <div class="row" ng-if="!ctrl.bulkAccountingService.isPerformanceHybridEnabled">
                 <div class="col-sm-11 divmargin">
                     <div class="checkbox checkbox-primary">
-                        <input type="checkbox" id="recogStraightline" name="recogStraightline" ng-model="ctrl.newServicePeriod.recognizeUnamortizedExpenseStraightline" ng-change="ctrl.newServicePeriod.servicePeriodBeginDate = null">
+                        <input type="checkbox" id="recogStraightline"  name="recogStraightline" ng-model="ctrl.newServicePeriod.recognizeUnamortizedExpenseStraightline" ng-change="ctrl.newServicePeriod.servicePeriodBeginDate = null">
                         <label class="control-label col-form-label" for="recogStraightline">RECOGNIZE UNAMORTIZED EXPENSE STRAIGHTLINE FROM AS OF DATE</label>
                     </div>
                 </div>

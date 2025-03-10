@@ -641,6 +641,7 @@
     <Compile Include="RepositoryTests\EquityHolderGroupRepositoryTests.cs" />
     <Compile Include="RepositoryTests\FeatureRepositoryUnitTests.cs" />
     <Compile Include="RepositoryTests\FxRateRepositoryTests.cs" />
+    <Compile Include="RepositoryTests\ForfeaitureRepositoryTest.cs" />
     <Compile Include="RepositoryTests\GrantRepositoryTests.cs" />
     <Compile Include="RepositoryTests\Logi\LogiGroupRepositoryTests.cs" />
     <Compile Include="RepositoryTests\NotificationRepositoryUnitTests.cs" />

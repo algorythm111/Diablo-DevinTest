@@ -1,9 +1,10 @@
 interface ITerminationRule {
     id: number;
     plans: LookupValue[];
-    qualifications: Criteria[][];
+    qualifications: Qualification[];
     terminationReason: LookupValue;
     awardTypes: string[];
+    terminationAction: number;
 }
 
 interface ITerminationRuleOptions {
@@ -53,6 +54,12 @@ interface ProrationSettings {
     usePerformancePeriod: boolean;
     vestingOnProratedShares: VestingOnProratedSharesType;
 }
+
+interface Qualification {
+    criterias?: Criteria[];
+    terminationAction: number;
+}
+
 interface Criteria {
     operator?: string;
     valueNumber?: number;
