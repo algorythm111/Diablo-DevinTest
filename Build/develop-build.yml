@@ -6,7 +6,8 @@ trigger:
     - refs/heads/develop
   paths:
     exclude:
-    - build/**    
+    - build/**
+    - em.tests/**
   batch: True
 name: $(Build.DefinitionName)_$(SprintVersion)$(rev:.r)
 jobs:
