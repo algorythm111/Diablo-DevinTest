@@ -60,9 +60,7 @@ namespace EM.Entities.Equityholders
 
         public decimal? HOSTCOUNTRYLOOKUPID { get; set; }
 
-        [ForeignKey(nameof(TaxGroup))]
-        public decimal? TAXGROUPLOOKUPID { get; set; }
-
+     
         public decimal ANNUALSALARY { get; set; }
 
         [Required]
@@ -95,8 +93,7 @@ namespace EM.Entities.Equityholders
         /// </summary>
         public virtual BS__LOOKUP_VALUE BS__LOOKUP_VALUE3 { get; set; }
 
-        public virtual BS__LOOKUP_VALUE TaxGroup { get; set; }
-
+      
         public virtual EMS_EQUITYHOLDER EMS_EQUITYHOLDER { get; set; }
     }
 }
