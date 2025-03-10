@@ -2767,7 +2767,7 @@ namespace EM.Entities.Repositories
                 return null;
         }
 
-        public async Task<List<ConnectorCompanyFile>> GetEsppNGConnectorCompanyFiles(int companyId, int connectorId, CancellationToken cancellationToken = default)
+        public async Task<List<ConnectorCompanyFile>> GetEsppNGConnectorCompanyFiles(int companyId, int connectorId,string connectorCompanyCode, CancellationToken cancellationToken = default)
         {
             var connectorCompanyFiles = new List<ConnectorCompanyFile>();
             try
@@ -2776,7 +2776,7 @@ namespace EM.Entities.Repositories
                 predicate = predicate.And(x => x.COMPANYID == companyId);
                 predicate = predicate.And(x => x.EMS_CONNECTOR_FILE.EMS_CONNECTOR_FILE_TYPE.CONNECTORID == connectorId);
                 // For now return only ESPP Purchase export as per requirements
-                predicate = predicate.And(x => x.EMS_CONNECTOR_FILE.EMS_CONNECTOR_FILE_TYPE.EMS_CONNECTOR_FILE_DATATYPE.CODE == "ESPPPurchase");
+                predicate = predicate.And(x => x.EMS_CONNECTOR_FILE.EMS_CONNECTOR_FILE_TYPE.EMS_CONNECTOR_FILE_DATATYPE.CODE == connectorCompanyCode.Trim());
 
                 var entities = context.EMS_CONNECTOR_COMPANY_FILES.AsExpandable().Where(predicate);
 
