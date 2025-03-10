@@ -1,0 +1,73 @@
+steps:
+- template: rename-pr-build.yml
+- task: PowerShell@1
+  displayName: 'Update Assembly Version'
+  inputs:
+    scriptType: inlineScript
+    inlineScript: |
+     $BuildVersion = $ENV:BUILD_BUILDNUMBER.Split("_")[-1]
+     
+     ## Set AssemblyVersion and Version environment variables for .dll and .nupkg signing
+     Write-Output ("##vso[task.setvariable variable=AssemblyVersion;]$BuildVersion")
+     Write-Output ("##vso[task.setvariable variable=FileVersion;]$BuildVersion")
+     Write-Output ("##vso[task.setvariable variable=Version;]$BuildVersion")
+- script: 'npm i --force'
+  workingDirectory: 'Section16.Web\ClientApp'
+  displayName: 'npm install'
+- task: DotNetCoreCLI@2
+  displayName: 'dotnet restore'
+  inputs:
+    command: restore
+    projects: '**/*.csproj'
+    vstsFeed: 'EM/EM-Develop-Packages'
+    verbosityPack: Detailed
+- task: DotNetCoreCLI@2
+  displayName: 'dotnet test'
+  inputs:
+    command: test
+    projects: '**/*Tests.csproj'
+    arguments: '--filter TestCategory=UnitTest'
+    publishTestResults: false
+    verbosityRestore: Detailed
+    verbosityPack: Detailed
+- task: DotNetCoreCLI@2
+  displayName: 'dotnet publish'
+  inputs:
+    command: publish
+    arguments: '--configuration $(BuildConfiguration) --output $(build.artifactstagingdirectory)\section16portal'
+    zipAfterPublish: false
+    modifyOutputPath: false
+    verbosityRestore: Detailed
+    verbosityPack: Detailed
+- task: DotNetCoreCLI@2
+  displayName: 'dotnet pack'
+  inputs:
+    command: pack
+    verbosityRestore: Detailed
+    packagesToPack: 'Section16.Commands/Section16.Commands.csproj; Section16.DataAccess/Section16.DataAccess.csproj; Section16.DomainModels/Section16.DomainModels.csproj; Section16.DTO/Section16.DTO.csproj; Section16.Shared/Section16.Shared.csproj'
+    versioningScheme: byBuildNumber
+- task: NuGetCommand@2
+  displayName: 'NuGet push '
+  inputs:
+    command: push
+    packagesToPush: '$(Build.ArtifactStagingDirectory)/*.nupkg;!$(Build.ArtifactStagingDirectory)/*.symbols.nupkg'
+    nuGetFeedType: external
+    publishFeedCredentials: 'ADO-EM-Develop-Packages-Feed'
+    verbosityPush: Normal
+  condition: and(succeeded(), not(eq(variables['Build.SourceBranchName'], 'merge')))
+- task: DeleteFiles@1
+  displayName: 'Clean Up'
+  inputs:
+    SourceFolder: '$(build.artifactstagingdirectory)\section16portal'
+    Contents: |
+     **/*.pdb
+     serilog.local.json
+  condition: and(succeeded(), not(eq(variables['Build.SourceBranchName'], 'merge')))
+- template: sign-binaries.yml
+- template: run-snyk-scan.yml
+- task: PublishBuildArtifacts@1
+  displayName: 'Publish Artifact'
+  inputs:
+    PathtoPublish: '$(build.artifactstagingdirectory)\section16portal'
+    ArtifactName: Section16Portal
+  condition: and(succeeded(), not(eq(variables['Build.SourceBranchName'], 'merge')))
