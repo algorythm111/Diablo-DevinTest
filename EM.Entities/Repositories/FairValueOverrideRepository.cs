@@ -31,15 +31,15 @@ namespace EM.Entities.Repositories
         public async Task<IList<FairValueOverride>> GetFairValueOverridesAsync(long companyId, long[] awardIds, long[] optionIds)
         {
             var isPerformanceHybridEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.PerformanceHybridModel, companyId).Enabled;
-            var fairValueOverridesOption = await GetFairValueOverridesForOptions(companyId, optionIds, isPerformanceHybridEnabled);
-            var fairValueOverridesAward = await GetFairValueOverridesForAwards(companyId, awardIds, isPerformanceHybridEnabled);
+            var fairValueOverridesOption = await GetFairValueOverridesForOptionsAsync(companyId, optionIds, isPerformanceHybridEnabled);
+            var fairValueOverridesAward = await GetFairValueOverridesForAwardsAsync(companyId, awardIds, isPerformanceHybridEnabled);
             return fairValueOverridesOption.Concat(fairValueOverridesAward)
                 .OrderBy(fairValueOverride => fairValueOverride.GrantNumber)
                 .ThenBy(fairValueOverride => fairValueOverride.AsOfDate)
                 .ToList();
         }
 
-        private async Task<IList<FairValueOverride>> GetFairValueOverridesForAwards(long companyId, long[] awardIds, bool isPerformanceHybridEnabled)
+        private async Task<IList<FairValueOverride>> GetFairValueOverridesForAwardsAsync(long companyId, long[] awardIds, bool isPerformanceHybridEnabled)
         {
             var awardTranslator = new AwardEnumTranslator();
             var awards = await context.EMS_RS_AWARDS
@@ -81,12 +81,12 @@ namespace EM.Entities.Repositories
                 FairValue = string.IsNullOrWhiteSpace(award.FAIRVALUE) ? (decimal?)null : Convert.ToDecimal(award.FAIRVALUE),
                 PurchasePrice = string.IsNullOrWhiteSpace(award.PURCHASEPRICE) ? (decimal?)null : Convert.ToDecimal(award.PURCHASEPRICE),
                 VestDate = isPerformanceHybridEnabled ? award.TRANCHEDATE : null,
-                Metric = isPerformanceHybridEnabled && awardTranslator.TranslateAwardType(award.RESTRICTEDSTOCKTYPECODE).IsPerformance() ? award.METRIC : null,
+                Metric = isPerformanceHybridEnabled && awardTranslator.TranslateAwardType(award.RESTRICTEDSTOCKTYPECODE).IsBasePerformanceGrant() ? award.METRIC : null,
                 MarketPrice = string.IsNullOrWhiteSpace(award.FAIRMARKETVALUE) ? (decimal?)null : Convert.ToDecimal(award.FAIRMARKETVALUE)
             }).ToList();
         }
 
-        private async Task<IList<FairValueOverride>> GetFairValueOverridesForOptions(long companyId, long[] optionIds, bool isPerformanceHybridEnabled)
+        private async Task<IList<FairValueOverride>> GetFairValueOverridesForOptionsAsync(long companyId, long[] optionIds, bool isPerformanceHybridEnabled)
         {
             var awardTranslator = new AwardEnumTranslator();
             var options = await context.BS__EMS_OPTION_GRANTS
@@ -126,7 +126,7 @@ namespace EM.Entities.Repositories
                 AsOfDate = option.ASOFDATE,
                 FairValue = option.FAIRVALUE,
                 VestDate = isPerformanceHybridEnabled ? option.TRANCHEENDDATE : null,
-                Metric = isPerformanceHybridEnabled && awardTranslator.TranslateAwardType(option.OPTIONTYPECODE).IsPerformance() ? option.METRIC : null,
+                Metric = isPerformanceHybridEnabled && awardTranslator.TranslateAwardType(option.OPTIONTYPECODE).IsBasePerformanceGrant() ? option.METRIC : null,
                 MarketPrice = option.MARKETPRICEATGRANT
             }).ToList();
         }

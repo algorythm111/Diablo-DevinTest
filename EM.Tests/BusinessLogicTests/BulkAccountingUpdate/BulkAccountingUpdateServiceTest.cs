@@ -175,12 +175,12 @@ namespace EM.Tests.BusinessLogicTests.BulkAccountingUpdate
             deleteExpenseOverrideResult.Errors.Count.Should().Be(0);
         }
 
-        private static BulkAccountingUpdateService CreateSubjectUnderTest(IBulkAccountingUpdateRepository bulkAccountingUpdateRepository = null, IExpenseOverrideRepository expenseOverrideRepository = null, IGrantCancellationRepository grantCancellationRepository = null, IForfeitureRateOverrideRepository grantForfeitureRateOverrideRepository = null, IServicePeriodOverrideRepository servicePeriodOverrideRepository = null, IGrantRepository grantRepository = null)
+
         [Fact]
         public async Task GetFairValueOverridesAsync_Test()
         {
             // Arrange
-            var sut = CreateSubjectUnderTest(_bulkAccountingUpdateRepository, _expenseOverrideRepository, _grantCancellationRepository, _grantRepository, _servicePeriodOverrideRepository, _fairValueOverrideRepository);
+            var sut = CreateSubjectUnderTest(fairValueOverrideRepository: _fairValueOverrideRepository);
 
             // Mock
             _fairValueOverrideRepository.GetFairValueOverridesAsync(Arg.Any<long>(), Arg.Any<long[]>(), Arg.Any<long[]>())
@@ -193,9 +193,9 @@ namespace EM.Tests.BusinessLogicTests.BulkAccountingUpdate
             result.Should().NotBeNull();
         }
 
-        private static BulkAccountingUpdateService CreateSubjectUnderTest(IBulkAccountingUpdateRepository bulkAccountingUpdateRepository = null, IExpenseOverrideRepository expenseOverrideRepository = null, IGrantCancellationRepository grantCancellationRepository = null, IGrantRepository grantRepository = null, IServicePeriodOverrideRepository servicePeriodOverrideRepository = null, IFairValueOverrideRepository fairValueOverrideRepository = null)
+        private static BulkAccountingUpdateService CreateSubjectUnderTest(IBulkAccountingUpdateRepository bulkAccountingUpdateRepository = null, IExpenseOverrideRepository expenseOverrideRepository = null, IGrantCancellationRepository grantCancellationRepository = null, IForfeitureRateOverrideRepository grantForfeitureRateOverrideRepository = null, IServicePeriodOverrideRepository servicePeriodOverrideRepository = null, IGrantRepository grantRepository = null, IFairValueOverrideRepository fairValueOverrideRepository = null)
         {
-            return new BulkAccountingUpdateService(bulkAccountingUpdateRepository, expenseOverrideRepository, grantCancellationRepository, grantForfeitureRateOverrideRepository, servicePeriodOverrideRepository, grantRepository);
+            return new BulkAccountingUpdateService(bulkAccountingUpdateRepository, expenseOverrideRepository, grantCancellationRepository, grantForfeitureRateOverrideRepository, servicePeriodOverrideRepository, grantRepository, fairValueOverrideRepository);
         }
     }
 }
