@@ -49,13 +49,13 @@ namespace EM.Entities.Repositories
                         RequirementType = x.REQUIREMENTTYPE,
                         IsEquityHolderAttribute = x.CODE == CustomImportSpecificColumnTypeCode.EquityHolderAttribute
                     }).OrderBy(x => x.FieldName).ToListAsync();
-                var FeatureFlagColumns = context.EMS_CIMP_COLUMN_FEATURE_RELATIONS.Select(x => x.CIMPCOLUMNID);
-                var FeatureFlagColumnsWithCompany = context.EMS_CIMP_COLUMN_FEATURE_RELATIONS.Join(context.EMS_FEATURE_COMPANIES, cfr => cfr.COMPANYFEATUREID, fc => fc.FEATUREID, (cfr, fc) => new { cfr, fc });
-                var EnabledColumns = FeatureFlagColumnsWithCompany.Where(x => x.fc.ENABLED == "Y" && x.fc.COMPANYID == companyId).Select(x => x.cfr.CIMPCOLUMNID);
-                var ExcludedFeatureColumns = FeatureFlagColumnsWithCompany.Where(x => x.fc.ENABLED == "N" && x.fc.COMPANYID == companyId).Select(x => x.cfr.CIMPCOLUMNID);
-                EnabledColumns = EnabledColumns.Where(x => !ExcludedFeatureColumns.Contains(x));
-                var ExcludedColumns = await FeatureFlagColumns.Except(EnabledColumns).Select(x => (int) x).ToListAsync();
-                return columns.Where(x => !ExcludedColumns.Contains(x.Id)).ToList();
+                var featureFlagColumns = context.EMS_CIMP_COLUMN_FEATURE_RELATIONS.Select(x => x.CIMPCOLUMNID);
+                var featureFlagColumnsWithCompany = context.EMS_CIMP_COLUMN_FEATURE_RELATIONS.Join(context.EMS_FEATURE_COMPANIES, cfr => cfr.COMPANYFEATUREID, fc => fc.FEATUREID, (cfr, fc) => new { cfr, fc });
+                var enabledColumns = featureFlagColumnsWithCompany.Where(x => x.fc.ENABLED == "Y" && x.fc.COMPANYID == companyId).Select(x => x.cfr.CIMPCOLUMNID);
+                var excludedFeatureColumns = featureFlagColumnsWithCompany.Where(x => x.fc.ENABLED == "N" && x.fc.COMPANYID == companyId).Select(x => x.cfr.CIMPCOLUMNID);
+                enabledColumns = enabledColumns.Where(x => !excludedFeatureColumns.Contains(x));
+                var excludedColumns = await featureFlagColumns.Except(enabledColumns).Select(x => (int) x).ToListAsync();
+                return columns.Where(x => !excludedColumns.Contains(x.Id)).ToList();
             }
             catch (Exception ex)
             {

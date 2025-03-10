@@ -1,12 +1,8 @@
 namespace EM.Entities.Features
 {
-    using EM.Entities.CustomImports;
-    using EM.Entities.PartnerIntegration;
-    using System;
     using System.Collections.Generic;
     using System.ComponentModel.DataAnnotations;
     using System.ComponentModel.DataAnnotations.Schema;
-    using System.Data.Entity.Spatial;
 
     [Table("EMS_FEATURE")]
     public partial class EMS_FEATURE
