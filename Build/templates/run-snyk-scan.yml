@@ -1,0 +1,11 @@
+steps:
+- task: Snyk.snyk-security-scan.custom-build-release-task.SnykSecurityScan@1
+  displayName: 'Snyk scan for open source vulnerabilities'
+  inputs:
+    serviceConnectionEndpoint: Snyk
+    failOnIssues: false
+    organization: 'certent-em'
+    testDirectory: '$(Build.SourcesDirectory)'
+    additionalArguments: '--all-projects --detection-depth=4 --prune-repeated-subdependencies --target-reference="$(Build.SourceBranchName)" '
+  continueOnError: true
+  condition: and(succeeded(), eq(variables['Build.SourceBranchName'], 'develop'))

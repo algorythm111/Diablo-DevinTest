@@ -1,0 +1,9 @@
+steps:
+- task: PowerShell@1
+  displayName: 'Rename PR Build'
+  inputs:
+    scriptType: inlineScript
+    inlineScript: |
+     ### Set build name
+     "##vso[build.updatebuildnumber]PR-$(Build.BuildNumber)"
+  condition: and(always(), eq(variables['Build.SourceBranchName'], 'merge'))    
