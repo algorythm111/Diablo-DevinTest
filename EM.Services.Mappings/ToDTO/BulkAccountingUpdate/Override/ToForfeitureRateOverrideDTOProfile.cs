@@ -23,20 +23,20 @@ namespace EM.Services.Mappings.ToDTO.BulkAccountingUpdate.Override
             Mapper.CreateMap<ForfeitureRateOverride, ForfeitureRateOverrideDTO>()
                .ForMember(dest => dest.MetricNumber, opt =>
                {
-                   opt.PreCondition(f => isPerformanceAwardType(f));
+                   opt.PreCondition(f => isBasePerformanceAwardType(f));
                    opt.MapFrom(src => src.MetricNumber);
                });
         }
 
         [Trace]
-        public bool isPerformanceAwardType(ForfeitureRateOverride forfeitureRateOverride)
+        public bool isBasePerformanceAwardType(ForfeitureRateOverride forfeitureRateOverride)
         {
             if (string.IsNullOrWhiteSpace(forfeitureRateOverride.AwardType))
             {
                 return false;
             }
 
-            return _awardEnumTranslator.TranslateAwardType(forfeitureRateOverride.AwardType).IsPerformance();
+            return _awardEnumTranslator.TranslateAwardType(forfeitureRateOverride.AwardType).IsBasePerformanceGrant();
             
 
         }
