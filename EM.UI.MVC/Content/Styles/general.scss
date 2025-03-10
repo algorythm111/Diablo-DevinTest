@@ -143,6 +143,14 @@ input.no-border-input {
     height: 58vh;
 }
 
+.ui-sortable-handle {
+    cursor: grab;
+
+    :active {
+        cursor: grabbing;
+    }
+}
+
 .master-detail {
     width: 100%;
 
@@ -1088,8 +1096,4 @@ div[id="reports.audit"] {
 
 .cursor-default {
     cursor: default;
-}
-
-.d-flex {
-    display: flex;
 }

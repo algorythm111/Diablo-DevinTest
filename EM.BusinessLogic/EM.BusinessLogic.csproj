@@ -545,6 +545,7 @@
     <Compile Include="Services\Logi\LogiReportService.cs" />
     <Compile Include="Services\Logi\LogiGroupService.cs" />
     <Compile Include="Services\GrantAttributeService.cs" />
+    <Compile Include="Termination\Qualification.cs" />
     <Compile Include="Termination\TerminationRuleOptions.cs" />
     <Compile Include="Termination\TerminationRule.cs" />
     <Compile Include="Termination\Validation\TerminationRuleValidator.cs" />

@@ -15,6 +15,10 @@ namespace EM.BusinessLogic.Termination
 
         public LookupValueDomain TerminationReason { get; set; }
 
+        public string TerminationAction { get; set; }
+
+        public List<Qualification> Qualifications { get; set; } = new List<Qualification>();
+
         public void Validate()
         {
             new TerminationRuleValidator().ValidateAndThrow(this);
