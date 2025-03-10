@@ -27,14 +27,13 @@ namespace EM.BusinessLogic.Services.Logi
         const string GROUP_CREATION_FAILED_MESSAGE = "Group creation failed for: {0}";
         const string GROUP_DELETION_FAILED_MESSAGE = "Group deletion failed for: {0}";
         const string NO = "N";
-        private static readonly string[] Roles = {
-               "ROLE_CREATE_SOURCES",
+
+        private static readonly string[] ComposerGroupPrivileges = {
                 "ROLE_PERMISSION_DASHBOARDS",
                 "ROLE_EXPORT_VISUALS",
                 "ROLE_PERMISSION_VISUALS",
                 "ROLE_CREATE_VISUALS",
                 "ROLE_EXPORT_DASHBOARDS",
-                "ROLE_PERMISSION_SOURCES",
                 "ROLE_EDIT_FORMULAS",
                 "ROLE_CREATE_DASHBOARDS",
                 "ROLE_CREATE_DASHBOARD_REPORTS",
@@ -198,7 +197,7 @@ namespace EM.BusinessLogic.Services.Logi
 
             if (composerGroupResult.IsSuccess && composerGroupResult.Result != null)
             {
-                composerGroupResult.Result.Group.Roles = Roles;
+                composerGroupResult.Result.Group.Roles = ComposerGroupPrivileges;
                 var res = await _logiComposerAPIGroupService.UpdateComposerGroupAsync(composerGroupResult.Result);
                 if (res.IsSuccess && res.StatusCode == System.Net.HttpStatusCode.NoContent)
                 {
