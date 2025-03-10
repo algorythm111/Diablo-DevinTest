@@ -3,10 +3,11 @@ variables:
 trigger:
   branches:
     include:
-    - refs/heads/releases/24.1.0
+    - refs/heads/releases/25.1.0
   paths:
     exclude:
     - build/**
+    - em.tests/**
   batch: True
 name: $(Build.DefinitionName)_$(ReleaseVersion).$(ReleaseVersionRevPrefix)$(rev:r)
 jobs:
