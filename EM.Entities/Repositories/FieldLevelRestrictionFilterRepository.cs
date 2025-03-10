@@ -427,18 +427,18 @@ namespace EM.Entities.Repositories
             int id = (int)filterId;
             if (filterLists.Any())
             {
-                Log.Error("Filter Name already Exists.");
-                result.Errors.Add("Filter Name already Exists.");
+                Log.Error("Participant Data Filter Name already Exists.");
+                result.Errors.Add("Participant Data Filter Name already Exists.");
             }
             if (string.IsNullOrEmpty(filterName))
             {
-                Log.Error("Filter Name should not be empty.");
-                result.Errors.Add("Filter Name should not be empty..");
+                Log.Error("Participant Data Filter Name should not be empty.");
+                result.Errors.Add("Participant Data Filter Name should not be empty..");
             }
             if (lenFilterName > 50)
             {
-                Log.Error("Filter Name length should not exceed 50 characters.");
-                result.Errors.Add("Filter Name length should not exceed 50 characters.");
+                Log.Error("Participant Data Filter Name length should not exceed 50 characters.");
+                result.Errors.Add("Participant Data Filter Name length should not exceed 50 characters.");
             }
             if (result.Errors.Count() == 0 && id == 0)
             {

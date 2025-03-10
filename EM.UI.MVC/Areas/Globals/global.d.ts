@@ -12,10 +12,28 @@ interface Navigator {
     msSaveOrOpenBlob?: (...params: any[]) => any;
 }
 
-declare const enum accessRestrictionGroupComponents {
+declare const enum AccessRestrictionGroupComponents {
     AccountingSetup = 1169,
     CorporateTaxEntities = 1170,
-    AccountingPerformanceSettings = 1177
+    AccountingPerformanceSettings = 1177,
+    GrantDetails = 1064,
+    GrantOverride = 1059,
+    GrantCancellation = 1052,
+    GrantActionNewGrant = 1310,
+    GrantActionDeleteSelected = 1320,
+    GrantActionActivateGrant = 1330,
+    GrantActionProcessRSEvent = 1350,
+    GrantActionPerformPerformanceEvent = 1360,
+    GrantActionNewPIUEvent = 1370
+}
+
+declare const enum AccessRestrictionFieldComponents {
+    GrantDetailsAccountingMethod = 10000,
+    GrantDetailsAmortizationExpenseFrom = 10010,
+    GrantDetailsAccountingCreateDate = 10020,
+    GrantDetailsRetirementEligibility = 10030,
+    GrantDetailsForfeitureMethod = 10040
+
 }
 
 interface ITotangoModules {

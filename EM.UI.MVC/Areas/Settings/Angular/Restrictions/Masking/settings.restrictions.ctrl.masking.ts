@@ -368,13 +368,17 @@ namespace settings.restrictions{
                 if(!isInit) parent.isDirty = true;
 
                 if (parent.nodes.every(n => n.isSelected && n.restrictionValue == 'r')) {
-                    parent.isSelected = true;
-                    parent.restrictionValue = 'r';
-                    parent.additionalLabel = this.getRestrictionType('r');
+                    if (!parent.isSelected) {
+                        parent.isSelected = null;
+                        parent.restrictionValue = '';
+                        parent.additionalLabel = '';
+                    }
                 } else if (parent.nodes.every(n => n.isSelected && n.restrictionValue == 'w')) {
-                    parent.isSelected = true;
-                    parent.restrictionValue = 'w';
-                    parent.additionalLabel = this.getRestrictionType('w');
+                    if (!parent.isSelected) {
+                        parent.isSelected = null;
+                        parent.restrictionValue = '';
+                        parent.additionalLabel = '';
+                    }
                 } else if (parent.nodes.some(n => n.isSelected || n.additionalLabel == '')) {
                     parent.isSelected = null;
                     parent.restrictionValue = '';

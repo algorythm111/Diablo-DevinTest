@@ -51,7 +51,7 @@
         });
 
         vm.isSaveChangesRestricted = () => {
-            return accountingSvc.accessRestrictionConfigurations.readonlyGroups.includes(accessRestrictionGroupComponents.AccountingSetup);
+            return accountingSvc.accessRestrictionConfigurations.readonlyGroups.includes(AccessRestrictionGroupComponents.AccountingSetup);
         }
 
         vm.saveChanges = function () {

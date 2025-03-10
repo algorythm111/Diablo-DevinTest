@@ -727,5 +727,28 @@
         me.isLeap = function (year) {
             return new Date(year, 1, 29).getDate() === 29;
         }
+
+        // Access restrictions
+
+        me.isRetirementEligibilityReadOnly = () => {
+            return me.grantService.isFieldReadonly(AccessRestrictionFieldComponents.GrantDetailsRetirementEligibility);
+        }
+
+        me.isAccountingCreatedateReadOnly = () => {
+            return me.grantService.isFieldReadonly(AccessRestrictionFieldComponents.GrantDetailsAccountingCreateDate);
+        }
+
+        me.isForfeitureMethodReadOnly = () => {
+            return me.grantService.isFieldReadonly(AccessRestrictionFieldComponents.GrantDetailsForfeitureMethod);
+        }
+
+        me.isAmortizationExpenseFromReadOnly = () => {
+            return me.grantService.isFieldReadonly(AccessRestrictionFieldComponents.GrantDetailsAmortizationExpenseFrom);
+        }
+
+        me.isAccountingMethodReadOnly = () => {
+            return me.grantService.isFieldReadonly(AccessRestrictionFieldComponents.GrantDetailsAccountingMethod);
+        }
+        
     }
 })();
