@@ -92,7 +92,8 @@ using EM.Services.Mappings.ToDTO.Transasctions.Enums;
 using EM.Services.Mappings.ToDTO.Users;
 using EM.Services.Mappings.ToDTO.Workflow;
 using EM.Services.Mappings.ToDTO.Workflow.Enums;
-using ToForfeitureRateOverrideDTOProfile = EM.Services.Mappings.ToDTO.BulkAccountingUpdate.Override.ToForfeitureRateOverrideDTOProfile;
+using ToBulkForfeitureRateOverrideDTOProfile = EM.Services.Mappings.ToDTO.BulkAccountingUpdate.Override.ToForfeitureRateOverrideDTOProfile;
+using ToAwardForfeitureRateOverrideDTOProfile = EM.Services.Mappings.ToDTO.Awards.ToForfeitureRateOverrideDTOProfile;
 
 namespace EM.Services.Mappings
 {
@@ -389,7 +390,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToPerformanceRestrictedAwardDTOProfile());
                 config.AddProfile(new ToDividendEquivalentConfigurationDTOProfile());
                 config.AddProfile(new ToExpenseOverrideDTOProfile());
-                config.AddProfile(new ToForfeitureRateOverrideDTOProfile());
+                config.AddProfile(new ToAwardForfeitureRateOverrideDTOProfile());
                 config.AddProfile(new ToServicePeriodOverrideDTOProfile());
                 config.AddProfile(new ToPlanProvisionOverrideDTOProfile());
                 config.AddProfile(new ToOptionFairValueOverrideDTOProfile());
@@ -465,7 +466,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToServicePeriodDTOProfile());
                 config.AddProfile(new FromServicePeriodDTOProfile());
                 config.AddProfile(new ToCancellationExpenseTreatmentDTOProfile());
-                config.AddProfile(new ToForfeitureRateOverrideDTOProfile());
+                config.AddProfile(new ToBulkForfeitureRateOverrideDTOProfile());
 
                 // users
                 config.AddProfile(new ToMenuDTOProfile());
