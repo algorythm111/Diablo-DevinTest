@@ -32,7 +32,7 @@ namespace EM.BusinessLogic.Accounting.PeriodsEndClose
         public DateTime? RunTimeEnd { get; set; }
         public bool Active { get; set; }
         public bool FutureProjection { get; set; }
-        public short? NumberofFutureProjections { get; set; }
+        public short? NumberOfFutureProjections { get; set; }
         public bool Reported { get; set; }
         public bool LifeToDate { get; set; }
         public string CreatedBy { get; set; }

@@ -4356,7 +4356,7 @@ namespace EM.Entities.Repositories
                 LifeToDate = dbPecMaster.LIFETODATE == "Y",
                 Status = dbPecMaster.STATUS,
                 IsLive = dbPecMaster.ISLIVE == "Y",
-                NumberofFutureProjections = dbPecMaster.NUMBEROFFUTUREPROJECTIONS
+                NumberOfFutureProjections = dbPecMaster.NUMBEROFFUTUREPROJECTIONS
             };
         }
 
@@ -4386,7 +4386,7 @@ namespace EM.Entities.Repositories
                 LASTMODUSERID = user.USERID,
                 STATUS = "READY TO START",
                 ISLIVE = periodEndClose.IsLive == true ? "Y" : "N",
-                NUMBEROFFUTUREPROJECTIONS = periodEndClose.NumberofFutureProjections,
+                NUMBEROFFUTUREPROJECTIONS = periodEndClose.NumberOfFutureProjections,
             };
 
             context.PEC_MASTERS.Add(pec);
