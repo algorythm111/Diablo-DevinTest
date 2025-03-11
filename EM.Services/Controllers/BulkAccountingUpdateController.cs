@@ -17,7 +17,7 @@ using EM.DTO.Awards;
 using EM.DTO.BulkAccountingUpdate;
 using EM.DTO.BulkAccountingUpdate.Override;
 using EM.DTO.BulkAccountingUpdate.Override.ExpenseOverride;
-using EM.DTO.BulkAccountingUpdate.Override.ForfeitureRateOverride;
+using EM.DTO.BulkAccountingUpdate.Override.FairValueOverride;
 using EM.DTO.Common;
 using EM.DTO.Equityholders;
 using EM.Services.Attributes;
@@ -425,7 +425,7 @@ namespace EM.Services.Controllers
 
         [HttpPost]
         [Route("FairValueOverridesList")]
-        [ResponseType(typeof(MetaData<IList<FairValueDTO>>))]
+        [ResponseType(typeof(MetaData<IList<FairValueOverrideDTO>>))]
         [Trace]
         public async Task<HttpResponseMessage> GetFairValueOverridesAsync([FromBody] OverrideRequest request)
         {
@@ -433,7 +433,7 @@ namespace EM.Services.Controllers
             var optionIds = request.OptionIds.ToArray();
 
             var fairValueOverrides = await _bulkAccountingUpdateService.GetFairValueOverridesAsync(SessionVars.CompanyID, awardIds, optionIds);
-            var fairValueOverridesAsResponse = Mapper.Map<IList<FairValueDTO>>(fairValueOverrides);
+            var fairValueOverridesAsResponse = Mapper.Map<IList<FairValueOverrideDTO>>(fairValueOverrides);
 
             _maskingHelper.FetchConfiguration(SessionVars.CompanyID, SessionVars.UserID);
             _maskingHelper.Mask(fairValueOverridesAsResponse);

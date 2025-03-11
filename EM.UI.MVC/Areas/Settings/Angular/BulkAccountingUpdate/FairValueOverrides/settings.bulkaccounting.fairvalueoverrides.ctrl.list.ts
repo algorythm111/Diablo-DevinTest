@@ -3,7 +3,6 @@ namespace settings.bulkAccountingUpdate {
 
         public static readonly $inject = ["bulkAccountingService", "$sessionStorage", "$localStorage", "$uibModal", "uiAlertsService", "$scope", "$confirm"];
 
-        private readonly storage: ngStorage.StorageService;
         private isPerformanceHybridEnabled: boolean;
         public columnDefs: uic.UiGridColumnDef[];
 

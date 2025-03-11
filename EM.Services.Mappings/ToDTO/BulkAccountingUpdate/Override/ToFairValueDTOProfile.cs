@@ -1,7 +1,7 @@
 ﻿using AutoMapper;
 using Datadog.Trace.Annotations;
-using EM.BusinessLogic.BulkAccountingUpdate.Override;
-using EM.DTO.BulkAccountingUpdate.Override;
+using EM.BusinessLogic.BulkAccountingUpdate.Override.FairValueOverride;
+using EM.DTO.BulkAccountingUpdate.Override.FairValueOverride;
 
 namespace EM.Services.Mappings.ToDTO.BulkAccountingUpdate.Override
 {
@@ -16,7 +16,7 @@ namespace EM.Services.Mappings.ToDTO.BulkAccountingUpdate.Override
         [Trace]
         protected override void Configure()
         {
-            Mapper.CreateMap<FairValueOverride, FairValueDTO>();
+            Mapper.CreateMap<FairValueOverride, FairValueOverrideDTO>();
         }
     }
 }

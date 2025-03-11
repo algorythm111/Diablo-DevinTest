@@ -5,6 +5,7 @@ using EM.DTO.Awards;
 using EM.DTO.BulkAccountingUpdate;
 using EM.DTO.BulkAccountingUpdate.Override;
 using EM.DTO.BulkAccountingUpdate.Override.ExpenseOverride;
+using EM.DTO.BulkAccountingUpdate.Override.FairValueOverride;
 using EM.Entities.Results;
 using EM.Services.Controllers;
 using EM.Tests.Fixtures;
@@ -270,7 +271,7 @@ namespace EM.Tests.APIControllerTests
             response.Should().BeAssignableTo<HttpResponseMessage>();
             response.StatusCode.Should().Be(HttpStatusCode.OK);
 
-            var fairValueOverride = JsonConvert.DeserializeObject<MetaData<List<FairValueDTO>>>(await response.Content.ReadAsStringAsync());
+            var fairValueOverride = JsonConvert.DeserializeObject<MetaData<List<FairValueOverrideDTO>>>(await response.Content.ReadAsStringAsync());
             fairValueOverride.Should().NotBeNull();
         }
 
