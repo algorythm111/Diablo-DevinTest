@@ -22,12 +22,12 @@ namespace EM.BusinessLogic.Accounting.Validations
             RuleFor(x => x.EndDate).NotEmpty();
             RuleFor(x => x.StartDate.Date).LessThanOrEqualTo(x => x.EndDate.Date).WithMessage("Start Date must be less than or equal to End Date.");
 
-            RuleFor(x => x.NumberofFutureProjections)
+            RuleFor(x => x.NumberOfFutureProjections)
                 .NotEmpty().When(x => x.FutureProjection == true) // Required when FutureProjection is true
                 .WithMessage("Future Projection Value is required when 'YES' is selected for Future Projection.")
-                .GreaterThan((short)0).When(x => x.FutureProjection == true && x.NumberofFutureProjections.HasValue) // Validate if not null
+                .GreaterThan((short)0).When(x => x.FutureProjection == true && x.NumberOfFutureProjections.HasValue) // Validate if not null
                 .WithMessage("Future Projection Value must be greater than 0 when 'YES' is selected for Future Projection.")
-                .LessThanOrEqualTo((short)60).When(x => x.FutureProjection == true && x.NumberofFutureProjections.HasValue) // Validate max limit
+                .LessThanOrEqualTo((short)60).When(x => x.FutureProjection == true && x.NumberOfFutureProjections.HasValue) // Validate max limit
                 .WithMessage("Future Projection Value must be less than or equal to 60.");
         }
 

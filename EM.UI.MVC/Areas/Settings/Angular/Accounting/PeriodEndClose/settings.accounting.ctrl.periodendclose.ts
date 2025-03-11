@@ -25,7 +25,7 @@
         vm.newPeriodEndClose.accountingStandard = "F";//F=FAS or I=IFRS
         vm.newPeriodEndClose.reported = "false";
         vm.newPeriodEndClose.futureProjection = String($localStorage.userProfileLocal.enablePeriodEndClose);
-        vm.newPeriodEndClose.numberofFutureProjections = '';
+        vm.newPeriodEndClose.numberOfFutureProjections = '';
         vm.newPeriodEndClose.lifeToDate = "false";
         vm.isDropdownLifeToDateDisabled = false;
 
@@ -256,7 +256,7 @@
                     width: '*',
                 },
                 {
-                    field: 'numberofFutureProjections',
+                    field: 'numberOfFutureProjections',
                     displayName: 'Number of Projections',
                     enableColumnMenu: false,
                     enableCellEdit: false,
@@ -582,7 +582,7 @@
         //On FiscalPeriod DropDown Change
         vm.onFiscalPeriodDropDownChange = function () {
             vm.updateTemplateName();
-            vm.newPeriodEndClose.futureProjection && (vm.newPeriodEndClose.numberofFutureProjections = '');
+            vm.newPeriodEndClose.futureProjection && (vm.newPeriodEndClose.numberOfFutureProjections = '');
         }
 
         //on Prev-SnapShot DropDown Change
@@ -610,7 +610,7 @@
         }
 
         //Get Max Future Projection Value
-        vm.getMaxNumberofFutureProjections = function () {
+        vm.getMaxNumberOfFutureProjections = function () {
             const fiscalPeriodValue = vm.newPeriodEndClose?.fiscalPeriod?.value?.toLowerCase();
             if (!fiscalPeriodValue) return 60; // Default value
 
