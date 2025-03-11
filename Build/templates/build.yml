@@ -162,7 +162,6 @@ steps:
     versioningScheme: byBuildNumber
     verbosityPack: Normal
   condition: and(succeeded(), not(eq(variables['Build.SourceBranchName'], 'merge')))
-steps:
 - task: NuGetCommand@2
   displayName: 'NuGet push '
   inputs:
