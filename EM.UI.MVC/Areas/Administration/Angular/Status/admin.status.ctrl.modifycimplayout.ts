@@ -239,9 +239,7 @@ namespace admin.status {
                 settings.utilities.RequirementType.OptionalOnInsertButNotNullOnUpdate,
             ];
 
-            return [settings.utilities.CustomImportOperation.InsertAndUpdate, settings.utilities.CustomImportOperation.Update].includes(this.selectedOperationType) && !disableOverrideWithNullValueRequirementTypes.includes(selectedMappingField.requirementType);           
-
-                
+            return [settings.utilities.CustomImportOperation.InsertAndUpdate, settings.utilities.CustomImportOperation.Update].includes(this.selectedOperationType) && !disableOverrideWithNullValueRequirementTypes.includes(selectedMappingField.requirementType);                
         }
         //#endregion
     }
