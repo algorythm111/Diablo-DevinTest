@@ -24,7 +24,7 @@
         vm.newPeriodEndClose.name = "-init-";        
         vm.newPeriodEndClose.accountingStandard = "F";//F=FAS or I=IFRS
         vm.newPeriodEndClose.reported = "false";
-        vm.newPeriodEndClose.futureProjection = String($localStorage.userProfileLocal.eNABLE_PERIOD_END_CLOSE);
+        vm.newPeriodEndClose.futureProjection = String($localStorage.userProfileLocal.enablePeriodEndClose);
         vm.newPeriodEndClose.numberofFutureProjections = '';
         vm.newPeriodEndClose.lifeToDate = "false";
         vm.isDropdownLifeToDateDisabled = false;
