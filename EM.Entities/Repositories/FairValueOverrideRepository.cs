@@ -57,7 +57,7 @@ namespace EM.Entities.Repositories
                 .AsNoTracking()
                 .AsExpandable()
                 .Where(rsAward => rsAward.COMPANYID == companyId && awardIds.Contains((long)rsAward.RSAWARDID))
-                    .LeftJoin(context.EMS_RS_FAIR_VALUE_DETAILS, Award => Award.RSAWARDID, Override => Override.AWARDID,
+                .SelectMany(rsAward => rsAward.EMS_RS_FAIR_VALUE_DETAILS.DefaultIfEmpty(),
                     (Award, Override) => new { Award, Override })
                 .Select(fairValueOverride => new
                 {
@@ -127,7 +127,7 @@ namespace EM.Entities.Repositories
                 .AsNoTracking()
                 .AsExpandable()
                 .Where(optionGrant => optionGrant.COMPANYID == companyId && optionIds.Contains((long)optionGrant.GRANTID))
-                .LeftJoin(context.EMS_OPTION_FAIR_VALUE_DETAILS, Option => Option.GRANTID, Override => Override.GRANTID,
+                .SelectMany(option => option.EMS_OPTION_FAIR_VALUE_DETAILS.DefaultIfEmpty(),
                     (Option, Override) => new { Option, Override })
                 .Select(fairValueOverride => new
                 {
