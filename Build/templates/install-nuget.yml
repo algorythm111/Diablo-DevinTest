@@ -1,0 +1,5 @@
+steps:
+- task: NuGetToolInstaller@0
+  displayName: 'Install NuGet'
+  inputs:
+    versionSpec: 6.5.0

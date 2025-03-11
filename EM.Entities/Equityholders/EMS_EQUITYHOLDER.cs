@@ -128,7 +128,7 @@ namespace EM.Entities.Equityholders
         public string PROHIBITOPTIONLONGSHARES { get; set; }
         public string PROHIBITRSLONGSHARES { get; set; }
 
-        //[ForeignKey(nameof(TaxGroup))] : todo need to changes after testing
+        [ForeignKey(nameof(TaxGroup))]
         public decimal? TAXGROUPLOOKUPID { get; set; }
         public string PRECLEARANCEREQD { get; set; }
         [StringLength(1)]
@@ -204,6 +204,7 @@ namespace EM.Entities.Equityholders
         public virtual ICollection<EMS_EQUITYHOLDER_YTD_COMP> EMS_EQUITYHOLDER_YTD_COMP { get; set; }
 
         public virtual ICollection<EMS_LOAN> EMS_LOAN { get; set; }
+        public virtual BS__LOOKUP_VALUE TaxGroup { get; set; }
 
         public virtual ICollection<EMS_TAX_ITEM_WITHHOLDING> EMS_TAX_ITEM_WITHHOLDING { get; set; }
 

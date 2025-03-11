@@ -53,10 +53,6 @@ namespace EM.Entities.Equityholders.Configurations
                 .HasPrecision(38, 0);
 
             
-                Property(e => e.TAXSTATUSLOOKUPID)
-                .HasPrecision(38, 0);
-
-            
                 Property(e => e.TAXJURISDICTIONID)
                 .HasPrecision(38, 0);
 

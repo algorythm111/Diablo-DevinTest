@@ -12,5 +12,9 @@ namespace EM.DTO.Termination
         public List<LookupValueDTO> Plans { get; set; }
 
         public LookupValueDTO TerminationReason { get; set; }
+
+        public string TerminationAction { get; set; }
+
+        public List<QualificationDTO> Qualifications { get; set; }
     }
 }

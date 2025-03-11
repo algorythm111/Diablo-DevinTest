@@ -1420,6 +1420,7 @@
     <Compile Include="Repositories\FairValueOverrideRepository.cs" />
     <Compile Include="Repositories\ServicePeriodOverrideRepository.cs" />
     <Compile Include="Repositories\TerminationRepository.cs" />
+    <Compile Include="Termination\EMS_TERM_RULE_QLF.cs" />
     <Compile Include="Termination\EMS_TERM_RULE.cs" />
     <Compile Include="Termination\EMS_TERM_RULE_AWARDTYPE.cs" />
     <Compile Include="Termination\EMS_TERM_RULE_PLAN.cs" />

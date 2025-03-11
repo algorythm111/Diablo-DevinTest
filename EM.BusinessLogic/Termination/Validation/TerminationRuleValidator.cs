@@ -9,6 +9,8 @@ namespace EM.BusinessLogic.Termination.Validation
             RuleFor(x => x.AwardTypes).NotEmpty();
             RuleFor(x => x.Plans).NotEmpty();
             RuleFor(x => x.TerminationReason).NotEmpty();
+            RuleFor(x => x.TerminationAction).NotEmpty();
+            RuleFor(x => x.Qualifications.Count).LessThanOrEqualTo(3).When(x => x.Qualifications != null);
         }
     }
 }

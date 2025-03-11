@@ -1211,8 +1211,10 @@ namespace EM.Services.Mappings
                 // Terminations
                 config.AddProfile(new ToTerminationRuleOptionsDTOProfile());
                 config.AddProfile(new ToTerminationRuleDTOProfile());
+                config.AddProfile(new ToQualificationDTOProfile());
                 config.AddProfile(new FromTerminationRuleDTOProfile());
                 config.AddProfile(new FromTerminationRuleOptionsDTOProfile());
+                config.AddProfile(new FromQualificationDTOProfile());
             });
 
             log.Information("AutoMapper initialization complete");
