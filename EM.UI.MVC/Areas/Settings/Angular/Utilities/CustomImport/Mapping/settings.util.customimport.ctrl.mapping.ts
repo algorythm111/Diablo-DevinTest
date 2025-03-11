@@ -142,9 +142,9 @@
                 RequirementType.OptionalOnInsertButNotNullOnUpdate,
             ];
 
-            return !disableOverrideWithNullValueRequirementTypes.includes(selectedMappingField.requirementType);
+            return [CustomImportOperation.InsertAndUpdate, CustomImportOperation.Update].includes(this.selectedOperationType.value) && !disableOverrideWithNullValueRequirementTypes.includes(selectedMappingField.requirementType);
         }
-
+      
         //#endregion
 
         //#region Methods: Private

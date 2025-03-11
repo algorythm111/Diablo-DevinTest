@@ -20,6 +20,7 @@ namespace admin.status {
             "cImplog",
             "$confirm"
         ];
+       
         constructor(
             private readonly statusGateway,
             private readonly $scope: ng.IScope,
@@ -238,7 +239,9 @@ namespace admin.status {
                 settings.utilities.RequirementType.OptionalOnInsertButNotNullOnUpdate,
             ];
 
-            return !disableOverrideWithNullValueRequirementTypes.includes(selectedMappingField.requirementType);
+            return [settings.utilities.CustomImportOperation.InsertAndUpdate, settings.utilities.CustomImportOperation.Update].includes(this.selectedOperationType) && !disableOverrideWithNullValueRequirementTypes.includes(selectedMappingField.requirementType);           
+
+                
         }
         //#endregion
     }
