@@ -1,7 +1,6 @@
 ﻿using System;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
-using EM.BusinessLogic.Documents;
 using EM.Entities.Lookups;
 
 namespace EM.Entities.Awards
@@ -22,7 +21,7 @@ namespace EM.Entities.Awards
         public decimal? SHARESCANCELLED { get; set; }
 
         [StringLength(1)]
-        public string ACCELVEST { get; set; }
+        public string TERMINATIONACTION { get; set; }
 
         public DateTime? EXPIRATIONDATE { get; set; }
 
