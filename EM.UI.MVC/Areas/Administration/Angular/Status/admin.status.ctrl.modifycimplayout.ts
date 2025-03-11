@@ -76,7 +76,7 @@ namespace admin.status {
                         this.watchForOperationTypeChanges();
                     }
                     else {
-                        this.showErrorMessage(result.errors.join('\n'));
+                        this.showErrorMessage(result.errors.join(', '));
                         this.$uibModalInstance.close(null);
                     }
                 }).catch((error) => {
@@ -176,6 +176,13 @@ namespace admin.status {
                 errorMessages.push('Participant Attribute fields must be unique');
             }
 
+            //Validate Missing Date Formats
+            const dateMappingFields = this.tableRows.filter(x => x.selectedMappingField && x.selectedMappingField.type === 'D');
+            const missingFormatDateFields = dateMappingFields.filter(x => !x.format);
+
+            if (missingFormatDateFields.length > 0)
+                errorMessages.push(`Missing date format for mapping fields: ${missingFormatDateFields.map(x => x.title).join(', ')}`);  
+
             // Validate Required Fields
             const requiredColumns = this.mappingFields.filter(x => x.requirementType === settings.utilities.RequirementType.Key || x.requirementType === settings.utilities.RequirementType.NotNull);
 
@@ -196,6 +203,8 @@ namespace admin.status {
                 errorMessages.push(`Missing required mapping fields: ${missingCustomImportLayoutColumns.map(x => x.fieldName).join(', ')}.`);
             }
 
+            isValid = errorMessages.length === 0;
+
             return {
                 isValid,
                 errorMessages: errorMessages,
@@ -209,7 +218,7 @@ namespace admin.status {
             const validationResult = this.validateLayout();
 
             if (!validationResult.isValid) {
-                this.showErrorMessage(validationResult.errorMessages.join('\n'));
+                this.showErrorMessage(validationResult.errorMessages.join(', '));
                 return;
             }
 
