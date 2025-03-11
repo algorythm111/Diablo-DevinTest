@@ -82,6 +82,7 @@
     public setFMVWithDBJob = false;
     public enableRetirementEligibilityRule = false;
     public enabledHybridModel = false;
+    public enablePeriodEndClose = false;
     public enabledTaxGroup = false;
     public maskingRestrictions = [];
     public accessRestrictionConfigurations = null;
@@ -192,6 +193,7 @@
         this.setFMVWithDBJob = false;
         this.enableRetirementEligibilityRule = false;
         this.enabledHybridModel = false;
+        this.enablePeriodEndClose = false;
         this.enabledTaxGroup = false;
         this.maskingRestrictions = [];
         this.accessRestrictionConfigurations = null;
@@ -315,6 +317,7 @@
                 this.accessRestrictionConfigurations = accessRestrictionConfigurations;
 
                 this.enabledHybridModel = result.enabledHybridModel;
+                this.enablePeriodEndClose = result.enablE_PERIOD_END_CLOSE;
                 this.enabledTaxGroup = result.enabledTaxGroup;
                 this.enableResidualCarryForward = result.company.enableResidualCarryForward;
                 this.esppReleaseDateLabelFlag = result.company.esppReleaseDateLabelFlag;
@@ -405,6 +408,7 @@
         this.setFMVWithDBJob = this.storage["setFMVWithDBJob"];
         this.enableRetirementEligibilityRule = this.storage["enableRetirementEligibilityRule"];
         this.enabledHybridModel = this.storage["enabledHybridModel"];
+        this.enablePeriodEndClose = this.storage["enablePeriodEndClose"];
         this.enabledTaxGroup = this.storage["enabledTaxGroup"];
         this.enableResidualCarryForward = this.storage["enableResidualCarryForward"];
         this.esppReleaseDateLabelFlag = this.storage["esppReleaseDateLabelFlag"];
@@ -489,6 +493,7 @@
         this.storage["maskingRestrictions"] = this.maskingRestrictions;
         this.storage["accessRestrictionConfigurations"] = this.accessRestrictionConfigurations;
         this.storage["enabledHybridModel"] = this.enabledHybridModel;
+        this.storage["enablePeriodEndClose"] = this.enablePeriodEndClose;
         this.storage["enabledTaxGroup"] = this.enabledTaxGroup;
         this.storage["enableResidualCarryForward"] = this.enableResidualCarryForward;
         this.storage["esppReleaseDateLabelFlag"] = this.esppReleaseDateLabelFlag;
