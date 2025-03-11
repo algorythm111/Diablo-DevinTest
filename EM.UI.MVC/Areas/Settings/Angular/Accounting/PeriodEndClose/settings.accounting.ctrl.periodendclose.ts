@@ -24,7 +24,8 @@
         vm.newPeriodEndClose.name = "-init-";        
         vm.newPeriodEndClose.accountingStandard = "F";//F=FAS or I=IFRS
         vm.newPeriodEndClose.reported = "false";
-        vm.newPeriodEndClose.futureProjection = "false";
+        vm.newPeriodEndClose.futureProjection = String($localStorage.userProfileLocal.eNABLE_PERIOD_END_CLOSE);
+        vm.newPeriodEndClose.numberofFutureProjections = '';
         vm.newPeriodEndClose.lifeToDate = "false";
         vm.isDropdownLifeToDateDisabled = false;
 
@@ -36,7 +37,6 @@
         
         //Functions
         vm.updateTemplateName = function () {
-
             if (vm.newPeriodEndClose.name == "-init-" || hasTemplateFormat(vm.newPeriodEndClose.name)) {
 
                 const fiscalPeriodCode = vm.newPeriodEndClose.fiscalPeriod.value.split(" - ")[0];
@@ -155,6 +155,7 @@
                     field: 'startDate',
                     displayName: 'Start Date',
                     enableColumnMenu: false,
+                    enableCellEdit: false,
                     filterCellFiltered: false,
                     width: '*',
                 },
@@ -162,6 +163,7 @@
                     field: 'endDate',
                     displayName: 'End Date',
                     enableColumnMenu: false,
+                    enableCellEdit: false,
                     filterCellFiltered: false,
                     width: '*',
                 },
@@ -169,6 +171,7 @@
                     field: 'runTimeStart',
                     displayName: 'Run Time Start',
                     enableColumnMenu: false,
+                    enableCellEdit: false,
                     filterCellFiltered: false,
                     width: '*',
                 },
@@ -176,6 +179,7 @@
                     field: 'runTimeEnd',
                     displayName: 'Run Time End',
                     enableColumnMenu: false,
+                    enableCellEdit: false,
                     filterCellFiltered: false,
                     width: '*',
                 },
@@ -249,6 +253,13 @@
                         "</form>" +
                         "</div>",
                     filter: { type: 'select' },
+                    width: '*',
+                },
+                {
+                    field: 'numberofFutureProjections',
+                    displayName: 'Number of Projections',
+                    enableColumnMenu: false,
+                    enableCellEdit: false,
                     width: '*',
                 }
             ]
@@ -417,15 +428,15 @@
 
             if (activeForm.$invalid) {
                 validationService.setFormDirty(activeForm);
-                uiAlertsService.clearAlerts();
                 uiAlertsService.createErrorAlert("There are fields missing required for save. See the field(s) indicated below.");
                 vm.isInitialized = true;
+                return; // Stop further execution if the form is invalid
             }
 
             if (vm.newPeriodEndClose.name == null || vm.newPeriodEndClose.name.trim() == "") {
-                uiAlertsService.clearAlerts();
                 uiAlertsService.createErrorAlert("A value for NAME Field must be selected");
                 vm.isInitialized = true;
+                return; // Stop further execution if 'name' is invalid
             }
             else {
 
@@ -571,6 +582,7 @@
         //On FiscalPeriod DropDown Change
         vm.onFiscalPeriodDropDownChange = function () {
             vm.updateTemplateName();
+            vm.newPeriodEndClose.futureProjection && (vm.newPeriodEndClose.numberofFutureProjections = '');
         }
 
         //on Prev-SnapShot DropDown Change
@@ -596,6 +608,18 @@
         vm.onAccontingStandardDropDownChange = function () {
             vm.updateTemplateName();
         }
+
+        //Get Max Future Projection Value
+        vm.getMaxNumberofFutureProjections = function () {
+            const fiscalPeriodValue = vm.newPeriodEndClose?.fiscalPeriod?.value?.toLowerCase();
+            if (!fiscalPeriodValue) return 60; // Default value
+
+            if (fiscalPeriodValue.includes('monthly')) return 60;
+            if (fiscalPeriodValue.includes('quarterly')) return 20;
+            if (fiscalPeriodValue.includes('yearly')) return 5;
+
+            return 60; // Default value if no match found
+        };
 
     }
 })();
