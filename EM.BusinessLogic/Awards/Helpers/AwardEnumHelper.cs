@@ -1,6 +1,7 @@
 ﻿using System.Collections.Generic;
 using EM.BusinessLogic.Awards.Enums;
 using Datadog.Trace.Annotations;
+using System.Linq;
 
 namespace EM.BusinessLogic.Awards.Helpers
 {
@@ -29,24 +30,6 @@ namespace EM.BusinessLogic.Awards.Helpers
 
             if (perfTypes.Contains(awardType)) return true;
             return false;
-        }
-
-        /// <summary>
-        /// Returns true if the awardtype is performance base type.
-        /// </summary>
-        /// <param name="awardType"></param>
-        /// <returns></returns>
-        [Trace]
-        public static bool IsBasePerformanceGrant(this AwardType awardType)
-        {
-            var performanceBaseTypes = new List<AwardType> 
-            { 
-                AwardType.PNQ,
-                AwardType.PSS,
-                AwardType.CPSU,
-                AwardType.PSU
-            };
-            return performanceBaseTypes.Contains(awardType);
         }
 
         [Trace]
@@ -184,6 +167,27 @@ namespace EM.BusinessLogic.Awards.Helpers
             };
             if (models.Contains(awardType)) return true;
             return false;
+        }
+
+        /// <summary>
+        /// Check if the award type is a performance hybrid grant
+        /// </summary>
+        /// <param name="awardType"></param>
+        /// <returns></returns>
+        [Trace]
+        public static bool IsPerformanceHybridGrant(this AwardType awardType)
+        {
+            var suportedTypes = new AwardType[]
+            {
+                AwardType.PNQ,
+                AwardType.PSSM,
+                AwardType.PSSH,
+                AwardType.PSUM,
+                AwardType.PSUH,
+                AwardType.CPSUM,
+                AwardType.CPSUH
+            };
+            return suportedTypes.Contains(awardType);
         }
     }
 }
