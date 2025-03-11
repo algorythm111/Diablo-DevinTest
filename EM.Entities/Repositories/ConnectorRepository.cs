@@ -2776,7 +2776,7 @@ namespace EM.Entities.Repositories
                 predicate = predicate.And(x => x.COMPANYID == companyId);
                 predicate = predicate.And(x => x.EMS_CONNECTOR_FILE.EMS_CONNECTOR_FILE_TYPE.CONNECTORID == connectorId);
                 // For now return only ESPP Purchase export as per requirements
-                predicate = predicate.And(x => x.EMS_CONNECTOR_FILE.EMS_CONNECTOR_FILE_TYPE.EMS_CONNECTOR_FILE_DATATYPE.CODE == connectorCompanyCode.Trim());
+                predicate = predicate.And(x => x.EMS_CONNECTOR_FILE.EMS_CONNECTOR_FILE_TYPE.EMS_CONNECTOR_FILE_DATATYPE.CODE.ToLower() == connectorCompanyCode.ToLower().Trim());
 
                 var entities = context.EMS_CONNECTOR_COMPANY_FILES.AsExpandable().Where(predicate);
 
