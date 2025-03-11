@@ -205,8 +205,7 @@ namespace EM.BusinessLogic.Awards.Helpers
                 AwardType.CPSUM, 
                 AwardType.CPSUH
             };
-            if (suportedTypes.Contains(awardType)) return true;
-            return false;
+            return suportedTypes.Contains(awardType);
         }
     }
 }
