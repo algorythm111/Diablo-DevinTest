@@ -33,5 +33,6 @@ namespace EM.BusinessLogic.Interfaces.Validation
         List<PerformanceCycleSegment> GetOriginalPerformanceCycles(int awardId, AwardType awardType);
         IsFeatureEnabledResult IsFeatureEnabled(FeatureCode featureCode, decimal companyId);
         bool IsChildGrant(int awardId, decimal companyId);
+        TransferData GetTransferDataOfChild(int awardId, decimal companyId);
     }
 }

@@ -391,6 +391,11 @@ namespace EM.Entities.Repositories.Validation
         {
             return _awardRepository.IsChildGrant(awardId, companyId);
         }
+
+        public TransferData GetTransferDataOfChild(int awardId, decimal companyId)
+        {
+            return _awardRepository.GetTransferDataOfChild(awardId, companyId);
+        }
     }
 }
 
