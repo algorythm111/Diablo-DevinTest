@@ -21,7 +21,7 @@ namespace admin.status {
             "cImplog",
             "$confirm"
         ];
-
+       
         public readonly dateFormats = [
             'M/d/yyyy',
             'M/d/yyyy h:mm:ss tt',
@@ -267,7 +267,7 @@ namespace admin.status {
                 settings.utilities.RequirementType.OptionalOnInsertButNotNullOnUpdate,
             ];
 
-            return !disableOverrideWithNullValueRequirementTypes.includes(selectedMappingField.requirementType);
+            return [settings.utilities.CustomImportOperation.InsertAndUpdate, settings.utilities.CustomImportOperation.Update].includes(this.selectedOperationType) && !disableOverrideWithNullValueRequirementTypes.includes(selectedMappingField.requirementType);                
         }
         //#endregion
     }
