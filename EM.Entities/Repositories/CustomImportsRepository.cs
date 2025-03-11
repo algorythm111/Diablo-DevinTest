@@ -39,7 +39,7 @@ namespace EM.Entities.Repositories
         {
             try
             {
-                var columns = await context.EMS_CIMP_COLUMNS
+                var columns = context.EMS_CIMP_COLUMNS
                     .Where(x => x.CIMPFILETYPEID == fileTypeId && x.EMS_CIMP_FILE_TYPE.LAYOUTTYPE == LayoutType.CustomImport)
                     .Select(x => new MappingField
                     {
@@ -48,14 +48,14 @@ namespace EM.Entities.Repositories
                         Type = x.DATATYPE,
                         RequirementType = x.REQUIREMENTTYPE,
                         IsEquityHolderAttribute = x.CODE == CustomImportSpecificColumnTypeCode.EquityHolderAttribute
-                    }).OrderBy(x => x.FieldName).ToListAsync();
+                    }).OrderBy(x => x.FieldName);
                 var featureFlagColumns = context.EMS_CIMP_COLUMN_FEATURE_RELATIONS.Select(x => x.CIMPCOLUMNID);
                 var featureFlagColumnsWithCompany = context.EMS_CIMP_COLUMN_FEATURE_RELATIONS.Join(context.EMS_FEATURE_COMPANIES, cfr => cfr.COMPANYFEATUREID, fc => fc.FEATUREID, (cfr, fc) => new { cfr, fc });
                 var enabledColumns = featureFlagColumnsWithCompany.Where(x => x.fc.ENABLED == "Y" && x.fc.COMPANYID == companyId).Select(x => x.cfr.CIMPCOLUMNID);
                 var excludedFeatureColumns = featureFlagColumnsWithCompany.Where(x => x.fc.ENABLED == "N" && x.fc.COMPANYID == companyId).Select(x => x.cfr.CIMPCOLUMNID);
                 enabledColumns = enabledColumns.Where(x => !excludedFeatureColumns.Contains(x));
-                var excludedColumns = await featureFlagColumns.Except(enabledColumns).Select(x => (int) x).ToListAsync();
-                return columns.Where(x => !excludedColumns.Contains(x.Id)).ToList();
+                var excludedColumns = featureFlagColumns.Except(enabledColumns).Select(x => (int) x);
+                return await columns.Where(x => !excludedColumns.Contains(x.Id)).ToListAsync();
             }
             catch (Exception ex)
             {
