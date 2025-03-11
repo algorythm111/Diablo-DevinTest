@@ -369,20 +369,14 @@ namespace settings.restrictions{
 
                 if (parent.nodes.every(n => n.isSelected && n.restrictionValue == 'r')) {
                     if (!parent.isSelected) {
-                        parent.isSelected = null;
-                        parent.restrictionValue = '';
-                        parent.additionalLabel = '';
+                        this.partialSelectParent(parent);
                     }
                 } else if (parent.nodes.every(n => n.isSelected && n.restrictionValue == 'w')) {
                     if (!parent.isSelected) {
-                        parent.isSelected = null;
-                        parent.restrictionValue = '';
-                        parent.additionalLabel = '';
+                        this.partialSelectParent(parent);
                     }
                 } else if (parent.nodes.some(n => n.isSelected || n.additionalLabel == '')) {
-                    parent.isSelected = null;
-                    parent.restrictionValue = '';
-                    parent.additionalLabel = '';
+                    this.partialSelectParent(parent);
                 } else {
                     parent.isSelected = false;
                     parent.restrictionValue = '';
@@ -391,6 +385,12 @@ namespace settings.restrictions{
 
                 this.updateParent(parent, isInit);
             }
+        }
+
+        partialSelectParent = (parent) => {
+            parent.isSelected = null;
+            parent.restrictionValue = '';
+            parent.additionalLabel = '';
         }
 
         findParentById = (id, nodes) => {
