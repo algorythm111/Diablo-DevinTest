@@ -65,13 +65,13 @@ namespace EM.Tests.RepositoryTests
                 BS__EMS_COMPANY = new BS__EMS_COMPANY
                 {
                     BS__EMS_VESTING_SCHEDULE = new List<BS__EMS_VESTING_SCHEDULE>
-            {
-                new BS__EMS_VESTING_SCHEDULE
-                {
-                    VESTINGSCHEDULEID = 201,
-                    VESTINGYEARS = 4
-                }
-            }
+                    {
+                        new BS__EMS_VESTING_SCHEDULE
+                        {
+                            VESTINGSCHEDULEID = 201,
+                            VESTINGYEARS = 4
+                        }
+                    }
                 },
                 GRANTNUMBER = "1234",
                 GRANTID = 123,
@@ -101,13 +101,13 @@ namespace EM.Tests.RepositoryTests
                 BS__EMS_COMPANY = new BS__EMS_COMPANY
                 {
                     BS__EMS_VESTING_SCHEDULE = new List<BS__EMS_VESTING_SCHEDULE>
-            {
-                new BS__EMS_VESTING_SCHEDULE
-                {
-                    VESTINGSCHEDULEID = 201,
-                    VESTINGYEARS = 4
-                }
-            }
+                    {
+                        new BS__EMS_VESTING_SCHEDULE
+                        {
+                            VESTINGSCHEDULEID = 201,
+                            VESTINGYEARS = 4
+                        }
+                    }
                 },
                 AWARDNUMBER = "1234",
                 RSAWARDID = 123,
