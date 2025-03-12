@@ -40,6 +40,7 @@
         private readonly selectedRows;
         private selectedGrants;
         private IsGrantListLoading: boolean;
+        private readonly isHybridModelEnabled: boolean;
 
         constructor(
             private readonly $q: ng.IQService,
@@ -70,6 +71,10 @@
                 "CPSUB", "CPSUM"
             ];
             this.optionTypes = ["ISO", "NQSO", "PNQ", "CSAR", "SSAR"];
+
+            if (this.isHybridModelEnabled) {
+                this.awardTypes.push("PSSH", "PSUH", "CPSUH");
+            }
             this.isLoaded = true;
             this.columnDefs = this.getColumnDefs();
             this.updateColumnsBasedOnConditions();
@@ -322,6 +327,7 @@
         getDataPager() {
             return (pageSize: number, pageNum: number, asOfDate: Date, filters: any, sort: any, loadAll: boolean) => {
                 this.IsGrantListLoading = true;
+                const isHybridModelEnabled = this.$localStorage.userProfileLocal.enabledHybridModel;
                 const deferredValue = this.$q.defer();
                 if (angular.isUndefined(asOfDate)) {
                     asOfDate = angular.isUndefined(this.dataAsOfDate) ? new Date() : this.dataAsOfDate;
@@ -376,6 +382,23 @@
                         } else if (typeof row.releaseAtTermination === "boolean" && !row.releaseAtTermination) {
                             row.releaseAtTermination = "No";
                         }                        
+                    });
+                    result.data.forEach(function (row) {
+                        if (row.isHybridModel === true && isHybridModelEnabled) {
+                            switch (row.awardType) {
+                                case "CPSUB":
+                                    row.awardType = "CPSUH";
+                                    break;
+                                case "PSSB":
+                                    row.awardType = "PSSH";
+                                    break;
+                                case "PSUB":
+                                    row.awardType = "PSUH";
+                                    break;
+                                default:
+                                    return row.awardType;
+                            }
+                        }
                     });
                    this.IsGrantListLoading = false;
                     deferredValue.resolve(result);
