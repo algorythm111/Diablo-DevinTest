@@ -563,6 +563,7 @@
     <Compile Include="CustomImports\EMS_CIMP_STAGING.cs" />
     <Compile Include="CustomImports\EMS_CIMP_STAGING_ROW_DETAIL.cs" />
     <Compile Include="FieldLevelRestriction\EMS_MASK_GROUP_API_ROUTE_MAPPING.cs" />
+    <Compile Include="Functions\F_WRAP_GET_FORFEITUREMETHOD_Convention.cs" />
     <Compile Include="Helpers\BulkAccountingEnumTranslator.cs" />
     <Compile Include="Helpers\CustomImportEnumTranslator.cs" />
     <Compile Include="ContImp\Configurations\CONTIMP_FILE_Configuration.cs" />

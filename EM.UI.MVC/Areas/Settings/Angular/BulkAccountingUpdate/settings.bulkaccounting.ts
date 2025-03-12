@@ -18,13 +18,23 @@
         Graded = "Graded",
     }
 
+    /** Enum for Forfeiture Method */
+    export enum ForfeitureMethod {
+        Hyperbolic = "Hyperbolic",
+        HyperbolicByTranche = "Hyperbolic By Tranche",
+        StaticCompounded = "Static Compounded",
+        FlatEstimated = "Flat Estimated",
+        Actual = "Actual"
+    }
+
     /** Interface for Grant Information */
     export interface IGrantInfo {
-        accountingMethod: AccountingMethod;          
-        expenseStartType: ExpenseStartType;         
-        accountingCreateDate: Date | null;  
-        reEligibilityDate: Date | null;         
-        amortizationMethod: AmortizationMethod;      
+        accountingMethod: AccountingMethod;
+        expenseStartType: ExpenseStartType;
+        accountingCreateDate: Date | null;
+        reEligibilityDate: Date | null;
+        amortizationMethod: AmortizationMethod;
+        forfeitureMethod: ForfeitureMethod;
         awardIds: number[];
         optionIds: number[];
     }

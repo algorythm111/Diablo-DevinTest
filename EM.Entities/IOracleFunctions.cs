@@ -17,5 +17,7 @@ namespace EM.Entities
         Expression<Func<decimal, DateTime, DateTime?>> F_WRAP_PKG_EQH_TERM_DATE { get; }
         Expression<Func<string, string, decimal?>> F_REGEXP_INSTR { get; }
         Expression<Func<decimal, decimal, string>> F_WRAP_PAYROLL_SITE_ID { get; }
+        Expression<Func<long, decimal, decimal, string, DateTime, long, string, string>> F_WRAP_GET_FORFEITUREMETHOD { get; }
+
     }
 }

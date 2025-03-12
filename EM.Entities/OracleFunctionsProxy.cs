@@ -28,5 +28,14 @@ namespace EM.Entities
                 return (inCompanyId, inEquityHolderId) => OracleFunctions.F_WRAP_PAYROLL_SITE_ID(inCompanyId, inEquityHolderId);
             }
         }
+
+        public Expression<Func<long, decimal, decimal, string, DateTime, long, string, string>> F_WRAP_GET_FORFEITUREMETHOD
+        {
+            get
+            {
+                return (P_COMPANYID, INEXPGROUPID, INVESTINGYEARS, INAWARDTYPE, INASOFDATE, P_GRANTID, P_GRANTTABLE) =>
+                    OracleFunctions.F_WRAP_GET_FORFEITUREMETHOD(P_COMPANYID, INEXPGROUPID, INVESTINGYEARS, INAWARDTYPE, INASOFDATE, P_GRANTID, P_GRANTTABLE);
+            }
+        }
     }
 }
