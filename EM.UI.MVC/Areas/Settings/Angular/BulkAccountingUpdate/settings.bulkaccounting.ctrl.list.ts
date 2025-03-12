@@ -30,7 +30,7 @@
         private readonly detailRelativeUrl = null;
         private readonly optionTypes: string[];
         private serverFilters: ng.IPromise<any>;
-        private isLoaded : boolean;
+        private isLoaded: boolean;
         columnDefs: uiGrid.IColumnDef[];
         attributes: IParticipantAttributes[];
         grantAttributes: IGrantAttributes[];
@@ -47,7 +47,7 @@
             private readonly bulkAccountingService: BulkAccountingService,
             private $sessionStorage: ngStorage.StorageService,
             private readonly $localStorage: LocalStorageService,
-            private readonly $scope: ng.IScope,  
+            private readonly $scope: ng.IScope,
             private readonly $timeout: ng.ITimeoutService,
             private readonly uiGridConstants: uiGrid.IUiGridConstants,
             private readonly $uibModal: ng.ui.bootstrap.IModalService
@@ -64,6 +64,7 @@
             this.justAddedEquityHolderIdsToStorage = false;
             this.grantsLoaded = 0;
             this.awardsLoaded = 0;
+            this.isHybridModelEnabled = this.$localStorage.userProfileLocal.enabledHybridModel;
             this.showPIU = this.$localStorage.showPIU;
             this.readonlyMenu = false;
             this.awardTypes = [
@@ -278,7 +279,7 @@
                     filterPopupTitle: () => "Participant Attributes",
                     attributeslist: () => this.attributes,
                     participantAttrPopUpEditMode: () => result === "edit",
-                    isCreatingNew:() => null,
+                    isCreatingNew: () => null,
                     categories: () => this.bulkAccountingService.categories,
                     participantAttributesCopy: () => this.bulkAccountingService.participantAttributesCopy,
                     getselectedcategoryvalues: () => this.bulkAccountingService.getSelectedCategoryValues.bind(this.bulkAccountingService)
@@ -293,7 +294,7 @@
                 }, {});
                 this.participantAttributeFilters = participantAttributeFilters;
                 this.callingDataPagerDirFn();
-            });           
+            });
         }
         public openGAFilterModal(result) {
             this.$uibModal.open({
@@ -327,7 +328,7 @@
         getDataPager() {
             return (pageSize: number, pageNum: number, asOfDate: Date, filters: any, sort: any, loadAll: boolean) => {
                 this.IsGrantListLoading = true;
-                const isHybridModelEnabled = this.$localStorage.userProfileLocal.enabledHybridModel;
+                const isHybridModelEnabled = this.isHybridModelEnabled;
                 const deferredValue = this.$q.defer();
                 if (angular.isUndefined(asOfDate)) {
                     asOfDate = angular.isUndefined(this.dataAsOfDate) ? new Date() : this.dataAsOfDate;
@@ -381,7 +382,7 @@
                             row.releaseAtTermination = "Yes";
                         } else if (typeof row.releaseAtTermination === "boolean" && !row.releaseAtTermination) {
                             row.releaseAtTermination = "No";
-                        }                        
+                        }
                     });
                     result.data.forEach(function (row) {
                         if (row.isHybridModel === true && isHybridModelEnabled) {
@@ -400,7 +401,7 @@
                             }
                         }
                     });
-                   this.IsGrantListLoading = false;
+                    this.IsGrantListLoading = false;
                     deferredValue.resolve(result);
                 });
 
@@ -412,19 +413,19 @@
             const defer = this.$q.defer();
             const experienceGroup = this.bulkAccountingService.getExperienceGroup();
             experienceGroup.then((result) => {
-            const filterOptionsObj = [
-                { id: 'opted83bElection', value: ['Yes', 'No'] },
-                { id: 'planProvisionOverride.allowEarlyExercise', value: ['Yes', 'No'] },
-                { id: 'planProvisionOverride.requireExerciseApproval', value: ['Yes', 'No'] },
-                { id: "awardType", value: this.awardTypes },
-                { id: "grantStatus", value: ["Active", "Inactive", "Pending", "Repriced"] },
-                { id: "awardSuspensionType", value: ["None", "Termination", "Other"] },
-                { id: "specialInstructions", value: ["None", "Bypass", "No Reporting", "Special Process"] },
-                { id: "grantActionSetup", value: ["None", "Acknowledgement", "Acceptance Requested", "Acceptance Required"] },
-                { id: "grantActionStatus", value: ["None", "Pending", "Acknowledged", "Accepted", "Declined"] },
-                { id: "expenseStartType", value: ["Grant Date", "Vesting Start Date"] },
-                { id: "releaseAtTermination", value: ["No", "Yes"] },
-                { id: "performanceTreatmentType", value: ["Market", "Performance"] }
+                const filterOptionsObj = [
+                    { id: 'opted83bElection', value: ['Yes', 'No'] },
+                    { id: 'planProvisionOverride.allowEarlyExercise', value: ['Yes', 'No'] },
+                    { id: 'planProvisionOverride.requireExerciseApproval', value: ['Yes', 'No'] },
+                    { id: "awardType", value: this.awardTypes },
+                    { id: "grantStatus", value: ["Active", "Inactive", "Pending", "Repriced"] },
+                    { id: "awardSuspensionType", value: ["None", "Termination", "Other"] },
+                    { id: "specialInstructions", value: ["None", "Bypass", "No Reporting", "Special Process"] },
+                    { id: "grantActionSetup", value: ["None", "Acknowledgement", "Acceptance Requested", "Acceptance Required"] },
+                    { id: "grantActionStatus", value: ["None", "Pending", "Acknowledged", "Accepted", "Declined"] },
+                    { id: "expenseStartType", value: ["Grant Date", "Vesting Start Date"] },
+                    { id: "releaseAtTermination", value: ["No", "Yes"] },
+                    { id: "performanceTreatmentType", value: ["Market", "Performance"] }
                 ];
                 filterOptionsObj.push({ id: 'equityHolder.equityHolderCompanyInfo.experienceGroup', value: this.mashValues(result.data.experienceGroups) });
                 defer.resolve(filterOptionsObj);
@@ -432,19 +433,19 @@
             this.serverFilters = defer.promise;
         }
 
-        getColumnDefs():uic.UiGridColumnDef[] {
+        getColumnDefs(): uic.UiGridColumnDef[] {
             return [
                 { field: 'equityHolder.displayName', displayName: 'NAME', visible: true, maskColumns: 'f_FIRST NAME|f_LAST NAME|f_OWNER NAME|f|MIDDLE NAME' },
                 { field: 'equityHolder.equityHolderCode', displayName: 'PARTICIPANT ID', visible: true, maskColumns: 'f_PARTICIPANT ID' },
                 { field: 'prefix', displayName: 'PREFIX', visible: false },
                 { field: 'awardNumber', displayName: 'GRANT NUMBER', visible: true },
                 { field: 'suffix', displayName: 'SUFFIX', visible: false },
-                { field: 'awardType', displayName: 'GRANT TYPE', visible: true, filter: { type: 'select' }  },
+                { field: 'awardType', displayName: 'GRANT TYPE', visible: true, filter: { type: 'select' } },
                 { field: 'grantDate', displayName: 'GRANT DATE', visible: true, cellFilter: "companyDate", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center', sort: { direction: this.uiGridConstants.DESC } },
                 { field: 'grantPriceInput.value', displayName: 'GRANT PRICE INPUT', visible: true, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'customCurrency | suffix:(row.entity.grantPriceInput.currency || entity.grantPriceInput.currency)', filterCellFiltered: true },
-                { field: 'grantPriceInput.currency', displayName: 'GRANT PRICE INPUT CURRENCY', visible: false, }, 
+                { field: 'grantPriceInput.currency', displayName: 'GRANT PRICE INPUT CURRENCY', visible: false, },
                 { field: 'grantPrice', displayName: 'GRANT PRICE', visible: true, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'customCurrency | suffix:(row.entity.stockExchangeCurrency || entity.stockExchangeCurrency)', filterCellFiltered: true },
-                { field: 'stockExchangeCurrency', displayName: 'GRANT PRICE CURRENCY', visible: false, }, 
+                { field: 'stockExchangeCurrency', displayName: 'GRANT PRICE CURRENCY', visible: false, },
                 { field: 'grantStatus', displayName: 'GRANT STATUS', visible: true, filter: { type: 'select' } },
                 { field: 'sharesGranted', displayName: 'SHARES GRANTED', visible: true, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: this.bulkAccountingService.formatShareNumber() },
                 { field: 'transferIn', displayName: 'TRANSFER IN', visible: false, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: this.bulkAccountingService.formatShareNumber() },
@@ -454,7 +455,7 @@
                 { field: 'exercisedShares', displayName: 'OPTIONS EXERCISED', visible: true, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: this.bulkAccountingService.formatShareNumber() },
                 { field: 'sharesReleased', displayName: 'SHARES RELEASED', visible: true, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: this.bulkAccountingService.formatShareNumber() },
                 { field: 'cancelledShares', displayName: 'OPTIONS / SHARES CANCELLED', visible: true, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: this.bulkAccountingService.formatShareNumber() },
-                { field: 'unvestedShares', displayName: 'UNVESTED BALANCE', visible: true, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: this.bulkAccountingService.formatShareNumber() },  
+                { field: 'unvestedShares', displayName: 'UNVESTED BALANCE', visible: true, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: this.bulkAccountingService.formatShareNumber() },
                 { field: 'shareBalance', displayName: 'OUTSTANDING', visible: true, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: this.bulkAccountingService.formatShareNumber() },
                 { field: 'exercisableShares', displayName: 'EXERCISABLE SHARES', visible: true, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: this.bulkAccountingService.formatShareNumber() },
                 { field: 'employeeAwardAccountingMethod', displayName: 'ACCOUNTING METHOD', visible: false },
@@ -491,7 +492,7 @@
                 { field: 'piuSharesRepurchased', displayName: 'PIU SHARES REPURCHASED', visible: false, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: this.bulkAccountingService.formatShareNumber() },
                 { field: 'vestingTemplateName', displayName: 'VESTING SCHEDULE NAME', visible: false },
                 { field: 'exerciseExpirationDate', displayName: 'EXERCISE EXPIRATION DATE', visible: false, cellFilter: "companyDate", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
-                { field: 'equityHolder.equityHolderCompanyInfo.experienceGroup', displayName: 'EXPERIENCE GROUP', visible: true, filter: { type: 'select' }, name: 'equityHolder.equityHolderCompanyInfo.experienceGroup', filterCellFiltered: false, maskColumns:'g_Employment' }
+                { field: 'equityHolder.equityHolderCompanyInfo.experienceGroup', displayName: 'EXPERIENCE GROUP', visible: true, filter: { type: 'select' }, name: 'equityHolder.equityHolderCompanyInfo.experienceGroup', filterCellFiltered: false, maskColumns: 'g_Employment' }
             ];
         }
         private updateColumnsBasedOnConditions(): void {
