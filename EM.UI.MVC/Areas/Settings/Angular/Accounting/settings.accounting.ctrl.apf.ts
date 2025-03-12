@@ -124,7 +124,8 @@
                     `<button type="button" class="btn btn-secondary btn-sm" ng-click="grid.appScope.vm.rowActionFn(row.entity.id, false)">
                          <span class="glyphicon glyphicon-eye-open" aria-hidden="true"></span>
                     </button>`,
-                enableFiltering: false
+                enableFiltering: false,
+                visible: false
             }
         );
 
