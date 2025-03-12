@@ -2394,7 +2394,7 @@ namespace EM.Entities.Repositories
             var p3 = new OracleParameter("InAwardType", "O");
             var p4 = new OracleParameter("InAsOfDate", spoOverride.AsOfDate);
             var p5 = new OracleParameter("InSPBeginDate", spoOverride.ServicePeriodBeginDate);
-            
+
             // If spoOverride.RecognizeUnamortizedExpenseStraightline then calculate
             // spoOverride.ServicePeriodBeginDate using the F_GET_SPO_BEGINDATE function
 
@@ -5756,7 +5756,7 @@ namespace EM.Entities.Repositories
                     {
                         vestingScheduleSegment.segment.DATEPERFORMANCETRUEUPPROCESSED = piuPerformanceModel.PiuPerformanceTrueUpProcessedDate;
                     }
-                };
+                }
 
                 // save award labels
                 var existingLabels =
@@ -8585,7 +8585,7 @@ namespace EM.Entities.Repositories
                         && (x.CycleId <= lastCycle || countCycle <= 1))
                         .Sum(x => x.TargetShares);
 
-                    targetSharesRemaining = targetSharesRemainingSum;                 
+                    targetSharesRemaining = targetSharesRemainingSum;
                 }
 
                 /*
@@ -8706,7 +8706,7 @@ namespace EM.Entities.Repositories
                     ? sampleEntitySharesData.Sum(a => a.DEUTargetShares) -
                       sampleEntitySharesData.Sum(a => a.DEUCancelled) +
                       sampleEntitySharesData.Sum(a => a.DEUIncremental)
-                    : 0;                
+                    : 0;
                 perfSeg.CycleNumber = sampleEntity.CycleId.ToInt();
                 perfSeg.CycleBeginDate = sampleEntity.CYCLEBEGINDATE;
                 perfSeg.CycleEndDate = sampleEntity.CYCLEENDDATE;
@@ -9206,13 +9206,15 @@ namespace EM.Entities.Repositories
         [Trace]
         private List<TerminationOverride> GetTerminationOverridesForOptionGrant(int companyId, int grantId)
         {
-            var query = context.EMS_OPT_TERM_OVR
+            var translateTerminationAction = PlanEnumTranslator.TranslateTerminationAction();
+
+            var query = context.EMS_OPT_TERM_OVR.AsExpandable()
                 .Where(x => x.GRANTID == grantId && x.BS__EMS_OPTION_GRANT.COMPANYID == companyId)
                 .Select(x => new TerminationOverride()
                 {
                     AsOfDate = x.ASOFDATE,
-                    SharesToCancel = x.SHARESCANCELLED ?? 0,
-                    AccelerateVesting = x.ACCELVEST == "Y",
+                    SharesToCancel = x.SHARESCANCELLED,
+                    TerminationAction = x.TERMINATIONACTION == null ? (TerminationAction?)null : translateTerminationAction.Invoke(x.TERMINATIONACTION),
                     OptionExpirationDate = x.EXPIRATIONDATE,
                 }).OrderBy(x => x.AsOfDate);
 
@@ -9223,13 +9225,15 @@ namespace EM.Entities.Repositories
         [Trace]
         private List<TerminationOverride> GetTerminationOverridesForRsAward(int companyId, int awardId)
         {
-            var query = context.EMS_RS_TERM_OVR
+            var translateTerminationAction = PlanEnumTranslator.TranslateTerminationAction();
+
+            var query = context.EMS_RS_TERM_OVR.AsExpandable()
                 .Where(x => x.RSAWARDID == awardId && x.EMS_RS_AWARD.COMPANYID == companyId)
                 .Select(x => new TerminationOverride()
                 {
                     AsOfDate = x.ASOFDATE,
-                    SharesToCancel = x.SHARESCANCELLED ?? 0,
-                    AccelerateVesting = x.ACCELVEST == "Y",
+                    SharesToCancel = x.SHARESCANCELLED,
+                    TerminationAction = x.TERMINATIONACTION == null ? (TerminationAction?)null : translateTerminationAction.Invoke(x.TERMINATIONACTION),
                 }).OrderBy(x => x.AsOfDate);
 
             var result = query.ToList();

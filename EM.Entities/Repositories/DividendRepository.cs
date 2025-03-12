@@ -292,7 +292,7 @@ namespace EM.Entities.Repositories
                     // Return error message
                     var transferGrantIds = lstTransfer
                             .Where(l => l.TransferToDividends > 0)
-                            .Select(s => s.TransferToGrantNumber).ToList();
+                            .Select(s => s.TransferFromGrantNumber).Distinct().ToList();
 
                     finalMsg = transferGrantIds.Count > 3
                         ? string.Join(",", transferGrantIds.Take(3)) + ",..."
