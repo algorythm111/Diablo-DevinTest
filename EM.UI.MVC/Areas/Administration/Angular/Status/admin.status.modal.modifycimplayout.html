@@ -62,16 +62,16 @@
                                 </div>
                             </td>
                             <td class="col-xs-4">
-                                <div class="additional-information-cell">
-                                    <div class="col-md-12 row form-group" ng-show="tableRow.selectedMappingField && tableRow.selectedMappingField.type === 'D'">
-                                        <input type="text" name="additional-field-map-{{$index}}" id="additional-field-map-{{$index}}" ng-model="tableRow.format" ng-change="" placeholder="Select Date Format..."
+                                <div class="row form-group" ng-show="tableRow.selectedMappingField && tableRow.selectedMappingField.type === 'D'">
+                                    <div class="col-xs-12">
+                                        <input type="text" name="additional-field-map-{{$index}}" id="additional-field-map-{{$index}}" ng-model="tableRow.format" placeholder="Select Date Format..."
                                                uib-typeahead="item for item in ctrl.dateFormats | filter:$viewValue" typeahead-select-on-exact="true"
                                                class="form-control" typeahead-show-hint="true" typeahead-min-length="0" autocomplete="off">
                                     </div>
-                                    <div class="blank form-group checkbox checkbox-default" ng-show="ctrl.shouldShowOverwriteExistingDataCheckbox(tableRow.selectedMappingField)">
-                                        <input type="checkbox" ng-model="tableRow.updateWithNull" name="blank-{{$index}}" id="blank-{{$index}}">
-                                        <label for="blank-{{$index}}">If blank, overwrite existing data with blank values</label>
-                                    </div>
+                                </div>
+                                <div class="blank form-group checkbox checkbox-default" ng-show="ctrl.shouldShowOverwriteExistingDataCheckbox(tableRow.selectedMappingField)">
+                                    <input type="checkbox" ng-model="tableRow.updateWithNull" name="blank-{{$index}}" id="blank-{{$index}}">
+                                    <label for="blank-{{$index}}">If blank, overwrite existing data with blank values</label>
                                 </div>
                             </td>
                         </tr>
