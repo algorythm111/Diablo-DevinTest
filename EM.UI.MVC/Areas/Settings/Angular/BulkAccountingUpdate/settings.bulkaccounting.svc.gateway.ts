@@ -63,6 +63,15 @@
             return servicePeriodOverrideResource.save(data).$promise;
         }
 
+        public getFairValueOverrides(grantIds) {
+            const data = {
+                awardIds: grantIds.awardIds,
+                optionIds: grantIds.optionIds
+            };
+            const fairValueOverrideResource = this.gatewaySvc.createResourceWithParams(this.bulkAccountingUrl + '/FairValueOverridesList');
+            return fairValueOverrideResource.save(data).$promise;
+        }
+
         public createServicePeriodOverrides(servicePeriodOverrides) {
             const servicePeriodOverrideResource = this.gatewaySvc.createResource(this.bulkAccountingUrl + '/ServicePeriodOverrides');
             return servicePeriodOverrideResource.set(servicePeriodOverrides).$promise;

@@ -3192,13 +3192,14 @@ namespace EM.Entities.Repositories
 
             context.EMS_OPT_TERM_OVR.RemoveRange(entitiesToDelete);
 
+            PlanEnumTranslator planEnumTranslator = new PlanEnumTranslator();
             var entitiesToAdd = equityHolder.TerminationOverrides
                 .Where(x => x.AwardType.IsOptionGrant())
                 .Select(x => new EMS_OPT_TERM_OVR()
                 {
                     ASOFDATE = equityHolder.EquityHolderCompanyInfo.StatusAsOf.Date,
                     GRANTID = x.Id,
-                    ACCELVEST = x.AccelerateVesting ? "Y" : "N",
+                    TERMINATIONACTION = x.TerminationAction.HasValue ? planEnumTranslator.TranslateTerminationAction(x.TerminationAction.Value) : null,
                     EXPIRATIONDATE = x.OptionExpirationDate.HasValue ? x.OptionExpirationDate.Value.Date : default,
                     SHARESCANCELLED = x.SharesToCancel,
                     TERMINATIONTYPELOOKUPID = equityHolder.EquityHolderCompanyInfo.TerminationTypeId.Value,
@@ -3218,17 +3219,21 @@ namespace EM.Entities.Repositories
 
             context.EMS_RS_TERM_OVR.RemoveRange(entitiesToDelete);
 
+            PlanEnumTranslator planEnumTranslator = new PlanEnumTranslator();
             var entitiesToAdd = equityHolder.TerminationOverrides
                 .Where(x => x.AwardType.IsRestrictedAward())
-                .Select(x => new EMS_RS_TERM_OVR()
+                .Select(x =>
                 {
-                    ASOFDATE = equityHolder.EquityHolderCompanyInfo.StatusAsOf.Date,
-                    RSAWARDID = x.Id,
-                    ACCELVEST = x.AccelerateVesting ? "Y" : "N",
-                    SHARESCANCELLED = x.SharesToCancel,
-                    TERMINATIONTYPELOOKUPID = equityHolder.EquityHolderCompanyInfo.TerminationTypeId.Value,
-                    LASTMODDATETIME = DateTime.Now,
-                    LASTMODUSERID = userId,
+                    return new EMS_RS_TERM_OVR()
+                    {
+                        ASOFDATE = equityHolder.EquityHolderCompanyInfo.StatusAsOf.Date,
+                        RSAWARDID = x.Id,
+                        TERMINATIONACTION = x.TerminationAction.HasValue ? planEnumTranslator.TranslateTerminationAction(x.TerminationAction.Value) : null,
+                        SHARESCANCELLED = x.SharesToCancel,
+                        TERMINATIONTYPELOOKUPID = equityHolder.EquityHolderCompanyInfo.TerminationTypeId.Value,
+                        LASTMODDATETIME = DateTime.Now,
+                        LASTMODUSERID = userId,
+                    };
                 });
 
             context.EMS_RS_TERM_OVR.AddRange(entitiesToAdd);

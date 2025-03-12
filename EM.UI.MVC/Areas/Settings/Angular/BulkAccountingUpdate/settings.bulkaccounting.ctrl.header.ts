@@ -11,6 +11,7 @@
         servicePeriodOverrides: string = "Service Period Overrides";
 
         servicePeriodOverridesIsAccessible: boolean;
+        fairValueOverridesIsAccessible: boolean;
         cancellationExpenseOverrideIsAccessible: boolean;
         forfeitureRateOverrideIsAccessible: boolean;
 
@@ -24,6 +25,7 @@
             this.servicePeriodOverridesIsAccessible = this.accessibleMenus.indexOf('SETTINGS.BULKACCOUNTINGUPDATE.SERVICEPERIODOVERRIDES') > 0;
             this.cancellationExpenseOverrideIsAccessible = this.accessibleMenus.indexOf('SETTINGS.BULKACCOUNTINGUPDATE.CANCELLATIONEXPENSETREATMENT') > 0;
             this.forfeitureRateOverrideIsAccessible = this.accessibleMenus.indexOf('SETTINGS.BULKACCOUNTINGUPDATE.FORFEITURERATEOVERRIDE') > 0
+            this.fairValueOverridesIsAccessible = this.accessibleMenus.indexOf('SETTINGS.BULKACCOUNTINGUPDATE.FAIRVALUEOVERRIDES') > 0;
         }
 
 

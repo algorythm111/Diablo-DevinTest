@@ -8,25 +8,21 @@
 
         public readonly columnDefs = [
             {
-                name: "planName",
                 displayName: "Plan",
                 field: "planName",
                 visible: true,
                 cellTooltip: true,
             }, {
-                name: "awardNumber",
                 displayName: "Grant Number",
                 field: "awardNumber",
                 visible: true,
                 cellTooltip: true,
             }, {
-                name: "awardType",
                 displayName: "Grant Type",
                 field: "awardType",
                 visible: true,
                 filter: { type: 'select' },
             }, {
-                name: "grantDate",
                 displayName: "Grant Date",
                 field: "grantDate",
                 cellFilter: "companyDate",
@@ -35,7 +31,6 @@
                 cellClass: 'grid-align-center',
                 headerCellClass: 'grid-align-center'
             }, {
-                name: "grantPrice",
                 displayName: "Grant Price",
                 field: "grantPrice",
                 cellClass: 'grid-align-number-right',
@@ -43,7 +38,6 @@
                 cellFilter: "customCurrency | suffix:(row.entity.stockExchangeCurrency || entity.stockExchangeCurrency)",
                 visible: true,
             }, {
-                name: "shareBalance",
                 displayName: "Outstanding",
                 field: "shareBalance",
                 cellFilter: "companyShare",
@@ -52,76 +46,86 @@
                 cellClass: 'grid-align-number-right',
                 headerCellClass: 'grid-align-number-right-header',
             }, {
-                name: "sharesToCancel",
                 displayName: "Cancel",
-                field: "sharesToCancel",
+                field: "_sharesToCancel",
                 type: "number",
                 visible: true,
                 cellTemplate: `
 <div class="ui-grid-cell-contents">
+  <div name="inputForm" class="form-group" ng-if="['Continue Vest', 'Forfeit'].indexOf(row.entity._terminationAction) === -1">
     <input type="number" ng-model="MODEL_COL_FIELD" min="0" max="{{row.entity.shareBalance}}" id="{{row.entity.awardType}}-{{row.entity.id}}-stc" integer/>
+  </div>
 </div>`,
             }, {
-                name: "accelerateVesting",
-                displayName: "Accel Vest",
-                field: "accelerateVesting",
-                type: "boolean",
-                cellClass: "text-center",
-                headerCellClass: "text-center",
+                displayName: "Termination Action",
+                field: "_terminationAction",
                 visible: true,
-                filteringDisabled: true,
+                filter: {
+                    type: this.uiGridConstants.filter.SELECT,
+                    selectOptions: [
+                        { value: '', label: '-- default --' },
+                        { value: 'Forfeit', label: 'Forfeit' },
+                        { value: 'Accelerate', label: 'Accelerate' },
+                        { value: 'Continue Vest', label: 'Continue Vest' },
+                    ],
+                },
                 cellTemplate: `
 <div class="ui-grid-cell-contents">
-    <div class="checkbox checkbox-primary">
-        <input type="checkbox" ng-model="MODEL_COL_FIELD" id="{{row.entity.awardType}}-{{row.entity.id}}-av" ng-checked="{{COL_FIELD}}"/>
-        <label for="{{row.entity.awardType}}-{{row.entity.id}}-av"></label>
-    </div>
+  <div name="inputForm" class="form-group" ng-if="row.entity.shareBalance > (row.entity._sharesToCancel || 0)">
+    <select ui-grid-edit-dropdown class="no-border" ng-class="'colt' + col.uid" ng-model="MODEL_COL_FIELD">
+      <option value="">-- default --</option>
+      <option value="Forfeit">Forfeit</option>
+      <option value="Accelerate">Accelerate</option>
+      <option value="Continue Vest">Continue Vest</option>
+    </select>
+  </div>
 </div>`,
             }, {
-                name: "optionExpirationDate",
                 displayName: "Expiration Date",
-                field: "optionExpirationDate",
+                field: "_expirationDateOverride",
                 visible: true,
                 type: "date",
-                enableCellEdit: true,
                 cellTemplate: `
-<div class="ui-grid-cell-contents" ng-if="['ISO', 'NQSO', 'PNG', 'SSAR', 'CSAR'].indexOf(row.entity.awardType) > -1">
-    <form name="inputForm">
-        <date-picker-inline-edit input-id="{{row.entity.awardType}}-{{row.entity.id}}-ed" input-name="{{row.entity.awardType}}-{{row.entity.id}}-ed" date-model="MODEL_COL_FIELD"></date-picker-inline-edit>
-    </form>
+<div class="ui-grid-cell-contents" ng-if="['ISO', 'NQSO', 'PNQ', 'SSAR', 'CSAR'].indexOf(row.entity.awardType) > -1">
+  <div name="inputForm" class="form-group">
+    <date-picker-inline-edit input-id="{{row.entity.awardType}}-{{row.entity.id}}-ed" input-name="{{row.entity.awardType}}-{{row.entity.id}}-ed" date-model="MODEL_COL_FIELD"></date-picker-inline-edit>
+  </div>
 </div>`,
             },
         ] as uiGrid.IColumnDef[];
 
 
+        // Injection notation needed for proper minification
         static readonly $inject = [
             "$uibModalInstance",
             "participantSvc",
             "equityHolder",
+            "uiGridConstants",
         ];
 
         constructor(
             private readonly $uibModalInstance: ng.ui.bootstrap.IModalInstanceService,
             private readonly participantSvc,
             private readonly equityHolder: IEquityHolder,
+            private readonly uiGridConstants: uiGrid.IUiGridConstants,
         ) {
-            this.dataTransformer = (origData: any[]) => {
-                return origData.map((item/*: admin.grants.IGrant*/) => {
-                    if (item.optionExpirationDate) {
-                        item.optionExpirationDate = new Date(item.optionExpirationDate); // TODO timezone issues?
+            this.dataTransformer = (grants: any[]) => {
+                return grants.map((grant: admin.grants.IGrant & admin.grants.GrantOverrideExtention) => {
+                    if (grant.optionExpirationDate) {
+                        grant._expirationDateOverride = new Date(grant.expirationDate); // TODO timezone issues?
                     }
 
                     // if user repoened this modal, let's load their previous values
                     var termOverrideItem = this.equityHolder.terminationOverrides?.find(
-                        (to) => to.id === item.id && to.awardType === item.awardType);
+                        x => x.id === grant.id && x.awardType === grant.awardType);
 
                     if (termOverrideItem) {
-                        item.sharesToCancel = termOverrideItem.sharesToCancel;
-                        item.accelerateVesting = termOverrideItem.accelerateVesting;
-                        item.optionExpirationDate = termOverrideItem.optionExpirationDate;
+                        grant._sharesToCancel = termOverrideItem.sharesToCancel;
+                        grant._terminationAction = termOverrideItem.terminationAction;
+                        grant._expirationDateOverride = termOverrideItem.optionExpirationDate;
                     }
 
-                    return item;
+                    return grant;
                 });
             };
         }
@@ -131,12 +135,12 @@
         };
 
         save = () => {
-            const result = this.selectedRows.map((row) => ({
+            const result = this.selectedRows.map((row: admin.grants.IGrant & admin.grants.GrantOverrideExtention) => ({
                 id: row.id,
                 awardType: row.awardType,
-                sharesToCancel: row.sharesToCancel,
-                accelerateVesting: row.accelerateVesting,
-                optionExpirationDate: row.optionExpirationDate,
+                sharesToCancel: ['Continue Vest', 'Forfeit'].indexOf(row._terminationAction) === -1 ? row._sharesToCancel : null,
+                terminationAction: row._terminationAction,
+                optionExpirationDate: row._expirationDateOverride,
             } as ITerminationOverrideItem));
             this.$uibModalInstance.close(result);
         };

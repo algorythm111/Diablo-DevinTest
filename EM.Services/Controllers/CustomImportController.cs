@@ -162,7 +162,7 @@ namespace EM.Services.Controllers
         {
             try
             {
-                var mappingFields = await _customImportsRepository.GetMappingFieldsAsync(fileTypeId);
+                var mappingFields = await _customImportsRepository.GetMappingFieldsAsync(SessionVars.CompanyID,fileTypeId);
 
                 return Request.CreateResponse(new PrimitiveDTO { Value = mappingFields });
             }

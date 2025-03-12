@@ -554,9 +554,11 @@
     <Compile Include="Connectors\EMS_TRANSFER_QUEUE.cs" />
     <Compile Include="Companies\Configurations\EMS_COMPANY_FILE_FILTER_Configuration.cs" />
     <Compile Include="Companies\EMS_COMPANY_FILE_FILTER.cs" />
+    <Compile Include="CustomImports\Configurations\EMS_CIMP_COLUMN_FEATURE_RELATION_Configuration.cs" />
     <Compile Include="CustomImports\Configurations\EMS_CIMP_FILE_TYPE_CONFIG_Configuration.cs" />
     <Compile Include="CustomImports\Configurations\EMS_CIMP_STAGING_Configuration.cs" />
     <Compile Include="CustomImports\Configurations\EMS_CIMP_STAGING_ROW_DETAIL_Configuration.cs" />
+    <Compile Include="CustomImports\EMS_CIMP_COLUMN_FEATURE_RELATION.cs" />
     <Compile Include="CustomImports\EMS_CIMP_FILE_TYPE_CONFIG.cs" />
     <Compile Include="CustomImports\EMS_CIMP_STAGING.cs" />
     <Compile Include="CustomImports\EMS_CIMP_STAGING_ROW_DETAIL.cs" />
@@ -1417,6 +1419,7 @@
     <Compile Include="Repositories\GrantNumberRepository.cs" />
     <Compile Include="Repositories\Logi\EMSAppGlobalCacheRepository.cs" />
     <Compile Include="Repositories\Models\PagingParams.cs" />
+    <Compile Include="Repositories\FairValueOverrideRepository.cs" />
     <Compile Include="Repositories\ServicePeriodOverrideRepository.cs" />
     <Compile Include="Repositories\TerminationRepository.cs" />
     <Compile Include="Termination\EMS_TERM_RULE_QLF.cs" />
