@@ -5,6 +5,7 @@ using EM.DTO.Awards;
 using EM.DTO.BulkAccountingUpdate;
 using EM.DTO.BulkAccountingUpdate.Override;
 using EM.DTO.BulkAccountingUpdate.Override.ExpenseOverride;
+using EM.DTO.BulkAccountingUpdate.Override.FairValueOverride;
 using EM.Entities.Results;
 using EM.Services.Controllers;
 using EM.Tests.Fixtures;
@@ -249,6 +250,29 @@ namespace EM.Tests.APIControllerTests
             deleteExpenseOverrideResult.Should().NotBeNull();
             deleteExpenseOverrideResult.Successful.Should().BeTrue();
             deleteExpenseOverrideResult.Errors.Count.Should().Be(0);
+        }
+
+        [Trait("TestCategory", "IntegrationTest")]
+        [Fact]
+        public async Task GetFairValueOverridesAsync_Test()
+        {
+            //Arrange.
+            var sut = GenerateBulkAccountingUpdateController();
+            var inputData = new OverrideRequest
+            {
+                AwardIds = { 7848172 },
+                OptionIds = { 9174188 }
+            };
+
+            //Act
+            var response = await sut.GetFairValueOverridesAsync(inputData);
+
+            //Assert
+            response.Should().BeAssignableTo<HttpResponseMessage>();
+            response.StatusCode.Should().Be(HttpStatusCode.OK);
+
+            var fairValueOverride = JsonConvert.DeserializeObject<MetaData<List<FairValueOverrideDTO>>>(await response.Content.ReadAsStringAsync());
+            fairValueOverride.Should().NotBeNull();
         }
 
         private BulkAccountingUpdateController GenerateBulkAccountingUpdateController(IBulkAccountingUpdateService bulkAccountingUpdateService = null, MaskingHelper maskingHelper = null)

@@ -268,6 +268,7 @@ namespace EM.Services
             collection.AddScoped<IForfeitureRateOverrideRepository,ForfeitureRateOverrideRepository>();
             collection.AddScoped<IGrantRepository, GrantRepository>();
             collection.AddScoped<IServicePeriodOverrideRepository, ServicePeriodOverrideRepository>();
+            collection.AddScoped<IFairValueOverrideRepository, FairValueOverrideRepository>();
 
 
 

@@ -1419,6 +1419,7 @@
     <Compile Include="Repositories\GrantNumberRepository.cs" />
     <Compile Include="Repositories\Logi\EMSAppGlobalCacheRepository.cs" />
     <Compile Include="Repositories\Models\PagingParams.cs" />
+    <Compile Include="Repositories\FairValueOverrideRepository.cs" />
     <Compile Include="Repositories\ServicePeriodOverrideRepository.cs" />
     <Compile Include="Repositories\TerminationRepository.cs" />
     <Compile Include="Termination\EMS_TERM_RULE_QLF.cs" />
