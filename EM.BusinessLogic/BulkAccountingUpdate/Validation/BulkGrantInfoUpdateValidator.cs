@@ -1,4 +1,5 @@
-﻿using EM.DTO.BulkAccountingUpdate.Enum;
+﻿using EM.BusinessLogic.BulkAccountingUpdate.Override.GrantInfoOverride;
+using EM.DTO.BulkAccountingUpdate.Enum;
 using FluentValidation;
 using System;
 using System.Collections.Generic;
@@ -16,6 +17,7 @@ namespace EM.BusinessLogic.BulkAccountingUpdate.Validation
         private const string InvalidAccountingMethodMessage = "Invalid Accounting Method.";
         private const string InvalidExpenseTypeMessage = "Invalid Expense Type.";
         private const string InvalidAmortizationMessage = "Invalid Amortization Method.";
+        private const string InvalidForfeitureMessage = "Invalid Forfeiture Method";
         public BulkGrantInfoUpdateValidator()
         {
             RuleFor(x => x.AccountingMethod)
@@ -30,6 +32,10 @@ namespace EM.BusinessLogic.BulkAccountingUpdate.Validation
             RuleFor(x => x.AmortizationMethod)
                 .IsInEnum()
                 .WithMessage(InvalidAmortizationMessage);
+
+            RuleFor(x => x.ForfeitureMethod)
+                .IsInEnum()
+                .WithMessage(InvalidForfeitureMessage);
         }
     }
 }

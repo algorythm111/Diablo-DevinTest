@@ -1,5 +1,6 @@
-﻿using System;
-namespace EM.BusinessLogic.BulkAccountingUpdate
+﻿using EM.BusinessLogic.Enums;
+using System;
+namespace EM.BusinessLogic.BulkAccountingUpdate.Override.GrantInfoOverride
 {
     /// <summary>
     /// Business Object for Bulk Grant Info
@@ -26,7 +27,8 @@ namespace EM.BusinessLogic.BulkAccountingUpdate
         public long? OptionId { get; set; }
         public long? AwardId { get; set; }
         public string EquityHolderCode { get; set; }
-        public string AccountingMethodCode { get; set; } 
+        public string AccountingMethodCode { get; set; }
+        public string ForfeitureMethod { get; set; }
         public DateTime? ReEligibilityDate { get; set; }
         public string AmortizationMethodCode { get; set; } = string.Empty;
         public DateTime? AccountingCreateDate { get; set; }
