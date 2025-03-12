@@ -41,9 +41,9 @@
                     }
                 });
 
-            this.$stateProvider.state("fairValueOverride",
+            this.$stateProvider.state("FairValueOverride",
                 {
-                    url: "/fairValueOverride",
+                    url: "/FairValueOverride",
                     templateUrl: '/EM/Areas/Settings/Angular/BulkAccountingUpdate/FairValueOverrides/settings.bulkaccounting.fairvalueoverride.tmpl.list.html',
                     controller: "fairValueOverrideController as ctrl",
                     onEnter: function () {
