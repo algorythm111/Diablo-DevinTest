@@ -170,5 +170,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         ISaveResult DeleteVestSegmentAtTrancheLevel(decimal transferId);
         ISaveResult DeleteHybridSchedules(int performanceScheduleId);
         bool IsChildGrant(int awardId, decimal companyId);
+        TransferData GetTransferDataOfChild(int awardId, decimal companyId);
     }
 }

@@ -11741,5 +11741,30 @@ namespace EM.Entities.Repositories
         {
             return context.EMS_GRANT_TRANSFERS.Any(t => t.COMPANYID == companyId && (t.OPTIONID == (decimal)awardId || t.AWARDID == (decimal)awardId));
         }
+
+        [Trace]
+        public TransferData GetTransferDataOfChild(int awardId, decimal companyId)
+        {
+            var transferRecord = context.EMS_GRANT_TRANSFERS
+                 .Where(t => t.COMPANYID == companyId && (t.OPTIONID == (decimal)awardId || t.AWARDID == (decimal)awardId))
+                 .FirstOrDefault();
+
+            if (transferRecord == null)
+                return null;
+
+            var transferData = new TransferData
+            {
+                TransferId = transferRecord.TRANSFERID,
+                ParentAwardId = transferRecord.PARENTAWARDID,
+                OptionId = transferRecord.OPTIONID,
+                AwardId = transferRecord.AWARDID,
+                CompanyId = transferRecord.COMPANYID,
+                SharesTransferred = transferRecord.SHARESTRANSFERRED,
+                DividendsTransferred = transferRecord.DIVIDENDSTRANSFERRED,
+                TransferDate = transferRecord.TRANSFERDATE
+            };
+
+            return transferData;
+        }
     }
 }

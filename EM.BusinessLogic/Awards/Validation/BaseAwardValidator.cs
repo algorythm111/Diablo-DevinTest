@@ -32,11 +32,8 @@ namespace EM.BusinessLogic.Awards.Validation
             //RuleFor(x => x).Must(x => HasMarketPrice(x)).When(x => IsPublicCompany(x)).WithMessage("Public companies must have a market price available on the grant date");
 
             RuleFor(x => x.GrantDate).NotEmpty().WithMessage("Grant date is required");
-            When(x => !IsTransferEnabledAndChildGrant(x), () =>
-            {
-                RuleFor(x => x).Must(ValidateHireDate).WithMessage("Grant date cannot be before hire date");
-                RuleFor(x => x).Must(ValidateTermDate).WithMessage("Grant date cannot be after termination date");
-            });
+            RuleFor(x => x).Must(ValidateHireDate).WithMessage("Grant date cannot be before hire date");
+            RuleFor(x => x).Must(ValidateTermDate).WithMessage("Grant date cannot be after termination date");
             RuleForEach(x => x.ForfeitureRateOverrides).SetValidator(new ForfeitureRateOverrideValidator());
             RuleForEach(x => x.ExpenseOverrides).SetValidator(new ExpenseOverrideValidator());
             RuleFor(x => x.PlanProvisionOverride).SetValidator(new PlanProvisionOverrideValidator());
@@ -59,6 +56,11 @@ namespace EM.BusinessLogic.Awards.Validation
         [Trace]
         private bool ValidateHireDate(BaseAward option)
         {
+            if (IsTransferEnabledAndChildGrant(option))
+            {
+                _repo.LoadEquityHolder(option.EquityHolder.Id, option.CompanyId, option.TransferData.TransferDate);
+                return _repo.ValidateHireDate(option.TransferData.TransferDate);
+            }
             _repo.LoadEquityHolder(option.EquityHolder.Id, option.CompanyId, option.GrantDate);
             return _repo.ValidateHireDate(option.GrantDate);
         }
@@ -66,6 +68,11 @@ namespace EM.BusinessLogic.Awards.Validation
         [Trace]
         private bool ValidateTermDate(BaseAward option)
         {
+            if (IsTransferEnabledAndChildGrant(option))
+            {
+                _repo.LoadEquityHolder(option.EquityHolder.Id, option.CompanyId, option.TransferData.TransferDate);
+                return _repo.ValidateTermDate(option.TransferData.TransferDate);
+            }
             _repo.LoadEquityHolder(option.EquityHolder.Id, option.CompanyId, option.GrantDate);
             return _repo.ValidateTermDate(option.GrantDate);
         }
@@ -82,6 +89,13 @@ namespace EM.BusinessLogic.Awards.Validation
             var isTransferFeatureEnabled = _repo.IsFeatureEnabled(FeatureCode.EnableGrantTransfer, baseAward.CompanyId).Enabled;
             var isChildGrantCreation = baseAward.TransferData != null;
             var isChildGrantUpdation = _repo.IsChildGrant(baseAward.Id, baseAward.CompanyId);
+
+            if (isChildGrantUpdation)
+            {
+                var transferRecord = _repo.GetTransferDataOfChild(baseAward.Id, baseAward.CompanyId);
+                if (transferRecord != null)
+                    baseAward.TransferData = new TransferData() { TransferDate = transferRecord.TransferDate };
+            }
 
             return isTransferFeatureEnabled && (isChildGrantCreation || isChildGrantUpdation);
         }
