@@ -3854,7 +3854,7 @@ namespace EM.Entities.Repositories
 
                 predicate = predicate.And(x =>
                     (context.EMS_GRANT_TRANSFERS
-                        .Where(t => t.PARENTOPTIONID == x.GRANTID)
+                        .Where(t => t.PARENTOPTIONID == x.GRANTID && t.TRANSFERDATE <= asOfDate)
                         .Sum(t => (decimal?)t.SHARESTRANSFERRED + (decimal?)t.DIVIDENDSTRANSFERRED) ?? 0m) == searchItem);
             }
             if (filters.ContainsKey("planName") && filters["planName"].Count > 0)
@@ -4335,7 +4335,7 @@ namespace EM.Entities.Repositories
 
                 predicate = predicate.And(x =>
                     (context.EMS_GRANT_TRANSFERS
-                        .Where(t => t.PARENTAWARDID == x.RSAWARDID)
+                        .Where(t => t.PARENTAWARDID == x.RSAWARDID && t.TRANSFERDATE <= asOfDate)
                         .Sum(t => (decimal?)t.SHARESTRANSFERRED + (decimal?)t.DIVIDENDSTRANSFERRED) ?? 0m) == searchItem);
             }
             if (filters.ContainsKey("planName") && filters["planName"].Count > 0)
@@ -6129,7 +6129,7 @@ namespace EM.Entities.Repositories
                 GrantSetupCode = x.GRANTACTIONSETUPCODE,
                 GrantActionStatusCode = x.GRANTACTIONSTATUSCODE,
                 TransferOut = context.EMS_GRANT_TRANSFERS
-                       .Where(t => t.PARENTOPTIONID == x.GRANTID)
+                       .Where(t => t.PARENTOPTIONID == x.GRANTID && t.TRANSFERDATE <= asOfDate)
                        .Sum(t => (decimal?)t.SHARESTRANSFERRED + (decimal?)t.DIVIDENDSTRANSFERRED) ?? 0,
 
                 TransferIn = context.EMS_GRANT_TRANSFERS
@@ -7181,7 +7181,7 @@ namespace EM.Entities.Repositories
                 SpecialInstructionsCode = x.SPECIALINSTRUCTIONSCODE,
                 GrantActionStatusCode = x.GRANTACTIONSTATUSCODE,
                 TransferOut = context.EMS_GRANT_TRANSFERS
-                       .Where(t => t.PARENTAWARDID == x.RSAWARDID)
+                       .Where(t => t.PARENTAWARDID == x.RSAWARDID && t.TRANSFERDATE <= asOfDate)
                        .Sum(t => (decimal?)t.SHARESTRANSFERRED + (decimal?)t.DIVIDENDSTRANSFERRED) ?? 0,
 
                 TransferIn = context.EMS_GRANT_TRANSFERS
@@ -8213,7 +8213,7 @@ namespace EM.Entities.Repositories
                     StockExchangeCurrency = x.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY,
                     SharesGranted = x.SHARESGRANTED.Value,
                     TransferOut = context.EMS_GRANT_TRANSFERS
-                       .Where(t => t.PARENTOPTIONID == x.GRANTID)
+                       .Where(t => t.PARENTOPTIONID == x.GRANTID && t.TRANSFERDATE <= asOfDate)
                        .Sum(t => (decimal?)t.SHARESTRANSFERRED + (decimal?)t.DIVIDENDSTRANSFERRED) ?? 0,
 
                     TransferIn = context.EMS_GRANT_TRANSFERS
@@ -8347,9 +8347,9 @@ namespace EM.Entities.Repositories
                 StockExchangeCurrency = x.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY,
                 SharesGranted = x.SHARESORUNITSISSUED,
                 TransferOut = context.EMS_GRANT_TRANSFERS
-                       .Where(t => t.PARENTAWARDID == x.RSAWARDID)
+                       .Where(t => t.PARENTAWARDID == x.RSAWARDID && t.TRANSFERDATE <= asOfDate)
                        .Sum(t => (decimal?)t.SHARESTRANSFERRED + (decimal?)t.DIVIDENDSTRANSFERRED) ?? 0,
-                SharesTransferOut = x.EMS_GRANT_TRANSFERS.Sum(t => (decimal?)t.SHARESTRANSFERRED) ?? 0,
+                SharesTransferOut = x.EMS_GRANT_TRANSFERS.Where(t => t.TRANSFERDATE <= asOfDate).Sum(t => (decimal?)t.SHARESTRANSFERRED) ?? 0,
                 TransferIn = context.EMS_GRANT_TRANSFERS
                         .Where(t => t.AWARDID == x.RSAWARDID)
                         .Sum(t => (decimal?)t.SHARESTRANSFERRED + (decimal?)t.DIVIDENDSTRANSFERRED) ?? 0,
