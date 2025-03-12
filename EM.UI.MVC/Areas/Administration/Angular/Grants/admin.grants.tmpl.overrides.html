@@ -313,13 +313,13 @@
                             <!-- Vesting Date -->
                             <div class="col-sm-3">
                                 <div class="form form-group">
-                                    <label class="control-label" for="fvoOptionTrancheEndDate">VESTING DATE</label>
+                                    <label class="control-label" for="fvoOptionTrancheEndDate"> {{ctrl.vestingDateLabel}}</label>
                                     <date-picker-input input-id="trancheEndDate" input-name="trancheEndDate" date-model="ctrl.newOptionFVO.trancheEndDate" is-required="false"></date-picker-input>
                                 </div>
                             </div>
 
                             <!-- Metric -->
-                            <div class="col-sm-3">
+                            <div class="col-sm-3" ng-if="ctrl.isPerformanceHybridEnabled">
                                 <div class="form form-group">
                                     <label class="control-label" for="fvoOptionDividendRate">METRIC NUMBER</label>
                                     <input type="number"
@@ -452,13 +452,14 @@
                                 <!-- Vesting Date -->
                                 <div class="col-sm-2">
                                     <div class="form form-group">
-                                        <label class="control-label" for="fvoAwardTrancheDate">VESTING DATE</label>
+                                        <label class="control-label" for="fvoAwardTrancheDate">
+                                            {{ctrl.vestingDateLabel}}
+                                        </label>
                                         <date-picker-input input-id="fvoAwardTrancheDate" input-name="fvoAwardTrancheDate" date-model="ctrl.newFairValueForRS.trancheDate" is-required="false"></date-picker-input>
                                     </div>
                                 </div>
-
                                 <!-- Metric -->
-                                <div class="col-sm-2">
+                                <div class="col-sm-2" ng-if="ctrl.isPerformanceHybridEnabled">
                                     <div class="form form-group">
                                         <label class="control-label" for="fvoOptionDividendRate">METRIC NUMBER</label>
                                         <input type="number"
@@ -473,7 +474,6 @@
                                                ng-model="ctrl.newFairValueForRS.metric" />
                                     </div>
                                 </div>
-
                                 <div class="col-sm-2" ng-show="ctrl.fasOrIrsfExpenseRewrite">
                                     <div class="form form-group">
                                         <label class="control-label" for="newFairValueForRSAccountingStandard">ACCOUNTING STANDARD</label>
@@ -488,7 +488,6 @@
                                         </select>
                                     </div>
                                 </div>
-
                                 <!-- add fair value button for RS -->
                                 <div class="col-sm-1">
                                     <div class="form form-group">
@@ -500,9 +499,7 @@
                                     </div>
                                 </div>
                             </div>
-
                         </div>
-
                         <div class="row" ng-if="ctrl.safeForReadOnly">
                             <!-- DEL btn -->
                             <div class="col-sm-2">
@@ -512,15 +509,12 @@
                                 </div>
                             </div>
                         </div>
-
                         <hr />
-
                         <!-- fair value override grid list for RS -->
                         <grant-list options="ctrl.RSFairValueGridOptions" selectionrowheaderwidth="80" enablerowselection="true"
                                     enableselectall="true" selectedrows="ctrl.selectedRSFairValues"></grant-list>
                     </div>
                 </uib-accordion-group>
-
                 <!-- Forfeiture rate overrides -->
                 <uib-accordion-group class="card card-default" is-open="ctrl.frSection.open">
                     <uib-accordion-heading>
@@ -537,7 +531,6 @@
                                         <date-picker-input input-id="frAsOfDate" input-name="frAsOfDate" is-required="true" date-model="ctrl.newForfeitureRate.asOfDate"></date-picker-input>
                                     </div>
                                 </div>
-
                                 <!-- forfeiture percentage -->
                                 <div class="col-sm-3">
                                     <div class="form form-group">
@@ -553,7 +546,6 @@
                                                ng-model="ctrl.newForfeitureRate.forfeiturePercentage" />
                                     </div>
                                 </div>
-
                                 <!-- Vesting Date -->
                                 <div class="col-sm-3" ng-if="ctrl.grantService.grant.isPerformanceHybridEnabled">
                                     <div class="form form-group">
@@ -561,7 +553,6 @@
                                         <date-picker-input input-id="frVestingDate" input-name="frVestingDate" date-model="ctrl.newForfeitureRate.vestingDate" is-required="true"></date-picker-input>
                                     </div>
                                 </div>
-
                                 <!-- Metric Number -->
                                 <div class="col-sm-2" ng-if="ctrl.grantService.grant.isPerformanceHybridEnabled">
                                     <div class="form form-group">
@@ -578,7 +569,6 @@
                                                ng-model="ctrl.newForfeitureRate.metricNumber" />
                                     </div>
                                 </div>
-
                                 <!-- Add forfeiture rate button -->
                                 <div class="col-sm-1">
                                     <div class="form form-group">
@@ -591,7 +581,6 @@
                                 </div>
                             </div>
                         </div>
-
                         <div class="row" ng-if="ctrl.safeForReadOnly">
                             <!-- DEL btn -->
                             <div class="col-sm-2">
@@ -601,17 +590,12 @@
                                 </div>
                             </div>
                         </div>
-
                         <hr />
-
                         <!-- forfeiture rate override grid list -->
                         <grant-list options="ctrl.forfeitureGridOptions" selectionrowheaderwidth="80" enablerowselection="true"
                                     enableselectall="true" selectedrows="ctrl.selectedForfeitureRates"></grant-list>
-
-
                     </div>
                 </uib-accordion-group>
-
                 <!-- service period overrides-->
                 <uib-accordion-group class="card card-default" is-open="ctrl.spoSection.open">
                     <uib-accordion-heading>
@@ -628,7 +612,6 @@
                                         <date-picker-input input-id="spoAsOfDate" input-name="spoAsOfDate" date-model="ctrl.newServicePeriod.asOfDate" is-required="true"></date-picker-input>
                                     </div>
                                 </div>
-
                                 <!-- Service Period Begin Date-->
                                 <div ng-class="{'col-sm-3': !ctrl.isPerformanceHybridEnabled, 'col-sm-2': ctrl.isPerformanceHybridEnabled}">
                                     <div class="form form-group">
@@ -637,7 +620,6 @@
                                                            is-required="!ctrl.newServicePeriod.recognizeUnamortizedExpenseStraightline" is-disabled="ctrl.newServicePeriod.recognizeUnamortizedExpenseStraightline"></date-picker-input>
                                     </div>
                                 </div>
-
                                 <!-- Service Period End Date -->
                                 <div ng-class="{'col-sm-3': !ctrl.isPerformanceHybridEnabled, 'col-sm-2': ctrl.isPerformanceHybridEnabled}">
                                     <div class="form form-group">
@@ -645,7 +627,6 @@
                                         <date-picker-input input-id="spoEnd" input-name="spoEnd" date-model="ctrl.newServicePeriod.servicePeriodEndDate" is-required="true"></date-picker-input>
                                     </div>
                                 </div>
-
                                 <!-- Vesting Date -->
                                 <div class="col-sm-2" ng-if="ctrl.isPerformanceHybridEnabled">
                                     <div class="form form-group">
@@ -653,7 +634,6 @@
                                         <date-picker-input input-id="spoVestDate" input-name="spoVestDate" date-model="ctrl.newServicePeriod.vestingDate" is-required="true"></date-picker-input>
                                     </div>
                                 </div>
-
                                 <!-- Metric Number -->
                                 <div class="col-sm-2" ng-if="ctrl.isPerformanceHybridEnabled && ctrl.grantService.isPerformanceAward">
                                     <div class="form form-group">
@@ -671,7 +651,6 @@
                                                ng-required="ctrl.isPerformanceHybridEnabled && ctrl.grantService.isPerformanceAward" />
                                     </div>
                                 </div>
-
                                 <!-- Recognize Unamortized Expense Straightline from the As of Date -->
                                 <div class="col-sm-2" ng-if="!ctrl.isPerformanceHybridEnabled">
                                     <div class="form form-group">
@@ -682,7 +661,6 @@
                                         </div>
                                     </div>
                                 </div>
-
                                 <!-- Add Service Period button-->
                                 <div class="col-sm-1">
                                     <div class="form form-group">
@@ -693,9 +671,7 @@
                                     </div>
                                 </div>
                             </div>
-
                         </div>
-
                         <div class="row" ng-if="ctrl.safeForReadOnly">
                             <!-- DEL btn -->
                             <div class="col-sm-2">
@@ -705,16 +681,12 @@
                                 </div>
                             </div>
                         </div>
-
                         <hr />
-
                         <!-- service period override grid list -->
                         <grant-list options="ctrl.servicePeriodOptions" selectionrowheaderwidth="80" enablerowselection="true"
                                     enableselectall="true" selectedrows="ctrl.selectedServicePeriods"></grant-list>
-
                     </div>
                 </uib-accordion-group>
-
                 <!-- termination overrides-->
                 <uib-accordion-group class="card card-default" is-open="ctrl.termOverrides.open" ng-if="ctrl.grantService.grant.terminationOverrides.length">
                     <uib-accordion-heading>
@@ -726,7 +698,10 @@
                             <!-- Termination As of Date -->
                             <div class="col-sm-3">
                                 <div class="form form-group">
-                                    <label class="control-label" for="to-asOfDate-{{::$index}}">As of Date</label>
+                                    <label class="control-label" for="to-asOfDate-{{::$index
+                                            }}">
+                                        As of Date
+                                    </label>
                                     <input class="form-control input-sm" id="to-asOfDate-{{::$index}}" ng-value="x.asOfDate | companyDate" readonly />
                                 </div>
                             </div>

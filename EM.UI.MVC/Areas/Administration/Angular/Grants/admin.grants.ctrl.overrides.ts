@@ -35,6 +35,7 @@
         public fasOrIrsfExpenseRewrite = false;
         public isPerformanceHybridEnabled = false;
 
+        public vestingDateLabel: string = "TRANCHE DATE";
         static readonly $inject = [
             "grantService",
             "$scope",
@@ -54,6 +55,7 @@
         ) {
             this.fasOrIrsfExpenseRewrite = $localStorage.userProfileLocal.fasOrIrsfExpenseRewrite;
             this.isPerformanceHybridEnabled = $localStorage.userProfileLocal.enabledHybridModel;
+            this.vestingDateLabel = this.isPerformanceHybridEnabled ? "VESTING DATE" : "TRANCHE DATE";
             this.setupDataForOverrides();
             // when refresh the page on Overrides tab, need this to listen on when the data is ready.
             this.$scope.$on('grantDataReady', () => this.setupDataForOverrides());
@@ -262,15 +264,14 @@
                 && this.newServicePeriod.asOfDate.getTime() > this.newServicePeriod.vestingDate.getTime()) {
                 this.uiAlertsService.danger("As of Date cannot be greater than Vesting Date");
                 this.validationService.setFormDirty(activeForm);
-            }            
+            }
             else if (this.isPerformanceHybridEnabled && this.grantService.grantLastVestDate
                 && (this.grantService.grantLastVestDate.getTime() < this.newServicePeriod.servicePeriodBeginDate.getTime()
                     || this.grantService.grantLastVestDate.getTime() < this.newServicePeriod.servicePeriodEndDate.getTime())) {
                 this.uiAlertsService.danger("Service Begin or End Date cannot be greater than Last Vest Date");
                 this.validationService.setFormDirty(activeForm);
             }
-            else
-            {
+            else {
                 const newOverrideTime = this.newServicePeriod.asOfDate.getTime();
                 for (let i = 0, j = this.servicePeriodOptions.data.length; i < j; i++) {
                     if (new Date(this.servicePeriodOptions.data[i].asOfDate).getTime() === newOverrideTime) {
@@ -559,7 +560,7 @@
                 },
                 {
                     field: "trancheEndDate",
-                    displayName: "Vesting Date",
+                    displayName: this.vestingDateLabel,
                     enableColumnMenu: false,
                     cellFilter: "companyDate",
                     cellClass: 'grid-align-center',
@@ -576,6 +577,7 @@
                     filterCellFiltered: true,
                     type: "number",
                     minWidth: 100,
+                    visible: this.isPerformanceHybridEnabled
                 },
                 {
                     field: 'accountingStandard',
@@ -752,7 +754,7 @@
                 },
                 {
                     field: "trancheDate",
-                    displayName: "Vesting Date",
+                    displayName: this.vestingDateLabel,
                     enableColumnMenu: false,
                     cellFilter: "companyDate",
                     filterCellFiltered: true,
@@ -769,6 +771,7 @@
                     filterCellFiltered: true,
                     type: "number",
                     minWidth: 100,
+                    visible: this.isPerformanceHybridEnabled
                 },
                 {
                     field: 'accountingStandard',
