@@ -70,13 +70,13 @@
                                 </div>
                             </div>
                             <div class="row" ng-if="ctrl.safeForReadOnly">
-                                <div class="col-sm-2 no-padding-right">
+                                <div class="col-sm-2 no-padding-right" ng-if="ctrl.isPerformanceHybridEnabled">
                                     <div class="form form-group">
                                         <label class="control-label" for="grantDate">VESTING DATE</label>
                                         <date-picker-input input-id="vestingDate" input-name="vestingDate" date-model="ctrl.apf.vestingDate" date-change="forms.apfForm.vestingDate.$setDirty()"></date-picker-input>
                                     </div>
                                 </div>
-                                <div class="col-sm-2 no-padding-right">
+                                <div class="col-sm-2 no-padding-right" ng-if="ctrl.isPerformanceHybridEnabled">
                                     <div class="form form-group">
                                         <label class="control-label" for="grantDate">METRIC NUMBER</label>
                                         <input ng-model="ctrl.apf.metricNumber" class="form-control input-sm" id="metricNumber" name="metricNumber" type="number" element-modifier="inputValModifier" min="0" max="99" min-err-type="notNegative" ng-keypress="ctrl.validatMetricKeyPress($event)" ng-change="forms.apfForm.metricNumber.$setDirty()" />
@@ -215,14 +215,14 @@
                                         </select>
                                     </div>
                                 </div>
-                                <div class="col-sm-2 no-padding-right">
+                                <div class="col-sm-2 no-padding-right" ng-if="ctrl.isPerformanceHybridEnabled">
                                     <div class="form form-group">
                                         <label class="control-label" for="vestingDate">VESTING DATE</label>
                                         <date-picker-input input-id="vestingDate" input-name="vestingDate" date-model="ctrl.evf.vestingDate" date-change="forms.evfForm.vestingDate.$setDirty()"></date-picker-input>
                                     </div>
                                 </div>
 
-                                <div class="col-sm-2 no-padding-right">
+                                <div class="col-sm-2 no-padding-right" ng-if="ctrl.isPerformanceHybridEnabled">
                                     <div class="form form-group">
                                         <label class="control-label" for="metricNumber">METRIC NUMBER</label>
                                         <input ng-model="ctrl.evf.metricNumber" class="form-control input-sm" id="metricNumber" name="metricNumber" type="number" element-modifier="inputValModifier" min="0" max="99" min-err-type="notNegative" ng-keypress="ctrl.validatMetricKeyPress($event)" ng-change="forms.evfForm.metricNumber.$setDirty()" />
@@ -359,14 +359,14 @@
                                             </select>
                                         </div>
                                     </div>
-                                    <div class="col-sm-2 no-padding-right">
+                                    <div class="col-sm-2 no-padding-right" ng-if="ctrl.isPerformanceHybridEnabled">
                                         <div class="form form-group">
                                             <label class="control-label" for="vestingDate">VESTING DATE</label>
                                             <date-picker-input input-id="vestingDate" input-name="vestingDate" date-model="ctrl.epf.vestingDate" date-change="forms.epfForm.vestingDate.$setDirty()"></date-picker-input>
                                         </div>
                                     </div>
 
-                                    <div class="col-sm-2 no-padding-right">
+                                    <div class="col-sm-2 no-padding-right" ng-if="ctrl.isPerformanceHybridEnabled">
                                         <div class="form form-group">
                                             <label class="control-label" for="metricNumber">METRIC NUMBER</label>
                                             <input ng-model="ctrl.epf.metricNumber" class="form-control input-sm" id="metricNumber" name="metricNumber" type="number" element-modifier="inputValModifier" min="0" max="99" min-err-type="notNegative" ng-keypress="ctrl.validatMetricKeyPress($event)" ng-change="forms.epfForm.metricNumber.$setDirty()" />
@@ -506,13 +506,13 @@
                                     </div>
                                 </div>
                                 <div class="row" ng-if="ctrl.safeForReadOnly">
-                                    <div class="col-sm-2">
+                                    <div class="col-sm-2" ng-if="ctrl.isPerformanceHybridEnabled">
                                         <div class="form form-group">
                                             <label class="control-label" for="cycleDate">VESTING DATE</label>
                                             <date-picker-input input-id="cycleDate" input-name="cycleDate" is-required="false" date-model="ctrl.performanceFlag.cycleDate"></date-picker-input>
                                         </div>
                                     </div>
-                                    <div class="col-sm-2">
+                                    <div class="col-sm-2" ng-if="ctrl.isPerformanceHybridEnabled">
                                         <div class="form form-group">
                                             <label class="control-label" for="metric">METRIC NUMBER</label>
                                             <input class="form-control input-sm" name="metricNumber" id="metricNumber" element-modifier="inputValModifier" type="number" min="0" max="99" min-err-type="notNegative" ng-keypress="ctrl.validatMetricKeyPress($event)"

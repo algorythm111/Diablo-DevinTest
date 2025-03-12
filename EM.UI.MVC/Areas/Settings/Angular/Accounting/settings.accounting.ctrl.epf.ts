@@ -16,6 +16,7 @@
         vm.filterPopupTitle = "Participant Attributes";
         vm.accountingOptions = {};
         vm.planList = [];
+        vm.isPerformanceHybridEnabled = $localStorage.userProfileLocal.enabledHybridModel;
 
         vm.isTabReadOnly = () => {
             return accountingSvc.accessRestrictionConfigurations.readonlyGroups.includes(accessRestrictionGroupComponents.AccountingPerformanceSettings);
@@ -77,15 +78,15 @@
                     field: 'grantDate', displayName: 'Grant Date', enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', filterCellFiltered: true, type: 'date', enableCellEdit: vm.safeForReadOnly, cellClass: 'grid-align-center',
                     editableCellTemplate:
                         "<div><form name=\"inputForm\">" +
-                            "<date-picker-inline-edit input-id=\"grantDate\" input-name=\"grantDate\" date-model=\"MODEL_COL_FIELD\"></date-picker-inline-edit>"+
-                            "</form></div>"
+                        "<date-picker-inline-edit input-id=\"grantDate\" input-name=\"grantDate\" date-model=\"MODEL_COL_FIELD\"></date-picker-inline-edit>" +
+                        "</form></div>"
                 },
                 {
                     field: 'asOfDate', displayName: 'As Of Date', enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', filterCellFiltered: true, type: 'date', enableCellEdit: vm.safeForReadOnly, cellClass: 'grid-align-center',
                     editableCellTemplate:
                         "<div><form name=\"inputForm\">" +
-                            "<date-picker-inline-edit input-id=\"asOfDate\" input-name=\"asOfDate\" date-model=\"MODEL_COL_FIELD\"></date-picker-inline-edit>"+
-                            "</form></div>"
+                        "<date-picker-inline-edit input-id=\"asOfDate\" input-name=\"asOfDate\" date-model=\"MODEL_COL_FIELD\"></date-picker-inline-edit>" +
+                        "</form></div>"
                 },
                 { field: 'awardNumber', displayName: 'Award Number', enableColumnMenu: false, enableCellEdit: vm.safeForReadOnly },
                 { field: 'performanceFactor', displayName: 'EPS Performance Factor', enableColumnMenu: false, enableCellEdit: vm.safeForReadOnly },
@@ -93,26 +94,31 @@
                     field: 'planName', displayName: 'Plan', enableColumnMenu: false, enableCellEdit: vm.safeForReadOnly, cellFilter: 'emptySelectFilter',
                     editableCellTemplate: "<div>" +
                         "<form name=\"inputForm\">" +
-                            "<select ng-class=\"'colt' + col.uid\" ui-grid-edit-dropdown ng-model=\"row.entity.plan\" ng-change=\"MODEL_COL_FIELD=row.entity.plan\"" +
-                                "ng-options=\"field.id as field.value CUSTOM_FILTERS " +
-                                "for field in editDropdownOptionsArray\">" +
-                            "</select>" +
+                        "<select ng-class=\"'colt' + col.uid\" ui-grid-edit-dropdown ng-model=\"row.entity.plan\" ng-change=\"MODEL_COL_FIELD=row.entity.plan\"" +
+                        "ng-options=\"field.id as field.value CUSTOM_FILTERS " +
+                        "for field in editDropdownOptionsArray\">" +
+                        "</select>" +
                         "</form>" +
-                    "</div>",
+                        "</div>",
                     editDropdownOptionsFunction: vm.getPlanListOptions, filter: { type: 'select' }
                 },
                 {
                     field: 'grantPackageCode', displayName: 'Grant Package Code', enableColumnMenu: false, enableCellEdit: vm.safeForReadOnly, cellFilter: 'emptySelectFilter',
                     editableCellTemplate: "<div>" +
-                    "<form name=\"inputForm\">" +
+                        "<form name=\"inputForm\">" +
                         "<select ng-class=\"'colt' + col.uid\" ui-grid-edit-dropdown ng-model=\"row.entity.grantPackageCodeId\" ng-change=\"MODEL_COL_FIELD=row.entity.grantPackageCodeId\" " +
-                            "ng-options=\"field.id as field.value CUSTOM_FILTERS " +
-                            "for field in editDropdownOptionsArray\">" +
+                        "ng-options=\"field.id as field.value CUSTOM_FILTERS " +
+                        "for field in editDropdownOptionsArray\">" +
                         "</select>" +
-                    "</form>" +
-                "</div>",
+                        "</form>" +
+                        "</div>",
                     editDropdownOptionsFunction: vm.getGrantPackageCodeListOptions, filter: { type: 'select' }
-                },
+                }
+            ]
+        };
+
+        if (vm.isPerformanceHybridEnabled) {
+            vm.gridOptions.columnDefs.push(
                 {
                     field: 'vestingDate', displayName: 'Vesting Date', filterCellFiltered: true, enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', type: 'date', enableCellEdit: vm.safeForReadOnly, cellClass: 'grid-align-center',
                     editableCellTemplate:
@@ -123,23 +129,26 @@
                         '</form>' +
                         '</div>'
                 },
-                { field: 'metricNumber', displayName: 'Metric Number', enableColumnMenu: false, enableCellEdit: vm.safeForReadOnly, width: 130, type: 'number' },
-                {
-                    field: 'participantAttribute', displayName: 'Participant Attribute', enableColumnMenu: false, enableCellEdit: false, cellClass: 'grid-align-center', width: 160,
-                    cellTemplate: vm.safeForReadOnly ?
-                            `<button type="button" class="btn btn-primary btn-sm" ng-click="grid.appScope.vm.rowActionFn(row.entity.id, true)">
-                                 <span class="glyphicon glyphicon-pencil" aria-hidden="true"></span>
-                            </button>
-                            <button type="button" class="btn btn-secondary btn-sm" ng-click="grid.appScope.vm.rowActionFn(row.entity.id, false)">
-                                 <span class="glyphicon glyphicon-eye-open" aria-hidden="true"></span>
-                            </button>` :
-                            `<button type="button" class="btn btn-secondary btn-sm" ng-click="grid.appScope.vm.rowActionFn(row.entity.id, false)">
-                                 <span class="glyphicon glyphicon-eye-open" aria-hidden="true"></span>
-                            </button>`,
-                    enableFiltering: false
-                }
-            ]
-        };
+                { field: 'metricNumber', displayName: 'Metric Number', enableColumnMenu: false, enableCellEdit: vm.safeForReadOnly, width: 130, type: 'number' }
+            );
+        }
+
+        vm.gridOptions.columnDefs.push(
+            {
+                field: 'participantAttribute', displayName: 'Participant Attribute', enableColumnMenu: false, enableCellEdit: false, cellClass: 'grid-align-center', width: 160,
+                cellTemplate: vm.safeForReadOnly ?
+                    `<button type="button" class="btn btn-primary btn-sm" ng-click="grid.appScope.vm.rowActionFn(row.entity.id, true)">
+                         <span class="glyphicon glyphicon-pencil" aria-hidden="true"></span>
+                    </button>
+                    <button type="button" class="btn btn-secondary btn-sm" ng-click="grid.appScope.vm.rowActionFn(row.entity.id, false)">
+                         <span class="glyphicon glyphicon-eye-open" aria-hidden="true"></span>
+                    </button>` :
+                    `<button type="button" class="btn btn-secondary btn-sm" ng-click="grid.appScope.vm.rowActionFn(row.entity.id, false)">
+                         <span class="glyphicon glyphicon-eye-open" aria-hidden="true"></span>
+                    </button>`,
+                enableFiltering: false
+            }
+        );
 
         vm.openPAEditModal = function (id, canEdit) {
             var record = vm.epfs.find(record => record.id === id);
@@ -358,8 +367,8 @@
             var dataPromise = accountingSvc.getExpectedPerformanceFactorsPromise();
             dataPromise.then(function (data) {
                 data.forEach(function (item) {
-                    item.asOfDate = new Date(item.asOfDate);
-                    item.grantDate = new Date(item.grantDate);
+                    item.asOfDate = item.asOfDate ? new Date(item.asOfDate) : "";
+                    item.grantDate = item.grantDate ? new Date(item.grantDate) : "";
                     item.vestingDate = item.vestingDate ? new Date(item.vestingDate) : "";
                 });
                 vm.gridOptions.data = data;
