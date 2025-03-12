@@ -1,11 +1,11 @@
 ﻿using Datadog.Trace.Annotations;
+using EM.BusinessLogic.Awards;
 using EM.BusinessLogic.BulkAccountingUpdate.Override;
 using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Features.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.Entities.Awards;
-using EM.Entities.Helpers;
 using EM.Entities.Results;
 using EM.Utilities.Extensions;
 using LinqKit;
@@ -14,6 +14,8 @@ using System.Collections.Generic;
 using System.Data.Entity;
 using System.Linq;
 using System.Threading.Tasks;
+using EM.Entities.Helpers;
+using EM.BusinessLogic.Awards.Helpers;
 
 namespace EM.Entities.Repositories
 {
@@ -111,65 +113,133 @@ namespace EM.Entities.Repositories
         [Trace]
         public async Task<IList<ServicePeriod>> GetServicePeriodOverridesAsync(long companyId, long[] awardIds, long[] optionIds)
         {
-            var isPerformanceHybridModelFeatureEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.PerformanceHybridModel, companyId).Enabled;
-            var optionEntities = await context.BS__EMS_OPTION_GRANTS
+            var isPerformanceHybridModelFeatureEnabled = _featureRepository
+                .IsFeatureEnabled(FeatureCode.PerformanceHybridModel, companyId).Enabled;
+
+            var optionEntities = await GetOptionEntitiesAsync(companyId, optionIds, isPerformanceHybridModelFeatureEnabled);
+            var awardEntities = await GetAwardEntitiesAsync(companyId, awardIds, isPerformanceHybridModelFeatureEnabled);
+
+            optionEntities.AddRange(awardEntities);
+
+            return optionEntities
+                .OrderBy(x => x.GrantNumber)
+                .ThenBy(x => x.AsOfDate)
+                .ToList();
+        }
+
+        /// <summary>
+        /// Gets the option entities for service period overrides
+        /// </summary>
+        /// <param name="companyId"></param>
+        /// <param name="optionIds"></param>
+        /// <param name="isPerformanceHybridModelFeatureEnabled"></param>
+        /// <returns></returns>
+        [Trace]
+        private async Task<List<ServicePeriod>> GetOptionEntitiesAsync(long companyId, long[] optionIds, bool isPerformanceHybridModelFeatureEnabled) {
+            return await context.BS__EMS_OPTION_GRANTS
                 .AsNoTracking()
                 .AsExpandable()
                 .Where(optionGrant => optionGrant.COMPANYID == companyId && optionIds.Contains((long)optionGrant.GRANTID))
                  .LeftJoin(context.EMS_SERVICE_PERIOD_OVERRIDES.Where(servicePeriodOverride => servicePeriodOverride.AWARDTYPE.ToUpper().Equals(AWARDTYPE_OPTION)), Option => Option.GRANTID, Override => Override.AWARDID,
                     (Option, Override) => new { Option, Override }
                 )
-                 .Select(servicePeriod => new ServicePeriod
-                 {
-                     OptionId = (long)servicePeriod.Option.GRANTID,
-                     OverrideId = (long)servicePeriod.Override.SERVICEPERIODOVERRIDEID,
-                     FirstName = servicePeriod.Option.EMS_EQUITYHOLDER.FIRSTNAME,
-                     MiddleName = servicePeriod.Option.EMS_EQUITYHOLDER.MIDDLENAME,
-                     LastName = servicePeriod.Option.EMS_EQUITYHOLDER.LASTNAME,
-                     OwnerName = servicePeriod.Option.EMS_EQUITYHOLDER.OWNERNAME,
-                     EquityHolderCode = servicePeriod.Option.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
-                     GrantNumber = servicePeriod.Option.GRANTNUMBER,
-                     AsOfDate = servicePeriod.Override.ASOFDATE,
-                     BeginDate = servicePeriod.Override.SERVICEPERIODBEGINDATE,
-                     EndDate = servicePeriod.Override.SERVICEPERIODENDDATE,
-                     UnamortizedExpense = !isPerformanceHybridModelFeatureEnabled ? servicePeriod.Override.RECOGNIZEUNAMTEXP : null,
-                     VestingDate = isPerformanceHybridModelFeatureEnabled ? servicePeriod.Override.VestingDate : null,
-                     MetricNumber = isPerformanceHybridModelFeatureEnabled ? servicePeriod.Override.MetricNumber : null,
-                     GrantTypeCode = servicePeriod.Option.OPTIONTYPECODE
-                 })
-                 .ToListAsync();
-
-
-            var awardEntities = context.EMS_RS_AWARDS
-                .AsNoTracking()
-                .AsExpandable()
-                 .Where(rsAward => rsAward.COMPANYID == companyId && awardIds.Contains((long)rsAward.RSAWARDID))
-                 .LeftJoin(context.EMS_SERVICE_PERIOD_OVERRIDES.Where(servicePeriodOverride => servicePeriodOverride.AWARDTYPE.ToUpper().Equals(AWARDTYPE_RESTRICTION)), Award => Award.RSAWARDID, Override => Override.AWARDID,
-                    (Award, Override) => new { Award, Override }
-                )
                 .Select(servicePeriod => new ServicePeriod
                 {
-                    AwardId = (long)servicePeriod.Award.RSAWARDID,
+                    OptionId = (long)servicePeriod.Option.GRANTID,
                     OverrideId = (long)servicePeriod.Override.SERVICEPERIODOVERRIDEID,
-                    FirstName = servicePeriod.Award.EMS_EQUITYHOLDER.FIRSTNAME,
-                    MiddleName = servicePeriod.Award.EMS_EQUITYHOLDER.MIDDLENAME,
-                    LastName = servicePeriod.Award.EMS_EQUITYHOLDER.LASTNAME,
-                    OwnerName = servicePeriod.Award.EMS_EQUITYHOLDER.OWNERNAME,
-                    EquityHolderCode = servicePeriod.Award.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
-                    GrantNumber = servicePeriod.Award.AWARDNUMBER,
+                    FirstName = servicePeriod.Option.EMS_EQUITYHOLDER.FIRSTNAME,
+                    MiddleName = servicePeriod.Option.EMS_EQUITYHOLDER.MIDDLENAME,
+                    LastName = servicePeriod.Option.EMS_EQUITYHOLDER.LASTNAME,
+                    OwnerName = servicePeriod.Option.EMS_EQUITYHOLDER.OWNERNAME,
+                    EquityHolderCode = servicePeriod.Option.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
+                    GrantNumber = servicePeriod.Option.GRANTNUMBER,
                     AsOfDate = servicePeriod.Override.ASOFDATE,
                     BeginDate = servicePeriod.Override.SERVICEPERIODBEGINDATE,
                     EndDate = servicePeriod.Override.SERVICEPERIODENDDATE,
                     UnamortizedExpense = !isPerformanceHybridModelFeatureEnabled ? servicePeriod.Override.RECOGNIZEUNAMTEXP : null,
                     VestingDate = isPerformanceHybridModelFeatureEnabled ? servicePeriod.Override.VestingDate : null,
                     MetricNumber = isPerformanceHybridModelFeatureEnabled ? servicePeriod.Override.MetricNumber : null,
-                    GrantTypeCode = servicePeriod.Award.RESTRICTEDSTOCKTYPECODE
-                });
+                    GrantTypeCode = servicePeriod.Option.OPTIONTYPECODE
+                })
+                .ToListAsync();
+        }
 
+        /// <summary>
+        /// Gets the award entities for service period overrides
+        /// </summary>
+        /// <param name="companyId"></param>
+        /// <param name="awardIds"></param>
+        /// <param name="isPerformanceHybridModelFeatureEnabled"></param>
+        /// <returns></returns>
+        [Trace]
+        private async Task<List<ServicePeriod>> GetAwardEntitiesAsync(long companyId, long[] awardIds, bool isPerformanceHybridModelFeatureEnabled)
+        {
+            var awardTranslator = new AwardEnumTranslator();
+            var awardOptionFactory = new AwardOptionFactory();
 
-            optionEntities.AddRange(awardEntities);
+            var awardData = await context.EMS_RS_AWARDS
+                .AsNoTracking()
+                .AsExpandable()
+                .Where(rsAward => rsAward.COMPANYID == companyId && awardIds.Contains((long)rsAward.RSAWARDID))
+                .LeftJoin(context.EMS_SERVICE_PERIOD_OVERRIDES
+                    .Where(servicePeriodOverride => servicePeriodOverride.AWARDTYPE.ToUpper().Equals(AWARDTYPE_RESTRICTION)),
+                    Award => Award.RSAWARDID, Override => Override.AWARDID,
+                    (Award, Override) => new { Award, Override })
+                .Select(servicePeriod => new
+                {
+                    servicePeriod.Award.RSAWARDID,
+                    servicePeriod.Override.SERVICEPERIODOVERRIDEID,
+                    servicePeriod.Award.EMS_EQUITYHOLDER.FIRSTNAME,
+                    servicePeriod.Award.EMS_EQUITYHOLDER.MIDDLENAME,
+                    servicePeriod.Award.EMS_EQUITYHOLDER.LASTNAME,
+                    servicePeriod.Award.EMS_EQUITYHOLDER.OWNERNAME,
+                    servicePeriod.Award.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
+                    servicePeriod.Award.AWARDNUMBER,
+                    servicePeriod.Override.ASOFDATE,
+                    servicePeriod.Override.SERVICEPERIODBEGINDATE,
+                    servicePeriod.Override.SERVICEPERIODENDDATE,
+                    servicePeriod.Override.MetricNumber,
+                    servicePeriod.Award.PERFAWARDTYPEID,
+                    UNAMORTIZEDEXPENSE = !isPerformanceHybridModelFeatureEnabled ? servicePeriod.Override.RECOGNIZEUNAMTEXP : null,
+                    VESTINGDATE = isPerformanceHybridModelFeatureEnabled ? servicePeriod.Override.VestingDate : null,
+                    servicePeriod.Award.RESTRICTEDSTOCKTYPECODE,
+                    AUTOGENERATED = context.EMS_PERF_SCHEDULES.Where(y => y.PERFSCHEDULEID == servicePeriod.Award.PERFSCHEDULEID).Max(y => y.AUTOGENERATED).ToUpper().Equals("Y"),
+                    ISHYBRIDMODEL = context.EMS_PERF_SCHEDULES.Where(y => y.PERFSCHEDULEID == servicePeriod.Award.PERFSCHEDULEID).Max(y => y.HYBRIDMODEL).ToUpper().Equals("Y")
+                })
+                .ToListAsync();
 
-            return optionEntities.OrderBy(x => x.GrantNumber).ThenBy(x => x.AsOfDate).ToList();
+            List<ServicePeriod> servicePeriods = new List<ServicePeriod>();
+            foreach (var servicePeriod in awardData)
+            {
+                var perfAwardType = awardTranslator.TranslatePerformanceAwardType((int)servicePeriod.PERFAWARDTYPEID);
+                var awardType = awardTranslator.TranslateBankingToHybridAwardType(
+                             awardOptionFactory.Construct(awardTranslator.TranslateAwardType(servicePeriod.RESTRICTEDSTOCKTYPECODE),
+                                                    perfAwardType,
+                                                    servicePeriod.AUTOGENERATED).AwardType,
+                    servicePeriod.ISHYBRIDMODEL, isPerformanceHybridModelFeatureEnabled);
+                var servicePeriodEntity = new ServicePeriod
+                {
+                    AwardId = (long)servicePeriod.RSAWARDID,
+                    OverrideId = (long)servicePeriod.SERVICEPERIODOVERRIDEID,
+                    FirstName = servicePeriod.FIRSTNAME,
+                    MiddleName = servicePeriod.MIDDLENAME,
+                    LastName = servicePeriod.LASTNAME,
+                    OwnerName = servicePeriod.OWNERNAME,
+                    EquityHolderCode = servicePeriod.EQUITYHOLDERCODE,
+                    GrantNumber = servicePeriod.AWARDNUMBER,
+                    AsOfDate = servicePeriod.ASOFDATE,
+                    BeginDate = servicePeriod.SERVICEPERIODBEGINDATE,
+                    EndDate = servicePeriod.SERVICEPERIODENDDATE,
+                    UnamortizedExpense = servicePeriod.UNAMORTIZEDEXPENSE,
+                    VestingDate =servicePeriod.VESTINGDATE,
+                    MetricNumber = isPerformanceHybridModelFeatureEnabled && awardType.IsPerformanceHybridGrant() ? (short?)servicePeriod.MetricNumber : null,
+                    GrantTypeCode = servicePeriod.RESTRICTEDSTOCKTYPECODE
+                };
+
+                servicePeriods.Add(servicePeriodEntity);
+            }
+
+            return servicePeriods;
         }
 
         /// <inheritdoc cref="IServicePeriodOverrideRepository.DeleteServicePeriodOverridesAsync"/>
