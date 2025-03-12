@@ -2,7 +2,6 @@
 using EM.BusinessLogic.Awards.Enums;
 using System.Collections.Generic;
 using System.Linq;
-using System.Linq;
 
 namespace EM.BusinessLogic.Awards.Helpers
 {
