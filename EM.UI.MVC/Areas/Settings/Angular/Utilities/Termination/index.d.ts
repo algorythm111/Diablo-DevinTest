@@ -4,7 +4,7 @@ interface ITerminationRule {
     qualifications: Qualification[];
     terminationReason: LookupValue;
     awardTypes: string[];
-    terminationAction: number;
+    terminationAction: string;
 }
 
 interface ITerminationRuleOptions {
@@ -57,7 +57,8 @@ interface ProrationSettings {
 
 interface Qualification {
     criterias?: Criteria[];
-    terminationAction: number;
+    terminationAction: string;
+    expression?: string;
 }
 
 interface Criteria {
@@ -65,10 +66,8 @@ interface Criteria {
     valueNumber?: number;
     valueText?: string;
     typeRange?: string;
-    selectedType?: string;
-    fromDate?: string;
-    toDate?: string;
+    fromDate?: Date | string;
+    toDate?: Date | string;
     selectedItem?: string | number;
-    date?: string;
     logic?: string;
 }

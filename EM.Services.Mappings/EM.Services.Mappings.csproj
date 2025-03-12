@@ -229,6 +229,7 @@
     <Compile Include="FromDTO\Dividend\FromDividendDTOProfile.cs" />
     <Compile Include="FromDTO\Dividend\FromDividendTransactionDTOProfile.cs" />
     <Compile Include="FromDTO\Dividend\ReverseDividendEnumMapping.cs" />
+    <Compile Include="FromDTO\Termination\FromQualificationDTOProfile.cs" />
     <Compile Include="FromDTO\Termination\FromTerminationRuleDTOProfile.cs" />
     <Compile Include="FromDTO\Termination\FromTerminationRuleOptionsDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\ToBulkAccountingDTOProfile.cs" />
@@ -237,6 +238,7 @@
     <Compile Include="ToDTO\BulkAccountingUpdate\Override\ToForfeitureRateOverrideDTOProfile.cs" />
     <Compile Include="ToDTO\BulkAccountingUpdate\Override\ToBulkGrantInfoDTOProfile.cs" />
     <Compile Include="ToDTO\BulkAccountingUpdate\Override\ToCancellationExpenseTreatmentDTOProfile.cs" />
+    <Compile Include="ToDTO\BulkAccountingUpdate\Override\ToFairValueDTOProfile.cs" />
     <Compile Include="ToDTO\BulkAccountingUpdate\Override\ToServicePeriodDTOProfile.cs" />
     <Compile Include="ToDTO\Connectors\ToTransferErrorRowsDTOProfile.cs" />
     <Compile Include="ToDTO\CustomImports\ToCustomImportLayoutDTOProfile.cs" />
@@ -957,6 +959,7 @@
     <Compile Include="ToDTO\Taxes\ToTaxItemTransactionsDTOProfile.cs" />
     <Compile Include="ToDTO\Taxes\ToTaxPaymentConfigurationDTOProfile.cs" />
     <Compile Include="ToDTO\Taxes\ToTaxWithholdingDTOProfile.cs" />
+    <Compile Include="ToDTO\Termination\ToQualificationDTOProfile.cs" />
     <Compile Include="ToDTO\Termination\ToTerminationRuleDTOProfile.cs" />
     <Compile Include="ToDTO\Termination\ToTerminationRuleOptionsDTOProfile.cs" />
     <Compile Include="ToDTO\ToEquityHolderLongShareDTOProfile.cs" />

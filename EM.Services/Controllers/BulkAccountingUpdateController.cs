@@ -17,7 +17,7 @@ using EM.DTO.Awards;
 using EM.DTO.BulkAccountingUpdate;
 using EM.DTO.BulkAccountingUpdate.Override;
 using EM.DTO.BulkAccountingUpdate.Override.ExpenseOverride;
-using EM.DTO.BulkAccountingUpdate.Override.ForfeitureRateOverride;
+using EM.DTO.BulkAccountingUpdate.Override.FairValueOverride;
 using EM.DTO.Common;
 using EM.DTO.Equityholders;
 using EM.Services.Attributes;
@@ -282,7 +282,7 @@ namespace EM.Services.Controllers
         public async Task<HttpResponseMessage> DeleteServicePeriodOverridesAsync([FromBody] long[] overrideIds)
         {
             var deleteServicePeriodResult = await _bulkAccountingUpdateService.DeleteServicePeriodOverridesAsync(overrideIds, SessionVars.CompanyID);
-            return CreateResponseFromResult(deleteServicePeriodResult); 
+            return CreateResponseFromResult(deleteServicePeriodResult);
         }
         /// <summary>
         /// Get all cancellation expense treatment data based on company, awards, and options And return to client.
@@ -421,6 +421,24 @@ namespace EM.Services.Controllers
             var deleteExpenseOverrides = Mapper.Map<IList<BulkExpenseOverrideDelete>>(deleteExpenseOverridesDTO);
             var deleteExpenseOverrideResult = await _bulkAccountingUpdateService.DeleteExpenseOverridesAsync(deleteExpenseOverrides, SessionVars.CompanyID);
             return CreateResponseFromResult(deleteExpenseOverrideResult);
+        }
+
+        [HttpPost]
+        [Route("FairValueOverridesList")]
+        [ResponseType(typeof(MetaData<IList<FairValueOverrideDTO>>))]
+        [Trace]
+        public async Task<HttpResponseMessage> GetFairValueOverridesAsync([FromBody] OverrideRequest request)
+        {
+            var awardIds = request.AwardIds.ToArray();
+            var optionIds = request.OptionIds.ToArray();
+
+            var fairValueOverrides = await _bulkAccountingUpdateService.GetFairValueOverridesAsync(SessionVars.CompanyID, awardIds, optionIds);
+            var fairValueOverridesAsResponse = Mapper.Map<IList<FairValueOverrideDTO>>(fairValueOverrides);
+
+            _maskingHelper.FetchConfiguration(SessionVars.CompanyID, SessionVars.UserID);
+            _maskingHelper.Mask(fairValueOverridesAsResponse);
+
+            return Request.CreateResponseMessage(fairValueOverridesAsResponse);
         }
     }
 }

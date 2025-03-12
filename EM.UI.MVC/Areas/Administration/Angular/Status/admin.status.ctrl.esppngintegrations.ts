@@ -152,8 +152,9 @@
                 var ticker = result.ticker;
                 var selectedFileType = result.selectedFileType;
                 var asOfDate = result.asOfDate;
+                var includeCorrection = result.includeCorrection;
 
-                var exportPromise = vm.gateway.esppNGIntegrationScheduleExport(selectedFileType.connectorCompanyFileId, asOfDate, exportType, purchaseDate, ticker);
+                var exportPromise = vm.gateway.esppNGIntegrationScheduleExport(selectedFileType.connectorCompanyFileId, asOfDate, exportType, purchaseDate, ticker, includeCorrection);
 
                 exportPromise.then(function (result) {
                     uiAlertsService.success('Successfully Scheduled ESPP Purchase export. Please, refresh the page to update the list.');

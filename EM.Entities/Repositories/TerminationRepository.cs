@@ -15,6 +15,7 @@ using EM.Entities.Enums;
 using EM.Entities.Helpers;
 using EM.Entities.Results;
 using EM.Entities.Termination;
+using EM.Utilities.Extensions;
 using LinqKit;
 
 namespace EM.Entities.Repositories
@@ -112,7 +113,7 @@ namespace EM.Entities.Repositories
                     return ResultErrorFactory.GetErrorResult("Termination rule with the same award type, plan, and termination reason already exists.");
                 }
 
-                if(!await context.BS__LOOKUP_VALUES.AnyAsync(x => x.COMPANYID == companyId && x.LOOKUPID == termReasonId && x.LOOKUPCATEGORYID == (int)LookupCategory.TerminationReason))
+                if (!await context.BS__LOOKUP_VALUES.AnyAsync(x => x.COMPANYID == companyId && x.LOOKUPID == termReasonId && x.LOOKUPCATEGORYID == (int)LookupCategory.TerminationReason))
                 {
                     return ResultErrorFactory.GetErrorResult("The termination reason you selected is invalid.");
                 }
@@ -136,21 +137,22 @@ namespace EM.Entities.Repositories
                     };
                     context.EMS_TERM_RULE.Add(entity);
                 }
-                
+
                 entity.TERMREASONLOOKUPID = termReasonId;
+                entity.TERMINATIONACTION = model.TerminationAction;
                 entity.LASTMODDATETIME = DateTime.Now;
                 entity.LASTMODUSERID = userId;
 
                 // Update many-to-many relationships
-                UpdateAwardTypes(entity, model);
-                await UpdatePlans(entity, model, ct);
+                UpdateQualifications(entity, model);
 
-                // verify
+                UpdateAwardTypes(entity, model);
                 if (entity.AwardTypes.Count == 0)
                 {
                     return ResultErrorFactory.GetErrorResult("Termination rule must be associated with an award type.");
                 }
 
+                await UpdatePlans(entity, model, ct);
                 if (entity.Plans.Count == 0)
                 {
                     return ResultErrorFactory.GetErrorResult("Termination rule must be associated with a plan.");
@@ -161,6 +163,26 @@ namespace EM.Entities.Repositories
 
                 return new SaveResult(recordsChanged, (int)entity.TERMRULEID);
             }
+        }
+
+        [Trace]
+        private void UpdateQualifications(EMS_TERM_RULE entity, TerminationRule model)
+        {
+            var entitiesToAdd = model.Qualifications.Select((x, i) => new EMS_TERM_RULE_QLF()
+            {
+                EMS_TERM_RULE = entity,
+                SORTORDER = i,
+                EXPRESSION = x.Expression,
+                TERMINATIONACTION = x.TerminationAction?.Substring(0, 1).ToUpper(),
+            });
+
+            // delete all qualifications
+            foreach (var q in entity.Qualifications.ToList())
+            {
+                context.Entry(q).State = EntityState.Deleted;
+            }
+
+            entity.Qualifications.AddRange(entitiesToAdd);
         }
 
         [Trace]
@@ -224,7 +246,7 @@ namespace EM.Entities.Repositories
                 }
             }
         }
-        
+
         [Trace]
         private IQueryable<TerminationRule> QueryTerminationRules(int companyId, long? terminationRuleId = null)
         {
@@ -240,6 +262,7 @@ namespace EM.Entities.Repositories
                 .Select(x => new TerminationRule()
                 {
                     Id = (int)x.TERMRULEID,
+                    TerminationAction = x.TERMINATIONACTION,
                     AwardTypes = x.AwardTypes.Select(y => awardTypeSelector.Invoke(y.AWARDTYPECODE).Value).ToList(),
                     Plans = x.Plans.OrderBy(y => y.BS__EMS_STOCK_OPTION_PLAN.SEQUENCENUM).Select(y => new LookupValueDomain()
                     {
@@ -253,6 +276,11 @@ namespace EM.Entities.Repositories
                         Value = x.BS__LOOKUP_VALUE.VALUE,
                         Description = x.BS__LOOKUP_VALUE.DESCRIPTION
                     },
+                    Qualifications = x.Qualifications.OrderBy(y => y.SORTORDER).Select(y => new Qualification()
+                    {
+                        Expression = y.EXPRESSION,
+                        TerminationAction = y.TERMINATIONACTION,
+                    }).ToList(),
                 }).OrderBy(x => x.Id);
 
             return query;

@@ -30,6 +30,9 @@ namespace EM.Entities.Equityholders.Configurations
             Property(e => e.LASTMODUSERID)
                 .HasPrecision(38, 0);
 
+            Property(e => e.TAXGROUPLOOKUPID)
+              .HasPrecision(38, 0);
+
             Property(e => e.EQUITYHOLDERCODE)
                 .IsUnicode(false);
 

@@ -961,23 +961,6 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        public List<DateSensitivePrimitive> GetTaxGroupHistory(int equityHolderId, int companyId)
-        {
-            var entities = context.EMS_EQUITYHOLDER_DATA
-                .Where(x => x.EQUITYHOLDERID == equityHolderId && x.EMS_EQUITYHOLDER.COMPANYID == companyId)
-                .OrderBy(x => x.ASOFDATE)
-                .Select(x => new DateSensitivePrimitive()
-                {
-                    Identifier = x.TaxGroup.VALUE ?? "",
-                    Value = x.TaxGroup.VALUE ?? "",
-                    AsOfDate = x.ASOFDATE,
-                });
-
-            var items = entities.ToList();
-            return CondenseAsOfPrimitives(items);
-        }
-
-        [Trace]
         public List<DateSensitivePrimitive> GetHomeCountryHistory(int equityHolderId, int companyId)
         {
             var entities = context.EMS_EQUITYHOLDER_DATA.Where(x => x.EQUITYHOLDERID == equityHolderId && x.EMS_EQUITYHOLDER.COMPANYID == companyId).Select(x => new
@@ -3209,13 +3192,14 @@ namespace EM.Entities.Repositories
 
             context.EMS_OPT_TERM_OVR.RemoveRange(entitiesToDelete);
 
+            PlanEnumTranslator planEnumTranslator = new PlanEnumTranslator();
             var entitiesToAdd = equityHolder.TerminationOverrides
                 .Where(x => x.AwardType.IsOptionGrant())
                 .Select(x => new EMS_OPT_TERM_OVR()
                 {
                     ASOFDATE = equityHolder.EquityHolderCompanyInfo.StatusAsOf.Date,
                     GRANTID = x.Id,
-                    ACCELVEST = x.AccelerateVesting ? "Y" : "N",
+                    TERMINATIONACTION = x.TerminationAction.HasValue ? planEnumTranslator.TranslateTerminationAction(x.TerminationAction.Value) : null,
                     EXPIRATIONDATE = x.OptionExpirationDate.HasValue ? x.OptionExpirationDate.Value.Date : default,
                     SHARESCANCELLED = x.SharesToCancel,
                     TERMINATIONTYPELOOKUPID = equityHolder.EquityHolderCompanyInfo.TerminationTypeId.Value,
@@ -3235,17 +3219,21 @@ namespace EM.Entities.Repositories
 
             context.EMS_RS_TERM_OVR.RemoveRange(entitiesToDelete);
 
+            PlanEnumTranslator planEnumTranslator = new PlanEnumTranslator();
             var entitiesToAdd = equityHolder.TerminationOverrides
                 .Where(x => x.AwardType.IsRestrictedAward())
-                .Select(x => new EMS_RS_TERM_OVR()
+                .Select(x =>
                 {
-                    ASOFDATE = equityHolder.EquityHolderCompanyInfo.StatusAsOf.Date,
-                    RSAWARDID = x.Id,
-                    ACCELVEST = x.AccelerateVesting ? "Y" : "N",
-                    SHARESCANCELLED = x.SharesToCancel,
-                    TERMINATIONTYPELOOKUPID = equityHolder.EquityHolderCompanyInfo.TerminationTypeId.Value,
-                    LASTMODDATETIME = DateTime.Now,
-                    LASTMODUSERID = userId,
+                    return new EMS_RS_TERM_OVR()
+                    {
+                        ASOFDATE = equityHolder.EquityHolderCompanyInfo.StatusAsOf.Date,
+                        RSAWARDID = x.Id,
+                        TERMINATIONACTION = x.TerminationAction.HasValue ? planEnumTranslator.TranslateTerminationAction(x.TerminationAction.Value) : null,
+                        SHARESCANCELLED = x.SharesToCancel,
+                        TERMINATIONTYPELOOKUPID = equityHolder.EquityHolderCompanyInfo.TerminationTypeId.Value,
+                        LASTMODDATETIME = DateTime.Now,
+                        LASTMODUSERID = userId,
+                    };
                 });
 
             context.EMS_RS_TERM_OVR.AddRange(entitiesToAdd);
@@ -4137,7 +4125,6 @@ namespace EM.Entities.Repositories
                 //existingEntity.SECTION16INSIDER = equityHolder.EquityHolderCompanyInfo.IsSection16InsiderAsOf.Date == comparisonDate ? equityHolder.EquityHolderCompanyInfo.IsSection16Insider ? "Y" : "N" : priorEntity.SECTION16INSIDER;
                 //if (string.IsNullOrEmpty(existingEntity.SECTION16INSIDER)) existingEntity.SECTION16INSIDER = "N";
 
-                existingEntity.TAXSTATUSLOOKUPID = null; // appears to be deprecated in the old system. See equityholder_detail.aspx.vb line 367
                 existingEntity.TAXJURISDICTIONID = null; // appears to be deprecated in the old system. See equityholder_detail.aspx.vb line 367
                 existingEntity.FLAG_PARTSRECORD = "N"; // this means it came from the UI and not the importer
 
@@ -4232,9 +4219,7 @@ namespace EM.Entities.Repositories
                     && currentEntity.OWNERSHIPPERCENT == priorEntity.OWNERSHIPPERCENT
                     && currentEntity.OFFICERFLAG == priorEntity.OFFICERFLAG
                     && currentEntity.TERMINATIONTYPELOOKUPID == priorEntity.TERMINATIONTYPELOOKUPID
-                    && currentEntity.EXERCISETAXTREATMENTLOOKUPID == priorEntity.EXERCISETAXTREATMENTLOOKUPID
-                    && currentEntity.TAXJURISDICTIONID == priorEntity.TAXJURISDICTIONID
-                    && currentEntity.TAXSTATUSLOOKUPID == priorEntity.TAXSTATUSLOOKUPID 
+                      && currentEntity.EXERCISETAXTREATMENTLOOKUPID == priorEntity.EXERCISETAXTREATMENTLOOKUPID
                     && currentEntity.CITIZENSHIPCOUNTRYCODE == priorEntity.CITIZENSHIPCOUNTRYCODE
                     && currentEntity.COMPENSATIONSOURCECOUNTRYCODE == priorEntity.COMPENSATIONSOURCECOUNTRYCODE
                     && currentEntity.EXPATRIATETAXSTATUSLOOKUPID == priorEntity.EXPATRIATETAXSTATUSLOOKUPID
@@ -4266,7 +4251,6 @@ namespace EM.Entities.Repositories
                     && currentEntity.TERMINATIONTYPELOOKUPID == null
                     && currentEntity.EXERCISETAXTREATMENTLOOKUPID == null
                     && currentEntity.TAXJURISDICTIONID == null
-                    && currentEntity.TAXSTATUSLOOKUPID == null 
                     && currentEntity.CITIZENSHIPCOUNTRYCODE == null
                     && currentEntity.COMPENSATIONSOURCECOUNTRYCODE == null
                     && currentEntity.EXPATRIATETAXSTATUSLOOKUPID == null
@@ -4289,7 +4273,6 @@ namespace EM.Entities.Repositories
                         if (currentEntity.TERMINATIONTYPELOOKUPID == null) currentEntity.TERMINATIONTYPELOOKUPID = priorEntity.TERMINATIONTYPELOOKUPID;
                         if (currentEntity.EXERCISETAXTREATMENTLOOKUPID == null) currentEntity.EXERCISETAXTREATMENTLOOKUPID = priorEntity.EXERCISETAXTREATMENTLOOKUPID;
                         if (currentEntity.TAXJURISDICTIONID == null) currentEntity.TAXJURISDICTIONID = priorEntity.TAXJURISDICTIONID;
-                        if (currentEntity.TAXSTATUSLOOKUPID == null) currentEntity.TAXSTATUSLOOKUPID = priorEntity.TAXSTATUSLOOKUPID; 
                         if (currentEntity.CITIZENSHIPCOUNTRYCODE == null) currentEntity.CITIZENSHIPCOUNTRYCODE = priorEntity.CITIZENSHIPCOUNTRYCODE;
                         if (currentEntity.COMPENSATIONSOURCECOUNTRYCODE == null) currentEntity.COMPENSATIONSOURCECOUNTRYCODE = priorEntity.COMPENSATIONSOURCECOUNTRYCODE;
                         if (currentEntity.EXPATRIATETAXSTATUSLOOKUPID == null) currentEntity.EXPATRIATETAXSTATUSLOOKUPID = priorEntity.EXPATRIATETAXSTATUSLOOKUPID;

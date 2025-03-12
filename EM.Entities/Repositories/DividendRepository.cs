@@ -8,6 +8,7 @@ using EM.BusinessLogic.Features.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Plans.Enums;
+using EM.DTO.Awards;
 using EM.Entities.Equityholders;
 using EM.Entities.Functions;
 using EM.Entities.Helpers;
@@ -21,12 +22,11 @@ using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Data.Entity;
+using System.Diagnostics;
 using System.Linq;
 using System.Linq.Expressions;
 using System.Text;
 using System.Threading.Tasks;
-using EM.DTO.Awards;
-using System.Diagnostics;
 
 namespace EM.Entities.Repositories
 {
@@ -239,13 +239,14 @@ namespace EM.Entities.Repositories
                     var divequivnt = new DividendEquivalent() { Id = div.DIVEQUIVALENTSID.ToInt(), AwardId = div.RSAWARDID.ToInt() };
                     divequivnts.Add(divequivnt);
                     // Check if devidend already allocated in transfer than restrict user to delete transaction.
-                    var lstTransfer = _transactionRepository.GetTransferGrantsForGrant(companyId, div.RSAWARDID.ToInt());
-                    if (lstTransfer != null && lstTransfer.Any(x => x.TransferToDividends > 0))
+                    var errorMsg = CheckDividendCanDelete(companyId, div.RSAWARDID.ToInt());
+                    if (!string.IsNullOrWhiteSpace(errorMsg))
                     {
-                        // Return error message
-                        result.Errors.Add("Grant has transfer dividend shares, please delete transfer transaction before deleting dividend");
+                        result.Errors.Add($"Please delete the transfer transaction before deleting the dividend for Grant: {errorMsg}");
                         return result;
                     }
+
+
                 }
                 context.Database.ExecuteSqlCommand(
                     "BEGIN pkg_ems_deu.SP_EMS_RemoveDEUs_banking(InDEUPaymentID => :InDEUPaymentID, InUserid => :InUserId); END;",
@@ -278,6 +279,28 @@ namespace EM.Entities.Repositories
                 result.Errors.Add("There was an error trying to delete Dividend Equivalent");
             }
             return result;
+        }
+        private string CheckDividendCanDelete(int companyId, int rsawardid)
+        {
+            var finalMsg = string.Empty;
+            if (_featureRepository.IsFeatureEnabled(FeatureCode.EnableGrantTransfer, companyId).Enabled)
+            {
+                
+                var lstTransfer = _transactionRepository.GetTransferGrantsForGrant(companyId, rsawardid);
+                if (lstTransfer != null && lstTransfer.Any(x => x.TransferToDividends > 0))
+                {
+                    // Return error message
+                    var transferGrantIds = lstTransfer
+                            .Where(l => l.TransferToDividends > 0)
+                            .Select(s => s.TransferFromGrantNumber).Distinct().ToList();
+
+                    finalMsg = transferGrantIds.Count > 3
+                        ? string.Join(",", transferGrantIds.Take(3)) + ",..."
+                        : string.Join(",", transferGrantIds);
+
+                }
+            }
+            return finalMsg;
         }
 
         private void ResidualRecalculation(int companyId, List<DividendEquivalent> divEquiListTrans)
@@ -314,11 +337,10 @@ namespace EM.Entities.Repositories
                 var lstTransfer = divEquiListTran?.RSAWARDID.ToInt() != null
                 ? _transactionRepository.GetTransferGrantsForGrant(companyId, divEquiListTran.RSAWARDID.ToInt())
                 : null;
-
-                if (lstTransfer != null && lstTransfer.Any(x => x.TransferToDividends > 0))
+                var errorMsg = CheckDividendCanDelete(companyId, divEquiListTran.RSAWARDID.ToInt());
+                if (!string.IsNullOrWhiteSpace(errorMsg))
                 {
-                    // Return error message
-                    result.Errors.Add("Grant has transfer dividend shares, please delete transfer transaction before deleting dividend");
+                    result.Errors.Add($"Please delete the transfer transaction before deleting the dividend for Grant: {errorMsg}");
                     return result;
                 }
 

@@ -1,0 +1,185 @@
+steps:
+- template: rename-pr-build.yml
+- template: install-nuget.yml
+- task: PowerShell@1
+  displayName: 'Update Assembly Version'
+  inputs:
+    scriptType: inlineScript
+    inlineScript: |
+     $BuildVersion = $ENV:BUILD_BUILDNUMBER.Split("_")[-1]
+     
+     ## Set AssemblyVersion and Version environment variables for .dll and .nupkg signing
+     Write-Output ("##vso[task.setvariable variable=AssemblyVersion;]$BuildVersion")
+     Write-Output ("##vso[task.setvariable variable=FileVersion;]$BuildVersion")
+     Write-Output ("##vso[task.setvariable variable=Version;]$BuildVersion")
+- task: NuGetCommand@2
+  displayName: 'nuget restore em.sln'
+  inputs:
+    restoreSolution: EM.sln
+    vstsFeed: 'EM/EM-Develop-Packages'
+    verbosityRestore: Normal
+- task: MSBuild@1
+  displayName: 'run pre-build tasks'
+  inputs:
+    solution: build/build.proj
+    platform: 'any cpu'
+    configuration: release
+    msbuildArguments: '/m:1 /t:BeforeBuild'
+    logProjectEvents: true
+- script: |
+   setx SYNCFUSION_LICENSE "$(SYNCFUSION_LICENSE)"   
+  displayName: 'Set SYNCFUSION_LICENSE as Env Variable'
+- task: NodeTool@0
+  displayName: 'Use Node 20.x'
+  inputs:
+    versionSpec: 20.x
+- task: MSBuild@1
+  displayName: 'build em'
+  inputs:
+    solution: build/build.proj
+    platform: 'any cpu'
+    configuration: release
+    msbuildArguments: '/m /t:BuildDiablo'
+    logProjectEvents: true
+- script: 'npm install --ignore-scripts'
+  workingDirectory: 'Build\ESChecker'
+  displayName: 'Run npm install on ESChecker'
+- script: 'npm i && .\ESChecker.bat "$(Build.SourcesDirectory)\EM.UI.MVC\Areas"'
+  workingDirectory: build/eschecker
+  displayName: 'Run ESChecker Utility for PR builds'
+  condition: and(always(), eq(variables['Build.SourceBranchName'], 'merge'))
+- task: MSBuild@1
+  displayName: 'transform configs'
+  inputs:
+    solution: build/build.proj
+    msbuildVersion: 16.0
+    platform: 'any cpu'
+    configuration: release
+    msbuildArguments: '/m:1 /t:TransformConfigs'
+    logProjectEvents: true
+- task: FileTransform@1
+  displayName: 'Transform MVC web config'
+  inputs:
+    folderPath: '$(Build.BinariesDirectory)\_PublishedWebsites\EM.UI.MVC'
+    enableXmlTransform: true
+    xmlTransformationRules: '-transform web.Release.config -xml web.config'
+    fileType: xml
+- task: FileTransform@1
+  displayName: 'Transform Services web config'
+  inputs:
+    folderPath: '$(Build.BinariesDirectory)\_PublishedWebsites\EM.Services'
+    enableXmlTransform: true
+    xmlTransformationRules: |
+     -transform web.Release.config -xml web.config     
+    fileType: xml
+- task: VSTest@2
+  displayName: 'Run Unit Tests'
+  inputs:
+    testAssemblyVer2: em.tests.dll
+    searchFolder: '$(Build.BinariesDirectory)'
+    testFiltercriteria: 'TestCategory=UnitTest'
+    vsTestVersion: 17.0
+    pathtoCustomTestAdapters: '$(Build.BinariesDirectory)'
+    codeCoverageEnabled: false
+    publishRunAttachments: false
+    diagnosticsEnabled: true
+  condition: and(succeeded(), not(eq(variables['IgnoreFailingUnitTests'], 'true')))
+- task: VSTest@2
+  displayName: 'Run Unit Tests & Continue on Error'
+  inputs:
+    testAssemblyVer2: em.tests.dll
+    searchFolder: '$(Build.BinariesDirectory)'
+    testFiltercriteria: 'TestCategory=UnitTest'
+    vsTestVersion: 17.0
+    pathtoCustomTestAdapters: '$(Build.BinariesDirectory)'
+    codeCoverageEnabled: true
+    publishRunAttachments: false
+    diagnosticsEnabled: true
+  continueOnError: true
+  condition: and(succeeded(), eq(variables['IgnoreFailingUnitTests'], 'true'))
+- template: run-snyk-scan.yml
+- task: CopyFiles@2
+  displayName: 'copy em files to artifact staging dir'
+  inputs:
+    SourceFolder: '$(Build.BinariesDirectory)\_PublishedWebsites'
+    Contents: '**\*.*'
+    TargetFolder: '$(Build.ArtifactStagingDirectory)\EM'
+    CleanTargetFolder: true
+    OverWrite: true
+  condition: and(succeeded(), not(eq(variables['Build.SourceBranchName'], 'merge')))
+- task: CopyFiles@2
+  displayName: 'copy node_modules to artifact staging dir'
+  inputs:
+    SourceFolder: '$(Build.SourcesDirectory)\EM.UI.MVC\Content\node_modules'
+    Contents: '**\*.*'
+    TargetFolder: '$(Build.ArtifactStagingDirectory)\EM\EM.UI.MVC\Content\node_modules'
+    CleanTargetFolder: true
+    OverWrite: true
+  condition: and(succeeded(), not(eq(variables['Build.SourceBranchName'], 'merge')))
+- powershell: |
+   $sourceDirectory = "$(Build.SourcesDirectory)\EM.UI.MVC\Content\Angular"
+   $destinationDirectory = "$(Build.ArtifactStagingDirectory)\EM\EM.UI.MVC\Content\Angular"
+   
+   if (Test-Path $sourceDirectory) {
+       Copy-Item -Path $sourceDirectory -Destination $destinationDirectory -Recurse -Force -Verbose
+       Write-Output "Files copied successfully."
+   } else {
+       Write-Output "Angular directory, $sourceDirectory not found."
+   }
+  displayName: 'copy Angular to artifact staging dir '
+  condition: and(succeeded(), not(eq(variables['Build.SourceBranchName'], 'merge')))
+- template: sign-binaries.yml
+- powershell: 'Remove-Item .\node_modules -Force -Recurse'
+  errorActionPreference: silentlyContinue
+  workingDirectory: '$(Build.SourcesDirectory)\Build\ESChecker'
+  displayName: 'Delete build\**\node_modules '
+- task: ArchiveFiles@1
+  displayName: 'zip up em files'
+  inputs:
+    rootFolder: '$(Build.ArtifactStagingDirectory)\EM'
+    includeRootFolder: false
+    archiveFile: '$(Build.ArtifactStagingDirectory)/EM/Zipped/em.zip'
+    replaceExistingArchive: false
+  condition: and(succeeded(), not(eq(variables['Build.SourceBranchName'], 'merge')))
+- task: PublishBuildArtifacts@1
+  displayName: 'publish artifact: em'
+  inputs:
+    PathtoPublish: '$(Build.ArtifactStagingDirectory)\EM\Zipped'
+    ArtifactName: EM
+  condition: and(succeeded(), not(eq(variables['Build.SourceBranchName'], 'merge')))
+- task: PublishBuildArtifacts@1
+  displayName: 'publish artifact: build'
+  inputs:
+    PathtoPublish: '$(Build.SourcesDirectory)\Build'
+    ArtifactName: Build
+  condition: and(succeeded(), not(eq(variables['Build.SourceBranchName'], 'merge')))
+- task: NuGetCommand@2
+  displayName: 'NuGet pack'
+  inputs:
+    command: pack
+    packagesToPack: '$(Build.BinariesDirectory)/*.nuspec'
+    packDestination: '$(Build.BinariesDirectory)'
+    versioningScheme: byBuildNumber
+    verbosityPack: Normal
+  condition: and(succeeded(), not(eq(variables['Build.SourceBranchName'], 'merge')))
+- task: NuGetCommand@2
+  displayName: 'NuGet push '
+  inputs:
+    command: push
+    packagesToPush: '$(Build.BinariesDirectory)/*.nupkg;!$(Build.BinariesDirectory)/*.symbols.nupkg'
+    nuGetFeedType: external
+    publishFeedCredentials: 'ADO-EM-Develop-Packages-Feed'
+    verbosityPush: Normal
+  continueOnError: true
+  condition: and(succeeded(), not(eq(variables['Build.SourceBranchName'], 'merge')))
+- task: PublishSymbols@2
+  displayName: 'Index Sources & Publish Symbols'
+  inputs:
+    SearchPattern: '$(Build.BinariesDirectory)/_PublishedWebSites/**/bin/EM*.pdb'
+    SymbolServerType: TeamServices
+    SymbolExpirationInDays: 365
+    DetailedLog: false
+    TreatNotIndexedAsWarning: true
+    SymbolsArtifactName: 'Symbols_release_$(Build.BuildNumber)'
+  continueOnError: true
+  condition: and(succeeded(), not(eq(variables['Build.SourceBranchName'], 'merge')))

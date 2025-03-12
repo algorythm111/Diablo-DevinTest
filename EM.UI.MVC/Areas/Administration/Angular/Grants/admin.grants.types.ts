@@ -199,6 +199,7 @@
         exerciseExpirationDate: string | Date,
         exerciseRequiresApproval: boolean;
         exercises: any;
+        expirationDate: string | Date;
         transfers: any;
         expenseOverrides: Array<any>;
         expenseStartType: string;
@@ -291,6 +292,13 @@
         taxGroup?: string;
         cancellationExpenseTreatment?: CancellationExpenseTreatment;
     }
+
+    export interface GrantOverrideExtention {
+        _expirationDateOverride: Date | string;
+        _sharesToCancel: number;
+        _terminationAction: string;
+    }
+
     export interface GrantAttribute {
         attributeId: number;
         name: string;

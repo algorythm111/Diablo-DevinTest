@@ -4,6 +4,7 @@ using EM.BusinessLogic.BulkAccountingUpdate;
 using EM.BusinessLogic.BulkAccountingUpdate.Override;
 using EM.BusinessLogic.BulkAccountingUpdate.Override.CancellationExpenseTreatment;
 using EM.BusinessLogic.BulkAccountingUpdate.Override.ExpenseOverride;
+using EM.BusinessLogic.BulkAccountingUpdate.Override.FairValueOverride;
 using EM.BusinessLogic.BulkAccountingUpdate.Override.ForfeitureRateOverride;
 using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Persistence;
@@ -25,8 +26,9 @@ namespace EM.BusinessLogic.Services
         private readonly IServicePeriodOverrideRepository _servicePeriodOverrideRepository;
         private readonly IGrantRepository _grantRepository;
         private readonly IForfeitureRateOverrideRepository _forfeitureRateOverrideRepository;
+        private readonly IFairValueOverrideRepository _fairValueOverrideRepository;
 
-        public BulkAccountingUpdateService(IBulkAccountingUpdateRepository bulkAccountingUpdateRepository, IExpenseOverrideRepository expenseOverrideRepository, IGrantCancellationRepository grantCancellationRepo,IForfeitureRateOverrideRepository forfeitureRateOverrideRepository, IServicePeriodOverrideRepository servicePeriodOverrideRepository,IGrantRepository grantRepository)
+        public BulkAccountingUpdateService(IBulkAccountingUpdateRepository bulkAccountingUpdateRepository, IExpenseOverrideRepository expenseOverrideRepository, IGrantCancellationRepository grantCancellationRepo,IForfeitureRateOverrideRepository forfeitureRateOverrideRepository, IServicePeriodOverrideRepository servicePeriodOverrideRepository,IGrantRepository grantRepository, IFairValueOverrideRepository fairValueOverrideRepository)
         {
             _bulkAccountingUpdateRepository = bulkAccountingUpdateRepository;
             _expenseOverrideRepository = expenseOverrideRepository;
@@ -34,6 +36,7 @@ namespace EM.BusinessLogic.Services
             _servicePeriodOverrideRepository = servicePeriodOverrideRepository;
             _grantRepository = grantRepository;
             _forfeitureRateOverrideRepository = forfeitureRateOverrideRepository;
+            _fairValueOverrideRepository = fairValueOverrideRepository;
         }
 
         // Service Period Override Methods
@@ -159,6 +162,14 @@ namespace EM.BusinessLogic.Services
         {
             var result = await _grantRepository.UpdateGrantInfoAsync(companyId, bulkGrantInfoToUpdate, awardIds, optionIds, userId);
             return result;
+        }
+
+        // Fair value Override Methods
+        /// <inheritdoc cref="IBulkAccountingUpdateService.GetFairValueOverridesAsync"/>
+        [Trace]
+        public Task<IList<FairValueOverride>> GetFairValueOverridesAsync(long companyId, long[] awardIds, long[] optionIds)
+        {
+            return _fairValueOverrideRepository.GetFairValueOverridesAsync(companyId, awardIds, optionIds);
         }
     }
 }

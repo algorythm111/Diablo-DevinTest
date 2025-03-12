@@ -945,24 +945,6 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
-        /// Gets the history of tax group for the given equityholder
-        /// </summary>
-        /// <returns>List of historical items</returns>
-        /// <response code="200">OK</response>
-        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
-        [HttpGet]
-        [Route("{equityholderId:int}/taxgroup")]
-        [ResponseType(typeof(MetaData<List<DateSensitivePrimitiveDTO>>))]
-        [Trace]
-        public HttpResponseMessage GetTaxGroupHistory(int equityHolderId)
-        {
-            var items = _equityHolderRepository.GetTaxGroupHistory(equityHolderId, SessionVars.CompanyID);
-            var dtos = Mapper.Map<List<DateSensitivePrimitiveDTO>>(items);
-            var response = Request.CreateResponseMessage(dtos);
-            return response;
-        }
-
-        /// <summary>
         /// Updates the history of tax group for the given equityholder
         /// </summary>
         /// <returns>List of historical items</returns>

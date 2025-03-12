@@ -705,5 +705,34 @@ namespace EM.Entities.Helpers
             if (code == AwardType.PIU) return "Z";
             throw new ArgumentException("Cannot translate " + code + " to a AwardType enum");
         }
+
+        /// <summary>
+        /// Convert banking award type to hybrid award type
+        /// </summary>
+        /// <param name="awardType"></param>
+        /// <param name="isHybridModel"></param>
+        /// <param name="isPerformanceHybridEnabled"></param>
+        /// <returns></returns>
+
+        [Trace]
+        public AwardType TranslateBankingToHybridAwardType(AwardType awardType, bool isHybridModel, bool isPerformanceHybridEnabled)
+        {
+            if (isHybridModel && isPerformanceHybridEnabled)
+            {
+                switch (awardType)
+                {
+                    case AwardType.CPSUB:
+                        return AwardType.CPSUH;
+                    case AwardType.PSSB:
+                        return AwardType.PSSH;
+                    case AwardType.PSUB:
+                        return AwardType.PSUH;
+                    default:
+                        return awardType;
+                }
+            }
+            else
+                return awardType;
+        }
     }
 }

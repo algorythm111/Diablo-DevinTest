@@ -115,6 +115,10 @@
             return this.bulkAccountingGateway.getServicePeriodOverrides(grantIds);
         }
 
+        public getFairValueOverrides(grantIds) {
+            return this.bulkAccountingGateway.getFairValueOverrides(grantIds);
+        }
+
         public createServicePeriodOverrides(servicePeriodOverrides) {
             return this.bulkAccountingGateway.createServicePeriodOverrides(servicePeriodOverrides);
         }
