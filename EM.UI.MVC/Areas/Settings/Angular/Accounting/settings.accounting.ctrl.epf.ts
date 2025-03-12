@@ -18,7 +18,7 @@
         vm.planList = [];
 
         vm.isTabReadOnly = () => {
-            return accountingSvc.accessRestrictionConfigurations.readonlyGroups.includes(accessRestrictionGroupComponents.AccountingPerformanceSettings);
+            return accountingSvc.accessRestrictionConfigurations.readonlyGroups.includes(AccessRestrictionGroupComponents.AccountingPerformanceSettings);
         }
 
         vm.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2 && !vm.isTabReadOnly();        

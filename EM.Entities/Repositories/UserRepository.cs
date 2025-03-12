@@ -349,18 +349,6 @@ namespace EM.Entities.Repositories
             // Adding Masking Restriction Settings
             dto.MaskingRestrictions = new List<string>();
             dto.AccessRestrictionConfigurations = new List<AccessRestrictionConfigurationDTO>();
-            var restrictedPaths = await context.EMS_EQUITYHOLDER_MASK_ENTITY
-                                            .Where(x => x.COMPANYID == companyId && x.EMS_EQUITYHOLDER_MASK_USER_MAPPING.Any(y => y.USERID == userId))
-                                            .SelectMany(entity =>
-                                                entity.EMS_EQUITYHOLDER_MASK_GROUP_VALUE.Where(x => x.RESTRICTIONVALUE.Contains("w"))
-                                                .Join(context.EMS_EQUITYHOLDER_MASK_GROUP,
-                                                    groupValue => groupValue.GROUPID,
-                                                    group => group.GROUPID,
-                                                    (groupValue, group) => group.ROUTE)
-                                                .Where(x => !string.IsNullOrEmpty(x)))
-                                            .ToListAsync();
-            dto.ReadonlyMenusForRole.AddRange(restrictedPaths);
-            dto.ReadonlyMenusForRole = dto.ReadonlyMenusForRole.Distinct().ToList();
 
             // Groups
             var groups = context.EMS_EQUITYHOLDER_MASK_USER_MAPPING
@@ -409,15 +397,34 @@ namespace EM.Entities.Repositories
                             f => f.FIELDID,
                             (x, f) => new
                             {
-                                component = "f_" + f.DISPLAYNAME,
+                                component = "f_" + f.DISPLAYNAME
+                            })
+                        .Distinct()
+                        .ToList();
+            dto.MaskingRestrictions.AddRange(fields.Select(f => f.component));
+
+            var accessRestrictionFields = context.EMS_EQUITYHOLDER_MASK_USER_MAPPING
+                        .Join(context.EMS_EQUITYHOLDER_MASK_ENTITY,
+                            mum => mum.MASKID,
+                            me => me.MASKID,
+                            (mum, me) => new { mum, me })
+                        .Where(x => x.me.COMPANYID == companyId && x.mum.USERID == userId)
+                        .Join(context.EMS_EQUITYHOLDER_MASK_FIELD_VALUE,
+                            x => x.mum.MASKID,
+                            fv => fv.MASKID,
+                            (x, fv) => new { x.mum, x.me, fv })
+                        .Join(context.EMS_EQUITYHOLDER_MASK_FIELD,
+                            x => x.fv.FIELDID,
+                            f => f.FIELDID,
+                            (x, f) => new
+                            {
                                 id = f.FIELDID,
                                 type = AccessRestrictionComponentType.Field.ToString(),
                                 restriction = x.fv.RESTRICTIONVALUE == "r" ? AccessRestrictionType.Mask.ToString() : AccessRestrictionType.Readonly.ToString()
                             })
                         .Distinct()
                         .ToList();
-            dto.MaskingRestrictions.AddRange(fields.Select(f => f.component));
-            dto.AccessRestrictionConfigurations.AddRange(fields.Select(f => new AccessRestrictionConfigurationDTO
+            dto.AccessRestrictionConfigurations.AddRange(accessRestrictionFields.Select(f => new AccessRestrictionConfigurationDTO
             {
                 Id = f.id,
                 ComponentType = f.type,

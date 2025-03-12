@@ -36,7 +36,7 @@
         me.plans = [];
 
         me.isTabReadOnly = () => {
-            return accountingSvc.accessRestrictionConfigurations.readonlyGroups.includes(accessRestrictionGroupComponents.AccountingPerformanceSettings);
+            return accountingSvc.accessRestrictionConfigurations.readonlyGroups.includes(AccessRestrictionGroupComponents.AccountingPerformanceSettings);
         }
 
         me.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2 && !me.isTabReadOnly();

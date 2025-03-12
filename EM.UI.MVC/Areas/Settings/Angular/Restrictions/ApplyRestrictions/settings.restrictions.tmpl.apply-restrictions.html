@@ -1,7 +1,7 @@
 ﻿<div class="tabbedlist" ui-view="main">
     <div class="row title-bar right-buffer-sm left-buffer-sm">
         <div class="col-sm-4 pull-left">
-            <h1>Apply Restrictions</h1>
+            <h1>User Restrictions</h1>
         </div>
     </div>
     <div class="card card-default right-buffer-sm left-buffer-sm top-buffer20">
@@ -26,12 +26,12 @@
                         </div>
                     </div>
                     <div class="col-sm-8 detail">
-                        <div class="detail-header">RESTRICTIONS</div>
+                        <div class="detail-header">USER RESTRICTIONS</div>
                         <div class="detail-body" ng-if="ctrl.selectedUserCount() > 0">
                             <div class="card-body">
                                 <div>
                                     <div class="col-sm-4">
-                                        <label class="control-label" for="masking">Masking</label>
+                                        <label class="control-label" for="masking">Access Restriction</label>
                                         <select name="masking" ng-model="ctrl.selectedMaskId" class="form-control input-sm"
                                                 id="masking" element-modifier="inputValModifier" ng-change="ctrl.restrictionChange(ctrl.selectedMaskId, ctrl.RestrictionType.Masking)"
                                                 ng-options="item.id as item.name for item in ctrl.maskingEntities">
@@ -40,7 +40,7 @@
                                     </div>
                                     <div class="col-sm-4">
 
-                                        <label class="control-label" for="filtering">Filtering</label>
+                                        <label class="control-label" for="filtering">Participant Data Filtering</label>
                                         <select name="filtering" ng-model="ctrl.selectedFilterId" class="form-control input-sm"
                                                 id="filtering" element-modifier="inputValModifier" ng-change="ctrl.restrictionChange(ctrl.selectedFilterId, ctrl.RestrictionType.Filtering)"
                                                 ng-options="item.id as item.name for item in ctrl.filteringEntities">

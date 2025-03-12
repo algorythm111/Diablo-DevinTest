@@ -57,6 +57,11 @@
             this.setupDataForOverrides();
             // when refresh the page on Overrides tab, need this to listen on when the data is ready.
             this.$scope.$on('grantDataReady', () => this.setupDataForOverrides());
+
+            if (this.safeForReadOnly) {
+                this.safeForReadOnly = !grantService.isTabReadOnly(AccessRestrictionGroupComponents.GrantOverride);
+            }
+
         }
 
         public toggleAll() {

@@ -1,4 +1,4 @@
-﻿<div ng-form="detailForm.profileForm">
+﻿<div id="grantProfile" ng-form="detailForm.profileForm">
     <div class="row">
         <div class="bottom-buffer col-sm-1 pull-right">
             <button class="btn btn-secondary pull-right" ng-click="ctrl.toggleAll()">{{ctrl.toggleAllText}}</button>
@@ -417,7 +417,7 @@
                                 <div class="form form-group">
                                     <label class="control-label" for="accountingCreateDate">ACCOUNTING CREATE DATE</label>
                                     <date-picker-input input-id="accountingCreateDate" input-name="accountingCreateDate" date-model="ctrl.grantService.grant.accountingCreateDate"
-                                                       is-required="true"></date-picker-input>
+                                                       is-required="true" is-disabled="ctrl.grantService.isFieldReadonly(ctrl.ACCOUNTING_CREATE_DATE_COMPONENT_ID)"></date-picker-input>
                                 </div>
                             </div>
 
@@ -430,9 +430,9 @@
                                     </label>
                                     <div class="row">
                                         <div class="col-xs-11">
-                                            <date-picker-input input-id="retEligDate" input-name="retEligDate" date-change="ctrl.changeREDate()" date-model="ctrl.grantService.grant.retirementEligibilityDate"></date-picker-input>
+                                            <date-picker-input input-id="retEligDate" input-name="retEligDate" date-change="ctrl.changeREDate()" date-model="ctrl.grantService.grant.retirementEligibilityDate" is-disabled="ctrl.grantService.isFieldReadonly(ctrl.RETIREMENT_ELIGIBILITY_COMPONENT_ID)"></date-picker-input>
                                         </div>
-                                        <div class="col-xs-1 addon-with-datepicker" ng-if="ctrl.isRuleRecalculateApplicable()">
+                                        <div class="col-xs-1 addon-with-datepicker" ng-if="ctrl.isRuleRecalculateApplicable() && !ctrl.grantService.isFieldReadonly(ctrl.RETIREMENT_ELIGIBILITY_COMPONENT_ID)">
                                             <span class="input-group-addon grants-input-btn" ng-class="{'readonly-enabled': ctrl.isCurrentProfileReadOnly}" ng-click="!ctrl.isCurrentProfileReadOnly && ctrl.calculateREDate()">
                                                 <span class="glyphicon"
                                                       ng-class="{'glyphicon-refresh glyphicon-refresh-animate': ctrl.loadingREDate, 'glyphicon-import': !ctrl.loadingREDate}"
@@ -452,9 +452,9 @@
                                     </label>
                                     <div class="row">
                                         <div class="col-xs-11">
-                                            <date-picker-input input-id="taxationREDate" input-name="taxationREDate" date-change="ctrl.changeTaxREDate()" date-model="ctrl.grantService.grant.taxationREDate" is-disabled="!ctrl.grantService.grant.taxationRetirementEligible"></date-picker-input>
+                                            <date-picker-input input-id="taxationREDate" input-name="taxationREDate" date-change="ctrl.changeTaxREDate()" date-model="ctrl.grantService.grant.taxationREDate" is-disabled="!ctrl.grantService.grant.taxationRetirementEligible || ctrl.grantService.isFieldReadonly(ctrl.RETIREMENT_ELIGIBILITY_COMPONENT_ID)"></date-picker-input>
                                         </div>
-                                        <div class="col-xs-1 addon-with-datepicker" ng-if="ctrl.grantService.grant.taxationRetirementEligible">
+                                        <div class="col-xs-1 addon-with-datepicker" ng-if="ctrl.grantService.grant.taxationRetirementEligible && !ctrl.grantService.isFieldReadonly(ctrl.RETIREMENT_ELIGIBILITY_COMPONENT_ID)">
                                             <span class="input-group-addon grants-input-btn" ng-class="{'readonly-enabled': ctrl.isCurrentProfileReadOnly}" ng-click="!ctrl.isCurrentProfileReadOnly && ctrl.calculateTaxREDate()">
                                                 <span class="glyphicon"
                                                       ng-class="{'glyphicon-refresh glyphicon-refresh-animate': ctrl.loadingTaxationREDate, 'glyphicon-import': !ctrl.loadingTaxationREDate}"
@@ -567,7 +567,7 @@
                                 <div class="form form-group">
                                     <label>&nbsp;</label>
                                     <div class="checkbox checkbox-primary">
-                                        <input type="checkbox" id="taxationRetirementEligible" name="taxationRetirementEligible" ng-model="ctrl.grantService.grant.taxationRetirementEligible" ng-change="ctrl.handleTaxationRetirementEligibleChange()" />
+                                        <input type="checkbox" id="taxationRetirementEligible" name="taxationRetirementEligible" ng-model="ctrl.grantService.grant.taxationRetirementEligible" ng-change="ctrl.handleTaxationRetirementEligibleChange()" ng-disabled="ctrl.grantService.isFieldReadonly(ctrl.RETIREMENT_ELIGIBILITY_COMPONENT_ID)" />
                                         <label class="control-label" for="taxationRetirementEligible">TAXATION RETIREMENT ELIGIBLE</label>
                                     </div>
                                 </div>
@@ -583,7 +583,7 @@
                                 <div class="form form-group">
                                     <label class="control-label" for="accountingMethod">ACCOUNTING METHOD</label>
                                     <select name="accountingMethod" ng-model="ctrl.grantService.grant.employeeAwardAccountingMethod" class="form-control input-sm" required element-modifier="inputValModifier"
-                                            id="accountingMethod" ng-options="item as item for item in ctrl.employeeAwardAccountingMethods">
+                                            id="accountingMethod" ng-options="item as item for item in ctrl.employeeAwardAccountingMethods" ng-disabled="ctrl.grantService.isFieldReadonly(ctrl.ACCOUNTING_METHOD_COMPONENT_ID)">
                                         <option></option>
                                     </select>
                                 </div>
@@ -594,7 +594,7 @@
                                 <div class="form form-group">
                                     <label class="control-label" for="amortizeExpenseFrom">AMORTIZE EXPENSE FROM</label>
                                     <select name="amortizeExpenseFrom" ng-model="ctrl.grantService.grant.expenseStartType" class="form-control input-sm"
-                                            id="amortizeExpenseFrom" ng-options="option for option in ctrl.expenseTypes">
+                                            id="amortizeExpenseFrom" ng-options="option for option in ctrl.expenseTypes" ng-disabled="ctrl.grantService.isFieldReadonly(ctrl.AMORTIZATION_EXPENSE_FROM_COMPONENT_ID)">
                                     </select>
                                 </div>
                             </div>
@@ -639,7 +639,7 @@
                                     <label class="control-label" for="ForfeitureMethod">FORFEITURE METHOD</label>
                                     <select name="forfeitureMethod" id="forfeitureMethod" class="form-control input-sm" element-modifier="inputValModifier"
                                             ng-model="ctrl.grantService.grant.forfeitureMethod"
-                                            ng-options="key as value for (key, value) in ctrl.forfeitureMethods"></select>
+                                            ng-options="key as value for (key, value) in ctrl.forfeitureMethods" ng-disabled="ctrl.grantService.isFieldReadonly(ctrl.FORFEITURE_METHOD_COMPONENT_ID)"></select>
                                 </div>
                             </div>
                         </div>

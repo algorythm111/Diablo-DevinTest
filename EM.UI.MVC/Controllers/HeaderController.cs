@@ -782,7 +782,7 @@ namespace EM.UI.MVC.Controllers
             };
             var restrictions = new NavigationLinkViewModel()
             {
-                Caption = "APPLY RESTRICTIONS",
+                Caption = "USER RESTRICTIONS",
                 SortOrder = 12,
                 IsVisible = whiteList.Contains("SETTINGS.RESTRICTIONS"),
                 Area = "Settings",

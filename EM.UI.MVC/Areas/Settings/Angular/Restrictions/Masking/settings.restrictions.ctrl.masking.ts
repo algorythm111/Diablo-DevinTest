@@ -368,17 +368,15 @@ namespace settings.restrictions{
                 if(!isInit) parent.isDirty = true;
 
                 if (parent.nodes.every(n => n.isSelected && n.restrictionValue == 'r')) {
-                    parent.isSelected = true;
-                    parent.restrictionValue = 'r';
-                    parent.additionalLabel = this.getRestrictionType('r');
+                    if (!parent.isSelected) {
+                        this.partialSelectParent(parent);
+                    }
                 } else if (parent.nodes.every(n => n.isSelected && n.restrictionValue == 'w')) {
-                    parent.isSelected = true;
-                    parent.restrictionValue = 'w';
-                    parent.additionalLabel = this.getRestrictionType('w');
+                    if (!parent.isSelected) {
+                        this.partialSelectParent(parent);
+                    }
                 } else if (parent.nodes.some(n => n.isSelected || n.additionalLabel == '')) {
-                    parent.isSelected = null;
-                    parent.restrictionValue = '';
-                    parent.additionalLabel = '';
+                    this.partialSelectParent(parent);
                 } else {
                     parent.isSelected = false;
                     parent.restrictionValue = '';
@@ -387,6 +385,12 @@ namespace settings.restrictions{
 
                 this.updateParent(parent, isInit);
             }
+        }
+
+        partialSelectParent = (parent) => {
+            parent.isSelected = null;
+            parent.restrictionValue = '';
+            parent.additionalLabel = '';
         }
 
         findParentById = (id, nodes) => {
