@@ -550,6 +550,7 @@
     <Compile Include="Termination\Qualification.cs" />
     <Compile Include="Termination\TerminationRuleOptions.cs" />
     <Compile Include="Termination\TerminationRule.cs" />
+    <Compile Include="Termination\Validation\QualificationValidator.cs" />
     <Compile Include="Termination\Validation\TerminationRuleValidator.cs" />
     <Compile Include="Transactions\ChildTransferDetails.cs" />
     <Compile Include="Transactions\TaLetterLog.cs" />

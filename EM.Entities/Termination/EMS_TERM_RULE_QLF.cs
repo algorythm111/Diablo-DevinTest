@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace EM.Entities.Termination
@@ -7,12 +8,12 @@ namespace EM.Entities.Termination
     public partial class EMS_TERM_RULE_QLF
     {
         [Key]
-        [Column(Order = 0)]
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+        public long QUALIFICATIONID { get; set; }
+
         [ForeignKey(nameof(EMS_TERM_RULE))]
         public long TERMRULEID { get; set; }
 
-        [Key]
-        [Column(Order = 1)]
         public int SORTORDER { get; set; }
 
         public string EXPRESSION { get; set; }
@@ -22,5 +23,9 @@ namespace EM.Entities.Termination
 
 
         public virtual EMS_TERM_RULE EMS_TERM_RULE { get; set; }
+
+
+        [InverseProperty(nameof(EMS_TERM_RULE_ACT_SETTING.EMS_TERM_RULE_QLF))]
+        public virtual ICollection<EMS_TERM_RULE_ACT_SETTING> ActionSetting { get; set; } = new HashSet<EMS_TERM_RULE_ACT_SETTING>();
     }
 }
