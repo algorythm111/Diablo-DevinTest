@@ -8585,7 +8585,7 @@ namespace EM.Entities.Repositories
                         && (x.CycleId <= lastCycle || countCycle <= 1))
                         .Sum(x => x.TargetShares);
 
-                    targetSharesRemaining = targetSharesRemainingSum;
+                    targetSharesRemaining = targetSharesRemainingSum;                 
                 }
 
                 /*
@@ -8727,7 +8727,7 @@ namespace EM.Entities.Repositories
                 perfSeg.PerformanceScheduleId = sampleEntity.PerformanceScheduleId;
                 if (awardType == AwardType.PSUB || awardType == AwardType.PSUH)
                 {
-                    perfSeg.DEUBankedSharesForCycle = sampleEntitySharesData.Where(a => a.ProcessedDate != null).Any() ? perfSeg.DEUBankedSharesForCycle - perfSeg.ManualCancelledShares : 0;
+                    perfSeg.DEUBankedSharesForCycle = sampleEntitySharesData.Where(a => a.ProcessedDate != null).Any() ? perfSeg.DEUBankedSharesForCycle - perfSeg.DEUManualCancelledShares : 0;
                 }
                 if (awardType == AwardType.PSUB && !isHybridModel && isPerformanceHybridEnabled && perfSeg.PerformanceMetricSegments.Sum(x => x.PostPerfDEUMetricTargetShares) > 0)
                 {
