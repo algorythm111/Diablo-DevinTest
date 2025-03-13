@@ -223,6 +223,7 @@ namespace EM.Entities.Repositories
         public ISaveResult DeleteDividendEquivalent(int dividendEquivId, int userId, int companyId)
         {
             var result = new SaveResult();
+            var errorMsg = string.Empty;
             try
             {
                 var divEquivIdParam = new OracleParameter("InDEUPaymentID", OracleDbType.Int64).Value = dividendEquivId;
@@ -239,14 +240,18 @@ namespace EM.Entities.Repositories
                     var divequivnt = new DividendEquivalent() { Id = div.DIVEQUIVALENTSID.ToInt(), AwardId = div.RSAWARDID.ToInt() };
                     divequivnts.Add(divequivnt);
                     // Check if devidend already allocated in transfer than restrict user to delete transaction.
-                    var errorMsg = CheckDividendCanDelete(companyId, div.RSAWARDID.ToInt());
-                    if (!string.IsNullOrWhiteSpace(errorMsg))
+                    var grantIds =  CheckDividendCanDelete(companyId, div.RSAWARDID.ToInt());
+                    if(!string.IsNullOrWhiteSpace(grantIds))
                     {
-                        result.Errors.Add($"Please delete the transfer transaction before deleting the dividend for Grant: {errorMsg}");
-                        return result;
+                        errorMsg = !string.IsNullOrWhiteSpace(errorMsg) ? errorMsg+ "," + grantIds : grantIds;
                     }
-
-
+                }
+                if (!string.IsNullOrWhiteSpace(errorMsg))
+                {
+                    var parts = errorMsg.Split(',').Select(p => p.Trim()).ToList();
+                    errorMsg = parts.Count > 3 ? string.Join(", ", parts.Take(3)) + ", ..." : errorMsg;
+                    result.Errors.Add($"Please delete the transfer transaction before deleting the dividend for Grant: {errorMsg}");
+                    return result;
                 }
                 context.Database.ExecuteSqlCommand(
                     "BEGIN pkg_ems_deu.SP_EMS_RemoveDEUs_banking(InDEUPaymentID => :InDEUPaymentID, InUserid => :InUserId); END;",
@@ -294,9 +299,7 @@ namespace EM.Entities.Repositories
                             .Where(l => l.TransferToDividends > 0)
                             .Select(s => s.TransferFromGrantNumber).Distinct().ToList();
 
-                    finalMsg = transferGrantIds.Count > 3
-                        ? string.Join(",", transferGrantIds.Take(3)) + ",..."
-                        : string.Join(",", transferGrantIds);
+                    finalMsg = string.Join(",", transferGrantIds);
 
                 }
             }
