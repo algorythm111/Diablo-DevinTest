@@ -470,6 +470,7 @@
                     enableCellEdit: false,
                     type: "date",
                     minWidth: 150,
+                    visible: this.isPerformanceHybridEnabled,
                 },
                 {
                     field: "metricNumber",
