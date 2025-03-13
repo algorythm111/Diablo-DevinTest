@@ -1,7 +1,7 @@
 namespace settings.bulkAccountingUpdate {
     class FairValueOverrideController {
 
-        public static readonly $inject = ["bulkAccountingService", "$sessionStorage", "$localStorage", "$uibModal", "uiAlertsService", "$scope", "$confirm"];
+        public static readonly $inject = ["bulkAccountingService", "$sessionStorage", "$localStorage"];
         private isPerformanceHybridEnabled: boolean = false;
         public columnDefs: uic.UiGridColumnDef[];
         constructor(
