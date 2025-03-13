@@ -427,7 +427,7 @@ namespace EM.Services.Controllers
         }
 
         [HttpPost]
-        [Route("FairValueOverridesList")]
+        [Route("FairValueOverrideList")]
         [ResponseType(typeof(MetaData<IList<FairValueOverrideDTO>>))]
         [Trace]
         public async Task<HttpResponseMessage> GetFairValueOverridesAsync([FromBody] OverrideRequest request)

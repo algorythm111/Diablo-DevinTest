@@ -6,6 +6,7 @@ using EM.Entities.Accounting;
 using EM.Entities.Awards;
 using EM.Entities.Equityholders;
 using EM.Entities.Repositories;
+using EM.Utilities.Extensions;
 using NSubstitute;
 using System;
 using System.Collections.Generic;
@@ -20,12 +21,14 @@ namespace EM.Tests.RepositoryTests
     {
         private readonly IOracleContext _dbContextMock;
         private readonly IFeatureRepository _featureRepository;
+        private readonly IOracleFunctions _oracleFunction;
         private const int AAA_DEMO_COMPANY_ID = 111751;
 
         public FairValueOverrideRepositoryTests()
         {
             _dbContextMock = Substitute.For<IOracleContext>();
             _featureRepository = Substitute.For<IFeatureRepository>();
+            _oracleFunction = Substitute.For<IOracleFunctions>();
         }
 
         [Fact]
@@ -43,8 +46,8 @@ namespace EM.Tests.RepositoryTests
                                       .Returns(featureEnabledResult);
             var fairValues_Award = new HashSet<EMS_RS_FAIR_VALUE_DETAILS>
             {
-                new EMS_RS_FAIR_VALUE_DETAILS { AWARDID = 1, RSFVID = 1, ASOFDATE = DateTime.Now, FAIRVALUE = "300", METRIC =10, TRANCHEDATE = DateTime.Now  },
-                new EMS_RS_FAIR_VALUE_DETAILS { AWARDID = 2, RSFVID = 2, ASOFDATE = DateTime.Now, FAIRVALUE = "400", METRIC =11, TRANCHEDATE = DateTime.Now  }
+                new EMS_RS_FAIR_VALUE_DETAILS { AWARDID = 1, RSFVID = 1, ASOFDATE = DateTime.Now, FAIRMARKETVALUE ="100", PURCHASEPRICE = "100", FAIRVALUE = "300", METRIC =10, TRANCHEDATE = DateTime.Now  },
+                new EMS_RS_FAIR_VALUE_DETAILS { AWARDID = 2, RSFVID = 2, ASOFDATE = DateTime.Now, FAIRMARKETVALUE ="100", PURCHASEPRICE = "100", FAIRVALUE = "400", METRIC =11, TRANCHEDATE = DateTime.Now  }
             };
 
             var fairValues_Options = new HashSet<EMS_OPTION_FAIR_VALUE_DETAILS>
@@ -81,8 +84,8 @@ namespace EM.Tests.RepositoryTests
                 new EMS_RS_FAIR_VALUE_DETAILS { AWARDID = 2, RSFVID = 2, ASOFDATE = DateTime.Now, FAIRVALUE = "400", METRIC =11, TRANCHEDATE = DateTime.Now  }
             });
 
-            var repository = CreateSubjectUnderTest(_dbContextMock, _featureRepository);
-
+            var repository = CreateSubjectUnderTest(_dbContextMock, _featureRepository, _oracleFunction);
+            _oracleFunction.F_EMS_TO_NUMBER.Returns(x => x.ToDecimal());
             // Act
             var result = await repository.GetFairValueOverridesAsync(companyId, awardIds, optionIds);
 
@@ -95,9 +98,9 @@ namespace EM.Tests.RepositoryTests
             Assert.Contains(result, r => r.FirstName == "Bob" && r.LastName == "Brown" && r.FairValue == 400);
         }
 
-        private static FairValueOverrideRepository CreateSubjectUnderTest(IOracleContext oracleContext = null, IFeatureRepository featureRepository = null)
+        private static FairValueOverrideRepository CreateSubjectUnderTest(IOracleContext oracleContext = null, IFeatureRepository featureRepository = null, IOracleFunctions oracleFunctions = null)
         {
-            return new FairValueOverrideRepository(oracleContext, featureRepository);
+            return new FairValueOverrideRepository(oracleContext, featureRepository, oracleFunctions);
         }
 
     }

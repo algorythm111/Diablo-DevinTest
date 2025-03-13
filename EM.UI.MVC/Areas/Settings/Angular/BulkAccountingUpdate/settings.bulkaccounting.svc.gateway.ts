@@ -68,7 +68,7 @@
                 awardIds: grantIds.awardIds,
                 optionIds: grantIds.optionIds
             };
-            const fairValueOverrideResource = this.gatewaySvc.createResourceWithParams(this.bulkAccountingUrl + '/FairValueOverridesList');
+            const fairValueOverrideResource = this.gatewaySvc.createResourceWithParams(this.bulkAccountingUrl + '/FairValueOverrideList');
             return fairValueOverrideResource.save(data).$promise;
         }
 
