@@ -197,11 +197,12 @@ namespace EM.BusinessLogic.Awards.Helpers
         {
             var suportedTypes = new AwardType[]
             {
-                AwardType.PSSM,
-                AwardType.PSSH,
-                AwardType.PSUM,
-                AwardType.PSUH,
-                AwardType.CPSUM,
+                AwardType.PNQ, 
+                AwardType.PSSM, 
+                AwardType.PSSH, 
+                AwardType.PSUM, 
+                AwardType.PSUH, 
+                AwardType.CPSUM, 
                 AwardType.CPSUH
             };
             return suportedTypes.Contains(awardType);
