@@ -242,5 +242,25 @@ namespace EM.Services.Controllers
             if (result != null && result.IsSuccess) return Request.CreateResponse(result);
             return Request.CreateErrorResponse(HttpStatusCode.BadRequest, string.Join("|", result?.Errors?.FirstOrDefault()?.ExceptionMessage));
         }
+
+        /// <summary>
+        /// CHeck if this attribute exist on Logi Dashboards or Reports
+        /// </summary>
+        /// <returns>session id</returns>
+        /// <response code="200">OK</response>
+        /// <response code="400">Errors encountered when creating the account.</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("checkAttributeExist")]
+        [ResponseType(typeof(bool))]
+        [Trace]
+        [SkipURLCheck]
+        public async Task<HttpResponseMessage> CheckAttributeExist(string attributeName)
+        {
+            //Getting Default Project (EquityManagement) Id.
+            LogiProjectDataDto projectData = await _logiAccountService.GetDefaultProject();
+            var result = await _logiReportService.CheckAttributeExist(new LogiGetProjectItemsOptions() { ProjectId = projectData.ProjectId }, attributeName, SessionVars.CompanyID);
+            return Request.CreateResponse(result);
+        }
     }
 }

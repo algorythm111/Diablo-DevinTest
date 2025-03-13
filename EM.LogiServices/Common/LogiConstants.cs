@@ -33,6 +33,7 @@ namespace EM.LogiServices.Common
         public const string CUSTOM_ATTRIBUTE_SHOWPARAMETERSONREPORT = "ShowParametersOnReport";
         public const string LOGI_DEFAULT_PROJECT = "LogiDefaultProject";
         public const string LOGI_COMPOSER_GROUP_UPDATE_FAILED = "Logi Composer Group Update Failed";
+        public const string LOGI_DEFAULT_CHECK_ATTRIBUTE_IN_VDD = "LogiDefaultCheckAttributeInVDD";
         // Routes
         public const string LOGI_LOG_ON_ROUTE = "LogOn/";
         public const string LOGI_LOG_ON_TOKEN = LOGI_LOG_ON_ROUTE + "Token/";

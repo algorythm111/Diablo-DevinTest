@@ -1,4 +1,5 @@
 ﻿using EM.DTO.Logi;
+using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
@@ -24,5 +25,28 @@ namespace EM.LogiServices.Report.Interfaces
         /// <param name="logiReportId"></param>
         /// <returns>LogiFileDataDTO</returns>
         Task<LogiAPIResponseDTO<LogiFileDataDto>> GetFilePrivileges(string logiReportId);
+        /// <summary>
+        /// Get mentioned Dashboards
+        /// </summary>
+        /// <param name="ids"></param>
+        /// <returns></returns>
+        Task<LogiAPIResponseDTO<IList<LogiViewData>>> GetManagedDashboards(Guid[] ids);
+        /// <summary>
+        /// Get mentioned Reports
+        /// </summary>
+        /// <param name="ids"></param>
+        /// <returns></returns>
+        Task<LogiAPIResponseDTO<IList<LogiViewData>>> GetManagedReports(Guid[] ids);
+        /// <summary>
+        /// Get All Composer dashboards
+        /// </summary>
+        /// <returns></returns>
+        Task<LogiAPIResponseDTO<LogiComposerDashboardDto>> GetComposerDashboards();
+        /// <summary>
+        /// Get mentioned dashboards details
+        /// </summary>
+        /// <param name="dashboardIds"></param>
+        /// <returns></returns>
+        Task<LogiAPIResponseDTO<LogiComposerExportDashboard>> GetExportDashboards(string[] dashboardIds);
     }
 }

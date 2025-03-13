@@ -28,7 +28,7 @@
                     <label class="form-label text-uppercase">
                         Name
                     </label>
-                    <input type="text" id="grantAttribute.name" name="grantAttribute.name" class="input-sm form-control" maxlength="50" ng-model="ctrl.grantAttribute.name" required="required" title="{{ctrl.grantAttribute.name}}" element-modifier="inputValModifier" autocomplete="off" />
+                    <input type="text" id="grantAttribute.name" name="grantAttribute.name" class="input-sm form-control" maxlength="50" ng-model="ctrl.grantAttribute.name" required="required" title="{{ctrl.grantAttribute.name}}" ng-readonly="ctrl.isAttributeUsedInLogi" element-modifier="inputValModifier" autocomplete="off" />
                 </div>
             </div>
         </div>
@@ -43,7 +43,7 @@
             </div>
             <div class="form-group col-sm-1 margin-top15">
                 <div class="checkbox checkbox-primary">
-                    <input type="checkbox" id="disable" ng-model="ctrl.grantAttribute.disable" />
+                    <input type="checkbox" id="disable" ng-model="ctrl.grantAttribute.disable" ng-disabled="ctrl.isAttributeUsedInLogi"/>
                     <label for="disable" class="form-label text-uppercase">Disable</label>
                 </div>
             </div>
@@ -52,6 +52,11 @@
                     <input type="checkbox" ng-change="ctrl.chkLstValueChange()" id="listvalue" ng-disabled="ctrl.grantAttribute.dataTypeId === ctrl.grantAttributeDataTypeEnum.Date" ng-model="ctrl.grantAttribute.listValue" />
                     <label for="listvalue" class="form-label text-uppercase">List Value</label>
                 </div>
+            </div>
+        </div>
+        <div class="row" ng-show="ctrl.isAttributeUsedInLogi">
+            <div class="col-sm-12">
+                <label><span class="text-warning"><b>Note:</b></span> This attribute is being used in reports. You will not be able to rename or disable or delete it.</label>
             </div>
         </div>
     </div>
