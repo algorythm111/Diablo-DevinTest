@@ -153,8 +153,9 @@
             return this.termRule.qualifications?.length >= 3;
         }
 
-        public isAddCriteriaRowDisabled(qualification: Qualification) {
-            return !this.isRowFilled(qualification.criterias[qualification.criterias.length - 1])
+        public isAddCriteriaRowDisabled(qualification: Qualification, index: number) {
+            return !this.isRowFilled(qualification.criterias[index])
+                || (qualification.criterias[index + 1] && !this.isRowFilled(qualification.criterias[index + 1]));
         }
 
         public updateFields = (row) => {
@@ -168,9 +169,9 @@
             }
         };
 
-        public addCriteriaRow = (qualification: Qualification) => {
-            if (!this.isAddCriteriaRowDisabled(qualification)) {
-                qualification.criterias?.push({ logic: 'AND' });
+        public addCriteriaRow = (qualification: Qualification, index: number) => {
+            if (!this.isAddCriteriaRowDisabled(qualification, index)) {
+                qualification.criterias?.splice(index + 1, 0, { logic: 'AND' });
             }
         };
 
