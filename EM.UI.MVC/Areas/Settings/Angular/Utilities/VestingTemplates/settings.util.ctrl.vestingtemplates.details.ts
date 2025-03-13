@@ -1,7 +1,7 @@
 ﻿(function () {
 
     angular.module("settings.util")
-    .controller("settingsVestingTemplateDetailsController", ctrlFn);
+        .controller("settingsVestingTemplateDetailsController", ctrlFn);
 
     //Injection notation needed for proper minification
     ctrlFn.$inject = ["$stateParams", "vestingTemplateSvc", "uiAlertsService", "$state", "$scope", "validationService", "$confirm", "$timeout"];
@@ -79,14 +79,14 @@
                 }
 
                 var i = 0;
-                vm.templateSvc.templateDetail.vestingTemplateSegments.forEach(function(item) {
+                vm.templateSvc.templateDetail.vestingTemplateSegments.forEach(function (item) {
                     i++;
                     item.segmentNumber = i;
                 });
 
             }
 
-            $timeout(function() {
+            $timeout(function () {
                 var isValid = vm.templateSvc.validationContext.isValid();
                 if (isValid) {
 
@@ -118,7 +118,7 @@
                 }
             });
 
-            
+
 
             vm.templateSvc.utilitiesMainService.isInitialized.intialized = true;
         }
@@ -147,7 +147,7 @@
 
         vm.addNewSegments = function (index) {
             let segment = {} as any;
-            
+
             segment.segmentNumber = vm.templateSvc.templateDetail.vestingTemplateSegments.length + 1;
             segment.vestFrequency = '';
             segment.periodicUnits = 1;
@@ -156,7 +156,7 @@
 
             vm.templateSvc.templateDetail.vestingTemplateSegments.push(segment);
 
-            $timeout(function() {
+            $timeout(function () {
                 $scope.$broadcast("focusTextInput-" + index);
             });
         };
@@ -198,7 +198,7 @@
                 displayName: "Save & Don't Recalculate",
                 action: vm.saveAndDontRecalculate,
                 safeForReadOnly: false
-            }, ,
+            },
             {
                 displayName: "Save & Exit",
                 action: vm.saveAndExit,
@@ -207,7 +207,7 @@
             {
                 displayName: "Exit without Saving",
                 action: vm.exit
-            }
+            },
         ];
 
         vm.templateSvc.initializeData(vm.templateId);
@@ -224,12 +224,12 @@
             vm.valSvc.setFormDirty($scope.vestingTemplateDetailForm);
         });
 
-        $scope.$watch(function() {
-                return vm.templateSvc.isNewTemplate;
-            },
-            function() {
+        $scope.$watch(function () {
+            return vm.templateSvc.isNewTemplate;
+        },
+            function () {
                 if (vm.templateSvc.isNewTemplate) {
-                    vm.actionList.forEach(function(item) {
+                    vm.actionList.forEach(function (item) {
                         if (item.displayName.toUpperCase() === "SAVE & EXIT" ||
                             item.displayName.toUpperCase() === "EXIT WITHOUT SAVING") {
                             item.disabled = false;
@@ -238,7 +238,7 @@
                         }
                     });
                 } else {
-                    vm.actionList.forEach(function(item) {
+                    vm.actionList.forEach(function (item) {
                         if (item.displayName.toUpperCase() === 'SAVE & EXIT') {
                             item.disabled = true;
                         } else {
@@ -250,4 +250,4 @@
 
     };
 
-}) ();
+})();
