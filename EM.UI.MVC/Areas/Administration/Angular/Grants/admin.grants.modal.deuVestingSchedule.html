@@ -53,7 +53,7 @@
             </div>
         </div>
         <div class="row">
-            <div class="col-sm-4" ng-hide="!ctrl.showCashColumn">
+            <div class="col-sm-4" ng-hide="!ctrl.showCashColumn || ctrl.isCashPayout">
                 <div class="form form-group">
                     <label class="control-label" for="deuCashTotal">TARGET DE CASH AND INTEREST</label>
                     <input type="text" class="form-control input-sm text-right" name="deuCashTl" id="deuCashTl"
@@ -61,7 +61,7 @@
                 </div>
             </div>
 
-            <div class="col-sm-4" ng-hide="!ctrl.showCashColumn">
+            <div class="col-sm-4" ng-hide="!ctrl.showCashColumn || ctrl.isCashPayout">
                 <div class="form form-group">
                     <label class="control-label" for="deuEarned">TARGET DE CASH EARNED</label>
                     <input type="text" class="form-control input-sm text-right" name="deuEarned" id="deuEarned"
@@ -69,7 +69,7 @@
                 </div>
             </div>
 
-            <div class="col-sm-4" ng-hide="!ctrl.showCashColumn">
+            <div class="col-sm-4" ng-hide="!ctrl.showCashColumn || ctrl.isCashPayout">
                 <div class="form form-group">
                     <label class="control-label" for="deuUnEarned">TARGET DE CASH UNEARNED</label>
                     <input type="text" class="form-control input-sm text-right" name="deuUnEarned" id="deuUnEarned"
@@ -146,6 +146,14 @@
                     <label class="control-label" for="incrementalCash">DE INCREMENTAL CASH</label>
                     <input type="text" class="form-control input-sm text-right" name="incrementalCash" id="incrementalCash"
                            ng-model="ctrl.totalIncrementalCash" step="0.01" readonly />
+                </div>
+            </div>
+
+            <div class="col-sm-4" ng-hide="!ctrl.isCashPayout">
+                <div class="form form-group">
+                    <label class="control-label" for="deuEarned">TARGET DE CASH EARNED</label>
+                    <input type="text" class="form-control input-sm text-right" name="deuEarned" id="deuEarned"
+                           ng-model="ctrl.totalCashDeuEarned" readonly />
                 </div>
             </div>
         </div>
