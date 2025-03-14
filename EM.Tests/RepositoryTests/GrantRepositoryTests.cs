@@ -156,7 +156,7 @@ namespace EM.Tests.RepositoryTests
             IOracleFunctions oracleFunctions = null,
             AccountingEnumTranslator accountingEnumTranslator = null)
         {
-            return new GrantRepository(oracleContext, featureRepository, fieldLevelRestrictionFilterRepository, oracleFunctions, accountingEnumTranslator);
+            return new GrantRepository(oracleContext, featureRepository, fieldLevelRestrictionFilterRepository, oracleFunctions);
         }
     }
 }

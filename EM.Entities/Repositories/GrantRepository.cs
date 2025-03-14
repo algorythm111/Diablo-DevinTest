@@ -31,15 +31,13 @@ namespace EM.Entities.Repositories
     {
         private const string AWARDTYPE_OPTION = "O";
         private const string AWARDTYPE_AWARD = "R";
-        private readonly AccountingEnumTranslator _accountingEnumTranslator;
         private readonly IFeatureRepository _featureRepository;
         private readonly Expression<Func<long, decimal, decimal, string, DateTime, long, string, string>> _forfeitureMethod;
 
-        public GrantRepository(IOracleContext dbContext, IFeatureRepository featureRepository, IFieldLevelRestrictionFilterRepository fieldLevelRestrictionFilterRepository, IOracleFunctions oracleFunctions, AccountingEnumTranslator accountingEnumTranslator)
+        public GrantRepository(IOracleContext dbContext, IFeatureRepository featureRepository, IFieldLevelRestrictionFilterRepository fieldLevelRestrictionFilterRepository, IOracleFunctions oracleFunctions)
             : base(dbContext)
         {
             _featureRepository = featureRepository;
-            _accountingEnumTranslator = accountingEnumTranslator;
             _forfeitureMethod = oracleFunctions.F_WRAP_GET_FORFEITUREMETHOD;
 
         }
@@ -192,7 +190,8 @@ namespace EM.Entities.Repositories
             string accountingMethodCode = BulkAccountingEnumTranslator.TranslateAccountingMethod(bulkGrantInfoToUpdate.AccountingMethod);
             string expenseStartTypeCode = BulkAccountingEnumTranslator.TranslateExpenseStartType(bulkGrantInfoToUpdate.ExpenseStartType);
             string amortizationMethodCode = BulkAccountingEnumTranslator.TranslateAmortizationMethod(bulkGrantInfoToUpdate.AmortizationMethod);
-            string forfeitureMethod = _accountingEnumTranslator.TranslateForfeitureMethod(bulkGrantInfoToUpdate.ForfeitureMethod);
+            AccountingEnumTranslator accountingEnumTranslator = new AccountingEnumTranslator();
+            string forfeitureMethod = accountingEnumTranslator.TranslateForfeitureMethod(bulkGrantInfoToUpdate.ForfeitureMethod);
 
             var optionEntities = await context.BS__EMS_OPTION_GRANTS
                 .Where(option => optionIds.Contains((long)option.GRANTID) && option.COMPANYID == companyId)
