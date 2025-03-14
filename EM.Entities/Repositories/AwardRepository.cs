@@ -8729,7 +8729,7 @@ namespace EM.Entities.Repositories
                 perfSeg.PerformanceScheduleId = sampleEntity.PerformanceScheduleId;
                 if (awardType == AwardType.PSUB || awardType == AwardType.PSUH)
                 {
-                    perfSeg.DEUBankedSharesForCycle = sampleEntitySharesData.Where(a => a.ProcessedDate != null).Any() ? perfSeg.DEUBankedSharesForCycle - perfSeg.ManualCancelledShares : 0;
+                    perfSeg.DEUBankedSharesForCycle = sampleEntitySharesData.Where(a => a.ProcessedDate != null).Any() ? perfSeg.DEUBankedSharesForCycle - perfSeg.DEUManualCancelledShares : 0;
                 }
                 if (awardType == AwardType.PSUB && !isHybridModel && isPerformanceHybridEnabled && perfSeg.PerformanceMetricSegments.Sum(x => x.PostPerfDEUMetricTargetShares) > 0)
                 {
