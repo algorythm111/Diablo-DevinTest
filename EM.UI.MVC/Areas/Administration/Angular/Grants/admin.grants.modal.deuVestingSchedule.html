@@ -198,7 +198,7 @@
                 <label class="form-label">Cash</label>
             </div>
 
-            <div class="col-sm-3" ng-hide="!ctrl.showCashColumn">
+            <div class="col-sm-3" ng-hide="!ctrl.showCashColumn || ctrl.isCashPayout">
                 <label class="form-label">Interest</label>
             </div>
 
@@ -232,7 +232,7 @@
                     <input type="text" id="cashDeu-{{::$index}}" name="cashDeu-{{::$index}}" class="form-control input-sm text-right" ng-model="segment.cashDeu" step="0.01" element-modifier="inputValModifier" required ng-readonly="!segment.isShareEditable" />
                 </div>
             </div>
-            <div class="col-sm-3 text-right" ng-hide="!ctrl.showCashColumn">
+            <div class="col-sm-3 text-right" ng-hide="!ctrl.showCashColumn || ctrl.isCashPayout">
                 <div class="form-group">
                     <input type="text" id="cashDeuInterest-{{::$index}}" name="cashDeuInterest-{{::$index}}" class="form-control input-sm text-right" ng-model="segment.cashDeuInterest" step="0.01" element-modifier="inputValModifier" readonly="" />
                 </div>
@@ -273,7 +273,7 @@
                 </div>
             </div>
 
-            <div class="col-sm-3" ng-hide="!ctrl.showCashColumn">
+            <div class="col-sm-3" ng-hide="!ctrl.showCashColumn || ctrl.isCashPayout">
                 <div class="form-group">
                     <input type="text" id="cashdeuinterest" name="cashdeuinterest" ng-value="ctrl.totalCashDeuInterest" ng-model="ctrl.totalCashDeuInterest" class="form-control input-sm text-right" readonly />
                 </div>
