@@ -260,46 +260,58 @@ namespace EM.Entities.Repositories
         {
             try
             {
-                var configs = await context.EMS_CIMP_FILE_TYPE_CONFIGS.GroupBy(x => x.CIMPFILETYPEID).ToDictionaryAsync(k => k.Key, v => v.Select(c => new FileTypeConfig
-                {
-                    ConfigCode = c.CONFIGCODE,
-                    Enabled = c.ENABLED == "Y"
-                }));
-
-                var files = await context.EMS_CONNECTOR_COMPANY_FILES
-                    .Join(context.EMS_CONNECTOR_FILES,
-                        ccf => ccf.CONNECTORFILEID,
-                        cf => cf.CONNECTORFILEID,
-                        (ccf, cf) => new { ccf, cf })
+                var files = await context.EMS_CIMP_LAYOUTS
                     .Join(context.EMS_CIMP_FILE_TYPES,
-                        combined => combined.cf.CONNECTORFILEID,
-                        cft => cft.CONNECTORFILEID,
-                        (combined, cft) => new { combined.ccf, combined.cf, cft })
-                    .GroupJoin(context.EMS_CIMP_LAYOUTS.Where(x => x.ISACTIVE == "Y"),
-                        combined => combined.ccf.CONNECTORCOMPANYFILEID,
-                        cl => cl.CONNECTORCOMPANYFILEID,
-                        (combined, clGroup) => new { combined.ccf, combined.cf, combined.cft, clGroup })
-                    .SelectMany(
-                        x => x.clGroup.DefaultIfEmpty(),
-                        (x, cl) => new { x.ccf, x.cf, x.cft, cl })
-                    .Where(x => x.ccf.COMPANYID == companyId)
-                    .Select(x => new CustomImportLayoutDescriptor
-                    {
-                        CImpLayoutId = x.cl != null ? (int?)x.cl.CIMPLAYOUTID : null,
-                        ConnectorCompanyFileId = (int)x.ccf.CONNECTORCOMPANYFILEID,
-                        Name = x.cl == null ? x.cf.DISPLAYNAME : x.cl.NAME,
-                        FileTypeName = x.cft.CODE,
-                        FileTypeId = (int)x.cft.CIMPFILETYPEID,
-                        FileNameTemplate = x.ccf.FILENAME
-                    })
-                    .OrderBy(x => x.Name)
-                    .ToListAsync();
-
-                // TODO: Optimize, get all data at once and avoid looping through each file
-                foreach (var file in files)
-                {
-                    file.Configs = configs.TryGetValue(file.FileTypeId, out var config) ? config : null;
-                }
+                        ecl => ecl.CIMPFILETYPEID,
+                        ecft => ecft.CIMPFILETYPEID,
+                        (ecl, ecft) => new
+                        {
+                            ecl, 
+                            ecft
+                        })
+                    .Join(context.EMS_CONNECTOR_FILES,
+                        combined => combined.ecft.CONNECTORFILEID,
+                        ecf => ecf.CONNECTORFILEID,
+                        (combined, ecf) => new
+                        {
+                            combined.ecl, 
+                            combined.ecft, 
+                            ecf
+                        })
+                    .Join(context.EMS_CONNECTOR_COMPANY_FILES,
+                        combined => combined.ecl.CONNECTORCOMPANYFILEID,
+                        eccf => eccf.CONNECTORCOMPANYFILEID,
+                        (combined, eccf) => new
+                        {
+                            combined.ecl,
+                            combined.ecft,
+                            combined.ecf,
+                            eccf
+                        })
+                    .Where(x => 
+                        x.eccf.COMPANYID == companyId
+                        && x.ecl.COMPANYID == companyId
+                        && x.ecl.ISACTIVE == "Y")
+                    .GroupJoin(context.EMS_CIMP_FILE_TYPE_CONFIGS,
+                        combined => combined.ecft.CIMPFILETYPEID,
+                        ecftc => ecftc.CIMPFILETYPEID,
+                        (combined, ecftc) => new CustomImportLayoutDescriptor
+                        {
+                            CImpLayoutId = (int)combined.ecl.CIMPLAYOUTID,
+                            ConnectorCompanyFileId = (int)combined.eccf.CONNECTORCOMPANYFILEID,
+                            Name = combined.ecl.NAME,
+                            FileTypeName = combined.ecft.CODE,
+                            FileTypeId = (int)combined.ecft.CIMPFILETYPEID,
+                            FileNameTemplate = combined.eccf.FILENAME,
+                            ImportType = combined.ecl.OPERATIONTYPE,
+                            ActionType = combined.ecl.ACTIONTYPE,
+                            Configs = ecftc.Select(c => new FileTypeConfig
+                            {
+                                ConfigCode = c.CONFIGCODE,
+                                Enabled = c.ENABLED == "Y"
+                            })
+                        })
+                    .OrderBy(x => x.Name).ToListAsync();
 
                 return files;
 
@@ -480,8 +492,15 @@ namespace EM.Entities.Repositories
 
         private async Task<bool> ValidateConnectorCompanyFileName(string fileNameTemplate, decimal? connectorCompanyFileId)
         {
-            return await context.EMS_CONNECTOR_COMPANY_FILES
-                .AnyAsync(x => x.FILENAME == fileNameTemplate && (x.CONNECTORCOMPANYFILEID != connectorCompanyFileId || connectorCompanyFileId == null));
+            return await context.EMS_CONNECTOR_COMPANY_FILES.Join(
+                context.EMS_CIMP_LAYOUTS,
+                eccf => eccf.CONNECTORCOMPANYFILEID,
+                ecl => ecl.CONNECTORCOMPANYFILEID,
+                (eccf, ecl) => new { eccf, ecl }).AnyAsync(
+                x => x.eccf.FILENAME == fileNameTemplate &&
+                     (connectorCompanyFileId == null || x.eccf.CONNECTORCOMPANYFILEID != connectorCompanyFileId) &&
+                     (x.ecl.CIMPLAYOUTID == null || (x.ecl.CIMPLAYOUTID != null && x.ecl.ISACTIVE == "Y"))
+            );
         }
     }
 }

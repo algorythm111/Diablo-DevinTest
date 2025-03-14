@@ -481,6 +481,7 @@
     <Content Include="Areas\Settings\Angular\BulkAccountingUpdate\FairValueOverrides\settings.bulkaccounting.fairvalueoverride.tmpl.list.html" />
     <Content Include="Areas\Settings\Angular\BulkAccountingUpdate\ServicePeriodOverrides\settings.bulkaccounting.serviceperiodoverride.tmpl.list.html" />
     <Content Include="Areas\Settings\Angular\BulkAccountingUpdate\ServicePeriodOverrides\settings.bulkaccounting.tmpl.serviceperiodoverridePopup.html" />
+    <Content Include="Areas\Settings\Angular\Utilities\CustomImport\NewLayout\settings.util.customimport.newlayout.tmpl.html" />
     <Content Include="Areas\Settings\Angular\Utilities\Termination\settings.util.term.proration.modal.tmpl.html" />
     <Content Include="Content\assets\nextgen\favicon.ico" />
     <Content Include="Content\assets\nextgen\icon-alert-copy-white.svg" />
@@ -527,8 +528,8 @@
     <TypeScriptCompile Include="Areas\Administration\Angular\Participants\admin.part.ctrl.termOverride.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Status\admin.status.ctrl.esppngintegrations.scheduleexport.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Status\admin.status.ctrl.esppngintegrations.ts" />
-    <TypeScriptCompile Include="Areas\Administration\Angular\Status\admin.status.ctrl.customimport.connectorcompanyfiles.ts" />
-    <Content Include="Areas\Administration\Angular\Status\admin.status.ctrl.modal.manageconnectorcompanyfiles.html" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\CustomImport\ManageAutomatedImports\settings.util.customimport.manageautomatedimports.ctrl.ts" />
+    <Content Include="Areas\Settings\Angular\Utilities\CustomImport\ManageAutomatedImports\settings.util.customimport.manageautomatedimports.modal.tmpl.html" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Status\admin.status.ctrl.modifycimplayout.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Status\admin.status.customimport.type.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\Transfers\admin.transactions.transfers.ctrl.detail.ts" />
@@ -642,6 +643,7 @@
     </Content>
     <TypeScriptCompile Include="Areas\Administration\Angular\Status\admin.status.ctrl.nextgenimpbrokerinterface.errormodal.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Plans\settings.plans.ctrl.retirementEligibility.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\CustomImport\NewLayout\settings.util.customimport.newlayout.ctrl.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\CustomImport\settings.util.customimport.svc.gateway.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\CustomImport\settings.util.customimport.types.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\CustomImport\settings.util.customimport.ctrl.ts" />

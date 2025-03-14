@@ -89,8 +89,11 @@ namespace settings.utilities {
         getFileTypes: () => Promise<Primitive<FileType[]>>;
         getMappingFields: (fileTypeId: number) => Promise<Primitive<MappingField[]>>;
         getCustomImportLayouts: () => Promise<Primitive<CustomImportLayoutDescriptor[]>>;
+        getCustomImportLayoutsTable: () => Promise<DataResponse<CustomImportLayoutDescriptor[]>>;
         saveLayout: (layout: CustomImportLayout) => Promise<ISaveResult>;
         issuerImport: (request: ImportFileInfo) => Promise<ISaveResult>;
+        updateConnectorCompanyFileName: (connectorCompanyFileId: number, fileNameTemplate: string) => Promise<ISaveResult>;
+        deleteCustomImportLayout: (layoutId: number) => Promise<ISaveResult>;
     }
 
     export interface TableRow {
@@ -144,6 +147,9 @@ namespace settings.utilities {
         fileTypeId: number;
         configs: FileTypeConfig[];
         fileNameTemplate: string;
+        importType: CustomImportOperation;
+        importTypeName: string;
+        actionType: Action;
     }
 
     export interface ColumnMeta {
