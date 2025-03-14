@@ -2506,9 +2506,11 @@ namespace EM.Entities.Repositories
             var p11 = new OracleParameter("InAsFiltered", "N");
             var p12 = new OracleParameter("InCompanyID", companyId);
             var p13 = new OracleParameter("InUserID", userId);
-            var p14 = new OracleParameter("OutUpdateCnt", OracleDbType.Int32, 1);
-            var parameters = new object[] { p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14 };
-            p14.Direction = ParameterDirection.Output;
+            var p14 = new OracleParameter("InVestingDate", forfOverride.VestingDate);
+            var p15 = new OracleParameter("InMetricNumber", forfOverride.MetricNumber);
+            var p16 = new OracleParameter("OutUpdateCnt", OracleDbType.Int32, 1);
+            var parameters = new object[] { p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14, p15, p16 };
+            p16.Direction = ParameterDirection.Output;
             if (forfOverride.Id > 0) p1.Value = forfOverride.Id;
 
             int lookupCatId = (int)LookupCategory.ExperienceGroup;
@@ -2531,7 +2533,7 @@ namespace EM.Entities.Repositories
             if (forfOverride.BeginDate.HasValue) p9.Value = forfOverride.BeginDate;
 
             context.Database.ExecuteSqlCommand(
-                "BEGIN PKG_EMS_OVERRIDES.SP_SAVE_AWD_FORF(InForfeitureExpPctID => :InForfeitureExpPctID,InAsOfDate => :InAsOfDate,InExperienceGroupID => :InExperienceGroupID,InVestingYears => :InVestingYears,InStatForfPct => :InStatForfPct,InForfeiturePct => :InForfeiturePct,InAllExpGroups => :InAllExpGroups,InAllVestingYrs => :InAllVestingYrs,InBeginDate => :InBeginDate,InAwardID => :InAwardID,InAsFiltered => :InAsFiltered,InCompanyID => :InCompanyID,InUserID => :InUserID,OutUpdateCnt => :OutUpdateCnt);END;",
+                "BEGIN PKG_EMS_OVERRIDES.SP_SAVE_AWD_FORF(InForfeitureExpPctID => :InForfeitureExpPctID,InAsOfDate => :InAsOfDate,InExperienceGroupID => :InExperienceGroupID,InVestingYears => :InVestingYears,InStatForfPct => :InStatForfPct,InForfeiturePct => :InForfeiturePct,InAllExpGroups => :InAllExpGroups,InAllVestingYrs => :InAllVestingYrs,InBeginDate => :InBeginDate,InAwardID => :InAwardID,InAsFiltered => :InAsFiltered,InCompanyID => :InCompanyID,InUserID => :InUserID,InVestingDate => :InVestingDate,InMetricNumber => :InMetricNumber,OutUpdateCnt => :OutUpdateCnt);END;",
                 parameters);
         }
 
@@ -3854,7 +3856,7 @@ namespace EM.Entities.Repositories
 
                 predicate = predicate.And(x =>
                     (context.EMS_GRANT_TRANSFERS
-                        .Where(t => t.PARENTOPTIONID == x.GRANTID && t.TRANSFERDATE <= asOfDate)
+                        .Where(t => t.PARENTOPTIONID == x.GRANTID)
                         .Sum(t => (decimal?)t.SHARESTRANSFERRED + (decimal?)t.DIVIDENDSTRANSFERRED) ?? 0m) == searchItem);
             }
             if (filters.ContainsKey("planName") && filters["planName"].Count > 0)
@@ -4335,7 +4337,7 @@ namespace EM.Entities.Repositories
 
                 predicate = predicate.And(x =>
                     (context.EMS_GRANT_TRANSFERS
-                        .Where(t => t.PARENTAWARDID == x.RSAWARDID && t.TRANSFERDATE <= asOfDate)
+                        .Where(t => t.PARENTAWARDID == x.RSAWARDID)
                         .Sum(t => (decimal?)t.SHARESTRANSFERRED + (decimal?)t.DIVIDENDSTRANSFERRED) ?? 0m) == searchItem);
             }
             if (filters.ContainsKey("planName") && filters["planName"].Count > 0)
@@ -6129,7 +6131,7 @@ namespace EM.Entities.Repositories
                 GrantSetupCode = x.GRANTACTIONSETUPCODE,
                 GrantActionStatusCode = x.GRANTACTIONSTATUSCODE,
                 TransferOut = context.EMS_GRANT_TRANSFERS
-                       .Where(t => t.PARENTOPTIONID == x.GRANTID && t.TRANSFERDATE <= asOfDate)
+                       .Where(t => t.PARENTOPTIONID == x.GRANTID)
                        .Sum(t => (decimal?)t.SHARESTRANSFERRED + (decimal?)t.DIVIDENDSTRANSFERRED) ?? 0,
 
                 TransferIn = context.EMS_GRANT_TRANSFERS
@@ -7181,7 +7183,7 @@ namespace EM.Entities.Repositories
                 SpecialInstructionsCode = x.SPECIALINSTRUCTIONSCODE,
                 GrantActionStatusCode = x.GRANTACTIONSTATUSCODE,
                 TransferOut = context.EMS_GRANT_TRANSFERS
-                       .Where(t => t.PARENTAWARDID == x.RSAWARDID && t.TRANSFERDATE <= asOfDate)
+                       .Where(t => t.PARENTAWARDID == x.RSAWARDID)
                        .Sum(t => (decimal?)t.SHARESTRANSFERRED + (decimal?)t.DIVIDENDSTRANSFERRED) ?? 0,
 
                 TransferIn = context.EMS_GRANT_TRANSFERS
@@ -8213,7 +8215,7 @@ namespace EM.Entities.Repositories
                     StockExchangeCurrency = x.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY,
                     SharesGranted = x.SHARESGRANTED.Value,
                     TransferOut = context.EMS_GRANT_TRANSFERS
-                       .Where(t => t.PARENTOPTIONID == x.GRANTID && t.TRANSFERDATE <= asOfDate)
+                       .Where(t => t.PARENTOPTIONID == x.GRANTID)
                        .Sum(t => (decimal?)t.SHARESTRANSFERRED + (decimal?)t.DIVIDENDSTRANSFERRED) ?? 0,
 
                     TransferIn = context.EMS_GRANT_TRANSFERS
@@ -8347,9 +8349,9 @@ namespace EM.Entities.Repositories
                 StockExchangeCurrency = x.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY,
                 SharesGranted = x.SHARESORUNITSISSUED,
                 TransferOut = context.EMS_GRANT_TRANSFERS
-                       .Where(t => t.PARENTAWARDID == x.RSAWARDID && t.TRANSFERDATE <= asOfDate)
+                       .Where(t => t.PARENTAWARDID == x.RSAWARDID)
                        .Sum(t => (decimal?)t.SHARESTRANSFERRED + (decimal?)t.DIVIDENDSTRANSFERRED) ?? 0,
-                SharesTransferOut = x.EMS_GRANT_TRANSFERS.Where(t => t.TRANSFERDATE <= asOfDate).Sum(t => (decimal?)t.SHARESTRANSFERRED) ?? 0,
+                SharesTransferOut = x.EMS_GRANT_TRANSFERS.Sum(t => (decimal?)t.SHARESTRANSFERRED) ?? 0,
                 TransferIn = context.EMS_GRANT_TRANSFERS
                         .Where(t => t.AWARDID == x.RSAWARDID)
                         .Sum(t => (decimal?)t.SHARESTRANSFERRED + (decimal?)t.DIVIDENDSTRANSFERRED) ?? 0,
