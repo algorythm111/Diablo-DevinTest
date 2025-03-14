@@ -46,8 +46,9 @@ namespace settings.utilities {
 
             savePromise.then((result: ISaveResult) => {
                 if (result.successful) {
-                    this.uiAlertsService.addNewAlert({ type: 'success', message: 'Template name has been saved successfully' });
-                    this.$uibModalInstance.close();
+                    this.$uibModalInstance.close(result);
+                } else {
+                    this.modalAlertService.createErrorAlert(result);
                 }
             }).catch(error => {
                 this.modalAlertService.createErrorAlert(error.data.errors[0]);

@@ -199,8 +199,11 @@ namespace settings.utilities {
                 }
             });
 
-            modalInstance.result.then(function () {
-                return;
+            modalInstance.result.then(async (result: ISaveResult) => {
+                if (result.successful) {
+                    await this.$state.reload();
+                    this.uiAlertsService.success('Template name has been saved successfully');
+                }
             });
         }
         
