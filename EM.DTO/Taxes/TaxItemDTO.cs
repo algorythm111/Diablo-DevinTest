@@ -11,6 +11,7 @@ namespace EM.DTO.Taxes
         public string Name { get; set; }
         public string Code { get; set; }
         public bool DefaultTaxItem { get; set; }
+        public bool DefaultTaxResidualItem { get; set; }
         public bool IsFICAMedicare { get; set; }
         public string Country { get; set; } // lookup
         public string StateOrProvince { get; set; } // lookup
