@@ -146,6 +146,21 @@ namespace EM.Entities.Repositories
                 return ResultErrorFactory.GetErrorResult("Tax item name already exists.");
             }
 
+            if (taxItem.DefaultTaxResidualItem.ToString().ToUpper() == "TRUE")
+            {
+                var taxGroupNames = taxItem.TaxGroups.Select(tg => tg.Value).ToList();
+
+                bool hasDefaultTaxItem = context.EMS_TAX_ITEMS
+                    .Any(x => x.COMPANYID == companyId
+                              && x.DEFAULTTAXITEMRESIDUALFLAG == "Y"
+                              && x.APPLYTO == "TXGP"
+                              && x.TaxGroups.Any(tg => taxGroupNames.Contains(tg.BS__LOOKUP_VALUE.VALUE)));
+
+                if (hasDefaultTaxItem)
+                {
+                    return ResultErrorFactory.GetErrorResult("Only one tax item can have the residual default setting enabled for a group.");
+                }
+            }
             using (var tr = context.BeginTransaction())
             {
                 EMS_TAX_ITEM entity;
@@ -176,6 +191,8 @@ namespace EM.Entities.Repositories
                 entity.ITEMNAME = taxItem.Name;
                 entity.ITEMCODE = taxItem.Code;
                 entity.DEFAULTTAXITEMFLAG = taxItem.DefaultTaxItem ? "Y" : "N";
+                entity.DEFAULTTAXITEMRESIDUALFLAG = taxItem.DefaultTaxResidualItem ? "Y" : "N";
+
                 entity.FICAMEDICAREFLAG = taxItem.IsFICAMedicare ? "Y" : "N";
                 entity.COUNTRYLOOKUPID = !string.IsNullOrEmpty(taxItem.Country)
                     ? (decimal?)lookup.LookupUsingValue(taxItem.Country, LookupCategory.Country, false, companyId)
@@ -198,7 +215,7 @@ namespace EM.Entities.Repositories
                 // Map TaxType to TAXTYPELOOKUPID
                 entity.TAXTYPELOOKUPID = !string.IsNullOrEmpty(taxItem.TaxType)
                     ? (decimal?)lookup.LookupUsingValue(taxItem.TaxType, LookupCategory.TaxType, true, companyId)
-                        .Select(x => x.LOOKUPID).FirstOrDefault(): null;
+                        .Select(x => x.LOOKUPID).FirstOrDefault() : null;
 
                 // Filter out invalid lookups coming from the user (e.g. from other company or category)
                 List<decimal> incomingTaxGroupLookupIds = taxItem.TaxGroups.Select(x => (decimal)x.Id).ToList();
@@ -381,6 +398,7 @@ namespace EM.Entities.Repositories
                             Code = x.EMS_TAX_ITEM.ITEMCODE,
                             Country = x.EMS_TAX_ITEM.BS__LOOKUP_VALUE.DESCRIPTION,
                             DefaultTaxItem = x.EMS_TAX_ITEM.DEFAULTTAXITEMFLAG == "Y",
+                            DefaultTaxResidualItem = x.EMS_TAX_ITEM.DEFAULTTAXITEMRESIDUALFLAG == "Y",
                             District = x.EMS_TAX_ITEM.BS__LOOKUP_VALUE2.DESCRIPTION,
                             IsFICAMedicare = x.EMS_TAX_ITEM.FICAMEDICAREFLAG == "Y",
                             Name = x.EMS_TAX_ITEM.ITEMNAME,
@@ -627,6 +645,7 @@ namespace EM.Entities.Repositories
                 Name = x.ITEMNAME,
                 RoundingRule = translateRoundingRule.Invoke(x.ROUNDING),
                 DefaultTaxItem = x.DEFAULTTAXITEMFLAG.ToUpper().Equals("Y"),
+                DefaultTaxResidualItem = x.DEFAULTTAXITEMRESIDUALFLAG.ToUpper().Equals("Y"),
                 BrokerJurisdictionId = x.BROKERJURISDICTIONID,
                 TaxType = x.TaxType.VALUE,
                 Precision = (int)x.PRECISION,

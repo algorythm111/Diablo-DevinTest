@@ -110,6 +110,7 @@ namespace EM.Tests.RepositoryTests
             taxItem.Name = "TEST";
             taxItem.Code = "CODE";
             taxItem.DefaultTaxItem = false;
+            taxItem.DefaultTaxResidualItem = false;
             taxItem.IsFICAMedicare = false;
             taxItem.Country = "United States";
             taxItem.StateOrProvince = "California";
@@ -127,6 +128,7 @@ namespace EM.Tests.RepositoryTests
                 Assert.Equal("TEST", createdTaxItem.Name);
                 Assert.Equal("CODE", createdTaxItem.Code);
                 Assert.False(createdTaxItem.DefaultTaxItem);
+                Assert.False(createdTaxItem.DefaultTaxResidualItem);
                 Assert.False(createdTaxItem.IsFICAMedicare);
                 Assert.Equal("United States", createdTaxItem.Country);
                 Assert.Equal("California", createdTaxItem.StateOrProvince);
@@ -154,6 +156,7 @@ namespace EM.Tests.RepositoryTests
             taxItem.Name = "TEST";
             taxItem.Code = "CODE";
             taxItem.DefaultTaxItem = false;
+            taxItem.DefaultTaxResidualItem = false;
             taxItem.IsFICAMedicare = false;
             taxItem.Country = "United States";
             taxItem.StateOrProvince = "California";
@@ -210,6 +213,7 @@ namespace EM.Tests.RepositoryTests
             taxItem.Name = "TEST";
             taxItem.Code = "CODE";
             taxItem.DefaultTaxItem = false;
+            taxItem.DefaultTaxResidualItem = false;
             taxItem.IsFICAMedicare = false;
             taxItem.Country = "United States";
             taxItem.StateOrProvince = "California";
