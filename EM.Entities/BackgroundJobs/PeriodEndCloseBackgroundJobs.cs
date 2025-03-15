@@ -25,16 +25,22 @@ namespace EM.Entities.BackgroundJobs
         }
 
         [Trace]
-        public void RunPeriodEndCloseJob(int companyId, DateTime beginDate, DateTime endDate, int pecMasterId)
+        public void RunPeriodEndCloseJob(int companyId, DateTime beginDate, DateTime endDate, int pecMasterId, bool useFda)
         {
             using (_logger.CreateContext(
                 x => x.WithProperty("CompanyId", companyId)
                       .WithProperty("ReportBeginDate", beginDate)
                       .WithProperty("ReportEndDate", endDate)
-                      .WithProperty("PecMasterId", pecMasterId)))
+                      .WithProperty("PecMasterId", pecMasterId)
+                      .WithProperty("UseFda", useFda)))
             {
                 try
                 {
+                    if (useFda)
+                    {
+                        _oracleContext.Database.ExecuteSqlCommand("BEGIN SP_PERIOD_END_CLOSE_JOB_FDA(:pecMasterId); END;", pecMasterId);
+                        return;
+                    }
                     _oracleContext.Database.ExecuteSqlCommand(
                         "BEGIN SP_PERIOD_END_CLOSE_JOB(:companyId, :beginDate, :endDate, :pecMasterId); END;",
                         companyId, beginDate, endDate, pecMasterId);
