@@ -49,13 +49,17 @@
         public static readonly $inject = [
             "validationService",
             "$uibModalInstance",
-            "$scope"
+            "$scope",
+            "uiAlertsService",
+            "settingsUtilTermService",
         ];
 
         constructor(
             private readonly validationService: ValidationService,
             private readonly $uibModalInstance: ng.ui.bootstrap.IModalInstanceService,
-            private readonly $scope: ng.IScope
+            private readonly $scope: ng.IScope,
+            private readonly uiAlertsService: uic.UiAlertsService,
+            private readonly settingsUtilTermService: SettingsUtilTermService,
         ) { }
 
         get accerlateVestingToTermDateNotSelected(): boolean {
@@ -96,7 +100,21 @@
                 return;
             }
 
-            this.$uibModalInstance.close(this.prorationSettings);
+            this.uiAlertsService.createSavingAlert();
+
+            this.settingsUtilTermService.persistProrationSettings(this.prorationSettings)
+                .then(response => {
+                    if (!response.successful) {
+                        throw response;
+                    }
+
+                    this.uiAlertsService.createSavedAlert();
+                    this.$uibModalInstance.close(response);
+                })
+                .catch(error => {
+                    this.uiAlertsService.clearAlerts();
+                    this.uiAlertsService.createErrorAlert(error);
+                });
         };
 
         /**

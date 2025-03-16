@@ -127,5 +127,58 @@ namespace EM.Services.Controllers
             var result = await _terminationRepository.DeleteTerminationRuleAsync(id, SessionVars.CompanyID, ct);
             return Request.CreateResponse(result);
         }
+
+        /// <summary>
+        /// Retrieves proration settings for a given termination rule ID.
+        /// </summary>
+        /// <param name="id"></param>
+        /// <param name="ct"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("proration/{id:int}")]
+        [ResponseType(typeof(ProrationSettingsDTO))]
+        public async Task<HttpResponseMessage> GetProrationSettings(int id, CancellationToken ct)
+        {
+            var model = await _terminationRepository.GetProrationSettingsAsync(SessionVars.CompanyID, id, ct);
+            var dto = Mapper.Map<ProrationSettingsDTO>(model);
+            return Request.CreateResponse(dto);
+        }
+
+        /// <summary>
+        /// Creates new proration settings.
+        /// </summary>
+        /// <param name="dto"></param>
+        /// <param name="ct"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("proration")]
+        [ResponseType(typeof(ISaveResult))]
+        [SaveResultErrorHandlerFilter]
+        public async Task<HttpResponseMessage> CreateProrationSettings(ProrationSettingsDTO dto, CancellationToken ct)
+        {
+            var model = Mapper.Map<ProrationSettings>(dto);
+            model.Id = default;
+            var result = await _terminationRepository.SaveProrationSettingsAsync(model, SessionVars.CompanyID, SessionVars.UserID, ct);
+            return Request.CreateResponse(result);
+        }
+
+        /// <summary>
+        /// Updates existing proration settings.
+        /// </summary>
+        /// <param name="id"></param>
+        /// <param name="dto"></param>
+        /// <param name="ct"></param>
+        /// <returns></returns>
+        [HttpPut]
+        [Route("proration/{id:int}")]
+        [ResponseType(typeof(ISaveResult))]
+        [SaveResultErrorHandlerFilter]
+        public async Task<HttpResponseMessage> UpdateProrationSettings([FromUri] int id, ProrationSettingsDTO dto, CancellationToken ct)
+        {
+            var model = Mapper.Map<ProrationSettings>(dto);
+            model.Id = id;
+            var result = await _terminationRepository.SaveProrationSettingsAsync(model, SessionVars.CompanyID, SessionVars.UserID, ct);
+            return Request.CreateResponse(result);
+        }
     }
 }

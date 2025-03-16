@@ -34,6 +34,7 @@ interface ProrationDenominator extends ProrationNumerator {
 }
 
 interface ProrationSettings {
+    id?: number;
     creditForPartialMonths: boolean;
     creditForMonthOfServiceDay?: number;
     constantProrationOf?: number;
