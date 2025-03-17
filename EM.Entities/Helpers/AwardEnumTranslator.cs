@@ -629,6 +629,7 @@ namespace EM.Entities.Helpers
             if (code.ToUpper().Trim() == "MOD") return CancellationReason.Modification;
             if (code.ToUpper().Trim() == "CANA" || code.ToUpper().Trim() == "CANC") return CancellationReason.Cancellation;
             if (code.ToUpper().Trim() == "TRAN") return CancellationReason.Transfer;
+            if(code.ToUpper().Trim()  ==  "CANE") return CancellationReason.Cancellation;
             throw new ArgumentException("Cannot translate " + code + " to a CancellationReason enum");
         }
 
@@ -638,6 +639,7 @@ namespace EM.Entities.Helpers
             if (code.ToUpper().Trim() == "CANT" || code.ToUpper().Trim() == "CANP" || code.ToUpper().Trim() == "EXP" || code.ToUpper().Trim() == "MOD" || code.ToUpper().Trim() == "TRAN") return null;
             if (code.ToUpper().Trim() == "CANA") return ExpenseTreatment.Accelerate;
             if (code.ToUpper().Trim() == "CANC") return ExpenseTreatment.Reverse;
+            if (code.ToUpper().Trim() == "CANE") return ExpenseTreatment.ContinuetoExpense;
             throw new ArgumentException("Cannot translate " + code + " to a ExpenseTreatment enum");
         }
 
@@ -651,6 +653,7 @@ namespace EM.Entities.Helpers
             if (code == CancellationReason.Cancellation && expenseTreatment == null) return "EXP";
             if (code == CancellationReason.Cancellation && expenseTreatment == ExpenseTreatment.Accelerate) return "CANA";
             if (code == CancellationReason.Cancellation && expenseTreatment == ExpenseTreatment.Reverse) return "CANC";
+            if (code == CancellationReason.Cancellation && expenseTreatment == ExpenseTreatment.ContinuetoExpense) return "CANE";
             if (code == CancellationReason.Transfer) return "TRAN";
             throw new ArgumentException("Unsupported value for " + code);
         }

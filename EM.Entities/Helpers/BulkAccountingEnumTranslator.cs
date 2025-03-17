@@ -64,6 +64,8 @@ namespace EM.Entities.Helpers
                     return "CANA";
                 case CancellationExpenseTreatment.Reverse:
                     return "CANC";
+                case CancellationExpenseTreatment.ContinuetoExpense:
+                    return "CANE";
                 default:
                     return null;
             }

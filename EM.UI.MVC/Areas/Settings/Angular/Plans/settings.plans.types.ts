@@ -362,6 +362,7 @@
     }
     export enum CancellationExpenseTreatment {
         Accelerate = 0,
-        Reverse = 1
+        Reverse = 1,
+        "Continue to Expense"=2
     }
 }
