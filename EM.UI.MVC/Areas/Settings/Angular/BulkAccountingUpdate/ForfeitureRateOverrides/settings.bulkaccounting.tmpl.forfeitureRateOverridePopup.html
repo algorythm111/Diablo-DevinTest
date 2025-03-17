@@ -10,7 +10,7 @@
     </div>
 
 
-    <div class="modal-body">
+    <div class="modal-body" ng-form="forfeitureRateOverrideForm">
         <treasure-overlay-spinner active="ctrl.isLoading">
             <div class="row">
                 <div class="col-sm-11 divmargin">
@@ -21,27 +21,24 @@
                     </div>
                 </div>
             </div>
-            
+
             <!-- Forfeiture as of Date -->
-            <div class="row">
-                <div class="col-sm-5 divmargin">
-                    <div class="form form-group">
-                        <label class="control-label col-form-label" for="froAsOfDate">
-                            AS OF DATE
-                        </label>
-                    </div>
+            <div class="row form-group">
+                <div class="col-sm-6 divmargin">
+                    <label class="control-label col-form-label" for="froAsOfDate">
+                        AS OF DATE
+                    </label>
                 </div>
                 <div class="col-sm-6">
-                    <date-picker-input input-id="froAsOfDate" input-name="froAsOfDate" ng-model="ctrl.newForfeitureRateOverride.asOfDate" date-model="ctrl.newForfeitureRateOverride.asOfDate" is-required="true"></date-picker-input>
+                    <date-picker-input input-id="froAsOfDate" input-name="froAsOfDate" ng-model="ctrl.newForfeitureRateOverride.asOfDate"
+                                       date-model="ctrl.newForfeitureRateOverride.asOfDate" is-required="true"></date-picker-input>
                 </div>
             </div>
 
             <!-- Forfeiture percentage -->
-            <div class="row">
-                <div class="col-sm-5 divmargin">
-                    <div class="form form-group">
-                        <label class="control-label col-form-label" for="frForfPercent">FORFEITURE PERCENTAGE (%)</label>
-                    </div>
+            <div class="row form-group">
+                <div class="col-sm-6 divmargin">
+                    <label class="control-label col-form-label" for="frForfPercent">FORFEITURE PERCENTAGE (%)</label>
                 </div>
                 <div class="col-sm-6">
                     <input type="number"
@@ -49,7 +46,7 @@
                            name="frForfPercent"
                            id="frForfPercent"
                            element-modifier="inputValModifier"
-                           required
+                           ng-required="true"
                            min="0"
                            min-err-type="notNegative"
                            ng-model="ctrl.newForfeitureRateOverride.forFeiturePercentage" />
@@ -57,23 +54,20 @@
             </div>
 
             <!-- Vesting Date -->
-            <div class="row" ng-if="ctrl.bulkAccountingService.isPerformanceHybridEnabled">
-                <div class="col-sm-5 divmargin">
-                    <div class="form form-group">
-                        <label class="control-label col-form-label" for="frVestingDate">VESTING DATE</label>
-                    </div>
+            <div class="row form-group" ng-if="ctrl.bulkAccountingService.isPerformanceHybridEnabled">
+                <div class="col-sm-6 divmargin">
+                    <label class="control-label col-form-label" for="frVestingDate">VESTING DATE</label>
                 </div>
                 <div class="col-sm-6">
-                    <date-picker-input input-id="frVestingDate" input-name="frVestingDate" date-model="ctrl.newForfeitureRateOverride.vestingDate" is-required="true"></date-picker-input>
+                    <date-picker-input input-id="frVestingDate" input-name="frVestingDate"
+                                       date-model="ctrl.newForfeitureRateOverride.vestingDate" is-required="true"></date-picker-input>
                 </div>
             </div>
 
             <!-- Metric Number -->
-            <div class="row" ng-if="ctrl.bulkAccountingService.isPerformanceHybridEnabled">
-                <div class="col-sm-5 divmargin">
-                    <div class="form form-group">
-                        <label class="control-label col-form-label" for="frMetricNumber">METRIC NUMBER</label>
-                    </div>
+            <div class="row form-group" ng-if="ctrl.bulkAccountingService.isPerformanceHybridEnabled">
+                <div class="col-sm-6 divmargin">
+                    <label class="control-label col-form-label" for="frMetricNumber">METRIC NUMBER</label>
                 </div>
                 <div class="col-sm-6">
                     <input type="number"
@@ -89,17 +83,16 @@
                 </div>
             </div>
 
-
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" ng-click="ctrl.cancel()">
                     Cancel
                 </button>
 
-                <button type="button" class="btn btn-primary" ng-click="ctrl.saveAndClose()">
+                <button type="button" class="btn btn-primary" ng-click="ctrl.saveAndClose()" ng-disabled="forfeitureRateOverrideForm.$invalid">
                     Save
                 </button>
-
             </div>
+
         </treasure-overlay-spinner>
     </div>
 </div>
