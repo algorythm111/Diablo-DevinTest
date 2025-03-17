@@ -153,10 +153,9 @@ namespace EM.Tests.RepositoryTests
             IOracleContext oracleContext = null,
             IFeatureRepository featureRepository = null,
             IFieldLevelRestrictionFilterRepository fieldLevelRestrictionFilterRepository = null,
-            IOracleFunctions oracleFunctions = null,
-            AccountingEnumTranslator accountingEnumTranslator = null)
+            IOracleFunctions oracleFunctions = null)
         {
-            return new GrantRepository(oracleContext, featureRepository, fieldLevelRestrictionFilterRepository, oracleFunctions, accountingEnumTranslator);
+            return new GrantRepository(oracleContext, featureRepository, fieldLevelRestrictionFilterRepository, oracleFunctions);
         }
     }
 }
