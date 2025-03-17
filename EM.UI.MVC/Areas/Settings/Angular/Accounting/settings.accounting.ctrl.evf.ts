@@ -8,6 +8,10 @@
     function controllerFn(accountingSvc, accountingGatewaySvc, uiAlertsService: uic.UiAlertsService, $uibModal, $q: ng.IQService, $scope, validationService, deleteService, $localStorage, uiGridEditConstants: any, uiGridConstants) {
         $scope.forms = {};
 
+        const AWARDTYPE_PSSH = 'PSSH';
+        const AWARDTYPE_PSUH = 'PSUH';
+        const AWARDTYPE_CPSUH = 'CPSUH';
+
         var vm = this;
         vm.selectedExpectedVestFactors = [];
         vm.isInitialized = false;
@@ -106,7 +110,7 @@
         }
 
         vm.isHybridAwardSelected = () => {
-            return vm.evf.awardType == 'PSSH' || vm.evf.awardType == 'PSUH' || vm.evf.awardType == 'CPSUH'; 
+            return vm.evf.awardType == AWARDTYPE_PSSH || vm.evf.awardType == AWARDTYPE_PSUH || vm.evf.awardType == AWARDTYPE_CPSUH; 
         }
 
         vm.gridOptions = {
@@ -378,7 +382,7 @@
             uiAlertsService.createSavingAlert();
             vm.isInitialized = false;
 
-            if (rowEntity.awardType != 'PSSH' && rowEntity.awardType != 'PSUH' && rowEntity.awardType != 'CPSUH') {
+            if (rowEntity.awardType != AWARDTYPE_PSSH && rowEntity.awardType != AWARDTYPE_PSUH && rowEntity.awardType != AWARDTYPE_CPSUH) {
                 rowEntity.perfCycle = null;
                 rowEntity.metricId = null;
             }

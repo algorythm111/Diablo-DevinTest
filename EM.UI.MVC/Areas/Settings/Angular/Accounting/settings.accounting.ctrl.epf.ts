@@ -9,6 +9,10 @@
 
         $scope.forms = {};
 
+        const AWARDTYPE_PSSH = 'PSSH';
+        const AWARDTYPE_PSUH = 'PSUH';
+        const AWARDTYPE_CPSUH = 'CPSUH';
+
         var vm = this;
         vm.selectedExpectedPerformanceFactors = [];
         vm.isInitialized = false;
@@ -101,7 +105,7 @@
         }
 
         vm.isHybridAwardSelected = () => {
-            return vm.epf.awardType == 'PSSH' || vm.epf.awardType == 'PSUH' || vm.epf.awardType == 'CPSUH';
+            return vm.epf.awardType == AWARDTYPE_PSSH || vm.epf.awardType == AWARDTYPE_PSUH || vm.epf.awardType == AWARDTYPE_CPSUH;
         }
 
         vm.dirFunctionExporter = {};
@@ -374,7 +378,7 @@
             uiAlertsService.createSavingAlert();
             vm.isInitialized = false;
 
-            if (rowEntity.awardType != 'PSSH' && rowEntity.awardType != 'PSUH' && rowEntity.awardType != 'CPSUH') {
+            if (rowEntity.awardType != AWARDTYPE_PSSH && rowEntity.awardType != AWARDTYPE_PSUH && rowEntity.awardType != AWARDTYPE_CPSUH) {
                 rowEntity.perfCycle = null;
                 rowEntity.metricId = null;
             }
