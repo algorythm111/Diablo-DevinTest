@@ -410,6 +410,6 @@
     export const enum CancellationExpenseTreatment {
         Accelerate = 0,
         Reverse = 1,
-        ContinuetoExpense=2
+        ContinuetoExpense = 2
     }
 }

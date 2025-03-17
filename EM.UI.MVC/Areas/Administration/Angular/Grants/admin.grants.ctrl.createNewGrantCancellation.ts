@@ -313,8 +313,8 @@
                         vm.reasonOptions.unshift(vm.constants.cancellationReason.termination);
                         break;
                 }
-
-                vm.expenseTreatments = vm.enhancedAccountingEnabled ? vm.constants.expenseTreatments : vm.constants.expenseTreatments.filter(item => item.value !== 'ContinueToExpense');
+                const continueToExpenseKey = vm.constants.expenseTreatments[2].value;  
+                vm.expenseTreatments = vm.enhancedAccountingEnabled ? vm.constants.expenseTreatments : vm.constants.expenseTreatments.filter(item => item.value !== continueToExpenseKey);
 
                 //get today's date
                 const d = new Date();
