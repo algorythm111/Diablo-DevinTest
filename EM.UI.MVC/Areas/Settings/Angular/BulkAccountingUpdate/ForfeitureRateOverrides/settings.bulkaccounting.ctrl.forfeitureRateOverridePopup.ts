@@ -26,7 +26,7 @@
             else {
                 this.pageName = "Forfeiture Rate Overrides (Update)";
             }
-            
+
         }
 
         public validatMetricKeyPress(event) {
@@ -77,19 +77,22 @@
         }
 
         createForfeitureRateOverrides = (forfeitureRateOverrides) => {
-            console.log("Service call");
-            /*
-            this.bulkAccountingService.createForfeitureRateOverrides(forfeitureRateOverrides).then(res => {
-                if (res.successful) {
-                    this.newForfeitureRateOverride = this.getNewForfeitureRateOverride();
-                    this.$uibModalInstance.close('saved');
-                }
-            }).catch((ex) => {
-                this.$uibModalInstance.close((ex.data.errors.filter((item, index) => ex.data.errors.indexOf(item) === index)).join('|'));
-            }).finally(() => {
-                this.isLoading = false;
-            });
-            */
+
+            
+
+            //this.bulkAccountingService.createForfeitureRateOverrides(forfeitureRateOverrides).then(res => {
+            //    if (res.successful) {
+            //        this.newForfeitureRateOverride = this.getNewForfeitureRateOverride();
+            //        this.$uibModalInstance.close(this.action);
+            //    }
+            //}).catch((ex) => {
+            //    this.$uibModalInstance.close('error');
+            //}).finally(() => {
+            //    this.isLoading = false;
+            //});
+
+            // uncomment above lines and Delete below line after integration with backend
+            this.$uibModalInstance.close("Not implemented");
         }
     }
 

@@ -135,7 +135,7 @@ namespace settings.bulkAccountingUpdate {
                         }))
                 }
             }).result.then((result) => {
-                if (result === 'updated') {
+                if (result === 'Update') {
                     this.callingDataSourcePromiseFunction(this.bulkAccountingService.getForfeitureRateOverride(this.$sessionStorage.grantIds));
                     this.uiAlertsService.success("Forfeiture Rate Overrides updated successfully");
                 }
@@ -165,7 +165,7 @@ namespace settings.bulkAccountingUpdate {
                         }))
                 }
             }).result.then((result) => {
-                if (result === 'added') {
+                if (result === 'New') {
                     this.callingDataSourcePromiseFunction(this.bulkAccountingService.getForfeitureRateOverride(this.$sessionStorage.grantIds));
                     this.uiAlertsService.success("Forfeiture Rate Overrides added successfully");
                 }
