@@ -5,7 +5,7 @@
             "bulkAccountingService",
             "$sessionStorage",
             "$uibModalInstance",
-            "rowData",
+            "selectedRows",
             "action"
         ];
         public selectedRowData: any[];// This will hold the selected grant data
@@ -16,10 +16,10 @@
             private readonly bulkAccountingService: BulkAccountingService,
             private readonly $sessionStorage: ngStorage.StorageService,
             private readonly $uibModalInstance: ng.ui.bootstrap.IModalInstanceService,
-            private readonly rowData: any[],
+            private readonly selectedRows: any[],
             private readonly action: string
         ) {
-            this.selectedRowData = rowData;
+            this.selectedRowData = selectedRows;
             if (action === "New") {
                 this.pageName = "Forfeiture Rate Overrides (New)";
             }
@@ -56,12 +56,7 @@
         }
 
         saveAndClose = () => {
-            if (this.action == "New") {
-                this.processNewForfeitureRateOverrideSave();
-            }
-            else {
-               // this.processUpdateForfeitureRateOverrideSave();
-            }
+            this.processNewForfeitureRateOverrideSave();
         }
 
         processNewForfeitureRateOverrideSave = () => {
@@ -78,9 +73,7 @@
                 };
                 forfeitureRateOverrides.push(forfeitureRateOverride);
             }
-
             this.createForfeitureRateOverrides(forfeitureRateOverrides);
-            
         }
 
         createForfeitureRateOverrides = (forfeitureRateOverrides) => {
