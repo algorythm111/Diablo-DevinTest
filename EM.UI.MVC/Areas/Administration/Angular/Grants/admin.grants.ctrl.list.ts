@@ -378,22 +378,26 @@
             {
                 displayName: 'NEW GRANT',
                 action: me.createGrant,
-                safeForReadOnly: false
+                safeForReadOnly: false,
+                hide: me.grantService.isGroupMasked(AccessRestrictionGroupComponents.GrantActionNewGrant)
             },
             {
                 displayName: 'DELETE SELECTED',
                 action: me.deleteGrant,
-                safeForReadOnly: false
+                safeForReadOnly: false,
+                hide: me.grantService.isGroupMasked(AccessRestrictionGroupComponents.GrantActionDeleteSelected)
             },
             {
                 displayName: 'ACTIVATE ALL PENDING',
                 action: me.executeActivateAllPendings,
-                safeForReadOnly: false
+                safeForReadOnly: false,
+                hide: me.grantService.isGroupMasked(AccessRestrictionGroupComponents.GrantActionActivateGrant)
             },
             {
                 displayName: 'ACTIVATE SELECTED PENDING',
                 action: me.activateSelectedPendings,
-                safeForReadOnly: false
+                safeForReadOnly: false,
+                hide: me.grantService.isGroupMasked(AccessRestrictionGroupComponents.GrantActionActivateGrant)
             },
             {
                 displayName: "NEW OPTION EXERCISE",
@@ -405,19 +409,19 @@
                 displayName: 'PROCESS RS EVENTS',
                 action: me.viewProcessRSEvents,
                 safeForReadOnly: false,
-                hide: me.readonlyMenu
+                hide: me.readonlyMenu || me.grantService.isGroupMasked(AccessRestrictionGroupComponents.GrantActionProcessRSEvent)
             },
             {
                 displayName: 'PROCESS PERFORMANCE EVENTS',
                 action: me.processPerformanceEvents,
                 safeForReadOnly: false,
-                hide: me.readonlyMenu
+                hide: me.readonlyMenu || me.grantService.isGroupMasked(AccessRestrictionGroupComponents.GrantActionPerformPerformanceEvent)
             },
             {
                 displayName: 'NEW PIU EVENT',
                 action: me.viewProcessPiuEvents,
                 safeForReadOnly: false,
-                hide: me.readonlyMenu || !me.showPIU
+                hide: me.readonlyMenu || !me.showPIU || me.grantService.isGroupMasked(AccessRestrictionGroupComponents.GrantActionNewPIUEvent)
             },
             {
                 displayName: "VIEW PARTICIPANT RECORD",

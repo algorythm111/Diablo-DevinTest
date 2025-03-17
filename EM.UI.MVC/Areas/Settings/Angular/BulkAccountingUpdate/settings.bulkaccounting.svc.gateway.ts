@@ -45,6 +45,15 @@
             return cancellationExpenseTreatmentPromiseResource.save(data).$promise;
         }
 
+        public getForfeitureRateOverridePromise(grantIds) {
+            const data = {
+                awardIds: grantIds.awardIds,
+                optionIds: grantIds.optionIds
+            };
+            const forfeitureRateOverridePromiseResource = this.gatewaySvc.createResourceWithParams(this.bulkAccountingUrl + '/forfeitureRateOverrideList');
+            return forfeitureRateOverridePromiseResource.save(data).$promise;
+        }
+
         public getServicePeriodOverrides(grantIds) {
             const data = {
                 awardIds: grantIds.awardIds,
@@ -52,6 +61,15 @@
             };
             const servicePeriodOverrideResource = this.gatewaySvc.createResourceWithParams(this.bulkAccountingUrl + '/ServicePeriodOverridesList');
             return servicePeriodOverrideResource.save(data).$promise;
+        }
+
+        public getFairValueOverrides(grantIds) {
+            const data = {
+                awardIds: grantIds.awardIds,
+                optionIds: grantIds.optionIds
+            };
+            const fairValueOverrideResource = this.gatewaySvc.createResourceWithParams(this.bulkAccountingUrl + '/FairValueOverridesList');
+            return fairValueOverrideResource.save(data).$promise;
         }
 
         public createServicePeriodOverrides(servicePeriodOverrides) {

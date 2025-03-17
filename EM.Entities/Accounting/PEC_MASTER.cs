@@ -45,7 +45,7 @@ namespace EM.Entities.Accounting
         public string ACCOUNTINGMETHOD { get; set; }
         public string STATUS { get; set; }
         public string ISLIVE { get; set; }
-        
+        public short? NUMBEROFFUTUREPROJECTIONS { get; set; }
 
         public DateTime LASTMODDATETIME { get; set; } = DateTime.Now;
 

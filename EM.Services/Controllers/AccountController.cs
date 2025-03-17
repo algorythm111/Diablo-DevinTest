@@ -1004,6 +1004,7 @@ namespace EM.Services.Controllers
             dto.FasOrIrsfExpenseRewrite = features.Contains(FeatureCode.FAS_IFRS_EXPENSE_REWRITE);
             dto.EnableRetirementEligibilityRule = features.Contains(FeatureCode.EnableRetirementEligibilityRule);
             dto.EnabledHybridModel = features.Contains(FeatureCode.PerformanceHybridModel);
+            dto.ENABLE_PERIOD_END_CLOSE = features.Contains(FeatureCode.ENABLE_PERIOD_END_CLOSE);
             dto.EnabledTaxGroup = features.Contains(FeatureCode.EnableTaxGroup);
 
             dto.ShowPIU = features.Contains(FeatureCode.ProfitInterestUnits) && _schemaPropertiesRepository

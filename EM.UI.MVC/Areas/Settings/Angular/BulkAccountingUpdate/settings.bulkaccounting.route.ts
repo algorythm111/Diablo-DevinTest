@@ -40,6 +40,16 @@
                         currentContext.set('SETTINGS.BULKACCOUNTINGUPDATE.SERVICEPERIODOVERRIDES');
                     }
                 });
+
+            this.$stateProvider.state("FairValueOverride",
+                {
+                    url: "/FairValueOverride",
+                    templateUrl: '/EM/Areas/Settings/Angular/BulkAccountingUpdate/FairValueOverrides/settings.bulkaccounting.fairvalueoverride.tmpl.list.html',
+                    controller: "fairValueOverrideController as ctrl",
+                    onEnter: function () {
+                        currentContext.set('SETTINGS.BULKACCOUNTINGUPDATE.FAIRVALUEOVERRIDES');
+                    }
+                });
             this.$stateProvider.state("cancellationExpenseTreatment",
                 {
                     url: "/cancellationExpenseTreatment",
@@ -47,6 +57,15 @@
                     controller: "cancellationExpenseTreatmentController as ctrl",
                     onEnter: function () {
                         currentContext.set('SETTINGS.BULKACCOUNTINGUPDATE.CANCELLATIONEXPENSETREATMENT');
+                    }
+                });
+            this.$stateProvider.state("forfeitureRateOverride",
+                {
+                    url: "/forfeitureRateOverride",
+                    templateUrl: '/EM/Areas/Settings/Angular/BulkAccountingUpdate/ForfeitureRateOverrides/settings.bulkaccounting.forfeitureRateOverride.tmpl.list.html',
+                    controller: "forfeitureRateOverrideController as ctrl",
+                    onEnter: function () {
+                        currentContext.set('SETTINGS.BULKACCOUNTINGUPDATE.FORFEITURERATEOVERRIDE');
                     }
                 });
         }

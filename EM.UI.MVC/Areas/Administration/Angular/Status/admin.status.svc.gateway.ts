@@ -371,6 +371,11 @@
             return resource.query().$promise;
         }
 
+        me.getEquityHolderAttributes = function () {
+            var resource = gatewaySvc.createResourceWithParams('/em/api/equityholderattribute');
+            return resource.query().$promise;
+        }
+
         me.getMappingFields = function (fileTypeId) {
             var mappingFieldsListResource = gatewaySvc.createResourceWithParams('/em/api/customimport/mappingFields/:fileTypeId', { fileTypeId: fileTypeId });
             return mappingFieldsListResource.query().$promise;
@@ -404,8 +409,8 @@
             return esppResource.query().$promise;
         };
 
-        me.esppNGIntegrationScheduleExport = function (connectorCompanyFileId, asOfDate, exportType, purchaseDate, ticker) {
-            var esppResource = gatewaySvc.createResourceWithParams('/em/api/connector/esppng/scheduleEsppPurchaseExport', { connectorCompanyFileId, asOfDate, exportType, purchaseDate, ticker });
+        me.esppNGIntegrationScheduleExport = function (connectorCompanyFileId, asOfDate, exportType, purchaseDate, ticker, includeCorrection) {
+            var esppResource = gatewaySvc.createResourceWithParams('/em/api/connector/esppng/scheduleEsppPurchaseExport', { connectorCompanyFileId, asOfDate, exportType, purchaseDate, ticker, includeCorrection });
             return esppResource.set().$promise;
         };
 

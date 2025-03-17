@@ -972,6 +972,7 @@ namespace EM.Entities
         public DbSet<EMS_CIMP_FILE_TYPE> EMS_CIMP_FILE_TYPES { get; set; }
         public DbSet<EMS_CIMP_FILE_TYPE_CONFIG> EMS_CIMP_FILE_TYPE_CONFIGS { get; set; }
         public DbSet<EMS_CIMP_COLUMN> EMS_CIMP_COLUMNS { get; set; }
+        public DbSet<EMS_CIMP_COLUMN_FEATURE_RELATION> EMS_CIMP_COLUMN_FEATURE_RELATIONS { get; set; }
         public DbSet<EMS_CIMP_LAYOUT> EMS_CIMP_LAYOUTS { get; set; }
         public DbSet<EMS_CIMP_LAYOUT_COLUMN> EMS_CIMP_LAYOUT_COLUMNS { get; set; }
         public DbSet<EMS_CIMP_STAGING> EMS_CIMP_STAGINGS { get; set; }
@@ -1111,6 +1112,7 @@ namespace EM.Entities
             modelBuilder.Conventions.Add(new F_EMS_TO_NUMBER_Convention());
             modelBuilder.Conventions.Add(new F_WRAP_PKG_EJQ_REPORTJOB_PATH_Convention());
             modelBuilder.Conventions.Add(new F_WRAP_IS_DEU_PAYMENT_PROCESSED_Convention());
+            modelBuilder.Conventions.Add(new F_WRAP_GET_FORFEITUREMETHOD_Convention());
             #endregion
 
             // Identity specific entities. Needed since we aren't using the standard ASP identity tables.
@@ -1826,6 +1828,7 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new EMS_CIMP_FILE_TYPE_Configuration());
             modelBuilder.Configurations.Add(new EMS_CIMP_FILE_TYPE_CONFIG_Configuration());
             modelBuilder.Configurations.Add(new EMS_CIMP_COLUMN_Configuration());
+            modelBuilder.Configurations.Add(new EMS_CIMP_COLUMN_FEATURE_RELATION_Configuration());
             modelBuilder.Configurations.Add(new EMS_CIMP_LAYOUT_Configuration());
             modelBuilder.Configurations.Add(new EMS_CIMP_LAYOUT_COLUMN_Configuration());
             modelBuilder.Configurations.Add(new EMS_CIMP_STAGING_Configuration());

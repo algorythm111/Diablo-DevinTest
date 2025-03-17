@@ -13,6 +13,7 @@
         me.perfs = [];
         me.PAPopData = {};
         me.filterPopupTitle = "Participant Attributes";
+        me.isPerformanceHybridEnabled = $localStorage.userProfileLocal.enabledHybridModel;
 
         me.categories = [];
         me.participantAttributes = [];
@@ -36,7 +37,7 @@
         me.plans = [];
 
         me.isTabReadOnly = () => {
-            return accountingSvc.accessRestrictionConfigurations.readonlyGroups.includes(accessRestrictionGroupComponents.AccountingPerformanceSettings);
+            return accountingSvc.accessRestrictionConfigurations.readonlyGroups.includes(AccessRestrictionGroupComponents.AccountingPerformanceSettings);
         }
 
         me.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2 && !me.isTabReadOnly();
@@ -110,7 +111,12 @@
                         "<date-picker-inline-edit input-id=\"asOfDate\" input-name=\"asOfDate\" date-model=\"MODEL_COL_FIELD\"></date-picker-inline-edit>" +
                         "</form>" +
                         "</div>"
-                },
+                }
+            ]
+        }
+
+        if (me.isPerformanceHybridEnabled) {
+            me.gridOptions.columnDefs.push(
                 {
                     field: 'cycledate', displayName: 'Vesting Date', filterCellFiltered: true, enableColumnMenu: false, enableCellEdit: me.safeForReadOnly, type: 'date', cellFilter: 'date:"MM/dd/yyyy"', cellClass: 'grid-align-center',
                     editableCellTemplate:
@@ -119,23 +125,28 @@
                         "</form>" +
                         "</div>"
                 },
-                { field: 'metric', displayName: 'Metric Number', enableColumnMenu: false, enableCellEdit: me.safeForReadOnly, type: 'number' },
-                {
-                    field: 'participantAttribute', displayName: 'Participant Attribute', enableColumnMenu: false, enableCellEdit: false, cellClass: 'grid-align-center', width: 160,
-                    cellTemplate: me.safeForReadOnly ?
-                        `<button type="button" class="btn btn-primary btn-sm" ng-click="grid.appScope.vm.rowActionFn(row.entity.id, true)">
+                { field: 'metric', displayName: 'Metric Number', enableColumnMenu: false, enableCellEdit: me.safeForReadOnly, type: 'number' }
+            );
+        }
+
+        me.gridOptions.columnDefs.push(
+            {
+                field: 'participantAttribute', displayName: 'Participant Attribute', enableColumnMenu: false, enableCellEdit: false, cellClass: 'grid-align-center', width: 160,
+                cellTemplate: me.safeForReadOnly ?
+                    `<button type="button" class="btn btn-primary btn-sm" ng-click="grid.appScope.vm.rowActionFn(row.entity.id, true)">
                                 <span class="glyphicon glyphicon-pencil" aria-hidden="true"></span>
                         </button>
                         <button type="button" class="btn btn-secondary btn-sm" ng-click="grid.appScope.vm.rowActionFn(row.entity.id, false)">
                                 <span class="glyphicon glyphicon-eye-open" aria-hidden="true"></span>
                         </button>` :
-                        `<button type="button" class="btn btn-secondary btn-sm" ng-click="grid.appScope.vm.rowActionFn(row.entity.id, false)">
+                    `<button type="button" class="btn btn-secondary btn-sm" ng-click="grid.appScope.vm.rowActionFn(row.entity.id, false)">
                                 <span class="glyphicon glyphicon-eye-open" aria-hidden="true"></span>
                         </button>`,
-                    enableFiltering: false
-                }
-            ]
-        }
+                enableFiltering: false,
+                visible:false
+            }
+        );
+
         me.openPAEditModal = function (id, canEdit) {
             var record = me.perfs.find(record => record.id === id);
             let pa = [];
@@ -392,8 +403,8 @@
             var dataPromise = accountingSvc.getPerformanceFlagsPromise();
             dataPromise.then(function (data) {
                 data.forEach(function (item) {
-                    item.asOfDate = new Date(item.asOfDate);
-                    item.grantDate = new Date(item.grantDate);
+                    item.asOfDate = item.asOfDate ? new Date(item.asOfDate) : "";
+                    item.grantDate = item.grantDate ? new Date(item.grantDate) : "";
                     item.cycledate = item.cycledate ? new Date(item.cycledate) : "";
                 });
                 me.gridOptions.data = data;

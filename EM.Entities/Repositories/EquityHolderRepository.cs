@@ -961,23 +961,6 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        public List<DateSensitivePrimitive> GetTaxGroupHistory(int equityHolderId, int companyId)
-        {
-            var entities = context.EMS_EQUITYHOLDER_DATA
-                .Where(x => x.EQUITYHOLDERID == equityHolderId && x.EMS_EQUITYHOLDER.COMPANYID == companyId)
-                .OrderBy(x => x.ASOFDATE)
-                .Select(x => new DateSensitivePrimitive()
-                {
-                    Identifier = x.TaxGroup.VALUE ?? "",
-                    Value = x.TaxGroup.VALUE ?? "",
-                    AsOfDate = x.ASOFDATE,
-                });
-
-            var items = entities.ToList();
-            return CondenseAsOfPrimitives(items);
-        }
-
-        [Trace]
         public List<DateSensitivePrimitive> GetHomeCountryHistory(int equityHolderId, int companyId)
         {
             var entities = context.EMS_EQUITYHOLDER_DATA.Where(x => x.EQUITYHOLDERID == equityHolderId && x.EMS_EQUITYHOLDER.COMPANYID == companyId).Select(x => new
@@ -3209,13 +3192,14 @@ namespace EM.Entities.Repositories
 
             context.EMS_OPT_TERM_OVR.RemoveRange(entitiesToDelete);
 
+            PlanEnumTranslator planEnumTranslator = new PlanEnumTranslator();
             var entitiesToAdd = equityHolder.TerminationOverrides
                 .Where(x => x.AwardType.IsOptionGrant())
                 .Select(x => new EMS_OPT_TERM_OVR()
                 {
                     ASOFDATE = equityHolder.EquityHolderCompanyInfo.StatusAsOf.Date,
                     GRANTID = x.Id,
-                    ACCELVEST = x.AccelerateVesting ? "Y" : "N",
+                    TERMINATIONACTION = x.TerminationAction.HasValue ? planEnumTranslator.TranslateTerminationAction(x.TerminationAction.Value) : null,
                     EXPIRATIONDATE = x.OptionExpirationDate.HasValue ? x.OptionExpirationDate.Value.Date : default,
                     SHARESCANCELLED = x.SharesToCancel,
                     TERMINATIONTYPELOOKUPID = equityHolder.EquityHolderCompanyInfo.TerminationTypeId.Value,
@@ -3235,17 +3219,21 @@ namespace EM.Entities.Repositories
 
             context.EMS_RS_TERM_OVR.RemoveRange(entitiesToDelete);
 
+            PlanEnumTranslator planEnumTranslator = new PlanEnumTranslator();
             var entitiesToAdd = equityHolder.TerminationOverrides
                 .Where(x => x.AwardType.IsRestrictedAward())
-                .Select(x => new EMS_RS_TERM_OVR()
+                .Select(x =>
                 {
-                    ASOFDATE = equityHolder.EquityHolderCompanyInfo.StatusAsOf.Date,
-                    RSAWARDID = x.Id,
-                    ACCELVEST = x.AccelerateVesting ? "Y" : "N",
-                    SHARESCANCELLED = x.SharesToCancel,
-                    TERMINATIONTYPELOOKUPID = equityHolder.EquityHolderCompanyInfo.TerminationTypeId.Value,
-                    LASTMODDATETIME = DateTime.Now,
-                    LASTMODUSERID = userId,
+                    return new EMS_RS_TERM_OVR()
+                    {
+                        ASOFDATE = equityHolder.EquityHolderCompanyInfo.StatusAsOf.Date,
+                        RSAWARDID = x.Id,
+                        TERMINATIONACTION = x.TerminationAction.HasValue ? planEnumTranslator.TranslateTerminationAction(x.TerminationAction.Value) : null,
+                        SHARESCANCELLED = x.SharesToCancel,
+                        TERMINATIONTYPELOOKUPID = equityHolder.EquityHolderCompanyInfo.TerminationTypeId.Value,
+                        LASTMODDATETIME = DateTime.Now,
+                        LASTMODUSERID = userId,
+                    };
                 });
 
             context.EMS_RS_TERM_OVR.AddRange(entitiesToAdd);
@@ -3274,7 +3262,7 @@ namespace EM.Entities.Repositories
 
             //check for min as of date as validation
 
-
+            
             using (var trans = context.Database.BeginTransaction())
             {
                 EMS_EQUITYHOLDER entity;
@@ -3364,6 +3352,9 @@ namespace EM.Entities.Repositories
                 if (createNew) entity.SYSENTRYDATE = DateTime.Now;
                 entity.TRANSFERAGENTACCOUNTNUMBER = equityHolder.TransferAgentAccountNumber;
                 entity.NICKNAME = equityHolder.NickName;
+                entity.TAXGROUPLOOKUPID = context.BS__LOOKUP_VALUES.Where
+                    (x => x.VALUE == equityHolder.EquityHolderInfo.TaxGroup && x.COMPANYID == companyId)
+                    .Select(x => x.LOOKUPID).FirstOrDefault();
 
                 if (createNew)
                 {
@@ -3936,8 +3927,7 @@ namespace EM.Entities.Repositories
                     existingEntity.COMPENSATIONSOURCECOUNTRYCODE = priorEntity.COMPENSATIONSOURCECOUNTRYCODE;
                     existingEntity.HOMECOUNTRYLOOKUPID = priorEntity.HOMECOUNTRYLOOKUPID;
                     existingEntity.HOSTCOUNTRYLOOKUPID = priorEntity.HOSTCOUNTRYLOOKUPID;
-                    existingEntity.TAXGROUPLOOKUPID = priorEntity.TAXGROUPLOOKUPID;
-
+                
                     existingEntity.LASTMODUSERID = userId;
                     existingEntity.LASTMODDATETIME = DateTime.Now;
 
@@ -4099,14 +4089,7 @@ namespace EM.Entities.Repositories
                 {
                     decimal? settingValue = ReverseGeneralLookup(equityHolder.EquityHolderInfo.HostCountry, LookupCategory.Country, false, companyId).Select(x => (int)x.LOOKUPID).FirstOrDefault();
                     UpdateLookupColumnForEquityholder(settingValue, hasRollfwd, ref existingEntity, ref rollForward, "HOSTCOUNTRYLOOKUPID", userId);
-                }
-
-                hasRollfwd = rollForward.TAXGROUPLOOKUPID != null && rollForward.TAXGROUPLOOKUPID != -1;
-                if (equityHolder.EquityHolderInfo.TaxGroupAsOf.Date == comparisonDate || hasRollfwd)
-                {
-                    decimal? settingValue = ReverseGeneralLookup(equityHolder.EquityHolderInfo.TaxGroup, LookupCategory.TaxGroup, true, companyId).Select(x => (int)x.LOOKUPID).FirstOrDefault();
-                    UpdateLookupColumnForEquityholder(settingValue, hasRollfwd, ref existingEntity, ref rollForward, "TAXGROUPLOOKUPID", userId);
-                }
+                } 
 
                 hasRollfwd = rollForward.ANNUALSALARY != -2 && rollForward.ANNUALSALARY != -1;
                 if (equityHolder.EquityHolderInfo.AnnualSalaryAsOf.Date == comparisonDate || hasRollfwd)
@@ -4142,7 +4125,6 @@ namespace EM.Entities.Repositories
                 //existingEntity.SECTION16INSIDER = equityHolder.EquityHolderCompanyInfo.IsSection16InsiderAsOf.Date == comparisonDate ? equityHolder.EquityHolderCompanyInfo.IsSection16Insider ? "Y" : "N" : priorEntity.SECTION16INSIDER;
                 //if (string.IsNullOrEmpty(existingEntity.SECTION16INSIDER)) existingEntity.SECTION16INSIDER = "N";
 
-                existingEntity.TAXSTATUSLOOKUPID = null; // appears to be deprecated in the old system. See equityholder_detail.aspx.vb line 367
                 existingEntity.TAXJURISDICTIONID = null; // appears to be deprecated in the old system. See equityholder_detail.aspx.vb line 367
                 existingEntity.FLAG_PARTSRECORD = "N"; // this means it came from the UI and not the importer
 
@@ -4237,10 +4219,7 @@ namespace EM.Entities.Repositories
                     && currentEntity.OWNERSHIPPERCENT == priorEntity.OWNERSHIPPERCENT
                     && currentEntity.OFFICERFLAG == priorEntity.OFFICERFLAG
                     && currentEntity.TERMINATIONTYPELOOKUPID == priorEntity.TERMINATIONTYPELOOKUPID
-                    && currentEntity.EXERCISETAXTREATMENTLOOKUPID == priorEntity.EXERCISETAXTREATMENTLOOKUPID
-                    && currentEntity.TAXJURISDICTIONID == priorEntity.TAXJURISDICTIONID
-                    && currentEntity.TAXSTATUSLOOKUPID == priorEntity.TAXSTATUSLOOKUPID
-                    && currentEntity.TAXGROUPLOOKUPID == priorEntity.TAXGROUPLOOKUPID
+                      && currentEntity.EXERCISETAXTREATMENTLOOKUPID == priorEntity.EXERCISETAXTREATMENTLOOKUPID
                     && currentEntity.CITIZENSHIPCOUNTRYCODE == priorEntity.CITIZENSHIPCOUNTRYCODE
                     && currentEntity.COMPENSATIONSOURCECOUNTRYCODE == priorEntity.COMPENSATIONSOURCECOUNTRYCODE
                     && currentEntity.EXPATRIATETAXSTATUSLOOKUPID == priorEntity.EXPATRIATETAXSTATUSLOOKUPID
@@ -4272,8 +4251,6 @@ namespace EM.Entities.Repositories
                     && currentEntity.TERMINATIONTYPELOOKUPID == null
                     && currentEntity.EXERCISETAXTREATMENTLOOKUPID == null
                     && currentEntity.TAXJURISDICTIONID == null
-                    && currentEntity.TAXSTATUSLOOKUPID == null
-                    && currentEntity.TAXGROUPLOOKUPID == null
                     && currentEntity.CITIZENSHIPCOUNTRYCODE == null
                     && currentEntity.COMPENSATIONSOURCECOUNTRYCODE == null
                     && currentEntity.EXPATRIATETAXSTATUSLOOKUPID == null
@@ -4296,8 +4273,6 @@ namespace EM.Entities.Repositories
                         if (currentEntity.TERMINATIONTYPELOOKUPID == null) currentEntity.TERMINATIONTYPELOOKUPID = priorEntity.TERMINATIONTYPELOOKUPID;
                         if (currentEntity.EXERCISETAXTREATMENTLOOKUPID == null) currentEntity.EXERCISETAXTREATMENTLOOKUPID = priorEntity.EXERCISETAXTREATMENTLOOKUPID;
                         if (currentEntity.TAXJURISDICTIONID == null) currentEntity.TAXJURISDICTIONID = priorEntity.TAXJURISDICTIONID;
-                        if (currentEntity.TAXSTATUSLOOKUPID == null) currentEntity.TAXSTATUSLOOKUPID = priorEntity.TAXSTATUSLOOKUPID;
-                        if (currentEntity.TAXGROUPLOOKUPID == null) currentEntity.TAXGROUPLOOKUPID = priorEntity.TAXGROUPLOOKUPID;
                         if (currentEntity.CITIZENSHIPCOUNTRYCODE == null) currentEntity.CITIZENSHIPCOUNTRYCODE = priorEntity.CITIZENSHIPCOUNTRYCODE;
                         if (currentEntity.COMPENSATIONSOURCECOUNTRYCODE == null) currentEntity.COMPENSATIONSOURCECOUNTRYCODE = priorEntity.COMPENSATIONSOURCECOUNTRYCODE;
                         if (currentEntity.EXPATRIATETAXSTATUSLOOKUPID == null) currentEntity.EXPATRIATETAXSTATUSLOOKUPID = priorEntity.EXPATRIATETAXSTATUSLOOKUPID;
@@ -5442,6 +5417,16 @@ namespace EM.Entities.Repositories
                                 PreClearanceRequired = e.PRECLEARANCEREQD,
                                 ValidBrokerageAccounts = OracleFunctions.F_PART_BROKERAGE_ACCT_COUNT(e.COMPANYID, e.EQUITYHOLDERID),
                                 AccActivationSetting = e.ACCACTIVATIONSETTING,
+                                TaxGroupName = (from lookup in context.BS__LOOKUP_VALUES
+                                                    where lookup.LOOKUPCATEGORYID == 38 &&
+                                                          lookup.LOOKUPID == (from ems in context.EMS_EQUITYHOLDERS
+                                                                              where ems.EQUITYHOLDERID == equityholderId
+                                                                              select ems.TAXGROUPLOOKUPID).FirstOrDefault()
+                                                    select lookup.VALUE).FirstOrDefault(),
+
+
+
+                               // e.TAXGROUPLOOKUPID,
 
                                 //sub components of an equityholder
                                 HomeCountry = OracleFunctions.F_EMS_EQH_LAST_VAL_LOOKUP(e.EQUITYHOLDERID, comparisonDate, "HOMECOUNTRYLOOKUPID", "N"),
@@ -5633,6 +5618,7 @@ namespace EM.Entities.Repositories
                 eqh.EquityHolderInfo.SecurityHolderGroupAsOf = comparisonDate;
                 eqh.EquityHolderInfo.SecurityHolderCategory = entity.SecurityHolderCategory ?? "";
                 eqh.EquityHolderInfo.SecurityHolderCategoryAsOf = comparisonDate;
+                eqh.EquityHolderInfo.TaxGroup = entity.TaxGroupName; // "Tax Group LV";
                 eqh.EquityHolderInfo.AnnualSalary = entity.Salary.ToDecimal();
                 var annualSalary = GetAnnualSalaryHistory(eqh.Id, eqh.CompanyId).LastOrDefault();
                 if (annualSalary != null)
@@ -5663,13 +5649,6 @@ namespace EM.Entities.Repositories
                 if (exerciseTaxTreatment != null)
                 {
                     eqh.EquityHolderInfo.ExerciseTaxTreatmentAsOf = exerciseTaxTreatment.AsOfDate;
-                }
-
-                var taxGroup = GetTaxGroupHistory(eqh.Id, eqh.CompanyId).Where(x => x.AsOfDate <= comparisonDate).LastOrDefault();
-                if (taxGroup != null)
-                {
-                    eqh.EquityHolderInfo.TaxGroup = taxGroup.Value;
-                    eqh.EquityHolderInfo.TaxGroupAsOf = taxGroup.AsOfDate;
                 }
 
                 eqh.EquityHolderInfo.ExpatriateTaxStatus = entity.ExpatriateTaxStatus ?? "";

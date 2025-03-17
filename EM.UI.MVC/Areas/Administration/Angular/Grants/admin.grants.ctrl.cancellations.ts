@@ -18,7 +18,7 @@
             let vm = this;
             vm.grantService = grantService;
             vm.constants = grantConstants;
-            vm.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;
+            vm.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2 && (!grantService.isTabReadOnly(AccessRestrictionGroupComponents.GrantCancellation));
 
             vm.baseType = () => {
                 let optionTypes = [
@@ -123,7 +123,6 @@
                 }
             ];
 
-            vm.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;
             vm.precision = $localStorage.userProfileLocal.deuPrecision;
             vm.deuCashPrecision = 2;
 

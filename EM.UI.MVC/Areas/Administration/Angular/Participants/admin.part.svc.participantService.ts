@@ -207,6 +207,7 @@
             const filters = {
                 equityHolderId: [equityHolderId],
                 shareBalance: [">", 0],
+                grantStatus: ["Active", "Repriced"],
             } as uic.types.IFilters;
             const sort = {
                 sortColumn: "grantDate",

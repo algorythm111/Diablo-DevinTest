@@ -352,11 +352,13 @@
     <Compile Include="BackgroundJobs\INextGenBackgroundJobs.cs" />
     <Compile Include="BulkAccountingUpdate\BulkCancellationExpenseTreatmentToUpdate.cs" />
     <Compile Include="BulkAccountingUpdate\Override\ExpenseOverride\BulkExpenseOverride.cs" />
-    <Compile Include="BulkAccountingUpdate\BulkGrantInfo.cs" />
-    <Compile Include="BulkAccountingUpdate\BulkGrantInfoToUpdate.cs" />
     <Compile Include="BulkAccountingUpdate\Override\CancellationExpenseTreatment\CancellationExpenseTreatment.cs" />
     <Compile Include="BulkAccountingUpdate\Override\BaseBulkAccountingOverride.cs" />
     <Compile Include="BulkAccountingUpdate\Override\ExpenseOverride\BulkExpenseOverrideDelete.cs" />
+    <Compile Include="BulkAccountingUpdate\Override\ForfeitureRateOverride\ForfeitureRateOverride.cs" />
+    <Compile Include="BulkAccountingUpdate\Override\FairValueOverride\FairValueOverride.cs" />
+    <Compile Include="BulkAccountingUpdate\Override\GrantInfoOverride\BulkGrantInfo.cs" />
+    <Compile Include="BulkAccountingUpdate\Override\GrantInfoOverride\BulkGrantInfoToUpdate.cs" />
     <Compile Include="BulkAccountingUpdate\Override\ServicePeriod.cs" />
     <Compile Include="BulkAccountingUpdate\Override\Validation\BulkExpenseOverrrideUpdateValidator.cs" />
     <Compile Include="BulkAccountingUpdate\Validation\BulkCancellationExpenseTreatmentUpdateValidator.cs" />
@@ -452,6 +454,7 @@
     <Compile Include="Interfaces\IBulkAccountingUpdateRepository.cs" />
     <Compile Include="Interfaces\IBulkAccountingUpdateService.cs" />
     <Compile Include="Interfaces\IExpenseOverrideRepository.cs" />
+    <Compile Include="Interfaces\Persistence\IForfeitureRateOverrideRepository.cs" />
     <Compile Include="Interfaces\IGrantAttributeMappingRepository.cs" />
     <Compile Include="Interfaces\IGrantAttributeRepository.cs" />
     <Compile Include="Interfaces\IGrantAttributeService.cs" />
@@ -484,6 +487,7 @@
     <Compile Include="Interfaces\Persistence\IFxRateRepository.cs" />
     <Compile Include="Interfaces\Persistence\ISandboxEmailRepository.cs" />
     <Compile Include="Interfaces\Logi\ILogiUserRepository.cs" />
+    <Compile Include="Interfaces\Persistence\IFairValueOverrideRepository.cs" />
     <Compile Include="Interfaces\Persistence\IServicePeriodOverrideRepository.cs" />
     <Compile Include="Interfaces\Persistence\ITerminationRepository.cs" />
     <Compile Include="Interfaces\Results\ISaveResultGeneric.cs" />
@@ -543,8 +547,10 @@
     <Compile Include="Services\Logi\LogiReportService.cs" />
     <Compile Include="Services\Logi\LogiGroupService.cs" />
     <Compile Include="Services\GrantAttributeService.cs" />
+    <Compile Include="Termination\Qualification.cs" />
     <Compile Include="Termination\TerminationRuleOptions.cs" />
     <Compile Include="Termination\TerminationRule.cs" />
+    <Compile Include="Termination\Validation\QualificationValidator.cs" />
     <Compile Include="Termination\Validation\TerminationRuleValidator.cs" />
     <Compile Include="Transactions\ChildTransferDetails.cs" />
     <Compile Include="Transactions\TaLetterLog.cs" />

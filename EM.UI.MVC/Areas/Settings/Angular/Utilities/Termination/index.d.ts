@@ -1,9 +1,10 @@
 interface ITerminationRule {
     id: number;
     plans: LookupValue[];
-    qualifications: Criteria[][];
+    qualifications: Qualification[];
     terminationReason: LookupValue;
     awardTypes: string[];
+    terminationAction: string;
 }
 
 interface ITerminationRuleOptions {
@@ -53,15 +54,20 @@ interface ProrationSettings {
     usePerformancePeriod: boolean;
     vestingOnProratedShares: VestingOnProratedSharesType;
 }
+
+interface Qualification {
+    criterias?: Criteria[];
+    terminationAction: string;
+    expression?: string;
+}
+
 interface Criteria {
     operator?: string;
     valueNumber?: number;
     valueText?: string;
     typeRange?: string;
-    selectedType?: string;
-    fromDate?: string;
-    toDate?: string;
+    fromDate?: Date | string;
+    toDate?: Date | string;
     selectedItem?: string | number;
-    date?: string;
     logic?: string;
 }

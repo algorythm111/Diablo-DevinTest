@@ -121,6 +121,7 @@
     public enableDividendProcessingNextgen = this.$localStorage.userProfileLocal.dividendProcessingNextgenEnabled;
 
     public maskingRestrictions = this.$localStorage.userProfileLocal.maskingRestrictions;
+    public accessRestrictions = this.$localStorage.userProfileLocal.accessRestrictionConfigurations;
 
     static readonly $inject = [
         "grantGateway",
@@ -172,6 +173,18 @@
 
     public isComponentMasked(componentName) {
         return this.maskingRestrictions.includes(componentName);
+    }
+
+    public isTabReadOnly(groupId) {
+        return this.accessRestrictions.readonlyGroups.includes(groupId);
+    }
+
+    public isFieldReadonly(fieldId) {
+        return this.accessRestrictions.readonlyFields.includes(fieldId);
+    }
+
+    public isGroupMasked(groupId) {
+        return this.accessRestrictions.maskedGroups.includes(groupId);
     }
 
     public translateLongTimeUnit(code: string) {

@@ -41,6 +41,24 @@ namespace EM.Entities.Functions
             // must be called from EF and not here
             throw new NotSupportedException();
         }
+
+        /// <summary>
+        /// Wrapper for PKG_LOGI_DATACUBE.GET_FORFEITUREMETHOD
+        /// </summary>
+        /// <param name="P_COMPANYID">The company ID.</param>
+        /// <param name="INEXPGROUPID">The experience group ID.</param>
+        /// <param name="INVESTINGYEARS">The number of investing years.</param>
+        /// <param name="INAWARDTYPE">The award type.</param>
+        /// <param name="INASOFDATE">The "as of" date.</param>
+        /// <param name="P_GRANTID">The grant ID (optional).</param>
+        /// <param name="P_GRANTTABLE">The grant table.</param>
+        /// <returns>The forfeiture method description.</returns>
+        [DbFunction("CodeFirstDatabaseSchema", "F_WRAP_GET_FORFEITUREMETHOD")]
+        public static string F_WRAP_GET_FORFEITUREMETHOD(long P_COMPANYID, decimal INEXPGROUPID, decimal INVESTINGYEARS, string INAWARDTYPE, DateTime INASOFDATE, long P_GRANTID, string P_GRANTTABLE)
+        {
+            // must be called from EF and not here
+            throw new NotSupportedException();
+        }
         /// <summary>
         /// Wrapper for PKG_EMS_RS_CANCELLATION.f_shares_cancelled
         /// </summary>
@@ -910,7 +928,7 @@ namespace EM.Entities.Functions
 
         [Function(FunctionType.BuiltInFunction, "CONCAT")]
         public static string CONCAT(string char1, string char2) => Function.CallNotSupported<string>();
-        
+
         [Function(FunctionType.BuiltInFunction, "RTRIM")]
         public static string RTRIM(string @char, string set) => Function.CallNotSupported<string>();
 

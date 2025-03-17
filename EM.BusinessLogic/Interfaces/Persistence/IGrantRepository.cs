@@ -1,4 +1,5 @@
 ﻿using EM.BusinessLogic.BulkAccountingUpdate;
+using EM.BusinessLogic.BulkAccountingUpdate.Override.GrantInfoOverride;
 using EM.BusinessLogic.Interfaces.Results;
 using System;
 using System.Collections.Generic;
@@ -6,7 +7,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace EM.BusinessLogic.Interfaces
+namespace EM.BusinessLogic.Interfaces.Persistence
 {
     /// <summary>
     /// Expose the contract for working with grant database operation.

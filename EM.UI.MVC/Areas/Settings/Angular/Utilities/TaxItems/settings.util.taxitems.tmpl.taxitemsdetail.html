@@ -47,7 +47,7 @@
                         </div>
                     </div>
                 </div>
-                
+
             </div>
             <!-- TAX TYPE -->
             <div class="row" ng-if="ctrl.isEnableTaxGroup">
@@ -61,6 +61,14 @@
                                 class="form-control"
                                 id="taxItem.taxType">
                         </select>
+                    </div>
+                </div>
+                <div class="col-sm-4">
+                    <div class="form-group" ng-if="ctrl.taxItem.applyTo === 'TaxGroup'" style="padding-top:3%">
+                        <div class="checkbox checkbox-primary">
+                            <input type="checkbox" id="textitem.defaultTaxResidualItem" ng-disabled="!ctrl.taxItem.taxType" ng-model="ctrl.taxItem.defaultTaxResidualItem" />
+                            <label for="textitem.defaultTaxResidualItem">Default Tax Residual</label>
+                        </div>
                     </div>
                 </div>
             </div>

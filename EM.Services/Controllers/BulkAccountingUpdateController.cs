@@ -5,6 +5,7 @@ using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.BulkAccountingUpdate;
 using EM.BusinessLogic.BulkAccountingUpdate.Override;
 using EM.BusinessLogic.BulkAccountingUpdate.Override.ExpenseOverride;
+using EM.BusinessLogic.BulkAccountingUpdate.Override.GrantInfoOverride;
 using EM.BusinessLogic.BulkAccountingUpdate.Override.Validation;
 using EM.BusinessLogic.BulkAccountingUpdate.Validation;
 using EM.BusinessLogic.DomainServices;
@@ -17,6 +18,9 @@ using EM.DTO.Awards;
 using EM.DTO.BulkAccountingUpdate;
 using EM.DTO.BulkAccountingUpdate.Override;
 using EM.DTO.BulkAccountingUpdate.Override.ExpenseOverride;
+using EM.DTO.BulkAccountingUpdate.Override.ForfeitureRateOverride;
+using EM.DTO.BulkAccountingUpdate.Override.GrantInfoOverride;
+using EM.DTO.BulkAccountingUpdate.Override.FairValueOverride;
 using EM.DTO.Common;
 using EM.DTO.Equityholders;
 using EM.Services.Attributes;
@@ -31,6 +35,7 @@ using System.Net.Http;
 using System.Threading.Tasks;
 using System.Web.Http;
 using System.Web.Http.Description;
+using ForfeitureRateOverrideDTO = EM.DTO.BulkAccountingUpdate.Override.ForfeitureRateOverride.ForfeitureRateOverrideDTO;
 
 namespace EM.Services.Controllers
 {
@@ -280,7 +285,7 @@ namespace EM.Services.Controllers
         public async Task<HttpResponseMessage> DeleteServicePeriodOverridesAsync([FromBody] long[] overrideIds)
         {
             var deleteServicePeriodResult = await _bulkAccountingUpdateService.DeleteServicePeriodOverridesAsync(overrideIds, SessionVars.CompanyID);
-            return CreateResponseFromResult(deleteServicePeriodResult); 
+            return CreateResponseFromResult(deleteServicePeriodResult);
         }
         /// <summary>
         /// Get all cancellation expense treatment data based on company, awards, and options And return to client.
@@ -305,6 +310,31 @@ namespace EM.Services.Controllers
             _maskingHelper.Mask<IList<CancellationExpenseTreatmentDTO>>(cancellationExpenseTreatmentAsResponse);
 
             return Request.CreateResponseMessage(cancellationExpenseTreatmentAsResponse);
+        }
+
+        /// <summary>
+        /// Get all Forfeiture Rate Override data based on company, awards, and options And return to client.
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        /// <response code="500">Unhandled exception occurred.</response>
+        [HttpPost]
+        [Route("forfeitureRateOverrideList")]
+        [ResponseType(typeof(MetaData<IList<ForfeitureRateOverrideDTO>>))]
+        [Trace]
+        public async Task<HttpResponseMessage> GetForfeitureRateOverridesAsync([FromBody] OverrideRequest request)
+        {
+            long[] awardIds = request.AwardIds.ToArray();
+            long[] optionIds = request.OptionIds.ToArray();
+
+            var forfeitureRateOverride = await _bulkAccountingUpdateService.GetForfeitureRateOverridesAsync(SessionVars.CompanyID, awardIds, optionIds);
+            var forfeitureRateOverrideAsResponse = Mapper.Map<IList<ForfeitureRateOverrideDTO>>(forfeitureRateOverride);
+
+            _maskingHelper.FetchConfiguration(SessionVars.CompanyID, SessionVars.UserID);
+            _maskingHelper.Mask<IList<ForfeitureRateOverrideDTO>>(forfeitureRateOverrideAsResponse);
+
+            return Request.CreateResponseMessage(forfeitureRateOverrideAsResponse);
         }
 
         /// <summary>
@@ -394,6 +424,24 @@ namespace EM.Services.Controllers
             var deleteExpenseOverrides = Mapper.Map<IList<BulkExpenseOverrideDelete>>(deleteExpenseOverridesDTO);
             var deleteExpenseOverrideResult = await _bulkAccountingUpdateService.DeleteExpenseOverridesAsync(deleteExpenseOverrides, SessionVars.CompanyID);
             return CreateResponseFromResult(deleteExpenseOverrideResult);
+        }
+
+        [HttpPost]
+        [Route("FairValueOverridesList")]
+        [ResponseType(typeof(MetaData<IList<FairValueOverrideDTO>>))]
+        [Trace]
+        public async Task<HttpResponseMessage> GetFairValueOverridesAsync([FromBody] OverrideRequest request)
+        {
+            var awardIds = request.AwardIds.ToArray();
+            var optionIds = request.OptionIds.ToArray();
+
+            var fairValueOverrides = await _bulkAccountingUpdateService.GetFairValueOverridesAsync(SessionVars.CompanyID, awardIds, optionIds);
+            var fairValueOverridesAsResponse = Mapper.Map<IList<FairValueOverrideDTO>>(fairValueOverrides);
+
+            _maskingHelper.FetchConfiguration(SessionVars.CompanyID, SessionVars.UserID);
+            _maskingHelper.Mask(fairValueOverridesAsResponse);
+
+            return Request.CreateResponseMessage(fairValueOverridesAsResponse);
         }
     }
 }

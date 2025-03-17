@@ -20,6 +20,9 @@ namespace EM.Entities.Termination
         [ForeignKey(nameof(BS__LOOKUP_VALUE))]
         public decimal TERMREASONLOOKUPID { get; set; }
 
+        [StringLength(1)]
+        public string TERMINATIONACTION { get; set; }
+
         [DatabaseGenerated(DatabaseGeneratedOption.Computed)]
         public DateTime SYSENTRYDATE { get; set; }
 
@@ -37,5 +40,11 @@ namespace EM.Entities.Termination
 
         [InverseProperty(nameof(EMS_TERM_RULE_PLAN.EMS_TERM_RULE))]
         public virtual ICollection<EMS_TERM_RULE_PLAN> Plans { get; set; } = new HashSet<EMS_TERM_RULE_PLAN>();
+
+        [InverseProperty(nameof(EMS_TERM_RULE_QLF.EMS_TERM_RULE))]
+        public virtual ICollection<EMS_TERM_RULE_QLF> Qualifications { get; set; } = new HashSet<EMS_TERM_RULE_QLF>();
+
+        [InverseProperty(nameof(EMS_TERM_RULE_ACT_SETTING.EMS_TERM_RULE))]
+        public virtual ICollection<EMS_TERM_RULE_ACT_SETTING> ActionSetting { get; set; } = new HashSet<EMS_TERM_RULE_ACT_SETTING>();
     }
 }

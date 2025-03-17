@@ -3,7 +3,9 @@
 
         public termRuleDetailsForm: ng.IFormController;
 
-        public termRule: ITerminationRule;
+        public termRule = {
+            qualifications: [],
+        } as ITerminationRule;
 
         public actionList: Readonly<uic.types.ICallbackAction[]> = [
             {
@@ -29,11 +31,6 @@
                 hide: () => !this.termRule?.id,
                 disabled: () => !this.utilitiesMainSvc.isInitialized.intialized,
             },
-            {
-                // TODO for testing only. Remove before release!
-                displayName: "Proration Settings",
-                action: () => this.openProrationSettings(),
-            }
         ];
 
         public options = {
@@ -43,35 +40,35 @@
             userCodes: [],
             grantCodes: [],
             countries: [],
-            termRuleActions: [
+            terminationActions: [
                 // TODO Move these server-side (i.e. as an enum) similar to term reasons?
-                { id: 1, value: 'Accelerate Unvested within a Grace Period, Cancel Balance' },
-                { id: 2, value: 'Cancel Outstanding (as of Effective Date)' },
-                { id: 3, value: 'Cancel Unvested (as of Effective Date)' },
-                { id: 4, value: 'Cancel Unvested with Grace Period' },
-                { id: 5, value: 'Holding Period Date (as of Effective Date)' },
-                { id: 6, value: 'ISO/CSOP Disqualification Date (as of Effective Date)' },
-                { id: 7, value: 'Prorate Unvested and Cancel Balance' },
-                { id: 8, value: 'Set Applied Status' },
-                { id: 9, value: 'Set Grant Expiry Date (Offset from Status Event Date)' },
-                { id: 10, value: 'Status Event Description' },
-                { id: 11, value: 'Stock Options and Awards Vesting Acceleration (Effective Date)' },
-                { id: 12, value: 'Do Nothing' }
+                { id: '1', value: 'Accelerate Unvested within a Grace Period, Cancel Balance' },
+                { id: '2', value: 'Cancel Outstanding (as of Effective Date)' },
+                { id: 'F', value: 'Cancel Unvested (as of Effective Date)' }, // F=Forfeit
+                { id: '4', value: 'Cancel Unvested with Grace Period' },
+                { id: '5', value: 'Holding Period Date (as of Effective Date)' },
+                { id: '6', value: 'ISO/CSOP Disqualification Date (as of Effective Date)' },
+                { id: '7', value: 'Prorate Unvested and Cancel Balance' },
+                { id: '8', value: 'Set Applied Status' },
+                { id: '9', value: 'Set Grant Expiry Date (Offset from Status Event Date)' },
+                { id: '0', value: 'Status Event Description' },
+                { id: 'A', value: 'Stock Options and Awards Vesting Acceleration (Effective Date)' }, // A=Accelerate
+                { id: 'V', value: 'Do Nothing' }, // V=Continue Vest
             ],
             criterias: [
-                { id: 1, value: 'Age: Participants Age in years', type: 'qttRange' },
-                { id: 2, value: 'Time of Service', type: 'qttRange' },
+                { id: 1, value: 'Participant Age', type: 'qttRange', qttOptions: [{ id: 'years', value: 'Years' }] },
+                { id: 2, value: 'Time of Service', type: 'qttRange', qttOptions: [{ id: 'years', value: 'Years' }, { id: 'months', value: 'Months' }, { id: 'days', value: 'Days' }] },
                 { id: 3, value: 'Quantity Outstanding Vested', type: 'number' },
                 { id: 4, value: 'Grant Date', type: 'dateRange' },
                 { id: 5, value: 'Last Vest Date', type: 'dateRange' },
                 { id: 6, value: 'Termination Date', type: 'dateRange' },
                 { id: 7, value: 'Hire Date', type: 'dateRange' },
                 { id: 8, value: 'Birth Date', type: 'dateRange' },
-                { id: 11, value: 'Participant', type: 'participant' },
-                { id: 12, value: 'Custom Grant', type: 'grant' },
+                { id: 11, value: 'Participant User Field', type: 'participant' },
+                { id: 12, value: 'Grant User Field', type: 'grant' },
                 { id: 13, value: 'Country of Residence', type: 'country' },
-                { id: 15, value: 'Performance Start Date', type: 'specificDate' },
-                { id: 16, value: 'Performance End Date', type: 'specificDate' },
+                { id: 15, value: 'Performance Start Date', type: 'dateRange' },
+                { id: 16, value: 'Performance End Date', type: 'dateRange' },
                 { id: 14, value: 'Awards Granted', type: 'awardsGranted' },
             ],
         };
@@ -107,7 +104,7 @@
             private readonly validationService: ValidationService,
             private readonly settingsUtilTermService: SettingsUtilTermService,
         ) {
-            this.$onInit(); // TODO should be automatically callsed by the router
+            this.$onInit(); // TODO should be automatically called by the router
         }
 
         $onInit = () => {
@@ -117,7 +114,6 @@
             }
 
             const id = +this.$stateParams.id;
-            this.resetTermRule();
 
             this.utilitiesMainSvc.isInitialized.intialized = false;
             const promises = [
@@ -126,12 +122,25 @@
             ];
 
             this.$q.all(promises).then(x => {
-                this.options.plans = x[0].plans;
-                this.options.terminationReasons = x[0].terminationReasons;
-                this.options.userCodes = x[0].userCodes;
-                this.options.grantCodes = x[0].grantCodes;
-                this.options.countries = x[0].countries;
-                if (id) this.termRule = x[1];
+                angular.extend(this.options, x[0]);
+
+                if (x[1]) {
+                    // existing term rule
+                    this.termRule = x[1];
+                    this.termRule.qualifications.forEach(q => {
+                        // TODO: Storing criteria in JSON format is a temporary solution.
+                        // In the future, we will store criteria in a form of expression that can be
+                        // evaluated by PL/SQL and can be parsed/serialized by JavaScript or C#.
+                        q.criterias = angular.fromJson(q.expression);
+                        q.criterias.forEach(c => {
+                            angular.isString(c.fromDate) && (c.fromDate = new Date(c.fromDate.slice(0, -1)));
+                            angular.isString(c.toDate) && (c.toDate = new Date(c.toDate.slice(0, -1)));
+                        });
+                    });
+                } else {
+                    // new term rule
+                    this.termRule.terminationAction = 'V'; // Do Nothing
+                }
             }).catch(err => {
                 this.uiAlertsService.clearAlerts();
                 this.uiAlertsService.createErrorAlert(err);
@@ -144,66 +153,43 @@
             return this.termRule.qualifications?.length >= 3;
         }
 
+        public isAddCriteriaRowDisabled(qualification: Qualification) {
+            return !this.isRowFilled(qualification.criterias[qualification.criterias.length - 1])
+        }
+
         public updateFields = (row) => {
-            const clearFields = ['operator', 'valueNumber', 'valueText', 'typeRange', 'fromDate', 'toDate', 'date'];
+            const clearFields = ['operator', 'valueNumber', 'valueText', 'typeRange', 'fromDate', 'toDate'];
             clearFields.forEach(field => row[field] = undefined);
 
-            if (row.criteria) {
-                row.selectedType = row.criteria.type;
+            row.operator = '=';
+
+            if (row.criteria.qttOptions?.length) {
+                row.typeRange = row.criteria.qttOptions[0].id;
             }
         };
 
-        public addCriteriaRow = (qualification) => {
-            qualification.push({ logic: 'and' });
+        public addCriteriaRow = (qualification: Qualification) => {
+            if (!this.isAddCriteriaRowDisabled(qualification)) {
+                qualification.criterias?.push({ logic: 'AND' });
+            }
         };
 
-        public removeRow = (qualification, index) => {
-            qualification.splice(index, 1);
+        public removeCriteriaRow = (qualification: Qualification, index: number) => {
+            qualification.criterias?.splice(index, 1);
+            this.termRuleDetailsForm.$setDirty();
         };
 
         public addQualification = () => {
             if (!Array.isArray(this.termRule.qualifications)) {
                 this.termRule.qualifications = [];
             }
-            this.termRule.qualifications.push([{}]);
+            this.termRule.qualifications.push({ criterias: [{}], terminationAction: 'V' });
         };
 
         public deleteQualification = (index: number) => {
             if (Array.isArray(this.termRule.qualifications)) {
                 this.termRule.qualifications.splice(index, 1);
-            }
-        };
-
-        private resetTermRule = () => {
-            this.termRule = {
-                qualifications: [],
-            } as ITerminationRule;
-        };
-
-        public isRowFilled = (row) => {
-            if (!row.criteria) {
-                return false;
-            }
-
-            switch (row.selectedType) {
-                case 'qttRange':
-                    return row.operator && row.valueNumber && row.typeRange;
-                case 'number':
-                    return row.operator && row.valueNumber;
-                case 'dateRange':
-                    return (row.fromDate && row.toDate) && (row.fromDate < row.toDate);
-                case 'participant':
-                    return row.operator && row.selectedItem && row.valueText;
-                case 'grant':
-                    return row.operator && row.selectedItem && row.valueText;
-                case 'country':
-                    return row.operator && row.selectedItem;
-                case 'awardsGranted':
-                    return row.operator && row.valueText;
-                case 'specificDate':
-                    return row.operator && row.date;
-                default:
-                    return false;
+                this.termRuleDetailsForm.$setDirty();
             }
         };
 
@@ -213,10 +199,53 @@
                     return;
                 }
 
-                const valid = row.fromDate < row.toDate;
+                const valid = row.fromDate <= row.toDate;
                 const field = this.$scope.ctrl.termRuleDetailsForm[`toDate_${i}_${j}`];
                 field.$setValidity("invalidRangeDate", valid);
             });
+        };
+
+        public openProrationSettings = () => {
+            const instance: ng.ui.bootstrap.IModalInstanceService = this.$uibModal.open({
+                templateUrl: '/em/Areas/Settings/Angular/Utilities/Termination/settings.util.term.proration.modal.tmpl.html',
+                controller: 'settingsUtilTermProrationController',
+                controllerAs: 'ctrl',
+                backdrop: 'static',
+                keyboard: false,
+                size: 'proration', //'xl-auto',
+                resolve: {},
+            });
+
+            instance.result.then((result: ProrationSettings) => {
+                this.prorationSettings = result;
+            });
+        };
+
+        private isRowFilled = (row) => {
+            if (!row.criteria) {
+                return false;
+            }
+
+            switch (row.criteria.type) {
+                case 'qttRange':
+                    return row.operator && row.valueNumber && row.typeRange;
+                case 'number':
+                    return row.operator && row.valueNumber;
+                case 'years':
+                    return row.operator && row.valueNumber;
+                case 'dateRange':
+                    return (row.fromDate && row.toDate) && (row.fromDate <= row.toDate);
+                case 'participant':
+                    return row.operator && row.selectedItem && row.valueText;
+                case 'grant':
+                    return row.operator && row.selectedItem && row.valueText;
+                case 'country':
+                    return row.operator && row.selectedItem;
+                case 'awardsGranted':
+                    return row.operator && row.valueText;
+                default:
+                    return false;
+            }
         };
 
         private saveChanges = (exitAfterSave = false) => {
@@ -230,9 +259,14 @@
 
             // TODO the 'required' validation isn't working for multi-selects, thus using this workaround
             if (!Array.isArray(this.termRule.awardTypes) || !this.termRule.awardTypes.length || !Array.isArray(this.termRule.plans) || !this.termRule.plans.length) {
-                this.uiAlertsService.danger("Please select at least one grant type, plan and termination reason.");
+                this.uiAlertsService.danger("Please select at least one grant type and a plan.");
                 return;
             }
+
+            this.termRule.qualifications.forEach((q, i) => {
+                // TODO storing criterias in JSON format is a temporary solution
+                q.expression = angular.toJson(q.criterias);
+            });
 
             this.uiAlertsService.createSavingAlert();
             this.utilitiesMainSvc.isInitialized.intialized = false;
@@ -282,28 +316,6 @@
                         this.utilitiesMainSvc.isInitialized.intialized = true;
                     });
             });
-        };
-
-        private openProrationSettings = () => {
-            const instance: ng.ui.bootstrap.IModalInstanceService = this.$uibModal.open({
-                templateUrl: '/em/Areas/Settings/Angular/Utilities/Termination/settings.util.term.proration.modal.tmpl.html',
-                controller: 'settingsUtilTermProrationController',
-                controllerAs: 'ctrl',
-                backdrop: 'static',
-                keyboard: false,
-                size: 'proration', //'xl-auto',
-                resolve: {},
-            });
-
-            instance.result.then((result: ProrationSettings) => {
-                this.prorationSettings = result;
-            });
-        };
-
-        public onTermRuleActionChange = (action): void => {
-            if (action?.id === 7) {
-                this.openProrationSettings();
-            }
         };
 
         private exit = () => {

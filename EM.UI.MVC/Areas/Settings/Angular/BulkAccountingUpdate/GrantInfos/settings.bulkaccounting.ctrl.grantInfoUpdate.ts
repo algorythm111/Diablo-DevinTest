@@ -14,13 +14,14 @@ namespace settings.bulkAccountingUpdate {
             accountingCreateDate: null as Date,
             reEligibilityDate: null as Date,
             amortizationMethod: null,
+            forfeitureMethod: null,
             awardIds: [],
             optionIds: [],
         };
         expenseStartTypes = Object.keys(ExpenseStartType)
             .filter(key => key)
             .map(key => ({ name: key, id: ExpenseStartType[key] }));
-        
+
         accountingMethods = Object.keys(AccountingMethod)
             .filter(key => key)
             .map(key => ({ name: key, id: AccountingMethod[key] }));
@@ -29,13 +30,16 @@ namespace settings.bulkAccountingUpdate {
             .filter(key => key)
             .map(key => ({ name: key, id: AmortizationMethod[key] }));
 
+        forfeitureMethods = Object.keys(ForfeitureMethod)
+            .filter(key => key)
+            .map(key => ({ name: key, id: ForfeitureMethod[key] }));
 
         constructor(
             private readonly $uibModalInstance: ng.ui.bootstrap.IModalInstanceService,
             private readonly bulkAccountingService: BulkAccountingService,
             private readonly $sessionStorage: ngStorage.StorageService,
             private readonly selectedGrants: any,
-            private uiAlertsService: uic.UiAlertsService,
+            private readonly uiAlertsService: uic.UiAlertsService,
             private readonly $scope: ng.IScope,
             private readonly action: string,
         ) {
@@ -51,11 +55,12 @@ namespace settings.bulkAccountingUpdate {
         isFormValid = function () {
             if (
                 (
-                this.newGrantInfo.accountingMethod ||
-                this.newGrantInfo.expenseStartType ||
-                this.newGrantInfo.accountingCreateDate ||
-                this.newGrantInfo.reEligibilityDate ||
-                this.newGrantInfo.amortizationMethod
+                    this.newGrantInfo.accountingMethod ||
+                    this.newGrantInfo.expenseStartType ||
+                    this.newGrantInfo.accountingCreateDate ||
+                    this.newGrantInfo.reEligibilityDate ||
+                    this.newGrantInfo.amortizationMethod ||
+                    this.newGrantInfo.forfeitureMethod
                 ) &&
                 (
                     typeof (this.newGrantInfo.accountingCreateDate) != 'undefined' &&
@@ -73,19 +78,16 @@ namespace settings.bulkAccountingUpdate {
         }
 
         public saveAndClose(): void {
-            if (this.action === "Update") {
-                this.isLoading = true;
-                this.bulkAccountingService.UpdateGrantInfo(this.newGrantInfo)
-                    .then((updatedData) => {
-                        this.$uibModalInstance.close(updatedData);
-                        this.uiAlertsService.success("Grant Info Updated Successfully");
-                    })
-                    .catch((ex) => {
-                        this.$uibModalInstance.close((ex.data.errors.filter((item, index) => ex.data.errors.indexOf(item) === index)).join('|'));
-                    }).finally(() => {
-                        this.isLoading = false;
-                    });
-            }
+            this.isLoading = true;
+            this.bulkAccountingService.UpdateGrantInfo(this.newGrantInfo)
+                .then((updatedData) => {
+                    this.$uibModalInstance.close(updatedData);
+                })
+                .catch((ex) => {
+                    this.$uibModalInstance.close((ex.data.errors.filter((item, index) => ex.data.errors.indexOf(item) === index)).join('|'));
+                }).finally(() => {
+                    this.isLoading = false;
+                });
         }
     }
 

@@ -17,6 +17,7 @@
         vm.apfs = [];
         vm.PAPopData = {};
         vm.filterPopupTitle = "Participant Attributes";
+        vm.isPerformanceHybridEnabled = $localStorage.userProfileLocal.enabledHybridModel;
 
         vm.categories = [];
         vm.participantAttributes = [];
@@ -40,7 +41,7 @@
         }
 
         vm.isTabReadOnly = () => {
-            return accountingSvc.accessRestrictionConfigurations.readonlyGroups.includes(accessRestrictionGroupComponents.AccountingPerformanceSettings);
+            return accountingSvc.accessRestrictionConfigurations.readonlyGroups.includes(AccessRestrictionGroupComponents.AccountingPerformanceSettings);
         }
 
         vm.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2 && !vm.isTabReadOnly();
@@ -90,7 +91,12 @@
                         "</form>" +
                         "</div>",
                     editDropdownOptionsFunction: vm.getPlanListOptions, filter: { type: 'select' }
-                },
+                }
+            ]
+        };
+
+        if (vm.isPerformanceHybridEnabled) {
+            vm.gridOptions.columnDefs.push(
                 {
                     field: 'vestingDate', displayName: 'Vesting Date', filterCellFiltered: true, enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', type: 'date', enableCellEdit: vm.safeForReadOnly, cellClass: 'grid-align-center',
                     editableCellTemplate:
@@ -101,23 +107,27 @@
                         '</form>' +
                         '</div>'
                 },
-                { field: 'metricNumber', displayName: 'Metric Number', enableColumnMenu: false, enableCellEdit: vm.safeForReadOnly, width: 130, type: 'number' },
-                {
-                    field: 'participantAttribute', displayName: 'Participant Attribute', enableColumnMenu: false, enableCellEdit: false, cellClass: 'grid-align-center', width: 160,
-                    cellTemplate: vm.safeForReadOnly ?
-                        `<button type="button" class="btn btn-primary btn-sm" ng-click="grid.appScope.vm.rowActionFn(row.entity.id, true)">
-                                 <span class="glyphicon glyphicon-pencil" aria-hidden="true"></span>
-                            </button>
-                            <button type="button" class="btn btn-secondary btn-sm" ng-click="grid.appScope.vm.rowActionFn(row.entity.id, false)">
-                                 <span class="glyphicon glyphicon-eye-open" aria-hidden="true"></span>
-                            </button>` :
-                        `<button type="button" class="btn btn-secondary btn-sm" ng-click="grid.appScope.vm.rowActionFn(row.entity.id, false)">
-                                 <span class="glyphicon glyphicon-eye-open" aria-hidden="true"></span>
-                            </button>`,
-                    enableFiltering: false
-                }
-            ]
-        };
+                { field: 'metricNumber', displayName: 'Metric Number', enableColumnMenu: false, enableCellEdit: vm.safeForReadOnly, width: 130, type: 'number' }
+            );
+        }
+
+        vm.gridOptions.columnDefs.push(
+            {
+                field: 'participantAttribute', displayName: 'Participant Attribute', enableColumnMenu: false, enableCellEdit: false, cellClass: 'grid-align-center', width: 160,
+                cellTemplate: vm.safeForReadOnly ?
+                    `<button type="button" class="btn btn-primary btn-sm" ng-click="grid.appScope.vm.rowActionFn(row.entity.id, true)">
+                         <span class="glyphicon glyphicon-pencil" aria-hidden="true"></span>
+                    </button>
+                    <button type="button" class="btn btn-secondary btn-sm" ng-click="grid.appScope.vm.rowActionFn(row.entity.id, false)">
+                         <span class="glyphicon glyphicon-eye-open" aria-hidden="true"></span>
+                    </button>` :
+                    `<button type="button" class="btn btn-secondary btn-sm" ng-click="grid.appScope.vm.rowActionFn(row.entity.id, false)">
+                         <span class="glyphicon glyphicon-eye-open" aria-hidden="true"></span>
+                    </button>`,
+                enableFiltering: false,
+                visible: false
+            }
+        );
 
         vm.openPAEditModal = function (id, canEdit) {
             var record = vm.apfs.find(record => record.id === id);
@@ -334,7 +344,7 @@
             var dataPromise = accountingSvc.getAnalyticsPerformanceFactorsPromise();
             dataPromise.then(function (data) {
                 data.forEach(function (item) {
-                    item.grantDate = new Date(item.grantDate);
+                    item.grantDate = item.grantDate ? new Date(item.grantDate) : "";
                     item.vestingDate = item.vestingDate ? new Date(item.vestingDate) : "";
                 });
                 vm.gridOptions.data = data;

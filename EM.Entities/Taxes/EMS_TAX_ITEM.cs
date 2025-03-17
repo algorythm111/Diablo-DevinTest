@@ -66,6 +66,10 @@ namespace EM.Entities.Taxes
         [StringLength(1)]
         public string DEFAULTTAXITEMFLAG { get; set; }
 
+        [StringLength(1)]
+        public string DEFAULTTAXITEMRESIDUALFLAG { get; set; }
+        
+
         public decimal? BROKERJURISDICTIONID { get; set; }
 
         [ForeignKey(nameof(TaxType))]

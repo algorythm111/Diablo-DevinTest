@@ -2394,7 +2394,7 @@ namespace EM.Entities.Repositories
             var p3 = new OracleParameter("InAwardType", "O");
             var p4 = new OracleParameter("InAsOfDate", spoOverride.AsOfDate);
             var p5 = new OracleParameter("InSPBeginDate", spoOverride.ServicePeriodBeginDate);
-            
+
             // If spoOverride.RecognizeUnamortizedExpenseStraightline then calculate
             // spoOverride.ServicePeriodBeginDate using the F_GET_SPO_BEGINDATE function
 
@@ -2506,9 +2506,11 @@ namespace EM.Entities.Repositories
             var p11 = new OracleParameter("InAsFiltered", "N");
             var p12 = new OracleParameter("InCompanyID", companyId);
             var p13 = new OracleParameter("InUserID", userId);
-            var p14 = new OracleParameter("OutUpdateCnt", OracleDbType.Int32, 1);
-            var parameters = new object[] { p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14 };
-            p14.Direction = ParameterDirection.Output;
+            var p14 = new OracleParameter("InVestingDate", forfOverride.VestingDate);
+            var p15 = new OracleParameter("InMetricNumber", forfOverride.MetricNumber);
+            var p16 = new OracleParameter("OutUpdateCnt", OracleDbType.Int32, 1);
+            var parameters = new object[] { p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14, p15, p16 };
+            p16.Direction = ParameterDirection.Output;
             if (forfOverride.Id > 0) p1.Value = forfOverride.Id;
 
             int lookupCatId = (int)LookupCategory.ExperienceGroup;
@@ -2531,7 +2533,7 @@ namespace EM.Entities.Repositories
             if (forfOverride.BeginDate.HasValue) p9.Value = forfOverride.BeginDate;
 
             context.Database.ExecuteSqlCommand(
-                "BEGIN PKG_EMS_OVERRIDES.SP_SAVE_AWD_FORF(InForfeitureExpPctID => :InForfeitureExpPctID,InAsOfDate => :InAsOfDate,InExperienceGroupID => :InExperienceGroupID,InVestingYears => :InVestingYears,InStatForfPct => :InStatForfPct,InForfeiturePct => :InForfeiturePct,InAllExpGroups => :InAllExpGroups,InAllVestingYrs => :InAllVestingYrs,InBeginDate => :InBeginDate,InAwardID => :InAwardID,InAsFiltered => :InAsFiltered,InCompanyID => :InCompanyID,InUserID => :InUserID,OutUpdateCnt => :OutUpdateCnt);END;",
+                "BEGIN PKG_EMS_OVERRIDES.SP_SAVE_AWD_FORF(InForfeitureExpPctID => :InForfeitureExpPctID,InAsOfDate => :InAsOfDate,InExperienceGroupID => :InExperienceGroupID,InVestingYears => :InVestingYears,InStatForfPct => :InStatForfPct,InForfeiturePct => :InForfeiturePct,InAllExpGroups => :InAllExpGroups,InAllVestingYrs => :InAllVestingYrs,InBeginDate => :InBeginDate,InAwardID => :InAwardID,InAsFiltered => :InAsFiltered,InCompanyID => :InCompanyID,InUserID => :InUserID,InVestingDate => :InVestingDate,InMetricNumber => :InMetricNumber,OutUpdateCnt => :OutUpdateCnt);END;",
                 parameters);
         }
 
@@ -5756,7 +5758,7 @@ namespace EM.Entities.Repositories
                     {
                         vestingScheduleSegment.segment.DATEPERFORMANCETRUEUPPROCESSED = piuPerformanceModel.PiuPerformanceTrueUpProcessedDate;
                     }
-                };
+                }
 
                 // save award labels
                 var existingLabels =
@@ -6565,7 +6567,6 @@ namespace EM.Entities.Repositories
                     }
 
                     award.BrokerData = new BrokerData { BrokerCodes = brokerCodes };
-                    award.TransferData = new TransferData();
                     award.GrantCodes = grantCodes;
 
                     //connectorKeyValues Grant section 
@@ -7671,7 +7672,6 @@ namespace EM.Entities.Repositories
                     }
 
                     award.BrokerData = new BrokerData { BrokerCodes = brokerCodes };
-                    award.TransferData = new TransferData();
                     award.GrantCodes = grantCodes;
 
                     //connectorKeyValues Award section 
@@ -8587,7 +8587,7 @@ namespace EM.Entities.Repositories
                         && (x.CycleId <= lastCycle || countCycle <= 1))
                         .Sum(x => x.TargetShares);
 
-                    targetSharesRemaining = targetSharesRemainingSum;                 
+                    targetSharesRemaining = targetSharesRemainingSum;
                 }
 
                 /*
@@ -8708,7 +8708,7 @@ namespace EM.Entities.Repositories
                     ? sampleEntitySharesData.Sum(a => a.DEUTargetShares) -
                       sampleEntitySharesData.Sum(a => a.DEUCancelled) +
                       sampleEntitySharesData.Sum(a => a.DEUIncremental)
-                    : 0;                
+                    : 0;
                 perfSeg.CycleNumber = sampleEntity.CycleId.ToInt();
                 perfSeg.CycleBeginDate = sampleEntity.CYCLEBEGINDATE;
                 perfSeg.CycleEndDate = sampleEntity.CYCLEENDDATE;
@@ -8729,7 +8729,7 @@ namespace EM.Entities.Repositories
                 perfSeg.PerformanceScheduleId = sampleEntity.PerformanceScheduleId;
                 if (awardType == AwardType.PSUB || awardType == AwardType.PSUH)
                 {
-                    perfSeg.DEUBankedSharesForCycle = sampleEntitySharesData.Where(a => a.ProcessedDate != null).Any() ? perfSeg.DEUBankedSharesForCycle - perfSeg.ManualCancelledShares : 0;
+                    perfSeg.DEUBankedSharesForCycle = sampleEntitySharesData.Where(a => a.ProcessedDate != null).Any() ? perfSeg.DEUBankedSharesForCycle - perfSeg.DEUManualCancelledShares : 0;
                 }
                 if (awardType == AwardType.PSUB && !isHybridModel && isPerformanceHybridEnabled && perfSeg.PerformanceMetricSegments.Sum(x => x.PostPerfDEUMetricTargetShares) > 0)
                 {
@@ -9208,13 +9208,15 @@ namespace EM.Entities.Repositories
         [Trace]
         private List<TerminationOverride> GetTerminationOverridesForOptionGrant(int companyId, int grantId)
         {
-            var query = context.EMS_OPT_TERM_OVR
+            var translateTerminationAction = PlanEnumTranslator.TranslateTerminationAction();
+
+            var query = context.EMS_OPT_TERM_OVR.AsExpandable()
                 .Where(x => x.GRANTID == grantId && x.BS__EMS_OPTION_GRANT.COMPANYID == companyId)
                 .Select(x => new TerminationOverride()
                 {
                     AsOfDate = x.ASOFDATE,
-                    SharesToCancel = x.SHARESCANCELLED ?? 0,
-                    AccelerateVesting = x.ACCELVEST == "Y",
+                    SharesToCancel = x.SHARESCANCELLED,
+                    TerminationAction = x.TERMINATIONACTION == null ? (TerminationAction?)null : translateTerminationAction.Invoke(x.TERMINATIONACTION),
                     OptionExpirationDate = x.EXPIRATIONDATE,
                 }).OrderBy(x => x.AsOfDate);
 
@@ -9225,13 +9227,15 @@ namespace EM.Entities.Repositories
         [Trace]
         private List<TerminationOverride> GetTerminationOverridesForRsAward(int companyId, int awardId)
         {
-            var query = context.EMS_RS_TERM_OVR
+            var translateTerminationAction = PlanEnumTranslator.TranslateTerminationAction();
+
+            var query = context.EMS_RS_TERM_OVR.AsExpandable()
                 .Where(x => x.RSAWARDID == awardId && x.EMS_RS_AWARD.COMPANYID == companyId)
                 .Select(x => new TerminationOverride()
                 {
                     AsOfDate = x.ASOFDATE,
-                    SharesToCancel = x.SHARESCANCELLED ?? 0,
-                    AccelerateVesting = x.ACCELVEST == "Y",
+                    SharesToCancel = x.SHARESCANCELLED,
+                    TerminationAction = x.TERMINATIONACTION == null ? (TerminationAction?)null : translateTerminationAction.Invoke(x.TERMINATIONACTION),
                 }).OrderBy(x => x.AsOfDate);
 
             var result = query.ToList();
@@ -11732,6 +11736,37 @@ namespace EM.Entities.Repositories
                 }
             }
             return awardAndOptions;
+        }
+
+        [Trace]
+        public bool IsChildGrant(int awardId, decimal companyId)
+        {
+            return context.EMS_GRANT_TRANSFERS.Any(t => t.COMPANYID == companyId && (t.OPTIONID == (decimal)awardId || t.AWARDID == (decimal)awardId));
+        }
+
+        [Trace]
+        public TransferData GetTransferDataOfChild(int awardId, decimal companyId)
+        {
+            var transferRecord = context.EMS_GRANT_TRANSFERS
+                 .Where(t => t.COMPANYID == companyId && (t.OPTIONID == (decimal)awardId || t.AWARDID == (decimal)awardId))
+                 .FirstOrDefault();
+
+            if (transferRecord == null)
+                return null;
+
+            var transferData = new TransferData
+            {
+                TransferId = transferRecord.TRANSFERID,
+                ParentAwardId = transferRecord.PARENTAWARDID,
+                OptionId = transferRecord.OPTIONID,
+                AwardId = transferRecord.AWARDID,
+                CompanyId = transferRecord.COMPANYID,
+                SharesTransferred = transferRecord.SHARESTRANSFERRED,
+                DividendsTransferred = transferRecord.DIVIDENDSTRANSFERRED,
+                TransferDate = transferRecord.TRANSFERDATE
+            };
+
+            return transferData;
         }
     }
 }

@@ -59,7 +59,24 @@
             this.setupDataForOverrides();
             // when refresh the page on Overrides tab, need this to listen on when the data is ready.
             this.$scope.$on('grantDataReady', () => this.setupDataForOverrides());
+
+            if (this.safeForReadOnly) {
+                this.safeForReadOnly = !grantService.isTabReadOnly(AccessRestrictionGroupComponents.GrantOverride);
+            }
+
         }
+
+        public isHybridAward = awardType => {
+            switch (awardType) {                
+                case 'PSUH':
+                    return true;
+                case 'PSSH':
+                    return true;
+                case 'CPSUH':
+                    return true;
+            }
+            return false;
+        };
 
         public toggleAll() {
             this.toggleAllInternal(this.toggleAllText !== "Collapse All");
@@ -301,7 +318,7 @@
         private setupDataForOverrides() {
             this.expenseGridOptions.columnDefs = this.getExpenseGridColumnDefs();
             this.optionFVOGridOptions.columnDefs = this.getOptionFVOGridColumnDefs();
-            this.forfeitureGridOptions.columnDefs = this.grantService.grant?.isPerformanceHybridEnabled ? this.getForfeitureGridColumnDefsPerformanceHybridEnabled() : this.getForfeitureGridColumnDefs();
+            this.forfeitureGridOptions.columnDefs = this.getForfeitureGridColumnDefs();
             this.servicePeriodOptions.columnDefs = this.getServicePeriodColumnDefs();
             this.RSFairValueGridOptions.columnDefs = this.getRSFairValueGridColumnDefs();
 
@@ -443,31 +460,6 @@
                     enableCellEdit: false,
                     type: "number",
                     minWidth: 150,
-                }
-            ] as uiGrid.IColumnDef[];
-        }
-
-        // forfeiture rate override grid option
-        private getForfeitureGridColumnDefsPerformanceHybridEnabled() {
-            return [
-                {
-                    field: "asOfDate",
-                    displayName: "As of Date",
-                    enableColumnMenu: false,
-                    cellFilter: "companyDate",
-                    filterCellFiltered: true,
-                    cellClass: 'grid-align-center',
-                    enableCellEdit: false,
-                    type: "date",
-                    minWidth: 150,
-                },
-                {
-                    field: "forfeiturePercentage",
-                    displayName: "Forfeiture %",
-                    enableColumnMenu: false,
-                    enableCellEdit: false,
-                    type: "number",
-                    minWidth: 150,
                 },
                 {
                     field: "vestingDate",
@@ -479,6 +471,7 @@
                     enableCellEdit: false,
                     type: "date",
                     minWidth: 150,
+                    visible: this.isPerformanceHybridEnabled,
                 },
                 {
                     field: "metricNumber",
@@ -488,6 +481,7 @@
                     filterCellFiltered: true,
                     type: "number",
                     minWidth: 100,
+                    visible: this.isPerformanceHybridEnabled && this.isHybridAward(this.grantService.getDisplayAwardType()),
                 }
             ] as uiGrid.IColumnDef[];
         }
@@ -577,7 +571,7 @@
                     filterCellFiltered: true,
                     type: "number",
                     minWidth: 100,
-                    visible: this.isPerformanceHybridEnabled
+                    visible: this.isPerformanceHybridEnabled && this.isHybridAward(this.grantService.getDisplayAwardType()),
                 },
                 {
                     field: 'accountingStandard',
@@ -661,7 +655,7 @@
                     filterCellFiltered: true,
                     type: "number",
                     minWidth: 100,
-                    visible: this.isPerformanceHybridEnabled && this.grantService.isPerformanceAward,
+                    visible: this.isPerformanceHybridEnabled && this.grantService.isPerformanceAward && this.isHybridAward(this.grantService.getDisplayAwardType()),
                 },
                 {
                     field: 'recognizeUnamortizedExpenseStraightline',
@@ -771,7 +765,7 @@
                     filterCellFiltered: true,
                     type: "number",
                     minWidth: 100,
-                    visible: this.isPerformanceHybridEnabled
+                    visible: this.isPerformanceHybridEnabled && this.isHybridAward(this.grantService.getDisplayAwardType()),
                 },
                 {
                     field: 'accountingStandard',

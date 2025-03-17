@@ -7,6 +7,12 @@
         me.grantService = grantService;
         me.grantAttributeTitle = "Grant Attribute";
 
+        me.ACCOUNTING_CREATE_DATE_COMPONENT_ID = AccessRestrictionFieldComponents.GrantDetailsAccountingCreateDate;
+        me.RETIREMENT_ELIGIBILITY_COMPONENT_ID = AccessRestrictionFieldComponents.GrantDetailsRetirementEligibility;
+        me.FORFEITURE_METHOD_COMPONENT_ID = AccessRestrictionFieldComponents.GrantDetailsForfeitureMethod;
+        me.AMORTIZATION_EXPENSE_FROM_COMPONENT_ID = AccessRestrictionFieldComponents.GrantDetailsAmortizationExpenseFrom;
+        me.ACCOUNTING_METHOD_COMPONENT_ID = AccessRestrictionFieldComponents.GrantDetailsAccountingMethod;
+
         currentContext.set("ADMINISTRATION.GRANTS.GRANTDETAILS.PROFILE");
         me.YNValues = [{ value: true, label: 'Yes' }, { value: false, label: 'No' }];
 
@@ -727,5 +733,6 @@
         me.isLeap = function (year) {
             return new Date(year, 1, 29).getDate() === 29;
         }
+        
     }
 })();

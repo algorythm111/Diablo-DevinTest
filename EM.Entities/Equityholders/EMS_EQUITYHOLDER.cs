@@ -13,6 +13,7 @@ using EM.Entities.Section16;
 using EM.Entities.Securities;
 using EM.Entities.Taxes;
 using EM.Entities.Users;
+using EM.BusinessLogic.com.netsuite.webservices;
 
 namespace EM.Entities.Equityholders
 {
@@ -126,6 +127,9 @@ namespace EM.Entities.Equityholders
         public string PROHIBITESPPLONGSHARES { get; set; }
         public string PROHIBITOPTIONLONGSHARES { get; set; }
         public string PROHIBITRSLONGSHARES { get; set; }
+
+        [ForeignKey(nameof(TaxGroup))]
+        public decimal? TAXGROUPLOOKUPID { get; set; }
         public string PRECLEARANCEREQD { get; set; }
         [StringLength(1)]
         public string FINANCIALSPONSOR { get; set; }
@@ -200,6 +204,7 @@ namespace EM.Entities.Equityholders
         public virtual ICollection<EMS_EQUITYHOLDER_YTD_COMP> EMS_EQUITYHOLDER_YTD_COMP { get; set; }
 
         public virtual ICollection<EMS_LOAN> EMS_LOAN { get; set; }
+        public virtual BS__LOOKUP_VALUE TaxGroup { get; set; }
 
         public virtual ICollection<EMS_TAX_ITEM_WITHHOLDING> EMS_TAX_ITEM_WITHHOLDING { get; set; }
 

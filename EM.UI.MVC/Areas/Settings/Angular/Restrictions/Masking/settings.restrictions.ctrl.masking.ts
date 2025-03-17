@@ -87,8 +87,18 @@ namespace settings.restrictions{
             this.restrictionDefined = [];
             this.maskingSvc.getMaskingEntitiyMembers(id).then((data: any) => {
                 if (!data) return;
-                for (let d of data) {
-                    this.constructTree(d, tempMaskMembers[0]);
+                
+                let pending = true;
+                while (pending) {
+                    pending = false;
+                    for (let d of data) {
+                        if (!d.isAttached) {
+                            d.isAttached = this.constructTree(d, tempMaskMembers[0]);
+                        }
+                        if (!d.isAttached) {
+                            pending = true;
+                        }
+                    }
                 }
                 this.maskMembers = tempMaskMembers[0].nodes;
                 this.initializeParentSelection(tempMaskMembers[0]);
@@ -289,9 +299,14 @@ namespace settings.restrictions{
                 curMember.nodes.push(node);
             } else {
                 for (let d of curMember.nodes) {
-                    this.constructTree(newMember, d);
-                }
+                    if(this.constructTree(newMember, d))
+                    {
+                        return true;
+                    }
+                }                
+                return false;
             }
+            return true;
         }
 
         flattenTree(node) {
@@ -353,17 +368,15 @@ namespace settings.restrictions{
                 if(!isInit) parent.isDirty = true;
 
                 if (parent.nodes.every(n => n.isSelected && n.restrictionValue == 'r')) {
-                    parent.isSelected = true;
-                    parent.restrictionValue = 'r';
-                    parent.additionalLabel = this.getRestrictionType('r');
+                    if (!parent.isSelected) {
+                        this.partialSelectParent(parent);
+                    }
                 } else if (parent.nodes.every(n => n.isSelected && n.restrictionValue == 'w')) {
-                    parent.isSelected = true;
-                    parent.restrictionValue = 'w';
-                    parent.additionalLabel = this.getRestrictionType('w');
+                    if (!parent.isSelected) {
+                        this.partialSelectParent(parent);
+                    }
                 } else if (parent.nodes.some(n => n.isSelected || n.additionalLabel == '')) {
-                    parent.isSelected = null;
-                    parent.restrictionValue = '';
-                    parent.additionalLabel = '';
+                    this.partialSelectParent(parent);
                 } else {
                     parent.isSelected = false;
                     parent.restrictionValue = '';
@@ -372,6 +385,12 @@ namespace settings.restrictions{
 
                 this.updateParent(parent, isInit);
             }
+        }
+
+        partialSelectParent = (parent) => {
+            parent.isSelected = null;
+            parent.restrictionValue = '';
+            parent.additionalLabel = '';
         }
 
         findParentById = (id, nodes) => {

@@ -2,6 +2,7 @@
 using EM.BusinessLogic.Interfaces.Validation;
 using FluentValidation;
 using Datadog.Trace.Annotations;
+using EM.BusinessLogic.Features.Enums;
 
 namespace EM.BusinessLogic.Awards.Validation
 {
@@ -55,6 +56,11 @@ namespace EM.BusinessLogic.Awards.Validation
         [Trace]
         private bool ValidateHireDate(BaseAward option)
         {
+            if (IsTransferEnabledAndChildGrant(option))
+            {
+                _repo.LoadEquityHolder(option.EquityHolder.Id, option.CompanyId, option.TransferData.TransferDate);
+                return _repo.ValidateHireDate(option.TransferData.TransferDate);
+            }
             _repo.LoadEquityHolder(option.EquityHolder.Id, option.CompanyId, option.GrantDate);
             return _repo.ValidateHireDate(option.GrantDate);
         }
@@ -62,6 +68,11 @@ namespace EM.BusinessLogic.Awards.Validation
         [Trace]
         private bool ValidateTermDate(BaseAward option)
         {
+            if (IsTransferEnabledAndChildGrant(option))
+            {
+                _repo.LoadEquityHolder(option.EquityHolder.Id, option.CompanyId, option.TransferData.TransferDate);
+                return _repo.ValidateTermDate(option.TransferData.TransferDate);
+            }
             _repo.LoadEquityHolder(option.EquityHolder.Id, option.CompanyId, option.GrantDate);
             return _repo.ValidateTermDate(option.GrantDate);
         }
@@ -70,6 +81,23 @@ namespace EM.BusinessLogic.Awards.Validation
         private bool IsUniqueGrantNumber(BaseAward baseAward)
         {
             return !_repo.IsDuplicateGrantNumber(baseAward);
+        }
+
+        [Trace]
+        private bool IsTransferEnabledAndChildGrant(BaseAward baseAward)
+        {
+            var isTransferFeatureEnabled = _repo.IsFeatureEnabled(FeatureCode.EnableGrantTransfer, baseAward.CompanyId).Enabled;
+            var isChildGrantCreation = baseAward.TransferData != null;
+            var isChildGrantUpdation = _repo.IsChildGrant(baseAward.Id, baseAward.CompanyId);
+
+            if (isChildGrantUpdation)
+            {
+                var transferRecord = _repo.GetTransferDataOfChild(baseAward.Id, baseAward.CompanyId);
+                if (transferRecord != null)
+                    baseAward.TransferData = new TransferData() { TransferDate = transferRecord.TransferDate };
+            }
+
+            return isTransferFeatureEnabled && (isChildGrantCreation || isChildGrantUpdation);
         }
     }
 }

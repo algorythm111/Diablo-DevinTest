@@ -6,43 +6,43 @@ namespace EM.Entities.Lookups.Configurations
     {
         public BS__LOOKUP_VALUE_Configuration()
         {
-            
-                Property(e => e.LOOKUPID)
-                .HasPrecision(38, 0);
 
-            
-                Property(e => e.LOOKUPCATEGORYID)
-                .HasPrecision(38, 0);
+            Property(e => e.LOOKUPID)
+            .HasPrecision(38, 0);
 
-            
-                Property(e => e.COMPANYID)
-                .HasPrecision(38, 0);
 
-            
-                Property(e => e.VALUE)
-                .IsUnicode(false);
+            Property(e => e.LOOKUPCATEGORYID)
+            .HasPrecision(38, 0);
 
-            
-                Property(e => e.DESCRIPTION)
-                .IsUnicode(false);
 
-            
-                Property(e => e.PARENTLOOKUPID)
-                .HasPrecision(38, 0);
+            Property(e => e.COMPANYID)
+            .HasPrecision(38, 0);
 
-            
-                Property(e => e.LASTMODUSERID)
-                .HasPrecision(38, 0);
 
-            
-                HasMany(e => e.BS__EMS_COMPANY1)
-                .WithOptional(e => e.BS__LOOKUP_VALUE1)
-                .HasForeignKey(e => e.INCORPSTATELOOKUPID);
+            Property(e => e.VALUE)
+            .IsUnicode(false);
 
-            
-                HasMany(e => e.BS__EMS_COMPANY2)
-                .WithOptional(e => e.BS__LOOKUP_VALUE2)
-                .HasForeignKey(e => e.TRADINGEXCHANGELOOKUPID);
+
+            Property(e => e.DESCRIPTION)
+            .IsUnicode(false);
+
+
+            Property(e => e.PARENTLOOKUPID)
+            .HasPrecision(38, 0);
+
+
+            Property(e => e.LASTMODUSERID)
+            .HasPrecision(38, 0);
+
+
+            HasMany(e => e.BS__EMS_COMPANY1)
+            .WithOptional(e => e.BS__LOOKUP_VALUE1)
+            .HasForeignKey(e => e.INCORPSTATELOOKUPID);
+
+
+            HasMany(e => e.BS__EMS_COMPANY2)
+            .WithOptional(e => e.BS__LOOKUP_VALUE2)
+            .HasForeignKey(e => e.TRADINGEXCHANGELOOKUPID);
 
 
             HasMany(e => e.BS__EMS_NQSO_STATE_LIMITATIONS)
@@ -80,25 +80,25 @@ namespace EM.Entities.Lookups.Configurations
                 .WithOptional(e => e.BS__LOOKUP_VALUE)
                 .HasForeignKey(e => e.EXERCISETAXTREATMENTLOOKUPID);
 
-            
-                HasMany(e => e.EMS_EQUITYHOLDER)
-                .WithOptional(e => e.BS__LOOKUP_VALUE)
-                .HasForeignKey(e => e.SECURITYHOLDERCATEGORYID);
 
-            
-                HasMany(e => e.EMS_EQUITYHOLDER_DATA1)
-                .WithOptional(e => e.BS__LOOKUP_VALUE1)
-                .HasForeignKey(e => e.TAXJURISDICTIONID);
+            HasMany(e => e.EMS_EQUITYHOLDER)
+            .WithOptional(e => e.BS__LOOKUP_VALUE)
+            .HasForeignKey(e => e.SECURITYHOLDERCATEGORYID);
 
-            
-                HasMany(e => e.EMS_EQUITYHOLDER_DATA2)
-                .WithOptional(e => e.BS__LOOKUP_VALUE2)
-                .HasForeignKey(e => e.TERMINATIONTYPELOOKUPID);
 
-            
-                HasMany(e => e.EMS_EQUITYHOLDER_LOOKUP_CATEG)
-                .WithOptional(e => e.BS__LOOKUP_VALUE)
-                .WillCascadeOnDelete();
+            HasMany(e => e.EMS_EQUITYHOLDER_DATA1)
+            .WithOptional(e => e.BS__LOOKUP_VALUE1)
+            .HasForeignKey(e => e.TAXJURISDICTIONID);
+
+
+            HasMany(e => e.EMS_EQUITYHOLDER_DATA2)
+            .WithOptional(e => e.BS__LOOKUP_VALUE2)
+            .HasForeignKey(e => e.TERMINATIONTYPELOOKUPID);
+
+
+            HasMany(e => e.EMS_EQUITYHOLDER_LOOKUP_CATEG)
+            .WithOptional(e => e.BS__LOOKUP_VALUE)
+            .WillCascadeOnDelete();
 
             
                 HasMany(e => e.EMS_EQUITYHOLDER_DATA3)

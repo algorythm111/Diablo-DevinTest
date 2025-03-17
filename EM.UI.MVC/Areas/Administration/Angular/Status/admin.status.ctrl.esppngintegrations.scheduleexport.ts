@@ -9,6 +9,7 @@
         connectorCompanyFiles: ConnectorCompanyFile[];
         selectedFileType: ConnectorCompanyFile;
         tickers: string[];
+        includeCorrection: boolean;
 
         public static readonly $inject = [
             'statusGateway',
@@ -33,6 +34,7 @@
             this.exportType = '';
             this.purchaseDate = null;
             this.ticker = '';
+            this.includeCorrection = false;
             this.connectorCompanyFiles = [];
             this.init().then().finally(async () => {
                 this.isLoading = false;
@@ -48,6 +50,7 @@
                 this.connectorCompanyFiles = getConnectorCompanyFilesResult.data;
                 this.tickers = ['', ...tickers.data];
                 this.selectedFileType = this.connectorCompanyFiles[0];
+                this.includeCorrection = false;
             } catch (e) {
                 this.uiAlertsService.createErrorAlert(e);
                 this.$uibModalInstance.dismiss();
@@ -63,6 +66,7 @@
                 purchaseDate: this.purchaseDate,
                 ticker: this.ticker,
                 selectedFileType: this.selectedFileType,
+                includeCorrection: this.includeCorrection
             };
 
             this.$uibModalInstance.close(returnObj);

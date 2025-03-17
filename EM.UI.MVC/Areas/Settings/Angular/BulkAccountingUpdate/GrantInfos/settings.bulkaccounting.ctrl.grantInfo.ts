@@ -9,10 +9,10 @@
         ];
 
         private callingDataSourcePromiseFunction: Function | null;
-        private readonly storage: ngStorage.StorageService;
         selectedRows: any;
         isLoading: boolean;
         datasourcepromise: any;
+        private readonly isPerformanceHybridModelEnabled: boolean = false;
 
         constructor(
             private readonly bulkAccountingService: BulkAccountingService,
@@ -20,11 +20,12 @@
             private readonly $uibModal: ng.ui.bootstrap.IModalService,
             private readonly uiAlertService: uic.UiAlertsService,
             private readonly $scope: ng.IScope,
-        ) { 
+        ) {
             this.watchActionList();
-            this.storage = $sessionStorage;
-            this.datasourcepromise = this.bulkAccountingService.getGrantInfo(this.storage.grantIds);
+            this.datasourcepromise = this.bulkAccountingService.getGrantInfo(this.$sessionStorage.grantIds);
+            this.isPerformanceHybridModelEnabled = this.bulkAccountingService.isPerformanceHybridEnabled;
         }
+
         public setCallingDataSourcePromiseFunction(directiveFn: Function) {
             this.callingDataSourcePromiseFunction = directiveFn;
         }
@@ -38,6 +39,7 @@
             { field: 'accountingCreateDate', displayName: 'ACCOUNTING CREATE DATE', visible: true, cellFilter: "companyDate", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
             { field: 'reEligibilityDate', displayName: 'RETIREMENT ELIGIBILITY DATE', visible: true, cellFilter: "companyDate", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
             { field: 'amortizationMethod', displayName: 'AMORTIZATION METHOD', visible: true, filter: { type: 'select' }, filterCellFiltered: true },
+            { field: 'forfeitureMethod', displayName: 'FORFEITURE METHOD', visible: !this.isPerformanceHybridModelEnabled, filter: { type: 'select' }, filterCellFiltered: true, removeFromAvailable: this.isPerformanceHybridModelEnabled },
             { field: 'grantNumber', displayName: 'GRANT NUMBER', visible: true, removeFromAvailable: true }
         ];
 
@@ -75,18 +77,15 @@
                 resolve: {
                     action: () => action,
                     selectedGrants: () => this.selectedRows.map(s => ({
-                        awardId: s.awardId,  
-                        optionId: s.optionId  
+                        awardId: s.awardId,
+                        optionId: s.optionId
                     }))
                 }
             }).result.then((updatedData) => {
                 if (updatedData) {
-                    this.datasourcepromise = this.bulkAccountingService.getGrantInfo(this.storage.grantIds);
-                    this.datasourcepromise.then((result) => {
-                        this.callingDataSourcePromiseFunction(this.bulkAccountingService.getGrantInfo(this.storage.grantIds));
-                        this.uiAlertService.clearAlerts();
-                    });
-                }   
+                    this.callingDataSourcePromiseFunction(this.bulkAccountingService.getGrantInfo(this.$sessionStorage.grantIds));
+                    this.uiAlertService.success("Grant Info Updated Successfully.");
+                }
             }).finally(() => {
             });
         }

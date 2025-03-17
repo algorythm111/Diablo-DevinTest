@@ -24,7 +24,7 @@
         id: number,
         awardType: string,
         sharesToCancel: number,
-        accelerateVesting: boolean,
+        terminationAction: "Forfeit" | "Accelerate" | "Continue Vest",
         optionExpirationDate: Date | string,
     }
 }

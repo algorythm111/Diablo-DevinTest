@@ -265,8 +265,10 @@ namespace EM.Services
             collection.AddScoped<IBulkAccountingUpdateRepository, BulkAccountingUpdateRepository>();
             collection.AddScoped<IGrantCancellationRepository, GrantCancellationRepository>();
             collection.AddScoped<IExpenseOverrideRepository, ExpenseOverrideRepository>();
+            collection.AddScoped<IForfeitureRateOverrideRepository, ForfeitureRateOverrideRepository>();
             collection.AddScoped<IGrantRepository, GrantRepository>();
             collection.AddScoped<IServicePeriodOverrideRepository, ServicePeriodOverrideRepository>();
+            collection.AddScoped<IFairValueOverrideRepository, FairValueOverrideRepository>();
 
 
 
@@ -366,6 +368,7 @@ namespace EM.Services
             collection.AddScoped<SecurityEnumTranslator>();
             collection.AddScoped<NotificationEnumTranslator>();
             collection.AddScoped<TaxEnumTranslator>();
+            collection.AddScoped<AccountingEnumTranslator>();
             collection.AddScoped<TransactionEnumTranslator>();
             collection.AddScoped<ITransactionEnumTranslator, TransactionEnumTranslator>();
             collection.AddScoped<WorkflowEnumTranslator>();

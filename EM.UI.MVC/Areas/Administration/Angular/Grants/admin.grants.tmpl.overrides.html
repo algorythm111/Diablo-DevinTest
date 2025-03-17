@@ -319,7 +319,7 @@
                             </div>
 
                             <!-- Metric -->
-                            <div class="col-sm-3" ng-if="ctrl.isPerformanceHybridEnabled">
+                            <div class="col-sm-3" ng-if="ctrl.grantService.grant.isPerformanceHybridEnabled && (ctrl.grantService.getDisplayAwardType() === 'PSUH' || ctrl.grantService.getDisplayAwardType() === 'PSSH' || ctrl.grantService.getDisplayAwardType() === 'CPSUH')">
                                 <div class="form form-group">
                                     <label class="control-label" for="fvoOptionDividendRate">METRIC NUMBER</label>
                                     <input type="number"
@@ -459,7 +459,7 @@
                                     </div>
                                 </div>
                                 <!-- Metric -->
-                                <div class="col-sm-2" ng-if="ctrl.isPerformanceHybridEnabled">
+                                <div class="col-sm-2" ng-if="ctrl.grantService.grant.isPerformanceHybridEnabled && (ctrl.grantService.getDisplayAwardType() === 'PSUH' || ctrl.grantService.getDisplayAwardType() === 'PSSH' || ctrl.grantService.getDisplayAwardType() === 'CPSUH')">
                                     <div class="form form-group">
                                         <label class="control-label" for="fvoOptionDividendRate">METRIC NUMBER</label>
                                         <input type="number"
@@ -554,7 +554,7 @@
                                     </div>
                                 </div>
                                 <!-- Metric Number -->
-                                <div class="col-sm-2" ng-if="ctrl.grantService.grant.isPerformanceHybridEnabled">
+                                <div class="col-sm-2" ng-if="ctrl.grantService.grant.isPerformanceHybridEnabled && (ctrl.grantService.getDisplayAwardType() === 'PSUH' || ctrl.grantService.getDisplayAwardType() === 'PSSH' || ctrl.grantService.getDisplayAwardType() === 'CPSUH')">
                                     <div class="form form-group">
                                         <label class="control-label" for="frMetricNumber">METRIC NUMBER</label>
                                         <input type="number"
@@ -635,7 +635,7 @@
                                     </div>
                                 </div>
                                 <!-- Metric Number -->
-                                <div class="col-sm-2" ng-if="ctrl.isPerformanceHybridEnabled && ctrl.grantService.isPerformanceAward">
+                                <div class="col-sm-2" ng-if="ctrl.isPerformanceHybridEnabled && ctrl.grantService.isPerformanceAward && (ctrl.grantService.getDisplayAwardType() === 'PSUH' || ctrl.grantService.getDisplayAwardType() === 'PSSH' || ctrl.grantService.getDisplayAwardType() === 'CPSUH')">
                                     <div class="form form-group">
                                         <label class="control-label" for="spoMetricNumber">METRIC NUMBER</label>
                                         <input type="number"
@@ -647,8 +647,7 @@
                                                max="99"
                                                min-err-type="notNegative"
                                                ng-keypress="ctrl.validatMetricKeyPress($event)"
-                                               ng-model="ctrl.newServicePeriod.metricNumber"
-                                               ng-required="ctrl.isPerformanceHybridEnabled && ctrl.grantService.isPerformanceAward" />
+                                               ng-model="ctrl.newServicePeriod.metricNumber" />
                                     </div>
                                 </div>
                                 <!-- Recognize Unamortized Expense Straightline from the As of Date -->
@@ -714,11 +713,11 @@
                                 </div>
                             </div>
 
-                            <!-- Accelerate Vesting-->
+                            <!-- Termination Action-->
                             <div class="col-sm-3">
                                 <div class="form form-group">
-                                    <label class="control-label" for="to-accelerateVesting-{{::$index}}">Accelerate Vesting</label>
-                                    <input class="form-control input-sm" id="to-accelerateVesting-{{::$index}}" ng-value="x.accelerateVesting | friendlyBoolFilter" readonly />
+                                    <label class="control-label" for="to-terminationAction-{{::$index}}">Termination Action</label>
+                                    <input class="form-control input-sm" id="to-terminationAction-{{::$index}}" ng-value="x.terminationAction" readonly />
                                 </div>
                             </div>
 

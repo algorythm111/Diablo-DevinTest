@@ -42,6 +42,7 @@
         public sharePrecision = this.$localStorage.userProfileLocal.sharePrecision;
         public grant = {} as admin.grants.IGrant;
         public selectedGrantIds;
+        public isPerformanceHybridEnabled: boolean = false;
         categories: ICategoryDetails[];
         grantAttributeCategories: ICategoryDetails[];
         participantAttributes: IParticipantAttributes[];
@@ -58,6 +59,7 @@
             if (!$localStorage.userProfileLocal.enabledHybridModel) {
                 this.awardOptions.performanceAwardTypes = ["Multiplier", "Banking"];
             }
+            this.isPerformanceHybridEnabled = this.$localStorage.userProfileLocal.enabledHybridModel;
 
             // entry point init
             this.createDefaultGrant();
@@ -104,8 +106,17 @@
             return getCancellationExpenseTreatmentPromise;
         }
 
+        public getForfeitureRateOverride(grantIds) {
+            const getForfeitureRateOverridePromise = this.bulkAccountingGateway.getForfeitureRateOverridePromise(grantIds);
+            return getForfeitureRateOverridePromise;
+        }
+
         public getServicePeriodOverrides(grantIds) {
             return this.bulkAccountingGateway.getServicePeriodOverrides(grantIds);
+        }
+
+        public getFairValueOverrides(grantIds) {
+            return this.bulkAccountingGateway.getFairValueOverrides(grantIds);
         }
 
         public createServicePeriodOverrides(servicePeriodOverrides) {

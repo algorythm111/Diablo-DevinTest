@@ -10,6 +10,7 @@ namespace EM.Services.Mappings.ToDTO.BulkAccountingUpdate.Override
     /// </summary>
     public class ToServicePeriodDTOProfile : Profile
     {
+
         /// <summary>
         /// Automapper configuration
         /// </summary>

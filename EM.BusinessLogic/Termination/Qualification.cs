@@ -1,0 +1,11 @@
+﻿using EM.BusinessLogic.Interfaces;
+
+namespace EM.BusinessLogic.Termination
+{
+    public class Qualification : BaseEntity
+    {
+        public string Expression { get; set; }
+
+        public string TerminationAction { get; set; }
+    }
+}
