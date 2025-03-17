@@ -10,7 +10,7 @@ namespace EM.Entities.Helpers
 {
     public class AwardEnumTranslator : IAwardEnumTranslator
     {
-        private const string CancellationReasonCane = "CANE";
+        private const string CANCELLATION_REASON_CANE = "CANE";
         public Dictionary<AwardType, List<string>> AwardTypeDbValues { get; } = new Dictionary<AwardType, List<string>>()
         {
             {AwardType.ISO, new List<string>(){ "I", "ISO" } },
@@ -628,7 +628,7 @@ namespace EM.Entities.Helpers
             if (code.ToUpper().Trim() == "EXP" && (string.IsNullOrEmpty(comment) || comment.ToLower().Equals("manual cancellation"))) return CancellationReason.Cancellation;
             if (code.ToUpper().Trim() == "EXP" && !comment.ToLower().Equals("manual cancellation")) return CancellationReason.Expiration;
             if (code.ToUpper().Trim() == "MOD") return CancellationReason.Modification;
-            if (code.ToUpper().Trim() == "CANA" || code.ToUpper().Trim() == "CANC" || code.ToUpper().Trim() == CancellationReasonCane) return CancellationReason.Cancellation;
+            if (code.ToUpper().Trim() == "CANA" || code.ToUpper().Trim() == "CANC" || code.ToUpper().Trim() == CANCELLATION_REASON_CANE) return CancellationReason.Cancellation;
             if (code.ToUpper().Trim() == "TRAN") return CancellationReason.Transfer;
             throw new ArgumentException("Cannot translate " + code + " to a CancellationReason enum");
         }
@@ -639,7 +639,7 @@ namespace EM.Entities.Helpers
             if (code.ToUpper().Trim() == "CANT" || code.ToUpper().Trim() == "CANP" || code.ToUpper().Trim() == "EXP" || code.ToUpper().Trim() == "MOD" || code.ToUpper().Trim() == "TRAN") return null;
             if (code.ToUpper().Trim() == "CANA") return ExpenseTreatment.Accelerate;
             if (code.ToUpper().Trim() == "CANC") return ExpenseTreatment.Reverse;
-            if (code.ToUpper().Trim() == CancellationReasonCane) return ExpenseTreatment.ContinuetoExpense;
+            if (code.ToUpper().Trim() == CANCELLATION_REASON_CANE) return ExpenseTreatment.ContinuetoExpense;
             throw new ArgumentException("Cannot translate " + code + " to a ExpenseTreatment enum");
         }
 
@@ -653,7 +653,7 @@ namespace EM.Entities.Helpers
             if (code == CancellationReason.Cancellation && expenseTreatment == null) return "EXP";
             if (code == CancellationReason.Cancellation && expenseTreatment == ExpenseTreatment.Accelerate) return "CANA";
             if (code == CancellationReason.Cancellation && expenseTreatment == ExpenseTreatment.Reverse) return "CANC";
-            if (code == CancellationReason.Cancellation && expenseTreatment == ExpenseTreatment.ContinuetoExpense) return CancellationReasonCane;
+            if (code == CancellationReason.Cancellation && expenseTreatment == ExpenseTreatment.ContinuetoExpense) return CANCELLATION_REASON_CANE;
             if (code == CancellationReason.Transfer) return "TRAN";
             throw new ArgumentException("Unsupported value for " + code);
         }
