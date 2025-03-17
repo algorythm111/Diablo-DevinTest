@@ -2063,11 +2063,8 @@ namespace EM.Entities.Repositories
                                 select new
                                 {
                                     RSAWARDID = grp.Key,
-                                    TARGETDEUSFORMETRIC = grp.Sum(a=>a.TARGETDEUSFORMETRIC),
                                     CANCELLEDDEUS = grp.Sum(a => a.CANCELLEDDEUS),
                                     INCREMENTALDEUS = grp.Sum(a => a.INCREMENTALDEUS),
-                                    EVENTTARGETSHARES = grp.Sum(a => a.EVENTTARGETSHARES),
-                                    EVENTDEUSHARES = grp.Sum(a => a.EVENTDEUSHARES),
                                     CYCLEENDDATE = grp.Max(a => a.CYCLEENDDATE),
                                     VESTDATE = grp.Max(a => a.VESTDATE),
                                     INCREMENTALSHARES = grp.Sum(a => a.INCREMENTALSHARES),
@@ -2143,11 +2140,11 @@ namespace EM.Entities.Repositories
                                          EventDate = segment.VESTDATE,
                                          CancelledShares = bankingAward.CANCELLEDSHARES,
                                          IncrementalShares = bankingAward.INCREMENTALSHARES,
-                                         DeuEventShares = isHybridModel && award.RESTRICTEDSTOCKTYPECODE == PSUAward ? bankingAward.TARGETDEUSFORMETRIC : (decimal?)null,
+                                         DeuEventShares = 0,
                                          DeuCancelledShares = isHybridModel && award.RESTRICTEDSTOCKTYPECODE == PSUAward ? bankingAward.CANCELLEDDEUS : (decimal?)null,
                                          DeuIncrementalShares = isHybridModel && award.RESTRICTEDSTOCKTYPECODE == PSUAward ? bankingAward.INCREMENTALDEUS : (decimal?)null,
                                          DeuScheduledToVested = 0,
-                                         DeusToEarn = isHybridModel && award.RESTRICTEDSTOCKTYPECODE == PSUAward ? bankingAward.EVENTDEUSHARES : (decimal?)null,
+                                         DeusToEarn = 0,
                                          GrantPackageCode = context.BS__LOOKUP_VALUES.Where(a =>
                                              a.LOOKUPID == award.GRANTPACKAGECODEID &&
                                              a.LOOKUPCATEGORYID == (int)LookupCategory.GrantPackageCode).Max(a => a.VALUE),
@@ -2172,9 +2169,15 @@ namespace EM.Entities.Repositories
                                              a.RSAWARDID == award.RSAWARDID
                                              && a.VESTDATE == segment.VESTDATE
                                              && (a.CANCELLATIONCOMMENT == "Manual Cancellation" || (award.RESTRICTEDSTOCKTYPECODE == "PIU" &&
-                                                                                                    a.CANCELLATIONCOMMENT == "System Generated Termination"))).Sum(a => a.SHARESCANCELLED)
+                                                                                                    a.CANCELLATIONCOMMENT == "System Generated Termination"))).Sum(a => a.SHARESCANCELLED),
+                                         DEUsGranted = (decimal?)OracleFunctions.F_WRAP_PKG_DEU_TOTAL_AWARDED(award.RSAWARDID, currentDate)
                                      }).ToList();
 
+            List<PerformanceCycleSegment> perfCycles = null;
+            if (isHybridModel && performanceAwards.FirstOrDefault().AwardType.ToLower() == AwardType.PSU.ToString().ToLower())
+            {
+                 perfCycles = _awardRepository.GetPerformanceCycleSegments((int)performanceAwards.FirstOrDefault().Id, false, AwardType.PSUH, isHybridModel);
+            }
             performanceAwards.ForEach(a =>
             {
                 var ManualOrTerminationCancels = (a.ManualOrTerminationCancels == null ? 0 : (int)a.ManualOrTerminationCancels);
@@ -2182,12 +2185,13 @@ namespace EM.Entities.Repositories
                 decimal? cycleBankedDeus = null;
                 decimal? numberOfEventShares = null;
                 decimal? deuAdjustedTargetShares = null;
+                decimal? deusGranted = null;
                 if (isHybridModel && a.AwardType.ToLower() == AwardType.PSU.ToString().ToLower())
                 {
-                    var perfCycles = _awardRepository.GetPerformanceCycleSegments((int)a.Id, false, AwardType.PSUH, isHybridModel);
                     cycleBankedDeus = perfCycles?.FirstOrDefault(x => x.VestDate == a.VestDate)?.DEUBankedSharesForCycle;
                     numberOfEventShares = perfCycles?.FirstOrDefault(x => x.VestDate == a.VestDate)?.BankedSharesForCycle;
                     deuAdjustedTargetShares = perfCycles?.FirstOrDefault(x => x.VestDate == a.VestDate)?.DEUAdjustedTargetShares;
+                    deusGranted = a.DEUsGranted;
                 }
                 var performanceAward = new InterimPerformanceAward
                 {
@@ -2208,21 +2212,21 @@ namespace EM.Entities.Repositories
                     StockOptionPlanName = a.StockOptionPlanName,
                     Relationship = string.IsNullOrEmpty(a.Relationship) || a.Relationship.ToUpper().Equals("E") ? "Employee" : a.Relationship.ToUpper().Equals("N") ? "Non Employee" : a.Relationship.ToUpper(),
                     EquityholderStatus = string.IsNullOrEmpty(a.EquityholderStatus) || a.EquityholderStatus.ToUpper().Equals("A") ? "Active" : a.EquityholderStatus.ToUpper().Equals("T") ? "Terminated" : a.EquityholderStatus.ToUpper(),
-                    EventTargetShares = a.EventTargetShares - ManualOrTerminationCancels - a.CancelledShares,
+                    EventTargetShares = a.EventTargetShares - ManualOrTerminationCancels,
                     EventDate = a.EventDate,
                     Labels = labels.Where(label => label.Id == a.Id).Max(label => label.Labels),
                     GrantPackageCode = a.GrantPackageCode,
                     CancelledShares = a.CancelledShares,
                     IncrementalShares = a.IncrementalShares,
-                    DeuEventShares = a.DeuEventShares, // always 0
-                    DeuCancelledShares = a.DeuCancelledShares, // always 0
-                    DeuIncrementalShares = a.DeuIncrementalShares, // always 0
+                    DeuEventShares = deusGranted != null ? deusGranted : a.DeuEventShares, // always 0 unless PSUH
+                    DeuCancelledShares = a.DeuCancelledShares, // always 0 unless PSUH
+                    DeuIncrementalShares = a.DeuIncrementalShares, // always 0 unless PSUH
                     Country = a.Country,
                     Subsidiary = a.Subsidiary,
                     Branch = a.Branch,
-                    DeuScheduledToVested = deuAdjustedTargetShares != null? deuAdjustedTargetShares : a.DeuScheduledToVested, // always 0
+                    DeuScheduledToVested = deuAdjustedTargetShares != null? deuAdjustedTargetShares : a.DeuScheduledToVested, // always 0 unless PSUH
                     SharesToEarn = a.EventTargetShares - ManualOrTerminationCancels - a.CancelledShares + a.IncrementalShares,
-                    DeusToEarn = a.DeusToEarn, // always 0
+                    DeusToEarn = cycleBankedDeus != null ? cycleBankedDeus : a.DeusToEarn, // always 0 unless PSUH
                     MarketPriceAtVest = GetMarketPriceForPerformanceEventPreProcess(a.VestDate, (int)a.StockOptionPlanId, a.RestrictedStockTypeCode),
                     BankingFullyProcessed = VerifyAllBankingProcessed((int)a.Id, a.VestDate),
                     MarketPriceDate = GetMarketPriceDateForPerfEventPreProcess(a.VestDate, (int)a.StockOptionPlanId, a.RestrictedStockTypeCode),
