@@ -565,7 +565,7 @@
                 },
                 {
                     field: "metric",
-                    displayName: "Metric",
+                    displayName: "Metric Number",
                     enableColumnMenu: false,
                     enableCellEdit: false,
                     filterCellFiltered: true,
@@ -759,7 +759,7 @@
                 },
                 {
                     field: "metric",
-                    displayName: "Metric",
+                    displayName: "Metric Number",
                     enableColumnMenu: false,
                     enableCellEdit: false,
                     filterCellFiltered: true,
