@@ -90,25 +90,6 @@
         </div>
 
         <div class="form-group">
-          <label class="control-label col-sm-3">Rounding Rule for prorated Shares</label>
-          <div class="col-sm-9">
-            <div class="form-inline">
-              <div class="form-group">
-                <select class="form-control" id="proratedSharesRoundingMethod"
-                        ng-model="ctrl.prorationSettings.roundingMethod"
-                        ng-options="item for item in ctrl.options.roundingChoice">
-                </select>
-                <label class="control-label">to the nearest</label>
-                <input type="number" id="roundToDecimalPlace" class="form-control" step="1"
-                       ng-min="ctrl.options.minPrecision" ng-max="ctrl.options.maxPrecision"
-                       ng-model="ctrl.prorationSettings.roundingPrecision" />
-                <label class="control-label">decimal</label>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="form-group">
           <label class="control-label col-sm-3">Minimum active period for proration</label>
           <div class="col-sm-9">
             <div class="form-inline">
