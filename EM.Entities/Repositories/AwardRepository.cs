@@ -2506,9 +2506,11 @@ namespace EM.Entities.Repositories
             var p11 = new OracleParameter("InAsFiltered", "N");
             var p12 = new OracleParameter("InCompanyID", companyId);
             var p13 = new OracleParameter("InUserID", userId);
-            var p14 = new OracleParameter("OutUpdateCnt", OracleDbType.Int32, 1);
-            var parameters = new object[] { p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14 };
-            p14.Direction = ParameterDirection.Output;
+            var p14 = new OracleParameter("InVestingDate", forfOverride.VestingDate);
+            var p15 = new OracleParameter("InMetricNumber", forfOverride.MetricNumber);
+            var p16 = new OracleParameter("OutUpdateCnt", OracleDbType.Int32, 1);
+            var parameters = new object[] { p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14, p15, p16 };
+            p16.Direction = ParameterDirection.Output;
             if (forfOverride.Id > 0) p1.Value = forfOverride.Id;
 
             int lookupCatId = (int)LookupCategory.ExperienceGroup;
@@ -2531,7 +2533,7 @@ namespace EM.Entities.Repositories
             if (forfOverride.BeginDate.HasValue) p9.Value = forfOverride.BeginDate;
 
             context.Database.ExecuteSqlCommand(
-                "BEGIN PKG_EMS_OVERRIDES.SP_SAVE_AWD_FORF(InForfeitureExpPctID => :InForfeitureExpPctID,InAsOfDate => :InAsOfDate,InExperienceGroupID => :InExperienceGroupID,InVestingYears => :InVestingYears,InStatForfPct => :InStatForfPct,InForfeiturePct => :InForfeiturePct,InAllExpGroups => :InAllExpGroups,InAllVestingYrs => :InAllVestingYrs,InBeginDate => :InBeginDate,InAwardID => :InAwardID,InAsFiltered => :InAsFiltered,InCompanyID => :InCompanyID,InUserID => :InUserID,OutUpdateCnt => :OutUpdateCnt);END;",
+                "BEGIN PKG_EMS_OVERRIDES.SP_SAVE_AWD_FORF(InForfeitureExpPctID => :InForfeitureExpPctID,InAsOfDate => :InAsOfDate,InExperienceGroupID => :InExperienceGroupID,InVestingYears => :InVestingYears,InStatForfPct => :InStatForfPct,InForfeiturePct => :InForfeiturePct,InAllExpGroups => :InAllExpGroups,InAllVestingYrs => :InAllVestingYrs,InBeginDate => :InBeginDate,InAwardID => :InAwardID,InAsFiltered => :InAsFiltered,InCompanyID => :InCompanyID,InUserID => :InUserID,InVestingDate => :InVestingDate,InMetricNumber => :InMetricNumber,OutUpdateCnt => :OutUpdateCnt);END;",
                 parameters);
         }
 
@@ -8727,7 +8729,7 @@ namespace EM.Entities.Repositories
                 perfSeg.PerformanceScheduleId = sampleEntity.PerformanceScheduleId;
                 if (awardType == AwardType.PSUB || awardType == AwardType.PSUH)
                 {
-                    perfSeg.DEUBankedSharesForCycle = sampleEntitySharesData.Where(a => a.ProcessedDate != null).Any() ? perfSeg.DEUBankedSharesForCycle - perfSeg.ManualCancelledShares : 0;
+                    perfSeg.DEUBankedSharesForCycle = sampleEntitySharesData.Where(a => a.ProcessedDate != null).Any() ? perfSeg.DEUBankedSharesForCycle - perfSeg.DEUManualCancelledShares : 0;
                 }
                 if (awardType == AwardType.PSUB && !isHybridModel && isPerformanceHybridEnabled && perfSeg.PerformanceMetricSegments.Sum(x => x.PostPerfDEUMetricTargetShares) > 0)
                 {
