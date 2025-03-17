@@ -348,7 +348,7 @@
             }
             else if (vm.evf.perfCycle && !vm.evf.vestingDate) {
                 uiAlertsService.clearAlerts();
-                uiAlertsService.createErrorAlert("Vest Date is required if Performance Cycle is selected");
+                uiAlertsService.createErrorAlert("Vesting Date is required if Performance Cycle is selected");
                 vm.isInitialized = true;
             }
             else {
@@ -377,6 +377,12 @@
             uiAlertsService.clearAlerts();
             uiAlertsService.createSavingAlert();
             vm.isInitialized = false;
+
+            if (rowEntity.awardType != 'PSSH' && rowEntity.awardType != 'PSUH' && rowEntity.awardType != 'CPSUH') {
+                rowEntity.perfCycle = null;
+                rowEntity.metricId = null;
+            }
+
             var savePromise = accountingSvc.updateExpectedVestFactorPromise(rowEntity);
             savePromise.then(function (result) {
                 if (result.successful) {

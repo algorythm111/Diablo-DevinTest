@@ -343,6 +343,11 @@
                 uiAlertsService.createErrorAlert("There are fields missing required for save. See the field(s) indicated below.");
                 vm.isInitialized = true;
             }
+            else if (vm.epf.perfCycle && !vm.epf.vestingDate) {
+                uiAlertsService.clearAlerts();
+                uiAlertsService.createErrorAlert("Vesting Date is required if Performance Cycle is selected");
+                vm.isInitialized = true;
+            }
             else {
                 vm.epf.participantAttributes = vm.participantAttributeDetails;
                 var createPromise = accountingSvc.createExpectedPerformanceFactorPromise(vm.epf);
@@ -368,6 +373,12 @@
             uiAlertsService.clearAlerts();
             uiAlertsService.createSavingAlert();
             vm.isInitialized = false;
+
+            if (rowEntity.awardType != 'PSSH' && rowEntity.awardType != 'PSUH' && rowEntity.awardType != 'CPSUH') {
+                rowEntity.perfCycle = null;
+                rowEntity.metricId = null;
+            }
+
             var savePromise = accountingSvc.updateExpectedPerformanceFactorPromise(rowEntity);
             savePromise.then(function (result) {
                 if (result.successful) {
