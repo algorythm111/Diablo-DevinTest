@@ -627,9 +627,8 @@ namespace EM.Entities.Helpers
             if (code.ToUpper().Trim() == "EXP" && (string.IsNullOrEmpty(comment) || comment.ToLower().Equals("manual cancellation"))) return CancellationReason.Cancellation;
             if (code.ToUpper().Trim() == "EXP" && !comment.ToLower().Equals("manual cancellation")) return CancellationReason.Expiration;
             if (code.ToUpper().Trim() == "MOD") return CancellationReason.Modification;
-            if (code.ToUpper().Trim() == "CANA" || code.ToUpper().Trim() == "CANC") return CancellationReason.Cancellation;
+            if (code.ToUpper().Trim() == "CANA" || code.ToUpper().Trim() == "CANC" || code.ToUpper().Trim() == "CANE") return CancellationReason.Cancellation;
             if (code.ToUpper().Trim() == "TRAN") return CancellationReason.Transfer;
-            if(code.ToUpper().Trim()  ==  "CANE") return CancellationReason.Cancellation;
             throw new ArgumentException("Cannot translate " + code + " to a CancellationReason enum");
         }
 
