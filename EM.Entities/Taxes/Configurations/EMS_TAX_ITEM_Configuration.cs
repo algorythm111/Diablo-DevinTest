@@ -69,13 +69,17 @@ namespace EM.Entities.Taxes.Configurations
                 .IsFixedLength()
                 .IsUnicode(false);
 
-            
-                Property(e => e.DEFAULTTAXITEMFLAG)
+
+            Property(e => e.DEFAULTTAXITEMFLAG)
+            .IsFixedLength()
+            .IsUnicode(false);
+
+                 Property(e => e.DEFAULTTAXITEMRESIDUALFLAG)
                 .IsFixedLength()
                 .IsUnicode(false);
 
-            
-                HasMany(e => e.EMS_TRANSACTION_TAX_LIST)
+
+            HasMany(e => e.EMS_TRANSACTION_TAX_LIST)
                 .WithOptional(e => e.EMS_TAX_ITEM)
                 .WillCascadeOnDelete();
         }

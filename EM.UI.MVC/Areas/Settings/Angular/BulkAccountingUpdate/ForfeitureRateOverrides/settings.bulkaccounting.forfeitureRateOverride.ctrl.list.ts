@@ -66,14 +66,16 @@ namespace settings.bulkAccountingUpdate {
                 filterCellFiltered: true,
                 cellClass: 'grid-align-center',
                 type: "date",
-                visible: this.isPerformanceHybridEnabled
+                visible: this.isPerformanceHybridEnabled,
+                removeFromAvailable: !this.isPerformanceHybridEnabled
             },
             {
                 field: "metricNumber",
                 displayName: "METRIC NUMBER",
                 filterCellFiltered: true,
                 type: "number",
-                visible: this.isPerformanceHybridEnabled
+                visible: this.isPerformanceHybridEnabled,
+                removeFromAvailable: !this.isPerformanceHybridEnabled
             },
             {
                 field: "forfeitureRateId",
