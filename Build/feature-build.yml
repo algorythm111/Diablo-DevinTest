@@ -12,7 +12,7 @@ trigger:
     - build/**
     - em.tests/**
   batch: True
-name: $(Build.DefinitionName)_$(FeatureVersion).8000
+name: $(Build.DefinitionName)_$(FeatureVersion)$(rev:.r)
 jobs:
 - job: Job_1
   displayName: Agent job 1
