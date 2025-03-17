@@ -59,9 +59,9 @@
                         currentContext.set('SETTINGS.BULKACCOUNTINGUPDATE.CANCELLATIONEXPENSETREATMENT');
                     }
                 });
-            this.$stateProvider.state("forfeitureRateOverride",
+            this.$stateProvider.state("ForfeitureRateOverride",
                 {
-                    url: "/forfeitureRateOverride",
+                    url: "/ForfeitureRateOverride",
                     templateUrl: '/EM/Areas/Settings/Angular/BulkAccountingUpdate/ForfeitureRateOverrides/settings.bulkaccounting.forfeitureRateOverride.tmpl.list.html',
                     controller: "forfeitureRateOverrideController as ctrl",
                     onEnter: function () {

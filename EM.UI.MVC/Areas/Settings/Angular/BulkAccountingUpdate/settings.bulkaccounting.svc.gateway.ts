@@ -68,13 +68,18 @@
                 awardIds: grantIds.awardIds,
                 optionIds: grantIds.optionIds
             };
-            const fairValueOverrideResource = this.gatewaySvc.createResourceWithParams(this.bulkAccountingUrl + '/FairValueOverridesList');
+            const fairValueOverrideResource = this.gatewaySvc.createResourceWithParams(this.bulkAccountingUrl + '/FairValueOverrideList');
             return fairValueOverrideResource.save(data).$promise;
         }
 
         public createServicePeriodOverrides(servicePeriodOverrides) {
             const servicePeriodOverrideResource = this.gatewaySvc.createResource(this.bulkAccountingUrl + '/ServicePeriodOverrides');
             return servicePeriodOverrideResource.set(servicePeriodOverrides).$promise;
+        }
+
+        public createForfeitureRateOverrides(forfeitureRateOverrides) {
+            const forfeitureRateOverrideResource = this.gatewaySvc.createResource(this.bulkAccountingUrl + '/ForfeitureRateOverrides');
+            return forfeitureRateOverrideResource.set(forfeitureRateOverrides).$promise;
         }
 
         public deleteServicePeriodOverridesPromise(servicePeriodOverridesToDelete) {
