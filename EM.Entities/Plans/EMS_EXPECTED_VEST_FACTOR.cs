@@ -48,6 +48,7 @@ namespace EM.Entities.Plans
         public DateTime? CYCLE { get; set; }
 
         public decimal? METRIC { get; set; }
+        public decimal? PERFSCHEDULEID { get; set; }
 
         public virtual ICollection<EMS_EVF_EQUITYHOLDER_ATTRIBUTE_MAPPING> EMS_EVF_EQUITYHOLDER_ATTRIBUTE_MAPPING { get; set; }
 

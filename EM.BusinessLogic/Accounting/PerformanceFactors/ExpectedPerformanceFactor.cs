@@ -26,6 +26,10 @@ namespace EM.BusinessLogic.Accounting.PerformanceFactors
         public string GrantPackageCode { get; set; }
         public DateTime? VestingDate { get; set; }
         public decimal? MetricNumber { get; set; }
+        public decimal? MetricId { get; set; }
+        public decimal? PerfCycle { get; set; }
+        public string MetricName { get; set; }
+        public string PerfCycleName { get; set; }
         public List<EquityHolderAttributeDTO> ParticipantAttributes { get; set; }
 
         [Trace]
