@@ -191,7 +191,8 @@ namespace EM.Entities.Repositories
                 entity.ITEMNAME = taxItem.Name;
                 entity.ITEMCODE = taxItem.Code;
                 entity.DEFAULTTAXITEMFLAG = taxItem.DefaultTaxItem ? "Y" : "N";
-                entity.DEFAULTTAXITEMRESIDUALFLAG = taxItem.DefaultTaxResidualItem ? "Y" : "N";
+                entity.APPLYTO = translator.TranslateTaxAddressApplication(taxItem.ApplyTo);
+                entity.DEFAULTTAXITEMRESIDUALFLAG = entity.APPLYTO == "TXGP" && taxItem.DefaultTaxResidualItem ? "Y" : "N";
 
                 entity.FICAMEDICAREFLAG = taxItem.IsFICAMedicare ? "Y" : "N";
                 entity.COUNTRYLOOKUPID = !string.IsNullOrEmpty(taxItem.Country)
@@ -203,7 +204,7 @@ namespace EM.Entities.Repositories
                 entity.DISTRICTORREGIONLOOKUPID = !string.IsNullOrEmpty(taxItem.District)
                     ? (decimal?)lookup.LookupUsingValue(taxItem.District, LookupCategory.DistrictOrRegion, true, companyId)
                         .Select(x => x.LOOKUPID).FirstOrDefault() : null;
-                entity.APPLYTO = translator.TranslateTaxAddressApplication(taxItem.ApplyTo);
+               
                 entity.ROUNDING = planEnumTranslator.TranslateRoundingRule(taxItem.RoundingRule, "EMS_ROUNDING"); // ems_rounding table has the same rounding rule magic strings
                 entity.PRECISION = taxItem.Precision;
                 entity.MINYTDCOMP = taxItem.MinAnnualSupplementalCompensation;
