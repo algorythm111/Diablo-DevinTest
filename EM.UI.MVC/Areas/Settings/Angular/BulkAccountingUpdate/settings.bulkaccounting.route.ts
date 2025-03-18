@@ -12,8 +12,8 @@
         }
 
         private configureRoutes(): void {
-            this.$stateProvider.state("expenseOverride", {
-                url: "/expenseOverrides",
+            this.$stateProvider.state("ExpenseOverride", {
+                url: "/ExpenseOverrides",
                 templateUrl: '/EM/Areas/Settings/Angular/BulkAccountingUpdate/ExpenseOverrides/settings.bulkaccounting.tmpl.expenseOverride.html',
                 controller: "expenseOverrideController as ctrl",
                 onEnter: () => {
@@ -21,9 +21,9 @@
                 }
             });
 
-            this.$stateProvider.state("grantInfo",
+            this.$stateProvider.state("GrantInfo",
                 {
-                    url: "/grantInfo",
+                    url: "/GrantInfo",
                     templateUrl: '/EM/Areas/Settings/Angular/BulkAccountingUpdate/GrantInfos/settings.bulkaccounting.tmpl.grantInfo.html',
                     controller: "grantInfoController as ctrl",
                     onEnter: function () {
@@ -31,9 +31,9 @@
                     }
                 });
 
-            this.$stateProvider.state("servicePeriodOverride",
+            this.$stateProvider.state("ServicePeriodOverride",
                 {
-                    url: "/servicePeriodOverride",
+                    url: "/ServicePeriodOverride",
                     templateUrl: '/EM/Areas/Settings/Angular/BulkAccountingUpdate/ServicePeriodOverrides/settings.bulkaccounting.serviceperiodoverride.tmpl.list.html',
                     controller: "servicePeriodOverrideController as ctrl",
                     onEnter: function () {
@@ -50,9 +50,9 @@
                         currentContext.set('SETTINGS.BULKACCOUNTINGUPDATE.FAIRVALUEOVERRIDES');
                     }
                 });
-            this.$stateProvider.state("cancellationExpenseTreatment",
+            this.$stateProvider.state("CancellationExpenseTreatment",
                 {
-                    url: "/cancellationExpenseTreatment",
+                    url: "/CancellationExpenseTreatment",
                     templateUrl: '/EM/Areas/Settings/Angular/BulkAccountingUpdate/CancellationExpenseTreatment/settings.bulkaccounting.cancellationexpensetreatment.tmpl.list.html',
                     controller: "cancellationExpenseTreatmentController as ctrl",
                     onEnter: function () {

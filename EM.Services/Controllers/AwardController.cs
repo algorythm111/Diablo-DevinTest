@@ -646,7 +646,18 @@ namespace EM.Services.Controllers
                         }
                         else
                         {
-                            masterResult.Errors.Add(result.Errors.Any() ? result.Errors[0] : "");
+                            if (result.Errors.Any())
+                                masterResult.Errors.Add(result.Errors[0]);
+                            if (bo.TransferData != null && masterResult.Errors.Any())
+                            {
+                                result.Warnings.Add(bo.TransferData.TransactionId.ToString());
+                                var updatedErrors = new List<string>();
+                                foreach (var error in masterResult.Errors)
+                                {
+                                    updatedErrors.Add(error.Contains("Grant date") ? error.Replace("Grant date", "Transfer date") : error);
+                                }
+                                masterResult.Errors = updatedErrors;
+                            }
                             masterResult.CreatedIds.Add(bo.EquityHolder.Id);
                             masterResult.Warnings.Add(result.Warnings.Any() ? result.Warnings[0] : "");
                             if (bo.TransferData != null && masterResult.Warnings.Contains(bo.TransferData.TransactionId.ToString()))
@@ -819,7 +830,18 @@ namespace EM.Services.Controllers
                         }
                         else
                         {
-                            masterResult.Errors.Add(result.Errors.Any() ? result.Errors[0] : "");
+                            if (result.Errors.Any())
+                                masterResult.Errors.Add(result.Errors[0]);
+                            if (bo.TransferData != null && masterResult.Errors.Any())
+                            {
+                                result.Warnings.Add(bo.TransferData.TransactionId.ToString());
+                                var updatedErrors = new List<string>();
+                                foreach (var error in masterResult.Errors)
+                                {
+                                    updatedErrors.Add(error.Contains("Grant date") ? error.Replace("Grant date", "Transfer date") : error);
+                                }
+                                masterResult.Errors = updatedErrors;
+                            }
                             masterResult.CreatedIds.Add(bo.EquityHolder.Id);
                             masterResult.Warnings.Add(result.Warnings.Any() ? result.Warnings[0] : "");
                             if (bo.TransferData != null && masterResult.Warnings.Contains(bo.TransferData.TransactionId.ToString()))
@@ -932,7 +954,18 @@ namespace EM.Services.Controllers
                         }
                         else
                         {
-                            masterResult.Errors.Add(result.Errors.Any() ? result.Errors[0] : "");
+                            if (result.Errors.Any())
+                                masterResult.Errors.Add(result.Errors[0]);
+                            if (bo.TransferData != null && masterResult.Errors.Any())
+                            {
+                                result.Warnings.Add(bo.TransferData.TransactionId.ToString());
+                                var updatedErrors = new List<string>();
+                                foreach (var error in masterResult.Errors)
+                                {
+                                    updatedErrors.Add(error.Contains("Grant date") ? error.Replace("Grant date", "Transfer date") : error);
+                                }
+                                masterResult.Errors = updatedErrors;
+                            }
                             masterResult.CreatedIds.Add(bo.EquityHolder.Id);
                             masterResult.Warnings.Add(result.Warnings.Any() ? result.Warnings[0] : "");
                             if (bo.TransferData != null && masterResult.Warnings.Contains(bo.TransferData.TransactionId.ToString()))
@@ -1046,7 +1079,18 @@ namespace EM.Services.Controllers
                         }
                         else
                         {
-                            masterResult.Errors.Add(result.Errors.Any() ? result.Errors[0] : "");
+                            if (result.Errors.Any())
+                                masterResult.Errors.Add(result.Errors[0]);
+                            if (bo.TransferData != null && masterResult.Errors.Any())
+                            {
+                                result.Warnings.Add(bo.TransferData.TransactionId.ToString());
+                                var updatedErrors = new List<string>();
+                                foreach (var error in masterResult.Errors)
+                                {
+                                    updatedErrors.Add(error.Contains("Grant date") ? error.Replace("Grant date", "Transfer date") : error);
+                                }
+                                masterResult.Errors = updatedErrors;
+                            }
                             masterResult.CreatedIds.Add(bo.EquityHolder.Id);
                             masterResult.Warnings.Add(result.Warnings.Any() ? result.Warnings[0] : "");
                             if (bo.TransferData != null && masterResult.Warnings.Contains(bo.TransferData.TransactionId.ToString()))
@@ -1335,7 +1379,18 @@ namespace EM.Services.Controllers
                         }
                         else
                         {
-                            masterResult.Errors.Add(result.Errors.Any() ? result.Errors[0] : "");
+                            if (result.Errors.Any())
+                                masterResult.Errors.Add(result.Errors[0]);
+                            if (bo.TransferData != null && masterResult.Errors.Any())
+                            {
+                                result.Warnings.Add(bo.TransferData.TransactionId.ToString());
+                                var updatedErrors = new List<string>();
+                                foreach (var error in masterResult.Errors)
+                                {
+                                    updatedErrors.Add(error.Contains("Grant date") ? error.Replace("Grant date", "Transfer date") : error);
+                                }
+                                masterResult.Errors = updatedErrors;
+                            }
                             masterResult.CreatedIds.Add(bo.EquityHolder.Id);
                             masterResult.Warnings.Add(result.Warnings.Any() ? result.Warnings[0] : "");
                             if (bo.TransferData != null && masterResult.Warnings.Contains(bo.TransferData.TransactionId.ToString()))
@@ -1822,7 +1877,18 @@ namespace EM.Services.Controllers
                         }
                         else
                         {
-                            masterResult.Errors.Add(result.Errors.Any() ? result.Errors[0] : "");
+                            if (result.Errors.Any())
+                                masterResult.Errors.Add(result.Errors[0]);
+                            if (bo.TransferData != null && masterResult.Errors.Any())
+                            {
+                                result.Warnings.Add(bo.TransferData.TransactionId.ToString());
+                                var updatedErrors = new List<string>();
+                                foreach (var error in masterResult.Errors)
+                                {
+                                    updatedErrors.Add(error.Contains("Grant date") ? error.Replace("Grant date", "Transfer date") : error);
+                                }
+                                masterResult.Errors = updatedErrors;
+                            }
                             masterResult.CreatedIds.Add(bo.EquityHolder.Id);
                             masterResult.Warnings.Add(result.Warnings.Any() ? result.Warnings[0] : "");
                             if (bo.TransferData != null && masterResult.Warnings.Contains(bo.TransferData.TransactionId.ToString()))
@@ -1932,7 +1998,18 @@ namespace EM.Services.Controllers
                         }
                         else
                         {
-                            masterResult.Errors.Add(result.Errors.Any() ? result.Errors[0] : "");
+                            if (result.Errors.Any())
+                                masterResult.Errors.Add(result.Errors[0]);
+                            if (bo.TransferData != null && masterResult.Errors.Any())
+                            {
+                                result.Warnings.Add(bo.TransferData.TransactionId.ToString());
+                                var updatedErrors = new List<string>();
+                                foreach (var error in masterResult.Errors)
+                                {
+                                    updatedErrors.Add(error.Contains("Grant date") ? error.Replace("Grant date", "Transfer date") : error);
+                                }
+                                masterResult.Errors = updatedErrors;
+                            }
                             masterResult.CreatedIds.Add(bo.EquityHolder.Id);
                             masterResult.Warnings.Add(result.Warnings.Any() ? result.Warnings[0] : "");
                             if (bo.TransferData != null && masterResult.Warnings.Contains(bo.TransferData.TransactionId.ToString()))
@@ -2042,7 +2119,18 @@ namespace EM.Services.Controllers
                         }
                         else
                         {
-                            masterResult.Errors.Add(result.Errors.Any() ? result.Errors[0] : "");
+                            if (result.Errors.Any())
+                                masterResult.Errors.Add(result.Errors[0]);
+                            if (bo.TransferData != null && masterResult.Errors.Any())
+                            {
+                                result.Warnings.Add(bo.TransferData.TransactionId.ToString());
+                                var updatedErrors = new List<string>();
+                                foreach (var error in masterResult.Errors)
+                                {
+                                    updatedErrors.Add(error.Contains("Grant date") ? error.Replace("Grant date", "Transfer date") : error);
+                                }
+                                masterResult.Errors = updatedErrors;
+                            }
                             masterResult.CreatedIds.Add(bo.EquityHolder.Id);
                             masterResult.Warnings.Add(result.Warnings.Any() ? result.Warnings[0] : "");
                             if (bo.TransferData != null && masterResult.Warnings.Contains(bo.TransferData.TransactionId.ToString()))
@@ -2155,7 +2243,18 @@ namespace EM.Services.Controllers
                         }
                         else
                         {
-                            masterResult.Errors.Add(result.Errors.Any() ? result.Errors[0] : "");
+                            if (result.Errors.Any())
+                                masterResult.Errors.Add(result.Errors[0]);
+                            if (bo.TransferData != null && masterResult.Errors.Any())
+                            {
+                                result.Warnings.Add(bo.TransferData.TransactionId.ToString());
+                                var updatedErrors = new List<string>();
+                                foreach (var error in masterResult.Errors)
+                                {
+                                    updatedErrors.Add(error.Contains("Grant date") ? error.Replace("Grant date", "Transfer date") : error);
+                                }
+                                masterResult.Errors = updatedErrors;
+                            }
                             masterResult.CreatedIds.Add(bo.EquityHolder.Id);
                             masterResult.Warnings.Add(result.Warnings.Any() ? result.Warnings[0] : "");
                             if (bo.TransferData != null && masterResult.Warnings.Contains(bo.TransferData.TransactionId.ToString()))
@@ -2431,7 +2530,18 @@ namespace EM.Services.Controllers
                         }
                         else
                         {
-                            masterResult.Errors.Add(result.Errors.Any() ? result.Errors[0] : "");
+                            if (result.Errors.Any())
+                                masterResult.Errors.Add(result.Errors[0]);
+                            if (bo.TransferData != null && masterResult.Errors.Any())
+                            {
+                                result.Warnings.Add(bo.TransferData.TransactionId.ToString());
+                                var updatedErrors = new List<string>();
+                                foreach (var error in masterResult.Errors)
+                                {
+                                    updatedErrors.Add(error.Contains("Grant date") ? error.Replace("Grant date", "Transfer date") : error);
+                                }
+                                masterResult.Errors = updatedErrors;
+                            }
                             masterResult.CreatedIds.Add(bo.EquityHolder.Id);
                             masterResult.Warnings.Add(result.Warnings.Any() ? result.Warnings[0] : "");
                             if (bo.TransferData != null && masterResult.Warnings.Contains(bo.TransferData.TransactionId.ToString()))
@@ -2659,7 +2769,18 @@ namespace EM.Services.Controllers
                         }
                         else
                         {
-                            masterResult.Errors.Add(result.Errors.Any() ? result.Errors[0] : "");
+                            if (result.Errors.Any())
+                                masterResult.Errors.Add(result.Errors[0]);
+                            if (bo.TransferData != null && masterResult.Errors.Any())
+                            {
+                                result.Warnings.Add(bo.TransferData.TransactionId.ToString());
+                                var updatedErrors = new List<string>();
+                                foreach (var error in masterResult.Errors)
+                                {
+                                    updatedErrors.Add(error.Contains("Grant date") ? error.Replace("Grant date", "Transfer date") : error);
+                                }
+                                masterResult.Errors = updatedErrors;
+                            }
                             masterResult.CreatedIds.Add(bo.EquityHolder.Id);
                             masterResult.Warnings.Add(result.Warnings.Any() ? result.Warnings[0] : "");
                             if (bo.TransferData != null && masterResult.Warnings.Contains(bo.TransferData.TransactionId.ToString()))
@@ -2960,7 +3081,18 @@ namespace EM.Services.Controllers
                         }
                         else
                         {
-                            masterResult.Errors.Add(result.Errors.Any() ? result.Errors[0] : "");
+                            if (result.Errors.Any())
+                                masterResult.Errors.Add(result.Errors[0]);
+                            if (bo.TransferData != null && masterResult.Errors.Any())
+                            {
+                                result.Warnings.Add(bo.TransferData.TransactionId.ToString());
+                                var updatedErrors = new List<string>();
+                                foreach (var error in masterResult.Errors)
+                                {
+                                    updatedErrors.Add(error.Contains("Grant date") ? error.Replace("Grant date", "Transfer date") : error);
+                                }
+                                masterResult.Errors = updatedErrors;
+                            }
                             masterResult.CreatedIds.Add(bo.EquityHolder.Id);
                             masterResult.Warnings.Add(result.Warnings.Any() ? result.Warnings[0] : "");
                             if (bo.TransferData != null && masterResult.Warnings.Contains(bo.TransferData.TransactionId.ToString()))
@@ -3074,7 +3206,18 @@ namespace EM.Services.Controllers
                         }
                         else
                         {
-                            masterResult.Errors.Add(result.Errors.Any() ? result.Errors[0] : "");
+                            if (result.Errors.Any())
+                                masterResult.Errors.Add(result.Errors[0]);
+                            if (bo.TransferData != null && masterResult.Errors.Any())
+                            {
+                                result.Warnings.Add(bo.TransferData.TransactionId.ToString());
+                                var updatedErrors = new List<string>();
+                                foreach (var error in masterResult.Errors)
+                                {
+                                    updatedErrors.Add(error.Contains("Grant date") ? error.Replace("Grant date", "Transfer date") : error);
+                                }
+                                masterResult.Errors = updatedErrors;
+                            }
                             masterResult.CreatedIds.Add(bo.EquityHolder.Id);
                             masterResult.Warnings.Add(result.Warnings.Any() ? result.Warnings[0] : "");
                             if (bo.TransferData != null && masterResult.Warnings.Contains(bo.TransferData.TransactionId.ToString()))
@@ -3185,7 +3328,18 @@ namespace EM.Services.Controllers
                         }
                         else
                         {
-                            masterResult.Errors.Add(result.Errors.Any() ? result.Errors[0] : "");
+                            if (result.Errors.Any())
+                                masterResult.Errors.Add(result.Errors[0]);
+                            if (bo.TransferData != null && masterResult.Errors.Any())
+                            {
+                                result.Warnings.Add(bo.TransferData.TransactionId.ToString());
+                                var updatedErrors = new List<string>();
+                                foreach (var error in masterResult.Errors)
+                                {
+                                    updatedErrors.Add(error.Contains("Grant date") ? error.Replace("Grant date", "Transfer date") : error);
+                                }
+                                masterResult.Errors = updatedErrors;
+                            }
                             masterResult.CreatedIds.Add(bo.EquityHolder.Id);
                             masterResult.Warnings.Add(result.Warnings.Any() ? result.Warnings[0] : "");
                             if (bo.TransferData != null && masterResult.Warnings.Contains(bo.TransferData.TransactionId.ToString()))
@@ -3296,7 +3450,18 @@ namespace EM.Services.Controllers
                         }
                         else
                         {
-                            masterResult.Errors.Add(result.Errors.Any() ? result.Errors[0] : "");
+                            if (result.Errors.Any())
+                                masterResult.Errors.Add(result.Errors[0]);
+                            if (bo.TransferData != null && masterResult.Errors.Any())
+                            {
+                                result.Warnings.Add(bo.TransferData.TransactionId.ToString());
+                                var updatedErrors = new List<string>();
+                                foreach (var error in masterResult.Errors)
+                                {
+                                    updatedErrors.Add(error.Contains("Grant date") ? error.Replace("Grant date", "Transfer date") : error);
+                                }
+                                masterResult.Errors = updatedErrors;
+                            }
                             masterResult.CreatedIds.Add(bo.EquityHolder.Id);
                             masterResult.Warnings.Add(result.Warnings.Any() ? result.Warnings[0] : "");
                             if (bo.TransferData != null && masterResult.Warnings.Contains(bo.TransferData.TransactionId.ToString()))
@@ -3410,7 +3575,18 @@ namespace EM.Services.Controllers
                         }
                         else
                         {
-                            masterResult.Errors.Add(result.Errors.Any() ? result.Errors[0] : "");
+                            if (result.Errors.Any())
+                                masterResult.Errors.Add(result.Errors[0]);
+                            if (bo.TransferData != null && masterResult.Errors.Any())
+                            {
+                                result.Warnings.Add(bo.TransferData.TransactionId.ToString());
+                                var updatedErrors = new List<string>();
+                                foreach (var error in masterResult.Errors)
+                                {
+                                    updatedErrors.Add(error.Contains("Grant date") ? error.Replace("Grant date", "Transfer date") : error);
+                                }
+                                masterResult.Errors = updatedErrors;
+                            }
                             masterResult.CreatedIds.Add(bo.EquityHolder.Id);
                             masterResult.Warnings.Add(result.Warnings.Any() ? result.Warnings[0] : "");
                             if (bo.TransferData != null && masterResult.Warnings.Contains(bo.TransferData.TransactionId.ToString()))
@@ -3525,7 +3701,18 @@ namespace EM.Services.Controllers
                         }
                         else
                         {
-                            masterResult.Errors.Add(result.Errors.Any() ? result.Errors[0] : "");
+                            if (result.Errors.Any())
+                                masterResult.Errors.Add(result.Errors[0]);
+                            if (bo.TransferData != null && masterResult.Errors.Any())
+                            {
+                                result.Warnings.Add(bo.TransferData.TransactionId.ToString());
+                                var updatedErrors = new List<string>();
+                                foreach (var error in masterResult.Errors)
+                                {
+                                    updatedErrors.Add(error.Contains("Grant date") ? error.Replace("Grant date", "Transfer date") : error);
+                                }
+                                masterResult.Errors = updatedErrors;
+                            }
                             masterResult.CreatedIds.Add(bo.EquityHolder.Id);
                             masterResult.Warnings.Add(result.Warnings.Any() ? result.Warnings[0] : "");
                             if (bo.TransferData != null && masterResult.Warnings.Contains(bo.TransferData.TransactionId.ToString()))

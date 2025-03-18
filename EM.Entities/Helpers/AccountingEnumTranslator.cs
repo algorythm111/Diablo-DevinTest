@@ -308,5 +308,25 @@ namespace EM.Entities.Helpers
                     return ForfeitureMethod.Blank;
             }
         }
+
+        [Trace]
+        public ForfeitureMethod TranslateForfeitureMethodFromDescription(string description)
+        {
+            switch (description)
+            {
+                case "Hyperbolic (Grant level)":
+                    return ForfeitureMethod.Hyperbolic;
+                case "Hyperbolic By Tranche":
+                    return ForfeitureMethod.HyperbolicByTranche;
+                case "Static compounded (Annualized)":
+                    return ForfeitureMethod.StaticCompounded;
+                case "Flat Estimated":
+                    return ForfeitureMethod.FlatEstimated;
+                case "Actual":
+                    return ForfeitureMethod.Actual;
+                default:
+                    return ForfeitureMethod.Blank;
+            }
+        }
     }
 }

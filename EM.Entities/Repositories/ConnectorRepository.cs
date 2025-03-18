@@ -1217,14 +1217,15 @@ namespace EM.Entities.Repositories
                                                     CImpLayoutColumnId = eclc.CIMPLAYOUTCOLUMNID,
                                                     Title = eclc.TITLE,
                                                     RequirementType = eclc.EMS_CIMP_COLUMN.REQUIREMENTTYPE,
-                                                    OperationType = eclc.EMS_CIMP_LAYOUT.OPERATIONTYPE
+                                                    OperationType = eclc.EMS_CIMP_LAYOUT.OPERATIONTYPE,
+                                                    ColumnOrder = eclc.COLUMNORDER
                                                 })
                                         .Where(x =>
                                                  x.TransferQueueId == transferId &&
                                                  x.CompanyId == companyId)
                                         .ToListAsync();
 
-            result.Columns = cImpLayoutColumns
+            result.Columns = cImpLayoutColumns.OrderBy(x => x.ColumnOrder)
                                 .Select(
                                     x => new ColumnMeta
                                     {
@@ -1232,7 +1233,6 @@ namespace EM.Entities.Repositories
                                         DisplayName = x.Title,
                                         IsRequired = x.RequirementType == RequirementTypeConstants.Key || (x.OperationType == CustomImportOperationType.Insert && x.RequirementType == RequirementTypeConstants.NotNull),
                                     })
-                                .OrderBy(x => x.Key)
                                 .ToList();
 
             result.Rows = cImpStagings

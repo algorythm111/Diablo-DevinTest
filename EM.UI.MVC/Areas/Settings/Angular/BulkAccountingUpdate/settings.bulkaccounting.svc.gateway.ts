@@ -76,6 +76,10 @@
             const servicePeriodOverrideResource = this.gatewaySvc.createResource(this.bulkAccountingUrl + '/ServicePeriodOverrides');
             return servicePeriodOverrideResource.set(servicePeriodOverrides).$promise;
         }
+        public updateServicePeriodOverrides(servicePeriodOverrides) {
+            const updateServicePeriodOverridesResource = this.gatewaySvc.createResource(this.bulkAccountingUrl + '/UpdateServicePeriodOverrides');
+            return updateServicePeriodOverridesResource.set(servicePeriodOverrides).$promise;
+        }
 
         public createForfeitureRateOverrides(forfeitureRateOverrides) {
             const forfeitureRateOverrideResource = this.gatewaySvc.createResource(this.bulkAccountingUrl + '/NotImplemented');

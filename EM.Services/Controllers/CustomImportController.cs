@@ -11,6 +11,7 @@ using EM.Entities.Results;
 using Microsoft.Extensions.Logging;
 using Newtonsoft.Json;
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Net;
@@ -19,6 +20,8 @@ using System.Threading.Tasks;
 using System.Web;
 using System.Web.Http;
 using System.Web.Http.Description;
+using EM.DTO;
+using EM.Services.Helpers;
 
 namespace EM.Services.Controllers
 {
@@ -61,6 +64,31 @@ namespace EM.Services.Controllers
             {
                 _logger.LogError(ex, "Error while getting File Types for {CompanyId}", SessionVars.CompanyID);
                 return Request.CreateResponse(HttpStatusCode.BadRequest, "Error while getting File Types");
+            }
+        }
+
+        /// <summary>
+        /// Gets all custom import layouts with metadata for a company
+        /// </summary>
+        /// <returns>List of Custom Import Files with metadata</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("customImportLayoutsTable")]
+        [ResponseType(typeof(MetaData<List<CustomImportLayoutDescriptor>>))]
+        [Trace]
+        public async Task<HttpResponseMessage> GetCustomImportLayoutsTable()
+        {
+            try
+            {
+                var files = await _customImportsRepository.GetCustomImportLayoutsAsync(SessionVars.CompanyID);
+
+                return Request.CreateResponseMessage(files);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error while getting Custom Import Layouts table for {CompanyId}", SessionVars.CompanyID);
+                return Request.CreateResponse(HttpStatusCode.BadRequest, "Error while getting Custom Import Layouts.");
             }
         }
 

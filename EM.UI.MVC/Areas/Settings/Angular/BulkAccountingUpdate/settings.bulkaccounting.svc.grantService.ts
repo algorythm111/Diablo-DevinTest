@@ -123,6 +123,10 @@
             return this.bulkAccountingGateway.createServicePeriodOverrides(servicePeriodOverrides);
         }
 
+        public updateServicePeriodOverrides(servicePeriodOverrides) {
+            return this.bulkAccountingGateway.updateServicePeriodOverrides(servicePeriodOverrides);
+        }
+
         public createForfeitureRateOverrides(forfeitureRateOverrides) {
             return this.bulkAccountingGateway.createForfeitureRateOverrides(forfeitureRateOverrides);
         }

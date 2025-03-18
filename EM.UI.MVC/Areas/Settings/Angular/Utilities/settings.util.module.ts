@@ -18,8 +18,11 @@
             "navigation",
             "userprofile",
             "angular-confirm",
-            "ui.grid.edit", "ui.grid.validate", "ui.grid.cellNav", "ui.grid.exporter"
-
+            "ui.grid.edit",
+            "ui.grid.validate",
+            "ui.grid.cellNav",
+            "ui.grid.exporter",
+            "admin.status"
         ]
     );
 
