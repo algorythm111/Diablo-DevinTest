@@ -173,6 +173,15 @@
         earnedCash: number;
     }
 
+    /** Enum for Forfeiture Method */
+    export const enum ForfeitureMethod {
+        Hyperbolic = "Hyperbolic",
+        HyperbolicByTranche = "Hyperbolic By Tranche",
+        StaticCompounded = "Static Compounded",
+        FlatEstimated = "Flat Estimated",
+        Actual = "Actual"
+    }
+
     //TODO rename to IAward? 
     export interface IGrant {
         accountingCreateDate: string | Date,

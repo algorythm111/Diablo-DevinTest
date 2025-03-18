@@ -35,7 +35,7 @@ namespace EM.Entities.Repositories
         private readonly IFeatureRepository _featureRepository;
         private readonly Expression<Func<long, decimal, decimal, string, DateTime, long, string, string>> _forfeitureMethod;
 
-        public GrantRepository(IOracleContext dbContext, IFeatureRepository featureRepository, IFieldLevelRestrictionFilterRepository fieldLevelRestrictionFilterRepository, IOracleFunctions oracleFunctions)
+        public GrantRepository(IOracleContext dbContext, IFeatureRepository featureRepository, IOracleFunctions oracleFunctions)
             : base(dbContext)
         {
             _featureRepository = featureRepository;
@@ -195,6 +195,7 @@ namespace EM.Entities.Repositories
             string forfeitureMethod = _accountingEnumTranslator.TranslateForfeitureMethod(bulkGrantInfoToUpdate.ForfeitureMethod);
 
             var optionEntities = await context.BS__EMS_OPTION_GRANTS
+                .AsExpandable()
                 .Where(option => optionIds.Contains((long)option.GRANTID) && option.COMPANYID == companyId)
                 .ToListAsync();
 
@@ -204,6 +205,7 @@ namespace EM.Entities.Repositories
             }
 
             var awardEntities = await context.EMS_RS_AWARDS
+                .AsExpandable()
                 .Where(award => awardIds.Contains((long)award.RSAWARDID) && award.COMPANYID == companyId)
                 .ToListAsync();
 

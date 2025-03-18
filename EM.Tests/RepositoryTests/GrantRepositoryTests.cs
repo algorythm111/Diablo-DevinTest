@@ -21,6 +21,9 @@ using System.Data.Entity;
 using EM.Entities.Functions;
 using LinqKit;
 using EM.Entities.Companies;
+using EM.BusinessLogic.BulkAccountingUpdate.Override.GrantInfoOverride;
+using System.Linq;
+using static EM.DTO.BulkAccountingUpdate.Enum.BulkAccountingEnum;
 
 namespace EM.Tests.RepositoryTests
 {
@@ -135,7 +138,7 @@ namespace EM.Tests.RepositoryTests
               .Returns(new IsFeatureEnabledResult(null, true, false, null));
 
             // Act
-            var sut = CreateSubjectUnderTest(_dbContextMock, _featureRepository, _fieldLevelRestrictionFilterRepository, _oracleFunctions);
+            var sut = CreateSubjectUnderTest(_dbContextMock, _featureRepository, _oracleFunctions);
             var awardIds = new List<long> { 123 };
             var optionIds = new List<long> { 123 };
             var result = await sut.GetGrantInfo(COMPANY_ID, awardIds, optionIds);
@@ -149,13 +152,74 @@ namespace EM.Tests.RepositoryTests
             result[1].AmortizationMethod.Should().Be("Graded");
         }
 
+        [Fact]
+        public async Task UpdateGrantInfoAsync_Test()
+        {
+            // Arrange
+            var updateDto = new BulkGrantInfoToUpdate
+            {
+                AccountingMethod = AccountingMethod.Fixed,
+                ExpenseStartType = ExpenseStartType.GrantDate,
+                AmortizationMethod = AmortizationMethod.StraightLine,
+                ReEligibilityDate = DateTime.Now.AddDays(10),
+                AccountingCreateDate = DateTime.Now.AddDays(5)
+            };
+
+            var awardIds = new List<long> { 123 };
+            var optionIds = new List<long> { 123 };
+
+            // Mock Option Grant Data
+            _dbContextMock.WithMockData(x => x.BS__EMS_OPTION_GRANTS, new BS__EMS_OPTION_GRANT
+            {
+                GRANTID = 123,
+                COMPANYID = COMPANY_ID,
+                POSTADOPTEXPALLOC = "G",
+                EXPENSINGSTARTDATEFLAG = "E",
+                ACCOUNTINGMETHODCODE = "OldMethod",
+                RETELIGIBILITYDATE = DateTime.Now.AddDays(1),
+                CREATEDATE = DateTime.Now.AddDays(-5),
+                LASTMODDATETIME = DateTime.Now.AddDays(-3),
+                LASTMODUSERID = 0
+            });
+
+            // Mock Award Data
+            _dbContextMock.WithMockData(x => x.EMS_RS_AWARDS, new EMS_RS_AWARD
+            {
+                RSAWARDID = 123,
+                COMPANYID = COMPANY_ID,
+                POSTADOPTEXPALLOC = "A",
+                EXPENSINGSTARTDATEFLAG = "S",
+                ACCOUNTINGMETHODCODE = "OldMethod",
+                RETELIGIBILITYDATE = DateTime.Now.AddDays(2),
+                CREATEDATE = DateTime.Now.AddDays(-6),
+                LASTMODDATETIME = DateTime.Now.AddDays(-2),
+                LASTMODUSERID = 0
+            });
+
+            // Act
+            var sut = CreateSubjectUnderTest(_dbContextMock, _featureRepository, _oracleFunctions);
+            var userId = 101; // Mock User ID
+            var result = await sut.UpdateGrantInfoAsync(COMPANY_ID, updateDto, awardIds, optionIds, userId);
+
+            // Assert
+            result.Should().NotBeNull();
+            result.Successful.Should().BeTrue();
+            var optionGrant = _dbContextMock.BS__EMS_OPTION_GRANTS.FirstOrDefault(x => x.GRANTID == 123 && x.COMPANYID == COMPANY_ID);
+            optionGrant.Should().NotBeNull();
+
+            var award = _dbContextMock.EMS_RS_AWARDS.FirstOrDefault(x => x.RSAWARDID == 123 && x.COMPANYID == COMPANY_ID);
+            award.Should().NotBeNull();
+
+            await _dbContextMock.Received(1).SaveChangesAsync();
+        }
+
+
         private static GrantRepository CreateSubjectUnderTest(
             IOracleContext oracleContext = null,
             IFeatureRepository featureRepository = null,
-            IFieldLevelRestrictionFilterRepository fieldLevelRestrictionFilterRepository = null,
             IOracleFunctions oracleFunctions = null)
         {
-            return new GrantRepository(oracleContext, featureRepository, fieldLevelRestrictionFilterRepository, oracleFunctions);
+            return new GrantRepository(oracleContext, featureRepository, oracleFunctions);
         }
     }
 }

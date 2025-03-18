@@ -310,9 +310,9 @@ namespace EM.Entities.Helpers
         }
 
         [Trace]
-        public ForfeitureMethod TranslateForfeitureMethodFromDescription(string code)
+        public ForfeitureMethod TranslateForfeitureMethodFromDescription(string description)
         {
-            switch (code)
+            switch (description)
             {
                 case "Hyperbolic (Grant level)":
                     return ForfeitureMethod.Hyperbolic;

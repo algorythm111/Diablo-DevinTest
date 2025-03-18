@@ -6225,17 +6225,6 @@ namespace EM.Entities.Repositories
                 StockProvisionSuffix = context.BS__EMS_STK_OPT_PLAN_PROVISIONS.Where(a => a.STOCKOPTIONPLANID == x.STOCKOPTIONPLANID && a.OPTIONTYPECODE == x.OPTIONTYPECODE).Max(a => a.GRANTNBRSUFFIX),
                 ReturnExerciseToBroker = x.RETURNEXERCISESTOBROKERFLAG,
                 OriginalSharesGranted = x.ORIGINALSHARESGRANTED,
-
-                ExperienceGroupId = x.EMS_EQUITYHOLDER.EMS_EQUITYHOLDER_LOOKUP_CATEG
-                        .Where(lc => lc.EQUITYHOLDERID == x.EMS_EQUITYHOLDER.EQUITYHOLDERID
-                                     && lc.LOOKUPCATEGORYID == (int)LookupCategory.ExperienceGroup)
-                        .OrderByDescending(lc => lc.ASOFDATE)
-                        .Select(lc => (long?)lc.BS__LOOKUP_VALUE.LOOKUPID)
-                        .FirstOrDefault() ?? 0,
-                VestingYears = x.BS__EMS_COMPANY.BS__EMS_VESTING_SCHEDULE
-                        .Where(vs => vs.VESTINGSCHEDULEID == x.VESTINGSCHEDULEID)
-                        .Select(vs => vs.VESTINGYEARS)
-                        .FirstOrDefault() ?? 0,
                 ForfeitureMethod = OracleFunctions.F_WRAP_GET_FORFEITUREMETHOD(
                     (long)x.COMPANYID,
                     x.EMS_EQUITYHOLDER.EMS_EQUITYHOLDER_LOOKUP_CATEG
@@ -7334,16 +7323,6 @@ namespace EM.Entities.Repositories
                 x.BS__EMS_STOCK_OPTION_PLAN.GRANTNBRSUFFIX,
                 StockProvisionPrefix = context.BS__EMS_STK_OPT_PLAN_PROVISIONS.Where(a => a.STOCKOPTIONPLANID == x.STOCKOPTIONPLANID && a.OPTIONTYPECODE == x.RESTRICTEDSTOCKTYPECODE).Max(a => a.GRANTNBRPREFIX),
                 StockProvisionSuffix = context.BS__EMS_STK_OPT_PLAN_PROVISIONS.Where(a => a.STOCKOPTIONPLANID == x.STOCKOPTIONPLANID && a.OPTIONTYPECODE == x.RESTRICTEDSTOCKTYPECODE).Max(a => a.GRANTNBRSUFFIX),
-                ExperienceGroupId = x.EMS_EQUITYHOLDER.EMS_EQUITYHOLDER_LOOKUP_CATEG
-                        .Where(lc => lc.EQUITYHOLDERID == x.EMS_EQUITYHOLDER.EQUITYHOLDERID
-                                     && lc.LOOKUPCATEGORYID == (int)LookupCategory.ExperienceGroup)
-                        .OrderByDescending(lc => lc.ASOFDATE)
-                        .Select(lc => (long?)lc.BS__LOOKUP_VALUE.LOOKUPID)
-                        .FirstOrDefault() ?? 0,
-                VestingYears = x.BS__EMS_COMPANY.BS__EMS_VESTING_SCHEDULE
-                        .Where(vs => vs.VESTINGSCHEDULEID == x.VESTINGSCHEDULEID)
-                        .Select(vs => vs.VESTINGYEARS)
-                        .FirstOrDefault() ?? 0,
                 ForfeitureMethod = OracleFunctions.F_WRAP_GET_FORFEITUREMETHOD(
                     (long)x.COMPANYID,
                      x.EMS_EQUITYHOLDER.EMS_EQUITYHOLDER_LOOKUP_CATEG
