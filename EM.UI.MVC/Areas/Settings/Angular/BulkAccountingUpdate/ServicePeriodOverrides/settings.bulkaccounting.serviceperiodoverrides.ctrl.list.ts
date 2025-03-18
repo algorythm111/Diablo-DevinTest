@@ -136,8 +136,7 @@ namespace settings.bulkAccountingUpdate {
                         this.callingDataSourcePromiseFunction(this.bulkAccountingService.getServicePeriodOverrides(this.$sessionStorage.grantIds));
                     }
                 }).catch((deleteServicePeriodError) => {
-                    this.uiAlertService.clearAlerts();
-                    this.uiAlertService.createErrorAlert(deleteServicePeriodError);
+                    this.uiAlertService.danger(deleteServicePeriodError);
                 });
             });
         }

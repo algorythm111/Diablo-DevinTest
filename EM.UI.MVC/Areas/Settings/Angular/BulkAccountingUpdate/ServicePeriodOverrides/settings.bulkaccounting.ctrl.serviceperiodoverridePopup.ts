@@ -3,7 +3,6 @@
 
         public static readonly $inject = [
             "bulkAccountingService",
-            "$sessionStorage",
             "$scope",
             "$uibModalInstance",
             "selectedRows",
@@ -17,17 +16,15 @@
         addNewServicePeriodForm: any; 
         FormValid: boolean = false;
         isLoading: boolean = false;
-        private isPerformanceEnabled: boolean = false;
+        private readonly isPerformanceEnabled: boolean = false;
         constructor(
             private readonly bulkAccountingService: BulkAccountingService,
-            private readonly $sessionStorage: ngStorage.StorageService,
             private readonly $scope,
             private readonly $uibModalInstance: ng.ui.bootstrap.IModalInstanceService,
             private readonly selectedRows: any[],
             private readonly action: string
         ) {
             this.addNewServicePeriodForm = this.$scope.addNewServicePeriodForm as IFormController;
-            this.storage = $sessionStorage;
             this.selectedGrantIds = selectedRows;
             this.isFormValid()
             this.$scope.$watch('ctrl.newServicePeriod', (newValue, oldValue) => {
@@ -36,7 +33,7 @@
             this.isPerformanceEnabled = this.bulkAccountingService.isPerformanceHybridEnabled;
         }
 
-        private getNewServicePeriod() {
+        private getNewServicePeriod(): IServicePeriod {
             return {
                 asOfDate: null as Date,
                 recognizeUnamortizedExpenseStraightline: false,
@@ -95,7 +92,7 @@
                 asOfDate: this.newServicePeriod.asOfDate,
                 beginDate: this.newServicePeriod.recognizeUnamortizedExpenseStraightline ? this.newServicePeriod.asOfDate : this.newServicePeriod.servicePeriodBeginDate,
                 endDate: this.newServicePeriod.servicePeriodEndDate,
-                unamortizedExpense: this.newServicePeriod.recognizeUnamortizedExpenseStraightline,
+                ...(!this.isPerformanceEnabled && { unamortizedExpense: this.newServicePeriod.recognizeUnamortizedExpenseStraightline }),
                 ...(this.isPerformanceEnabled && { vestingDate: this.newServicePeriod.vestingDate })
             }));
         }
@@ -107,15 +104,17 @@
                 asOfDate: this.newServicePeriod.asOfDate ?? selectedGrant.asOfDate,
                 beginDate: this.getBeginDate(selectedGrant),
                 endDate: this.newServicePeriod.servicePeriodEndDate ?? selectedGrant.endDate,
-                unamortizedExpense: this.newServicePeriod.recognizeUnamortizedExpenseStraightline
-                    ?? selectedGrant.unamortizedExpense,
+                ...(!this.isPerformanceEnabled && {
+                    unamortizedExpense: this.newServicePeriod.recognizeUnamortizedExpenseStraightline
+                        ?? selectedGrant.unamortizedExpense
+                }),
                 ...(this.isPerformanceEnabled && { vestingDate: this.newServicePeriod.vestingDate ?? selectedGrant.vestingDate }),
                 overrideId : selectedGrant.overrideId
             })).filter(g => g.overrideId != null);
         }
 
-        private getBeginDate(selectedGrant: any): Date {
-            let beginDate : Date;
+        private getBeginDate(selectedGrant: any): Date | null {
+            let beginDate : Date | null;
 
             if (this.newServicePeriod.recognizeUnamortizedExpenseStraightline) {
                 beginDate = this.newServicePeriod.asOfDate ?? selectedGrant.beginDate;
