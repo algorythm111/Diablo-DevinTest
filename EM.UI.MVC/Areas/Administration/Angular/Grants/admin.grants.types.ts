@@ -78,7 +78,8 @@
             performance: string,
             termination: string
         },
-        expenseTreatments: string[],
+        expenseTreatments: { value: string, displayName: string }[],
+            
         awardOrSecurityType: {
             iso: string,
             nqso: string,
@@ -409,6 +410,7 @@
 
     export const enum CancellationExpenseTreatment {
         Accelerate = 0,
-        Reverse = 1
+        Reverse = 1,
+        ContinuetoExpense = 2
     }
 }

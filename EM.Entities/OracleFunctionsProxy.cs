@@ -37,5 +37,13 @@ namespace EM.Entities
                     OracleFunctions.F_WRAP_GET_FORFEITUREMETHOD(P_COMPANYID, INEXPGROUPID, INVESTINGYEARS, INAWARDTYPE, INASOFDATE, P_GRANTID, P_GRANTTABLE);
             }
         }
+
+        public Expression<Func<string, decimal?>> F_EMS_TO_NUMBER
+        {
+            get
+            {
+                return (in_str) => OracleFunctions.F_EMS_TO_NUMBER(in_str);
+            }
+        }
     }
 }

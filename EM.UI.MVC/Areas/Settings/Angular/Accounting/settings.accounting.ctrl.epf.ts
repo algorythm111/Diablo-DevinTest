@@ -9,6 +9,10 @@
 
         $scope.forms = {};
 
+        const AWARDTYPE_PSSH = 'PSSH';
+        const AWARDTYPE_PSUH = 'PSUH';
+        const AWARDTYPE_CPSUH = 'CPSUH';
+
         var vm = this;
         vm.selectedExpectedPerformanceFactors = [];
         vm.isInitialized = false;
@@ -16,7 +20,13 @@
         vm.filterPopupTitle = "Participant Attributes";
         vm.accountingOptions = {};
         vm.planList = [];
+        vm.perfCycles = [];
+        vm.metrices = [];
         vm.isPerformanceHybridEnabled = $localStorage.userProfileLocal.enabledHybridModel;
+
+        accountingSvc.getPerfCycles().then(res => {
+            vm.perfCycles = res.data;
+        });
 
         vm.isTabReadOnly = () => {
             return accountingSvc.accessRestrictionConfigurations.readonlyGroups.includes(AccessRestrictionGroupComponents.AccountingPerformanceSettings);
@@ -53,13 +63,49 @@
 
         vm.awardTypes = [
             { id: 'PNQ', value: 'PNQ' },
-            { id: 'PSS', value: 'PSS' },
-            { id: 'PSU', value: 'PSU' },
-            { id: 'CPSU', value: 'CPSU' }
+            //{ id: 'PSS', value: 'PSS' },
+            //{ id: 'PSU', value: 'PSU' },
+            //{ id: 'CPSU', value: 'CPSU' }
         ];
+
+        if (vm.isPerformanceHybridEnabled) {
+
+            vm.awardTypes.push(...[
+                { id: 'PSSM', value: 'PSSM' },
+                { id: 'PSSH', value: 'PSSH' },
+                { id: 'PSUM', value: 'PSUM' },
+                { id: 'PSUH', value: 'PSUH' },
+                { id: 'CPSUM', value: 'CPSUM' },
+                { id: 'CPSUH', value: 'CPSUH' }
+            ]);
+
+        } else {
+
+            vm.awardTypes.push(...[
+                { id: 'PSS', value: 'PSS' },
+                { id: 'PSU', value: 'PSU' },
+                { id: 'CPSU', value: 'CPSU' }
+            ]);
+
+        }
 
         if (accountingSvc.showPIU) {
             vm.awardTypes.push({ id: 'PIU', value: 'PIU' });
+        }
+
+        vm.perfCycleChange = () => {
+
+            $scope.forms.epfForm.perfCycle.$setDirty();
+
+            vm.metrices = [];
+            accountingSvc.getPerfCycleById(vm.epf.perfCycle).then(res => {
+                vm.metrices = res.performanceCycleSegments.at(-1).performanceMetricSegments;
+            });
+
+        }
+
+        vm.isHybridAwardSelected = () => {
+            return vm.epf.awardType == AWARDTYPE_PSSH || vm.epf.awardType == AWARDTYPE_PSUH || vm.epf.awardType == AWARDTYPE_CPSUH;
         }
 
         vm.dirFunctionExporter = {};
@@ -129,7 +175,8 @@
                         '</form>' +
                         '</div>'
                 },
-                { field: 'metricNumber', displayName: 'Metric Number', enableColumnMenu: false, enableCellEdit: vm.safeForReadOnly, width: 130, type: 'number' }
+                { field: 'perfCycleName', displayName: 'Performance Cycle', enableColumnMenu: false, enableCellEdit: false, width: 130, type: 'text' },
+                { field: 'metricName', displayName: 'Metric', enableColumnMenu: false, enableCellEdit: false, width: 130, type: 'text' }
             );
         }
 
@@ -147,7 +194,7 @@
                          <span class="glyphicon glyphicon-eye-open" aria-hidden="true"></span>
                     </button>`,
                 enableFiltering: false,
-                visible:false
+                visible: false
             }
         );
 
@@ -300,6 +347,11 @@
                 uiAlertsService.createErrorAlert("There are fields missing required for save. See the field(s) indicated below.");
                 vm.isInitialized = true;
             }
+            else if (vm.epf.perfCycle && !vm.epf.vestingDate) {
+                uiAlertsService.clearAlerts();
+                uiAlertsService.createErrorAlert("Vesting Date is required if Performance Cycle is selected");
+                vm.isInitialized = true;
+            }
             else {
                 vm.epf.participantAttributes = vm.participantAttributeDetails;
                 var createPromise = accountingSvc.createExpectedPerformanceFactorPromise(vm.epf);
@@ -323,14 +375,14 @@
 
         vm.saveChangesFn = function (rowEntity, oldValue, colDef) {
             uiAlertsService.clearAlerts();
-            if ((rowEntity.metricNumber !== undefined && rowEntity.metricNumber !== null) && (!Number.isInteger(rowEntity.metricNumber) || rowEntity.metricNumber < 0 || rowEntity.metricNumber > 99)) {
-                uiAlertsService.createErrorAlert("Metric Number must be an integer between 0 and 99 or left empty.");
-                vm.isInitialized = false;
-                vm.reloadData();
-                return;
-            }
             uiAlertsService.createSavingAlert();
             vm.isInitialized = false;
+
+            if (rowEntity.awardType != AWARDTYPE_PSSH && rowEntity.awardType != AWARDTYPE_PSUH && rowEntity.awardType != AWARDTYPE_CPSUH) {
+                rowEntity.perfCycle = null;
+                rowEntity.metricId = null;
+            }
+
             var savePromise = accountingSvc.updateExpectedPerformanceFactorPromise(rowEntity);
             savePromise.then(function (result) {
                 if (result.successful) {

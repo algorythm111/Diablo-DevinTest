@@ -192,7 +192,8 @@ namespace EM.Entities.Repositories
             string accountingMethodCode = BulkAccountingEnumTranslator.TranslateAccountingMethod(bulkGrantInfoToUpdate.AccountingMethod);
             string expenseStartTypeCode = BulkAccountingEnumTranslator.TranslateExpenseStartType(bulkGrantInfoToUpdate.ExpenseStartType);
             string amortizationMethodCode = BulkAccountingEnumTranslator.TranslateAmortizationMethod(bulkGrantInfoToUpdate.AmortizationMethod);
-            string forfeitureMethod = _accountingEnumTranslator.TranslateForfeitureMethod(bulkGrantInfoToUpdate.ForfeitureMethod);
+            AccountingEnumTranslator accountingEnumTranslator = new AccountingEnumTranslator();
+            string forfeitureMethod = accountingEnumTranslator.TranslateForfeitureMethod(bulkGrantInfoToUpdate.ForfeitureMethod);
 
             var optionEntities = await context.BS__EMS_OPTION_GRANTS
                 .AsExpandable()
