@@ -444,6 +444,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToVestFrequencyEnumDTOProfile());
                 config.AddProfile(new ToCancellationReasonEnumDTOProfile());
                 config.AddProfile(new ToExpenseTreatmentEnumDTOProfile());
+                config.AddProfile(new ToForfeitureMethodEnumDTOProfile());
                 config.AddProfile(new ToPerformanceTypeEnumDTOProfile());
                 config.AddProfile(new ToPerformanceCycleParameterDTOProfile());
                 config.AddProfile(new ToVestingTemplateOptionDTOProfile());

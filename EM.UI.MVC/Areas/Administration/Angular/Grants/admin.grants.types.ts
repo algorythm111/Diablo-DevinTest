@@ -204,6 +204,7 @@
         transfers: any;
         expenseOverrides: Array<any>;
         expenseStartType: string;
+        forfeitureMethod: string;
         fairValueOverrides: Array<any>;
         filingDate83b: string | Date,
         fmVatGrant: number,
