@@ -19,6 +19,7 @@ using System.Net;
 using System.Net.Http;
 using System.Threading.Tasks;
 using Xunit;
+using EM.DTO.BulkAccountingUpdate.Override.ServicePeriodOverides;
 
 namespace EM.Tests.APIControllerTests
 {

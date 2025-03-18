@@ -1,18 +1,17 @@
 ﻿using System;
 
-namespace EM.BusinessLogic.BulkAccountingUpdate.Override
+namespace EM.DTO.BulkAccountingUpdate.Override.ServicePeriodOverides
 {
     /// <summary>
-    /// This class represent all data-points for service-period override.
+    /// This class represent all data-points for service-period override list page.
     /// </summary>
-    public class ServicePeriod : BaseBulkAccountingOverride
+    public class ServicePeriodGetDTO : BaseBulkAccountingOverrideDTO
     {
         public long? OverrideId { get; set; }
         public DateTime? BeginDate { get; set; }
         public DateTime? EndDate { get; set; }
-        public string UnamortizedExpense { get; set; }
+        public bool? UnamortizedExpense { get; set; }
         public short? MetricNumber { get; set; }
         public DateTime? VestingDate { get; set; }
-        public string GrantTypeCode { get; set; }
     }
 }

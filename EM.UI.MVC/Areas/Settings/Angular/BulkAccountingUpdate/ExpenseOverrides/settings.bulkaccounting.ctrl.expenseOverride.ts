@@ -141,7 +141,7 @@
                     this.uiAlertsService.success(`Expense Overrides ${result} successfully`);
                 }
                 else if (result === 'error') {
-                    this.uiAlertsService.addDanger("Expense override not updated");
+                    this.uiAlertsService.danger("Expense override not updated");
                 }
                 else {
                     for (let warn of result.split('|')) {

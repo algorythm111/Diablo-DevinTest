@@ -51,7 +51,7 @@ namespace EM.BusinessLogic.Services
         // Service Period Override Methods
         /// <inheritdoc cref="IBulkAccountingUpdateService.GetServicePeriodOverridesAsync"/>
         [Trace]
-        public Task<IList<ServicePeriod>> GetServicePeriodOverridesAsync(long companyId, long[] awardIds, long[] optionIds)
+        public Task<IList<ServicePeriodGet>> GetServicePeriodOverridesAsync(long companyId, long[] awardIds, long[] optionIds)
         {
             return _servicePeriodOverrideRepository.GetServicePeriodOverridesAsync(companyId, awardIds, optionIds);
         }
@@ -68,6 +68,13 @@ namespace EM.BusinessLogic.Services
         public async Task<ISaveResult> CreateServiceOverridesAsync(IList<ServicePeriod> servicePeriodOverride, int userId, int companyId)
         {
             return await _servicePeriodOverrideRepository.CreateServiceOverridesAsync(servicePeriodOverride, userId, companyId);
+        }
+
+        /// <inheritdoc cref="IBulkAccountingUpdateService.UpdateServicePeriodOverrideAsync"/>
+        [Trace]
+        public async Task<ISaveResult> UpdateServicePeriodOverrideAsync(IList<ServicePeriodUpdate> updateServicePeriodOverrides, long userId, long companyId)
+        {
+            return await _servicePeriodOverrideRepository.UpdateServiceOverridesAsync(updateServicePeriodOverrides, userId, companyId);
         }
 
         // Expense Override Methods
