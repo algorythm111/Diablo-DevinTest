@@ -11,12 +11,13 @@
         ];
 
         private readonly storage: ngStorage.StorageService;
-        selectedGrantIds: any[];// This will hold the selected grants
+        selectedGrantIds: any[];
         private readonly pageName: string = '';
-        public newServicePeriod = this.getNewServicePeriod(); // This will hold the form data
-        addNewServicePeriodForm: any; // This will hold the form reference
+        public newServicePeriod = this.getNewServicePeriod(); 
+        addNewServicePeriodForm: any; 
         FormValid: boolean = false;
         isLoading: boolean = false;
+        private isPerformanceEnabled: boolean = false;
         constructor(
             private readonly bulkAccountingService: BulkAccountingService,
             private readonly $sessionStorage: ngStorage.StorageService,
@@ -32,6 +33,7 @@
             this.$scope.$watch('ctrl.newServicePeriod', (newValue, oldValue) => {
                 this.isFormValid();
             }, true);
+            this.isPerformanceEnabled = this.bulkAccountingService.isPerformanceHybridEnabled;
         }
 
         private getNewServicePeriod() {
@@ -39,7 +41,8 @@
                 asOfDate: null as Date,
                 recognizeUnamortizedExpenseStraightline: false,
                 servicePeriodBeginDate: null,
-                servicePeriodEndDate: null
+                servicePeriodEndDate: null,
+                ...(this.isPerformanceEnabled && { vestingDate: null as Date })
             };
         }
 
@@ -48,58 +51,116 @@
         }
 
         saveAndClose = () => {
-            if (this.action == "New") {
-                this.processNewServiceOverrideSave();   
+            if (this.action === 'New') {
+                this.processNewServiceOverrideSave();
+            } else if (this.action === 'Update') {
+                this.processServiceOverrideUpdate();
+            }
+        }
+
+        processServiceOverrideUpdate = () => {
+            this.isLoading = true;
+            const shouldAddOverride = this.shouldAddOverride();
+
+            if (shouldAddOverride) {
+                const servicePeriodOverrides = this.getUniqueOverrides(this.newServicePeriodOverride());
+                this.createServicePeriodOverrides(servicePeriodOverrides);
+            } else {
+                const servicePeriodOverrides = this.updateServicePeriodOverride();
+                this.bulkAccountingService.updateServicePeriodOverrides(servicePeriodOverrides)
+                    .then(this.handleSuccess)
+                    .catch(this.handleError)
+                    .finally(() => this.isLoading = false);
             }
         }
 
         processNewServiceOverrideSave = () => {
             this.isLoading = true;
-            let servicePeriodOverrides = [];
-            for (let g of this.selectedGrantIds) {
-                let servicePeriodOverride = {
-                    optionId: g.optionId,
-                    awardId: g.awardId,
-                    asOfDate: this.newServicePeriod.asOfDate,
-                    beginDate: this.newServicePeriod.recognizeUnamortizedExpenseStraightline ? this.newServicePeriod.asOfDate : this.newServicePeriod.servicePeriodBeginDate,
-                    endDate: this.newServicePeriod.servicePeriodEndDate,
-                    unamortizedExpense: this.newServicePeriod.recognizeUnamortizedExpenseStraightline
-                };
-                servicePeriodOverrides.push(servicePeriodOverride);
+            const servicePeriodOverrides = this.getUniqueOverrides(this.newServicePeriodOverride());
+            this.createServicePeriodOverrides(servicePeriodOverrides);
+        }
+
+        shouldAddOverride = () => {
+            return this.selectedGrantIds.some(override => !override.overrideId)
+                && this.newServicePeriod.asOfDate != null &&
+                ((this.newServicePeriod.recognizeUnamortizedExpenseStraightline == true || this.newServicePeriod.servicePeriodBeginDate)) &&
+                this.newServicePeriod.servicePeriodEndDate != null &&
+                (!this.isPerformanceEnabled || !this.newServicePeriod.vestingDate);
+        }
+
+        newServicePeriodOverride = () => {
+            return this.selectedGrantIds.map(g => ({
+                optionId: g.optionId,
+                awardId: g.awardId,
+                asOfDate: this.newServicePeriod.asOfDate,
+                beginDate: this.newServicePeriod.recognizeUnamortizedExpenseStraightline ? this.newServicePeriod.asOfDate : this.newServicePeriod.servicePeriodBeginDate,
+                endDate: this.newServicePeriod.servicePeriodEndDate,
+                unamortizedExpense: this.newServicePeriod.recognizeUnamortizedExpenseStraightline,
+                ...(this.isPerformanceEnabled && { vestingDate: this.newServicePeriod.vestingDate })
+            }));
+        }
+
+        updateServicePeriodOverride = () => {
+            return this.selectedGrantIds.map(selectedGrant => ({
+                optionId: selectedGrant.optionId,
+                awardId: selectedGrant.awardId,
+                asOfDate: this.newServicePeriod.asOfDate ?? selectedGrant.asOfDate,
+                beginDate: this.getBeginDate(selectedGrant),
+                endDate: this.newServicePeriod.servicePeriodEndDate ?? selectedGrant.endDate,
+                unamortizedExpense: this.newServicePeriod.recognizeUnamortizedExpenseStraightline
+                    ?? selectedGrant.unamortizedExpense,
+                ...(this.isPerformanceEnabled && { vestingDate: this.newServicePeriod.vestingDate ?? selectedGrant.vestingDate }),
+                overrideId : selectedGrant.overrideId
+            })).filter(g => g.overrideId != null);
+        }
+
+        private getBeginDate(selectedGrant: any): Date {
+            let beginDate : Date;
+
+            if (this.newServicePeriod.recognizeUnamortizedExpenseStraightline) {
+                beginDate = this.newServicePeriod.asOfDate ?? selectedGrant.beginDate;
+            }
+            else {
+                beginDate = this.newServicePeriod.servicePeriodBeginDate ?? selectedGrant.beginDate;
             }
 
+            return beginDate;
+        }
+
+
+        getUniqueOverrides = (overrides) => {
             const seen = new Set();
-            servicePeriodOverrides = servicePeriodOverrides.filter(o => {
-                let grantId = o.optionId || o.awardId;
-                let awardType = o.optionId ? 'O' : 'R';
-                if (seen.has(grantId + awardType)) {
-                    return false; // Skip if already seen
-                }
-                seen.add(grantId + awardType);
+            return overrides.filter(o => {
+                const identifier = (o.optionId || o.awardId) + (o.optionId ? 'O' : 'R');
+                if (seen.has(identifier)) return false;
+                seen.add(identifier);
                 return true;
             });
-
-            this.createServicePeriodOverrides(servicePeriodOverrides);
-            
         }
 
         createServicePeriodOverrides = (servicePeriodOverrides) => {
-            this.bulkAccountingService.createServicePeriodOverrides(servicePeriodOverrides).then(res => {
-                if (res.successful) {
-                    this.newServicePeriod = this.getNewServicePeriod();
-                    this.$uibModalInstance.close('saved');
-                }
-            }).catch((ex) => {
-                this.$uibModalInstance.close((ex.data.errors.filter((item, index) => ex.data.errors.indexOf(item) === index)).join('|'));
-            }).finally(() => {
-                this.isLoading = false;
-            });
+            this.bulkAccountingService.createServicePeriodOverrides(servicePeriodOverrides)
+                .then(this.handleSuccess)
+                .catch(this.handleError)
+                .finally(() => this.isLoading = false);
+        }
+
+        handleSuccess = (res) => {
+            if (res.successful) {
+                this.newServicePeriod = this.getNewServicePeriod();
+                this.$uibModalInstance.close('saved');
+            }
+        }
+
+        handleError = (ex) => {
+            const errors = ex.data.errors.filter((item, index) => ex.data.errors.indexOf(item) === index).join('|');
+            this.$uibModalInstance.close(errors);
         } 
 
         isFormValid = function () {
             if (this.action == "Update") {
                 this.pageName = "Service Period Overrides (Update)";
-                if (this.newServicePeriod.asOfDate || this.newServicePeriod.servicePeriodBeginDate || this.newServicePeriod.servicePeriodEndDate) {
+                if (this.newServicePeriod.asOfDate || this.newServicePeriod.servicePeriodBeginDate || (this.newServicePeriod.recognizeUnamortizedExpenseStraightline ? this.newServicePeriod.servicePeriodBeginDate : this.newServicePeriod.asOfDate) || this.newServicePeriod.servicePeriodEndDate || (this.isPerformanceEnabled == true || this.newServicePeriod.vestingDate)) {
                     this.FormValid = true;
                 } else {
                     this.FormValid = false;
@@ -107,7 +168,7 @@
             }
             else if (this.action == "New") {
                 this.pageName = "Service Period Overrides (Add New)";
-                if (this.newServicePeriod.asOfDate && (this.newServicePeriod.servicePeriodBeginDate || (this.newServicePeriod.recognizeUnamortizedExpenseStraightline == true)) && this.newServicePeriod.servicePeriodEndDate) {
+                if (this.newServicePeriod.asOfDate && (this.newServicePeriod.servicePeriodBeginDate || (this.newServicePeriod.recognizeUnamortizedExpenseStraightline == true)) && this.newServicePeriod.servicePeriodEndDate && (this.isPerformanceEnabled == true || this.newServicePeriod.vestingDate)) {
                     this.FormValid = true;
                 } else {
                     this.FormValid = false;

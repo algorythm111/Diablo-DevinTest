@@ -20,6 +20,7 @@ namespace settings.bulkAccountingUpdate {
             this.datasourcepromise = this.bulkAccountingService.getServicePeriodOverrides($sessionStorage.grantIds);
             this.watchActionList();
             this.isPerformanceHybridModelEnabled = this.bulkAccountingService.isPerformanceHybridEnabled;
+            this.configureColumnDefs();
         }
 
         public setCallingDataSourcePromiseFunction(directiveFn: Function) {
@@ -42,6 +43,15 @@ namespace settings.bulkAccountingUpdate {
                 true
             );
         }
+
+        private configureColumnDefs(): void {
+            if (!this.isPerformanceHybridModelEnabled) {
+                this.columnDefs = this.columnDefs.filter(col => col.field !== 'metricNumber' && col.field !== 'vestingDate');
+            } else {
+                this.columnDefs = this.columnDefs.filter(col => col.field !== 'unamortizedExpense');
+            }
+        }
+
 
         pageName = "Service Period Overrides";
         datasourcepromise: any;
@@ -73,9 +83,9 @@ namespace settings.bulkAccountingUpdate {
             { field: 'asOfDate', displayName: 'AS OF DATE', visible: true, cellFilter: "companyDate", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
             { field: 'beginDate', displayName: 'SERVICE PERIOD BEGIN DATE', visible: true, cellFilter: "companyDate", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
             { field: 'endDate', displayName: 'SERVICE PERIOD END DATE', visible: true, cellFilter: "companyDate", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
-            { field: 'vestingDate', displayName: 'VESTING DATE', enableColumnMenu: false, cellFilter: "companyDate", filterCellFiltered: true, cellClass: 'grid-align-center', type: "date", visible: !this.isPerformanceHybridModelEnabled, removeFromAvailable: this.isPerformanceHybridModelEnabled },
-            { field: 'metricNumber', displayName: 'METRIC NUMBER', enableColumnMenu: false, filterCellFiltered: true, cellClass: 'grid-align-center', type: "number", visible: !this.isPerformanceHybridModelEnabled, removeFromAvailable: this.isPerformanceHybridModelEnabled },
-            { field: 'unamortizedExpense', displayName: 'RECOGNIZE UNAMORTIZED EXPENSE STRAIGHTLINE FROM AS OF DATE', visible: this.isPerformanceHybridModelEnabled, cellFilter: "yesNo", filter: { type: 'select' }, filterCellFiltered: true, removeFromAvailable: !this.isPerformanceHybridModelEnabled },
+            { field: 'vestingDate', displayName: 'VESTING DATE', enableColumnMenu: false, cellFilter: "companyDate", filterCellFiltered: true, cellClass: 'grid-align-center', type: "date", visible: !this.isPerformanceHybridModelEnabled },
+            { field: 'metricNumber', displayName: 'METRIC NUMBER', enableColumnMenu: false, filterCellFiltered: true, cellClass: 'grid-align-center', type: "number", visible: !this.isPerformanceHybridModelEnabled },
+            { field: 'unamortizedExpense', displayName: 'RECOGNIZE UNAMORTIZED EXPENSE STRAIGHTLINE FROM AS OF DATE', visible: this.isPerformanceHybridModelEnabled, cellFilter: "yesNo", filter: { type: 'select' }, filterCellFiltered: true },
             { field: 'overrideId', displayName: 'OVERRIDE ID', visible: false, removeFromAvailable: true },
             { field: 'awardId', displayName: 'AWARD ID', visible: false, removeFromAvailable: true },
             { field: 'optionId', displayName: 'OPTION ID', visible: false, removeFromAvailable: true },
@@ -89,7 +99,18 @@ namespace settings.bulkAccountingUpdate {
                 templateUrl: "/em/Areas/Settings/Angular/BulkAccountingUpdate/ServicePeriodOverrides/settings.bulkaccounting.tmpl.serviceperiodoverridePopup.html",
                 resolve: {
                     action: () => action,
-                    selectedRows: () => this.selectedRows.map(g => ({ awardId: g.awardId, optionId: g.optionId }))
+                    selectedRows: () => this.selectedRows.map(g => (
+                        {
+                            awardId: g.awardId,
+                            optionId: g.optionId,
+                            asOfDate: g.asOfDate,
+                            beginDate: g.beginDate,
+                            endDate: g.endDate,
+                            unamortizedExpense: g.unamortizedExpense,
+                            vestingDate: g.vestingDate,
+                            overrideId: g.overrideId
+                        }
+                    ))
                 }
             }).result.then((result) => {
                 this.uiAlertService.clearAlerts();

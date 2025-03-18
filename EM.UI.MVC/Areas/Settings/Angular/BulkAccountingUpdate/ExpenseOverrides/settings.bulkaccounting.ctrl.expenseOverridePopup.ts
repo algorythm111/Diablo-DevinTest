@@ -69,10 +69,8 @@
                     .finally(() => this.isLoading = false);
             }
             if (this.action === "Update") {
-                const shouldAddOverride = this.selectedGrantIds.some(expenseOverride => !expenseOverride.asOfDate || (expenseOverride.asOfDate !== this.newExpenseOverride.asOfDate && this.newExpenseOverride.asOfDate));
+                const shouldAddOverride = this.selectedGrantIds.some(expenseOverride => !expenseOverride.asOfDate || (expenseOverride.asOfDate !== this.newExpenseOverride.asOfDate && this.newExpenseOverride.asOfDate)) && (this.newExpenseOverride.asOfDate != null && this.newExpenseOverride.expenseToDate != null && this.newExpenseOverride.commonEquivalentExpenseToDate != null && this.newExpenseOverride.vestedExpense != null)
                 if (shouldAddOverride) {
-                    if (!(this.newExpenseOverride.asOfDate && this.newExpenseOverride.expenseToDate && this.newExpenseOverride.commonEquivalentExpenseToDate && this.newExpenseOverride.vestedExpense))
-                        this.$uibModalInstance.close("error");
                     const expensePeriodOverrides = this.createExpensePeriodOverrides();
                     const uniqueExpensePeriodOverrides = this.getUniqueExpensePeriodOverrides(expensePeriodOverrides);
                     this.bulkAccountingService.updateExpensePeriodOverrides(uniqueExpensePeriodOverrides)
@@ -109,7 +107,7 @@
                 expenseToDate: this.newExpenseOverride.expenseToDate ?? selectedGrant.expenseToDate,
                 commonEquivalentExpenseToDate: this.newExpenseOverride.commonEquivalentExpenseToDate ?? selectedGrant.commonEquivalentExpenseToDate,
                 vestedExpense: this.newExpenseOverride.vestedExpense ?? selectedGrant.vestedExpense 
-            }));
+            })).filter(g => g.asOfDate != null);
         }
 
         private getUniqueExpensePeriodOverrides(expensePeriodOverrides) {

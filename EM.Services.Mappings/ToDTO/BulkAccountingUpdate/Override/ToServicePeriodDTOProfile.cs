@@ -1,7 +1,7 @@
 ﻿using AutoMapper;
 using Datadog.Trace.Annotations;
 using EM.BusinessLogic.BulkAccountingUpdate.Override;
-using EM.DTO.BulkAccountingUpdate.Override;
+using EM.DTO.BulkAccountingUpdate.Override.ServicePeriodOverides;
 
 namespace EM.Services.Mappings.ToDTO.BulkAccountingUpdate.Override
 {
