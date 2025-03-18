@@ -45,13 +45,13 @@ namespace settings.utilities {
                 displayName: 'Edit Selected Custom Import Layout',
                 action: () => this.editSelected(),
                 safeForReadOnly: false,
-                disabled: () => this.selectedItems.length !== 1 || this.spinnerStatus.active,
+                disabled: () => this.selectedItems.length !== 1 || this.spinnerStatus.active || !this.selectedItems[0].cImpLayoutId,
             },
             {
                 displayName: 'Delete Selected Custom Import Layout',
                 action: () => this.deleteSelected(),
                 safeForReadOnly: false,
-                disabled: () => !this.selectedItems.length || this.spinnerStatus.active,
+                disabled: () => !this.selectedItems.length || this.spinnerStatus.active || this.selectedItems.some(x => !x.cImpLayoutId),
             },
             {
                 displayName: 'Manage Automated Imports',
@@ -216,7 +216,7 @@ namespace settings.utilities {
                 case CustomImportOperation.InsertAndUpdate:
                     return 'Insert and Update';
                 default:
-                    return 'Unknown';
+                    return '';
             }
         }
 
