@@ -12,6 +12,7 @@
         const AWARDTYPE_PSSH = 'PSSH';
         const AWARDTYPE_PSUH = 'PSUH';
         const AWARDTYPE_CPSUH = 'CPSUH';
+        const PERF_CYCLE_FIELDNAME = 'perfCycleName';
 
         var vm = this;
         vm.selectedExpectedPerformanceFactors = [];
@@ -25,7 +26,7 @@
         vm.isPerformanceHybridEnabled = $localStorage.userProfileLocal.enabledHybridModel;
 
         accountingSvc.getPerfCycles().then(res => {
-            vm.perfCycles = res.data;
+            vm.perfCycles = res.data.filter(p => p.applyToHybridModel);
         });
 
         vm.isTabReadOnly = () => {
@@ -380,6 +381,10 @@
 
             if (rowEntity.awardType != AWARDTYPE_PSSH && rowEntity.awardType != AWARDTYPE_PSUH && rowEntity.awardType != AWARDTYPE_CPSUH) {
                 rowEntity.perfCycle = null;
+                rowEntity.metricId = null;
+            }
+
+            if (colDef.field == PERF_CYCLE_FIELDNAME) {
                 rowEntity.metricId = null;
             }
 
