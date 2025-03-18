@@ -250,6 +250,8 @@ namespace EM.Entities.Repositories
                 {
                     var parts = errorMsg.Split(',').Select(p => p.Trim()).ToList();
                     errorMsg = parts.Count > 3 ? string.Join(", ", parts.Take(3)) + ", ..." : errorMsg;
+                    result.Errors.Add($"Please delete the transfer transaction before deleting the dividend for Grant: {errorMsg}");
+                    return result;
                 }
                 context.Database.ExecuteSqlCommand(
                 "BEGIN pkg_ems_deu.SP_EMS_RemoveDEUs_banking(InDEUPaymentID => :InDEUPaymentID, InUserid => :InUserId); END;",
