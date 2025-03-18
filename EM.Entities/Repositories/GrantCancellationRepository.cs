@@ -42,7 +42,7 @@ namespace EM.Entities.Repositories
             var optionEntities = await context.BS__EMS_OPTION_GRANTS
                     .Where(x => x.COMPANYID == companyId && optionIds.Contains((long)x.GRANTID))
                     .Join(context.EMS_OPTION_CANCELLATIONS
-                    .Where(t => t.TRANSACTIONCODE.ToUpper().Equals(TRAN_CANA) || t.TRANSACTIONCODE.ToUpper().Equals(TRAN_CANC)),
+                    .Where(t => t.TRANSACTIONCODE.ToUpper().Equals(TRAN_CANA) || t.TRANSACTIONCODE.ToUpper().Equals(TRAN_CANC) || t.TRANSACTIONCODE.ToUpper().Equals(AwardEnumTranslator.CANCELLATION_REASON_CANE)),
                     opt => opt.GRANTID,
                     c => c.GRANTID,
                     (opt, c) => new
@@ -76,7 +76,7 @@ namespace EM.Entities.Repositories
             var awardEntities = await context.EMS_RS_AWARDS
                 .Where(x => x.COMPANYID == companyId && awardIds.Contains((long)x.RSAWARDID))
                 .Join(context.EMS_RS_AWARD_CANCELLATIONS
-                .Where(t => t.CANCELLATIONREASON.ToUpper().Equals(TRAN_CANA) || t.CANCELLATIONREASON.ToUpper().Equals(TRAN_CANC)),
+                .Where(t => t.CANCELLATIONREASON.ToUpper().Equals(TRAN_CANA) || t.CANCELLATIONREASON.ToUpper().Equals(TRAN_CANC) || t.CANCELLATIONREASON.ToUpper().Equals(AwardEnumTranslator.CANCELLATION_REASON_CANE)),
                  award => award.RSAWARDID,
                   c => c.RSAWARDID,
                 (opt, c) => new
