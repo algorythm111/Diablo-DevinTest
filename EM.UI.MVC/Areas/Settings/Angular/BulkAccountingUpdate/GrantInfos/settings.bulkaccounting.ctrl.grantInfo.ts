@@ -5,8 +5,7 @@
             "$sessionStorage",
             "$uibModal",
             "uiAlertsService",
-            "$scope",
-            "$localStorage"
+            "$scope"
         ];
 
         private callingDataSourcePromiseFunction: Function | null;
@@ -21,8 +20,7 @@
             private readonly $sessionStorage: ngStorage.StorageService,
             private readonly $uibModal: ng.ui.bootstrap.IModalService,
             private readonly uiAlertService: uic.UiAlertsService,
-            private readonly $scope: ng.IScope,
-            private readonly $localStorage: LocalStorageService
+            private readonly $scope: ng.IScope
         ) {
             this.watchActionList();
             this.datasourcepromise = this.bulkAccountingService.getGrantInfo(this.$sessionStorage.grantIds);
