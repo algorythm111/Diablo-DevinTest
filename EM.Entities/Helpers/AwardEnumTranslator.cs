@@ -104,14 +104,14 @@ namespace EM.Entities.Helpers
             if (code.ToUpper().Trim() == "UKU") return AwardType.UKU;
             if (code.ToUpper().Trim() == "UKA") return AwardType.UKA;
             if (code.ToUpper().Trim() == "PSS-B") return AwardType.PSSB;
-            if (code.ToUpper().Trim() == "PSS-M") return AwardType.PSSM;
-            if (code.ToUpper().Trim() == "PSS-H") return AwardType.PSSH;
+            if (code.ToUpper().Trim() == "PSS-M" || code.ToUpper().Trim() == "PSSM") return AwardType.PSSM;
+            if (code.ToUpper().Trim() == "PSS-H" || code.ToUpper().Trim() == "PSSH") return AwardType.PSSH;
             if (code.ToUpper().Trim() == "PSU-B") return AwardType.PSUB;
-            if (code.ToUpper().Trim() == "PSU-M") return AwardType.PSUM;
-            if (code.ToUpper().Trim() == "PSU-H") return AwardType.PSUH;
+            if (code.ToUpper().Trim() == "PSU-M" || code.ToUpper().Trim() == "PSUM") return AwardType.PSUM;
+            if (code.ToUpper().Trim() == "PSU-H" || code.ToUpper().Trim() == "PSUH") return AwardType.PSUH;
             if (code.ToUpper().Trim() == "CPSU-B") return AwardType.CPSUB;
-            if (code.ToUpper().Trim() == "CPSU-M") return AwardType.CPSUM;
-            if (code.ToUpper().Trim() == "CPSU-H") return AwardType.CPSUH;
+            if (code.ToUpper().Trim() == "CPSU-M" || code.ToUpper().Trim() == "CPSUM") return AwardType.CPSUM;
+            if (code.ToUpper().Trim() == "CPSU-H" || code.ToUpper().Trim() == "CPSUH") return AwardType.CPSUH;
             if (code.ToUpper().Trim() == "PIU") return AwardType.PIU;
             throw new ArgumentException("Cannot translate " + code + " to a AwardType enum");
         }

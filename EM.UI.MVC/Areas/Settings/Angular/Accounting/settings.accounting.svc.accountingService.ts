@@ -12,6 +12,8 @@
         me.accountingOptions = [];
         me.showPIU = $localStorage.userProfileLocal.showPIU;
         me.accessRestrictionConfigurations = $localStorage.userProfileLocal.accessRestrictionConfigurations;
+        me.isPerformanceHybridModelEnabled = $localStorage.userProfileLocal.enabledHybridModel;
+        me.perfCycles = null;
 
         me.massageOptionsData = function(data) {
             Object.keys(data).forEach(function (typeOfOption) {
@@ -596,5 +598,16 @@
             let getSelectedCategorValuesPromise = accountingGatewaySvc.getSelectedCategoryValues(categoryid);
             return getSelectedCategorValuesPromise;
         }
+
+        me.getPerfCycles = function () {
+            let getPerfCyclePromise = accountingGatewaySvc.getPerfCycles();
+            return getPerfCyclePromise;
+        }
+
+        me.getPerfCycleById = function (perfCycleId) {
+            let getPerfCycleByIdPromise = accountingGatewaySvc.getPerfCycleById(perfCycleId);
+            return getPerfCycleByIdPromise;
+        }
+
     }
 })();

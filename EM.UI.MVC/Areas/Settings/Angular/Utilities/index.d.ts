@@ -30,6 +30,7 @@ interface TaxItem {
     name: string;
     code: string;
     defaultTaxItem: boolean;
+    defaultTaxResidualItem: boolean;
     isFICAMedicare: boolean;
     country: string;
     stateOrProvince: string;

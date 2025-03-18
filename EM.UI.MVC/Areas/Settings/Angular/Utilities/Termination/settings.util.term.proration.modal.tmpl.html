@@ -15,18 +15,19 @@
 
       <div class="form-group" ng-if="ctrl.prorationSettings.ratio === 'Constant'">
         <label class="control-label" for="constantProrationOf">Constant Proration of</label>
-        <input type="number" class="form-control" min="0" id="constantProrationOf" element-modifier="inputValModifier" required
+        <input type="number" class="form-control" min="0" max="100" id="constantProrationOf" element-modifier="inputValModifier" required
                ng-model="ctrl.prorationSettings.constantProrationOf" />
+        <small class="form-text text-muted">(Enter as a percentage of the shares being prorated, 1% = 0.01)</small>
       </div>
 
-      <div class="form-group">
+      <div class="form-group" ng-if="ctrl.prorationSettings.ratio === 'Linear'">
         <div class="checkbox checkbox-primary">
           <input type="checkbox" id="usePerformancePeriod" ng-model="ctrl.prorationSettings.usePerformancePeriod">
           <label class="control-label" for="usePerformancePeriod">Use Performance Period</label>
         </div>
       </div>
 
-      <div class="form-group">
+      <div class="form-group" ng-if="ctrl.prorationSettings.ratio === 'Linear'">
         <div class="checkbox checkbox-primary">
           <input type="checkbox" id="includeEndDateInProrationPeriod" ng-model="ctrl.prorationSettings.includeEndDateInProrationPeriod" />
           <label class="form-label" for="includeEndDateInProrationPeriod">Include End Date in Proration Period</label>

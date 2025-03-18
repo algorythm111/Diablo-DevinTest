@@ -168,7 +168,7 @@ namespace EM.Entities.Repositories
                 OwnerName = x.award.EMS_EQUITYHOLDER.OWNERNAME,
                 EquityHolderCode = x.award.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
                 GrantNumber = x.award.AWARDNUMBER,
-                AwardId = (long)x.award.RSAWARDID,
+                OptionId = (long)x.award.RSAWARDID,
                 ExpenseStartTypeCode = x.award.EXPENSINGSTARTDATEFLAG,
                 AmortizationMethodCode = x.award.POSTADOPTEXPALLOC ?? x.award.BS__EMS_STOCK_OPTION_PLAN.EXPENSEALLOCATIONMETHOD,
                 ForfeitureMethod = isPerformanceHybridModelFeatureEnabled ? x.ForfeitureMethod : null

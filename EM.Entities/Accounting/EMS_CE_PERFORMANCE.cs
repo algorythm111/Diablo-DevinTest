@@ -47,6 +47,7 @@ namespace EM.Entities.Accounting
         public DateTime? CYCLE { get; set; }
 
         public decimal? METRIC { get; set; }
+        public decimal? PERFSCHEDULEID { get; set; }
 
         public virtual ICollection<EMS_EPF_EQUITYHOLDER_ATTRIBUTE_MAPPING> EMS_EPF_EQUITYHOLDER_ATTRIBUTE_MAPPING { get; set; }
 

@@ -8,6 +8,10 @@
     function controllerFn(accountingSvc, accountingGatewaySvc, uiAlertsService: uic.UiAlertsService, $uibModal, $q: ng.IQService, $scope, validationService, deleteService, $localStorage, uiGridEditConstants: any, uiGridConstants) {
         $scope.forms = {};
 
+        const AWARDTYPE_PSSH = 'PSSH';
+        const AWARDTYPE_PSUH = 'PSUH';
+        const AWARDTYPE_CPSUH = 'CPSUH';
+
         var vm = this;
         vm.selectedExpectedVestFactors = [];
         vm.isInitialized = false;
@@ -18,6 +22,8 @@
         vm.PAPopData = {};
         vm.filterPopupTitle = "Participant Attributes";
         vm.isPerformanceHybridEnabled = $localStorage.userProfileLocal.enabledHybridModel;
+        vm.perfCycles = [];
+        vm.metrices = [];
 
         vm.categories = [];
         vm.participantAttributes = [];
@@ -29,6 +35,21 @@
         categoryNamesPromise.then(result => {
             this.categories = result.data;
         });
+
+        accountingSvc.getPerfCycles().then(res => {
+            vm.perfCycles = res.data;
+        });
+
+        vm.perfCycleChange = () => {
+
+            $scope.forms.evfForm.perfCycle.$setDirty();
+
+            vm.metrices = [];
+            accountingSvc.getPerfCycleById(vm.evf.perfCycle).then(res => {
+                vm.metrices = res.performanceCycleSegments.at(-1).performanceMetricSegments;
+            });
+
+        }
 
         vm.getSelectedCategoryValues = function ({ id }) {
             return accountingSvc.getSelectedCategoryValues(id);
@@ -57,14 +78,39 @@
 
         vm.awardTypes = [
             { id: 'PNQ', value: 'PNQ' },
-            { id: 'PSS', value: 'PSS' },
-            { id: 'PSU', value: 'PSU' },
-            { id: 'CPSU', value: 'CPSU' }//,
-            //{ id: 'N', value: 'NQSO'}
+            //{ id: 'PSS', value: 'PSS' },
+            //{ id: 'PSU', value: 'PSU' },
+            //{ id: 'CPSU', value: 'CPSU' }//,
+            { id: 'N', value: 'NQSO'}
         ];
+
+        if (vm.isPerformanceHybridEnabled) {
+
+            vm.awardTypes.push(...[
+                { id: 'PSSM', value: 'PSSM' },
+                { id: 'PSSH', value: 'PSSH' },
+                { id: 'PSUM', value: 'PSUM' },
+                { id: 'PSUH', value: 'PSUH' },
+                { id: 'CPSUM', value: 'CPSUM' },
+                { id: 'CPSUH', value: 'CPSUH' }
+            ]);
+
+        } else {
+
+            vm.awardTypes.push(...[
+                { id: 'PSS', value: 'PSS' },
+                { id: 'PSU', value: 'PSU' },
+                { id: 'CPSU', value: 'CPSU' }
+            ]);
+
+        }
 
         if (accountingSvc.showPIU) {
             vm.awardTypes.push({ id: 'PIU', value: 'PIU' });
+        }
+
+        vm.isHybridAwardSelected = () => {
+            return vm.evf.awardType == AWARDTYPE_PSSH || vm.evf.awardType == AWARDTYPE_PSUH || vm.evf.awardType == AWARDTYPE_CPSUH; 
         }
 
         vm.gridOptions = {
@@ -134,7 +180,8 @@
                         '</form>' +
                         '</div>'
                 },
-                { field: 'metricNumber', displayName: 'Metric Number', enableColumnMenu: false, enableCellEdit: vm.safeForReadOnly, width: 130, type: 'number' }
+                { field: 'perfCycleName', displayName: 'Performance Cycle', enableColumnMenu: false, enableCellEdit: false, width: 130, type: 'text' },
+                { field: 'metricName', displayName: 'Metric Name', enableColumnMenu: false, enableCellEdit: false, width: 130, type: 'text' }
             );
         }
 
@@ -303,6 +350,11 @@
                 uiAlertsService.createErrorAlert("There are fields missing required for save. See the field(s) indicated below.");
                 vm.isInitialized = true;
             }
+            else if (vm.evf.perfCycle && !vm.evf.vestingDate) {
+                uiAlertsService.clearAlerts();
+                uiAlertsService.createErrorAlert("Vesting Date is required if Performance Cycle is selected");
+                vm.isInitialized = true;
+            }
             else {
                 vm.evf.participantAttributes = vm.participantAttributeDetails;
                 var createPromise = accountingSvc.createExpectedVestFactorPromise(vm.evf);
@@ -327,14 +379,14 @@
 
         vm.saveChangesFn = function (rowEntity, oldValue, colDef) {
             uiAlertsService.clearAlerts();
-            if ((rowEntity.metricNumber !== undefined && rowEntity.metricNumber !== null) && (!Number.isInteger(rowEntity.metricNumber) || rowEntity.metricNumber < 0 || rowEntity.metricNumber > 99)) {
-                uiAlertsService.createErrorAlert("Metric Number must be an integer between 0 and 99 or left empty.");
-                vm.isInitialized = false;
-                vm.reloadData();
-                return;
-            }
             uiAlertsService.createSavingAlert();
             vm.isInitialized = false;
+
+            if (rowEntity.awardType != AWARDTYPE_PSSH && rowEntity.awardType != AWARDTYPE_PSUH && rowEntity.awardType != AWARDTYPE_CPSUH) {
+                rowEntity.perfCycle = null;
+                rowEntity.metricId = null;
+            }
+
             var savePromise = accountingSvc.updateExpectedVestFactorPromise(rowEntity);
             savePromise.then(function (result) {
                 if (result.successful) {
@@ -399,6 +451,8 @@
             $scope.forms.epfForm.grantDate.$setDirty();
             $scope.forms.epfForm.awardType.$setDirty();
         }
+
+        
     }
 
 })();

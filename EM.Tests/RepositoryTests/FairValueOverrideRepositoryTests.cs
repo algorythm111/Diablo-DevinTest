@@ -34,8 +34,8 @@ namespace EM.Tests.RepositoryTests
             var awardIds = new long[] { 1, 2, 3 };
             var fairValues_Award = new HashSet<EMS_RS_FAIR_VALUE_DETAILS>
             {
-                new EMS_RS_FAIR_VALUE_DETAILS { AWARDID = 1, RSFVID = 1, ASOFDATE = DateTime.Now, FAIRMARKETVALUE ="100", PURCHASEPRICE = "100", FAIRVALUE = "300", METRIC =10, TRANCHEDATE = DateTime.Now  },
-                new EMS_RS_FAIR_VALUE_DETAILS { AWARDID = 2, RSFVID = 2, ASOFDATE = DateTime.Now, FAIRMARKETVALUE ="100", PURCHASEPRICE = "100", FAIRVALUE = "400", METRIC =11, TRANCHEDATE = DateTime.Now  }
+                new EMS_RS_FAIR_VALUE_DETAILS { AWARDID = 1, RSFVID = 1, ASOFDATE = DateTime.Now, FAIRVALUE = "300", METRIC =10, TRANCHEDATE = DateTime.Now, FAIRMARKETVALUE="0", PURCHASEPRICE="10"  },
+                new EMS_RS_FAIR_VALUE_DETAILS { AWARDID = 2, RSFVID = 2, ASOFDATE = DateTime.Now, FAIRVALUE = "400", METRIC =11, TRANCHEDATE = DateTime.Now, FAIRMARKETVALUE="0", PURCHASEPRICE="10"  }
             };
 
             _dbContextMock.WithMockData(awardGrant => awardGrant.EMS_RS_AWARDS, new EMS_RS_AWARD[]
