@@ -14,6 +14,7 @@
         isLoading: boolean;
         datasourcepromise: any;
         private readonly isPerformanceHybridEnabled: boolean = false;
+        public columnDefs: uic.UiGridColumnDef[];
 
         constructor(
             private readonly bulkAccountingService: BulkAccountingService,
@@ -26,9 +27,7 @@
             this.watchActionList();
             this.datasourcepromise = this.bulkAccountingService.getGrantInfo(this.$sessionStorage.grantIds);
             this.isPerformanceHybridEnabled = this.bulkAccountingService.isPerformanceHybridEnabled;
-            if (!this.isPerformanceHybridEnabled) {
-                this.columnDefs = this.columnDefs.filter(col => col.field !== 'forfeitureMethod');
-            }
+            this.columnDefs = this.getColumnDefs();
         }
 
         public setCallingDataSourcePromiseFunction(directiveFn: Function) {
@@ -36,17 +35,19 @@
         }
 
         pageName = "Grant Information";
-        columnDefs: uic.UiGridColumnDef[] = [
-            { field: 'displayName', displayName: 'NAME', visible: true, maskColumns: 'f_FIRST NAME|f_LAST NAME|f_OWNER NAME|f|MIDDLE NAME' },
-            { field: 'equityHolderCode', displayName: 'PARTICIPANT ID', visible: true, maskColumns: 'f_PARTICIPANT ID' },
-            { field: 'grantNumber', displayName: 'GRANT NUMBER', visible: true},
-            { field: 'accountingMethod', displayName: 'ACCOUNTING METHOD', visible: true, filter: { type: 'select' }, filterCellFiltered: true },
-            { field: 'expenseStartType', displayName: 'AMORTIZATION EXPENSE FROM', visible: true, filter: { type: 'select' }, filterCellFiltered: true },
-            { field: 'accountingCreateDate', displayName: 'ACCOUNTING CREATE DATE', visible: true, cellFilter: "companyDate", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
-            { field: 'reEligibilityDate', displayName: 'RETIREMENT ELIGIBILITY DATE', visible: true, cellFilter: "companyDate", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
-            { field: 'amortizationMethod', displayName: 'AMORTIZATION METHOD', visible: true, filter: { type: 'select' }, filterCellFiltered: true },
-            { field: 'forfeitureMethod', displayName: 'FORFEITURE METHOD', visible: !this.isPerformanceHybridEnabled, filter: { type: 'select' }, filterCellFiltered: true }
-        ];
+        private getColumnDefs(): uic.UiGridColumnDef[] {
+            return [
+                { field: 'displayName', displayName: 'NAME', visible: true, maskColumns: 'f_FIRST NAME|f_LAST NAME|f_OWNER NAME|f|MIDDLE NAME' },
+                { field: 'equityHolderCode', displayName: 'PARTICIPANT ID', visible: true, maskColumns: 'f_PARTICIPANT ID' },
+                { field: 'grantNumber', displayName: 'GRANT NUMBER', visible: true },
+                { field: 'accountingMethod', displayName: 'ACCOUNTING METHOD', visible: true, filter: { type: 'select' }, filterCellFiltered: true },
+                { field: 'expenseStartType', displayName: 'AMORTIZATION EXPENSE FROM', visible: true, filter: { type: 'select' }, filterCellFiltered: true },
+                { field: 'accountingCreateDate', displayName: 'ACCOUNTING CREATE DATE', visible: true, cellFilter: "companyDate", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
+                { field: 'reEligibilityDate', displayName: 'RETIREMENT ELIGIBILITY DATE', visible: true, cellFilter: "companyDate", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
+                { field: 'amortizationMethod', displayName: 'AMORTIZATION METHOD', visible: true, filter: { type: 'select' }, filterCellFiltered: true },
+                { field: 'forfeitureMethod', displayName: 'FORFEITURE METHOD', visible: this.isPerformanceHybridEnabled, filter: { type: 'select' }, filterCellFiltered: true }
+            ];
+        }
 
         /** Action List with Update Modal */
         actionList: Readonly<uic.types.ICallbackAction[]> = [

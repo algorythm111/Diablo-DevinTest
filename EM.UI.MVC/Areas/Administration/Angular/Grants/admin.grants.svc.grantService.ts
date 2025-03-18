@@ -948,7 +948,7 @@
         this.grant.deferCertificateUntilPurchase = false;
         this.grant.dividendEquivalentType = '';
         this.grant.employeeAwardAccountingMethod = "Fixed";
-        this.grant.forfeitureMethod = admin.grants.ForfeitureMethod.Actual;
+        this.grant.forfeitureMethod = "Actual";
         this.grant.equityHolder = {} as any;
         this.grant.exerciseRequiresApproval = false;
         this.grant.exercisableSharesVested = 0;
