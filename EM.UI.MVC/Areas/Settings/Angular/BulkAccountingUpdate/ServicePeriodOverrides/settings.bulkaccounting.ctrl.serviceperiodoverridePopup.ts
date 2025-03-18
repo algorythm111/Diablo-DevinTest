@@ -80,9 +80,9 @@
         shouldAddOverride = () => {
             return this.selectedGrantIds.some(override => !override.overrideId)
                 && this.newServicePeriod.asOfDate != null &&
-                ((this.newServicePeriod.recognizeUnamortizedExpenseStraightline == true || this.newServicePeriod.servicePeriodBeginDate)) &&
+                ((this.newServicePeriod.recognizeUnamortizedExpenseStraightline || this.newServicePeriod.servicePeriodBeginDate)) &&
                 this.newServicePeriod.servicePeriodEndDate != null &&
-                (!this.isPerformanceEnabled || !this.newServicePeriod.vestingDate);
+                (!this.isPerformanceEnabled || this.newServicePeriod.vestingDate != null);
         }
 
         newServicePeriodOverride = () => {
@@ -157,21 +157,24 @@
         } 
 
         isFormValid = function () {
-            if (this.action == "Update") {
+            if (this.action === "Update") {
                 this.pageName = "Service Period Overrides (Update)";
-                if (this.newServicePeriod.asOfDate || this.newServicePeriod.servicePeriodBeginDate || (this.newServicePeriod.recognizeUnamortizedExpenseStraightline ? this.newServicePeriod.servicePeriodBeginDate : this.newServicePeriod.asOfDate) || this.newServicePeriod.servicePeriodEndDate || (this.isPerformanceEnabled == true || this.newServicePeriod.vestingDate)) {
-                    this.FormValid = true;
-                } else {
-                    this.FormValid = false;
-                }
+
+                const hasValidDates = this.isPerformanceEnabled
+                    ? this.newServicePeriod.servicePeriodBeginDate != null || this.newServicePeriod.servicePeriodEndDate != null || this.newServicePeriod.asOfDate != null || this.newServicePeriod.vestingDate != null
+                    : this.newServicePeriod.servicePeriodBeginDate != null || this.newServicePeriod.servicePeriodEndDate != null || this.newServicePeriod.asOfDate != null;
+
+                this.FormValid = hasValidDates;
             }
-            else if (this.action == "New") {
+
+            else if (this.action === "New") {
                 this.pageName = "Service Period Overrides (Add New)";
-                if (this.newServicePeriod.asOfDate && (this.newServicePeriod.servicePeriodBeginDate || (this.newServicePeriod.recognizeUnamortizedExpenseStraightline == true)) && this.newServicePeriod.servicePeriodEndDate && (this.isPerformanceEnabled == true || this.newServicePeriod.vestingDate)) {
-                    this.FormValid = true;
-                } else {
-                    this.FormValid = false;
-                }
+
+                const hasValidDates = this.newServicePeriod.recognizeUnamortizedExpenseStraightline
+                    ? this.newServicePeriod.asOfDate != null && this.newServicePeriod.servicePeriodEndDate != null
+                    : this.newServicePeriod.asOfDate != null && this.newServicePeriod.servicePeriodBeginDate != null && this.newServicePeriod.servicePeriodEndDate != null;
+
+                this.FormValid = hasValidDates && (!this.isPerformanceEnabled || this.newServicePeriod.vestingDate != null);
             }
         };
 

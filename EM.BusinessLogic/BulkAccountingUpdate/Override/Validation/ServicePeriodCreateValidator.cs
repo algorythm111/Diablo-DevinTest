@@ -16,7 +16,7 @@ namespace EM.BusinessLogic.BulkAccountingUpdate.Override.Validation
                 sp.RuleFor(p => p.EndDate).GreaterThan(p => p.BeginDate).WithMessage(STARTDATE_GREATER_THAN_ENDDATE_MESSEGE);
                 sp.RuleFor(p => p.AsOfDate).NotNull();
                 sp.RuleFor(p => p.BeginDate).NotNull();
-                sp.When(p => p.UnamortizedExpense == "Y", () =>
+                sp.When(p => p.UnamortizedExpense?.ToUpper().Equals("Y") == true, () =>
                 {
                     sp.RuleFor(p => p.AsOfDate).Equal(p => p.BeginDate);
                 });

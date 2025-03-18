@@ -49,8 +49,8 @@ namespace EM.Entities.Repositories
             var asOfDates = servicePeriodOverride.Select(sp => sp.AsOfDate);
             var grantIds = optionIds.Concat(awardIds);
 
-            var options = await context.BS__EMS_OPTION_GRANTS.Where(g => optionIds.Contains((long)g.GRANTID) && g.COMPANYID == (decimal)companyId).ToListAsync();
-            var awards = await context.EMS_RS_AWARDS.Where(g => awardIds.Contains((long)g.RSAWARDID) && g.COMPANYID == (decimal)companyId).ToListAsync();
+            var options = await context.BS__EMS_OPTION_GRANTS.Where(g => optionIds.Contains((long)g.GRANTID) && g.COMPANYID == companyId).ToListAsync();
+            var awards = await context.EMS_RS_AWARDS.Where(g => awardIds.Contains((long)g.RSAWARDID) && g.COMPANYID == companyId).ToListAsync();
 
             var existingServicePeriodOverrides = await context.EMS_SERVICE_PERIOD_OVERRIDES.Where(s => grantIds.Contains((long)s.AWARDID)
                                                                                         && asOfDates.Contains(s.ASOFDATE)).ToListAsync();
@@ -101,8 +101,8 @@ namespace EM.Entities.Repositories
 
                 servicePeriod.SERVICEPERIODBEGINDATE = sp.BeginDate;
                 servicePeriod.SERVICEPERIODENDDATE = sp.EndDate;
-                servicePeriod.LASTMODDATETIME = System.DateTime.Now;
-                servicePeriod.LASTMODUSERID = (decimal)userId;
+                servicePeriod.LASTMODDATETIME = DateTime.Now;
+                servicePeriod.LASTMODUSERID = userId;
                 servicePeriod.RECOGNIZEUNAMTEXP = sp.UnamortizedExpense;
                 servicePeriod.ASOFDATE = (DateTime)sp.AsOfDate;
 
@@ -149,7 +149,7 @@ namespace EM.Entities.Repositories
                     LASTMODUSERID = userId,
                     SOURCE_FLAG = "O",
                     ASOFDATE = sp.AsOfDate ?? System.DateTime.Now.Date,
-                    RECOGNIZEUNAMTEXP = sp.UnamortizedExpense,
+                    RECOGNIZEUNAMTEXP = !isPerformanceHybridModelFeatureEnabled ? sp.UnamortizedExpense : null,
                     VestingDate = isPerformanceHybridModelFeatureEnabled ? sp.VestingDate : null
                 };
                 if (isPerformanceHybridModelFeatureEnabled)
@@ -162,8 +162,8 @@ namespace EM.Entities.Repositories
                 servicePeriod.SERVICEPERIODBEGINDATE = sp.BeginDate;
                 servicePeriod.SERVICEPERIODENDDATE = sp.EndDate;
                 servicePeriod.LASTMODDATETIME = System.DateTime.Now;
-                servicePeriod.LASTMODUSERID = (decimal)userId;
-                servicePeriod.RECOGNIZEUNAMTEXP = sp.UnamortizedExpense;
+                servicePeriod.LASTMODUSERID = userId;  
+                servicePeriod.RECOGNIZEUNAMTEXP = !isPerformanceHybridModelFeatureEnabled ? sp.UnamortizedExpense : null;
                 if (isPerformanceHybridModelFeatureEnabled)
                     servicePeriod.VestingDate = sp.VestingDate;
             }

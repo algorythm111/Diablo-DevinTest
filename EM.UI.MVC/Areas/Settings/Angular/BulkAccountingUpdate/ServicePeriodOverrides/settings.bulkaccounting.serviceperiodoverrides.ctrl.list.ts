@@ -7,6 +7,7 @@ namespace settings.bulkAccountingUpdate {
         private readonly storage: ngStorage.StorageService;
         private readonly selectedRows: any;
         private readonly isPerformanceHybridModelEnabled: boolean = false;
+        private columnDefs: uic.UiGridColumnDef[] = [];
 
         constructor(
             private readonly bulkAccountingService: BulkAccountingService,
@@ -20,7 +21,7 @@ namespace settings.bulkAccountingUpdate {
             this.datasourcepromise = this.bulkAccountingService.getServicePeriodOverrides($sessionStorage.grantIds);
             this.watchActionList();
             this.isPerformanceHybridModelEnabled = this.bulkAccountingService.isPerformanceHybridEnabled;
-            this.configureColumnDefs();
+            this.initializeColumnDefs();
         }
 
         public setCallingDataSourcePromiseFunction(directiveFn: Function) {
@@ -43,15 +44,6 @@ namespace settings.bulkAccountingUpdate {
                 true
             );
         }
-
-        private configureColumnDefs(): void {
-            if (!this.isPerformanceHybridModelEnabled) {
-                this.columnDefs = this.columnDefs.filter(col => col.field !== 'metricNumber' && col.field !== 'vestingDate');
-            } else {
-                this.columnDefs = this.columnDefs.filter(col => col.field !== 'unamortizedExpense');
-            }
-        }
-
 
         pageName = "Service Period Overrides";
         datasourcepromise: any;
@@ -76,20 +68,22 @@ namespace settings.bulkAccountingUpdate {
             },
         ];
 
-        columnDefs: uic.UiGridColumnDef[] = [
-            { field: 'displayName', displayName: 'NAME', visible: true, maskColumns: 'f_FIRST NAME|f_LAST NAME|f_OWNER NAME|f_MIDDLE NAME' },
-            { field: 'equityHolderCode', displayName: 'PARTICIPANT ID', visible: true, maskColumns: 'f_PARTICIPANT ID' },
-            { field: 'grantNumber', displayName: 'GRANT NUMBER', visible: true },
-            { field: 'asOfDate', displayName: 'AS OF DATE', visible: true, cellFilter: "companyDate", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
-            { field: 'beginDate', displayName: 'SERVICE PERIOD BEGIN DATE', visible: true, cellFilter: "companyDate", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
-            { field: 'endDate', displayName: 'SERVICE PERIOD END DATE', visible: true, cellFilter: "companyDate", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
-            { field: 'vestingDate', displayName: 'VESTING DATE', enableColumnMenu: false, cellFilter: "companyDate", filterCellFiltered: true, cellClass: 'grid-align-center', type: "date", visible: !this.isPerformanceHybridModelEnabled },
-            { field: 'metricNumber', displayName: 'METRIC NUMBER', enableColumnMenu: false, filterCellFiltered: true, cellClass: 'grid-align-center', type: "number", visible: !this.isPerformanceHybridModelEnabled },
-            { field: 'unamortizedExpense', displayName: 'RECOGNIZE UNAMORTIZED EXPENSE STRAIGHTLINE FROM AS OF DATE', visible: this.isPerformanceHybridModelEnabled, cellFilter: "yesNo", filter: { type: 'select' }, filterCellFiltered: true },
-            { field: 'overrideId', displayName: 'OVERRIDE ID', visible: false, removeFromAvailable: true },
-            { field: 'awardId', displayName: 'AWARD ID', visible: false, removeFromAvailable: true },
-            { field: 'optionId', displayName: 'OPTION ID', visible: false, removeFromAvailable: true },
-        ];
+        private initializeColumnDefs(): void {
+            this.columnDefs = [
+                { field: 'displayName', displayName: 'NAME', visible: true, maskColumns: 'f_FIRST NAME|f_LAST NAME|f_OWNER NAME|f_MIDDLE NAME' },
+                { field: 'equityHolderCode', displayName: 'PARTICIPANT ID', visible: true, maskColumns: 'f_PARTICIPANT ID' },
+                { field: 'grantNumber', displayName: 'GRANT NUMBER', visible: true },
+                { field: 'asOfDate', displayName: 'AS OF DATE', visible: true, cellFilter: "companyDate", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
+                { field: 'beginDate', displayName: 'SERVICE PERIOD BEGIN DATE', visible: true, cellFilter: "companyDate", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
+                { field: 'endDate', displayName: 'SERVICE PERIOD END DATE', visible: true, cellFilter: "companyDate", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
+                { field: 'vestingDate', displayName: 'VESTING DATE', enableColumnMenu: false, cellFilter: "companyDate", filterCellFiltered: true, cellClass: 'grid-align-center', type: "date", visible: this.isPerformanceHybridModelEnabled, removeFromAvailable: !this.isPerformanceHybridModelEnabled },
+                { field: 'metricNumber', displayName: 'METRIC NUMBER', enableColumnMenu: false, filterCellFiltered: true, cellClass: 'grid-align-center', type: "number", visible: this.isPerformanceHybridModelEnabled, removeFromAvailable: !this.isPerformanceHybridModelEnabled },
+                { field: 'unamortizedExpense', displayName: 'RECOGNIZE UNAMORTIZED EXPENSE STRAIGHTLINE FROM AS OF DATE', visible: !this.isPerformanceHybridModelEnabled, cellFilter: "yesNo", filter: { type: 'select' }, filterCellFiltered: true, removeFromAvailable: this.isPerformanceHybridModelEnabled},
+                { field: 'overrideId', displayName: 'OVERRIDE ID', visible: false, removeFromAvailable: true },
+                { field: 'awardId', displayName: 'AWARD ID', visible: false, removeFromAvailable: true },
+                { field: 'optionId', displayName: 'OPTION ID', visible: false, removeFromAvailable: true },
+            ];
+        }
 
         private updateAction(action: string): void {
             this.$uibModal.open({
