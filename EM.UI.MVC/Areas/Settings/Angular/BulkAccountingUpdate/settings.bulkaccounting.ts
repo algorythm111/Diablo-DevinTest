@@ -89,7 +89,6 @@
         asOfDate?: Date;
         forFeiturePercentage?: number;
         vestingDate?: Date;
-        metricNumber?: number;
         awardId?: number;
         optionId?: number;
     }

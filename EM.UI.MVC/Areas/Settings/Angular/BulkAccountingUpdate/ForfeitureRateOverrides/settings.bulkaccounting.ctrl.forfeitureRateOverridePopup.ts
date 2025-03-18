@@ -20,14 +20,13 @@
         ) {
             this.selectedRowData = selectedRows;
             this.isNew = action === "New";
-            action === "New" ? this.pageName = "Add New Forfeiture Rate Override" : this.pageName = "Forfeiture Rate Overrides Value Updates";
+            this.isNew ? this.pageName = "Add New Forfeiture Rate Override" : this.pageName = "Forfeiture Rate Overrides Value Updates";
         }
 
         private getNewForfeitureRateOverride(): IForfeitureRateOverride {
             return {
                 asOfDate: null,
                 forFeiturePercentage: null,
-                metricNumber: null,
                 vestingDate: null,
                 awardId: null,
                 optionId: null
@@ -56,7 +55,6 @@
                     awardId: !angular.isUndefined(data.awardId) ? data.awardId : null,
                     asOfDate: this.newForfeitureRateOverride.asOfDate,
                     forFeiturePercentage: this.newForfeitureRateOverride.forFeiturePercentage,
-                    metricNumber: this.bulkAccountingService.isPerformanceHybridEnabled ? this.newForfeitureRateOverride.metricNumber : null,
                     vestingDate: this.bulkAccountingService.isPerformanceHybridEnabled ? this.newForfeitureRateOverride.vestingDate : null
                 };
 
@@ -91,7 +89,6 @@
                     forfeitureRateId: data.forfeitureRateId,
                     asOfDate: this.newForfeitureRateOverride.asOfDate,
                     forFeiturePercentage: this.newForfeitureRateOverride.forFeiturePercentage,
-                    metricNumber: this.bulkAccountingService.isPerformanceHybridEnabled ? this.newForfeitureRateOverride.metricNumber : null,
                     vestingDate: this.bulkAccountingService.isPerformanceHybridEnabled ? this.newForfeitureRateOverride.vestingDate : null
                 };
 
