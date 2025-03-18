@@ -466,6 +466,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToBulkExpenseOverrideDTOProfile());
                 config.AddProfile(new ToBulkGrantInfoDTOProfile());
                 config.AddProfile(new ToServicePeriodDTOProfile());
+                config.AddProfile(new ToServicePeriodGetDTOProfile());
                 config.AddProfile(new FromServicePeriodDTOProfile());
                 config.AddProfile(new ToCancellationExpenseTreatmentDTOProfile());
                 config.AddProfile(new ToBulkForfeitureRateOverrideDTOProfile());
@@ -799,6 +800,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromBulkExpenseOverrideDTOProfile());
                 config.AddProfile(new FromBulkExpenseOverrideDeleteDTOProfile());
                 config.AddProfile(new FromServicePeriodOverrideDTOProfile());
+                config.AddProfile(new FromServicePeriodUpdateDTOProfile());
                 config.AddProfile(new FromBulkGrantInfoUpdateTOProfile());
                 config.AddProfile(new FromBulkCancellationExpenseTreatmentUpdateDTOProfile());
 

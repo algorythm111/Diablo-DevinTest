@@ -88,7 +88,7 @@ namespace EM.Tests.BusinessLogicTests.BulkAccountingUpdate
 
             // Mock
             _servicePeriodOverrideRepository.GetServicePeriodOverridesAsync(Arg.Any<long>(), Arg.Any<long[]>(), Arg.Any<long[]>())
-                                        .Returns(new List<ServicePeriod>());
+                                        .Returns(new List<ServicePeriodGet>());
 
             //Act
             var result = await sut.GetServicePeriodOverridesAsync(AAA_DEMO_COMPANY_COMPANY_ID, Arg.Any<long[]>(), Arg.Any<long[]>());
