@@ -184,6 +184,7 @@ namespace EM.BusinessLogic.Accounting.PeriodsEndClose
             }
 
             Active = newActive;
+            accountingRepository.RemovePeriodEndCloseFromTransactionUsedTables(this);
             return accountingRepository.UpdatePeriodEndClose(this);
         }
 

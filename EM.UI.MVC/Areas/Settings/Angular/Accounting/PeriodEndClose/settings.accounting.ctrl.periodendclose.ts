@@ -395,7 +395,7 @@
 
             promise.then(function (result) {
                 vm.lockDownList = [];
-                vm.lockDownList.push({ id: 0, value: "" });
+                vm.lockDownList.push({ id: 0, value: "New Lockdown" });
                 result.data.forEach(function (item) {
                     vm.lockDownList.push({ id: item.id, value: item.name });
                 });
