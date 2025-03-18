@@ -8,7 +8,6 @@ namespace settings.utilities {
             'customImportGateway',
             '$uibModalInstance',
             'modalAlertService',
-            'uiAlertsService',
             '$scope',
         ];
 
@@ -16,7 +15,6 @@ namespace settings.utilities {
             private readonly customImportGateway: ISettingsUtilitiesCustomImportGateway,
             private readonly $uibModalInstance: ng.ui.bootstrap.IModalInstanceService,
             private readonly modalAlertService: any,
-            private readonly uiAlertsService: uic.UiAlertsService,
             private readonly $scope: ng.IScope,
         ) {
             this.init();
@@ -24,6 +22,7 @@ namespace settings.utilities {
 
         private async init(): Promise<void> {
             try {
+                this.modalAlertService.clearAlerts();
                 this.initialized = false;
                 this.fileTypes = (await this.customImportGateway.getCustomImportLayouts()).value;
                 this.selectedFile = this.fileTypes[0];
@@ -35,26 +34,28 @@ namespace settings.utilities {
             }
         }
 
-        public ok(): void {
-            if (!this.validateFileNameTemplate()) {
-                this.modalAlertService.createErrorAlert('File Name Template must include a name and an extension.');
-                return;
-            }
+        public async ok(): Promise<void> {
 
-            this.initialized = false;
-            var savePromise = this.customImportGateway.updateConnectorCompanyFileName(this.selectedFile.connectorCompanyFileId, this.selectedFile.fileNameTemplate);
+            try {
+                this.initialized = false;
 
-            savePromise.then((result: ISaveResult) => {
-                if (result.successful) {
-                    this.$uibModalInstance.close(result);
-                } else {
-                    this.modalAlertService.createErrorAlert(result);
+                if (!this.validateFileNameTemplate()) {
+                    this.modalAlertService.createErrorAlert('File Name Template must include a name and an extension.');
+                    return;
                 }
-            }).catch(error => {
-                this.modalAlertService.createErrorAlert(error.data.errors[0]);
-            }).finally(() => {
+
+                const saveResult = await this.customImportGateway.updateConnectorCompanyFileName(this.selectedFile.connectorCompanyFileId, this.selectedFile.fileNameTemplate);
+                if (saveResult.successful) {
+                    this.$uibModalInstance.close(saveResult);
+                } else {
+                    this.modalAlertService.createErrorAlert(saveResult);
+                }
+            } catch (e) {
+                this.modalAlertService.createErrorAlert(e.data.errors[0]);
+            } finally {
                 this.initialized = true;
-            });
+                await this.$scope.$applyAsync();
+            }
         }
 
         public cancel(): void {

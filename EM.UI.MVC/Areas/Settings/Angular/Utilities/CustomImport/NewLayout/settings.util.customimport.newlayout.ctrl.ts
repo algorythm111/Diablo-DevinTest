@@ -29,7 +29,6 @@ namespace settings.utilities {
 
         public static readonly $inject = [
             '$uibModalInstance',
-            '$state',
             '$scope',
             'customImportGateway',
             'modalAlertService',
@@ -37,7 +36,6 @@ namespace settings.utilities {
 
         constructor(
             private readonly $uibModalInstance: ng.ui.bootstrap.IModalInstanceService,
-            private readonly $state: ng.ui.IStateService,
             private readonly $scope: ng.IScope,
             private readonly customImportGateway: ISettingsUtilitiesCustomImportGateway,
             private readonly modalAlertService: any,
