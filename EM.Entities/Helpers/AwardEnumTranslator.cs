@@ -10,7 +10,7 @@ namespace EM.Entities.Helpers
 {
     public class AwardEnumTranslator : IAwardEnumTranslator
     {
-        private const string CANCELLATION_REASON_CANE = "CANE";
+        public const string CANCELLATION_REASON_CANE = "CANE";
         public Dictionary<AwardType, List<string>> AwardTypeDbValues { get; } = new Dictionary<AwardType, List<string>>()
         {
             {AwardType.ISO, new List<string>(){ "I", "ISO" } },

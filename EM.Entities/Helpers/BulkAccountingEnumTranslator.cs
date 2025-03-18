@@ -65,7 +65,7 @@ namespace EM.Entities.Helpers
                 case CancellationExpenseTreatment.Reverse:
                     return "CANC";
                 case CancellationExpenseTreatment.ContinuetoExpense:
-                    return "CANE";
+                    return AwardEnumTranslator.CANCELLATION_REASON_CANE;
                 default:
                     return null;
             }
