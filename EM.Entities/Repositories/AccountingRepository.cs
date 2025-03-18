@@ -4398,7 +4398,7 @@ namespace EM.Entities.Repositories
                 pec.COMPANYID, pec.STARTTIME, pec.ENDTIME, pec.PECMASTERID);
 
             BackgroundJob.Enqueue<IPeriodEndCloseBackgroundJobs>(
-                x => x.RunPeriodEndCloseJob(pec.COMPANYID, pec.STARTTIME, pec.ENDTIME, pec.PECMASTERID, !periodEndClose.IsNewLockdown));
+                x => x.RunPeriodEndCloseJob(pec.PECMASTERID, !periodEndClose.IsNewLockdown));
 
             return result;
         }
