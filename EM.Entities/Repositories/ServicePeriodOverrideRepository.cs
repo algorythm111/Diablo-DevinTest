@@ -103,7 +103,7 @@ namespace EM.Entities.Repositories
                 servicePeriod.SERVICEPERIODENDDATE = sp.EndDate;
                 servicePeriod.LASTMODDATETIME = DateTime.Now;
                 servicePeriod.LASTMODUSERID = userId;
-                servicePeriod.RECOGNIZEUNAMTEXP = sp.UnamortizedExpense;
+                servicePeriod.RECOGNIZEUNAMTEXP = !isPerformanceHybridModelFeatureEnabled ? sp.UnamortizedExpense : null;
                 servicePeriod.ASOFDATE = (DateTime)sp.AsOfDate;
 
                 if (isPerformanceHybridModelFeatureEnabled)
@@ -150,7 +150,6 @@ namespace EM.Entities.Repositories
                     SOURCE_FLAG = "O",
                     ASOFDATE = sp.AsOfDate ?? System.DateTime.Now.Date,
                     RECOGNIZEUNAMTEXP = !isPerformanceHybridModelFeatureEnabled ? sp.UnamortizedExpense : null,
-                    VestingDate = isPerformanceHybridModelFeatureEnabled ? sp.VestingDate : null
                 };
                 if (isPerformanceHybridModelFeatureEnabled)
                     entity.VestingDate = sp.VestingDate;
