@@ -174,8 +174,8 @@
                                 </div>
                                 <div class="col-md-6 form-group">
                                     <label for="selectedItem_{{$parent.$index}}_{{$index}}" class="form-label">Country</label>
-                                    <select id="selectedItem_{{$parent.$index}}_{{$index}}" ng-model="row.selectedItem"
-                                            ng-options="item.id as item.description for item in ctrl.options.countries"
+                                    <select id="selectedItem_{{$parent.$index}}_{{$index}}" ng-model="row.selectedCountry"
+                                            ng-options="item as item.description for item in ctrl.options.countries track by item.id"
                                             class="form-control input-sm" required element-modifier="inputValModifier"></select>
                                 </div>
                             </div>

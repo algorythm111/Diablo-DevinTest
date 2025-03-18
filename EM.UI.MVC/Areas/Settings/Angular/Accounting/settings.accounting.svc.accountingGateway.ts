@@ -603,5 +603,18 @@
             let getSelectedCategorValuesPromise = gatewaySvc.createResourceWithParams('/EM/api/EquityHolderAttributeMapping/:id/participantValues', { id: categoryid }, true);
             return getSelectedCategorValuesPromise.query({ id: categoryid }).$promise;
         }
+
+
+        ////////////////              Performance Cycles              /////////////////////////
+
+        me.getPerfCycles = () => {
+            let getPerfCyclePromise = gatewaySvc.createResource('/EM/api/award/perfcycles');
+            return getPerfCyclePromise.query().$promise;
+        }
+
+        me.getPerfCycleById = (perfCycleId) => {
+            let getPerfCyclePromise = gatewaySvc.createResourceWithParams('/EM/api/award/perfcycles/:id', { id: perfCycleId });
+            return getPerfCyclePromise.query().$promise;
+        }
     }
 })();
