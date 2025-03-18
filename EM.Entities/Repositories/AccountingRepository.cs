@@ -34,6 +34,7 @@ using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Data.Entity;
+using System.Data.SqlClient;
 using System.Globalization;
 using System.Linq;
 using System.Text;
@@ -4443,16 +4444,32 @@ namespace EM.Entities.Repositories
 
         public ISaveResult RemovePeriodEndClose(PeriodEndClose periodEndClose)
         {
-            var result = new SaveResult();
-            var dbPec = context.PEC_MASTERS.FirstOrDefault(x => x.PECMASTERID == periodEndClose.Id);
-            if (dbPec != null)
+            var parameter = new OracleParameter("P_PECMASTERID", OracleDbType.Int32)
             {
-                context.PEC_MASTERS.Remove(dbPec);
-                result.RecordsChanged += context.SaveChanges();
-                return result;
-            }
+                Value = periodEndClose.Id
+            };
 
-            return result;
+            var rowsAffected = context.Database.ExecuteSqlCommand("BEGIN SP_DELETE_PEC_FROM_ALL_TABLES(:P_PECMASTERID); END;", parameter);
+
+            return new SaveResult
+            {
+                RecordsChanged = rowsAffected
+            };
+        }
+
+        public ISaveResult RemovePeriodEndCloseFromTransactionUsedTables(PeriodEndClose periodEndClose)
+        {
+            var parameter = new OracleParameter("P_PECMASTERID", OracleDbType.Int32)
+            {
+                Value = periodEndClose.Id
+            };
+
+            var rowsAffected = context.Database.ExecuteSqlCommand("BEGIN SP_DELETE_PEC_FROM_TRANSACTIONS_USED(:P_PECMASTERID); END;", parameter);
+
+            return new SaveResult
+            {
+                RecordsChanged = rowsAffected
+            };
         }
 
         #endregion
