@@ -3,51 +3,34 @@
 
         public static readonly $inject = [
             "bulkAccountingService",
-            "$sessionStorage",
             "$uibModalInstance",
             "selectedRows",
             "action"
         ];
         public selectedRowData: any[];// This will hold the selected grant data
         private readonly pageName: string = '';
-        public newForfeitureRateOverride = this.getNewForfeitureRateOverride(); // This will hold the form data
+        public newForfeitureRateOverride: IForfeitureRateOverride = this.getNewForfeitureRateOverride(); // This will hold the form data
         public isLoading: boolean = false;
+        public isNew: boolean = false;
         constructor(
             private readonly bulkAccountingService: BulkAccountingService,
-            private readonly $sessionStorage: ngStorage.StorageService,
             private readonly $uibModalInstance: ng.ui.bootstrap.IModalInstanceService,
             private readonly selectedRows: any[],
             private readonly action: string
         ) {
             this.selectedRowData = selectedRows;
-            if (action === "New") {
-                this.pageName = "Forfeiture Rate Overrides (New)";
-            }
-            else {
-                this.pageName = "Forfeiture Rate Overrides (Update)";
-            }
-
+            this.isNew = action === "New";
+            action === "New" ? this.pageName = "Add New Forfeiture Rate Override" : this.pageName = "Forfeiture Rate Overrides Value Updates";
         }
 
-        public validatMetricKeyPress(event) {
-            // Allow backspace (8), null (0), and enter (13) characters
-            if (event.charCode === 8 || event.charCode === 0 || event.charCode === 13) {
-                return true;
-            }
-            // Allow numeric characters (0-9)
-            if (event.charCode >= 48 && event.charCode <= 57) {
-                return true;
-            }
-            // Prevent any other keypress
-            event.preventDefault();
-        }
-
-        private getNewForfeitureRateOverride() {
+        private getNewForfeitureRateOverride(): IForfeitureRateOverride {
             return {
-                asOfDate: null as Date,
-                forFeiturePercentage: null as Number,
-                vestingDate: null as Date,
-                metricNumber: null as Number
+                asOfDate: null,
+                forFeiturePercentage: null,
+                metricNumber: null,
+                vestingDate: null,
+                awardId: null,
+                optionId: null
             };
         }
 
@@ -56,31 +39,69 @@
         }
 
         saveAndClose = () => {
-            this.processNewForfeitureRateOverrideSave();
+            if (this.isNew) {
+                this.processForfeitureRateOverrideAdd();
+            }
+            else {
+                this.processForfeitureRateOverrideUpdate();
+            }
         }
 
-        processNewForfeitureRateOverrideSave = () => {
+        processForfeitureRateOverrideAdd = () => {
             this.isLoading = true;
-            let forfeitureRateOverrides = [];
+            let forfeitureRateOverrides: IForfeitureRateOverride[] = [];
             for (let data of this.selectedRowData) {
-                let forfeitureRateOverride = {
-                    optionId: data.optionId,
-                    awardId: data.awardId,
+                let forfeitureRateOverride: IForfeitureRateOverride = {
+                    optionId: !angular.isUndefined(data.optionId) ? data.optionId : null,
+                    awardId: !angular.isUndefined(data.awardId) ? data.awardId : null,
                     asOfDate: this.newForfeitureRateOverride.asOfDate,
                     forFeiturePercentage: this.newForfeitureRateOverride.forFeiturePercentage,
-                    vestingDate: this.newForfeitureRateOverride.vestingDate,
-                    unamortizedEmetricNumberxpense: this.newForfeitureRateOverride.metricNumber
+                    metricNumber: this.bulkAccountingService.isPerformanceHybridEnabled ? this.newForfeitureRateOverride.metricNumber : null,
+                    vestingDate: this.bulkAccountingService.isPerformanceHybridEnabled ? this.newForfeitureRateOverride.vestingDate : null
                 };
+
                 forfeitureRateOverrides.push(forfeitureRateOverride);
             }
             this.createForfeitureRateOverrides(forfeitureRateOverrides);
         }
 
-        createForfeitureRateOverrides = (forfeitureRateOverrides) => {
-
-            
-
+        createForfeitureRateOverrides = (forfeitureRateOverrides: IForfeitureRateOverride[]) => {
             //this.bulkAccountingService.createForfeitureRateOverrides(forfeitureRateOverrides).then(res => {
+            //    if (res.successful) {
+            //        this.newForfeitureRateOverride = this.getNewForfeitureRateOverride();
+            //        this.$uibModalInstance.close(this.action);
+            //    }
+            //}).catch((ex) => {
+            //    this.$uibModalInstance.close('error');
+            //}).finally(() => {
+            //    this.isLoading = false;
+            //});
+
+            // uncomment above lines and Delete below line after integration with backend
+            this.$uibModalInstance.close("Not implemented");
+        }
+
+        processForfeitureRateOverrideUpdate = () => {
+            this.isLoading = true;
+            let forfeitureRateOverrides: IUpdateForfeitureRateOverride[] = [];
+            for (let data of this.selectedRowData) {
+                let forfeitureRateOverride: IUpdateForfeitureRateOverride = {
+                    optionId: !angular.isUndefined(data.optionId) ? data.optionId : null,
+                    awardId: !angular.isUndefined(data.awardId) ? data.awardId : null,
+                    forfeitureRateId: data.forfeitureRateId,
+                    asOfDate: this.newForfeitureRateOverride.asOfDate,
+                    forFeiturePercentage: this.newForfeitureRateOverride.forFeiturePercentage,
+                    metricNumber: this.bulkAccountingService.isPerformanceHybridEnabled ? this.newForfeitureRateOverride.metricNumber : null,
+                    vestingDate: this.bulkAccountingService.isPerformanceHybridEnabled ? this.newForfeitureRateOverride.vestingDate : null
+                };
+
+                forfeitureRateOverrides.push(forfeitureRateOverride);
+            }
+            this.updateForfeitureRateOverrides(forfeitureRateOverrides);
+        }
+
+        updateForfeitureRateOverrides = (forfeitureRateOverrides: IUpdateForfeitureRateOverride[]) => {
+            //this.bulkAccountingService.updateForfeitureRateOverrides(forfeitureRateOverrides).then(res => {
             //    if (res.successful) {
             //        this.newForfeitureRateOverride = this.getNewForfeitureRateOverride();
             //        this.$uibModalInstance.close(this.action);

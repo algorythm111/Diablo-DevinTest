@@ -84,4 +84,18 @@
         [key: string]: string[];
     }
 
+    /** Interface for the add/update forfeiture rate override */
+    export interface IForfeitureRateOverride{
+        asOfDate?: Date;
+        forFeiturePercentage?: number;
+        vestingDate?: Date;
+        metricNumber?: number;
+        awardId?: number;
+        optionId?: number;
+    }
+
+    export interface IUpdateForfeitureRateOverride extends IForfeitureRateOverride {
+        forfeitureRateId?: number;
+    }
+
 }

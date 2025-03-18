@@ -131,7 +131,8 @@ namespace settings.bulkAccountingUpdate {
                     selectedRows: () => this.selectedRows.map(forfeitureRateOverrideRow => (
                         {
                             optionId: forfeitureRateOverrideRow.optionId,
-                            awardId: forfeitureRateOverrideRow.awardId
+                            awardId: forfeitureRateOverrideRow.awardId,
+                            forfeitureRateId: forfeitureRateOverrideRow.forfeitureRateId
                         }))
                 }
             }).result.then((result) => {
@@ -140,11 +141,11 @@ namespace settings.bulkAccountingUpdate {
                     this.uiAlertsService.success("Forfeiture Rate Overrides updated successfully");
                 }
                 else if (result === 'error') {
-                    this.uiAlertsService.addDanger("Forfeiture Rate override not updated");
+                    this.uiAlertsService.danger("Forfeiture Rate override not updated");
                 }
                 else {
                     for (let warn of result.split('|')) {
-                        this.uiAlertsService.addWarning(warn);
+                        this.uiAlertsService.warning(warn);
                     }
                 }
             });
@@ -170,11 +171,11 @@ namespace settings.bulkAccountingUpdate {
                     this.uiAlertsService.success("Forfeiture Rate Overrides added successfully");
                 }
                 else if (result === 'error') {
-                    this.uiAlertsService.addDanger("Forfeiture Rate override not added");
+                    this.uiAlertsService.danger("Forfeiture Rate override not added");
                 }
                 else {
                     for (let warn of result.split('|')) {
-                        this.uiAlertsService.addWarning(warn);
+                        this.uiAlertsService.warning(warn);
                     }
                 }
             });

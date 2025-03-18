@@ -46,7 +46,7 @@
                            name="frForfPercent"
                            id="frForfPercent"
                            element-modifier="inputValModifier"
-                           ng-required="true"
+                           ng-required="ctrl.isNew"
                            min="0"
                            min-err-type="notNegative"
                            ng-model="ctrl.newForfeitureRateOverride.forFeiturePercentage" />
@@ -60,7 +60,7 @@
                 </div>
                 <div class="col-sm-6">
                     <date-picker-input input-id="frVestingDate" input-name="frVestingDate"
-                                       date-model="ctrl.newForfeitureRateOverride.vestingDate" is-required="true"></date-picker-input>
+                                       date-model="ctrl.newForfeitureRateOverride.vestingDate" is-required="ctrl.isNew"></date-picker-input>
                 </div>
             </div>
 
@@ -78,7 +78,6 @@
                            min="0"
                            max="99"
                            min-err-type="notNegative"
-                           ng-keypress="ctrl.validatMetricKeyPress($event)"
                            ng-model="ctrl.newForfeitureRateOverride.metricNumber" />
                 </div>
             </div>
@@ -89,7 +88,7 @@
                 </button>
 
                 <button type="button" class="btn btn-primary" ng-click="ctrl.saveAndClose()" ng-disabled="forfeitureRateOverrideForm.$invalid">
-                    Save
+                    {{ctrl.isNew ? 'Add' : 'Save'}}
                 </button>
             </div>
 
