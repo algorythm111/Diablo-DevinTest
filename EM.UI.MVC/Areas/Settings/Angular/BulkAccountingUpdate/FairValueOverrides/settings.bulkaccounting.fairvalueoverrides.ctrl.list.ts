@@ -1,16 +1,14 @@
 namespace settings.bulkAccountingUpdate {
     class FairValueOverrideController {
 
-        public static readonly $inject = ["bulkAccountingService", "$sessionStorage", "$localStorage", "$uibModal", "uiAlertsService", "$scope", "$confirm"];
+        public static readonly $inject = ["bulkAccountingService", "$sessionStorage"];
         private isPerformanceHybridEnabled: boolean = false;
         public columnDefs: uic.UiGridColumnDef[];
         constructor(
             private readonly bulkAccountingService: BulkAccountingService,
-            private readonly $sessionStorage: ngStorage.StorageService,
-            private readonly $localStorage: LocalStorageService
-
+            private readonly $sessionStorage: ngStorage.StorageService
         ) {
-            this.isPerformanceHybridEnabled = $localStorage.userProfileLocal.enabledHybridModel;
+            this.isPerformanceHybridEnabled = this.bulkAccountingService.isPerformanceHybridEnabled;
             this.columnDefs = this.getColumnDefs();
             this.datasourcepromise = this.bulkAccountingService.getFairValueOverrides($sessionStorage.grantIds);
         }

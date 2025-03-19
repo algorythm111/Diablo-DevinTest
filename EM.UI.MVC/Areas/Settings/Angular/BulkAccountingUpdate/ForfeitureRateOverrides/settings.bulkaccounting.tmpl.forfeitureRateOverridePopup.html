@@ -1,0 +1,70 @@
+﻿<div>
+    <div class="modal-header">
+        <h1>{{ctrl.pageName}}</h1>
+
+        <div class="row">
+            <div class="col-sm-10 col-sm-offset-1 top-buffer2">
+                <modal-alert class="borderless"></modal-alert>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="modal-body" ng-form="forfeitureRateOverrideForm">
+        <treasure-overlay-spinner active="ctrl.isLoading">
+
+            <!-- Forfeiture as of Date -->
+            <div class="row form-group">
+                <div class="col-sm-6 divmargin">
+                    <label class="control-label col-form-label" for="froAsOfDate">
+                        AS OF DATE
+                    </label>
+                </div>
+                <div class="col-sm-6">
+                    <date-picker-input input-id="froAsOfDate" input-name="froAsOfDate" ng-model="ctrl.newForfeitureRateOverride.asOfDate"
+                                       date-model="ctrl.newForfeitureRateOverride.asOfDate" is-required="ctrl.isNew"></date-picker-input>
+                </div>
+            </div>
+
+            <!-- Forfeiture percentage -->
+            <div class="row form-group">
+                <div class="col-sm-6 divmargin">
+                    <label class="control-label col-form-label" for="frForfPercent">FORFEITURE PERCENTAGE (%)</label>
+                </div>
+                <div class="col-sm-6">
+                    <input type="number"
+                           class="form-control input-sm"
+                           name="frForfPercent"
+                           id="frForfPercent"
+                           element-modifier="inputValModifier"
+                           ng-required="ctrl.isNew"
+                           min="0"
+                           min-err-type="notNegative"
+                           ng-model="ctrl.newForfeitureRateOverride.forFeiturePercentage" />
+                </div>
+            </div>
+
+            <!-- Vesting Date -->
+            <div class="row form-group" ng-if="ctrl.bulkAccountingService.isPerformanceHybridEnabled">
+                <div class="col-sm-6 divmargin">
+                    <label class="control-label col-form-label" for="frVestingDate">VESTING DATE</label>
+                </div>
+                <div class="col-sm-6">
+                    <date-picker-input input-id="frVestingDate" input-name="frVestingDate"
+                                       date-model="ctrl.newForfeitureRateOverride.vestingDate" is-required="ctrl.isNew"></date-picker-input>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" ng-click="ctrl.cancel()">
+                    Cancel
+                </button>
+
+                <button type="button" class="btn btn-primary" ng-click="ctrl.saveAndClose()" ng-disabled="forfeitureRateOverrideForm.$invalid">
+                    {{ctrl.isNew ? 'Add' : 'Save'}}
+                </button>
+            </div>
+
+        </treasure-overlay-spinner>
+    </div>
+</div>

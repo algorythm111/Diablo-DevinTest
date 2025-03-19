@@ -93,4 +93,17 @@
         vestingDate?: Date | null;
     }
 
+    /** Interface for the add/update forfeiture rate override */
+    export interface IForfeitureRateOverride{
+        asOfDate?: Date;
+        forFeiturePercentage?: number;
+        vestingDate?: Date;
+        awardId?: number;
+        optionId?: number;
+    }
+
+    export interface IUpdateForfeitureRateOverride extends IForfeitureRateOverride {
+        forfeitureRateId?: number;
+    }
+
 }
