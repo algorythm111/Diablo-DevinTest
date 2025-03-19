@@ -218,7 +218,7 @@
                                 <div class="col-sm-2 no-padding-right" ng-if="ctrl.isPerformanceHybridEnabled">
                                     <div class="form form-group">
                                         <label class="control-label" for="vestingDate">VESTING DATE</label>
-                                        <date-picker-input input-id="vestingDate" input-name="vestingDate" date-model="ctrl.evf.vestingDate" date-change="forms.evfForm.vestingDate.$setDirty()"></date-picker-input>
+                                        <date-picker-input input-id="vestingDate" input-name="vestingDate" date-model="ctrl.evf.vestingDate" date-change="forms.evfForm.vestingDate.$setDirty()" is-required="ctrl.evf.perfCycle"></date-picker-input>
                                     </div>
                                 </div>
 
@@ -376,7 +376,7 @@
                                     <div class="col-sm-2 no-padding-right" ng-if="ctrl.isPerformanceHybridEnabled">
                                         <div class="form form-group">
                                             <label class="control-label" for="vestingDate">VESTING DATE</label>
-                                            <date-picker-input input-id="vestingDate" input-name="vestingDate" date-model="ctrl.epf.vestingDate" date-change="forms.epfForm.vestingDate.$setDirty()"></date-picker-input>
+                                            <date-picker-input input-id="vestingDate" input-name="vestingDate" date-model="ctrl.epf.vestingDate" date-change="forms.epfForm.vestingDate.$setDirty()" is-required="ctrl.evf.perfCycle"></date-picker-input>
                                         </div>
                                     </div>
 

@@ -109,6 +109,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         ISaveResult DeletePerformanceCycleParameter(int companyId, int performanceCycleId);
         ISaveResult SavePerformanceCycleParameter(PerformanceCycleParameter performanceCycleParameter, int companyId, int userId, bool createNew);
         List<PerformanceCycleParameter> GetPerformanceCycleParameters(int companyId);
+        List<PerformanceMetricSegment> GetHybridMetrices(int companyId);
         PerformanceCycleParameter GetPerformanceCycleParameter(int companyId, int performanceScheduleId);
         Dictionary<int, string> GetStockOptionPlansForCycle(int companyId);
         ISaveResult ActivatePendingGrant(int awardId, int companyId, int userId, bool validationRequired = false);

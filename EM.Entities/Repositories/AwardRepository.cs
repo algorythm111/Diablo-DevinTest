@@ -8787,6 +8787,31 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
+        public List<PerformanceMetricSegment> GetHybridMetrices(int companyId)
+        {
+
+            List<PerformanceMetricSegment> metricSegments = new List<PerformanceMetricSegment>();
+
+            var perfCycleIds = context.EMS_PERF_SCHEDULES.Where(p => p.HYBRIDMODEL == "N" && p.APPLYTOHYBRIDMODEL == "Y").Select(p => p.PERFSCHEDULEID).ToList();
+            var metrices = context.EMS_PERF_SEGMENT_METRICS.Where(m => perfCycleIds.Contains(m.PERFSCHEDULEID)).ToList();
+
+            foreach(var item in metrices)
+            {
+                var metric = new PerformanceMetricSegment
+                {
+                    MetricNumber = item.UNIQUEMETRICID.ToInt(),
+                    MetricName = item.METRICNAME,
+                    Id = item.SEGMENTMETRICID.ToInt(),
+                    PerformanceScheduleId = item.PERFSCHEDULEID.ToInt()
+                };
+                metricSegments.Add(metric);
+            }
+
+            return metricSegments;
+
+        }
+
+        [Trace]
         private List<PerformanceCycleSegment> GetPerformanceCycleSegmentsForCycles(int performanceScheduleId)
         {
             var entities =
