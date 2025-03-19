@@ -10720,7 +10720,7 @@ namespace EM.Entities.Repositories
                         var award = context.EMS_RS_AWARDS.FirstOrDefault(a => a.RSAWARDID == processedEvent.AwardId && a.COMPANYID == companyId);
                         if (award != null)
                         {
-                            saveResult = RestPerformanceRestrictedAwardBankingEvent(companyId, userId, award, processedEvent.Id);
+                            saveResult = RestPerformanceRestrictedAwardBankingEvent(companyId, userId, award, processedEvent.Id, processedEvent.AwardType);
                             if (saveResult.Value.Any())
                             {
                                 if (!result.ProcessingRestrictedAwardErrors.ContainsKey(award.AWARDNUMBER))
@@ -10757,15 +10757,19 @@ namespace EM.Entities.Repositories
         /// <param name="segmentMetricId"></param>
         /// <returns></returns>
         [Trace]
-        private KeyValuePair<string, List<string>> RestPerformanceRestrictedAwardBankingEvent(int companyId, int userId, EMS_RS_AWARD award, int segmentMetricId)
+        private KeyValuePair<string, List<string>> RestPerformanceRestrictedAwardBankingEvent(int companyId, int userId, EMS_RS_AWARD award, int segmentMetricId, AwardType awardType)
         {
             var result = new KeyValuePair<string, List<string>>(award.AWARDNUMBER, new List<string>());
+
+            bool isPerformanceHybridEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.PerformanceHybridModel, companyId).Enabled;            
 
             var banking =
                 context.EMS_RS_AWARD_BANKING.FirstOrDefault(
                     a => a.RSAWARDID == award.RSAWARDID && a.SEGMENTMETRICID == segmentMetricId);
 
             if (banking == null) return result;
+
+            var vestDate = banking.VESTDATE;
 
             var invalidBankingCycles =
                 context.EMS_RS_AWARD_BANKING.Where(
@@ -10811,6 +10815,37 @@ namespace EM.Entities.Repositories
                         end;";
 
             context.Database.ExecuteSqlCommand(sql, parameters);
+
+            if (awardType == AwardType.PSUH && isPerformanceHybridEnabled)
+            {
+                var vestingScheduleIds = (from de in context.EMS_DIV_EQUIVALENTS
+                                          join rs in context.EMS_RS_AWARDS on de.RSAWARDID equals rs.RSAWARDID
+                                          join seg in context.BS__EMS_VESTING_SCHED_SEGMENTS on de.VESTINGSCHEDULEID equals seg.VESTINGSCHEDULEID
+                                          where de.ISINPREVIEW == "N" && de.RSAWARDID == award.RSAWARDID
+                                          select seg.VESTINGSCHEDULEID).Distinct();
+              
+                try
+                {
+                    foreach (var id in vestingScheduleIds)
+                    {
+                        var bankingSegment = context.BS__EMS_VESTING_SCHED_SEGMENTS.Where(x =>
+                           x.BS__EMS_VESTING_SCHEDULE.VESTINGSCHEDULEID == id
+                           && x.VESTDATE == vestDate).FirstOrDefault();
+                        
+                        if (bankingSegment != null)
+                        {
+                            bankingSegment.PERFORMANCEFACTOR = 100;
+                            bankingSegment.LASTMODDATETIME = DateTime.Now;
+                            bankingSegment.LASTMODUSERID = userId;
+                            context.SaveChanges();
+                        }
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Log.Error(ex, "Error while saving data to BS__EMS_VESTING_SCHED_SEGMENTS table.");
+                }                
+            }
 
             return result;
         }
