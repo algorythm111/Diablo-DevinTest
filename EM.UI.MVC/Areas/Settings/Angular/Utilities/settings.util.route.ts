@@ -373,7 +373,7 @@
 
         $stateProvider.state('Termination.Details',
             {
-                url: '/:id/:qualificationId',
+                url: '/:id',
                 views: {
                     "main@Termination": {
                         templateUrl: '/EM/Areas/Settings/Angular/Utilities/Termination/settings.util.term.detail.tmpl.html',

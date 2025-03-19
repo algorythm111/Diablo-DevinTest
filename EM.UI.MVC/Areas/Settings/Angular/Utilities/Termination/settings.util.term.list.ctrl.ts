@@ -34,7 +34,7 @@
             },
             {
                 field: 'qualification.sortOrder',
-                displayName: 'Qualification',
+                displayName: 'Qualification #',
                 visible: true,
                 cellFilter: "join", // ui-grid does not like double quotes here
                 filterCellFiltered: true,
@@ -95,13 +95,18 @@
             this.refreshAfterDelDirFn = directiveFn;
         };
 
+        public onClickRow = (row) => {
+            var targetId = row.id.split('/')[0];
+            window.location.href = '/em/Settings/Utilities/Index#/Termination/' + targetId;
+        }
+
         private addCriteriaColumns = () => {
             this.options.criterias.forEach(c => this.columnDefs.push({
                 field: `qualification.criteriaColumns.${c.key}`,
                 displayName: c.value,
-                visible: true,
+                visible: false,
                 cellFilter: "join",
-                enableFiltering: false,
+                enableFiltering: true,
                 enableSorting: false,
                 cellTooltip: true,
             }));
@@ -126,7 +131,7 @@
         private getDateRangeText = (criteria: Criteria) => {
             return [criteria.fromDate, criteria.toDate]
                 .filter(Boolean)
-                .map(date => moment(new Date(date)).format('MM/DD/YYYY'))
+                .map(date => moment.utc(new Date(date)).format('MM/DD/YYYY'))
                 .join(' - ');
         }
 
