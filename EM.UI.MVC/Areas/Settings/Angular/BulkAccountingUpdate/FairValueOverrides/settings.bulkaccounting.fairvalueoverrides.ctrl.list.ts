@@ -47,9 +47,6 @@ namespace settings.bulkAccountingUpdate {
                 { field: 'purchasePrice', displayName: 'PURCHASE PRICE', visible: true },
                 { field: 'vestDate', displayName: 'VESTING DATE', visible: this.isPerformanceHybridEnabled, removeFromAvailable: !this.isPerformanceHybridEnabled, cellFilter: "companyDate", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
                 { field: 'metricNumber', displayName: 'METRIC NUMBER', visible: this.isPerformanceHybridEnabled, removeFromAvailable: !this.isPerformanceHybridEnabled },
-                { field: 'overrideId', displayName: 'OVERRIDE ID', visible: false, removeFromAvailable: true },
-                { field: 'awardId', displayName: 'AWARD ID', visible: false, removeFromAvailable: true },
-                { field: 'optionId', displayName: 'OPTION ID', visible: false, removeFromAvailable: true },
             ];
         }
     }
