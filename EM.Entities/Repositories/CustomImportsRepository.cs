@@ -479,11 +479,15 @@ namespace EM.Entities.Repositories
         private async Task<bool> ValidateConnectorCompanyFileName(string fileNameTemplate, decimal? connectorCompanyFileId)
         {
             return await context.EMS_CONNECTOR_COMPANY_FILES
-                .AnyAsync(eccf => eccf.FILENAME == fileNameTemplate &&
-                                  (connectorCompanyFileId == null ||
-                                   eccf.CONNECTORCOMPANYFILEID != connectorCompanyFileId) &&
-                                  (eccf.EMS_CIMP_LAYOUTS.Count == 0 ||
-                                   eccf.EMS_CIMP_LAYOUTS.Any(ecl => ecl.ISACTIVE == "Y")));
+                .Join(context.EMS_CIMP_FILE_TYPES,
+                    ccf => ccf.EMS_CONNECTOR_FILE.CONNECTORFILEID,
+                    cft => cft.CONNECTORFILEID,
+                    (ccf, cft) => new { ccf, cft })
+                .AnyAsync(combined => combined.ccf.FILENAME == fileNameTemplate &&
+                                      (connectorCompanyFileId == null ||
+                                       combined.ccf.CONNECTORCOMPANYFILEID != connectorCompanyFileId) &&
+                                      (combined.cft.LAYOUTTYPE == "F" ||
+                                       combined.ccf.EMS_CIMP_LAYOUTS.Any(ecl => ecl.ISACTIVE == "Y")));
         }
     }
 }
