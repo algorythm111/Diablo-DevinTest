@@ -3915,6 +3915,18 @@ namespace EM.Services.Controllers
             return response;
         }
 
+        [HttpGet]
+        [Route("perfcycles/hybridmetrices")]
+        [ResponseType(typeof(MetaData<List<PerformanceMetricSegmentDTO>>))]
+        [Trace]
+        public HttpResponseMessage GetHybridMetrices()
+        {
+            var metrices = _awardRepository.GetHybridMetrices(SessionVars.CompanyID);
+            var dto = Mapper.Map<List<PerformanceMetricSegmentDTO>>(metrices);
+            var response = Request.CreateResponseMessage(dto);
+            return response;
+        }
+
         /// <summary>
         /// create a new performance cycle paramter
         /// </summary>
