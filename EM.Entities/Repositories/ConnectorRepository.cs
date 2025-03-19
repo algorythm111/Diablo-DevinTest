@@ -97,7 +97,7 @@ namespace EM.Entities.Repositories
                 job.FileTypeDiplayName = entity.DiplayName;
                 job.FileType = entity.Name;
                 job.TransferType = ConnectorEnumTranslator.TranslateTransferType(entity.TRANSFERTYPECODE, entity.MANUALLYQUEUED == "Y");
-                job.Status = ConnectorEnumTranslator.TranslateTransferStatus(entity.QUEUESTATECODE);
+                job.Status = ConnectorEnumTranslator.TranslateTransferStatus(entity.QUEUESTATECODE, entity.ErrCount > 0);
                 job.Retries = entity.RETRYCOUNT.ToInt();
                 job.LastAttemptedTime = entity.LASTMODDATETIME;
                 job.Message = entity.COMMENTS;
@@ -893,6 +893,8 @@ namespace EM.Entities.Repositories
             predicate = predicate.And(x => x.INCLUDEDINMANUAL == "Y");
 
             var entities = context.EMS_CONNECTOR_COMPANY_FILES.AsExpandable().Where(predicate);
+
+            var temp = entities.ToList();
 
             var results = new Dictionary<int, string>();
             foreach (var entity in entities)

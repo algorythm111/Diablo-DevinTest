@@ -21,28 +21,39 @@ namespace EM.Entities.Helpers
         }
 
         [Trace]
-        public static TransferStatus TranslateTransferStatus(string code)
+        public static TransferStatus TranslateTransferStatus(string code, bool hasErrors)
         {
-            switch (code)
+            if (code == "Completed")
             {
-                case "Completed":
-                    return TransferStatus.Successful;
-                case "Failed":
-                    return TransferStatus.Failed;
-                case "Importing":
-                case "PreImporting":
-                case "Transforming":
-                case "WaitingCache":
-                    return TransferStatus.InProgress;
-                case "None":
-                    return TransferStatus.Undefined;
-                case "Pending":
-                    return TransferStatus.Pending;
-                case "WaitingDependency":
-                case "WaitingDelayed":
-                    return TransferStatus.Waiting;
-                default:
-                    throw new ArgumentException("Cannot translate " + code + " to a TransferStatus enum");
+                if(hasErrors)
+                {
+                    return TransferStatus.CompletedWithErrors;
+                }
+                return TransferStatus.Successful;
+            }
+            else if (code == "Failed")
+            {
+                return TransferStatus.Failed;
+            }
+            else if (code == "Importing" || code == "PreImporting" || code == "Transforming" || code == "WaitingCache")
+            {
+                return TransferStatus.InProgress;
+            }
+            else if (code == "None")
+            {
+                return TransferStatus.Undefined;
+            }
+            else if (code == "Pending")
+            {
+                return TransferStatus.Pending;
+            }
+            else if (code == "WaitingDependency" || code == "WaitingDelayed")
+            {
+                return TransferStatus.Waiting;
+            }
+            else
+            {
+                throw new ArgumentException("Cannot translate " + code + " to a TransferStatus enum");
             }
         }
 

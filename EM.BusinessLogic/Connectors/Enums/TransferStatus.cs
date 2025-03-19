@@ -11,6 +11,8 @@ namespace EM.BusinessLogic.Connectors.Enums
         Failed,
         [Description("In Progress")]
         InProgress,
-        Waiting
+        Waiting,
+        [Description("Completed With Errors")]
+        CompletedWithErrors
     }
 }

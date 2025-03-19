@@ -6,105 +6,57 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
 {
     public class ConnectorEnumTranslatorTests
     {
-        [Fact]
+        [Theory]
+        [InlineData("P", true, TransferType.ManualExport)]
+        [InlineData("G", true, TransferType.ManualImport)]
+        [InlineData("P", false, TransferType.Export)]
+        [InlineData("G", false, TransferType.Import)]
         [Trait("TestCategory", "UnitTest")]
-        public void TranslateTransferTypeToEnumTest()
+        public void TranslateTransferTypeToEnumTest(string code, bool isManual, TransferType expected)
         {
-            var code = "P";
-            var result = ConnectorEnumTranslator.TranslateTransferType(code,true);
-            Assert.Equal(TransferType.ManualExport, result);
-
-            code = "G";
-            result = ConnectorEnumTranslator.TranslateTransferType(code,true);
-            Assert.Equal(TransferType.ManualImport, result);
-
-            code = "P";
-            result = ConnectorEnumTranslator.TranslateTransferType(code, false);
-            Assert.Equal(TransferType.Export, result);
-
-            code = "G";
-            result = ConnectorEnumTranslator.TranslateTransferType(code, false);
-            Assert.Equal(TransferType.Import, result);
-
+            var result = ConnectorEnumTranslator.TranslateTransferType(code, isManual);
+            Assert.Equal(expected, result);
         }
 
-        [Fact]
+        [Theory]
+        [InlineData("Completed", false, TransferStatus.Successful)]
+        [InlineData("Completed", true, TransferStatus.CompletedWithErrors)]
+        [InlineData("Failed", false, TransferStatus.Failed)]
+        [InlineData("Importing", false, TransferStatus.InProgress)]
+        [InlineData("None", false, TransferStatus.Undefined)]
+        [InlineData("Pending", false, TransferStatus.Pending)]
+        [InlineData("PreImporting", false, TransferStatus.InProgress)]
+        [InlineData("Transforming", false, TransferStatus.InProgress)]
+        [InlineData("WaitingCache", false, TransferStatus.InProgress)]
+        [InlineData("WaitingDependency", false, TransferStatus.Waiting)]
+        [InlineData("WaitingDelayed", false, TransferStatus.Waiting)]
         [Trait("TestCategory", "UnitTest")]
-        public void TranslateTransferStatusToEnumTEst()
+        public void TranslateTransferStatusToEnumTest(string code, bool hasErrors, TransferStatus expected)
         {
-            var code = "Completed";
-            var result = ConnectorEnumTranslator.TranslateTransferStatus(code);
-            Assert.Equal(TransferStatus.Successful, result);
-
-            code = "Failed";
-            result = ConnectorEnumTranslator.TranslateTransferStatus(code);
-            Assert.Equal(TransferStatus.Failed, result);
-
-            code = "Importing";
-            result = ConnectorEnumTranslator.TranslateTransferStatus(code);
-            Assert.Equal(TransferStatus.InProgress, result);
-
-            code = "None";
-            result = ConnectorEnumTranslator.TranslateTransferStatus(code);
-            Assert.Equal(TransferStatus.Undefined, result);
-
-            code = "Pending";
-            result = ConnectorEnumTranslator.TranslateTransferStatus(code);
-            Assert.Equal(TransferStatus.Pending, result);
-
-            code = "PreImporting";
-            result = ConnectorEnumTranslator.TranslateTransferStatus(code);
-            Assert.Equal(TransferStatus.InProgress, result);
-
-            code = "Transforming";
-            result = ConnectorEnumTranslator.TranslateTransferStatus(code);
-            Assert.Equal(TransferStatus.InProgress, result);
-
-            code = "WaitingCache";
-            result = ConnectorEnumTranslator.TranslateTransferStatus(code);
-            Assert.Equal(TransferStatus.InProgress, result);
-
-            code = "WaitingDependency";
-            result = ConnectorEnumTranslator.TranslateTransferStatus(code);
-            Assert.Equal(TransferStatus.Waiting, result);
-
-            code = "WaitingDelayed";
-            result = ConnectorEnumTranslator.TranslateTransferStatus(code);
-            Assert.Equal(TransferStatus.Waiting, result);
+            var result = ConnectorEnumTranslator.TranslateTransferStatus(code, hasErrors);
+            Assert.Equal(expected, result);
         }
 
-        [Fact]
+        [Theory]
+        [InlineData("K", ExportType.ToBroker)]
+        [InlineData("E", ExportType.ToIssuer)]
+        [InlineData("B", ExportType.ToBrokerAndIssuer)]
         [Trait("TestCategory", "UnitTest")]
-        public void TranslateExportTypeToEnumTest()
+        public void TranslateExportTypeToEnumTest(string code, ExportType expected)
         {
-            var code = "K";
             var result = ConnectorEnumTranslator.TranslateExportType(code);
-            Assert.Equal(ExportType.ToBroker, result);
-
-            code = "E";
-            result = ConnectorEnumTranslator.TranslateExportType(code);
-            Assert.Equal(ExportType.ToIssuer, result);
-
-            code = "B";
-            result = ConnectorEnumTranslator.TranslateExportType(code);
-            Assert.Equal(ExportType.ToBrokerAndIssuer, result);
+            Assert.Equal(expected, result);
         }
 
-        [Fact]
+        [Theory]
+        [InlineData(ExportType.ToBroker, "K")]
+        [InlineData(ExportType.ToIssuer, "E")]
+        [InlineData(ExportType.ToBrokerAndIssuer, "B")]
         [Trait("TestCategory", "UnitTest")]
-        public void TranslateExportTypeFromEnumTest()
+        public void TranslateExportTypeFromEnumTest(ExportType code, string expected)
         {
-            var code = ExportType.ToBroker;
             var result = ConnectorEnumTranslator.TranslateExportType(code);
-            Assert.Equal("K", result);
-
-            code = ExportType.ToIssuer;
-            result = ConnectorEnumTranslator.TranslateExportType(code);
-            Assert.Equal("E", result);
-
-            code = ExportType.ToBrokerAndIssuer;
-            result = ConnectorEnumTranslator.TranslateExportType(code);
-            Assert.Equal("B", result);
+            Assert.Equal(expected, result);
         }
     }
 }
