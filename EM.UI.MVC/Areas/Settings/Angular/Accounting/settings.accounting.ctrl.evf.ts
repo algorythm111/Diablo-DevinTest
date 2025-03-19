@@ -12,6 +12,7 @@
         const AWARDTYPE_PSUH = 'PSUH';
         const AWARDTYPE_CPSUH = 'CPSUH';
         const PERF_CYCLE_FIELDNAME = 'perfCycleName';
+        const VESTING_DATE_FIELDNAME = 'vestingDate';
 
         var vm = this;
         vm.selectedExpectedVestFactors = [];
@@ -187,6 +188,7 @@
                         "<select ng-class=\"'colt' + col.uid\" ui-grid-edit-dropdown ng-model=\"row.entity.perfCycle\" ng-change=\"MODEL_COL_FIELD = row.entity.perfCycle\" " +
                         "ng-options=\"field.id as field.cycleScheduleName CUSTOM_FILTERS " +
                         "for field in editDropdownOptionsArray\">" +
+                        "<option value=\"\"></option>" +
                         "</select>" +
                         "</form>" +
                         "</div>", 
@@ -199,6 +201,7 @@
                         "<select ng-class=\"'colt' + col.uid\" ui-grid-edit-dropdown ng-model=\"row.entity.metricId\" ng-change=\"MODEL_COL_FIELD = row.entity.metricId\" " +
                         "ng-options=\"field.id as field.metricNumber+' - '+field.metricName CUSTOM_FILTERS " +
                         "for field in editDropdownOptionsArray\">" +
+                        "<option value=\"\"></option>"+
                         "</select>" +
                         "</form>" +
                         "</div>", 
@@ -413,9 +416,12 @@
                 rowEntity.metricId = null;
             }
 
-            if (!rowEntity.perfCycle) {
-                rowEntity.vestingDate = null;
-                rowEntity.metricId = null;
+            if (colDef.field == VESTING_DATE_FIELDNAME && rowEntity.perfCycle && !rowEntity.vestingDate) {
+                uiAlertsService.clearAlerts();
+                rowEntity.vestingDate = oldValue;
+                uiAlertsService.createErrorAlert("Vesting Date is required, if Performance Cycle is selected");
+                vm.isInitialized = true;
+                return;
             }
 
             var savePromise = accountingSvc.updateExpectedVestFactorPromise(rowEntity);
