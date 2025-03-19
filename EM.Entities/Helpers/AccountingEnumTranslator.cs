@@ -270,7 +270,7 @@ namespace EM.Entities.Helpers
         }
 
         [Trace]
-        public string TranslateForfeitureMethod(ForfeitureMethod code)
+        public string TranslateForfeitureMethod(ForfeitureMethod? code)
         {
             switch (code)
             {

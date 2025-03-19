@@ -43,7 +43,7 @@
                 { field: 'accountingCreateDate', displayName: 'ACCOUNTING CREATE DATE', visible: true, cellFilter: "companyDate", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
                 { field: 'reEligibilityDate', displayName: 'RETIREMENT ELIGIBILITY DATE', visible: true, cellFilter: "companyDate", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
                 { field: 'amortizationMethod', displayName: 'AMORTIZATION METHOD', visible: true, filter: { type: 'select' }, filterCellFiltered: true },
-                { field: 'forfeitureMethod', displayName: 'FORFEITURE METHOD', visible: this.isPerformanceHybridEnabled, filter: { type: 'select' }, filterCellFiltered: true }
+                { field: 'forfeitureMethod', displayName: 'FORFEITURE METHOD', visible: this.isPerformanceHybridEnabled, filter: { type: 'select' }, removeFromAvailable: !this.isPerformanceHybridEnabled , filterCellFiltered: true }
             ];
         }
 
