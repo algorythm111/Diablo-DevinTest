@@ -22,7 +22,6 @@
             "ui.grid.validate",
             "ui.grid.cellNav",
             "ui.grid.exporter",
-            "admin.status"
         ]
     );
 

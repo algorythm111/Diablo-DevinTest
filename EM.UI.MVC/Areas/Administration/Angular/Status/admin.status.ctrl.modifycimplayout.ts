@@ -15,7 +15,7 @@ namespace admin.status {
         selectedOperationType: settings.utilities.CustomImportOperation;
         connectorFileId: number;
         public static $inject: string[] = [
-            "statusGateway",
+            "gatewaySvc",
             "$scope",
             "$uibModalInstance",
             "cImplog",
@@ -30,7 +30,7 @@ namespace admin.status {
             'MMM dd yyyy h:mm:sstt'
         ];
         constructor(
-            private readonly statusGateway,
+            private readonly gatewaySvc: GatewayService,
             private readonly $scope: ng.IScope,
             private readonly $uibModalInstance: ng.ui.bootstrap.IModalInstanceService,
             private readonly cImplog: CImpLog,
@@ -47,16 +47,16 @@ namespace admin.status {
             this.connectorCompanyFileId = this.cImplog.fileType.connectorCompanyFileId;
             this.setCustomImportOperations();
 
-            var equityHolderAttributesPromise = this.statusGateway.getEquityHolderAttributes();
+            var equityHolderAttributesPromise = this.getEquityHolderAttributes();
 
             equityHolderAttributesPromise.then((result) => {
                 if (result && result.data) {
                     this.equityHolderAttributeMappingField = result.data;
                 }
 
-                this.statusGateway.getMappingFields(this.fileTypeId).then((result) => {
+                this.getMappingFields(this.fileTypeId).then((result) => {
                     this.mappingFields = result.value;
-                    return this.statusGateway.getCustomImportLayoutById(this.cImpLayoutId);
+                    return this.getCustomImportLayoutById(this.cImpLayoutId);
                 }).then((result) => {
                     if (result && result.value) {
                         this.tableRows = result.value.layoutColumns.map(x => ({
@@ -211,6 +211,26 @@ namespace admin.status {
             };
         }
 
+        private getCustomImportLayoutById(layoutid) {
+            var resource = this.gatewaySvc.createResourceWithParams('/em/api/customimport/layout/:cImpLayoutId', { cImpLayoutId: layoutid });
+            return resource.query().$promise;
+        }
+    
+        private getEquityHolderAttributes() {
+            var resource = this.gatewaySvc.createResourceWithParams('/em/api/equityholderattribute');
+            return resource.query().$promise;
+        }
+    
+        private getMappingFields(fileTypeId) {
+            var mappingFieldsListResource = this.gatewaySvc.createResourceWithParams('/em/api/customimport/mappingFields/:fileTypeId', { fileTypeId: fileTypeId });
+            return mappingFieldsListResource.query().$promise;
+        }
+
+        private saveLayout(layout) {
+            var fileTypesListResource = this.gatewaySvc.createResourceWithParams('/em/api/customimport/layout/overwrite');
+            return fileTypesListResource.set(layout).$promise;
+        }
+
         //#endregion
         //#region Methods: Public
         public updateLayout(): void {
@@ -243,7 +263,7 @@ namespace admin.status {
                 actionType: this.cImplog.actionType
             };
             this.initialized = false;
-            var saveLayoutResultPromise = this.statusGateway.saveLayout(layout);
+            var saveLayoutResultPromise = this.saveLayout(layout);
             saveLayoutResultPromise.then((res) => {
                 this.$uibModalInstance.close(res);
             }).catch((error) => {
@@ -281,7 +301,17 @@ namespace admin.status {
         //#endregion
     }
     (function () {
-        angular.module('admin.status')
-            .controller('cImpLayoutModifyModalController', CImpLayoutModifyController);
+        try {
+            angular.module('admin.status')
+                .controller('cImpLayoutModifyModalController', CImpLayoutModifyController);
+        } catch (e) {
+            // ignore
+        }
+        try {
+            angular.module('settings.util')
+                .controller('cImpLayoutModifyModalController', CImpLayoutModifyController);
+        } catch (e) {
+            // ignore
+        }
     })();
 }
