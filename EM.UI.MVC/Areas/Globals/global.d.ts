@@ -19,6 +19,7 @@ declare const enum AccessRestrictionGroupComponents {
     GrantDetails = 1064,
     GrantOverride = 1059,
     GrantCancellation = 1052,
+    GrantTransfer = 1380,
     GrantActionNewGrant = 1310,
     GrantActionDeleteSelected = 1320,
     GrantActionActivateGrant = 1330,
@@ -32,7 +33,8 @@ declare const enum AccessRestrictionFieldComponents {
     GrantDetailsAmortizationExpenseFrom = 10010,
     GrantDetailsAccountingCreateDate = 10020,
     GrantDetailsRetirementEligibility = 10030,
-    GrantDetailsForfeitureMethod = 10040
+    GrantDetailsForfeitureMethod = 10040,
+    GrantDetailsCancellationExpenseTreatment = 10100
 
 }
 

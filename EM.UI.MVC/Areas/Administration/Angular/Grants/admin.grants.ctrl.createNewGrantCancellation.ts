@@ -30,6 +30,10 @@
             vm.grantService = grantService;
             vm.constants = grantConstants;
 
+            vm.isExpenseTreatmentReadonly = () => {
+                return vm.grantService.isFieldReadonly(AccessRestrictionFieldComponents.GrantDetailsCancellationExpenseTreatment);
+            }
+
             if (!vm.grantService.grant.awardType) {
                 $state.go('Cancellations');
                 return;
