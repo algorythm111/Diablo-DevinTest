@@ -31,9 +31,6 @@
             { field: 'district', displayName: 'District/Region', visible: true },
             { field: 'city', displayName: 'City', visible: true },
             { field: 'applyTo', displayName: 'Apply To', visible: true }, 
-
-            
-
             {
                 field: 'taxItemEffectiveDate',
                 displayName: 'Effective Date',
