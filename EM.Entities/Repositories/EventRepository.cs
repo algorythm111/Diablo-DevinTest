@@ -2173,11 +2173,6 @@ namespace EM.Entities.Repositories
                                          DEUsGranted = (decimal?)OracleFunctions.F_WRAP_PKG_DEU_TOTAL_AWARDED(award.RSAWARDID, currentDate)
                                      }).ToList();
 
-            List<PerformanceCycleSegment> perfCycles = null;
-            if (isHybridModel && performanceAwards.FirstOrDefault().AwardType.ToLower() == AwardType.PSU.ToString().ToLower())
-            {
-                 perfCycles = _awardRepository.GetPerformanceCycleSegments((int)performanceAwards.FirstOrDefault().Id, false, AwardType.PSUH, isHybridModel);
-            }
             performanceAwards.ForEach(a =>
             {
                 var ManualOrTerminationCancels = (a.ManualOrTerminationCancels == null ? 0 : (int)a.ManualOrTerminationCancels);
@@ -2188,6 +2183,7 @@ namespace EM.Entities.Repositories
                 decimal? deusGranted = null;
                 if (isHybridModel && a.AwardType.ToLower() == AwardType.PSU.ToString().ToLower())
                 {
+                    var perfCycles = _awardRepository.GetPerformanceCycleSegments((int)a.Id, false, AwardType.PSUH, isHybridModel);
                     cycleBankedDeus = perfCycles?.FirstOrDefault(x => x.VestDate == a.VestDate)?.DEUBankedSharesForCycle;
                     numberOfEventShares = perfCycles?.FirstOrDefault(x => x.VestDate == a.VestDate)?.BankedSharesForCycle;
                     deuAdjustedTargetShares = perfCycles?.FirstOrDefault(x => x.VestDate == a.VestDate)?.DEUAdjustedTargetShares;
