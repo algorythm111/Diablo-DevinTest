@@ -30,6 +30,10 @@
             vm.grantService = grantService;
             vm.constants = grantConstants;
 
+            vm.isExpenseTreatmentReadonly = () => {
+                return vm.grantService.isFieldReadonly(AccessRestrictionFieldComponents.GrantDetailsCancellationExpenseTreatment);
+            }
+
             if (!vm.grantService.grant.awardType) {
                 $state.go('Cancellations');
                 return;
@@ -314,7 +318,7 @@
                         break;
                 }
 
-                vm.expenseTreatments = vm.constants.expenseTreatments;
+                vm.expenseTreatments = vm.enhancedAccountingEnabled ? vm.constants.expenseTreatments : vm.constants.expenseTreatments.filter(item => item.value !== 'ContinueToExpense');
 
                 //get today's date
                 const d = new Date();

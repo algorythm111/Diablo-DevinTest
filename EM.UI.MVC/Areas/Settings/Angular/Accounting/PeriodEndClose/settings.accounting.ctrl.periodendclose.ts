@@ -24,7 +24,7 @@
         vm.newPeriodEndClose.name = "-init-";        
         vm.newPeriodEndClose.accountingStandard = "F";//F=FAS or I=IFRS
         vm.newPeriodEndClose.reported = "false";
-        vm.newPeriodEndClose.futureProjection = String($localStorage.userProfileLocal.enablePeriodEndClose);
+        vm.newPeriodEndClose.futureProjection = "false";
         vm.newPeriodEndClose.numberOfFutureProjections = '';
         vm.newPeriodEndClose.lifeToDate = "false";
         vm.isDropdownLifeToDateDisabled = false;
@@ -395,7 +395,7 @@
 
             promise.then(function (result) {
                 vm.lockDownList = [];
-                vm.lockDownList.push({ id: 0, value: "" });
+                vm.lockDownList.push({ id: 0, value: "New Lockdown" });
                 result.data.forEach(function (item) {
                     vm.lockDownList.push({ id: item.id, value: item.name });
                 });

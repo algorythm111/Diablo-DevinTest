@@ -1,14 +1,15 @@
-﻿using EM.BusinessLogic.Interfaces.Persistence;
-using EM.BusinessLogic.Users;
-using Datadog.Trace.Annotations;
-using Oracle.ManagedDataAccess.Client;
-using Serilog;
-using System.Collections.Generic;
-using System;
+﻿using Datadog.Trace.Annotations;
+using EM.BusinessLogic.Accounting.PeriodsEndClose;
+using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
-using System.Threading.Tasks;
+using EM.BusinessLogic.Users;
 using EM.Entities.Results;
+using Oracle.ManagedDataAccess.Client;
+using System;
+using System.Collections.Generic;
 using System.Data;
+using System.Data.SqlClient;
+using System.Threading.Tasks;
 
 namespace EM.Entities.Repositories
 {

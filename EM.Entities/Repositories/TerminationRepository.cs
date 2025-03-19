@@ -84,6 +84,24 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
+        public async Task<ISaveResult> DeleteQualificationAsync(int terminationRuleId, int qualificationId, int companyId, CancellationToken ct = default)
+        {
+            var query = context.EMS_TERM_RULE
+                .Where(x => x.TERMRULEID == terminationRuleId && x.COMPANYID == companyId)
+                .SelectMany(x => x.Qualifications);
+
+            if (query.Count() < 2)
+            {
+                return await DeleteTerminationRuleAsync(terminationRuleId, companyId, ct);
+            }
+
+            var queryOne = query.Where(x => x.QUALIFICATIONID == qualificationId);
+            var recordsChanged = await queryOne.DeleteFromQueryAsync(ct);
+
+            return new SaveResult(recordsChanged);
+        }
+
+        [Trace]
         public async Task<ISaveResult> DeleteTerminationRuleAsync(int terminationRuleId, int companyId, CancellationToken ct = default)
         {
             var query = context.EMS_TERM_RULE.Where(x => x.TERMRULEID == terminationRuleId && x.COMPANYID == companyId);
@@ -278,8 +296,10 @@ namespace EM.Entities.Repositories
                     },
                     Qualifications = x.Qualifications.OrderBy(y => y.SORTORDER).Select(y => new Qualification()
                     {
+                        Id = (int)y.QUALIFICATIONID,
                         Expression = y.EXPRESSION,
                         TerminationAction = y.TERMINATIONACTION,
+                        SortOrder = y.SORTORDER,
                     }).ToList(),
                 }).OrderBy(x => x.Id);
 

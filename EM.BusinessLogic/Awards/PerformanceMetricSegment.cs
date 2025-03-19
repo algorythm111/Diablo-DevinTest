@@ -29,6 +29,7 @@ namespace EM.BusinessLogic.Awards
         public decimal? PostPerfDEUMetricAdjustedTargetShares { get; set; }
         public decimal? PostPerfDEUMetricSharesCancelled { get; set; }
         public decimal? PostPerfDEUMetricIncrementalShares { get; set; }
+        public decimal? PerformanceScheduleId { get; set; }
         public PerformanceTreatmentType PerformanceTreatmentType { get; set; }
         public DateTime? ProcessedDate { get; set; }
 

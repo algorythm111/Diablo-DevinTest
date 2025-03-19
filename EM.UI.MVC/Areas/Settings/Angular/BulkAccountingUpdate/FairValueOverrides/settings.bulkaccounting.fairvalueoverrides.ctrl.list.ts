@@ -1,16 +1,14 @@
 namespace settings.bulkAccountingUpdate {
     class FairValueOverrideController {
 
-        public static readonly $inject = ["bulkAccountingService", "$sessionStorage", "$localStorage", "$uibModal", "uiAlertsService", "$scope", "$confirm"];
+        public static readonly $inject = ["bulkAccountingService", "$sessionStorage"];
         private isPerformanceHybridEnabled: boolean = false;
         public columnDefs: uic.UiGridColumnDef[];
         constructor(
             private readonly bulkAccountingService: BulkAccountingService,
-            private readonly $sessionStorage: ngStorage.StorageService,
-            private readonly $localStorage: LocalStorageService
-
+            private readonly $sessionStorage: ngStorage.StorageService
         ) {
-            this.isPerformanceHybridEnabled = $localStorage.userProfileLocal.enabledHybridModel;
+            this.isPerformanceHybridEnabled = this.bulkAccountingService.isPerformanceHybridEnabled;
             this.columnDefs = this.getColumnDefs();
             this.datasourcepromise = this.bulkAccountingService.getFairValueOverrides($sessionStorage.grantIds);
         }
@@ -47,11 +45,8 @@ namespace settings.bulkAccountingUpdate {
                 { field: 'fairValue', displayName: 'FAIR VALUE', visible: true },
                 { field: 'marketPrice', displayName: 'MARKET PRICE', visible: true },
                 { field: 'purchasePrice', displayName: 'PURCHASE PRICE', visible: true },
-                { field: 'vestDate', displayName: 'VESTING DATE', visible: this.isPerformanceHybridEnabled, cellFilter: "companyDate", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
-                { field: 'metricNumber', displayName: 'METRIC NUMBER', visible: this.isPerformanceHybridEnabled },
-                { field: 'overrideId', displayName: 'OVERRIDE ID', visible: false, removeFromAvailable: true },
-                { field: 'awardId', displayName: 'AWARD ID', visible: false, removeFromAvailable: true },
-                { field: 'optionId', displayName: 'OPTION ID', visible: false, removeFromAvailable: true },
+                { field: 'vestDate', displayName: 'VESTING DATE', visible: this.isPerformanceHybridEnabled, removeFromAvailable: !this.isPerformanceHybridEnabled, cellFilter: "companyDate", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
+                { field: 'metricNumber', displayName: 'METRIC NUMBER', visible: this.isPerformanceHybridEnabled, removeFromAvailable: !this.isPerformanceHybridEnabled },
             ];
         }
     }

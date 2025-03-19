@@ -50,7 +50,8 @@ namespace EM.Tests.RepositoryTests
                     {
                         COMPANYID = AAA_DEMO_COMPANY_ID,
                         FIRSTNAME = "FIRSTNAME"
-                    }
+                    },
+                    OPTIONTYPECODE = "NQSO"
                 },
                 new BS__EMS_OPTION_GRANT
                 {
@@ -61,7 +62,8 @@ namespace EM.Tests.RepositoryTests
                     {
                         COMPANYID = AAA_DEMO_COMPANY_ID,
                         MIDDLENAME = "MIDDLENAME"
-                    }
+                    },
+                    OPTIONTYPECODE = "NQSO"
                 },
                 new BS__EMS_OPTION_GRANT
                 {
@@ -72,7 +74,8 @@ namespace EM.Tests.RepositoryTests
                     {
                         COMPANYID = AAA_DEMO_COMPANY_ID,
                         LASTNAME = "LASTNAME"
-                    }
+                    },
+                    OPTIONTYPECODE = "NQSO"
                 }
             });
 
