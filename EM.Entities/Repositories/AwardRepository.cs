@@ -57,6 +57,8 @@ namespace EM.Entities.Repositories
         private readonly IFieldLevelRestrictionFilterRepository _fieldLevelRestrictionFilterRepository;
         private static readonly string truths = "Y|N|true|false";
         private Expression<Func<EMS_EQUITYHOLDER, bool>> restrictionPredicate;
+        private const string AWARDTYPE_OPTION = "O";
+        private const string AWARDTYPE_AWARD = "R";
         private readonly IGrantNumberRepository _grantNumberRepository;
         private static Mutex _mutex = new Mutex(false, "Global\\MyUniqueMutex");
         public AwardRepository(
@@ -2533,7 +2535,7 @@ namespace EM.Entities.Repositories
             if (forfOverride.BeginDate.HasValue) p9.Value = forfOverride.BeginDate;
 
             context.Database.ExecuteSqlCommand(
-                "BEGIN PKG_EMS_OVERRIDES.SP_SAVE_AWD_FORF(InForfeitureExpPctID => :InForfeitureExpPctID,InAsOfDate => :InAsOfDate,InExperienceGroupID => :InExperienceGroupID,InVestingYears => :InVestingYears,InStatForfPct => :InStatForfPct,InForfeiturePct => :InForfeiturePct,InAllExpGroups => :InAllExpGroups,InAllVestingYrs => :InAllVestingYrs,InBeginDate => :InBeginDate,InAwardID => :InAwardID,InAsFiltered => :InAsFiltered,InCompanyID => :InCompanyID,InUserID => :InUserID,InVestingDate => :InVestingDate,InMetricNumber => :InMetricNumber,OutUpdateCnt => :OutUpdateCnt);END;",
+                 "BEGIN PKG_EMS_OVERRIDES.SP_SAVE_AWD_FORF(InForfeitureExpPctID => :InForfeitureExpPctID,InAsOfDate => :InAsOfDate,InExperienceGroupID => :InExperienceGroupID,InVestingYears => :InVestingYears,InStatForfPct => :InStatForfPct,InForfeiturePct => :InForfeiturePct,InAllExpGroups => :InAllExpGroups,InAllVestingYrs => :InAllVestingYrs,InBeginDate => :InBeginDate,InAwardID => :InAwardID,InAsFiltered => :InAsFiltered,InCompanyID => :InCompanyID,InUserID => :InUserID,InVestingDate => :InVestingDate,InMetricNumber => :InMetricNumber,OutUpdateCnt => :OutUpdateCnt);END;",
                 parameters);
         }
 
@@ -3856,7 +3858,7 @@ namespace EM.Entities.Repositories
 
                 predicate = predicate.And(x =>
                     (context.EMS_GRANT_TRANSFERS
-                        .Where(t => t.PARENTOPTIONID == x.GRANTID)
+                        .Where(t => t.PARENTOPTIONID == x.GRANTID && t.TRANSFERDATE <= asOfDate)
                         .Sum(t => (decimal?)t.SHARESTRANSFERRED + (decimal?)t.DIVIDENDSTRANSFERRED) ?? 0m) == searchItem);
             }
             if (filters.ContainsKey("planName") && filters["planName"].Count > 0)
@@ -4337,7 +4339,7 @@ namespace EM.Entities.Repositories
 
                 predicate = predicate.And(x =>
                     (context.EMS_GRANT_TRANSFERS
-                        .Where(t => t.PARENTAWARDID == x.RSAWARDID)
+                        .Where(t => t.PARENTAWARDID == x.RSAWARDID && t.TRANSFERDATE <= asOfDate)
                         .Sum(t => (decimal?)t.SHARESTRANSFERRED + (decimal?)t.DIVIDENDSTRANSFERRED) ?? 0m) == searchItem);
             }
             if (filters.ContainsKey("planName") && filters["planName"].Count > 0)
@@ -6131,7 +6133,7 @@ namespace EM.Entities.Repositories
                 GrantSetupCode = x.GRANTACTIONSETUPCODE,
                 GrantActionStatusCode = x.GRANTACTIONSTATUSCODE,
                 TransferOut = context.EMS_GRANT_TRANSFERS
-                       .Where(t => t.PARENTOPTIONID == x.GRANTID)
+                       .Where(t => t.PARENTOPTIONID == x.GRANTID && t.TRANSFERDATE <= asOfDate)
                        .Sum(t => (decimal?)t.SHARESTRANSFERRED + (decimal?)t.DIVIDENDSTRANSFERRED) ?? 0,
 
                 TransferIn = context.EMS_GRANT_TRANSFERS
@@ -6223,8 +6225,22 @@ namespace EM.Entities.Repositories
                 StockProvisionSuffix = context.BS__EMS_STK_OPT_PLAN_PROVISIONS.Where(a => a.STOCKOPTIONPLANID == x.STOCKOPTIONPLANID && a.OPTIONTYPECODE == x.OPTIONTYPECODE).Max(a => a.GRANTNBRSUFFIX),
                 ReturnExerciseToBroker = x.RETURNEXERCISESTOBROKERFLAG,
                 OriginalSharesGranted = x.ORIGINALSHARESGRANTED,
-                ForfeitureMethod = x.FORFEITUREMETHOD,
-
+                ForfeitureMethod = OracleFunctions.F_WRAP_GET_FORFEITUREMETHOD(
+                    (long)x.COMPANYID,
+                    x.EMS_EQUITYHOLDER.EMS_EQUITYHOLDER_LOOKUP_CATEG
+                        .Where(lc => lc.EQUITYHOLDERID == x.EMS_EQUITYHOLDER.EQUITYHOLDERID
+                                     && lc.LOOKUPCATEGORYID == (int)LookupCategory.ExperienceGroup)
+                        .OrderByDescending(lc => lc.ASOFDATE)
+                        .Select(lc => (long?)lc.BS__LOOKUP_VALUE.LOOKUPID)
+                        .FirstOrDefault() ?? 0,
+                    x.BS__EMS_COMPANY.BS__EMS_VESTING_SCHEDULE
+                        .Where(vs => vs.VESTINGSCHEDULEID == x.VESTINGSCHEDULEID)
+                        .Select(vs => vs.VESTINGYEARS)
+                        .FirstOrDefault() ?? 0,
+                    x.OPTIONTYPECODE,
+                    asOfDate,
+                    (long)x.GRANTID,
+                    AWARDTYPE_OPTION),
                 //this properties is only for pnq and is used only for pnq vesting tab under administration -> transaction -> pnq vesting events
                 VestDate = loadVestDateForPnq ? context.BS__EMS_VESTING_SCHED_SEGMENTS.Where(a => a.VESTINGSCHEDULEID == x.VESTINGSCHEDULEID && a.DATEPERFORMANCEFACTORAPPLIED.HasValue && a.ASOFDATE == context.BS__EMS_VESTING_SCHED_SEGMENTS.Where(b => b.VESTINGSCHEDULEID == a.VESTINGSCHEDULEID).Max(b => b.ASOFDATE)).Max(a => a.VESTDATE) : null
             }).Sort(sortColumn, sortDescending);
@@ -6358,7 +6374,7 @@ namespace EM.Entities.Repositories
                 award.EquityHolder.EquityHolderCompanyInfo.HireDate = entity.EquityHolder.HireDate?.Date;
                 award.EquityHolder.EquityHolderCompanyInfo.Status = translator.TranslateEquityHolderStatus(entity.EquityHolder.StatusCode ?? "A");
                 award.IsPerformanceHybridEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.PerformanceHybridModel, companyId).Enabled;
-                award.ForfeitureMethod = accountingTranslator.TranslateForfeitureMethod(entity.ForfeitureMethod);
+                 award.ForfeitureMethod = accountingTranslator.TranslateForfeitureMethodFromDescription(entity.ForfeitureMethod);
 
                 // commenting out the Tax ID as this is not being used in the UI
                 //string taxid = context.Database.SqlQuery<string>("SELECT DECRYPT(TAXID) FROM EMS_EQUITYHOLDER WHERE EQUITYHOLDERID = :EQUITYHOLDERID", award.EquityHolder.Id).FirstOrDefault();
@@ -7183,7 +7199,7 @@ namespace EM.Entities.Repositories
                 SpecialInstructionsCode = x.SPECIALINSTRUCTIONSCODE,
                 GrantActionStatusCode = x.GRANTACTIONSTATUSCODE,
                 TransferOut = context.EMS_GRANT_TRANSFERS
-                       .Where(t => t.PARENTAWARDID == x.RSAWARDID)
+                       .Where(t => t.PARENTAWARDID == x.RSAWARDID && t.TRANSFERDATE <= asOfDate)
                        .Sum(t => (decimal?)t.SHARESTRANSFERRED + (decimal?)t.DIVIDENDSTRANSFERRED) ?? 0,
 
                 TransferIn = context.EMS_GRANT_TRANSFERS
@@ -7307,7 +7323,22 @@ namespace EM.Entities.Repositories
                 x.BS__EMS_STOCK_OPTION_PLAN.GRANTNBRSUFFIX,
                 StockProvisionPrefix = context.BS__EMS_STK_OPT_PLAN_PROVISIONS.Where(a => a.STOCKOPTIONPLANID == x.STOCKOPTIONPLANID && a.OPTIONTYPECODE == x.RESTRICTEDSTOCKTYPECODE).Max(a => a.GRANTNBRPREFIX),
                 StockProvisionSuffix = context.BS__EMS_STK_OPT_PLAN_PROVISIONS.Where(a => a.STOCKOPTIONPLANID == x.STOCKOPTIONPLANID && a.OPTIONTYPECODE == x.RESTRICTEDSTOCKTYPECODE).Max(a => a.GRANTNBRSUFFIX),
-                ForfeitureMethod = x.FORFEITUREMETHOD
+                ForfeitureMethod = OracleFunctions.F_WRAP_GET_FORFEITUREMETHOD(
+                    (long)x.COMPANYID,
+                     x.EMS_EQUITYHOLDER.EMS_EQUITYHOLDER_LOOKUP_CATEG
+                        .Where(lc => lc.EQUITYHOLDERID == x.EMS_EQUITYHOLDER.EQUITYHOLDERID
+                                     && lc.LOOKUPCATEGORYID == (int)LookupCategory.ExperienceGroup)
+                        .OrderByDescending(lc => lc.ASOFDATE)
+                        .Select(lc => (long?)lc.BS__LOOKUP_VALUE.LOOKUPID)
+                        .FirstOrDefault() ?? 0,
+                     x.BS__EMS_COMPANY.BS__EMS_VESTING_SCHEDULE
+                        .Where(vs => vs.VESTINGSCHEDULEID == x.VESTINGSCHEDULEID)
+                        .Select(vs => vs.VESTINGYEARS)
+                        .FirstOrDefault() ?? 0,
+                    x.RESTRICTEDSTOCKTYPECODE,
+                    asOfDate,
+                    (long)x.RSAWARDID,
+                    AWARDTYPE_AWARD),
             }).Sort(sortColumn, sortDescending);
 
             var awards = new List<T>();
@@ -7448,7 +7479,7 @@ namespace EM.Entities.Repositories
 
                 award.TaxGroup = entity.TaxGroup?.VALUE;
                 award.IsPerformanceHybridEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.PerformanceHybridModel, companyId).Enabled;
-                award.ForfeitureMethod = accountingTranslator.TranslateForfeitureMethod(entity.ForfeitureMethod);
+                award.ForfeitureMethod = accountingTranslator.TranslateForfeitureMethodFromDescription(entity.ForfeitureMethod);
 
                 if (award is ISupportsDEU)
                 {
@@ -8215,7 +8246,7 @@ namespace EM.Entities.Repositories
                     StockExchangeCurrency = x.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY,
                     SharesGranted = x.SHARESGRANTED.Value,
                     TransferOut = context.EMS_GRANT_TRANSFERS
-                       .Where(t => t.PARENTOPTIONID == x.GRANTID)
+                       .Where(t => t.PARENTOPTIONID == x.GRANTID && t.TRANSFERDATE <= asOfDate)
                        .Sum(t => (decimal?)t.SHARESTRANSFERRED + (decimal?)t.DIVIDENDSTRANSFERRED) ?? 0,
 
                     TransferIn = context.EMS_GRANT_TRANSFERS
@@ -8349,9 +8380,9 @@ namespace EM.Entities.Repositories
                 StockExchangeCurrency = x.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY,
                 SharesGranted = x.SHARESORUNITSISSUED,
                 TransferOut = context.EMS_GRANT_TRANSFERS
-                       .Where(t => t.PARENTAWARDID == x.RSAWARDID)
+                       .Where(t => t.PARENTAWARDID == x.RSAWARDID && t.TRANSFERDATE <= asOfDate)
                        .Sum(t => (decimal?)t.SHARESTRANSFERRED + (decimal?)t.DIVIDENDSTRANSFERRED) ?? 0,
-                SharesTransferOut = x.EMS_GRANT_TRANSFERS.Sum(t => (decimal?)t.SHARESTRANSFERRED) ?? 0,
+                SharesTransferOut = x.EMS_GRANT_TRANSFERS.Where(t => t.TRANSFERDATE <= asOfDate).Sum(t => (decimal?)t.SHARESTRANSFERRED) ?? 0,
                 TransferIn = context.EMS_GRANT_TRANSFERS
                         .Where(t => t.AWARDID == x.RSAWARDID)
                         .Sum(t => (decimal?)t.SHARESTRANSFERRED + (decimal?)t.DIVIDENDSTRANSFERRED) ?? 0,
@@ -8753,6 +8784,34 @@ namespace EM.Entities.Repositories
             }
 
             return perfSegs;
+        }
+
+        [Trace]
+        public List<PerformanceMetricSegment> GetHybridMetrices(int companyId)
+        {
+
+            var metricSegments = new List<PerformanceMetricSegment>();
+
+            var perfCycleIds = context.EMS_PERF_SCHEDULES
+                .Where(p => p.HYBRIDMODEL == "N" && p.APPLYTOHYBRIDMODEL == "Y" && p.COMPANYID == companyId)
+                .Select(p => p.PERFSCHEDULEID)
+                .ToList();
+
+            var metrices = context.EMS_PERF_SEGMENT_METRICS
+                .Where(m => perfCycleIds.Contains(m.PERFSCHEDULEID))
+                .Select(m => new PerformanceMetricSegment
+                {
+                    MetricNumber = (int)m.UNIQUEMETRICID,
+                    MetricName = m.METRICNAME,
+                    Id = (int)m.SEGMENTMETRICID,
+                    PerformanceScheduleId = m.PERFSCHEDULEID
+                })
+                .ToList();
+
+            metricSegments.AddRange(metrices);
+
+            return metricSegments;
+
         }
 
         [Trace]
@@ -10720,7 +10779,7 @@ namespace EM.Entities.Repositories
                         var award = context.EMS_RS_AWARDS.FirstOrDefault(a => a.RSAWARDID == processedEvent.AwardId && a.COMPANYID == companyId);
                         if (award != null)
                         {
-                            saveResult = RestPerformanceRestrictedAwardBankingEvent(companyId, userId, award, processedEvent.Id);
+                            saveResult = RestPerformanceRestrictedAwardBankingEvent(companyId, userId, award, processedEvent.Id, processedEvent.AwardType);
                             if (saveResult.Value.Any())
                             {
                                 if (!result.ProcessingRestrictedAwardErrors.ContainsKey(award.AWARDNUMBER))
@@ -10757,15 +10816,19 @@ namespace EM.Entities.Repositories
         /// <param name="segmentMetricId"></param>
         /// <returns></returns>
         [Trace]
-        private KeyValuePair<string, List<string>> RestPerformanceRestrictedAwardBankingEvent(int companyId, int userId, EMS_RS_AWARD award, int segmentMetricId)
+        private KeyValuePair<string, List<string>> RestPerformanceRestrictedAwardBankingEvent(int companyId, int userId, EMS_RS_AWARD award, int segmentMetricId, AwardType awardType)
         {
             var result = new KeyValuePair<string, List<string>>(award.AWARDNUMBER, new List<string>());
+
+            bool isPerformanceHybridEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.PerformanceHybridModel, companyId).Enabled;            
 
             var banking =
                 context.EMS_RS_AWARD_BANKING.FirstOrDefault(
                     a => a.RSAWARDID == award.RSAWARDID && a.SEGMENTMETRICID == segmentMetricId);
 
             if (banking == null) return result;
+
+            var vestDate = banking.VESTDATE;
 
             var invalidBankingCycles =
                 context.EMS_RS_AWARD_BANKING.Where(
@@ -10811,6 +10874,37 @@ namespace EM.Entities.Repositories
                         end;";
 
             context.Database.ExecuteSqlCommand(sql, parameters);
+
+            if (awardType == AwardType.PSUH && isPerformanceHybridEnabled)
+            {
+                var vestingScheduleIds = (from de in context.EMS_DIV_EQUIVALENTS
+                                          join rs in context.EMS_RS_AWARDS on de.RSAWARDID equals rs.RSAWARDID
+                                          join seg in context.BS__EMS_VESTING_SCHED_SEGMENTS on de.VESTINGSCHEDULEID equals seg.VESTINGSCHEDULEID
+                                          where de.ISINPREVIEW == "N" && de.RSAWARDID == award.RSAWARDID
+                                          select seg.VESTINGSCHEDULEID).Distinct();
+              
+                try
+                {
+                    foreach (var id in vestingScheduleIds)
+                    {
+                        var bankingSegment = context.BS__EMS_VESTING_SCHED_SEGMENTS.Where(x =>
+                           x.BS__EMS_VESTING_SCHEDULE.VESTINGSCHEDULEID == id
+                           && x.VESTDATE == vestDate).FirstOrDefault();
+                        
+                        if (bankingSegment != null)
+                        {
+                            bankingSegment.PERFORMANCEFACTOR = 100;
+                            bankingSegment.LASTMODDATETIME = DateTime.Now;
+                            bankingSegment.LASTMODUSERID = userId;
+                            context.SaveChanges();
+                        }
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Log.Error(ex, "Error while saving data to BS__EMS_VESTING_SCHED_SEGMENTS table.");
+                }                
+            }
 
             return result;
         }

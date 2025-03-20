@@ -19,6 +19,6 @@ namespace EM.BusinessLogic.BulkAccountingUpdate.Override.GrantInfoOverride
         public DateTime? AccountingCreateDate { get; set; }
         public ExpenseStartType? ExpenseStartType { get; set; }
         public AmortizationMethod? AmortizationMethod { get; set; }
-        public ForfeitureMethod ForfeitureMethod { get; set; }
+        public ForfeitureMethod? ForfeitureMethod { get; set; }
     }
 }

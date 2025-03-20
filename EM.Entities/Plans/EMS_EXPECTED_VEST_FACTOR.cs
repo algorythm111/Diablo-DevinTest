@@ -49,6 +49,8 @@ namespace EM.Entities.Plans
 
         public decimal? METRIC { get; set; }
 
+        public decimal? PERFSCHEDULEID { get; set; }
+
         public virtual ICollection<EMS_EVF_EQUITYHOLDER_ATTRIBUTE_MAPPING> EMS_EVF_EQUITYHOLDER_ATTRIBUTE_MAPPING { get; set; }
 
         public virtual BS__EMS_COMPANY BS__EMS_COMPANY { get; set; }

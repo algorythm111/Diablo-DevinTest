@@ -169,7 +169,7 @@
                     this.uiAlertsService.createErrorAlert(e);
                 } finally {
                     this.utilitiesMainSvc.isInitialized.intialized = true;
-                    this.$scope.$apply();
+                    await this.$scope.$applyAsync();
                 }
             }, 0);
         }
@@ -199,7 +199,7 @@
             }
 
             // Validate File Name Template
-            if (!this.validateFileNameTemplate()) {
+            if (!this.fileNameTemplate || !this.validateFileNameTemplate()) {
                 errorMessages.push('File Name Template must include a name and an extension');
             }
 

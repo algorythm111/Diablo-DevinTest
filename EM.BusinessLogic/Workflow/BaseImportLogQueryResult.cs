@@ -15,5 +15,6 @@ namespace EM.BusinessLogic.Workflow
         public decimal? RecordsRejected { get; set; }
         public decimal? TotalErrors { get; set; }
         public string ErrorTypes { get; set; }
+        public string Comments { get; set; }
     }
 }

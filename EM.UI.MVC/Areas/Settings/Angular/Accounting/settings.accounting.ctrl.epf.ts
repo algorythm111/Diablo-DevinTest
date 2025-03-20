@@ -9,6 +9,12 @@
 
         $scope.forms = {};
 
+        const AWARDTYPE_PSSH = 'PSSH';
+        const AWARDTYPE_PSUH = 'PSUH';
+        const AWARDTYPE_CPSUH = 'CPSUH';
+        const PERF_CYCLE_FIELDNAME = 'perfCycleName';
+        const VESTING_DATE_FIELDNAME = 'vestingDate';
+
         var vm = this;
         vm.selectedExpectedPerformanceFactors = [];
         vm.isInitialized = false;
@@ -16,7 +22,17 @@
         vm.filterPopupTitle = "Participant Attributes";
         vm.accountingOptions = {};
         vm.planList = [];
+        vm.perfCycles = [];
+        vm.metrices = [];
         vm.isPerformanceHybridEnabled = $localStorage.userProfileLocal.enabledHybridModel;
+
+        accountingSvc.getPerfCycles().then(res => {
+            vm.perfCycles = res.data.filter(p => p.applyToHybridModel);
+        });
+
+        vm.getPerfCyclesForEdit = (rowEntity, colDef) => (rowEntity.awardType == 'PSSH' || rowEntity.awardType == 'PSUH' || rowEntity.awardType == 'CPSUH') ? vm.perfCycles : null;
+        vm.getMetricesForEdit = (rowEntity, colDef) => accountingSvc.hybridMetrices.filter(m => m.performanceScheduleId == rowEntity.perfCycle);
+       
 
         vm.isTabReadOnly = () => {
             return accountingSvc.accessRestrictionConfigurations.readonlyGroups.includes(AccessRestrictionGroupComponents.AccountingPerformanceSettings);
@@ -51,15 +67,48 @@
             return vm.accountingOptions.grantPackageCodes;
         }
 
-        vm.awardTypes = [
-            { id: 'PNQ', value: 'PNQ' },
-            { id: 'PSS', value: 'PSS' },
-            { id: 'PSU', value: 'PSU' },
-            { id: 'CPSU', value: 'CPSU' }
-        ];
+        vm.awardTypes = [];
+
+        if (vm.isPerformanceHybridEnabled) {
+
+            vm.awardTypes.push(...[
+                { id: 'PSSM', value: 'PSSM' },
+                { id: 'PSSH', value: 'PSSH' },
+                { id: 'PSUM', value: 'PSUM' },
+                { id: 'PSUH', value: 'PSUH' },
+                { id: 'CPSUM', value: 'CPSUM' },
+                { id: 'CPSUH', value: 'CPSUH' }
+            ]);
+
+        } else {
+
+            vm.awardTypes.push(...[
+                { id: 'PSS', value: 'PSS' },
+                { id: 'PSU', value: 'PSU' },
+                { id: 'CPSU', value: 'CPSU' }
+            ]);
+
+        }
+
+        vm.awardTypes.push({ id: 'PNQ', value: 'PNQ' });
 
         if (accountingSvc.showPIU) {
             vm.awardTypes.push({ id: 'PIU', value: 'PIU' });
+        }
+
+        vm.perfCycleChange = () => {
+
+            $scope.forms.epfForm.perfCycle.$setDirty();
+
+            vm.metrices = [];
+            accountingSvc.getPerfCycleById(vm.epf.perfCycle).then(res => {
+                vm.metrices = res.performanceCycleSegments.at(-1).performanceMetricSegments;
+            });
+
+        }
+
+        vm.isHybridAwardSelected = () => {
+            return vm.epf.awardType == AWARDTYPE_PSSH || vm.epf.awardType == AWARDTYPE_PSUH || vm.epf.awardType == AWARDTYPE_CPSUH;
         }
 
         vm.dirFunctionExporter = {};
@@ -129,7 +178,32 @@
                         '</form>' +
                         '</div>'
                 },
-                { field: 'metricNumber', displayName: 'Metric Number', enableColumnMenu: false, enableCellEdit: vm.safeForReadOnly, width: 130, type: 'number' }
+                {
+                    field: 'perfCycleName', displayName: 'Performance Cycle', enableColumnMenu: false, enableCellEdit: vm.safeForReadOnly, width: 130, type: 'text',
+                    editableCellTemplate: "<div>" +
+                        "<form name=\"inputForm\">" +
+                        "<select ng-class=\"'colt' + col.uid\" ui-grid-edit-dropdown ng-model=\"row.entity.perfCycle\" ng-change=\"MODEL_COL_FIELD = row.entity.perfCycle\" " +
+                        "ng-options=\"field.id as field.cycleScheduleName CUSTOM_FILTERS " +
+                        "for field in editDropdownOptionsArray\">" +
+                        "<option value=\"\"></option>" +
+                        "</select>" +
+                        "</form>" +
+                        "</div>",
+                    editDropdownOptionsFunction: vm.getPerfCyclesForEdit
+                },
+                {
+                    field: 'metricName', displayName: 'Metric Name', enableColumnMenu: false, enableCellEdit: vm.safeForReadOnly, width: 130, type: 'text',
+                    editableCellTemplate: "<div>" +
+                        "<form name=\"inputForm\">" +
+                        "<select ng-class=\"'colt' + col.uid\" ui-grid-edit-dropdown ng-model=\"row.entity.metricId\" ng-change=\"MODEL_COL_FIELD = row.entity.metricId\" " +
+                        "ng-options=\"field.id as field.metricNumber+' - '+field.metricName CUSTOM_FILTERS " +
+                        "for field in editDropdownOptionsArray\">" +
+                        "<option value=\"\"></option>" +
+                        "</select>" +
+                        "</form>" +
+                        "</div>",
+                    editDropdownOptionsFunction: vm.getMetricesForEdit
+                }
             );
         }
 
@@ -147,7 +221,7 @@
                          <span class="glyphicon glyphicon-eye-open" aria-hidden="true"></span>
                     </button>`,
                 enableFiltering: false,
-                visible:false
+                visible: false
             }
         );
 
@@ -292,6 +366,11 @@
             vm.isInitialized = false;
             var activeForm = $scope.forms.epfForm;
 
+            if (!vm.isHybridAwardSelected()) {
+                vm.epf.perfCycle = null;
+                vm.epf.metricId = null;
+            }
+
             // validation
             if (activeForm.$invalid) {
 
@@ -323,14 +402,26 @@
 
         vm.saveChangesFn = function (rowEntity, oldValue, colDef) {
             uiAlertsService.clearAlerts();
-            if ((rowEntity.metricNumber !== undefined && rowEntity.metricNumber !== null) && (!Number.isInteger(rowEntity.metricNumber) || rowEntity.metricNumber < 0 || rowEntity.metricNumber > 99)) {
-                uiAlertsService.createErrorAlert("Metric Number must be an integer between 0 and 99 or left empty.");
-                vm.isInitialized = false;
-                vm.reloadData();
-                return;
-            }
             uiAlertsService.createSavingAlert();
             vm.isInitialized = false;
+
+            if (rowEntity.awardType != AWARDTYPE_PSSH && rowEntity.awardType != AWARDTYPE_PSUH && rowEntity.awardType != AWARDTYPE_CPSUH) {
+                rowEntity.perfCycle = null;
+                rowEntity.metricId = null;
+            }
+
+            if (colDef.field == PERF_CYCLE_FIELDNAME) {
+                rowEntity.metricId = null;
+            }
+
+            if (colDef.field == VESTING_DATE_FIELDNAME && rowEntity.perfCycle && !rowEntity.vestingDate) {
+                uiAlertsService.clearAlerts();
+                rowEntity.vestingDate = oldValue;
+                uiAlertsService.createErrorAlert("Vesting Date is required, if Performance Cycle is selected");
+                vm.isInitialized = true;
+                return;
+            }
+
             var savePromise = accountingSvc.updateExpectedPerformanceFactorPromise(rowEntity);
             savePromise.then(function (result) {
                 if (result.successful) {

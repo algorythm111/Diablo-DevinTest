@@ -1,4 +1,6 @@
-﻿namespace EM.DTO.Plans.Enums
+﻿using System.ComponentModel;
+
+namespace EM.DTO.Plans.Enums
 {
     /// <summary>
     /// Represent Cancellation Expense Treatment at Plan level.
@@ -6,6 +8,8 @@
     public enum CancellationExpenseTreatment
     {
         Accelerate,
-        Reverse
+        Reverse,
+        [Description("Continue to Expense")]
+        ContinuetoExpense
     }
 }

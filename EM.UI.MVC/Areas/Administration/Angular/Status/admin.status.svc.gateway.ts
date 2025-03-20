@@ -386,15 +386,6 @@
             return fileTypesListResource.set(layout).$promise;
         }
 
-        me.deleteCustomImportLayout = function (layoutId) {
-            var resource = gatewaySvc.createResourceWithParams('/em/api/customimport/layout/:cImpLayoutId', { cImpLayoutId: layoutId });
-            return resource.delete().$promise;
-        }
-
-        me.updateConnectorCompanyFileName = function (connectorCompanyFileId, fileNameTemplate) {
-            var resource = gatewaySvc.createResourceWithParams('/em/api/customimport/connectorCompanyFileName/:connectorCompanyFileId', { connectorCompanyFileId: connectorCompanyFileId });
-            return resource.set(JSON.stringify(fileNameTemplate)).$promise;
-        }
         // End Custom Imports
 
         // ESPP NextGen

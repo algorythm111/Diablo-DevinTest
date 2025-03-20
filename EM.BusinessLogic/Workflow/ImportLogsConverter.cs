@@ -24,7 +24,8 @@ namespace EM.BusinessLogic.Workflow
                 UploadedBy = importStatusQueryLog.UploadedBy,
                 Status = importStatusQueryLog.Status,
                 IsCustomImportFile = importStatusQueryLog.IsCustomImportFile,
-                ErrorTypes = importStatusQueryLog.ErrorTypes
+                ErrorTypes = importStatusQueryLog.ErrorTypes,
+                Comments = importStatusQueryLog.Comments
             };
         }
 
@@ -48,7 +49,8 @@ namespace EM.BusinessLogic.Workflow
                 RecordsRejected = importRunQueryLog.RecordsRejected.ToInt(),
                 TotalErrors = importRunQueryLog.TotalErrors.ToInt(),
                 Source = importRunQueryLog.Source,
-                ErrorTypes = importRunQueryLog.ErrorTypes
+                ErrorTypes = importRunQueryLog.ErrorTypes,
+                Comments = importRunQueryLog.Comments
             };
         }
         public static List<ImportRunLog> ConvertToRunLogs(IEnumerable<ImportRunLogQueryResult> importRunQueryLogs)

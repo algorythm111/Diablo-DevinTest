@@ -30,7 +30,7 @@
             { field: 'stateOrProvince', displayName: 'State/Province', visible: true },
             { field: 'district', displayName: 'District/Region', visible: true },
             { field: 'city', displayName: 'City', visible: true },
-            { field: 'applyTo', displayName: 'Apply To', visible: true },
+            { field: 'applyTo', displayName: 'Apply To', visible: true }, 
             {
                 field: 'taxItemEffectiveDate',
                 displayName: 'Effective Date',
@@ -67,6 +67,15 @@
             filterCellFiltered: true,
         };
 
+        public defaultTaxResidualItem = {
+            field: 'defaultTaxResidualItem',
+            displayName: 'Default Tax Residual Item',
+            visible: false,
+            cellFilter: "pluck:'value' | join",
+            cellTooltip: true,
+            filterCellFiltered: true,
+        };
+
         static readonly $inject = [
             "$confirm",
             "$q",
@@ -88,8 +97,10 @@
         ) {
             this.uiAlertsService.clearAlerts();
             this.utilitiesMainSvc.isInitialized.intialized = true;
-            if (this.$localStorage.userProfileLocal.enabledTaxGroup)
+            if (this.$localStorage.userProfileLocal.enabledTaxGroup) {
                 this.columnDefs.push(this.taxGroupColumn);
+                this.columnDefs.push(this.defaultTaxResidualItem);
+            }
         }
 
         viewDetail = (rowEntity: TaxItem) => {

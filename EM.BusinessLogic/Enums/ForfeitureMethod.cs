@@ -1,4 +1,6 @@
-﻿namespace EM.BusinessLogic.Enums
+﻿using System.ComponentModel;
+
+namespace EM.BusinessLogic.Enums
 {
     public enum ForfeitureMethod
     {

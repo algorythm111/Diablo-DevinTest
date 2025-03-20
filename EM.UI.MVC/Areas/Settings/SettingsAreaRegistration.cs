@@ -32,6 +32,9 @@ namespace EM.UI.MVC.Areas.Settings
 
                 .IncludeDirectory("~/Areas/Administration/Angular/DocumentManagement/Recipients", "*.js")
 
+                .Include("~/Areas/Administration/Angular/Status/admin.status.module.js")
+                .IncludeDirectory("~/Areas/Administration/Angular/Status", "*.js", true)
+
                 .Include("~/Areas/Settings/Angular/Plans/settings.plans.module.js")
                 .IncludeDirectory("~/Areas/Settings/Angular/Plans", "*.js", true)
                 .Include("~/Areas/Settings/Angular/ESPP Plans/settings.esppplans.module.js")
