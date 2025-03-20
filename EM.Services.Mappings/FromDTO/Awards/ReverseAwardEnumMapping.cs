@@ -218,6 +218,20 @@ namespace EM.Services.Mappings.FromDTO.Awards
             }
             return null;
         }
+        /// <summary>
+        /// Mpas from Expense Treatment
+        /// </summary>
+        /// <param name="expenseTreatment"></param>
+        /// <returns></returns>
+        [Trace]
+        public static ExpenseTreatment? MapExpenseTreatment(string expenseTreatment)
+        {
+            if (!string.IsNullOrWhiteSpace(expenseTreatment))
+            {
+                return expenseTreatment.GetValueFromDescription<ExpenseTreatment>();
+            }
+            return null;
+        }
 
         /// <summary>
         /// Map Vest Frequency string to Vest Frequency enum
