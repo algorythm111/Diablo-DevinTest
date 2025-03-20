@@ -10,11 +10,12 @@
 
         columnDefs: uiGrid.IColumnDef[] = [
             {
-                field: 'terminationReasonText',
+                field: 'terminationReason.value',
                 displayName: 'Termination Reason',
                 visible: true,
                 filterCellFiltered: true,
                 cellTooltip: true,
+                cellFilter: "suffix:this.row.entity.terminationReason.description:' - '",
             },
             {
                 field: 'plans',
@@ -121,7 +122,6 @@
             data.forEach(r => {
                 r.qualification = this.normalizeQualification(r);
                 r.terminationAction = this.normalizeAction(r);
-                r.terminationReasonText = `${r.terminationReason.value} - ${r.terminationReason.description}`;
                 r.id = `${r.id}/${r.qualification?.id || 0}`;
             });
 
