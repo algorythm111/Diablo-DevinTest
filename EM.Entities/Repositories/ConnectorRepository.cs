@@ -894,8 +894,6 @@ namespace EM.Entities.Repositories
 
             var entities = context.EMS_CONNECTOR_COMPANY_FILES.AsExpandable().Where(predicate);
 
-            var temp = entities.ToList();
-
             var results = new Dictionary<int, string>();
             foreach (var entity in entities)
             {
