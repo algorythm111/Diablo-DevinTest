@@ -33,12 +33,7 @@
                 }
             }
 
-            if(defaultRoute === '') {
-                window.location.href = "/em/error/unauthorized";
-            }
-            else {
-                $urlRouterProvider.when("", defaultRoute);
-            }
+            $urlRouterProvider.when("", defaultRoute);
         }
 
         $stateProvider.state("AccountingSetup", {
