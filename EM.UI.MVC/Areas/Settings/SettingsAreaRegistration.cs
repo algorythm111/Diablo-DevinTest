@@ -32,8 +32,6 @@ namespace EM.UI.MVC.Areas.Settings
 
                 .IncludeDirectory("~/Areas/Administration/Angular/DocumentManagement/Recipients", "*.js")
 
-                .Include("~/Areas/Administration/Angular/Status/admin.status.module.js")
-                .IncludeDirectory("~/Areas/Administration/Angular/Status", "*.js", true)
 
                 .Include("~/Areas/Settings/Angular/Plans/settings.plans.module.js")
                 .IncludeDirectory("~/Areas/Settings/Angular/Plans", "*.js", true)
@@ -80,6 +78,8 @@ namespace EM.UI.MVC.Areas.Settings
 
                 .Include("~/Areas/Settings/Angular/BulkAccountingUpdate/settings.bulkaccounting.module.js")
                 .IncludeDirectory("~/Areas/Settings/Angular/BulkAccountingUpdate", "*.js", true)
+
+                .Include("~/Areas/Administration/Angular/Status/admin.status.ctrl.modifycimplayout.js")
 
             );
 

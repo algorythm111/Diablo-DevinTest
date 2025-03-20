@@ -195,7 +195,11 @@
                     '<div class="ui-grid-cell-contents" ng-class="row.entity.recordsReadFromFile != row.entity.recordsUploaded ? \'certent-color\' : \'cursor-default\'"><span>{{row.entity.totalErrors}}</span></div>'
             },
             { field: 'duration', displayName: 'DURATION', visible: true, minWidth: 250 },
-            { field: 'uploadedBy', displayName: 'UPLOADED BY', visible: true, minWidth: 250 }
+            { field: 'uploadedBy', displayName: 'UPLOADED BY', visible: true, minWidth: 250 },
+            {
+                field: 'comments', displayName: 'MESSAGE', visible: true, minWidth: 700, cellTemplate:
+                    '<div class="ui-grid-cell-contents" title="{{row.entity.message}}"><a href="" ng-if="row.entity.hasErrors">{{row.entity.comments}} &nbsp;&nbsp; <b class="color-red">See Validation Log</b></a><span ng-if="!row.entity.hasErrors">{{row.entity.comments}}</span></div>'
+            }
         ];
 
         // this function will be called if any of the above columnDefs define onClick as true

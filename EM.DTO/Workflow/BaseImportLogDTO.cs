@@ -16,5 +16,6 @@ namespace EM.DTO.Workflow
         public int TotalErrors { get; set; }
         public string ErrorTypes { get; set; }
         public TimeSpan Duration { get; set; }
+        public string Comments { get; set; }
     }
 }

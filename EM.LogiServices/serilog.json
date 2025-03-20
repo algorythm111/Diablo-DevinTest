@@ -1,0 +1,140 @@
+{
+  "Serilog": {
+    "Using": [
+      "Serilog",
+      "Serilog.Sinks.File",
+      "Serilog.Sinks.Elasticsearch",
+      "Serilog.Sinks.ApplicationInsights",
+      "Serilog.Filters.Expressions",
+      "Certent.EM.Logging.Abstractions",
+      "Certent.EM.Logging.Oracle",
+      "Certent.EM.Logging.Standard",
+      "Serilog.Sinks.Datadog.Logs"
+    ],
+    "MinimumLevel": "Debug",
+    "Properties": {
+      "EnvironmentName": "<<EnvironmentName>>",
+      "ApplicationName": "<<AppName>>"
+    },
+    "Enrich": [
+      {
+        "Name": "WithMachineName"
+      },
+      {
+        "Name": "FromLogContext"
+      },
+      {
+        "Name": "WithNewRelicLogsInContext"
+      }
+    ],
+    "WriteTo": [
+      {
+        "Name": "StandardizeSink",
+        "Args": {
+          "allowPii": false,
+          "allowGeneral": true,
+          "configureSink": [
+            {
+              "Name": "File",
+              "Args": {
+                "path": "./logs/<<APPNAME>>-.log",
+                "rollingInterval": "Day",
+                "fileSizeLimitBytes": 1024000,
+                "rollOnFileSizeLimit": true,
+                "retainedFileCountLimit": 10,
+                "formatter": "Serilog.Formatting.Json.JsonFormatter, Serilog",
+                "restrictedToMinimumLevel": "Error"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "Name": "StandardizeSink",
+        "Args": {
+          "allowPii": true,
+          "allowGeneral": false,
+          "configureSink": [
+            {
+              "Name": "Oracle",
+              "Args": {
+                "connectionString": "[[DB_CONNECTIONSTRING_ORACLECONTEXT]]",
+                "restrictedToMinimumLevel": "Error"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "Name": "StandardizeSink",
+        "Args": {
+          "allowPii": false,
+          "allowGeneral": true,
+          "configureSink": [
+            {
+              "Name": "Elasticsearch",
+              "Args": {
+                "nodeUris": "http://logs.certent.com:9200",
+                "indexFormat": "<<ElasticsearchIndexFormat>>.eng",
+                "emitEventFailure": "WriteToSelfLog",
+                "autoRegisterTemplate": false,
+                "autoRegisterTemplateVersion": "ESv7",
+                "customFormatter": {
+                  "$type": "Serilog.Formatting.Elasticsearch.ExceptionAsObjectJsonFormatter, Serilog.Formatting.Elasticsearch",
+                  "renderMessage": true
+                },
+                "restrictedToMinimumLevel": "Debug"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "Name": "StandardizeSink",
+        "Args": {
+          "allowPii": false,
+          "allowGeneral": true,
+          "configureSink": [
+            {
+              "Name": "ApplicationInsights",
+              "Args": {
+                "connectionString": "",
+                "telemetryConverter": "Certent.EM.Logging.Standard.ApplicationInsights.StandardTelemetryConverter, Certent.EM.Logging.Standard",
+                "restrictedToMinimumLevel": "Debug"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "Name": "StandardizeSink",
+        "Args": {
+          "allowPii": false,
+          "allowGeneral": true,
+          "configureSink": [
+            {
+              "Name": "DatadogLogs",
+              "Args": {
+                "apiKey": "INSERT_API_KEY",
+                "source": "<<AppName>>",
+                "service": "<<AppName>>",
+                "host": "<<EnvironmentName>>",
+                "restrictedToMinimumLevel": "Debug",
+                "configuration": {
+                  "url": "intake.logs.datadoghq.com",
+                  "port": 443,
+                  "useSSL": true,
+                  "useTCP": true
+                }
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "AppSettings": {
+      "EnvironmentName": "<<EnvironmentName>>",
+      "AppName": "<<AppName>>"
+    }
+  }
+}

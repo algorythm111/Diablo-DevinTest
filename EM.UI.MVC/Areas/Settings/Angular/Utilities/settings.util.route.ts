@@ -3,11 +3,36 @@
     angular
         .module('settings.util')
         .config(routeConfig);
+    
+    const routeMapping = [
+        { url: 'UserAccounts', route: 'SETTINGS.UTILITIES.USERACCOUNTS'},
+        { url: 'LookupTables', route: 'SETTINGS.UTILITIES.LOOKUPTABLES'},
+        { url: 'TaxItems', route: 'SETTINGS.UTILITIES.TAXITEMS'},
+        { url: 'VestingSchedules', route: 'SETTINGS.UTILITIES.VESTINGSCHEDULES'},
+        { url: 'PerformanceCycles', route: 'SETTINGS.UTILITIES.PERFORMANCECYCLES'},
+        { url: 'Dividends', route: 'SETTINGS.UTILITIES.DIVIDENDS'},
+        { url: 'ForeignExchangeRates', route: 'SETTINGS.UTILITIES.FOREIGNEXCHANGERATES'},
+        { url: 'RetirementEligibility', route: 'SETTINGS.UTILITIES.RETIREMENTELIGIBILITY'},
+        { url: 'ParticipantAttribute', route: 'SETTINGS.UTILITIES.PARTICIPANTATTRIBUTE'},
+        { url: 'GrantAttribute', route: 'SETTINGS.UTILITIES.GRANTATTRIBUTE'},
+        { url: 'ImporterTemplates', route: 'SETTINGS.UTILITIES.IMPORTERTEMPLATES'},
+        { url: 'CustomImport', route: 'SETTINGS.UTILITIES.CUSTOMIMPORT'},
+        { url: 'UserGroups', route: 'SETTINGS.UTILITIES.USERGROUPS'},
+        { url: 'Termination', route: 'SETTINGS.UTILITIES.TERMINATION'}
+    ];
 
     routeConfig.$inject = ["$stateProvider", "$urlRouterProvider"];
     function routeConfig($stateProvider, $urlRouterProvider) {
+        var localStorageProfile = JSON.parse(window.localStorage["ngStorage-userProfileLocal"]);
 
         // default route
+        let defaultRoute: string = '';
+        for (let x of routeMapping) {
+            if (localStorageProfile && localStorageProfile.accessibleMenus.indexOf(x.route) > -1) {
+                defaultRoute = x.url;
+                break;  // This will exit the loop once defaultRoute is set
+            }
+        }
         //ESPP role only has the Look up Table & Importer template tabs
         //EM test drive goes to lookup tables by default
         if (userProfile.roleId === 23 || userProfile.roleId === 550793 || userProfile.roleId === 550794 || userProfile.roleId === 30701) {
@@ -17,7 +42,7 @@
             $urlRouterProvider.when('', 'LookupTables');
         }
         else {
-            $urlRouterProvider.when('', 'UserAccounts');
+            $urlRouterProvider.when("", defaultRoute);
         }
 
         $urlRouterProvider.when('UserGroups', 'UserGroups.List');

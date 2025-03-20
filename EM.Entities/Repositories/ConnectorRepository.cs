@@ -139,7 +139,8 @@ namespace EM.Entities.Repositories
                                 x.EMS_TRANSFER_EDIT_QUEUE.FirstOrDefault(y => !completedStateIds.Contains(y.STATEID)).REQUESTTYPE == validateEditQueueStatus ? " (validating)" : " (re-submitted)"
                                 : ""
                         ),
-                        ErrorTypes = "" // ErrorTypes not available for custom imports yet
+                        ErrorTypes = "", // ErrorTypes not available for custom imports yet
+                        Comments = x.COMMENTS
                     });
         }
 

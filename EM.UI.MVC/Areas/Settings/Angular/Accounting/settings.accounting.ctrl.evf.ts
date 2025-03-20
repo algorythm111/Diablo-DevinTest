@@ -182,7 +182,7 @@
                         '</div>'
                 },
                 {
-                    field: 'perfCycleName', displayName: 'Performance Cycle', enableColumnMenu: false, enableCellEdit: vm.safeForReadOnly, width: 130, type: 'text',
+                    field: 'perfCycleName', displayName: 'Performance Cycle', enableColumnMenu: false, enableCellEdit: vm.safeForReadOnly, type: 'text',
                     editableCellTemplate: "<div>" +
                         "<form name=\"inputForm\">" +
                         "<select ng-class=\"'colt' + col.uid\" ui-grid-edit-dropdown ng-model=\"row.entity.perfCycle\" ng-change=\"MODEL_COL_FIELD = row.entity.perfCycle\" " +
@@ -195,7 +195,7 @@
                     editDropdownOptionsFunction: vm.getPerfCyclesForEdit
                 },
                 {
-                    field: 'metricName', displayName: 'Metric Name', enableColumnMenu: false, enableCellEdit: vm.safeForReadOnly, width: 130, type: 'text',
+                    field: 'metricName', displayName: 'Metric Name', enableColumnMenu: false, enableCellEdit: vm.safeForReadOnly, type: 'text',
                     editableCellTemplate: "<div>" +
                         "<form name=\"inputForm\">" +
                         "<select ng-class=\"'colt' + col.uid\" ui-grid-edit-dropdown ng-model=\"row.entity.metricId\" ng-change=\"MODEL_COL_FIELD = row.entity.metricId\" " +

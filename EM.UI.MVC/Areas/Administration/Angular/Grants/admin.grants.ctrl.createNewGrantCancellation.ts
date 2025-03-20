@@ -318,7 +318,7 @@
                         break;
                 }
 
-                vm.expenseTreatments = vm.enhancedAccountingEnabled ? vm.constants.expenseTreatments : vm.constants.expenseTreatments.filter(item => item.value !== 'ContinueToExpense');
+                vm.expenseTreatments = vm.enhancedAccountingEnabled ? vm.constants.expenseTreatments : vm.constants.expenseTreatments.filter(item => item.value !== 'ContinuetoExpense');
 
                 //get today's date
                 const d = new Date();
