@@ -22,7 +22,9 @@ namespace EM.Services.Mappings.FromDTO.Awards
                     src => src.ResolveUsing(x => ReverseAwardEnumMapping.MapCancellationReason(x.CancellationReason)))
 
                  .ForMember(dest => dest.ExpenseTreatment,
-                    src => src.ResolveUsing(x => ReverseAwardEnumMapping.MapExpenseTreatment(x.ExpenseTreatment)));
+                    src => src.ResolveUsing(x => ReverseAwardEnumMapping.MapExpenseTreatment(x.ExpenseTreatment)))
+                 
+                 .IgnoreAllNonExisting();
         }
     }
 }
