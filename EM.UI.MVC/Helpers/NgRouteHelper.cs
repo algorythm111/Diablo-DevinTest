@@ -25,14 +25,9 @@ namespace EM.UI.MVC.Helpers
                 case "company":
                 case "securities":
                     return "#/General";
-                case "plan":
                 case "participants":
                 case "grants":
                     return "#/Profile";
-                case "accounting":
-                    return "#/AccountingSetup";
-                case "utilities":
-                    return "#/UserAccounts";
                 case "transactions":
                     return "#/Transactions";
                 case "status":
