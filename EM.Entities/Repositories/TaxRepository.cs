@@ -150,16 +150,18 @@ namespace EM.Entities.Repositories
             {
                 var taxGroupNames = taxItem.TaxGroups.Select(tg => tg.Value).ToList();
 
-                bool hasDefaultTaxItem = context.EMS_TAX_ITEMS
-                    .Any(x => x.COMPANYID == companyId
-                              && x.DEFAULTTAXITEMRESIDUALFLAG == "Y"
-                              && x.APPLYTO == "TXGP"
-                              && x.TaxGroups.Any(tg => taxGroupNames.Contains(tg.BS__LOOKUP_VALUE.VALUE)));
-
-                if (hasDefaultTaxItem)
+                var defaultTaxItems = context.EMS_TAX_ITEMS
+                                     .Where(x => x.COMPANYID == companyId &&
+                                                 x.DEFAULTTAXITEMRESIDUALFLAG == "Y" &&
+                                                 x.APPLYTO == "TXGP" &&
+                                                 x.TaxGroups.Any(tg => taxGroupNames.Contains(tg.BS__LOOKUP_VALUE.VALUE)))
+                                     .Select(x => x.TAXITEMID)
+                                     .ToList();
+                if (defaultTaxItems.Any() && !defaultTaxItems.Contains(taxItem.Id))
                 {
                     return ResultErrorFactory.GetErrorResult("Only one tax item can have the residual default setting enabled for a group.");
                 }
+
             }
             using (var tr = context.BeginTransaction())
             {
