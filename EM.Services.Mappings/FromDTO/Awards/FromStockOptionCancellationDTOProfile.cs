@@ -20,11 +20,9 @@ namespace EM.Services.Mappings.FromDTO.Awards
             Mapper.CreateMap<StockOptionCancellationDTO, StockOptionCancellation>()
                 .ForMember(dest => dest.CancellationReason,
                     src => src.ResolveUsing(x => ReverseAwardEnumMapping.MapCancellationReason(x.CancellationReason)))
-                    .IgnoreAllNonExisting()
 
                  .ForMember(dest => dest.ExpenseTreatment,
-                    src => src.ResolveUsing(x => ReverseAwardEnumMapping.MapExpenseTreatment(x.ExpenseTreatment)))
-                    .IgnoreAllNonExisting();
+                    src => src.ResolveUsing(x => ReverseAwardEnumMapping.MapExpenseTreatment(x.ExpenseTreatment)));
         }
     }
 }
