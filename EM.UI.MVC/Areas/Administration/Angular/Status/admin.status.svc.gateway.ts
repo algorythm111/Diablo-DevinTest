@@ -366,25 +366,13 @@
             return resource.set(fileInfo).$promise;
         }
 
-        me.getCustomImportLayoutById = function (layoutid) {
-            var resource = gatewaySvc.createResourceWithParams('/em/api/customimport/layout/:cImpLayoutId', { cImpLayoutId: layoutid });
-            return resource.query().$promise;
-        }
 
         me.getEquityHolderAttributes = function () {
             var resource = gatewaySvc.createResourceWithParams('/em/api/equityholderattribute');
             return resource.query().$promise;
         }
 
-        me.getMappingFields = function (fileTypeId) {
-            var mappingFieldsListResource = gatewaySvc.createResourceWithParams('/em/api/customimport/mappingFields/:fileTypeId', { fileTypeId: fileTypeId });
-            return mappingFieldsListResource.query().$promise;
-        }
 
-        me.saveLayout = function (layout) {
-            var fileTypesListResource = gatewaySvc.createResourceWithParams('/em/api/customimport/layout/overwrite');
-            return fileTypesListResource.set(layout).$promise;
-        }
 
         // End Custom Imports
 
