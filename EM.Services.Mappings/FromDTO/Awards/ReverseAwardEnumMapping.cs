@@ -226,7 +226,7 @@ namespace EM.Services.Mappings.FromDTO.Awards
         [Trace]
         public static ExpenseTreatment? MapExpenseTreatment(string expenseTreatment)
         {
-            if (!string.IsNullOrEmpty(expenseTreatment))
+            if (!string.IsNullOrWhiteSpace(expenseTreatment))
             {
                 return expenseTreatment.GetValueFromDescription<ExpenseTreatment>();
             }
