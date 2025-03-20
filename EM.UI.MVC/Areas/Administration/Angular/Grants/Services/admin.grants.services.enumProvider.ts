@@ -146,7 +146,7 @@
                 enum: CancellationExpenseTreatment.Reverse
             },
             [CancellationExpenseTreatment.ContinuetoExpense]: {
-                description: "ContinueToExpense",
+                description: "ContinuetoExpense",
                 enum: CancellationExpenseTreatment.ContinuetoExpense
             }
         }
