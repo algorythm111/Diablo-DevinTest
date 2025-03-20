@@ -60,7 +60,11 @@
                     Cancel
                 </button>
 
-                <button type="button" class="btn btn-primary" ng-click="ctrl.saveAndClose()" ng-disabled="forfeitureRateOverrideForm.$invalid">
+                <button type="button" class="btn btn-primary" ng-click="ctrl.saveAndClose()" 
+                        ng-disabled=" !ctrl.newForfeitureRateOverride.asOfDate 
+                        && !ctrl.newForfeitureRateOverride.forFeiturePercentage
+                        && !ctrl.newForfeitureRateOverride.vestingDate 
+                        || forfeitureRateOverrideForm.$invalid">
                     {{ctrl.isNew ? 'Add' : 'Save'}}
                 </button>
             </div>
