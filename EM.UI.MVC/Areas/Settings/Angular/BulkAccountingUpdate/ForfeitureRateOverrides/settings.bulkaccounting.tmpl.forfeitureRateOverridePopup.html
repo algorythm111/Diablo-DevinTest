@@ -13,6 +13,14 @@
     <div class="modal-body" ng-form="forfeitureRateOverrideForm">
         <treasure-overlay-spinner active="ctrl.isLoading">
 
+            <div class="row form-group">
+                <div class="col-sm-11 divmargin">
+                    <label class="control-label col-form-label">
+                        <i class="ri-error-warning-fill"></i><strong><em>Record will be added if does not exist or updated if it exists with unique identifier</em></strong>
+                    </label>
+                </div>
+            </div>
+
             <!-- Forfeiture as of Date -->
             <div class="row form-group">
                 <div class="col-sm-6 divmargin">
@@ -60,10 +68,10 @@
                     Cancel
                 </button>
 
-                <button type="button" class="btn btn-primary" ng-click="ctrl.saveAndClose()" 
-                        ng-disabled=" !ctrl.newForfeitureRateOverride.asOfDate 
+                <button type="button" class="btn btn-primary" ng-click="ctrl.saveAndClose()"
+                        ng-disabled=" !ctrl.newForfeitureRateOverride.asOfDate
                         && !ctrl.newForfeitureRateOverride.forFeiturePercentage
-                        && !ctrl.newForfeitureRateOverride.vestingDate 
+                        && !ctrl.newForfeitureRateOverride.vestingDate
                         || forfeitureRateOverrideForm.$invalid">
                     {{ctrl.isNew ? 'Add' : 'Save'}}
                 </button>
