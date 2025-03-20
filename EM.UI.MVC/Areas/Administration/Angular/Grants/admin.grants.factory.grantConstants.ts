@@ -22,7 +22,7 @@
                 expenseTreatments :[
                     { value: 'Accelerate', displayName: 'Accelerate' },
                     { value: 'Reverse', displayName: 'Reverse' },
-                    { value: 'ContinueToExpense', displayName: 'Continue to Expense' },
+                    { value: 'ContinuetoExpense', displayName: 'Continue to Expense' },
                 ],
                     
                 

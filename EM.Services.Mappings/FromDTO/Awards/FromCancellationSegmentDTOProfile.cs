@@ -20,10 +20,6 @@ namespace EM.Services.Mappings.FromDTO.Awards
             Mapper.CreateMap<CancellationSegmentDTO, CancellationSegment>()
                 .ForMember(dest => dest.CancellationReason,
                     src => src.ResolveUsing(x => ReverseAwardEnumMapping.MapCancellationReason(x.CancellationReason)))
-
-                .ForMember(dest => dest.ExpenseTreatment,
-                    src => src.ResolveUsing(x => ReverseAwardEnumMapping.MapExpenseTreatment(x.ExpenseTreatment)))
-
                 .IgnoreAllNonExisting();
         }
     }
