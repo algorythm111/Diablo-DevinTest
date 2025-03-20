@@ -3,6 +3,14 @@
     angular.module("settings.esppplans").service("esppPlansService", svcFn);
 
     svcFn.$inject = ["esppPlansGateway", "$q", "$localStorage"];
+    
+    const routeMapping = [
+        { url: 'Profile', route: 'SETTINGS.ESPPPLANS.ESPPPLANDETAILS.PROFILE'},
+        { url: 'Accounting', route: 'SETTINGS.ESPPPLANS.ESPPPLANDETAILS.ACCOUNTING'},
+        { url: 'FMV', route: 'SETTINGS.ESPPPLANS.ESPPPLANDETAILS.FMV'},
+        { url: 'ElectionSettings', route: 'SETTINGS.ESPPPLANS.ESPPPLANDETAILS.ELECTIONSETTINGS'},
+        { url: 'ReserveShares', route: 'SETTINGS.ESPPPLANS.ESPPPLANDETAILS.RESERVESHARES'}
+    ];
 
     function svcFn(esppPlansGateway, $q, $localStorage) {
 
@@ -23,7 +31,8 @@
         me.validationContext.fmvForm = true;
         me.validationContext.reserveSharesForm = true;
         me.validationContext.electionSettingsForm = true;
-        me.validationContext.accountingForm = true;
+        me.validationContext.accountingForm = true;        
+        me.accessibleMenus = $localStorage["userProfileLocal"]["accessibleMenus"];
 
         me.isMultiCurrencyEnabled = (): boolean => {
             return $localStorage.userProfileLocal.companyCurrencySettings?.allowMultiCurrency
@@ -162,6 +171,17 @@
             return deferredValue.promise;
         }
 
+        me.getAuthorizedTab = function() {
+            for (let x of routeMapping) {
+                console.log(x.route);
+                if (me.accessibleMenus.indexOf(x.route) > -1) {
+                    return x.url;
+                }
+            }
+
+            return '';
+        }
+
         // initialization entry point
         me.initializeData = function (planId) {
             if (me.isInitialized.initialized === true) {
@@ -179,7 +199,7 @@
                 return true;
             } else {
                 var promise = initializeData();
-                window.location.href = '/em/Settings/EsppPlans/Detail/' + planId + '#/Profile';
+                window.location.href = '/em/Settings/EsppPlans/Detail/' + planId + '#/' + me.getAuthorizedTab();;
                 return promise;
             }
         };

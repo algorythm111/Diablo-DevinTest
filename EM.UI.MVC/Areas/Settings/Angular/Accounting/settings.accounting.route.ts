@@ -1,10 +1,44 @@
 ﻿module Settings.Accounting {
+
+    const routeMapping = [
+        { url: 'AccountingSetup', route: 'SETTINGS.ACCOUNTING.ACCOUNTINGSETUP'},
+        { url: 'FiscalPeriodSetup', route: 'SETTINGS.ACCOUNTING.FISCALPERIODSETUP'},
+        { url: 'CorporateTaxEntities', route: 'SETTINGS.ACCOUNTING.CORPORATETAXENTITIES'},
+        { url: 'ValuationAssumptions', route: 'SETTINGS.ACCOUNTING.VALUATIONASSUMPTIONS'},
+        { url: 'PerformanceSettings', route: 'SETTINGS.ACCOUNTING.PERFORMANCESETTINGS'},
+        { url: 'ExpectedForfeitures', route: 'SETTINGS.ACCOUNTING.ESTIMATEDFORFEITURES'},
+        { url: 'Modeling', route: 'SETTINGS.ACCOUNTING.MODELING'},
+        { url: 'RechargeDetails', route: 'SETTINGS.ACCOUNTING.RECHARGEDETAILS'},
+        { url: 'EsppForfeiturePercentage', route: 'SETTINGS.ACCOUNTING.ESPPFORFEITUREPERCENTAGE'},
+        { url: 'PeriodEndClose', route: 'SETTINGS.ACCOUNTING.PERIODENDCLOSE'},
+        { url: 'Lockdown', route: 'SETTINGS.ACCOUNTING.LOCKDOWN'}
+    ];
+
     function routeConfig($stateProvider: ng.ui.IStateProvider, $urlRouterProvider: ng.ui.IUrlRouterProvider): void {
+        var localStorageProfile = JSON.parse(window.localStorage["ngStorage-userProfileLocal"]);
+                
         // default route
+        let defaultRoute: string = '';
         if (userProfile.roleId === 250) {
+            if(localStorageProfile && localStorageProfile.accessibleMenus.indexOf('SETTINGS.ACCOUNTING.MODELING') > -1)
+            {
+                window.location.href = "/em/error/unauthorized";
+            }
             $urlRouterProvider.when("", "Modeling");
         } else {
-            $urlRouterProvider.when("", "AccountingSetup");
+            for (let x of routeMapping) {
+                if (localStorageProfile && localStorageProfile.accessibleMenus.indexOf(x.route) > -1) {
+                    defaultRoute = x.url;
+                    break;  // This will exit the loop once defaultRoute is set
+                }
+            }
+
+            if(defaultRoute === '') {
+                window.location.href = "/em/error/unauthorized";
+            }
+            else {
+                $urlRouterProvider.when("", defaultRoute);
+            }
         }
 
         $stateProvider.state("AccountingSetup", {
