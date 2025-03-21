@@ -84,7 +84,7 @@
 
         me.forfeitureMethods = {
             'Blank': "",
-            'Hyperbolic (Grant Level)': "Hyperbolic (Grant level)",
+            'Hyperbolic': "Hyperbolic (Grant level)",
             'HyperbolicByTranche': "Hyperbolic by Tranche",
             'StaticCompounded': "Static compounded (Annualized)",
             'FlatEstimated': "Flat Estimated",
