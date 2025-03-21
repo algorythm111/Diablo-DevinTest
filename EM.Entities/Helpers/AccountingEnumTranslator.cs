@@ -316,7 +316,7 @@ namespace EM.Entities.Helpers
             {
                 case "Hyperbolic (Grant level)":
                     return ForfeitureMethod.Hyperbolic;
-                case "Hyperbolic By Tranche":
+                case "Hyperbolic by Tranche":
                     return ForfeitureMethod.HyperbolicByTranche;
                 case "Static compounded (Annualized)":
                     return ForfeitureMethod.StaticCompounded;

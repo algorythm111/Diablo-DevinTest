@@ -20,8 +20,8 @@
 
     /** Enum for Forfeiture Method */
     export enum ForfeitureMethod {
-        Hyperbolic = "Hyperbolic",
-        HyperbolicByTranche = "Hyperbolic By Tranche",
+        Hyperbolic = "Hyperbolic (Grant level)",
+        HyperbolicByTranche = "Hyperbolic by Tranche",
         StaticCompounded = "Static Compounded",
         FlatEstimated = "Flat Estimated",
         Actual = "Actual"
