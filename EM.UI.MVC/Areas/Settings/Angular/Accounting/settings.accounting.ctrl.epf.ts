@@ -207,23 +207,23 @@
             );
         }
 
-        vm.gridOptions.columnDefs.push(
-            {
-                field: 'participantAttribute', displayName: 'Participant Attribute', enableColumnMenu: false, enableCellEdit: false, cellClass: 'grid-align-center', width: 160,
-                cellTemplate: vm.safeForReadOnly ?
-                    `<button type="button" class="btn btn-primary btn-sm" ng-click="grid.appScope.vm.rowActionFn(row.entity.id, true)">
-                         <span class="glyphicon glyphicon-pencil" aria-hidden="true"></span>
-                    </button>
-                    <button type="button" class="btn btn-secondary btn-sm" ng-click="grid.appScope.vm.rowActionFn(row.entity.id, false)">
-                         <span class="glyphicon glyphicon-eye-open" aria-hidden="true"></span>
-                    </button>` :
-                    `<button type="button" class="btn btn-secondary btn-sm" ng-click="grid.appScope.vm.rowActionFn(row.entity.id, false)">
-                         <span class="glyphicon glyphicon-eye-open" aria-hidden="true"></span>
-                    </button>`,
-                enableFiltering: false,
-                visible: false
-            }
-        );
+        //vm.gridOptions.columnDefs.push(
+        //    {
+        //        field: 'participantAttribute', displayName: 'Participant Attribute', enableColumnMenu: false, enableCellEdit: false, cellClass: 'grid-align-center', width: 160,
+        //        cellTemplate: vm.safeForReadOnly ?
+        //            `<button type="button" class="btn btn-primary btn-sm" ng-click="grid.appScope.vm.rowActionFn(row.entity.id, true)">
+        //                 <span class="glyphicon glyphicon-pencil" aria-hidden="true"></span>
+        //            </button>
+        //            <button type="button" class="btn btn-secondary btn-sm" ng-click="grid.appScope.vm.rowActionFn(row.entity.id, false)">
+        //                 <span class="glyphicon glyphicon-eye-open" aria-hidden="true"></span>
+        //            </button>` :
+        //            `<button type="button" class="btn btn-secondary btn-sm" ng-click="grid.appScope.vm.rowActionFn(row.entity.id, false)">
+        //                 <span class="glyphicon glyphicon-eye-open" aria-hidden="true"></span>
+        //            </button>`,
+        //        enableFiltering: false,
+        //        visible: false
+        //    }
+        //);
 
         vm.openPAEditModal = function (id, canEdit) {
             var record = vm.epfs.find(record => record.id === id);
