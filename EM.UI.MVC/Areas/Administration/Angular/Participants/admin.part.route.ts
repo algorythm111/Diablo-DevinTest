@@ -1,7 +1,34 @@
-﻿module admin.participants {
+﻿module admin.participants {    
+    const clientBaseUrl = "/Administration/Participants/Detail/";
+    
+    const routeMapping = [
+        { url: 'Profile', route: 'ADMINISTRATION.PARTICIPANTS.PARTICIPANTDETAIL.PROFILE'},
+        { url: 'Employment', route: 'ADMINISTRATION.PARTICIPANTS.PARTICIPANTDETAIL.EMPLOYMENT'},
+        { url: 'Contact', route: 'ADMINISTRATION.PARTICIPANTS.PARTICIPANTDETAIL.CONTACT'},
+        { url: 'Beneficiaries', route: 'ADMINISTRATION.PARTICIPANTS.PARTICIPANTDETAIL.BENEFICIARIES'},
+        { url: 'Tax', route: 'ADMINISTRATION.PARTICIPANTS.PARTICIPANTDETAIL.TAXWITHHOLDING'},
+        { url: 'Compensation', route: 'ADMINISTRATION.PARTICIPANTS.PARTICIPANTDETAIL.COMPENSATION'},
+        { url: 'PiuTaxDistribution', route: 'ADMINISTRATION.PARTICIPANTS.PARTICIPANTDETAIL.PIUTAXDISTRIBUTION'},
+        { url: 'Documents', route: 'ADMINISTRATION.PARTICIPANTS.PARTICIPANTDETAIL.DOCUMENTS'}
+    ];
+
     function routeConfig($stateProvider: ng.ui.IStateProvider, $urlRouterProvider: ng.ui.IUrlRouterProvider): void {
         // default route
-        $urlRouterProvider.when("", "Profile");
+        if(window.location.href.indexOf(clientBaseUrl) > -1)
+        {
+            var localStorageProfile = JSON.parse(window.localStorage["ngStorage-userProfileLocal"]);        
+            let defaultRoute: string = '';
+            for (let x of routeMapping) {
+                if (localStorageProfile && localStorageProfile.accessibleMenus.indexOf(x.route) > -1) {
+                    defaultRoute = x.url;
+                    break;  // This will exit the loop once defaultRoute is set
+                }
+            }
+
+            if(defaultRoute !== '') {        
+                $urlRouterProvider.when("", defaultRoute);
+            }
+        }
 
         $stateProvider.state("Profile", {
             url: "/Profile",

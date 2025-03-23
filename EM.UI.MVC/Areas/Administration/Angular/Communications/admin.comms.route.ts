@@ -1,12 +1,31 @@
 ﻿namespace Admin.Comms {
+    const clientBaseUrl = "/Administration/Communication/Index";
+    
+    const routeMapping = [
+        { url: 'DocumentLibrary', route: 'ADMINISTRATION.COMMUNICATIONS.DOCUMENTLIBRARY'},
+        { url: 'NotificationCenter', route: 'ADMINISTRATION.COMMUNICATIONS.NOTIFICATIONCENTER'},
+        { url: 'OnlineGrantCommunications', route: 'ADMINISTRATION.COMMUNICATIONS.ONLINEGRANTCOMMUNICATIONS'},
+        { url: 'PreclearanceAttestation', route: 'ADMINISTRATION.COMMUNICATIONS.PRECLEARANCEATTESTATION'}
+    ];
+
     function routeConfig($stateProvider: ng.ui.IStateProvider, $urlRouterProvider: ng.ui.IUrlRouterProvider): void {
         // default route
-        if (userProfile.accessibleMenus.indexOf("ADMINISTRATION.COMMUNICATIONS.DOCUMENTLIBRARY") >= 0) {
-            $urlRouterProvider.when("", "DocumentLibrary");
-        } else {
-            $urlRouterProvider.when("", "NotificationCenter/Profile");
+        if(window.location.href.indexOf(clientBaseUrl) > -1)
+        {
+            var localStorageProfile = JSON.parse(window.localStorage["ngStorage-userProfileLocal"]);        
+            let defaultRoute: string = '';
+            for (let x of routeMapping) {
+                if (localStorageProfile && localStorageProfile.accessibleMenus.indexOf(x.route) > -1) {
+                    defaultRoute = x.url;
+                    break;  // This will exit the loop once defaultRoute is set
+                }
+            }
+            
+            if(defaultRoute !== '') {        
+                $urlRouterProvider.when("", defaultRoute);
+            }
         }
-
+            
         $urlRouterProvider.when("/NotificationCenter", "NotificationCenter/Profile");
 
         // OGC routing
