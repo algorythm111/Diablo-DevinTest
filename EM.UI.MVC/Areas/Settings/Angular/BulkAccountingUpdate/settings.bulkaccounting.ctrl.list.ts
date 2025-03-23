@@ -248,7 +248,7 @@
                 }
             });
             this.storage["grantIds"] = this.selectedGrants;
-            window.location.href = "/em/Settings/BulkAccountingUpdate/BulkUpdate#/GrantInfo";
+            window.location.href = "/em/Settings/BulkAccountingUpdate/BulkUpdate";
         }
 
 

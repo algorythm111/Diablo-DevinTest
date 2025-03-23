@@ -1,5 +1,16 @@
 ﻿namespace Settings.BulkAccountingUpdate {
     'use strict';
+    
+    const clientBaseUrl = "/Settings/BulkAccountingUpdate/BulkUpdate";
+
+    const routeMapping = [
+        { url: 'GrantInfo', route: 'SETTINGS.BULKACCOUNTINGUPDATE.GRANTINFO'},
+        { url: 'CancellationExpenseTreatment', route: 'SETTINGS.BULKACCOUNTINGUPDATE.CANCELLATIONEXPENSETREATMENT'},
+        { url: 'ExpenseOverrides', route: 'SETTINGS.BULKACCOUNTINGUPDATE.EXPENSEOVERRIDE'},
+        { url: 'FairValueOverride', route: 'SETTINGS.BULKACCOUNTINGUPDATE.FAIRVALUEOVERRIDES'},
+        { url: 'ForfeitureRateOverride', route: 'SETTINGS.BULKACCOUNTINGUPDATE.FORFEITURERATEOVERRIDE'},
+        { url: 'ServicePeriodOverride', route: 'SETTINGS.BULKACCOUNTINGUPDATE.SERVICEPERIODOVERRIDES'}
+    ];
 
     export class RouteConfig {
         static $inject = ["$stateProvider", "$urlRouterProvider"];
@@ -9,6 +20,23 @@
             private readonly $urlRouterProvider: ng.ui.IUrlRouterProvider
         ) {
             this.configureRoutes();
+            
+            if(window.location.href.indexOf(clientBaseUrl) > -1)
+            {
+                var localStorageProfile = JSON.parse(window.localStorage["ngStorage-userProfileLocal"]);        
+                let defaultRoute: string = '';
+                for (let x of routeMapping) {
+                    if (localStorageProfile && localStorageProfile.accessibleMenus.indexOf(x.route) > -1) {
+                        defaultRoute = x.url;
+                        break;  // This will exit the loop once defaultRoute is set
+                    }
+                }
+    
+                if(defaultRoute !== '')
+                {        
+                    $urlRouterProvider.when("", defaultRoute);
+                }
+            }
         }
 
         private configureRoutes(): void {
