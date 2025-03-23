@@ -31,14 +31,6 @@
             }
         }
         
-        // // default route
-        // //ESPP role only has prices tab
-        // if (userProfile.roleId === 23 || userProfile.roleId === 550794) {
-        //     $urlRouterProvider.when("", "Prices");
-        // } else {
-        //     $urlRouterProvider.when("", "General");
-        // }
-
         $stateProvider.state("SeedCapital", {
             controller: "settingsSecuritiesSeedCapitalController",
             controllerAs: "capital",

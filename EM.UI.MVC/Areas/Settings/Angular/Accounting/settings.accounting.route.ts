@@ -29,7 +29,6 @@
                 }
             }
 
-            alert(defaultRoute);
             if(defaultRoute !== '') {
                 $urlRouterProvider.when("", defaultRoute);
             }
