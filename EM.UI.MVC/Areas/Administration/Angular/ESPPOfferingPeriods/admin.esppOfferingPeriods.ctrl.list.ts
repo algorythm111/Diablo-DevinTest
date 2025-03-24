@@ -54,7 +54,7 @@
         ];
 
         function newOfferingPeriod() {
-            window.location.href = '/em/Administration/ESPPOfferingPeriods/Detail/0#/Profile';
+            window.location.href = '/em/Administration/ESPPOfferingPeriods/Detail/0';
         }
 
         function deleteSelected() {

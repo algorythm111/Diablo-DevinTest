@@ -19,7 +19,7 @@
         vm.selectedTickers = [];
         vm.selectedTickerExchanges = [];
 
-        vm.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;
+        vm.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2 && !accountingSvc.accessRestrictionConfigurations.readonlyGroups.includes(AccessRestrictionGroupComponents.AccountingValuationAssumptions);
         vm.frequencyOptions = [
             { id: "Daily", value: "Daily" },
             { id: "Monday", value: "Monday" },

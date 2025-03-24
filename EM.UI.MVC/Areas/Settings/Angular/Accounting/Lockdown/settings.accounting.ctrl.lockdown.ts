@@ -16,6 +16,8 @@
         vm.newLockdown.asOfDate = null;
         vm.newLockdown.time = null;
         vm.gridSelectedItems = [];
+
+        vm.safeForReadOnly = !accountingSvc.accessRestrictionConfigurations.readonlyGroups.includes(AccessRestrictionGroupComponents.AccountingDataLockdown);;
        
         //Functions
         vm.gridLockdownOptions = {

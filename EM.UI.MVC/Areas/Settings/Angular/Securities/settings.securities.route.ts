@@ -1,17 +1,36 @@
 ﻿(function () {
     angular.module("settings.securities").config(routeConfig);
     routeConfig.$inject = ["$stateProvider", "$urlRouterProvider"];
+    
+    const clientBaseUrl = "/Settings/Securities/Detail";
+
+    const routeMapping = [
+        { url: 'General', route: 'SETTINGS.SECURITIES.SECURITYDETAIL.GENERAL'},
+        { url: 'Prices', route: 'SETTINGS.SECURITIES.SECURITYDETAIL.PRICES'},
+        { url: 'AuthorizedShares', route: 'SETTINGS.SECURITIES.SECURITYDETAIL.AUTHORIZEDSHARES'},
+        { url: 'Splits', route: 'SETTINGS.SECURITIES.SECURITYDETAIL.SPLITS'},
+        { url: 'BlackoutPeriods', route: 'SETTINGS.SECURITIES.SECURITYDETAIL.BLACKOUTPERIODS'}
+    ];
 
     function routeConfig($stateProvider: ng.ui.IStateProvider, $urlRouterProvider: ng.ui.IUrlRouterProvider) {
 
-        // default route
-        //ESPP role only has prices tab
-        if (userProfile.roleId === 23 || userProfile.roleId === 550794) {
-            $urlRouterProvider.when("", "Prices");
-        } else {
-            $urlRouterProvider.when("", "General");
-        }
+        if(window.location.href.indexOf(clientBaseUrl) > -1)
+        {
+            var localStorageProfile = JSON.parse(window.localStorage["ngStorage-userProfileLocal"]);        
+            let defaultRoute: string = '';
+            for (let x of routeMapping) {
+                if (localStorageProfile && localStorageProfile.accessibleMenus.indexOf(x.route) > -1) {
+                    defaultRoute = x.url;
+                    break;  // This will exit the loop once defaultRoute is set
+                }
+            }
 
+            if(defaultRoute !== '')
+            {        
+                $urlRouterProvider.when("", defaultRoute);
+            }
+        }
+        
         $stateProvider.state("SeedCapital", {
             controller: "settingsSecuritiesSeedCapitalController",
             controllerAs: "capital",

@@ -33,6 +33,7 @@
         me.validationContext.electionSettingsForm = true;
         me.validationContext.accountingForm = true;        
         me.accessibleMenus = $localStorage["userProfileLocal"]["accessibleMenus"];
+        me.accessRestrictionConfigurations = $localStorage.userProfileLocal.accessRestrictionConfigurations;
 
         me.isMultiCurrencyEnabled = (): boolean => {
             return $localStorage.userProfileLocal.companyCurrencySettings?.allowMultiCurrency

@@ -216,7 +216,7 @@
                     exit();
                 } else {
                     if (vm.offeringPeriodsSvc.isCreatingNewOffering) {
-                        window.location.href = '/em/Administration/ESPPOfferingPeriods/Detail/' + results.createdIds[0] + '#/Profile';
+                        window.location.href = '/em/Administration/ESPPOfferingPeriods/Detail/' + results.createdIds[0];
                     }
                     
                     uiAlertsService.createSavedAlert();

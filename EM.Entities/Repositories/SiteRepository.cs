@@ -134,7 +134,7 @@ namespace EM.Entities.Repositories
                 paths.RemoveAll(p => p == "SETTINGS.ACCOUNTING.LOCKDOWN");
             }
 
-            paths = paths.Except(restrictedPaths).ToList();
+            paths = paths.Where(path => !restrictedPaths.Any(r => path.StartsWith(r))).ToList();
             return paths;
         }
 

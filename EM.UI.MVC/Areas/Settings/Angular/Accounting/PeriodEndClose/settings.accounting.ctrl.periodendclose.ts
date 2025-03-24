@@ -34,6 +34,8 @@
 
         vm.activeTab = 1;
 
+        vm.safeForReadOnly = !accountingSvc.accessRestrictionConfigurations.readonlyGroups.includes(AccessRestrictionGroupComponents.AccountingPeriodEndAndCloseManagement);
+
         
         //Functions
         vm.updateTemplateName = function () {
