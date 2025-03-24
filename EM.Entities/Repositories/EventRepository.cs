@@ -2776,7 +2776,10 @@ namespace EM.Entities.Repositories
                     StockOptionPlanName = plan.STOCKOPTIONPLANNAME,
                     Relationship = ed.RELATIONSHIPTOCOMPANYCODE,
                     EquityholderStatus = ed.STATUSCODE,
-                    DeuEventShares = isPerformanceHybridEnabled && award.RESTRICTEDSTOCKTYPECODE == PSUAward ? banking.TARGETDEUSFORMETRIC : (decimal?)null,
+                    DeuEventShares = isPerformanceHybridEnabled && award.RESTRICTEDSTOCKTYPECODE == PSUAward ?
+                        OracleFunctions.F_EMS_ROUND_VALUE(plan.STOCKOPTIONPLANID, 15,
+                            banking.TARGETDEUSFORMETRIC
+                            , 0, 1) : (decimal?)null,
                     MinPerformanceFactor = banking.MINPERFFACTOR,
                     MaxPerformanceFactor = banking.MAXPERFFACTOR,
                     ManualCancels = vestingSchedule.ManualCancels == null ? 0 : vestingSchedule.ManualCancels,
