@@ -351,7 +351,7 @@
                 } else {
                     message = "Participant created successfully";
                     if (resp.createdIds !== 'undefined' && resp.createdIds[0] !== 'undefined' && !isNaN(resp.createdIds[0]))
-                        window.location.href = '/em/Administration/Participants/Detail/' + resp.createdIds[0] + "#/Profile";
+                        window.location.href = '/em/Administration/Participants/Detail/' + resp.createdIds[0];
                 }
 
                 vm.participantService.equityHolderId = resp.createdEquityHolderId;

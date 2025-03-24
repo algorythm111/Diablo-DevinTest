@@ -1,5 +1,6 @@
 ﻿module Settings.Accounting {
 
+    const clientBaseUrl = "/Settings/Accounting/Index";
     const routeMapping = [
         { url: 'AccountingSetup', route: 'SETTINGS.ACCOUNTING.ACCOUNTINGSETUP'},
         { url: 'FiscalPeriodSetup', route: 'SETTINGS.ACCOUNTING.FISCALPERIODSETUP'},
@@ -15,17 +16,12 @@
     ];
 
     function routeConfig($stateProvider: ng.ui.IStateProvider, $urlRouterProvider: ng.ui.IUrlRouterProvider): void {
-        var localStorageProfile = JSON.parse(window.localStorage["ngStorage-userProfileLocal"]);
-                
         // default route
-        let defaultRoute: string = '';
-        if (userProfile.roleId === 250) {
-            if(localStorageProfile && localStorageProfile.accessibleMenus.indexOf('SETTINGS.ACCOUNTING.MODELING') > -1)
-            {
-                window.location.href = "/em/error/unauthorized";
-            }
-            $urlRouterProvider.when("", "Modeling");
-        } else {
+        if(window.location.href.indexOf(clientBaseUrl) > -1)
+        {
+            var localStorageProfile = JSON.parse(window.localStorage["ngStorage-userProfileLocal"]);
+                    
+            let defaultRoute: string = '';
             for (let x of routeMapping) {
                 if (localStorageProfile && localStorageProfile.accessibleMenus.indexOf(x.route) > -1) {
                     defaultRoute = x.url;
@@ -33,8 +29,10 @@
                 }
             }
 
-            $urlRouterProvider.when("", defaultRoute);
-        }
+            if(defaultRoute !== '') {
+                $urlRouterProvider.when("", defaultRoute);
+            }
+    }
 
         $stateProvider.state("AccountingSetup", {
             url: "/AccountingSetup",

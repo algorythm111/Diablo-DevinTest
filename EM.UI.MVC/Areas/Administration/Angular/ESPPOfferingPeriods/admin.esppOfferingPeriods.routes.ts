@@ -1,6 +1,37 @@
 ﻿module admin.espp {
+    const clientListUrl = "/Administration/ESPPOfferingPeriods/Index";    
+    const clientDetailUrl = "/Administration/ESPPOfferingPeriods/Detail/";
+    
+    const routeMapping = [
+        { url: 'Profile', route: 'ADMINISTRATION.ESPPOFFERINGPERIODS.OFFERINGPERIODSDETAIL.PROFILE'},
+        { url: 'ElectionSettings', route: 'ADMINISTRATION.ESPPOFFERINGPERIODS.OFFERINGPERIODSDETAIL.ELECTIONSETTINGS'},
+        { url: 'EnrollmentPeriods', route: 'ADMINISTRATION.ESPPOFFERINGPERIODS.OFFERINGPERIODSDETAIL.ENROLLMENTPERIODS'},
+        { url: 'Eligibility', route: 'ADMINISTRATION.ESPPOFFERINGPERIODS.OFFERINGPERIODSDETAIL.ELIGIBILITY'},
+        { url: 'Enrollment', route: 'ADMINISTRATION.ESPPOFFERINGPERIODS.OFFERINGPERIODSDETAIL.ENROLLMENT'},
+        { url: 'PurchasePeriods', route: 'ADMINISTRATION.ESPPOFFERINGPERIODS.OFFERINGPERIODSDETAIL.PURCHASEPERIODS'}
+    ];
     function routeConfig($stateProvider: ng.ui.IStateProvider, $urlRouterProvider: ng.ui.IUrlRouterProvider): void {
-        $urlRouterProvider.when("", "periods");
+        // default route        
+        if(window.location.href.indexOf(clientListUrl) > -1)
+        {
+            $urlRouterProvider.when("", "periods");
+        }
+        if(window.location.href.indexOf(clientDetailUrl) > -1)
+        {
+            var localStorageProfile = JSON.parse(window.localStorage["ngStorage-userProfileLocal"]);        
+            let defaultRoute: string = '';
+            for (let x of routeMapping) {
+                if (localStorageProfile && localStorageProfile.accessibleMenus.indexOf(x.route) > -1) {
+                    defaultRoute = x.url;
+                    break;  // This will exit the loop once defaultRoute is set
+                }
+            }
+
+            if(defaultRoute !== '') {        
+                $urlRouterProvider.when("", defaultRoute);
+            }
+        }   
+
 
         $stateProvider.state("periods", {
             url: "/periods",
