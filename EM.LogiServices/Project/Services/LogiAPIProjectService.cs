@@ -40,7 +40,6 @@ namespace EM.LogiServices.Project.Services
         public async Task<LogiAPIResponseDTO<List<LogiFileDataDto>>> GetAllProjectDashboardsandReports(LogiGetProjectItemsOptions getProjectItemsOptions)
         {
             var adminHeaders = await GetAdminHeader();
-            //getProjectItemsOptions.ProjectId = Guid.Parse("7d5bedbb-130b-4f03-855f-ea26b1a2b757");//TODO: Remove hardcoded value
             var response = await _logiAPICallHelper.PostAsync<LogiGetProjectItemsOptions, List<LogiFileDataDto>>(getProjectItemsOptions, LOGI_PROJECT_ALLITEMS_ROUTE, adminHeaders);
             return response;
         }
