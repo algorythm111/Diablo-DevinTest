@@ -142,6 +142,9 @@ namespace settings.utilities {
                 this.isFileSelected = true;
             } catch (e) {
                 this.modalAlertService.createErrorAlert(e);
+                this.isFileSelected = false;
+                const fileInput = angular.element('#file-upload')[0] as HTMLInputElement;
+                fileInput.value = '';  // Reset the input field
             } finally {
                 this.isLoading = false;
                 await this.$scope.$applyAsync();
@@ -174,14 +177,24 @@ namespace settings.utilities {
                     const chunkSize = 2048; // Read in chunks of 2KB
                     let offset = 0;
                     let foundNewLine = false;
-
+                    let secondLineFound = false; 
                     reader.onload = (e: ProgressEvent<FileReader>) => {
                         const text = e.target.result as string;
                         firstLine += text;
+                        // Check if the file only contains a newline character
+                        if (firstLine.trim() === '' || firstLine === '\r\n') {
+                            this.resetFileState();
+                            reject("File contains only a newline or is empty. Rejecting file.");
+                            return;
+                        }
                         const newLineIndex = firstLine.indexOf('\r\n');
                         if (newLineIndex !== -1) {
                             firstLine = firstLine.slice(0, newLineIndex);
                             foundNewLine = true;
+                            // Now check if there's a second line in the remaining text
+                            if (firstLine.length < text.length) {
+                                secondLineFound = true;
+                            }
                         } else {
                             offset += chunkSize;
                             if (offset < file.size) {
@@ -189,16 +202,21 @@ namespace settings.utilities {
                                 reader.readAsText(blob);
                             }
                         }
-
-                        if (foundNewLine) {
+                        if (secondLineFound) {
+                            // If both first and second lines are found, proceed
                             this.textFileFirstLine = this.preprocessFirstLine(firstLine);
                             resolve();
+                        } else {
+                            // If no second line is found, reject
+                            this.resetFileState();
+                            reject("File must contain more than one line.");
                         }
                     };
 
                     const blob = file.slice(offset, offset + chunkSize);
                     reader.readAsText(blob);
                 } catch (e) {
+                    this.resetFileState();
                     reject(e);
                 }
             });
@@ -294,6 +312,15 @@ namespace settings.utilities {
                 errorMessages,
                 isValid: errorMessages.length === 0
             };
+        }
+
+
+        private resetFileState(): void {
+            this.isFileSelected = false;  // Reset the file selection flag
+            this.fileName = '';  // Reset the file name
+            this.fileExtension = '';  // Reset the file extension
+            this.excelFile = undefined;  // Reset excelFile
+            this.textFile = undefined;  // Reset textFile
         }
 
         //#endregion
