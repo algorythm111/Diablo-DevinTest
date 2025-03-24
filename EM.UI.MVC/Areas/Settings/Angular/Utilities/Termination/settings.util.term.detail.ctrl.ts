@@ -204,7 +204,7 @@
                     return (row.fromDate && row.toDate) && (row.fromDate <= row.toDate);
                 case 'participant':
                 case 'grant':
-                    return row.operator && row.selectedItem?.id && row.valueText;
+                    return row.operator && row.selectedItem?.value && row.valueText;
                 case 'country':
                     return row.operator && row.selectedItem?.id;
                 case 'awardsGranted':
