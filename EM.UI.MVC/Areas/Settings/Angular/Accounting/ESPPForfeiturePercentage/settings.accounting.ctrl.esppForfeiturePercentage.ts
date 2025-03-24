@@ -4,7 +4,8 @@
 
     function ctrlFn(settingsEsppForfeiturePercentageService, $confirm, uiAlertsService, $scope, $q,  validationService,  $localStorage, $state, uiGridConstants, $uibModal) {
         var vm = this;
-        vm.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;
+        vm.accessRestrictionConfigurations = $localStorage.userProfileLocal.accessRestrictionConfigurations;
+        vm.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2 && !vm.accessRestrictionConfigurations.readonlyGroups.includes(AccessRestrictionGroupComponents.AccountingESPPForfeiturePercent);
 
         vm.valSvc = validationService;
         uiAlertsService.alerts = [];

@@ -12,6 +12,7 @@
                             <div class="form form-group">
                                 <label class="control-label" for="pricingModel">PRICING MODEL</label>
                                 <select class="form-control input-sm" id="pricingModel"
+                                        ng-disabled="!ctrl.safeForReadOnly"
                                         ng-model="ctrl.planService.planDetail.pricingModel"
                                         ng-options="option for option in ctrl.pricingModelOptions">
                                 </select>
@@ -21,6 +22,7 @@
                             <div class="form form-group">
                                 <label class="control-label" for="grantLifeModel">GRANT LIFE MODEL</label>
                                 <select class="form-control input-sm" id="grantLifeModel"
+                                        ng-disabled="!ctrl.safeForReadOnly"
                                         ng-model="ctrl.planService.planDetail.grantLifeModel"
                                         ng-options="option for option in ctrl.grantLifeModelOptions">
                                 </select>
@@ -33,6 +35,7 @@
                             <div class="form form-group">
                                 <label class="control-label" for="preAdoptionExpenseAllocation">PRE-ADOPTION EXPENSE ALLOCATION</label>
                                 <select class="form-control input-sm" id="preAdoptionExpenseAllocation"
+                                        ng-disabled="!ctrl.safeForReadOnly"
                                         ng-model="ctrl.planService.planDetail.preAdoptionExpenseAllocation"
                                         ng-options="option for option in ctrl.expenseAllocationOptions">
                                 </select>
@@ -45,6 +48,7 @@
                             <div class="form form-group">
                                 <label class="control-label" for="postAdoptionExpenseAllocationNoPerformance">POST-ADOPTION EXPENSE ALLOCATION <strong>NON</strong>-PERFORMANCE AWARDS</label>
                                 <select class="form-control input-sm" id="postAdoptionExpenseAllocationNoPerformance"
+                                        ng-disabled="!ctrl.safeForReadOnly"
                                         ng-model="ctrl.planService.planDetail.postAdoptionExpenseAllocationNonPerformanceAwards"
                                         ng-options="option for option in ctrl.expenseAllocationOptions">
                                 </select>
@@ -54,6 +58,7 @@
                             <div class="form form-group">
                                 <label class="control-label" for="postAdoptionExpenseAllocationPerformance">POST-ADOPTION EXPENSE ALLOCATION PERFORMANCE AWARDS</label>
                                 <select class="form-control input-sm" id="postAdoptionExpenseAllocationPerformance"
+                                        ng-disabled="!ctrl.safeForReadOnly"
                                         ng-model="ctrl.planService.planDetail.postAdoptionExpenseAllocationPerformanceAwards"
                                         ng-options="option for option in ctrl.expenseAllocationOptions">
                                 </select>
@@ -66,6 +71,7 @@
                             <div class="form form-group">
                                 <label class="control-label" for="straightLineExpensingMethod">STRAIGHT LINE EXPENSING METHOD</label>
                                 <select class="form-control input-sm" id="straightLineExpensingMethod"
+                                        ng-disabled="!ctrl.safeForReadOnly"
                                         ng-model="ctrl.planService.planDetail.straightLineExpensingMethod"
                                         ng-options="option for option in ctrl.straightLineExpensingMethodOptions">
                                 </select>
@@ -76,6 +82,7 @@
                             <div class="form form-group">
                                 <label class="control-label" for="straightLineExpensingMethod">CANCELLATION EXPENSE TREATMENT</label>
                                 <select class="form-control input-sm" name="expenseTreatment" ng-model="ctrl.planService.planDetail.cancellationExpenseTreatment"
+                                        ng-disabled="!ctrl.safeForReadOnly"
                                         ng-required="ctrl.planService.planDetail.enhancedAccountingFeatureEnabled"
                                         id="datatypelist" ng-options="data.id as data.name for data in ctrl.cancellationExpenseTreatment"></select>
 
@@ -88,7 +95,7 @@
                             <div class="checkbox checkbox-primary">
                                 <div class="row">
                                     <div class="col-sm-12 form-inline">
-                                        <input id="planDetail.useDividendsInPricing" type="checkbox" ng-model="ctrl.planService.planDetail.useDividendsInPricing">
+                                        <input id="planDetail.useDividendsInPricing" ng-disabled="!ctrl.safeForReadOnly" type="checkbox" ng-model="ctrl.planService.planDetail.useDividendsInPricing">
                                         <label class="control-label" for="planDetail.useDividendsInPricing">
                                             Use dividends in pricing
                                         </label>
@@ -98,14 +105,14 @@
                             <div class="checkbox checkbox-primary">
                                 <div class="row" ng-if="ctrl.planService.planDetail.useCalculateVolatilityDynamic">
                                     <div class="col-sm-7 form-inline top-buffer20">
-                                        <input type="checkbox" class="col-sm-1" id="planDetail.calculateVolatilityDynamically" ng-model="ctrl.planService.planDetail.calculateVolatilityDynamically">
+                                        <input type="checkbox" class="col-sm-1" ng-disabled="!ctrl.safeForReadOnly" id="planDetail.calculateVolatilityDynamically" ng-model="ctrl.planService.planDetail.calculateVolatilityDynamically">
                                         <label class="control-label" for="planDetail.calculateVolatilityDynamically">Calculate volatility dynamically, looking back</label>
                                     </div>
                                     <div class="col-sm-5">
                                         <div class="input-group form-inline">
                                             <div class="form form-group bottom-buffer">
                                                 <div class="control-label">&nbsp;</div>
-                                                <input type="number" class="form-control input-sm text-right remove-html5-decorators z-index-default" id="dynamicVolatilityLookbackYears" name="dynamicVolatilityLookbackYears" ng-disabled="!ctrl.planService.planDetail.calculateVolatilityDynamically"
+                                                <input type="number" class="form-control input-sm text-right remove-html5-decorators z-index-default" id="dynamicVolatilityLookbackYears" name="dynamicVolatilityLookbackYears" ng-disabled="!ctrl.planService.planDetail.calculateVolatilityDynamically || !ctrl.safeForReadOnly"
                                                        ng-model="ctrl.planService.planDetail.volatilityLookbackYears" step="0.01" ng-pattern="/^[0-9]+(\.[0-9]{1,2})?$/" custom-error="Invalid input or maximum 2 decimals" element-modifier="inputValModifier" ng-required="ctrl.planService.planDetail.calculateVolatilityDynamically" />
                                             </div>
                                             <span class="label-text padding-left5">years</span>
@@ -114,7 +121,7 @@
                                 </div>
                             </div>
                             <div class="checkbox checkbox-primary">
-                                <input type="checkbox" id="planDetail.participateInEarnings" ng-model="ctrl.planService.planDetail.participateInEarnings">
+                                <input type="checkbox" id="planDetail.participateInEarnings" ng-disabled="!ctrl.safeForReadOnly" ng-model="ctrl.planService.planDetail.participateInEarnings">
                                 <label class="control-label" for="planDetail.participateInEarnings">Participate in earnings (two-class method)</label>
                             </div>
                         </div>
@@ -126,11 +133,11 @@
                                 <label>COMPUTE FV FOR PERFORMANCE AWARDS AS OF</label>
                             </div>
                             <div class="radio radio-primary">
-                                <input type="radio" id="optionComputeFvPerformanceAwardsGrant" name="optionComputeFvPerformanceAwards" ng-model="ctrl.planService.planDetail.computeFairValueForPerformanceAwardsAsOf" value="Grant Date">
+                                <input type="radio" ng-disabled="!ctrl.safeForReadOnly" id="optionComputeFvPerformanceAwardsGrant" name="optionComputeFvPerformanceAwards" ng-model="ctrl.planService.planDetail.computeFairValueForPerformanceAwardsAsOf" value="Grant Date">
                                 <label class="control-label" for="optionComputeFvPerformanceAwardsGrant">Grant Date</label>
                             </div>
                             <div class="radio radio-primary">
-                                <input type="radio" id="optionComputeFvPerformanceAwardsVesting" name="optionComputeFvPerformanceAwards" ng-model="ctrl.planService.planDetail.computeFairValueForPerformanceAwardsAsOf" value="Vesting Start Date">
+                                <input type="radio" ng-disabled="!ctrl.safeForReadOnly" id="optionComputeFvPerformanceAwardsVesting" name="optionComputeFvPerformanceAwards" ng-model="ctrl.planService.planDetail.computeFairValueForPerformanceAwardsAsOf" value="Vesting Start Date">
                                 <label class="control-label" for="optionComputeFvPerformanceAwardsVesting">Vesting Start Date</label>
                             </div>
                         </div>
@@ -139,11 +146,11 @@
                                 <label>AMORTIZE EXPENSE FROM</label>
                             </div>
                             <div class="radio radio-primary">
-                                <input type="radio" id="optionAmortizeExpenseFromGrant" name="optionAmortizeExpenseFrom" ng-model="ctrl.planService.planDetail.amortizeExpenseAsOf" value="Grant Date">
+                                <input type="radio" ng-disabled="!ctrl.safeForReadOnly" id="optionAmortizeExpenseFromGrant" name="optionAmortizeExpenseFrom" ng-model="ctrl.planService.planDetail.amortizeExpenseAsOf" value="Grant Date">
                                 <label class="control-label" for="optionAmortizeExpenseFromGrant">Grant Date</label>
                             </div>
                             <div class="radio radio-primary">
-                                <input type="radio" id="optionAmortizeExpenseFromVesting" name="optionAmortizeExpenseFrom" ng-model="ctrl.planService.planDetail.amortizeExpenseAsOf" value="Vesting Start Date">
+                                <input type="radio" ng-disabled="!ctrl.safeForReadOnly" id="optionAmortizeExpenseFromVesting" name="optionAmortizeExpenseFrom" ng-model="ctrl.planService.planDetail.amortizeExpenseAsOf" value="Vesting Start Date">
                                 <label class="control-label" for="optionAmortizeExpenseFromVesting">Vesting Start Date</label>
                             </div>
                         </div>
@@ -154,11 +161,11 @@
                                 <label>ACCOUNTING MARKET PRICE FOR FMV AT GRANT DATE</label>
                             </div>
                             <div class="radio radio-primary">
-                                <input type="radio" id="optionAccountingMarketPriceFmvGrantDatePrior" name="optionAccountingMarketPriceFmvGrantDate" ng-model="ctrl.planService.planDetail.grantDateMarketPriceType" value="Prior Day Market Price">
+                                <input type="radio" ng-disabled="!ctrl.safeForReadOnly" id="optionAccountingMarketPriceFmvGrantDatePrior" name="optionAccountingMarketPriceFmvGrantDate" ng-model="ctrl.planService.planDetail.grantDateMarketPriceType" value="Prior Day Market Price">
                                 <label class="control-label" for="optionAccountingMarketPriceFmvGrantDatePrior">Prior Day Market Price</label>
                             </div>
                             <div class="radio radio-primary">
-                                <input type="radio" id="optionAccountingMarketPriceFmvGrantDateCurrent" name="optionAccountingMarketPriceFmvGrantDate" ng-model="ctrl.planService.planDetail.grantDateMarketPriceType" value="Grant Day Market Price">
+                                <input type="radio" ng-disabled="!ctrl.safeForReadOnly" id="optionAccountingMarketPriceFmvGrantDateCurrent" name="optionAccountingMarketPriceFmvGrantDate" ng-model="ctrl.planService.planDetail.grantDateMarketPriceType" value="Grant Day Market Price">
                                 <label class="control-label" for="optionAccountingMarketPriceFmvGrantDateCurrent">Grant Day (Most Current) Market Price</label>
                             </div>
                         </div>
@@ -167,11 +174,11 @@
                                 <label>APPLY DEFAULT RS TAX PAYMENT METHOD AT</label>
                             </div>
                             <div class="radio radio-primary">
-                                <input type="radio" id="optionApplyDefaultRsTaxPaymentMethodGrant" name="optionApplyDefaultRsTaxPaymentMethod" ng-model="ctrl.planService.planDetail.whenToApplyDefaultRSTaxPaymentMethod" value="Time Of Grant">
+                                <input type="radio" ng-disabled="!ctrl.safeForReadOnly" id="optionApplyDefaultRsTaxPaymentMethodGrant" name="optionApplyDefaultRsTaxPaymentMethod" ng-model="ctrl.planService.planDetail.whenToApplyDefaultRSTaxPaymentMethod" value="Time Of Grant">
                                 <label class="control-label" for="optionApplyDefaultRsTaxPaymentMethodGrant">Time of Grant</label>
                             </div>
                             <div class="radio radio-primary">
-                                <input type="radio" id="optionApplyDefaultRsTaxPaymentMethodTax" name="optionApplyDefaultRsTaxPaymentMethod" ng-model="ctrl.planService.planDetail.whenToApplyDefaultRSTaxPaymentMethod" value="Time Of Tax">
+                                <input type="radio" ng-disabled="!ctrl.safeForReadOnly" id="optionApplyDefaultRsTaxPaymentMethodTax" name="optionApplyDefaultRsTaxPaymentMethod" ng-model="ctrl.planService.planDetail.whenToApplyDefaultRSTaxPaymentMethod" value="Time Of Tax">
                                 <label class="control-label" for="optionApplyDefaultRsTaxPaymentMethodTax">Time of Tax</label>
                             </div>
                         </div>

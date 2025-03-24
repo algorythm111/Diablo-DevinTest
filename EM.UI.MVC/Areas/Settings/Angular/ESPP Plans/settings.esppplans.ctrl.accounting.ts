@@ -7,6 +7,7 @@
         vm.valSvc = validationService;
         vm.esppPlanService = esppPlansService;
         vm.esppPlanService.validationContext.activeForm = 'Accounting';
+        vm.safeForReadOnly = !esppPlansService.accessRestrictionConfigurations.readonlyGroups.includes(AccessRestrictionGroupComponents.ESPPPlanAccounting);
 
         vm.blackScholesCalcTypeItems = [
             "Type A",

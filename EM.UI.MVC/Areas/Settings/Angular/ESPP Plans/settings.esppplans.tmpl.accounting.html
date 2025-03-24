@@ -9,6 +9,7 @@
                             <div class="form form-group">
                                 <label class="control-label" for="bsCalculationtype">BLACK SCHOLES CALCULATION TYPE</label>
                                 <select class="form-control input-sm" id="bsCalculationtype"
+                                        ng-disabled="!ctrl.safeForReadOnly"
                                         ng-model="ctrl.esppPlanService.esppPlanDetail.blackScholesCalcType"
                                         ng-options="item for item in ctrl.blackScholesCalcTypeItems">
                                 </select>
@@ -18,6 +19,7 @@
                             <div class="form form-group">
                                 <label class="control-label" for="accountingModel">ACCOUNTING</label>
                                 <select class="form-control input-sm" id="accountingModel" 
+                                        ng-disabled="!ctrl.safeForReadOnly"
                                         ng-model="ctrl.esppPlanService.esppPlanDetail.accountingChoice"
                                         ng-options="item for item in ctrl.accountingChoiceItems">
                                 </select>
@@ -29,7 +31,7 @@
                             <div class="form form-group">
                                 <label></label>
                                 <div class="checkbox checkbox-primary">
-                                    <input type="checkbox" id="hyperbolicForfCalc" ng-model="ctrl.esppPlanService.esppPlanDetail.hyperbolicForfeitureRate">
+                                    <input type="checkbox" id="hyperbolicForfCalc" ng-disabled="!ctrl.safeForReadOnly" ng-model="ctrl.esppPlanService.esppPlanDetail.hyperbolicForfeitureRate">
                                     <label class="control-label" for="hyperbolicForfCalc">Use Hyperbolic Forf. Calculation</label>
                                 </div>
                             </div>
@@ -41,7 +43,7 @@
                             <div class="form form-group">
                                 <label></label>
                                 <div class="checkbox checkbox-primary">
-                                    <input type="checkbox" id="interestInExpense" ng-model="ctrl.esppPlanService.esppPlanDetail.includeIntExpense">
+                                    <input type="checkbox" id="interestInExpense" ng-disabled="!ctrl.safeForReadOnly" ng-model="ctrl.esppPlanService.esppPlanDetail.includeIntExpense">
                                     <label class="control-label" for="interestInExpense">Use Interest in Expense Calculation</label>
                                 </div>
                             </div>

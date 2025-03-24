@@ -13,7 +13,7 @@
         vm.isInitialized = false;
         vm.peerGroupProfile = {};
         vm.selectedTickers = [];
-        vm.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;
+        vm.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2 && !accountingSvc.accessRestrictionConfigurations.readonlyGroups.includes(AccessRestrictionGroupComponents.AccountingValuationAssumptions);
 
         var accountingOptionsPromise = accountingSvc.getAccountingOptions();
         accountingOptionsPromise.then(function (data) {

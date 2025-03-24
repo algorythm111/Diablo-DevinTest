@@ -69,7 +69,7 @@
             ];
         };
 
-        vm.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;
+        vm.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2 && !accountingSvc.accessRestrictionConfigurations.readonlyGroups.includes(AccessRestrictionGroupComponents.AccountingValuationAssumptions);
 
         vm.isInitialized = false;
         vm.gridScope = null;
@@ -108,7 +108,7 @@
                     field: 'securityName',
                     displayName: 'Security',
                     enableColumnMenu: false,
-                    enableCellEdit: true,
+                    enableCellEdit: vm.safeForReadOnly,
                     editableCellTemplate: "<div>" +
                         "<form name=\"inputForm\">" +
                         "<select ng-class=\"'colt' + col.uid\" ui-grid-edit-dropdown ng-model=\"row.entity.securityId\" ng-change=\"MODEL_COL_FIELD=row.entity.securityId.value\" " +
