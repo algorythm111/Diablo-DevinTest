@@ -203,11 +203,9 @@ namespace settings.utilities {
                             }
                         }
                         if (secondLineFound) {
-                            // If both first and second lines are found, proceed
                             this.textFileFirstLine = this.preprocessFirstLine(firstLine);
                             resolve();
                         } else {
-                            // If no second line is found, reject
                             this.resetFileState();
                             reject("File must contain more than one line.");
                         }
