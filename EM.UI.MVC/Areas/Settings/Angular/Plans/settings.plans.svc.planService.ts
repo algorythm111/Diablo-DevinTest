@@ -48,6 +48,7 @@
         hasPerformanceAwards = false;
         hasRestrictedAwards = false;
         enableResidualCarryForward = this.$localStorage.userProfileLocal.enableResidualCarryForward;
+        accessRestrictionConfigurations = this.$localStorage.userProfileLocal.accessRestrictionConfigurations;
 
         // shared validation context
         validationContext = {
