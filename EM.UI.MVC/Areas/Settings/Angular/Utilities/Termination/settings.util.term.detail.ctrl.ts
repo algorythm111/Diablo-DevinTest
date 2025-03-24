@@ -203,11 +203,10 @@
                 case 'dateRange':
                     return (row.fromDate && row.toDate) && (row.fromDate <= row.toDate);
                 case 'participant':
-                    return row.operator && row.selectedItem && row.valueText;
                 case 'grant':
-                    return row.operator && row.selectedItem && row.valueText;
+                    return row.operator && row.selectedItem?.id && row.valueText;
                 case 'country':
-                    return row.operator && row.selectedCountry?.id;
+                    return row.operator && row.selectedItem?.id;
                 case 'awardsGranted':
                     return row.operator && row.valueText;
                 default:
