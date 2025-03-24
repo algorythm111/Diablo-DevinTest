@@ -5,7 +5,7 @@
       .module('settings.plans')
       .config(routeConfig);
     
-    const clientBaseUrl = "/Plan/Detail/";
+    const clientBaseUrl = "/Settings/Plan/Detail";
 
     const routeMapping = [
         { url: 'Profile', route: 'SETTINGS.PLANS.PLANDETAILS.GENERAL'},

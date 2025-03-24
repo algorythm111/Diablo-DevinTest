@@ -1,5 +1,5 @@
 ﻿module admin.participants {    
-    const clientBaseUrl = "/Administration/Participants/Detail/";
+    const clientBaseUrl = "/Administration/Participants/Detail";
     
     const routeMapping = [
         { url: 'Profile', route: 'ADMINISTRATION.PARTICIPANTS.PARTICIPANTDETAIL.PROFILE'},

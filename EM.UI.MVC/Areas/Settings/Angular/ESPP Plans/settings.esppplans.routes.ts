@@ -3,12 +3,39 @@
 
     angular.module("settings.esppplans").config(routeConfig);
 
+    const clientListUrl = "/Settings/EsppPlans/Index";
+    const clientDetailUrl = "/Settings/EsppPlans/Detail";
 
+    const routeMapping = [
+        { url: 'Profile', route: 'SETTINGS.ESPPPLANS.ESPPPLANDETAILS.PROFILE'},
+        { url: 'Accounting', route: 'SETTINGS.ESPPPLANS.ESPPPLANDETAILS.ACCOUNTING'},
+        { url: 'FMV', route: 'SETTINGS.ESPPPLANS.ESPPPLANDETAILS.FMV'},
+        { url: 'ElectionSettings', route: 'SETTINGS.ESPPPLANS.ESPPPLANDETAILS.ELECTIONSETTINGS'},
+        { url: 'ReserveShares', route: 'SETTINGS.ESPPPLANS.ESPPPLANDETAILS.RESERVESHARES'}     
+    ];
+        
     routeConfig.$inject = ["$stateProvider", "$urlRouterProvider"];
 
     function routeConfig($stateProvider, $urlRouterProvider) {
         //default route
-        $urlRouterProvider.when("", "plans");
+        if(window.location.href.indexOf(clientListUrl) > -1) {
+            $urlRouterProvider.when("", "plans");
+        }
+        else if(window.location.href.indexOf(clientDetailUrl) > -1) {
+            var localStorageProfile = JSON.parse(window.localStorage["ngStorage-userProfileLocal"]);        
+            let defaultRoute: string = '';
+            for (let x of routeMapping) {
+                if (localStorageProfile && localStorageProfile.accessibleMenus.indexOf(x.route) > -1) {
+                    defaultRoute = x.url;
+                    break;  // This will exit the loop once defaultRoute is set
+                }
+            }
+    
+            if(defaultRoute !== '')
+            {        
+                $urlRouterProvider.when("", defaultRoute);
+            }
+        }
 
         $stateProvider.state("plans",
             {

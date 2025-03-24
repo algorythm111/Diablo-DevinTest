@@ -2,14 +2,14 @@
     angular.module("settings.securities").config(routeConfig);
     routeConfig.$inject = ["$stateProvider", "$urlRouterProvider"];
     
-    const clientBaseUrl = "/Settings/Securities/Detail/";
+    const clientBaseUrl = "/Settings/Securities/Detail";
 
     const routeMapping = [
         { url: 'General', route: 'SETTINGS.SECURITIES.SECURITYDETAIL.GENERAL'},
         { url: 'Prices', route: 'SETTINGS.SECURITIES.SECURITYDETAIL.PRICES'},
         { url: 'AuthorizedShares', route: 'SETTINGS.SECURITIES.SECURITYDETAIL.AUTHORIZEDSHARES'},
         { url: 'Splits', route: 'SETTINGS.SECURITIES.SECURITYDETAIL.SPLITS'},
-        { url: 'BlackoutPeriods', route: 'SETTINGS.SECURITIES.SECURITYDETAIL.BLACKOUTPERIODS'},        
+        { url: 'BlackoutPeriods', route: 'SETTINGS.SECURITIES.SECURITYDETAIL.BLACKOUTPERIODS'}
     ];
 
     function routeConfig($stateProvider: ng.ui.IStateProvider, $urlRouterProvider: ng.ui.IUrlRouterProvider) {
