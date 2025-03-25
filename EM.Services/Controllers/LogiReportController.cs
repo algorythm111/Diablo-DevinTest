@@ -244,7 +244,7 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
-        /// CHeck if this attribute exist on Logi Dashboards or Reports
+        /// Check if this attribute exist on Logi Dashboards or Reports
         /// </summary>
         /// <returns>session id</returns>
         /// <response code="200">OK</response>

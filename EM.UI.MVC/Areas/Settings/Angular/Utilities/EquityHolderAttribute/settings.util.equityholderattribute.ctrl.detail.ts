@@ -61,7 +61,6 @@
 
             if (!this.isNewItem(this.equityHolderAttributeId)) {
                 this.loadData(this.equityHolderAttributeId);
-
             }
         }
 
