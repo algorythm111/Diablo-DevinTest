@@ -32,6 +32,8 @@
         public servicePeriodOptions = { columnDefs: [], data: [] };
         public RSFairValueGridOptions = { columnDefs: [], data: [] };
 
+        public spoFilteredMetrics: any[] = [];
+
         public fasOrIrsfExpenseRewrite = false;
         public isPerformanceHybridEnabled = false;
 
@@ -65,7 +67,7 @@
             }
 
         }
-
+        
         public isHybridAward = awardType => {
             switch (awardType) {                
                 case 'PSUH':
@@ -268,6 +270,8 @@
 
         // add new service period
         public addServicePeriod() {
+            console.log(this.newServicePeriod);
+            return;
             const activeForm = this.$scope.detailForm.overridesForm.addNewServicePeriodForm as IFormController;
             if (activeForm.$invalid) {
                 this.setInactive(activeForm);
@@ -329,6 +333,18 @@
             this.RSFairValueGridOptions.data = this.grantService.grant.fairValueOverrides;
         }
 
+        public updateSPOMetrics() {
+            const activeForm = this.$scope.detailForm.overridesForm.addNewServicePeriodForm as IFormController;
+            const selectedCycle = this.grantService.perfSchedulesOverrides.find(
+                (cycle) => cycle.id === this.newServicePeriod.perfCycleId
+            );
+            this.spoFilteredMetrics = selectedCycle ? selectedCycle.perfMetricSegments : [];
+
+            if (activeForm?.spoMetricId) {
+                activeForm.spoMetricId.$setDirty();
+            }
+        }
+
         private setInactive(activeForm: IFormController) {
             const message = activeForm.$name === "addExpenseForm"
                 ? "There are missing fields required for save. AsOfdate and at least one of the expense field is required."
@@ -377,7 +393,8 @@
                 servicePeriodBeginDate: null,
                 servicePeriodEndDate: null,
                 vestingDate: null as Date,
-                metricNumber: null
+                perfCycleId: null,
+                metricId: null
             };
         }
 
