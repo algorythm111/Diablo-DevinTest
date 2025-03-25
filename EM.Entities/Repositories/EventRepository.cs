@@ -1211,12 +1211,13 @@ namespace EM.Entities.Repositories
         [Trace]
         public ProcessPerformanceAwardOptions GetPerformanceAwardOptions(int companyId)
         {
+            bool isPerformanceHybridEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.PerformanceHybridModel, companyId).Enabled;
             //get options for user accounts
             var options = new ProcessPerformanceAwardOptions
             {
                 EventTypes = GetPerformanceEventTypes(),
                 OverrideAcctEffectiveDateTypes = GetPerformanceOverrideAcctEffectiveDateTypes(),
-                PerformanceModel = GetPerformanceModelOptions()
+                PerformanceModel = GetPerformanceModelOptions(isPerformanceHybridEnabled)
             };
 
             //return options
@@ -3145,14 +3146,18 @@ namespace EM.Entities.Repositories
         /// </summary>
         /// <returns></returns>
         [Trace]
-        private Dictionary<int, string> GetPerformanceModelOptions()
+        private Dictionary<int, string> GetPerformanceModelOptions(bool IsPerformanceHybridEnabled)
         {
+            var selectedKeys = new List<PerformanceAwardType> { PerformanceAwardType.Multiplier, PerformanceAwardType.Banking };
             var data = Enum.GetValues(typeof(PerformanceAwardType))
-                .Cast<PerformanceAwardType>().Where(a => a != PerformanceAwardType.None)
-                .ToDictionary(k => (int)k, v => (v as Enum).GetDescription());
-
+                .Cast<PerformanceAwardType>()
+                .Where(a => ((a != PerformanceAwardType.None && IsPerformanceHybridEnabled) || selectedKeys.Contains(a) && !IsPerformanceHybridEnabled)) // Filter to include only selected keys
+                .ToDictionary(k => (int)k,v => v.GetDescription()
+                );
             return data;
         }
+
+
 
         #endregion Get
 
@@ -3981,12 +3986,14 @@ namespace EM.Entities.Repositories
         [Trace]
         public ProcessPerformanceAwardOptions GetPiuAwardOptions(int companyId)
         {
+
+            bool isPerformanceHybridEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.PerformanceHybridModel, companyId).Enabled;
             //get options for user accounts
             var options = new ProcessPerformanceAwardOptions
             {
                 EventTypes = GetPiuEventTypes(),
                 OverrideAcctEffectiveDateTypes = GetPerformanceOverrideAcctEffectiveDateTypes(),
-                PerformanceModel = GetPerformanceModelOptions()
+                PerformanceModel = GetPerformanceModelOptions(isPerformanceHybridEnabled)
             };
 
             //return options
