@@ -69,7 +69,6 @@
             const hours = String(date.getHours()).padStart(2, '0');
             const minutes = String(date.getMinutes()).padStart(2, '0');
 
-            // Format as MM/DD/YYYY HH:mm
             const formattedDate = `${day}${month}${year}_${hours}:${minutes}`;
 
             return formattedDate;
