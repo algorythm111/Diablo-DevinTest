@@ -16,6 +16,7 @@
             "ISO/NQ Split Awards Use ModifiedSL",
             "All Awards Use Modified Straight Line"
         ];
+        safeForReadOnly = false;
 
         // Injection notation needed for proper minification
         static readonly $inject = [
@@ -63,6 +64,8 @@
                 });
 
             this.getCancellationExpenseTreatment();
+
+            this.safeForReadOnly = !this.planService.accessRestrictionConfigurations.readonlyGroups.includes(AccessRestrictionGroupComponents.PlanAccounting);
         }
         
         private getCancellationExpenseTreatment() {

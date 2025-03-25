@@ -5,6 +5,8 @@
       .module('settings.plans')
       .config(routeConfig);
     
+    const clientBaseUrl = "/Settings/Plan/Detail";
+
     const routeMapping = [
         { url: 'Profile', route: 'SETTINGS.PLANS.PLANDETAILS.GENERAL'},
         { url: 'Accounting', route: 'SETTINGS.PLANS.PLANDETAILS.ACCOUNTING'},
@@ -20,18 +22,24 @@
 
     routeConfig.$inject = ["$stateProvider", "$urlRouterProvider"];
     function routeConfig($stateProvider: ng.ui.IStateProvider, $urlRouterProvider: ng.ui.IUrlRouterProvider) {
-        var localStorageProfile = JSON.parse(window.localStorage["ngStorage-userProfileLocal"]);
-                
         // default route
-        let defaultRoute: string = '';
-        for (let x of routeMapping) {
-            if (localStorageProfile && localStorageProfile.accessibleMenus.indexOf(x.route) > -1) {
-                defaultRoute = x.url;
-                break;  // This will exit the loop once defaultRoute is set
+        if(window.location.href.indexOf(clientBaseUrl) > -1)
+        {
+            var localStorageProfile = JSON.parse(window.localStorage["ngStorage-userProfileLocal"]);
+                    
+            // default route
+            let defaultRoute: string = '';
+            for (let x of routeMapping) {
+                if (localStorageProfile && localStorageProfile.accessibleMenus.indexOf(x.route) > -1) {
+                    defaultRoute = x.url;
+                    break;  // This will exit the loop once defaultRoute is set
+                }
+            }
+
+            if(defaultRoute !== '') {        
+                $urlRouterProvider.when("", defaultRoute);
             }
         }
-
-        $urlRouterProvider.when("", defaultRoute);
                 
         $stateProvider.state('Profile', {
             url: '/Profile',

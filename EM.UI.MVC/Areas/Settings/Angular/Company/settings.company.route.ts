@@ -6,6 +6,15 @@
     }
 
     const templateBaseUrl = "/EM/Areas/Settings/Angular/Company";
+    const clientBaseUrl = "/Settings/Company/Index";
+
+    const routeMapping = [
+        { url: 'General', route: 'SETTINGS.COMPANY.GENERAL'},
+        { url: 'BrokerList', route: 'SETTINGS.COMPANY.BROKER'},
+        { url: 'ConfigureParticipantPortal', route: 'SETTINGS.COMPANY.CONFIGUREPARTICIPANTPORTAL'},
+        { url: 'Contacts/ContactList', route: 'SETTINGS.COMPANY.CONTACTS'},
+        { url: 'ESPPGeneral', route: 'SETTINGS.COMPANY.ESPPGENERAL'}
+    ];
 
     const createRouteDefinitions = (): INamedRoute[] => {
             return [
@@ -93,7 +102,21 @@
             $stateProvider.state(route.name, route.config);
         });
 
-        $urlRouterProvider.when("", "General");
+        if(window.location.href.indexOf(clientBaseUrl) > -1)
+        {
+            var localStorageProfile = JSON.parse(window.localStorage["ngStorage-userProfileLocal"]);        
+            let defaultRoute: string = '';
+            for (let x of routeMapping) {
+                if (localStorageProfile && localStorageProfile.accessibleMenus.indexOf(x.route) > -1) {
+                    defaultRoute = x.url;
+                    break;  // This will exit the loop once defaultRoute is set
+                }
+            }
+
+            if(defaultRoute !== '') {        
+                $urlRouterProvider.when("", defaultRoute);
+            }
+        }
     };
 
     routeConfig.$inject = ["$stateProvider", "$urlRouterProvider"];

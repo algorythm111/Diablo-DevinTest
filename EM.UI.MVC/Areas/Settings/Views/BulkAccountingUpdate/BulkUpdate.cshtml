@@ -25,7 +25,7 @@
             <div class="row static-second-row-tall">
                 <div class="col-sm-12">
                     <ul class="nav nav-tabs nav-tabs-title" role="tablist">
-                        <li role="presentation">
+                        <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('SETTINGS.BULKACCOUNTINGUPDATE.GRANTINFO') > 0">
                             <a href="#" role="tab" ui-sref="GrantInfo" ui-sref-active="tab-title-active">{{headerCtrl.grantInformationPageName}}</a>
                         </li>
                         <li role="presentation" ng-if="headerCtrl.cancellationExpenseOverrideIsAccessible">

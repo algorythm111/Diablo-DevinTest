@@ -18,7 +18,7 @@
         vm.dateOptions = {
             showWeeks: false
         }
-        vm.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;
+        vm.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2 && !accountingSvc.accessRestrictionConfigurations.readonlyGroups.includes(AccessRestrictionGroupComponents.AccountingFiscalPeriodSetup);
         
         vm.selectedPeriods = [];
         vm.gridOptions = {

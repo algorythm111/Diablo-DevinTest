@@ -47,7 +47,7 @@
         // functions MUST appear above the action list due to hoisting issues
         me.newEsppPlan = function () {
             // redirect to the MVC controller
-            window.location.href = '/em/Settings/EsppPlans/Detail#/' + me.esppPlanService.getAuthorizedTab();
+            window.location.href = '/em/Settings/EsppPlans/Detail';
         }
         me.deletePlan = function () {
             $confirm({ text: 'Deleting a Plan is permanent and cannot be undone. All data associated with the Plan will also be permanently deleted. Do you want to proceed?' }, { size: 'sm' }).then(function () {
