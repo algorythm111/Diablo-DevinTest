@@ -1,6 +1,8 @@
 ﻿using Datadog.Trace.Annotations;
 using EM.BusinessLogic.BulkAccountingUpdate.Override.FairValueOverride;
 using EM.BusinessLogic.Interfaces.Persistence;
+using EM.BusinessLogic.Interfaces.Results;
+using EM.Entities.Results;
 using LinqKit;
 using System;
 using System.Collections.Generic;
@@ -86,5 +88,27 @@ namespace EM.Entities.Repositories
                     MarketPrice = (float?)fairValueOverride.Override.MARKETPRICEATGRANT
                 }).ToListAsync();
         }
+
+        /// <inheritdoc cref="IFairValueOverrideRepository.DeleteFairValueOverridesAsync"/>
+        [Trace]
+        public async Task<ISaveResult> DeleteFairValueOverridesAsync(long[] overrideIds, long companyId)
+        {
+            var optionFairValueOverridesToDelete = await context.EMS_OPTION_FAIR_VALUE_DETAILS
+                .AsExpandable()
+                .Where(x => overrideIds.Contains((long)x.OPTFVID) && x.BS__EMS_OPTION_GRANT.COMPANYID == companyId)
+                .ToListAsync();
+
+            var rsFairValueOverridesToDelete = await context.EMS_RS_FAIR_VALUE_DETAILS
+                .AsExpandable()
+                .Where(x => overrideIds.Contains((long)x.RSFVID) && x.EMS_RS_AWARD.COMPANYID == companyId)
+                .ToListAsync();
+
+            context.EMS_OPTION_FAIR_VALUE_DETAILS.RemoveRange(optionFairValueOverridesToDelete);
+            context.EMS_RS_FAIR_VALUE_DETAILS.RemoveRange(rsFairValueOverridesToDelete);
+
+            int recordsChanged = await context.SaveChangesAsync();
+            return new SaveResult(recordsChanged);
+        }
+
     }
 }
