@@ -60,8 +60,7 @@
             const date = new Date();
 
             // Get month, day, and year
-            const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-            const month = monthNames[date.getMonth()];
+            const month = date.toLocaleString('en-US', { month: 'short' });
             const day = String(date.getDate()).padStart(2, '0');
             const year = date.getFullYear();
 
