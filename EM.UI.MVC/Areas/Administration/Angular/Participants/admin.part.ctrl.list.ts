@@ -284,7 +284,6 @@
             var newData = [];
             origData.forEach(function (item) {
                 if (item.equityHolderCompanyInfo.hireDate) {
-                    // Convert 'hireDate' to a Date object
                     item.equityHolderCompanyInfo.hireDate = new Date(item.equityHolderCompanyInfo.hireDate);
                 }
                 if (vm.taxEntities) {
