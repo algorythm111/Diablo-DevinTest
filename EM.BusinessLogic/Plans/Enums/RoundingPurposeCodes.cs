@@ -23,6 +23,7 @@ namespace EM.BusinessLogic.Plans.Enums
         PerformanceBankingModelCarryForward = 15,
         SharedGrantedFromSalary = 16,
         TaxableEventsFractionalShares = 17,
-        PIUStockDistribution = 18
+        PIUStockDistribution = 18,
+        Proration = 19
     }
 }
