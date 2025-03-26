@@ -1,11 +1,38 @@
 ﻿module admin.status {
+    const clientBaseUrl = "/Administration/Status/Index";
+    
+    const routeMapping = [
+        { url: 'ExerciseApprovals', route: 'ADMINISTRATION.STATUS.EXERCISEAPPROVALS'},
+        { url: 'UploadStatus', route: 'ADMINISTRATION.STATUS.UPLOADSTATUS'},
+        { url: 'Section16EventLog', route: 'ADMINISTRATION.STATUS.SECTION16EVENTLOG'},
+        { url: 'BrokerInterface', route: 'ADMINISTRATION.STATUS.BROKERINTERFACE'},
+        { url: 'ESPPIntegrations', route: 'ADMINISTRATION.STATUS.ESPPINTEGRATIONS'},
+        { url: 'EsppNGIntegrations', route: 'ADMINISTRATION.STATUS.ESPPNGINTEGRATIONS'},
+        { url: 'ESPPExportFilter', route: 'ADMINISTRATION.STATUS.ESPPEXPORTFILTER'},
+        { url: 'Integrations', route: 'ADMINISTRATION.STATUS.INTEGRATIONS'},
+        { url: 'HRPCIntegrations', route: 'ADMINISTRATION.STATUS.HRPCINTEGRATIONS'},
+        { url: 'Orders', route: 'ADMINISTRATION.STATUS.ORDERS'},
+        { url: 'PreclearanceRequests', route: 'ADMINISTRATION.STATUS.PRECLEARANCEREQUESTS'},
+        { url: 'BatchStatus', route: 'ADMINISTRATION.STATUS.BATCHSTATUS'},
+        { url: 'ImportStatus', route: 'ADMINISTRATION.STATUS.IMPORTSTATUS'}
+    ];
+
     function routeConfig($stateProvider: ng.ui.IStateProvider, $urlRouterProvider: ng.ui.IUrlRouterProvider): void {
         // default route
-        //ESPP role only has upload Status tab. Adding the below condition so the pages can be re-used.
-        if (userProfile.roleId === 23 || userProfile.roleId === 550794) {
-            $urlRouterProvider.when("", "UploadStatus");
-        } else {
-            $urlRouterProvider.when("", "ExerciseApprovals");
+        if(window.location.href.indexOf(clientBaseUrl) > -1)
+        {
+            var localStorageProfile = JSON.parse(window.localStorage["ngStorage-userProfileLocal"]);        
+            let defaultRoute: string = '';
+            for (let x of routeMapping) {
+                if (localStorageProfile && localStorageProfile.accessibleMenus.indexOf(x.route) > -1) {
+                    defaultRoute = x.url;
+                    break;  // This will exit the loop once defaultRoute is set
+                }
+            }
+
+            if(defaultRoute !== '') {        
+                $urlRouterProvider.when("", defaultRoute);
+            }
         }
 
         $stateProvider.state("ExerciseApprovals", {

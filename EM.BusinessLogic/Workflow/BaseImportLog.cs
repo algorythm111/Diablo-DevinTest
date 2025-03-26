@@ -15,6 +15,7 @@ namespace EM.BusinessLogic.Workflow
         public int RecordsRejected { get; set; }
         public int TotalErrors { get; set; }
         public string ErrorTypes { get; set; }
+        public string Comments { get; set; }
         public TimeSpan Duration => EndTime?.Subtract(StartTime ?? EndTime.Value) ?? new TimeSpan();
     }
 }

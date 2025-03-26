@@ -94,22 +94,6 @@ namespace admin.status {
             });
         }
 
-        public deleteLayout(): void {
-            var deleteCImpLayoutPromise = this.statusGateway.deleteCustomImportLayout(this.selectedFile.cImpLayoutId);
-            deleteCImpLayoutPromise.then((result) => {
-                if (result && result.successful) {
-                    this.uiAlertsService.success("Layout Deleted Successfully");
-                    this.modalAlertService.clearAlerts();
-                    this.$uibModalInstance.dismiss();
-                }
-                else {
-                    this.modalAlertService.clearAlerts();
-                    this.showAlerts(result.errors);
-                    this.$uibModalInstance.dismiss();
-                }
-            });
-        }
-
         public selectedFileChange(): void {
             this.selectedActionType = null;
             const { configs } = this.selectedFile;

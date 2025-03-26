@@ -33,45 +33,7 @@
             },
         ];
 
-        public options = {
-            awardTypes: ["ISO", "NQSO", "CSAR", "SSAR", "RSA", "RSP", "RSU", "CRSU", "PSS", "PSU", "CPSU", "PNQ"/*, "PIU"*/],
-            plans: [],
-            terminationReasons: [],
-            userCodes: [],
-            grantCodes: [],
-            countries: [],
-            terminationActions: [
-                // TODO Move these server-side (i.e. as an enum) similar to term reasons?
-                { id: '1', value: 'Accelerate Unvested within a Grace Period, Cancel Balance' },
-                { id: '2', value: 'Cancel Outstanding (as of Effective Date)' },
-                { id: 'F', value: 'Cancel Unvested (as of Effective Date)' }, // F=Forfeit
-                { id: '4', value: 'Cancel Unvested with Grace Period' },
-                { id: '5', value: 'Holding Period Date (as of Effective Date)' },
-                { id: '6', value: 'ISO/CSOP Disqualification Date (as of Effective Date)' },
-                { id: '7', value: 'Prorate Unvested and Cancel Balance' },
-                { id: '8', value: 'Set Applied Status' },
-                { id: '9', value: 'Set Grant Expiry Date (Offset from Status Event Date)' },
-                { id: '0', value: 'Status Event Description' },
-                { id: 'A', value: 'Stock Options and Awards Vesting Acceleration (Effective Date)' }, // A=Accelerate
-                { id: 'V', value: 'Do Nothing' }, // V=Continue Vest
-            ],
-            criterias: [
-                { id: 1, value: 'Participant Age', type: 'qttRange', qttOptions: [{ id: 'years', value: 'Years' }] },
-                { id: 2, value: 'Time of Service', type: 'qttRange', qttOptions: [{ id: 'years', value: 'Years' }, { id: 'months', value: 'Months' }, { id: 'days', value: 'Days' }] },
-                { id: 3, value: 'Quantity Outstanding Vested', type: 'number' },
-                { id: 4, value: 'Grant Date', type: 'dateRange' },
-                { id: 5, value: 'Last Vest Date', type: 'dateRange' },
-                { id: 6, value: 'Termination Date', type: 'dateRange' },
-                { id: 7, value: 'Hire Date', type: 'dateRange' },
-                { id: 8, value: 'Birth Date', type: 'dateRange' },
-                { id: 11, value: 'Participant User Field', type: 'participant' },
-                { id: 12, value: 'Grant User Field', type: 'grant' },
-                { id: 13, value: 'Country of Residence', type: 'country' },
-                { id: 15, value: 'Performance Start Date', type: 'dateRange' },
-                { id: 16, value: 'Performance End Date', type: 'dateRange' },
-                { id: 14, value: 'Awards Granted', type: 'awardsGranted' },
-            ],
-        };
+        public options: ITerminationRuleOptions;
 
         private prorationSettings: ProrationSettings = null; // TODO move to qualifications
 
@@ -104,7 +66,12 @@
             private readonly validationService: ValidationService,
             private readonly settingsUtilTermService: SettingsUtilTermService,
         ) {
-            this.$onInit(); // TODO should be automatically called by the router
+            this.initializeAsync();
+        }
+
+        private async initializeAsync() {
+            this.options = await this.settingsUtilTermService.getOptions();
+            this.$onInit();
         }
 
         $onInit = () => {
@@ -236,11 +203,10 @@
                 case 'dateRange':
                     return (row.fromDate && row.toDate) && (row.fromDate <= row.toDate);
                 case 'participant':
-                    return row.operator && row.selectedItem && row.valueText;
                 case 'grant':
-                    return row.operator && row.selectedItem && row.valueText;
+                    return row.operator && row.selectedItem?.value && row.valueText;
                 case 'country':
-                    return row.operator && row.selectedItem;
+                    return row.operator && row.selectedItem?.id;
                 case 'awardsGranted':
                     return row.operator && row.valueText;
                 default:

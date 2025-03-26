@@ -283,6 +283,9 @@
         vm.dataTransformer = function (origData) {
             var newData = [];
             origData.forEach(function (item) {
+                if (item.equityHolderCompanyInfo.hireDate) {
+                    item.equityHolderCompanyInfo.hireDate = new Date(item.equityHolderCompanyInfo.hireDate);
+                }
                 if (vm.taxEntities) {
                     // Assigned the display name based on the ID 
                     item.equityHolderCompanyInfo.taxEntityID = vm.taxEntities[item.equityHolderCompanyInfo.taxEntityID];

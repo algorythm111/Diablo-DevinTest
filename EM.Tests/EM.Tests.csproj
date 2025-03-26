@@ -454,6 +454,7 @@
     <Compile Include="APIControllerTests\GrantAttributeControllerTest.cs" />
     <Compile Include="BackgroundJobsTests\LongSharesBackgroundJobsTests.cs" />
     <Compile Include="RepositoryTests\FairValueOverrideRepositoryTests.cs" />
+    <Compile Include="BusinessLogicTests\Workflow\ImporterLogsConverterTests.cs" />
     <Compile Include="RepositoryTests\GrantCancellationRepositoryTest.cs" />
     <Compile Include="BusinessLogicTests\BulkAccountingUpdate\BulkAccountingUpdateServiceTest.cs" />
     <Compile Include="BusinessLogicTests\BulkAccountingUpdate\Validation\BulkExpenseOverrrideUpdateValidatorTest.cs" />
@@ -792,10 +793,10 @@
       <Project>{D1D10E47-FB23-440C-AF73-1A3ECC53358A}</Project>
       <Name>EM.LogiServices</Name>
     </ProjectReference>
-    <ProjectReference Include="..\EM.Services.Mappings\EM.Services.Mappings.csproj">
-      <Project>{E62A90D9-5636-4475-AA05-C61FCB2F0E1D}</Project>
-      <Name>EM.Services.Mappings</Name>
-    </ProjectReference>
+	<ProjectReference Include="..\EM.Services.Mappings\EM.Services.Mappings.csproj">
+		<Project>{E62A90D9-5636-4475-AA05-C61FCB2F0E1D}</Project>
+		<Name>EM.Services.Mappings</Name>
+	</ProjectReference>
     <ProjectReference Include="..\EM.Services\EM.Services.csproj">
       <Project>{9bd3b3e1-9d99-4b56-b806-1708a76ef9eb}</Project>
       <Name>EM.Services</Name>

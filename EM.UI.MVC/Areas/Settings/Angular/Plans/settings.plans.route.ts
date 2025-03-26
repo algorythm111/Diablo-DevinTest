@@ -4,13 +4,43 @@
     angular
       .module('settings.plans')
       .config(routeConfig);
+    
+    const clientBaseUrl = "/Settings/Plan/Detail";
+
+    const routeMapping = [
+        { url: 'Profile', route: 'SETTINGS.PLANS.PLANDETAILS.GENERAL'},
+        { url: 'Accounting', route: 'SETTINGS.PLANS.PLANDETAILS.ACCOUNTING'},
+        { url: 'FMV', route: 'SETTINGS.PLANS.PLANDETAILS.FMV'},
+        { url: 'RetirementEligibility', route: 'SETTINGS.PLANS.PLANDETAILS.RETIREMENTELIGIBILITY'},
+        { url: 'Rounding', route: 'SETTINGS.PLANS.PLANDETAILS.ROUNDING'},
+        { url: 'DividendEquivalents', route: 'SETTINGS.PLANS.PLANDETAILS.DIVIDENDEQUIVALENTS'},
+        { url: 'Transactions', route: 'SETTINGS.PLANS.PLANDETAILS.TRANSACTIONS'},
+        { url: 'Termination', route: 'SETTINGS.PLANS.PLANDETAILS.TERMINATION'},
+        { url: 'ProfitInterest', route: 'SETTINGS.PLANS.PLANDETAILS.PROFITINTEREST'},
+        { url: 'Rights', route: 'SETTINGS.PLANS.PLANDETAILS.RIGHTS'}
+    ];  
 
     routeConfig.$inject = ["$stateProvider", "$urlRouterProvider"];
     function routeConfig($stateProvider: ng.ui.IStateProvider, $urlRouterProvider: ng.ui.IUrlRouterProvider) {
-
         // default route
-        $urlRouterProvider.when('', 'Profile');
-        
+        if(window.location.href.indexOf(clientBaseUrl) > -1)
+        {
+            var localStorageProfile = JSON.parse(window.localStorage["ngStorage-userProfileLocal"]);
+                    
+            // default route
+            let defaultRoute: string = '';
+            for (let x of routeMapping) {
+                if (localStorageProfile && localStorageProfile.accessibleMenus.indexOf(x.route) > -1) {
+                    defaultRoute = x.url;
+                    break;  // This will exit the loop once defaultRoute is set
+                }
+            }
+
+            if(defaultRoute !== '') {        
+                $urlRouterProvider.when("", defaultRoute);
+            }
+        }
+                
         $stateProvider.state('Profile', {
             url: '/Profile',
             templateUrl: '/EM/Areas/Settings/Angular/Plans/settings.plans.tmpl.profile.html',

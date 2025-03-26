@@ -1,0 +1,8 @@
+{
+  "Serilog": {
+    "AppSettings": {
+      "AppName": "[[ENVIRONMENT]]-EM.Services",
+      "ElasticsearchIndexFormat": "logs.em.diablo"
+    }
+  }
+}

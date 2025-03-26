@@ -1245,7 +1245,7 @@
                     }
 
                 } else if (vm.pagesource === "ESPPOfferingPeriods") {
-                    window.location.href = `${vm.detailRelativeUrl + targetId}#/Profile`;
+                    window.location.href = `${vm.detailRelativeUrl + targetId}`;
                 } else if (vm.pagesource === "ESPPPurchasePeriods") {
                     window.location.href = `${vm.detailRelativeUrl + targetId}/PurchasePeriodsProfile`;
                 } else if (vm.pagesource === "ESPPEnrollments") {

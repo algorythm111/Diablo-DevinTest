@@ -10,6 +10,7 @@ namespace EM.Entities.Helpers
 {
     public class AwardEnumTranslator : IAwardEnumTranslator
     {
+        public const string CANCELLATION_REASON_CANE = "CANE";
         public Dictionary<AwardType, List<string>> AwardTypeDbValues { get; } = new Dictionary<AwardType, List<string>>()
         {
             {AwardType.ISO, new List<string>(){ "I", "ISO" } },
@@ -104,14 +105,14 @@ namespace EM.Entities.Helpers
             if (code.ToUpper().Trim() == "UKU") return AwardType.UKU;
             if (code.ToUpper().Trim() == "UKA") return AwardType.UKA;
             if (code.ToUpper().Trim() == "PSS-B") return AwardType.PSSB;
-            if (code.ToUpper().Trim() == "PSS-M") return AwardType.PSSM;
-            if (code.ToUpper().Trim() == "PSS-H") return AwardType.PSSH;
+            if (code.ToUpper().Trim() == "PSS-M" || code.ToUpper().Trim() == "PSSM") return AwardType.PSSM;
+            if (code.ToUpper().Trim() == "PSS-H" || code.ToUpper().Trim() == "PSSH") return AwardType.PSSH;
             if (code.ToUpper().Trim() == "PSU-B") return AwardType.PSUB;
-            if (code.ToUpper().Trim() == "PSU-M") return AwardType.PSUM;
-            if (code.ToUpper().Trim() == "PSU-H") return AwardType.PSUH;
+            if (code.ToUpper().Trim() == "PSU-M" || code.ToUpper().Trim() == "PSUM") return AwardType.PSUM;
+            if (code.ToUpper().Trim() == "PSU-H" || code.ToUpper().Trim() == "PSUH") return AwardType.PSUH;
             if (code.ToUpper().Trim() == "CPSU-B") return AwardType.CPSUB;
-            if (code.ToUpper().Trim() == "CPSU-M") return AwardType.CPSUM;
-            if (code.ToUpper().Trim() == "CPSU-H") return AwardType.CPSUH;
+            if (code.ToUpper().Trim() == "CPSU-M" || code.ToUpper().Trim() == "CPSUM") return AwardType.CPSUM;
+            if (code.ToUpper().Trim() == "CPSU-H" || code.ToUpper().Trim() == "CPSUH") return AwardType.CPSUH;
             if (code.ToUpper().Trim() == "PIU") return AwardType.PIU;
             throw new ArgumentException("Cannot translate " + code + " to a AwardType enum");
         }
@@ -627,7 +628,7 @@ namespace EM.Entities.Helpers
             if (code.ToUpper().Trim() == "EXP" && (string.IsNullOrEmpty(comment) || comment.ToLower().Equals("manual cancellation"))) return CancellationReason.Cancellation;
             if (code.ToUpper().Trim() == "EXP" && !comment.ToLower().Equals("manual cancellation")) return CancellationReason.Expiration;
             if (code.ToUpper().Trim() == "MOD") return CancellationReason.Modification;
-            if (code.ToUpper().Trim() == "CANA" || code.ToUpper().Trim() == "CANC") return CancellationReason.Cancellation;
+            if (code.ToUpper().Trim() == "CANA" || code.ToUpper().Trim() == "CANC" || code.ToUpper().Trim() == CANCELLATION_REASON_CANE) return CancellationReason.Cancellation;
             if (code.ToUpper().Trim() == "TRAN") return CancellationReason.Transfer;
             throw new ArgumentException("Cannot translate " + code + " to a CancellationReason enum");
         }
@@ -638,6 +639,7 @@ namespace EM.Entities.Helpers
             if (code.ToUpper().Trim() == "CANT" || code.ToUpper().Trim() == "CANP" || code.ToUpper().Trim() == "EXP" || code.ToUpper().Trim() == "MOD" || code.ToUpper().Trim() == "TRAN") return null;
             if (code.ToUpper().Trim() == "CANA") return ExpenseTreatment.Accelerate;
             if (code.ToUpper().Trim() == "CANC") return ExpenseTreatment.Reverse;
+            if (code.ToUpper().Trim() == CANCELLATION_REASON_CANE) return ExpenseTreatment.ContinuetoExpense;
             throw new ArgumentException("Cannot translate " + code + " to a ExpenseTreatment enum");
         }
 
@@ -651,6 +653,7 @@ namespace EM.Entities.Helpers
             if (code == CancellationReason.Cancellation && expenseTreatment == null) return "EXP";
             if (code == CancellationReason.Cancellation && expenseTreatment == ExpenseTreatment.Accelerate) return "CANA";
             if (code == CancellationReason.Cancellation && expenseTreatment == ExpenseTreatment.Reverse) return "CANC";
+            if (code == CancellationReason.Cancellation && expenseTreatment == ExpenseTreatment.ContinuetoExpense) return CANCELLATION_REASON_CANE;
             if (code == CancellationReason.Transfer) return "TRAN";
             throw new ArgumentException("Unsupported value for " + code);
         }

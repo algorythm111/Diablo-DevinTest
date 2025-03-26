@@ -6,7 +6,6 @@ namespace EM.Entities.Helpers
 {
     public static class ConnectorEnumTranslator
     {
-        [Trace]
         public static TransferType TranslateTransferType(string code, bool manuallyQueued)
         {
             switch (code.ToUpper().Trim())
@@ -20,13 +19,12 @@ namespace EM.Entities.Helpers
             }
         }
 
-        [Trace]
-        public static TransferStatus TranslateTransferStatus(string code)
+        public static TransferStatus TranslateTransferStatus(string code, bool hasErrors)
         {
             switch (code)
             {
                 case "Completed":
-                    return TransferStatus.Successful;
+                    return hasErrors ? TransferStatus.CompletedWithErrors : TransferStatus.Successful;
                 case "Failed":
                     return TransferStatus.Failed;
                 case "Importing":
@@ -46,7 +44,6 @@ namespace EM.Entities.Helpers
             }
         }
 
-        [Trace]
         public static ExportType TranslateExportType(string code)
         {
             switch (code)
@@ -62,7 +59,6 @@ namespace EM.Entities.Helpers
             }
         }
 
-        [Trace]
         public static string TranslateExportType(ExportType code)
         {
             switch (code)
@@ -78,7 +74,6 @@ namespace EM.Entities.Helpers
             }
         }
 
-        [Trace]
         public static ConnectorType TranslateConnectorType(string code)
         {
             switch (code)
@@ -98,7 +93,6 @@ namespace EM.Entities.Helpers
             }
         }
 
-        [Trace]
         public static string TranslateConnectorType(ConnectorType code)
         {
             switch (code)
@@ -118,7 +112,6 @@ namespace EM.Entities.Helpers
             }
         }
 
-        [Trace]
         public static ConnectorInterfaceType TranslateConnectorInterfaceType(string code)
         {
             switch (code)
@@ -138,7 +131,6 @@ namespace EM.Entities.Helpers
             }
         }
 
-        [Trace]
         public static string TranslateConnectorInterfaceType(ConnectorInterfaceType code)
         {
             switch (code)
@@ -158,7 +150,6 @@ namespace EM.Entities.Helpers
             }
         }
 
-        [Trace]
         public static ConnectorFilterType TranslateConnectorFilterType(string code)
         {
             switch (code)
@@ -172,7 +163,6 @@ namespace EM.Entities.Helpers
             }
         }
 
-        [Trace]
         public static string TranslateConnectorFilterType(ConnectorFilterType code)
         {
             switch (code)
@@ -186,7 +176,6 @@ namespace EM.Entities.Helpers
             }
         }
 
-        [Trace]
         public static ConnectorFilterCategory TranslateConnectorFilterCategory(string code)
         {
             switch (code)
@@ -240,7 +229,6 @@ namespace EM.Entities.Helpers
             }
         }
 
-        [Trace]
         public static string TranslateConnectorFilterCategory(ConnectorFilterCategory code)
         {
             switch (code)
@@ -294,7 +282,6 @@ namespace EM.Entities.Helpers
             }
         }
 
-        [Trace]
         public static string TranslateTransferRequestType(TransferEditRequestType type)
         {
             switch (type)

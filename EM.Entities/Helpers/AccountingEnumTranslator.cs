@@ -270,7 +270,7 @@ namespace EM.Entities.Helpers
         }
 
         [Trace]
-        public string TranslateForfeitureMethod(ForfeitureMethod code)
+        public string TranslateForfeitureMethod(ForfeitureMethod? code)
         {
             switch (code)
             {
@@ -303,6 +303,26 @@ namespace EM.Entities.Helpers
                 case "F":
                     return ForfeitureMethod.FlatEstimated;
                 case "A":
+                    return ForfeitureMethod.Actual;
+                default:
+                    return ForfeitureMethod.Blank;
+            }
+        }
+
+        [Trace]
+        public ForfeitureMethod TranslateForfeitureMethodFromDescription(string description)
+        {
+            switch (description)
+            {
+                case "Hyperbolic (Grant level)":
+                    return ForfeitureMethod.Hyperbolic;
+                case "Hyperbolic by Tranche":
+                    return ForfeitureMethod.HyperbolicByTranche;
+                case "Static compounded (Annualized)":
+                    return ForfeitureMethod.StaticCompounded;
+                case "Flat Estimated":
+                    return ForfeitureMethod.FlatEstimated;
+                case "Actual":
                     return ForfeitureMethod.Actual;
                 default:
                     return ForfeitureMethod.Blank;

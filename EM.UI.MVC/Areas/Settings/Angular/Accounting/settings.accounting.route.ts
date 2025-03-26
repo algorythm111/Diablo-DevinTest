@@ -1,11 +1,38 @@
 ﻿module Settings.Accounting {
+
+    const clientBaseUrl = "/Settings/Accounting/Index";
+    const routeMapping = [
+        { url: 'AccountingSetup', route: 'SETTINGS.ACCOUNTING.ACCOUNTINGSETUP'},
+        { url: 'FiscalPeriodSetup', route: 'SETTINGS.ACCOUNTING.FISCALPERIODSETUP'},
+        { url: 'CorporateTaxEntities', route: 'SETTINGS.ACCOUNTING.CORPORATETAXENTITIES'},
+        { url: 'ValuationAssumptions', route: 'SETTINGS.ACCOUNTING.VALUATIONASSUMPTIONS'},
+        { url: 'PerformanceSettings', route: 'SETTINGS.ACCOUNTING.PERFORMANCESETTINGS'},
+        { url: 'ExpectedForfeitures', route: 'SETTINGS.ACCOUNTING.ESTIMATEDFORFEITURES'},
+        { url: 'Modeling', route: 'SETTINGS.ACCOUNTING.MODELING'},
+        { url: 'RechargeDetails', route: 'SETTINGS.ACCOUNTING.RECHARGEDETAILS'},
+        { url: 'EsppForfeiturePercentage', route: 'SETTINGS.ACCOUNTING.ESPPFORFEITUREPERCENTAGE'},
+        { url: 'PeriodEndClose', route: 'SETTINGS.ACCOUNTING.PERIODENDCLOSE'},
+        { url: 'Lockdown', route: 'SETTINGS.ACCOUNTING.LOCKDOWN'}
+    ];
+
     function routeConfig($stateProvider: ng.ui.IStateProvider, $urlRouterProvider: ng.ui.IUrlRouterProvider): void {
         // default route
-        if (userProfile.roleId === 250) {
-            $urlRouterProvider.when("", "Modeling");
-        } else {
-            $urlRouterProvider.when("", "AccountingSetup");
-        }
+        if(window.location.href.indexOf(clientBaseUrl) > -1)
+        {
+            var localStorageProfile = JSON.parse(window.localStorage["ngStorage-userProfileLocal"]);
+                    
+            let defaultRoute: string = '';
+            for (let x of routeMapping) {
+                if (localStorageProfile && localStorageProfile.accessibleMenus.indexOf(x.route) > -1) {
+                    defaultRoute = x.url;
+                    break;  // This will exit the loop once defaultRoute is set
+                }
+            }
+
+            if(defaultRoute !== '') {
+                $urlRouterProvider.when("", defaultRoute);
+            }
+    }
 
         $stateProvider.state("AccountingSetup", {
             url: "/AccountingSetup",

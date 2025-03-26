@@ -14,5 +14,7 @@ namespace EM.BusinessLogic.Interfaces.Translators
         string TranslateAwardType(AwardType code);
         GrantStatus TranslateGrantStatus(string code);
         int TranslateGrantActionStatus(GrantActionStatus grantActionStatus);
+        PerformanceAwardType TranslatePerformanceAwardType(int code);
+        AwardType TranslateBankingToHybridAwardType(AwardType awardType, bool isHybridModel, bool isPerformanceHybridEnabled);
     }
 }

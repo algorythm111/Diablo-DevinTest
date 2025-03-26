@@ -91,6 +91,7 @@ namespace EM.Entities.Repositories
                     IsCustomImportFile = false,
                     Status = x.IMP_RUNLOGSTATE == null ? "" : x.IMP_RUNLOGSTATE.STATECODE,
                     ErrorTypes = x.ERRORTYPES ?? "",
+                    Comments = ""
                 });
         }
 

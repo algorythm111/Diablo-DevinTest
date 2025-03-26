@@ -7,9 +7,27 @@ interface ITerminationRule {
     terminationAction: string;
 }
 
-interface ITerminationRuleOptions {
+interface ITerminationListItem extends Omit<ITerminationRule, 'id' | 'qualifications'> {
+    id: number | string;
+    qualification?: Qualification;
+    terminationReasonText: string;
+}
+
+interface ITerminationRuleDetailsOptions {
     plans: LookupValue[];
     terminationReasons: LookupValue[];
+    userCodes: LookupValue[];
+    countries: LookupValue[];
+    grantCodes: LookupValue[];
+}
+
+interface ITerminationRuleOptions extends ITerminationRuleDetailsOptions {
+    awardTypes: string[];
+    terminationActions: {
+        id: string;
+        value: string;
+    }[];
+    criterias: CriteriaSettings[];
 }
 
 type DateBeginWithType = 'JanFirstOfGrantYear' | 'GrantDate' | 'LastVestDate' | 'VestStartDate';
@@ -56,18 +74,54 @@ interface ProrationSettings {
 }
 
 interface Qualification {
+    id?: number;
+    criteriaColumns?: CriteriaColumns;
     criterias?: Criteria[];
     terminationAction: string;
     expression?: string;
+    sortOrder?: number;
+}
+
+interface CriteriaSettings {
+    id: number;
+    key: string;
+    value: string;
+    type: string;
+    qttOptions?: {
+        id: string;
+        value: string;
+    }[];
 }
 
 interface Criteria {
+    criteria?: CriteriaSettings;
     operator?: string;
     valueNumber?: number;
     valueText?: string;
     typeRange?: string;
     fromDate?: Date | string;
     toDate?: Date | string;
-    selectedItem?: string | number;
+    selectedItem?: {
+        id: number | string;
+        value: string;
+        description: string;
+    }
     logic?: string;
+}
+
+interface CriteriaColumns {
+    participantsAge?: string[];
+    timeOfService?: string[];
+    quantityOutstandingVested?: string[];
+    grantDate?: string[];
+    lastVestDate?: string[];
+    terminationDate?: string[];
+    hireDate?: string[];
+    birthDate?: string[];
+    performanceStartDate?: string[];
+    performanceEndDate?: string[];
+    customParticipantField?: string[];
+    customGrantField?: string[];
+    countryOfResidence?: string[];
+    awardsGranted?: string[];
 }

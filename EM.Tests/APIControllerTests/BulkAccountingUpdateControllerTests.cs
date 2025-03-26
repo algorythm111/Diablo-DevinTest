@@ -2,11 +2,10 @@
 using EM.BusinessLogic.Interfaces;
 using EM.DTO;
 using EM.DTO.Awards;
-using EM.DTO.BulkAccountingUpdate;
 using EM.DTO.BulkAccountingUpdate.Override;
 using EM.DTO.BulkAccountingUpdate.Override.ExpenseOverride;
-using EM.DTO.BulkAccountingUpdate.Override.GrantInfoOverride;
 using EM.DTO.BulkAccountingUpdate.Override.FairValueOverride;
+using EM.DTO.BulkAccountingUpdate.Override.GrantInfoOverride;
 using EM.Entities.Results;
 using EM.Services.Controllers;
 using EM.Tests.Fixtures;
@@ -20,6 +19,7 @@ using System.Net;
 using System.Net.Http;
 using System.Threading.Tasks;
 using Xunit;
+using EM.DTO.BulkAccountingUpdate.Override.ServicePeriodOverides;
 
 namespace EM.Tests.APIControllerTests
 {
@@ -174,6 +174,27 @@ namespace EM.Tests.APIControllerTests
             deleteServicePeriodOverrideResult.Should().NotBeNull();
             deleteServicePeriodOverrideResult.Successful.Should().BeTrue();
             deleteServicePeriodOverrideResult.Errors.Count.Should().Be(0);
+        }
+
+        [Trait("TestCategory", "IntegrationTest")]
+        [Fact]
+        public async Task DeleteFairValueOverridesAsync_Test()
+        {
+            //Arrange
+            var sut = GenerateBulkAccountingUpdateController();
+            long[] overrideIds = new long[] { 1, 2 };
+
+            //Act
+            var deleteFairValueOverrideResponse = await sut.DeleteFairValueOverridesAsync(overrideIds);
+
+            //Assert
+            deleteFairValueOverrideResponse.Should().BeAssignableTo<HttpResponseMessage>();
+            deleteFairValueOverrideResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+            var deleteFairValueOverrideResult = JsonConvert.DeserializeObject<SaveResult>(await deleteFairValueOverrideResponse.Content.ReadAsStringAsync());
+
+            deleteFairValueOverrideResult.Should().NotBeNull();
+            deleteFairValueOverrideResult.Successful.Should().BeTrue();
+            deleteFairValueOverrideResult.Errors.Count.Should().Be(0);
         }
 
         [Trait("TestCategory", "IntegrationTest")]

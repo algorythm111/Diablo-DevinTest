@@ -218,14 +218,28 @@
                                 <div class="col-sm-2 no-padding-right" ng-if="ctrl.isPerformanceHybridEnabled">
                                     <div class="form form-group">
                                         <label class="control-label" for="vestingDate">VESTING DATE</label>
-                                        <date-picker-input input-id="vestingDate" input-name="vestingDate" date-model="ctrl.evf.vestingDate" date-change="forms.evfForm.vestingDate.$setDirty()"></date-picker-input>
+                                        <date-picker-input input-id="vestingDate" input-name="vestingDate" date-model="ctrl.evf.vestingDate" date-change="forms.evfForm.vestingDate.$setDirty()" is-required="ctrl.isHybridAwardSelected() && ctrl.evf.perfCycle"></date-picker-input>
                                     </div>
                                 </div>
 
-                                <div class="col-sm-2 no-padding-right" ng-if="ctrl.isPerformanceHybridEnabled">
+                                <div class="col-sm-2 no-padding-right" ng-if="ctrl.isPerformanceHybridEnabled && ctrl.isHybridAwardSelected()">
                                     <div class="form form-group">
-                                        <label class="control-label" for="metricNumber">METRIC NUMBER</label>
-                                        <input ng-model="ctrl.evf.metricNumber" class="form-control input-sm" id="metricNumber" name="metricNumber" type="number" element-modifier="inputValModifier" min="0" max="99" min-err-type="notNegative" ng-keypress="ctrl.validatMetricKeyPress($event)" ng-change="forms.evfForm.metricNumber.$setDirty()" />
+                                        <label class="control-label" for="metricNumber">PERFORMANCE CYCLE</label>
+                                        <select ng-model="ctrl.evf.perfCycle" class="form-control input-sm" id="perfCycle" name="perfCycle" ng-change="ctrl.perfCycleChange()"
+                                                ng-options="cycle.id as cycle.cycleScheduleName for cycle in ctrl.perfCycles track by cycle.id">
+                                            <option value=""></option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="col-sm-2 no-padding-right" ng-if="ctrl.isPerformanceHybridEnabled && ctrl.isHybridAwardSelected()">
+                                    <div class="form form-group">
+                                        <label class="control-label" for="metricNumber">METRIC</label>
+                                        <select ng-model="ctrl.evf.metricId" class="form-control input-sm" id="metricId" name="metricId" ng-change="forms.evfForm.metricId.$setDirty()"
+                                                ng-options="m.id as m.metricNumber+' - '+m.metricName for m in ctrl.metrices track by m.id"
+                                                ng-disabled="ctrl.metrices.length == 0">
+                                            <option value=""></option>
+                                        </select>
                                     </div>
                                 </div>
                             </div>
@@ -362,14 +376,28 @@
                                     <div class="col-sm-2 no-padding-right" ng-if="ctrl.isPerformanceHybridEnabled">
                                         <div class="form form-group">
                                             <label class="control-label" for="vestingDate">VESTING DATE</label>
-                                            <date-picker-input input-id="vestingDate" input-name="vestingDate" date-model="ctrl.epf.vestingDate" date-change="forms.epfForm.vestingDate.$setDirty()"></date-picker-input>
+                                            <date-picker-input input-id="vestingDate" input-name="vestingDate" date-model="ctrl.epf.vestingDate" date-change="forms.epfForm.vestingDate.$setDirty()" is-required="ctrl.isHybridAwardSelected() && ctrl.epf.perfCycle"></date-picker-input>
                                         </div>
                                     </div>
 
-                                    <div class="col-sm-2 no-padding-right" ng-if="ctrl.isPerformanceHybridEnabled">
+                                    <div class="col-sm-2 no-padding-right" ng-if="ctrl.isPerformanceHybridEnabled && ctrl.isHybridAwardSelected()">
                                         <div class="form form-group">
-                                            <label class="control-label" for="metricNumber">METRIC NUMBER</label>
-                                            <input ng-model="ctrl.epf.metricNumber" class="form-control input-sm" id="metricNumber" name="metricNumber" type="number" element-modifier="inputValModifier" min="0" max="99" min-err-type="notNegative" ng-keypress="ctrl.validatMetricKeyPress($event)" ng-change="forms.epfForm.metricNumber.$setDirty()" />
+                                            <label class="control-label" for="perfCycle">PERFORMANCE CYCLE</label>
+                                            <select ng-model="ctrl.epf.perfCycle" class="form-control input-sm" id="perfCycle" name="perfCycle" ng-change="ctrl.perfCycleChange()"
+                                                    ng-options="cycle.id as cycle.cycleScheduleName for cycle in ctrl.perfCycles track by cycle.id">
+                                                <option value=""></option>
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-sm-2 no-padding-right" ng-if="ctrl.isPerformanceHybridEnabled && ctrl.isHybridAwardSelected()">
+                                        <div class="form form-group">
+                                            <label class="control-label" for="metricNumber">METRIC</label>
+                                            <select ng-model="ctrl.epf.metricId" class="form-control input-sm" id="metricId" name="metricId" ng-change="forms.epfForm.metricId.$setDirty()"
+                                                    ng-options="m.id as m.metricNumber+' - '+m.metricName for m in ctrl.metrices track by m.id"
+                                                    ng-disabled="ctrl.metrices.length == 0">
+                                                <option value=""></option>
+                                            </select>
                                         </div>
                                     </div>
                                 </div>

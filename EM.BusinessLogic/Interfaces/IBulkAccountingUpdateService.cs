@@ -96,15 +96,6 @@ namespace EM.BusinessLogic.Interfaces
         Task<ISaveResult> UpdateCancellationExpenseTreatmentAsync(BulkCancellationExpenseTreatmentToUpdate bulkCancellationExpenseTreatmentToUpdate, long[] cancellationIds, long companyId, int userId);
 
         /// <summary>
-        /// Get all service-period override data from repository based on company, awards, & options And return to client.
-        /// </summary>
-        /// <param name="companyId"></param>
-        /// <param name="awardIds"></param>
-        /// <param name="optionIds"></param>
-        /// <returns><list type="ServicePeriod"</returns>
-        Task<IList<ServicePeriod>> GetServicePeriodOverridesAsync(long companyId, long[] awardIds, long[] optionIds);
-
-        /// <summary>
         /// Get all cancellation expense treatment data from repository based on company, awards, & options And return to client.
         /// </summary>
         /// <param name="companyId"></param>
@@ -129,6 +120,40 @@ namespace EM.BusinessLogic.Interfaces
         /// <param name="userId"></param>
         /// <returns></returns>
         Task<ISaveResult> CreateServiceOverridesAsync(IList<ServicePeriod> servicePeriodOverride, int userId, int companyId);
+
+        /// <summary>
+        /// Updates expense override to the grant in the database
+        /// </summary>
+        /// <param name="updateServicePeriodOverrides"></param>
+        /// <param name="userId"></param>
+        /// <param name="companyId"></param>
+        /// <returns></returns>
+        Task<ISaveResult> UpdateServicePeriodOverrideAsync(IList<ServicePeriodUpdate> updateServicePeriodOverrides, long userId, long companyId);
+
+        /// <summary>
+        /// Get all service-period override data from repository based on company, awards, & options And return to client.
+        /// </summary>
+        /// <param name="companyId"></param>
+        /// <param name="awardIds"></param>
+        /// <param name="optionIds"></param>
+        /// <returns><list type="ServicePeriod"</returns>
+        Task<IList<ServicePeriodGet>> GetServicePeriodOverridesAsync(long companyId, long[] awardIds, long[] optionIds);
+
+        /// <summary>
+        /// Deletes the selected service period override(s)
+        /// </summary>
+        /// <param name="overrideIds"></param>
+        /// <param name="companyId"></param>
+        /// <returns></returns>
+        Task<ISaveResult> DeleteServicePeriodOverridesAsync(long[] overrideIds, long companyId);
+
+        /// <summary>
+        /// Deletes the selected fair value override(s)
+        /// </summary>
+        /// <param name="overrideIds"></param>
+        /// <param name="companyId"></param>
+        /// <returns></returns>
+        Task<ISaveResult> DeleteFairValueOverridesAsync(long[] overrideIds, long companyId);
 
         /// <summary>
         /// Adds new expense override to the grant in the database
@@ -157,14 +182,6 @@ namespace EM.BusinessLogic.Interfaces
         Task<ISaveResult> DeleteExpenseOverridesAsync(IList<BulkExpenseOverrideDelete> deleteExpenseOverrides, long companyId);
 
         /// <summary>
-        /// Deletes the selected service period override(s)
-        /// </summary>
-        /// <param name="overrideIds"></param>
-        /// <param name="companyId"></param>
-        /// <returns></returns>
-        Task<ISaveResult> DeleteServicePeriodOverridesAsync(long[] overrideIds, long companyId);
-
-        /// <summary>
         /// Get all fair value override data from repository based on company, awards, & options And return to client.
         /// </summary>
         /// <param name="companyId"></param>
@@ -172,5 +189,6 @@ namespace EM.BusinessLogic.Interfaces
         /// <param name="optionIds"></param>
         /// <returns><list type="FairValueOverride"</returns>
         Task<IList<FairValueOverride>> GetFairValueOverridesAsync(long companyId, long[] awardIds, long[] optionIds);
+
     }
 }

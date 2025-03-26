@@ -113,7 +113,7 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
-        /// Update the termination rule.
+        /// Delete the termination rule.
         /// </summary>
         /// <param name="id"></param>
         /// <param name="ct"></param>

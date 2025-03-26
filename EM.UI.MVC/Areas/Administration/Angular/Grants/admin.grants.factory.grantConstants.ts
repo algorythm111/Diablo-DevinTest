@@ -19,10 +19,13 @@
                     performance: 'Performance',
                     termination: 'Termination'
                 },
-                expenseTreatments: [
-                    'Accelerate',
-                    'Reverse'
+                expenseTreatments :[
+                    { value: 'Accelerate', displayName: 'Accelerate' },
+                    { value: 'Reverse', displayName: 'Reverse' },
+                    { value: 'ContinuetoExpense', displayName: 'Continue to Expense' },
                 ],
+                    
+                
                 awardOrSecurityType: {
                     iso: 'ISO',
                     nqso: 'NQSO',

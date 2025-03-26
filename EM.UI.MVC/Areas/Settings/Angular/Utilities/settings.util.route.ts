@@ -3,21 +3,45 @@
     angular
         .module('settings.util')
         .config(routeConfig);
+        
+    const clientBaseUrl = "/Settings/Utilities/Index";
+    
+    const routeMapping = [
+        { url: 'UserAccounts', route: 'SETTINGS.UTILITIES.USERACCOUNTS'},
+        { url: 'LookupTables', route: 'SETTINGS.UTILITIES.LOOKUPTABLES'},
+        { url: 'TaxItems', route: 'SETTINGS.UTILITIES.TAXITEMS'},
+        { url: 'VestingSchedules', route: 'SETTINGS.UTILITIES.VESTINGSCHEDULES'},
+        { url: 'PerformanceCycles', route: 'SETTINGS.UTILITIES.PERFORMANCECYCLES'},
+        { url: 'Dividends', route: 'SETTINGS.UTILITIES.DIVIDENDS'},
+        { url: 'ForeignExchangeRates', route: 'SETTINGS.UTILITIES.FOREIGNEXCHANGERATES'},
+        { url: 'RetirementEligibility', route: 'SETTINGS.UTILITIES.RETIREMENTELIGIBILITY'},
+        { url: 'ParticipantAttribute', route: 'SETTINGS.UTILITIES.PARTICIPANTATTRIBUTE'},
+        { url: 'GrantAttribute', route: 'SETTINGS.UTILITIES.GRANTATTRIBUTE'},
+        { url: 'ImporterTemplates', route: 'SETTINGS.UTILITIES.IMPORTERTEMPLATES'},
+        { url: 'CustomImport', route: 'SETTINGS.UTILITIES.CUSTOMIMPORT'},
+        { url: 'UserGroups', route: 'SETTINGS.UTILITIES.USERGROUPS'},
+        { url: 'Termination', route: 'SETTINGS.UTILITIES.TERMINATION'}
+    ];
 
     routeConfig.$inject = ["$stateProvider", "$urlRouterProvider"];
     function routeConfig($stateProvider, $urlRouterProvider) {
-
+        
         // default route
-        //ESPP role only has the Look up Table & Importer template tabs
-        //EM test drive goes to lookup tables by default
-        if (userProfile.roleId === 23 || userProfile.roleId === 550793 || userProfile.roleId === 550794 || userProfile.roleId === 30701) {
-            //NOTE: You can only pass providers into .config() functions.  The roleEnum is a service, so it can't be used here.
-            //      Once a new way to define roleEnum is found that will allow it to be used in .config(), then the code below can replace the hardcoded role numbers above.
-            //      Explanation - https://tylermcginnis.com/angularjs-factory-vs-service-vs-provider/
-            $urlRouterProvider.when('', 'LookupTables');
-        }
-        else {
-            $urlRouterProvider.when('', 'UserAccounts');
+        if(window.location.href.indexOf(clientBaseUrl) > -1)
+        {
+            var localStorageProfile = JSON.parse(window.localStorage["ngStorage-userProfileLocal"]);
+
+            let defaultRoute: string = '';
+            for (let x of routeMapping) {
+                if (localStorageProfile && localStorageProfile.accessibleMenus.indexOf(x.route) > -1) {
+                    defaultRoute = x.url;
+                    break;  // This will exit the loop once defaultRoute is set
+                }
+            }
+
+            if(defaultRoute !== '') {
+                $urlRouterProvider.when("", defaultRoute);
+            }
         }
 
         $urlRouterProvider.when('UserGroups', 'UserGroups.List');

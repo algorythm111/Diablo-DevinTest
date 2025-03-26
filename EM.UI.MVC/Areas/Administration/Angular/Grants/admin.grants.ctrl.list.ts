@@ -436,7 +436,7 @@
                 displayName: "TRANSFER",
                 action: me.transferGrant,
                 disabled: true,
-                hide: !grantService.isGrantTransferEnabled
+                hide: !grantService.isGrantTransferEnabled || me.grantService.isGroupMasked(AccessRestrictionGroupComponents.GrantTransfer)
             }
 
 

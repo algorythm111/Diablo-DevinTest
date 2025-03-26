@@ -36,6 +36,7 @@ using System.Threading.Tasks;
 using System.Web.Http;
 using System.Web.Http.Description;
 using ForfeitureRateOverrideDTO = EM.DTO.BulkAccountingUpdate.Override.ForfeitureRateOverride.ForfeitureRateOverrideDTO;
+using EM.DTO.BulkAccountingUpdate.Override.ServicePeriodOverides;
 
 namespace EM.Services.Controllers
 {
@@ -254,7 +255,7 @@ namespace EM.Services.Controllers
         /// <response code="500">Unhandled exception occurred.</response>
         [HttpPost]
         [Route("ServicePeriodOverridesList")]
-        [ResponseType(typeof(MetaData<IList<ServicePeriodDTO>>))]
+        [ResponseType(typeof(MetaData<IList<ServicePeriodGetDTO>>))]
         [Trace]
         public async Task<HttpResponseMessage> GetServicePeriodOverridesAsync([FromBody] OverrideRequest request)
         {
@@ -262,10 +263,10 @@ namespace EM.Services.Controllers
             long[] optionIds = request.OptionIds.ToArray();
 
             var servicePeriodOverrides = await _bulkAccountingUpdateService.GetServicePeriodOverridesAsync(SessionVars.CompanyID, awardIds, optionIds);
-            var servicePeriodOverridesAsResponse = Mapper.Map<IList<ServicePeriodDTO>>(servicePeriodOverrides);
+            var servicePeriodOverridesAsResponse = Mapper.Map<IList<ServicePeriodGetDTO>>(servicePeriodOverrides);
 
             _maskingHelper.FetchConfiguration(SessionVars.CompanyID, SessionVars.UserID);
-            _maskingHelper.Mask<IList<ServicePeriodDTO>>(servicePeriodOverridesAsResponse);
+            _maskingHelper.Mask<IList<ServicePeriodGetDTO>>(servicePeriodOverridesAsResponse);
 
             return Request.CreateResponseMessage(servicePeriodOverridesAsResponse);
         }
@@ -286,6 +287,24 @@ namespace EM.Services.Controllers
         {
             var deleteServicePeriodResult = await _bulkAccountingUpdateService.DeleteServicePeriodOverridesAsync(overrideIds, SessionVars.CompanyID);
             return CreateResponseFromResult(deleteServicePeriodResult);
+        }
+
+        /// <summary>
+        /// Deletes the selected fair value override(s).
+        /// </summary>
+        /// <returns></returns>
+        /// <param name="overrideIds"></param>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token.</response>
+        /// <response code="500">Unhandled exception occurred.</response>
+        [HttpPost]
+        [Route("FairValueOverridesDelete")]
+        [ResponseType(typeof(ISaveResult))]
+        [Trace]
+        public async Task<HttpResponseMessage> DeleteFairValueOverridesAsync([FromBody] long[] overrideIds)
+        {
+            var deleteFairValueResult = await _bulkAccountingUpdateService.DeleteFairValueOverridesAsync(overrideIds, SessionVars.CompanyID);
+            return CreateResponseFromResult(deleteFairValueResult);
         }
         /// <summary>
         /// Get all cancellation expense treatment data based on company, awards, and options And return to client.
@@ -349,8 +368,25 @@ namespace EM.Services.Controllers
         public async Task<HttpResponseMessage> AddNewServiceOverride(List<ServicePeriodDTO> servicePeriodDTOs)
         {
             var servicePeriods = Mapper.Map<IList<ServicePeriod>>(servicePeriodDTOs);
-            await new ServicePeriodListValidator().ValidateAndThrowAsync(servicePeriods);
+            await new ServicePeriodCreateValidator().ValidateAndThrowAsync(servicePeriods);
             var result = await _bulkAccountingUpdateService.CreateServiceOverridesAsync(servicePeriods, SessionVars.UserID, SessionVars.CompanyID);
+            return CreateResponseFromResult(result);
+        }
+
+        /// <summary>
+        /// Updates service period override based on company, awards and options.
+        /// </summary>
+        /// <param name="updateServicePeriodOverrideDTOs"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("UpdateServicePeriodOverrides")]
+        [ResponseType(typeof(ISaveResult))]
+        [Trace]
+        public async Task<HttpResponseMessage> UpdateServicePeriodOverrideAsync(List<ServicePeriodUpdateDTO> updateServicePeriodOverrideDTOs)
+        {
+            var updateServicePeriodOverrides = Mapper.Map<IList<ServicePeriodUpdate>>(updateServicePeriodOverrideDTOs);
+            await new ServicePeriodUpdateValidator().ValidateAndThrowAsync(updateServicePeriodOverrides);
+            var result = await _bulkAccountingUpdateService.UpdateServicePeriodOverrideAsync(updateServicePeriodOverrides, SessionVars.UserID, SessionVars.CompanyID);
             return CreateResponseFromResult(result);
         }
 
@@ -427,7 +463,7 @@ namespace EM.Services.Controllers
         }
 
         [HttpPost]
-        [Route("FairValueOverridesList")]
+        [Route("FairValueOverrideList")]
         [ResponseType(typeof(MetaData<IList<FairValueOverrideDTO>>))]
         [Trace]
         public async Task<HttpResponseMessage> GetFairValueOverridesAsync([FromBody] OverrideRequest request)

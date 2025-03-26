@@ -24,7 +24,7 @@
         vm.newPeriodEndClose.name = "-init-";        
         vm.newPeriodEndClose.accountingStandard = "F";//F=FAS or I=IFRS
         vm.newPeriodEndClose.reported = "false";
-        vm.newPeriodEndClose.futureProjection = String($localStorage.userProfileLocal.enablePeriodEndClose);
+        vm.newPeriodEndClose.futureProjection = "false";
         vm.newPeriodEndClose.numberOfFutureProjections = '';
         vm.newPeriodEndClose.lifeToDate = "false";
         vm.isDropdownLifeToDateDisabled = false;
@@ -33,6 +33,8 @@
         vm.gridSelectedInactiveItems = [];
 
         vm.activeTab = 1;
+
+        vm.safeForReadOnly = !accountingSvc.accessRestrictionConfigurations.readonlyGroups.includes(AccessRestrictionGroupComponents.AccountingPeriodEndAndCloseManagement);
 
         
         //Functions
@@ -50,7 +52,7 @@
         }
 
         function hasTemplateFormat(str) {
-            const regex = /^[\w\s-]+_(FAS|IFRS)_(\d{8})_(\d{2}:\d{2})_[\w-]*$/;// match: text_[FAS or IFRS]_date:time_someName Ex: 2023-01_IFRS_08262024_11:15_SnapshotName 
+            const regex = /^[\w\s-]+_(FAS|IFRS)_(\d{2}(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\d{4})_(\d{2}:\d{2})_[\w-]*$/;// match: text_[FAS or IFRS]_date:time_someName Ex: 2023-01_IFRS_08Mar2024_11:15_SnapshotName
             return regex.test(str);
         }
 
@@ -58,7 +60,7 @@
             const date = new Date();
 
             // Get month, day, and year
-            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const month = date.toLocaleString('en-US', { month: 'short' });
             const day = String(date.getDate()).padStart(2, '0');
             const year = date.getFullYear();
 
@@ -66,8 +68,7 @@
             const hours = String(date.getHours()).padStart(2, '0');
             const minutes = String(date.getMinutes()).padStart(2, '0');
 
-            // Format as MM/DD/YYYY HH:mm
-            const formattedDate = `${month}${day}${year}_${hours}:${minutes}`;
+            const formattedDate = `${day}${month}${year}_${hours}:${minutes}`;
 
             return formattedDate;
         }
@@ -395,7 +396,7 @@
 
             promise.then(function (result) {
                 vm.lockDownList = [];
-                vm.lockDownList.push({ id: 0, value: "" });
+                vm.lockDownList.push({ id: 0, value: "New Lockdown" });
                 result.data.forEach(function (item) {
                     vm.lockDownList.push({ id: item.id, value: item.name });
                 });

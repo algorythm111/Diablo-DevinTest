@@ -144,6 +144,10 @@
             [CancellationExpenseTreatment.Reverse]: {
                 description: "Reverse",
                 enum: CancellationExpenseTreatment.Reverse
+            },
+            [CancellationExpenseTreatment.ContinuetoExpense]: {
+                description: "ContinuetoExpense",
+                enum: CancellationExpenseTreatment.ContinuetoExpense
             }
         }
     });

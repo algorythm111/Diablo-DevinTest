@@ -1,18 +1,43 @@
 namespace settings.bulkAccountingUpdate {
     class FairValueOverrideController {
 
-        public static readonly $inject = ["bulkAccountingService", "$sessionStorage", "$localStorage", "$uibModal", "uiAlertsService", "$scope", "$confirm"];
+        public static readonly $inject = ["bulkAccountingService", "$sessionStorage", "uiAlertsService", "$scope", "$confirm"];
+        private callingDataSourcePromiseFunction: Function | null;
         private isPerformanceHybridEnabled: boolean = false;
+        private readonly selectedRows: any;
         public columnDefs: uic.UiGridColumnDef[];
         constructor(
             private readonly bulkAccountingService: BulkAccountingService,
             private readonly $sessionStorage: ngStorage.StorageService,
-            private readonly $localStorage: LocalStorageService
-
+            private readonly uiAlertService: uic.UiAlertsService,
+            private readonly $scope: ng.IScope,
+            private readonly $confirm: IConfirmFactory
         ) {
-            this.isPerformanceHybridEnabled = $localStorage.userProfileLocal.enabledHybridModel;
+            this.isPerformanceHybridEnabled = this.bulkAccountingService.isPerformanceHybridEnabled;
             this.columnDefs = this.getColumnDefs();
+            this.watchActionList();
             this.datasourcepromise = this.bulkAccountingService.getFairValueOverrides($sessionStorage.grantIds);
+        }
+
+        public setCallingDataSourcePromiseFunction(directiveFn: Function) {
+            this.callingDataSourcePromiseFunction = directiveFn;
+        }
+
+        private watchActionList() {
+            this.$scope.$watch(
+                () => this.selectedRows,
+                (newVal) => {
+                    this.actionList.forEach((item) => {
+                        if (item.displayName === "UPDATE" || item.displayName === "ADD NEW OVERRIDE") {
+                            item.disabled = !newVal || newVal.length === 0;
+                        }
+                        if (item.displayName === "DELETE") {
+                            item.disabled = !newVal.some(row => row.overrideId);
+                        }
+                    });
+                },
+                true
+            );
         }
 
         pageName = "Fair Value Overrides";
@@ -32,7 +57,7 @@ namespace settings.bulkAccountingUpdate {
             },
             {
                 displayName: 'Delete',
-                action: () => null,
+                action: () => this.deleteFairValueOverride(),
                 safeForReadOnly: true,
                 disabled: true
             },
@@ -47,12 +72,25 @@ namespace settings.bulkAccountingUpdate {
                 { field: 'fairValue', displayName: 'FAIR VALUE', visible: true },
                 { field: 'marketPrice', displayName: 'MARKET PRICE', visible: true },
                 { field: 'purchasePrice', displayName: 'PURCHASE PRICE', visible: true },
-                { field: 'vestDate', displayName: 'VESTING DATE', visible: this.isPerformanceHybridEnabled, cellFilter: "companyDate", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
-                { field: 'metricNumber', displayName: 'METRIC NUMBER', visible: this.isPerformanceHybridEnabled },
-                { field: 'overrideId', displayName: 'OVERRIDE ID', visible: false, removeFromAvailable: true },
-                { field: 'awardId', displayName: 'AWARD ID', visible: false, removeFromAvailable: true },
-                { field: 'optionId', displayName: 'OPTION ID', visible: false, removeFromAvailable: true },
+                { field: 'vestDate', displayName: 'VESTING DATE', visible: this.isPerformanceHybridEnabled, removeFromAvailable: !this.isPerformanceHybridEnabled, cellFilter: "companyDate", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
+                { field: 'metricNumber', displayName: 'METRIC NUMBER', visible: this.isPerformanceHybridEnabled, removeFromAvailable: !this.isPerformanceHybridEnabled },
             ];
+        }
+
+        private deleteFairValueOverride(): void {
+            const overrideIdsToDelete = this.selectedRows.filter(row => row.overrideId).map(row => row.overrideId);
+
+            this.$confirm({ text: "Do you want to proceed with Delete?", title: `Confirm Delete` }, { size: 'sm' }).then(() => {
+                const deleteFairValueOverrides = this.bulkAccountingService.deleteFairValueOverrides(overrideIdsToDelete);
+                deleteFairValueOverrides.then((deleteFairValueResult) => {
+                    if (deleteFairValueResult.successful) {
+                        this.uiAlertService.success("Fair Value Overrides deleted successfully");
+                        this.callingDataSourcePromiseFunction(this.bulkAccountingService.getFairValueOverrides(this.$sessionStorage.grantIds));
+                    }
+                }).catch((deleteFairValueError) => {
+                    this.uiAlertService.danger(deleteFairValueError);
+                });
+            });
         }
     }
 

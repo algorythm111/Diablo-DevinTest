@@ -359,11 +359,14 @@
     <Compile Include="BulkAccountingUpdate\Override\FairValueOverride\FairValueOverride.cs" />
     <Compile Include="BulkAccountingUpdate\Override\GrantInfoOverride\BulkGrantInfo.cs" />
     <Compile Include="BulkAccountingUpdate\Override\GrantInfoOverride\BulkGrantInfoToUpdate.cs" />
-    <Compile Include="BulkAccountingUpdate\Override\ServicePeriod.cs" />
+    <Compile Include="BulkAccountingUpdate\Override\ServicePeriodOverride\ServicePeriod.cs" />
+    <Compile Include="BulkAccountingUpdate\Override\ServicePeriodOverride\ServicePeriodGet.cs" />
+    <Compile Include="BulkAccountingUpdate\Override\ServicePeriodOverride\ServicePeriodUpdate.cs" />
     <Compile Include="BulkAccountingUpdate\Override\Validation\BulkExpenseOverrrideUpdateValidator.cs" />
+    <Compile Include="BulkAccountingUpdate\Override\Validation\ServicePeriodUpdateValidator.cs" />
     <Compile Include="BulkAccountingUpdate\Validation\BulkCancellationExpenseTreatmentUpdateValidator.cs" />
     <Compile Include="BulkAccountingUpdate\Validation\BulkGrantInfoUpdateValidator.cs" />
-    <Compile Include="BulkAccountingUpdate\Override\Validation\ServicePeriodListValidator.cs" />
+    <Compile Include="BulkAccountingUpdate\Override\Validation\ServicePeriodCreateValidator.cs" />
     <Compile Include="BulkAccountingUpdate\Override\Validation\BulkExpenseOverrrideValidator.cs" />
     <Compile Include="Connectors\Enums\TransferQueueState.cs" />
     <Compile Include="Connectors\Enums\TransferEditRequestType.cs" />
