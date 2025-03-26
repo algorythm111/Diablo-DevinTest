@@ -93,14 +93,27 @@ namespace EM.Entities.Repositories
         [Trace]
         public async Task<ISaveResult> DeleteFairValueOverridesAsync(long[] overrideIds, long companyId)
         {
-            var optionFairValueOverridesToDelete = await context.EMS_OPTION_FAIR_VALUE_DETAILS
+            // Separate overrideIds based on their type (Option or Award)
+            var optionOverrideIds = await context.EMS_OPTION_FAIR_VALUE_DETAILS
                 .AsExpandable()
                 .Where(x => overrideIds.Contains((long)x.OPTFVID) && x.BS__EMS_OPTION_GRANT.COMPANYID == companyId)
+                .Select(x => x.OPTFVID)
+                .ToListAsync();
+
+            var awardOverrideIds = await context.EMS_RS_FAIR_VALUE_DETAILS
+                .AsExpandable()
+                .Where(x => overrideIds.Contains((long)x.RSFVID) && x.EMS_RS_AWARD.COMPANYID == companyId)
+                .Select(x => x.RSFVID)
+                .ToListAsync();
+
+            var optionFairValueOverridesToDelete = await context.EMS_OPTION_FAIR_VALUE_DETAILS
+                .AsExpandable()
+                .Where(x => optionOverrideIds.Contains(x.OPTFVID) && x.BS__EMS_OPTION_GRANT.COMPANYID == companyId)
                 .ToListAsync();
 
             var rsFairValueOverridesToDelete = await context.EMS_RS_FAIR_VALUE_DETAILS
                 .AsExpandable()
-                .Where(x => overrideIds.Contains((long)x.RSFVID) && x.EMS_RS_AWARD.COMPANYID == companyId)
+                .Where(x => awardOverrideIds.Contains(x.RSFVID) && x.EMS_RS_AWARD.COMPANYID == companyId)
                 .ToListAsync();
 
             context.EMS_OPTION_FAIR_VALUE_DETAILS.RemoveRange(optionFairValueOverridesToDelete);
