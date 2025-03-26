@@ -97,7 +97,7 @@ namespace EM.Entities.Repositories
                 job.FileTypeDiplayName = entity.DiplayName;
                 job.FileType = entity.Name;
                 job.TransferType = ConnectorEnumTranslator.TranslateTransferType(entity.TRANSFERTYPECODE, entity.MANUALLYQUEUED == "Y");
-                job.Status = ConnectorEnumTranslator.TranslateTransferStatus(entity.QUEUESTATECODE);
+                job.Status = ConnectorEnumTranslator.TranslateTransferStatus(entity.QUEUESTATECODE, entity.ErrCount > 0);
                 job.Retries = entity.RETRYCOUNT.ToInt();
                 job.LastAttemptedTime = entity.LASTMODDATETIME;
                 job.Message = entity.COMMENTS;
