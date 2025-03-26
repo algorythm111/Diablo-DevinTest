@@ -86,6 +86,7 @@ namespace EM.Entities.Repositories
             var isLongSharesEnabled = features.Contains(FeatureCode.LongShares);
             var isDocumentManagementEnabled = features.Contains(FeatureCode.DocumentManagement);
             var isPeriodEndCLoseEnabled = features.Contains(FeatureCode.ENABLE_PERIOD_END_CLOSE);
+            var isCustomImportEnabled = features.Contains(FeatureCode.EnableCustomImport);
 
             if (!enableAuditUI)
             {
@@ -132,6 +133,11 @@ namespace EM.Entities.Repositories
             {
                 paths.RemoveAll(p => p == "SETTINGS.ACCOUNTING.PERIODENDCLOSE");
                 paths.RemoveAll(p => p == "SETTINGS.ACCOUNTING.LOCKDOWN");
+            }
+
+            if (isCustomImportEnabled)
+            {
+                paths.RemoveAll(p => p == "ADMINISTRATION.STATUS.UPLOADSTATUS");
             }
 
             paths = paths.Where(path => !restrictedPaths.Any(r => path.StartsWith(r))).ToList();

@@ -456,6 +456,7 @@
     <Compile Include="LogiServiceTests\LogiApiProjectServiceTest.cs" />
     <Compile Include="LogiServiceTests\LogiAPIReportServiceTest.cs" />
     <Compile Include="RepositoryTests\FairValueOverrideRepositoryTests.cs" />
+    <Compile Include="BusinessLogicTests\Workflow\ImporterLogsConverterTests.cs" />
     <Compile Include="RepositoryTests\GrantCancellationRepositoryTest.cs" />
     <Compile Include="BusinessLogicTests\BulkAccountingUpdate\BulkAccountingUpdateServiceTest.cs" />
     <Compile Include="BusinessLogicTests\BulkAccountingUpdate\Validation\BulkExpenseOverrrideUpdateValidatorTest.cs" />
