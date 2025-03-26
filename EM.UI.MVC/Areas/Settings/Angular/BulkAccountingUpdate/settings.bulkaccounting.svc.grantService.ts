@@ -139,6 +139,10 @@
             return this.bulkAccountingGateway.deleteServicePeriodOverridesPromise(servicePeriodOverridesToDelete);
         }
 
+        public deleteFairValueOverrides(fairValueOverridesToDelete) {
+            return this.bulkAccountingGateway.deleteFairValueOverrides(fairValueOverridesToDelete);
+        }
+
         public getGrantInfo(grantIds) {
             const getGrantInfoPromise = this.bulkAccountingGateway.getGrantInfo(grantIds);
             return getGrantInfoPromise;

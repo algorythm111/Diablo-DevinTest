@@ -1,4 +1,5 @@
 ﻿using EM.BusinessLogic.BulkAccountingUpdate.Override.FairValueOverride;
+using EM.BusinessLogic.Interfaces.Results;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
@@ -24,5 +25,13 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         /// <param name="optionIds"></param>
         /// <returns><list type="FairValueOverride"</returns>
         Task<IList<FairValueOverride>> GetFairValueOverridesForOptionsAsync(long companyId, long[] optionIds);
+
+        /// <summary>
+        /// Deletes the selected fair value override(s)
+        /// </summary>
+        /// <param name="overrideIds"></param>
+        /// <param name="companyId"></param>
+        /// <returns></returns>
+        Task<ISaveResult> DeleteFairValueOverridesAsync(long[] overrideIds, long companyId);
     }
 }
