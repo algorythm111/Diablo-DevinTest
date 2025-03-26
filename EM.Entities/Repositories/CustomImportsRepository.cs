@@ -3,7 +3,6 @@ using EM.BusinessLogic.CustomImport;
 using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
-using EM.DTO.Users;
 using EM.Entities.Connectors;
 using EM.Entities.CustomImports;
 using EM.Entities.Helpers;
@@ -284,10 +283,10 @@ namespace EM.Entities.Repositories
                         CImpLayoutId = x.cl != null ? (int?)x.cl.CIMPLAYOUTID : null,
                         ConnectorCompanyFileId = (int)x.ccf.CONNECTORCOMPANYFILEID,
                         Name = x.cl == null ? x.ccf.EMS_CONNECTOR_FILE.DISPLAYNAME : x.cl.NAME,
-                        FileTypeName = x.cft.CODE,
+                        FileTypeName = x.cft.DISPLAYNAME,
                         FileTypeId = (int)x.cft.CIMPFILETYPEID,
                         FileNameTemplate = x.ccf.FILENAME,
-                        ImportType = x.cl != null ? x.cl.OPERATIONTYPE : (CustomImportOperationType?) null,
+                        ImportType = x.cft.LAYOUTTYPE == "F" ? CustomImportOperationType.Flex : x.cl != null ? x.cl.OPERATIONTYPE : (CustomImportOperationType?) null,
                         ActionType = x.cl != null ? x.cl.ACTIONTYPE : null,
                     })
                     .OrderBy(x => x.Name)
