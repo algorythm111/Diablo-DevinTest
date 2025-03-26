@@ -650,6 +650,7 @@
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\CustomImport\settings.util.customimport.types.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\CustomImport\settings.util.customimport.ctrl.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\CustomImport\Mapping\settings.util.customimport.ctrl.mapping.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\CustomImport\LayoutHistory\settings.util.customimport.layouthistory.ctrl.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\RetirementEligibility\settings.util.retirementeligibility.ctrl.ruleDetail.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\RetirementEligibility\settings.util.retirementeligibility.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\RetirementEligibility\settings.util.retirementeligibility.svc.Service.ts" />
@@ -2799,6 +2800,7 @@
     <Compile Include="Areas\Navigation\NavigationAreaRegistration.cs" />
     <Compile Include="Areas\Administration\Controllers\CapControlsController.cs" />
     <None Include="Areas\Settings\Content\_bulkAccountingUpdate.scss" />
+    <Content Include="Areas\Settings\Angular\Utilities\CustomImport\LayoutHistory\settings.util.customimport.layouthistory.tmpl.html" />
     <Compile Include="Areas\Settings\Controllers\BulkAccountingUpdateController.cs" />
     <Compile Include="Areas\Settings\Controllers\DashboardEditorController.cs" />
     <Compile Include="Areas\Settings\Controllers\ESPPForfeiturePercentageController.cs" />

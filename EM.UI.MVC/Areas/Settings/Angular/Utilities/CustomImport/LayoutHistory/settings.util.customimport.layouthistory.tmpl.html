@@ -1,0 +1,33 @@
+﻿<div class="modal-header">
+    <h3 class="modal-title">Change History</h3>
+    <h4 class="modal-title">{{ctrl.cImpLayoutName}}</h4>
+</div>
+<div class="row">
+    <!-- alerts -->
+    <div class="col-xs-12 top-buffer">
+        <modal-alert class="borderless"></modal-alert>
+    </div>
+</div>
+<div class="modal-body" ng-form="cImpHistoryForm">
+    <treasure-overlay-spinner active="ctrl.isLoading">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Date/Time</th>
+                    <th>User</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr ng-repeat="row in ctrl.data">
+                    <td>{{row.lastModDateTime}}</td>
+                    <td>{{row.lastModUser}}</td>
+                </tr>
+            </tbody>
+        </table>
+    </treasure-overlay-spinner>
+</div>
+<div class="modal-footer">
+ <button class="btn btn-secondary pull-right" type="button" ng-click="ctrl.close()">
+     Close
+ </button>
+</div>
