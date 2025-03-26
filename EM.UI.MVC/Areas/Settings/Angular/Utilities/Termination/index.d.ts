@@ -45,14 +45,13 @@ interface ProrationSettings {
     monthsConstant?: number;
     numerator: ProrationNumerator;
     ratio: ProrationRatio;
-    roundingMethod: ProrationRoundingMethod;
-    roundingPrecision: number;
     terminationDatePlusMonths?: number;
     tranchesToProrate: TranchesToProrateType;
     useEstimatedPerformanceRule: boolean;
     useHistoricalPeriods: boolean;
+    usePerformancePeriodFlag: boolean;
     useMinimumRequiredServicePeriod: boolean;
-    usePerformancePeriod: boolean;
+    minimumActiveTimeUnit?: string;
     vestingOnProratedShares: VestingOnProratedSharesType;
 }
 

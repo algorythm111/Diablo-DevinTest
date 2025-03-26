@@ -13,5 +13,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         Task<TerminationRule> GetTerminationRuleAsync(int companyId, int terminationRuleId, CancellationToken ct = default);
         Task<List<TerminationRule>> GetTerminationRulesListAsync(int companyId, CancellationToken ct = default);
         Task<ISaveResult> SaveTerminationRuleAsync(TerminationRule model, int companyId, int userId, CancellationToken ct = default);
+        Task<ISaveResult> SaveProrationSettingsAsync(ProrationSettings model, int companyId, int userId, CancellationToken ct = default);
+        Task<ProrationSettings> GetProrationSettingsAsync(int companyId, int termRuleId, CancellationToken ct = default);
     }
 }

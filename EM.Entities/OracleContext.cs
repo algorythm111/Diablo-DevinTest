@@ -979,6 +979,7 @@ namespace EM.Entities
         public DbSet<EMS_CIMP_STAGING_ROW_DETAIL> EMS_CIMP_STAGING_ROW_DETAILS { get; set; }
         #endregion
         public DbSet<EMS_TERM_RULE> EMS_TERM_RULE { get; set; }
+        public DbSet<EMS_TERM_RULE_PRORATION> EMS_TERM_RULE_PRORATION { get; set; }
 
         public DbSet<BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_PROCESS> BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_PROCESS { get; set; }
         public DbSet<BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_REPORT> BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_REPORT { get; set; }

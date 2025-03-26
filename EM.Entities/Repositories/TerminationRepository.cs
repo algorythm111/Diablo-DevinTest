@@ -309,5 +309,51 @@ namespace EM.Entities.Repositories
 
             return result;
         }
+
+        [Trace]
+        public async Task<ProrationSettings> GetProrationSettingsAsync(int companyId, int termRuleId, CancellationToken ct = default)
+        {
+            var entity = await context.EMS_TERM_RULE_PRORATION
+                .Include(x => x.LinearProration)
+                .FirstOrDefaultAsync(x => x.TERMRULEID == termRuleId, ct);
+
+            if (entity == null)
+            {
+                return null; // No proration settings exist for this termination rule
+            }
+
+            var model = new ProrationSettings()
+            {
+                Id = (int)entity.PRORATIONID,
+                Ratio = entity.CONSTANTRATIOOF.HasValue ? "Constant" : "Linear",
+                ConstantProrationOf = entity.CONSTANTRATIOOF,
+                IncludeEndDateInProrationPeriod = entity.INCLUDEENDDATEINPRORATION == "Y",
+                TranchesToProrate = entity.TRANCHESPRORATE,
+                CreditForPartialMonths = entity.CREDITFORPARTIALMONTHS == "Y",
+                CreditForMonthOfServiceDay = entity.CREDITFORMONTHOFSERVICEDAY,
+                UseHistoricalPeriods = entity.HISTORICALPERIODS == "Y",
+                UseMinimumRequiredServicePeriod = entity.USEMINIMUMREQUIREDSERVICEPERIOD == "Y",
+                MinimumRequiredServicePeriod = entity.MINIMUMACTIVEPERIOD,
+                MinimumRequiredServicePeriodType = entity.MINIMUMACTIVETIMEUNIT,
+                VestingOnProratedShares = entity.VESTINGONPRORATEDSHARES,
+                TerminationDatePlusMonths = entity.USEESTIMATEDPERFORMANCERULEQUANTITYFACTOR == "Y" ? (int?)entity.MINIMUMACTIVEPERIOD : null,
+                UseEstimatedPerformanceRule = entity.USEESTIMATEDPERFORMANCERULEQUANTITYFACTOR == "Y",
+                Numerator = entity.LinearProration != null ? new ProrationNumerator()
+                {
+                    StartDate = entity.LinearProration.NUMERATORSTARTDATE,
+                    StartDateType = entity.LinearProration.NUMERATORSTARTDATETYPE,
+                    EndDateType = entity.LinearProration.NUMERATORENDDATE,
+                } : null,
+                Denominator = entity.LinearProration != null ? new ProrationDenominator()
+                {
+                    StartDate = entity.LinearProration.DENOMINATORSTARTDATE,
+                    StartDateType = entity.LinearProration.DENOMINATORSTARTDATETYPE,
+                    EndDate = entity.LinearProration.DENOMINATORENDDATE,
+                    EndDateType = entity.LinearProration.DENOMINATORENDDATETYPE,
+                } : null
+            };
+
+            return model;
+        }
     }
 }
