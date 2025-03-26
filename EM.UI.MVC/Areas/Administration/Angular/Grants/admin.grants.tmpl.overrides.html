@@ -638,16 +638,6 @@
                                         <date-picker-input input-id="spoEnd" input-name="spoEnd" date-model="ctrl.newServicePeriod.servicePeriodEndDate" is-required="true"></date-picker-input>
                                     </div>
                                 </div>
-                                <!-- Vesting Date -->
-                                <div class="col-sm-3" ng-if="ctrl.isPerformanceHybridEnabled">
-                                    <div class="form form-group">
-                                        <label class="control-label" for="spoVestDate">VESTING DATE</label>
-                                        <select ng-model="ctrl.newServicePeriod.vestingDate" class="form-control input-sm" id="spoVestDate" name="spoVestDate" ng-change="addNewServicePeriodForm.spoVestDate.$setDirty()"
-                                                ng-options="vestDate as (vestDate | date:'MM-dd-yyyy') for vestDate in ctrl.grantService.vestDatesOverrides track by vestDate.getTime()">
-                                            <option value=""></option>
-                                        </select>
-                                    </div>
-                                </div>
                                 <!-- Recognize Unamortized Expense Straightline from the As of Date -->
                                 <div class="col-sm-3" ng-if="!ctrl.isPerformanceHybridEnabled">
                                     <div class="form form-group">
@@ -658,24 +648,34 @@
                                         </div>
                                     </div>
                                 </div>
+                                <!-- Vesting Date -->
+                                <div class="col-sm-3" ng-if="ctrl.isPerformanceHybridEnabled">
+                                    <div class="form form-group">
+                                        <label class="control-label" for="spoVestDate">VESTING DATE</label>
+                                        <select ng-model="ctrl.newServicePeriod.vestingDate" class="form-control input-sm" id="spoVestDate" name="spoVestDate"
+                                                ng-options="vestDate as (vestDate | date:'MM/dd/yyyy') for vestDate in ctrl.grantService.vestDatesOverrides track by vestDate.getTime()">
+                                            <option value=""></option>
+                                        </select>
+                                    </div>
+                                </div>
                             </div>
-                            <div class="row" ng-if="ctrl.safeForReadOnly && ctrl.isPerformanceHybridEnabled && ctrl.isHybridAward(ctrl.grantService.getDisplayAwardType())">
+                            <div class="row" ng-if="ctrl.safeForReadOnly && ctrl.isHybridAward">
                                 <!--Performance Cycle-->
-                                <div class="col-sm-3" ng-if="ctrl.isPerformanceHybridEnabled && ctrl.isHybridAward(ctrl.grantService.getDisplayAwardType())">
+                                <div class="col-sm-3" ng-if="ctrl.isHybridAward">
                                     <div class="form form-group">
                                         <label class="control-label" for="spoPerfCycle">PERFORMANCE CYCLE</label>
-                                        <select ng-model="ctrl.newServicePeriod.perfCycleId" class="form-control input-sm" id="spoPerfCycleId" name="spoPerfCycleId" ng-change="ctrl.updateSPOMetrics()"
-                                                ng-options="cycle.id as cycle.name for cycle in ctrl.grantService.perfSchedulesOverrides track by cycle.id">
+                                        <select ng-model="ctrl.newServicePeriod.perfCycle" class="form-control input-sm" id="spoPerfCycleId" name="spoPerfCycleId" ng-change="ctrl.updateSPOMetrics()"
+                                                ng-options="cycle as cycle.name for cycle in ctrl.grantService.perfSchedulesOverrides track by cycle.id">
                                             <option value=""></option>
                                         </select>
                                     </div>
                                 </div>
                                 <!-- Metric -->
-                                <div class="col-sm-3" ng-if="ctrl.isPerformanceHybridEnabled && ctrl.isHybridAward(ctrl.grantService.getDisplayAwardType())">
+                                <div class="col-sm-3" ng-if="ctrl.isHybridAward">
                                     <div class="form form-group">
                                         <label class="control-label" for="spoMetricId">METRIC</label>
-                                        <select ng-model="ctrl.newServicePeriod.metricId" class="form-control input-sm" id="spoMetricId" name="spoMetricId" ng-change="addNewServicePeriodForm.spoMetricId.$setDirty()"
-                                                ng-options="m.id as m.metricNumber+' - '+m.metricName for m in ctrl.spoFilteredMetrics track by m.id"
+                                        <select ng-model="ctrl.newServicePeriod.metric" class="form-control input-sm" id="spoMetricId" name="spoMetricId" ng-change="addNewServicePeriodForm.spoMetricId.$setDirty()"
+                                                ng-options="m as m.metricNumber+' - '+m.metricName for m in ctrl.spoFilteredMetrics track by m.id"
                                                 ng-disabled="ctrl.spoFilteredMetrics.length == 0">
                                             <option value=""></option>
                                         </select>

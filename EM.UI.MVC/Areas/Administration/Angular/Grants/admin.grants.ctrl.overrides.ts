@@ -32,6 +32,7 @@
         public servicePeriodOptions = { columnDefs: [], data: [] };
         public RSFairValueGridOptions = { columnDefs: [], data: [] };
 
+        public isHybridAward = false;
         public spoFilteredMetrics: any[] = [];
 
         public fasOrIrsfExpenseRewrite = false;
@@ -68,16 +69,23 @@
 
         }
         
-        public isHybridAward = awardType => {
+        public validateHybridAward() {
+            const awardType = this.grantService.getDisplayAwardType();
+            let isHybridAwardType: boolean;
             switch (awardType) {                
                 case 'PSUH':
-                    return true;
+                    isHybridAwardType = true;
+                    break;
                 case 'PSSH':
-                    return true;
+                    isHybridAwardType = true;
+                    break;
                 case 'CPSUH':
-                    return true;
+                    isHybridAwardType = true;
+                    break;
+                default:
+                    isHybridAwardType = false;
             }
-            return false;
+            this.isHybridAward = this.isPerformanceHybridEnabled && isHybridAwardType;
         };
 
         public toggleAll() {
@@ -271,7 +279,7 @@
         // add new service period
         public addServicePeriod() {
             console.log(this.newServicePeriod);
-            return;
+            //return;
             const activeForm = this.$scope.detailForm.overridesForm.addNewServicePeriodForm as IFormController;
             if (activeForm.$invalid) {
                 this.setInactive(activeForm);
@@ -281,11 +289,11 @@
                 this.uiAlertsService.danger("Service End Date cannot be earlier than Service Period Begin Date.");
                 this.validationService.setFormDirty(activeForm);
             }
-            else if (this.isPerformanceHybridEnabled
-                && this.newServicePeriod.asOfDate.getTime() > this.newServicePeriod.vestingDate.getTime()) {
-                this.uiAlertsService.danger("As of Date cannot be greater than Vesting Date");
-                this.validationService.setFormDirty(activeForm);
-            }
+            //else if (this.isPerformanceHybridEnabled
+            //    && this.newServicePeriod.asOfDate.getTime() > this.newServicePeriod.vestingDate.getTime()) {
+            //    this.uiAlertsService.danger("As of Date cannot be greater than Vesting Date");
+            //    this.validationService.setFormDirty(activeForm);
+            //}
             else if (this.isPerformanceHybridEnabled && this.grantService.grantLastVestDate
                 && (this.grantService.grantLastVestDate.getTime() < this.newServicePeriod.servicePeriodBeginDate.getTime()
                     || this.grantService.grantLastVestDate.getTime() < this.newServicePeriod.servicePeriodEndDate.getTime())) {
@@ -320,29 +328,34 @@
         }
 
         private setupDataForOverrides() {
+            this.validateHybridAward();
+
             this.expenseGridOptions.columnDefs = this.getExpenseGridColumnDefs();
             this.optionFVOGridOptions.columnDefs = this.getOptionFVOGridColumnDefs();
             this.forfeitureGridOptions.columnDefs = this.getForfeitureGridColumnDefs();
             this.servicePeriodOptions.columnDefs = this.getServicePeriodColumnDefs();
             this.RSFairValueGridOptions.columnDefs = this.getRSFairValueGridColumnDefs();
 
+            this.addServicePeriodOverrideHybridOptions();
+
             this.expenseGridOptions.data = this.grantService.grant.expenseOverrides;
             this.optionFVOGridOptions.data = this.grantService.grant.fairValueOverrides;
             this.forfeitureGridOptions.data = this.grantService.grant.forfeitureRateOverrides;
             this.servicePeriodOptions.data = this.grantService.grant.servicePeriodOverrides;
             this.RSFairValueGridOptions.data = this.grantService.grant.fairValueOverrides;
+
+            //// Test code to remove
+            //this.servicePeriodOptions.data.forEach((item) => {
+            //    item.perfCycle.name = "Test-K";
+            //    item.metric. = "1 - slmf";
+            //})
         }
 
         public updateSPOMetrics() {
-            const activeForm = this.$scope.detailForm.overridesForm.addNewServicePeriodForm as IFormController;
             const selectedCycle = this.grantService.perfSchedulesOverrides.find(
-                (cycle) => cycle.id === this.newServicePeriod.perfCycleId
+                (cycle) => cycle.id === this.newServicePeriod.perfCycle.id
             );
             this.spoFilteredMetrics = selectedCycle ? selectedCycle.perfMetricSegments : [];
-
-            if (activeForm?.spoMetricId) {
-                activeForm.spoMetricId.$setDirty();
-            }
         }
 
         private setInactive(activeForm: IFormController) {
@@ -387,14 +400,15 @@
         }
 
         private getNewServicePeriod() {
+            this.spoFilteredMetrics = [];
             return {
                 asOfDate: null as Date,
                 recognizeUnamortizedExpenseStraightline: false,
                 servicePeriodBeginDate: null,
                 servicePeriodEndDate: null,
                 vestingDate: null as Date,
-                perfCycleId: null,
-                metricId: null
+                perfCycle: null,
+                metric: null,
             };
         }
 
@@ -498,7 +512,7 @@
                     filterCellFiltered: true,
                     type: "number",
                     minWidth: 100,
-                    visible: this.isPerformanceHybridEnabled && this.isHybridAward(this.grantService.getDisplayAwardType()),
+                    visible: this.isHybridAward,
                 }
             ] as uiGrid.IColumnDef[];
         }
@@ -588,7 +602,7 @@
                     filterCellFiltered: true,
                     type: "number",
                     minWidth: 100,
-                    visible: this.isPerformanceHybridEnabled && this.isHybridAward(this.grantService.getDisplayAwardType()),
+                    visible: this.isHybridAward,
                 },
                 {
                     field: 'accountingStandard',
@@ -653,28 +667,6 @@
                     minWidth: 150,
                 },
                 {
-                    field: "vestingDate",
-                    displayName: "Vesting Date",
-                    enableColumnMenu: false,
-                    cellFilter: "companyDate",
-                    filterCellFiltered: true,
-                    cellClass: 'grid-align-center',
-                    enableCellEdit: false,
-                    type: "date",
-                    minWidth: 150,
-                    visible: this.isPerformanceHybridEnabled,
-                },
-                {
-                    field: "metricNumber",
-                    displayName: "Metric Number",
-                    enableColumnMenu: false,
-                    enableCellEdit: false,
-                    filterCellFiltered: true,
-                    type: "number",
-                    minWidth: 100,
-                    visible: this.isPerformanceHybridEnabled && this.grantService.isPerformanceAward && this.isHybridAward(this.grantService.getDisplayAwardType()),
-                },
-                {
                     field: 'recognizeUnamortizedExpenseStraightline',
                     displayName: 'Recognize Unamortized Expense Straightline from the As of Date',
                     enableColumnMenu: false,
@@ -704,6 +696,45 @@
                     visible: !this.isPerformanceHybridEnabled,
                 }
             ] as uiGrid.IColumnDef[];
+        }
+
+        public addServicePeriodOverrideHybridOptions() {
+            if (this.isPerformanceHybridEnabled) {
+                this.servicePeriodOptions.columnDefs.push(
+                    {
+                        field: 'vestingDate',
+                        displayName: 'Vesting Date',
+                        enableColumnMenu: false,
+                        cellFilter: 'companyDate',
+                        filterCellFiltered: true,
+                        cellClass: 'grid-align-center',
+                        enableCellEdit: false,
+                        type: 'date',
+                        minWidth: 150,
+                    }
+                );
+            }
+            if (this.isHybridAward) {
+                this.servicePeriodOptions.columnDefs.push(
+                    {
+                        field: 'perfCycle.name',
+                        displayName: 'Performance Cycle',
+                        enableColumnMenu: false,
+                        enableCellEdit: false,
+                        filter: { type: 'select' },
+                        minWidth: 150,
+                    },
+                    {
+                        field: 'metric',
+                        displayName: 'Metric',
+                        enableColumnMenu: false,
+                        enableCellEdit: false,
+                        filter: { type: 'select' },
+                        minWidth: 150,
+                        cellTemplate: `<div class="ui-grid-cell-contents"> {{ row.entity.metric ? (row.entity.metric.metricNumber + ' - ' + row.entity.metric.metricName) : '' }} </div>`,
+                    }
+                );
+            }
         }
 
         private getAccountingStandardGroupOptions() {
@@ -782,7 +813,7 @@
                     filterCellFiltered: true,
                     type: "number",
                     minWidth: 100,
-                    visible: this.isPerformanceHybridEnabled && this.isHybridAward(this.grantService.getDisplayAwardType()),
+                    visible: this.isHybridAward,
                 },
                 {
                     field: 'accountingStandard',

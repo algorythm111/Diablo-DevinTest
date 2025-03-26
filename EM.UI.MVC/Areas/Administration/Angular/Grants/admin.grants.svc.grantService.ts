@@ -277,7 +277,6 @@
             .map((perfSchedule) => ({
                 id: perfSchedule.id,
                 name: perfSchedule.cycleScheduleName,
-                applyToHybridModel: perfSchedule.applyToHybridModel,
                 perfMetricSegments: perfSchedule.performanceCycleSegments
                     .flatMap(segment => segment.performanceMetricSegments)
                     .map(({ id, metricNumber, metricName, performanceScheduleId }) => ({
