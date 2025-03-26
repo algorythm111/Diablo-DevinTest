@@ -52,6 +52,11 @@
             var resource = this.gatewaySvc.createResourceWithParams('/em/api/customimport/layout/:cImpLayoutId', { cImpLayoutId: layoutId });
             return resource.delete().$promise;
         }
+
+        public async getCustomImportLayoutHistory(connectorCompanyFileId: number): Promise<DataResponse<CustomImportLayoutHistory[]>> {
+            var resource = this.gatewaySvc.createResourceWithParams('/em/api/customimport/layouthistory/:connectorCompanyFileId', { connectorCompanyFileId: connectorCompanyFileId });
+            return resource.query().$promise;
+        }
     }
 
     (function () {
