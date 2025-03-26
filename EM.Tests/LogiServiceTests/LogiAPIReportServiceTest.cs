@@ -66,7 +66,7 @@ namespace EM.Tests.LogiServiceTests
                 .Returns(expectedResponse);
 
             // Act
-            var response = await service.GetComposerDashboards();
+            var response = await service.GetDiscoveryDashboards();
 
             // Assert
             Assert.Same(expectedResponse, response);

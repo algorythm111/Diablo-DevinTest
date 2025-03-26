@@ -34,7 +34,8 @@ namespace EM.BusinessLogic.Services.Logi
         private const string FILTER_FIELD_OBJECTTYPE = "ObjectType";
         private const string FILTER_OPERATOR_EQUALS = "Equals";
         private const string FILTER_OPTIONS_NONE = "None";
-        private const string FILTER_VALUE_DASHBOARD = "Dashboard";
+        private const string LOGI_DASHBOARD = "Dashboard";
+        private const string LOGI_REPORT = "Report";
         private const string QUERYOPTIONS_RECURSIVEQUERY = "RecursiveQuery";
         private const int MYREPORTS_CATEGORYID = 13;
         private const int MYREPORTS_SUBCATEGORYID = 106;
@@ -79,62 +80,62 @@ namespace EM.BusinessLogic.Services.Logi
             var checkAttributeInVDD = bool.Parse(ConfigurationManager.AppSettings[LogiConstants.LOGI_DEFAULT_CHECK_ATTRIBUTE_IN_VDD]);
             if (checkAttributeInVDD)
             {
-                var inComposerExist = await CheckAttributeExistInComposer(attributeNameWithCompanyId);
+                var inComposerExist = await CheckAttributeExistInDiscovery(attributeNameWithCompanyId);
                 return inComposerExist;
             }
             return inManagedExist;
         }
 
-
         private async Task<LogiCheckAttributeDto> CheckAttributeExistInManaged(LogiGetProjectItemsOptions project, string attributeName)
         {
             LogiCheckAttributeDto result = new LogiCheckAttributeDto();
-            result.IsAttributeInLogi = false;
             //Get all dashboards and reports
             var projectDashboardsandReports = await _logiProjectService.GetAllProjectDashboardsandReports(project);
             if (!projectDashboardsandReports.IsSuccess)
             {
                 return result;
             }
-
-            var dashboardIds = GetItemIds(projectDashboardsandReports.Result, "Dashboard");
-            var reportIds = GetItemIds(projectDashboardsandReports.Result, "Report");
+            //Get Dashboard Ids
+            var dashboardIds = GetItemIds(projectDashboardsandReports.Result, LOGI_DASHBOARD);
 
             if (dashboardIds.Any())
             {
                 var dashboards = await _logiApiReportService.GetManagedDashboards(dashboardIds.ToArray());
                 var dashboardsColumns = GetItemColumns(dashboards.Result);
-                if (dashboardsColumns.Any(x => x == attributeName))
-                {
-                    result.IsAttributeInLogi = true;
-                    return result;
-                }
-            }
+                return CheckColumnExist(result, dashboardsColumns, attributeName);
 
+            }
+            //Get Report Ids
+            var reportIds = GetItemIds(projectDashboardsandReports.Result, LOGI_REPORT);
             if (reportIds.Any())
             {
                 var reports = await _logiApiReportService.GetManagedReports(reportIds.ToArray());
                 var reportsColumns = GetItemColumns(reports.Result);
-                if (reportsColumns.Any(x => x == attributeName))
-                {
-                    result.IsAttributeInLogi = true;
-                    return result;
-                }
+                return CheckColumnExist(result, reportsColumns, attributeName);
             }
             return result;
         }
 
-        private async Task<LogiCheckAttributeDto> CheckAttributeExistInComposer(string attributeName)
+        private static LogiCheckAttributeDto CheckColumnExist(LogiCheckAttributeDto result, IList<string> columns, string attributeName)
+        {
+            if (columns.Any(x => x == attributeName))
+            {
+                result.IsAttributeInLogi = true;
+            }
+            return result;
+        }
+
+        private async Task<LogiCheckAttributeDto> CheckAttributeExistInDiscovery(string attributeName)
         {
             LogiCheckAttributeDto result = new LogiCheckAttributeDto();
             result.IsAttributeInLogi = false;
-            var dashboardsVDD = await _logiApiReportService.GetComposerDashboards();
-            var composerDashboardIds = GetComposerDashboardIds(dashboardsVDD.Result);
+            var dashboardsVDD = await _logiApiReportService.GetDiscoveryDashboards();
+            var discoveryDashboardIds = GetDiscoveryDashboardIds(dashboardsVDD.Result);
 
-            var dashboardDetails = await _logiApiReportService.GetExportDashboards(composerDashboardIds.ToArray());
-            var composerDashboardColumns = GetComposerDashboardColumns(dashboardDetails.Result);
+            var dashboardDetails = await _logiApiReportService.GetExportDashboards(discoveryDashboardIds.ToArray());
+            var discoveryDashboardColumns = GetDiscoveryDashboardColumns(dashboardDetails.Result);
 
-            result.IsAttributeInLogi = composerDashboardColumns.Any(x => x.Contains(attributeName));
+            result.IsAttributeInLogi = discoveryDashboardColumns.Any(x => x.Contains(attributeName));
             return result;
         }
 
@@ -156,12 +157,12 @@ namespace EM.BusinessLogic.Services.Logi
                 .ToList();
         }
 
-        private HashSet<string> GetComposerDashboardIds(LogiComposerDashboardDto dashboards)
+        private HashSet<string> GetDiscoveryDashboardIds(LogiComposerDashboardDto dashboards)
         {
             return new HashSet<string>(dashboards.Content.Select(a => a.Id));
         }
 
-        private List<string> GetComposerDashboardColumns(LogiComposerExportDashboard dashboardDetails)
+        private List<string> GetDiscoveryDashboardColumns(LogiComposerExportDashboard dashboardDetails)
         {
             return dashboardDetails.Visuals
                 .Select(y => y.Source)
@@ -367,7 +368,7 @@ namespace EM.BusinessLogic.Services.Logi
                 Field = FILTER_FIELD_OBJECTTYPE,
                 Operator = FILTER_OPERATOR_EQUALS,
                 Options = FILTER_OPTIONS_NONE,
-                Value = FILTER_VALUE_DASHBOARD
+                Value = LOGI_DASHBOARD
             };
 
             IList<LogiFileSystemQueryFilterRuleDataDto> filters = new List<LogiFileSystemQueryFilterRuleDataDto>();

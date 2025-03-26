@@ -92,7 +92,7 @@ namespace EM.LogiServices.Report.Services
         /// Get All Composer dashboards
         /// </summary>
         /// <returns></returns>
-        public async Task<LogiAPIResponseDTO<LogiComposerDashboardDto>> GetComposerDashboards()
+        public async Task<LogiAPIResponseDTO<LogiComposerDashboardDto>> GetDiscoveryDashboards()
         {
             var token = await _logiAPIUserSessionManagement.GetDataDiscoveryToken();
             return await _logiAPICallHelper.GetAsync<LogiComposerDashboardDto>(LOGI_DASHBOARDS_ROUTE, token, LogiServiceTypeEnum.Composer);

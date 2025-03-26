@@ -41,7 +41,7 @@ namespace EM.LogiServices.Report.Interfaces
         /// Get All Composer dashboards
         /// </summary>
         /// <returns></returns>
-        Task<LogiAPIResponseDTO<LogiComposerDashboardDto>> GetComposerDashboards();
+        Task<LogiAPIResponseDTO<LogiComposerDashboardDto>> GetDiscoveryDashboards();
         /// <summary>
         /// Get mentioned dashboards details
         /// </summary>

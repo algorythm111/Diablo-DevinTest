@@ -252,7 +252,7 @@ namespace EM.Services.Controllers
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
         [HttpGet]
         [Route("checkAttributeExist")]
-        [ResponseType(typeof(bool))]
+        [ResponseType(typeof(LogiCheckAttributeDto))]
         [Trace]
         [SkipURLCheck]
         public async Task<HttpResponseMessage> CheckAttributeExist(string attributeName)
