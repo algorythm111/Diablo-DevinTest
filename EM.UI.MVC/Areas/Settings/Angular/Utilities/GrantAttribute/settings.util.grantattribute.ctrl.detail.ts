@@ -15,6 +15,7 @@ namespace settings.utilities {
         isCreatingNew: boolean = false;
         lstDataType: IGrantAttributeDataType[] = [];
         validationContext: any = {};
+        isAttributeUsedInLogi: boolean = false;
         actionList: Readonly<uic.types.ICallbackAction[]> = [
             {
                 displayName: "Save",
@@ -34,6 +35,7 @@ namespace settings.utilities {
                 displayName: "Delete",
                 action: () => this.deleteGrantAttribute(),
                 safeForReadOnly: false,
+                disabled: () => this.isAttributeUsedInLogi,
                 hide: () => this.isCreatingNew
             }
         ];
@@ -124,6 +126,17 @@ namespace settings.utilities {
                 this.gridOptions.data = this.grantAttribute.listOfValues;
                 if (result.dataTypeId === GrantAttributeDataTypeEnum.Number)
                     this.gridOptions.data = this.grantAttribute.listOfValues.sort((a, b) => parseFloat(a.value) - parseFloat(b.value));
+
+                //verify if the attribute is used in the logi
+                if (!this.grantAttribute.disable) {
+                    this.grantAttributeSvc.isAttributeUsedInLogi(this.grantAttribute.name)
+                        .then((resource: any) => {
+                            if (resource)
+                                this.isAttributeUsedInLogi = resource.isAttributeInLogi;
+                        });
+                } else {
+                    this.isAttributeUsedInLogi = false;
+                }
             });
             getGrantAttributePromise.catch((err) => {
                 this.uiAlertsService.danger(err);

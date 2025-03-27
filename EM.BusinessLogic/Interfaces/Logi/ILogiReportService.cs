@@ -27,5 +27,12 @@ namespace EM.BusinessLogic.Interfaces.Logi
         /// <param name="RoleId"></param>
         /// <returns>string</returns>
         Task<LogiAPIResponseDTO<string>> GetAllReportsFromManagedDashboard(LogiProjectDTO data, string sessionId, int UserId, int CompanyId, int RoleId);
+       
+        /// <summary>
+        /// Check Attribute Exist on Dashboard and Report
+        /// </summary>
+        /// <param name="attributeName"></param>
+        /// <returns></returns>
+        Task<LogiCheckAttributeDto> CheckAttributeExist(LogiGetProjectItemsOptions project, string attributeName, int companyId);
     }
 }

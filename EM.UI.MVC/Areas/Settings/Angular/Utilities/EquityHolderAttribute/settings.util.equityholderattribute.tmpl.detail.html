@@ -20,7 +20,7 @@
                     <label class="form-label text-uppercase">
                         Name
                     </label>
-                    <input type="text" id="participantAttribute.name" name="participantAttribute.name" class="input-sm form-control" maxlength="50" ng-model="ctrl.equityHolderAttribute.name" required="required" title="{{ctrl.equityHolderAttribute.name}}" element-modifier="inputValModifier" />
+                    <input type="text" id="participantAttribute.name" name="participantAttribute.name" class="input-sm form-control" maxlength="50" ng-model="ctrl.equityHolderAttribute.name" required="required" title="{{ctrl.equityHolderAttribute.name}}" element-modifier="inputValModifier" ng-readonly="ctrl.isAttributeUsedInLogi" />
                 </div>
             </div>
         </div>
@@ -52,10 +52,15 @@
                 </div>
                 <div class="form-group col-sm-3">
                     <div class="checkbox checkbox-primary">
-                        <input type="checkbox" id="disable" ng-model="ctrl.equityHolderAttribute.disable" />
+                        <input type="checkbox" id="disable" ng-model="ctrl.equityHolderAttribute.disable" ng-disabled="ctrl.isAttributeUsedInLogi" />
                         <label for="disable" class="form-label text-uppercase">Disable</label>
                     </div>
                 </div>
+            </div>
+        </div>
+        <div class="row" ng-show="ctrl.isAttributeUsedInLogi">
+            <div class="col-sm-12">
+                <label><span class="text-warning"><b>Note:</b></span> This attribute is being used in reports. You will not be able to rename or disable or delete it.</label>
             </div>
         </div>
     </div>

@@ -7,7 +7,7 @@
             }
 
             okAndRedirect = () => { 
-                window.location.href = '/em/Administration/Transactions/Index#/Transactions';
+                window.location.href = '/em/Administration/Transactions/Index';
                }
         }
 

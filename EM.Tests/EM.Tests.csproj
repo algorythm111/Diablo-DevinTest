@@ -453,6 +453,8 @@
     <Compile Include="APIControllerTests\RestrictionControllerTests.cs" />
     <Compile Include="APIControllerTests\GrantAttributeControllerTest.cs" />
     <Compile Include="BackgroundJobsTests\LongSharesBackgroundJobsTests.cs" />
+    <Compile Include="LogiServiceTests\LogiApiProjectServiceTest.cs" />
+    <Compile Include="LogiServiceTests\LogiAPIReportServiceTest.cs" />
     <Compile Include="RepositoryTests\FairValueOverrideRepositoryTests.cs" />
     <Compile Include="BusinessLogicTests\Workflow\ImporterLogsConverterTests.cs" />
     <Compile Include="RepositoryTests\GrantCancellationRepositoryTest.cs" />

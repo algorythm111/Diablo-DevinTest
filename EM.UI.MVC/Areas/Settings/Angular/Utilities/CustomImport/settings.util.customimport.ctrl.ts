@@ -42,12 +42,6 @@ namespace settings.utilities {
                 safeForReadOnly: false,
             },
             {
-                displayName: 'Edit Selected Custom Import Layout',
-                action: () => this.editSelected(),
-                safeForReadOnly: false,
-                disabled: () => this.selectedItems.length !== 1 || this.spinnerStatus.active || !this.selectedItems[0].cImpLayoutId,
-            },
-            {
                 displayName: 'Delete Selected Custom Import Layout',
                 action: () => this.deleteSelected(),
                 safeForReadOnly: false,
@@ -94,7 +88,7 @@ namespace settings.utilities {
                 this.uiAlertsService.clearAlerts();
                 this.dataSource = this.customImportGateway.getCustomImportLayoutsTable().then(x => {
                     x.data.forEach(d => {
-                        d.importTypeName = this.getImportTypeName(d.importType);
+                        d.importTypeName = this.getImportTypeName(d);
                     });
                     return x.data;
                 }).finally(async () => {
@@ -107,10 +101,14 @@ namespace settings.utilities {
             }
         }
 
-        // #region Methods: Public
+        // #region Accessors: Public
 
-        public rowOnClick(row: uiGrid.IGridRow): void {
-            return;
+        get rowOnClick() {
+            return (selectedFile: CustomImportLayoutDescriptor) => {
+                if (selectedFile.importType) {
+                    this.editSelected(selectedFile);
+                }
+            }
         }
 
         // #endregion
@@ -136,11 +134,7 @@ namespace settings.utilities {
             });
         }
 
-        public editSelected(): void {
-            if (this.selectedItems.length !== 1) {
-                return;
-            }
-            const selectedFile = this.selectedItems[0];
+        public editSelected(selectedFile): void {
             var modalInstance = this.$uibModal.open({
                 templateUrl: '/em/Areas/Administration/Angular/Status/admin.status.modal.modifycimplayout.html',
                 controller: 'cImpLayoutModifyModalController',
@@ -233,15 +227,24 @@ namespace settings.utilities {
                 }
             });
         }
-
-        private getImportTypeName(importType: CustomImportOperation): string {
-            switch (importType) {
-                case CustomImportOperation.Insert:
-                    return 'Insert';
-                case CustomImportOperation.Update:
-                    return 'Update';
-                case CustomImportOperation.InsertAndUpdate:
-                    return 'Insert and Update';
+        
+        private getImportTypeName(layout: CustomImportLayoutDescriptor): string {
+            switch (layout.layoutType) {
+                case LayoutType.F:
+                    return 'Flex';
+                case LayoutType.C:
+                    {
+                        switch (layout.importType) {
+                            case CustomImportOperation.Insert:
+                                return 'Insert';
+                            case CustomImportOperation.Update:
+                                return 'Update';
+                            case CustomImportOperation.InsertAndUpdate:
+                                return 'Insert and Update';
+                            default:
+                                return '';
+                        }
+                    }
                 default:
                     return '';
             }
