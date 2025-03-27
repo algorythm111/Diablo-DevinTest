@@ -181,22 +181,13 @@ namespace settings.utilities {
                             firstLine = firstLine.slice(0, newLineIndex);
                             foundNewLine = true;
                         }
-                        // If no new line and file hasn't been fully read yet, continue reading chunks
-                        if (!foundNewLine && offset < file.size) {
+                        if (foundNewLine || offset >= file.size) {
+                            this.textFileFirstLine = this.preprocessFirstLine(firstLine);
+                            resolve();
+                        } else {                            
                             offset += chunkSize;
                             const blob = file.slice(offset, offset + chunkSize);
                             reader.readAsText(blob);
-                        }
-                        // If we have a new line or reached the end of the file, resolve
-                        if (foundNewLine || offset >= file.size) {
-                            if (!foundNewLine && firstLine.length > 0) {
-                                // If no new line is found, process the entire first line
-                                this.textFileFirstLine = this.preprocessFirstLine(firstLine);
-                                resolve();
-                            } else if (foundNewLine) {
-                                this.textFileFirstLine = this.preprocessFirstLine(firstLine);
-                                resolve();
-                            }
                         }
                     };
 
