@@ -63,6 +63,13 @@ namespace EM.BusinessLogic.Services
             return await _servicePeriodOverrideRepository.DeleteServicePeriodOverridesAsync(overrideIds, companyId);
         }
 
+        /// <inheritdoc cref="IBulkAccountingUpdateService.DeleteFairValueOverridesAsync"/>
+        [Trace]
+        public async Task<ISaveResult> DeleteFairValueOverridesAsync(long[] overrideIds, long companyId)
+        {
+            return await _fairValueOverrideRepository.DeleteFairValueOverridesAsync(overrideIds, companyId);
+        }
+
         /// <inheritdoc cref="IBulkAccountingUpdateService.CreateServiceOverridesAsync"/>
         [Trace]
         public async Task<ISaveResult> CreateServiceOverridesAsync(IList<ServicePeriod> servicePeriodOverride, int userId, int companyId)

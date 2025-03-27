@@ -2967,11 +2967,9 @@ namespace EM.Entities.Repositories
             decimal getNextNumber = 0;
             _mutex.WaitOne();
             try
-            {
-                Thread.Sleep(4000);
+            {                
                 using (OracleContext contextNextNum = new OracleContext())
                 {
-
                     using (var transactionnextNum = contextNextNum.Database.BeginTransaction())
                     {
 
