@@ -82,7 +82,7 @@ namespace settings.utilities {
                 this.uiAlertsService.clearAlerts();
                 this.dataSource = this.customImportGateway.getCustomImportLayoutsTable().then(x => {
                     x.data.forEach(d => {
-                        d.importTypeName = this.getImportTypeName(d.importType);
+                        d.importTypeName = this.getImportTypeName(d);
                     });
                     return x.data;
                 }).finally(async () => {
@@ -201,16 +201,25 @@ namespace settings.utilities {
             });
         }
         
-        private getImportTypeName(importType: CustomImportOperation): string {
-            switch (importType) {
-                case CustomImportOperation.Insert:
-                    return 'Insert';
-                case CustomImportOperation.Update:
-                    return 'Update';
-                case CustomImportOperation.InsertAndUpdate:
-                    return 'Insert and Update';
-                default:
+        private getImportTypeName(layout: CustomImportLayoutDescriptor): string {
+            switch (layout.layoutType) {
+                case LayoutType.F:
                     return 'Flex';
+                case LayoutType.C:
+                    {
+                        switch (layout.importType) {
+                            case CustomImportOperation.Insert:
+                                return 'Insert';
+                            case CustomImportOperation.Update:
+                                return 'Update';
+                            case CustomImportOperation.InsertAndUpdate:
+                                return 'Insert and Update';
+                            default:
+                                return '';
+                        }
+                    }
+                default:
+                    return '';
             }
         }
 
