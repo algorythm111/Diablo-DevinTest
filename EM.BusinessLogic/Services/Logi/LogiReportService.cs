@@ -102,8 +102,9 @@ namespace EM.BusinessLogic.Services.Logi
             {
                 var dashboards = await _logiApiReportService.GetManagedDashboards(dashboardIds.ToArray());
                 var dashboardsColumns = GetItemColumns(dashboards.Result);
-                return CheckColumnExist(result, dashboardsColumns, attributeName);
-
+                var res = CheckColumnExist(result, dashboardsColumns, attributeName);
+                if (res.IsAttributeInLogi)
+                    return CheckColumnExist(result, dashboardsColumns, attributeName);
             }
             //Get Report Ids
             var reportIds = GetItemIds(projectDashboardsandReports.Result, LOGI_REPORT);
@@ -128,7 +129,8 @@ namespace EM.BusinessLogic.Services.Logi
         private async Task<LogiCheckAttributeDto> CheckAttributeExistInDiscovery(string attributeName)
         {
             LogiCheckAttributeDto result = new LogiCheckAttributeDto();
-            result.IsAttributeInLogi = false;
+            //VDD replace space with underscore and convert to lower case
+            attributeName = attributeName.Replace(" ", "_").ToLower();
             var dashboardsVDD = await _logiApiReportService.GetDiscoveryDashboards();
             var discoveryDashboardIds = GetDiscoveryDashboardIds(dashboardsVDD.Result);
 
