@@ -355,6 +355,7 @@
     <Compile Include="BulkAccountingUpdate\Override\CancellationExpenseTreatment\CancellationExpenseTreatment.cs" />
     <Compile Include="BulkAccountingUpdate\Override\BaseBulkAccountingOverride.cs" />
     <Compile Include="BulkAccountingUpdate\Override\ExpenseOverride\BulkExpenseOverrideDelete.cs" />
+    <Compile Include="BulkAccountingUpdate\Override\FairValueOverride\FairValueOverrideDelete.cs" />
     <Compile Include="BulkAccountingUpdate\Override\ForfeitureRateOverride\ForfeitureRateOverride.cs" />
     <Compile Include="BulkAccountingUpdate\Override\FairValueOverride\FairValueOverride.cs" />
     <Compile Include="BulkAccountingUpdate\Override\GrantInfoOverride\BulkGrantInfo.cs" />

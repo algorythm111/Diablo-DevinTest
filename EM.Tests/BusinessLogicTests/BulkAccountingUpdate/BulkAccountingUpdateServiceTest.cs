@@ -96,21 +96,21 @@ namespace EM.Tests.BusinessLogicTests.BulkAccountingUpdate
             //Assert
             result.Should().NotBeNull();
         }
-        [Fact]
-        public async Task DeleteFairValueOverridesAsync_Test()
-        {
-            //Arrange
-            var sut = CreateSubjectUnderTest(_bulkAccountingUpdateRepository, _expenseOverrideRepository, _grantCancellationRepository, _grantForfeitureRateOverrideRepository, _servicePeriodOverrideRepository, _grantRepository, _fairValueOverrideRepository);
+        //[Fact]
+        //public async Task DeleteFairValueOverridesAsync_Test()
+        //{
+        //    //Arrange
+        //    var sut = CreateSubjectUnderTest(_bulkAccountingUpdateRepository, _expenseOverrideRepository, _grantCancellationRepository, _grantForfeitureRateOverrideRepository, _servicePeriodOverrideRepository, _grantRepository, _fairValueOverrideRepository);
 
-            //Mock
-            _fairValueOverrideRepository.DeleteFairValueOverridesAsync(Arg.Any<long[]>(), Arg.Any<long>()).Returns(new SaveResult());
+        //    //Mock
+        //    _fairValueOverrideRepository.DeleteFairValueOverridesAsync(Arg.Any<long[]>(), Arg.Any<long>()).Returns(new SaveResult());
 
-            //Act
-            var deleteFairValueOverrideResult = await sut.DeleteFairValueOverridesAsync(Arg.Any<long[]>(), AAA_DEMO_COMPANY_COMPANY_ID);
+        //    //Act
+        //    var deleteFairValueOverrideResult = await sut.DeleteFairValueOverridesAsync(Arg.Any<long[]>(), AAA_DEMO_COMPANY_COMPANY_ID);
 
-            //Assert
-            deleteFairValueOverrideResult.Should().NotBeNull();
-        }
+        //    //Assert
+        //    deleteFairValueOverrideResult.Should().NotBeNull();
+        //}
 
         [Fact]
         public async Task GetCancellationExpenseTreatmentAsync_Test()

@@ -19,6 +19,8 @@ namespace EM.Entities.Repositories
     public class FairValueOverrideRepository : SessionInfoRepository, IFairValueOverrideRepository
     {
         private readonly IOracleFunctions _oracleFunction;
+        private const string AWARDTYPE_OPTION = "O";
+        private const string AWARDTYPE_RESTRICTION = "R";
 
         public FairValueOverrideRepository(IOracleContext databaseContext, IOracleFunctions oracleFunction) : base(databaseContext)
         {
@@ -40,6 +42,7 @@ namespace EM.Entities.Repositories
                     {
                         AwardId = (long)fairValueOverride.Award.RSAWARDID,
                         AwardType = fairValueOverride.Award.RESTRICTEDSTOCKTYPECODE,
+                        GrantType = AWARDTYPE_RESTRICTION,
                         OverrideId = (long)fairValueOverride.Override.RSFVID,
                         FirstName = fairValueOverride.Award.EMS_EQUITYHOLDER.FIRSTNAME,
                         MiddleName = fairValueOverride.Award.EMS_EQUITYHOLDER.MIDDLENAME,
@@ -73,6 +76,7 @@ namespace EM.Entities.Repositories
                 {
                     OptionId = (long)fairValueOverride.Option.GRANTID,
                     AwardType = fairValueOverride.Option.OPTIONTYPECODE,
+                    GrantType = AWARDTYPE_OPTION,
                     OverrideId = (long)fairValueOverride.Override.OPTFVID,
                     PerformanceAwardTypeId = 0,
                     FirstName = fairValueOverride.Option.EMS_EQUITYHOLDER.FIRSTNAME,
@@ -91,32 +95,23 @@ namespace EM.Entities.Repositories
 
         /// <inheritdoc cref="IFairValueOverrideRepository.DeleteFairValueOverridesAsync"/>
         [Trace]
-        public async Task<ISaveResult> DeleteFairValueOverridesAsync(long[] overrideIds, long companyId)
+        public async Task<ISaveResult> DeleteFairValueOverridesAsync(IList<FairValueOverrideDelete> deleteFairValueOverrides, long companyId)
         {
-            // Separate overrideIds based on their type (Option or Award)
-            var optionOverrideIds = await context.EMS_OPTION_FAIR_VALUE_DETAILS
-                .AsExpandable()
-                .Where(x => overrideIds.Contains((long)x.OPTFVID) && x.BS__EMS_OPTION_GRANT.COMPANYID == companyId)
-                .Select(x => x.OPTFVID)
-                .ToListAsync();
-
-            var awardOverrideIds = await context.EMS_RS_FAIR_VALUE_DETAILS
-                .AsExpandable()
-                .Where(x => overrideIds.Contains((long)x.RSFVID) && x.EMS_RS_AWARD.COMPANYID == companyId)
-                .Select(x => x.RSFVID)
-                .ToListAsync();
+            var optionFairValueOverrides = deleteFairValueOverrides.Where(x => x.GrantType.ToUpper().Equals(AWARDTYPE_OPTION)).Select(x => x.OverrideId).ToList();
+            var awardFairValueOverrides = deleteFairValueOverrides.Where(x => x.GrantType.ToUpper().Equals(AWARDTYPE_RESTRICTION)).Select(x => x.OverrideId).ToList();
 
             var optionFairValueOverridesToDelete = await context.EMS_OPTION_FAIR_VALUE_DETAILS
                 .AsExpandable()
-                .Where(x => optionOverrideIds.Contains(x.OPTFVID) && x.BS__EMS_OPTION_GRANT.COMPANYID == companyId)
-                .ToListAsync();
-
-            var rsFairValueOverridesToDelete = await context.EMS_RS_FAIR_VALUE_DETAILS
-                .AsExpandable()
-                .Where(x => awardOverrideIds.Contains(x.RSFVID) && x.EMS_RS_AWARD.COMPANYID == companyId)
+                .Where(x => optionFairValueOverrides.Contains((long)x.OPTFVID) && x.BS__EMS_OPTION_GRANT.COMPANYID == companyId)
                 .ToListAsync();
 
             context.EMS_OPTION_FAIR_VALUE_DETAILS.RemoveRange(optionFairValueOverridesToDelete);
+
+            var rsFairValueOverridesToDelete = await context.EMS_RS_FAIR_VALUE_DETAILS
+                .AsExpandable()
+                .Where(x => awardFairValueOverrides.Contains((long)x.RSFVID) && x.EMS_RS_AWARD.COMPANYID == companyId)
+                .ToListAsync();
+
             context.EMS_RS_FAIR_VALUE_DETAILS.RemoveRange(rsFairValueOverridesToDelete);
 
             int recordsChanged = await context.SaveChangesAsync();

@@ -13,5 +13,6 @@ namespace EM.BusinessLogic.BulkAccountingUpdate.Override.FairValueOverride
         public short? MetricNumber { get; set; }
         public float? PurchasePrice { get; set; }
         public float? MarketPrice { get; set; }
+        public string GrantType { get; set; }
     }
 }

@@ -34,6 +34,8 @@ namespace EM.BusinessLogic.Services
         private readonly IFairValueOverrideRepository _fairValueOverrideRepository;
         private readonly IAwardEnumTranslator _awardEnumTranslator;
         private readonly IFeatureRepository _featureRepository;
+        private const string AWARDTYPE_OPTION = "O";
+        private const string AWARDTYPE_RESTRICTION = "R";
 
         public BulkAccountingUpdateService(IBulkAccountingUpdateRepository bulkAccountingUpdateRepository, IExpenseOverrideRepository expenseOverrideRepository, IGrantCancellationRepository grantCancellationRepo, IForfeitureRateOverrideRepository forfeitureRateOverrideRepository, IServicePeriodOverrideRepository servicePeriodOverrideRepository, IGrantRepository grantRepository, IFairValueOverrideRepository fairValueOverrideRepository, IAwardEnumTranslator awardEnumTranslator, IFeatureRepository featureRepository)
         {
@@ -65,13 +67,13 @@ namespace EM.BusinessLogic.Services
 
         /// <inheritdoc cref="IBulkAccountingUpdateService.DeleteFairValueOverridesAsync"/>
         [Trace]
-        public async Task<ISaveResult> DeleteFairValueOverridesAsync(long[] overrideIds, long companyId)
+        public async Task<ISaveResult> DeleteFairValueOverridesAsync(IList<FairValueOverrideDelete> deleteFairValueOverrides, long companyId)
         {
-            return await _fairValueOverrideRepository.DeleteFairValueOverridesAsync(overrideIds, companyId);
+            return await _fairValueOverrideRepository.DeleteFairValueOverridesAsync(deleteFairValueOverrides, companyId);
         }
 
         /// <inheritdoc cref="IBulkAccountingUpdateService.CreateServiceOverridesAsync"/>
-        [Trace]
+            [Trace]
         public async Task<ISaveResult> CreateServiceOverridesAsync(IList<ServicePeriod> servicePeriodOverride, int userId, int companyId)
         {
             return await _servicePeriodOverrideRepository.CreateServiceOverridesAsync(servicePeriodOverride, userId, companyId);

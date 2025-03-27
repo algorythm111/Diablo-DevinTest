@@ -37,6 +37,7 @@ using System.Web.Http;
 using System.Web.Http.Description;
 using ForfeitureRateOverrideDTO = EM.DTO.BulkAccountingUpdate.Override.ForfeitureRateOverride.ForfeitureRateOverrideDTO;
 using EM.DTO.BulkAccountingUpdate.Override.ServicePeriodOverides;
+using EM.BusinessLogic.BulkAccountingUpdate.Override.FairValueOverride;
 
 namespace EM.Services.Controllers
 {
@@ -293,7 +294,7 @@ namespace EM.Services.Controllers
         /// Deletes the selected fair value override(s).
         /// </summary>
         /// <returns></returns>
-        /// <param name="overrideIds"></param>
+        /// <param name="deleteFairValueOverridesDTO"></param>
         /// <response code="200">OK</response>
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token.</response>
         /// <response code="500">Unhandled exception occurred.</response>
@@ -301,10 +302,14 @@ namespace EM.Services.Controllers
         [Route("FairValueOverridesDelete")]
         [ResponseType(typeof(ISaveResult))]
         [Trace]
-        public async Task<HttpResponseMessage> DeleteFairValueOverridesAsync([FromBody] long[] overrideIds)
+        public async Task<HttpResponseMessage> DeleteFairValueOverridesAsync([FromBody] IList<FairValueOverrideDeleteDTO> deleteFairValueOverridesDTO)
         {
-            var deleteFairValueResult = await _bulkAccountingUpdateService.DeleteFairValueOverridesAsync(overrideIds, SessionVars.CompanyID);
-            return CreateResponseFromResult(deleteFairValueResult);
+            if (deleteFairValueOverridesDTO is null)
+                return CreateResponseFromResult(ResultErrorFactory.GetErrorResult(InvalidParam));
+
+            var deleteFairValueOverrides = Mapper.Map<IList<FairValueOverrideDelete>>(deleteFairValueOverridesDTO);
+            var deleteFairValueOverrideResult = await _bulkAccountingUpdateService.DeleteFairValueOverridesAsync(deleteFairValueOverrides, SessionVars.CompanyID);
+            return CreateResponseFromResult(deleteFairValueOverrideResult);
         }
         /// <summary>
         /// Get all cancellation expense treatment data based on company, awards, and options And return to client.

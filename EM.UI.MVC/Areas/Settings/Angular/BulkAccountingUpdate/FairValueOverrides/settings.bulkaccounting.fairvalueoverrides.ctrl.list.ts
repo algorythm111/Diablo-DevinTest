@@ -15,29 +15,11 @@ namespace settings.bulkAccountingUpdate {
         ) {
             this.isPerformanceHybridEnabled = this.bulkAccountingService.isPerformanceHybridEnabled;
             this.columnDefs = this.getColumnDefs();
-            this.watchActionList();
             this.datasourcepromise = this.bulkAccountingService.getFairValueOverrides($sessionStorage.grantIds);
         }
 
         public setCallingDataSourcePromiseFunction(directiveFn: Function) {
             this.callingDataSourcePromiseFunction = directiveFn;
-        }
-
-        private watchActionList() {
-            this.$scope.$watch(
-                () => this.selectedRows,
-                (newVal) => {
-                    this.actionList.forEach((item) => {
-                        if (item.displayName === "UPDATE" || item.displayName === "ADD NEW OVERRIDE") {
-                            item.disabled = !newVal || newVal.length === 0;
-                        }
-                        if (item.displayName === "DELETE") {
-                            item.disabled = !newVal.some(row => row.overrideId);
-                        }
-                    });
-                },
-                true
-            );
         }
 
         pageName = "Fair Value Overrides";
@@ -47,19 +29,19 @@ namespace settings.bulkAccountingUpdate {
                 displayName: 'Update',
                 action: () => null,
                 safeForReadOnly: true,
-                disabled: true
+                disabled: this.enableAddOrUpdate()
             },
             {
                 displayName: 'Add New Override',
                 action: () => null,
                 safeForReadOnly: true,
-                disabled: true
+                disabled: this.enableAddOrUpdate()
             },
             {
                 displayName: 'Delete',
                 action: () => this.deleteFairValueOverride(),
                 safeForReadOnly: true,
-                disabled: true
+                disabled: this.enableDelete()
             },
         ];
 
@@ -77,8 +59,19 @@ namespace settings.bulkAccountingUpdate {
             ];
         }
 
+        private enableDelete(): boolean {
+            return !this.selectedRows.some(row => row.overrideId);
+        }
+
+        private enableAddOrUpdate(): boolean {
+            return !this.selectedRows || this.selectedRows.length === 0;
+        }
+
+
         private deleteFairValueOverride(): void {
-            const overrideIdsToDelete = this.selectedRows.filter(row => row.overrideId).map(row => row.overrideId);
+            const overrideIdsToDelete = this.selectedRows
+                .filter(row => row.overrideId)
+                .map(row => ({ overrideId: row.overrideId, grantType: row.grantType }));
 
             this.$confirm({ text: "Do you want to proceed with Delete?", title: `Confirm Delete` }, { size: 'sm' }).then(() => {
                 const deleteFairValueOverrides = this.bulkAccountingService.deleteFairValueOverrides(overrideIdsToDelete);
