@@ -33,6 +33,11 @@ namespace settings.utilities {
         Import = "I"
     }
 
+    export enum LayoutType {
+        F = "F",
+        C = "C"
+    }
+
     export enum FileTypeConfigCode {
         ValidateForErrorsOnlyAction = "VALIDATE_FOR_ERRORS_ONLY_ACTION",
         ImportIfNoErrorsAction = "IMPORT_IF_NO_ERRORS_ACTION",
@@ -151,6 +156,7 @@ namespace settings.utilities {
         importType: CustomImportOperation;
         importTypeName: string;
         actionType: Action;
+        layoutType: string;
     }
 
     export interface ColumnMeta {
