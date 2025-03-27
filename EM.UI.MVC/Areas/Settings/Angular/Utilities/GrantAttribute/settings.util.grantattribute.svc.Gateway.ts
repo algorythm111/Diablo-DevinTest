@@ -2,6 +2,7 @@ namespace settings.utilities {
     export class GrantAttributeGatewayService {
 
         private grantAttributeUrl: string = '/em/api/grantattribute';
+        private readonly LogiReportUrl: string = '/em/api/reports/logi';
 
         public static readonly $inject = ['gatewaySvc'];
 
@@ -36,6 +37,10 @@ namespace settings.utilities {
         updateGrantAttribute(grantAttribute) {
             const updateGrantAttributePromise = this.gatewaySvc.createResourceWithParams(this.grantAttributeUrl + "/:id");
             return updateGrantAttributePromise.update(grantAttribute).$promise;
+        }
+        isAttributeUsedInLogi = function (attributeName) {
+            const isAttributeUsedInLogiPromise = this.gatewaySvc.createResourceWithParams(this.LogiReportUrl + "/checkAttributeExist", { attributeName: attributeName });
+            return isAttributeUsedInLogiPromise.query().$promise;
         }
 
     }

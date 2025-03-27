@@ -30,5 +30,17 @@ namespace EM.BusinessLogic.Services.Logi
 
             return reports;
         }
+
+        /// <summary>
+        /// Get All project dashboards/reports
+        /// </summary>
+        /// <param name="getProjectItemsOptions"></param>
+        /// <returns></returns>
+        public async Task<LogiAPIResponseDTO<List<LogiFileDataDto>>> GetAllProjectDashboardsandReports(LogiGetProjectItemsOptions getProjectItemsOptions)
+        {
+            var items = await _logiApiProjectService.GetAllProjectDashboardsandReports(getProjectItemsOptions);
+
+            return items;
+        }
     }
 }

@@ -6,10 +6,12 @@ using EM.BusinessLogic.Reports;
 using EM.BusinessLogic.Users.Enums;
 using EM.DTO.Logi;
 using EM.DTO.Logi.Enums;
+using EM.LogiServices.Common;
 using EM.LogiServices.Report.Interfaces;
 using Serilog;
 using System;
 using System.Collections.Generic;
+using System.Configuration;
 using System.Linq;
 using System.Threading.Tasks;
 
@@ -32,7 +34,8 @@ namespace EM.BusinessLogic.Services.Logi
         private const string FILTER_FIELD_OBJECTTYPE = "ObjectType";
         private const string FILTER_OPERATOR_EQUALS = "Equals";
         private const string FILTER_OPTIONS_NONE = "None";
-        private const string FILTER_VALUE_DASHBOARD = "Dashboard";
+        private const string LOGI_DASHBOARD = "Dashboard";
+        private const string LOGI_REPORT = "Report";
         private const string QUERYOPTIONS_RECURSIVEQUERY = "RecursiveQuery";
         private const int MYREPORTS_CATEGORYID = 13;
         private const int MYREPORTS_SUBCATEGORYID = 106;
@@ -58,6 +61,116 @@ namespace EM.BusinessLogic.Services.Logi
         {
             var roleReports = await _logiReportRepository.GetSystemGeneratedRoleReportsAsync();
             return await AssignReportRolePrivileges(roleReports, userId);
+        }
+
+        /// <summary>
+        /// Check Attribute Exist or not on Dashboards and Reports
+        /// </summary>
+        /// <param name="project"></param>
+        /// <param name="attributeName"></param>
+        /// <returns></returns>
+        public async Task<LogiCheckAttributeDto> CheckAttributeExist(LogiGetProjectItemsOptions project, string attributeName, int companyId)
+        {
+            //Custom attribute has name with company id on logi. Please change this logic if it is change in future.
+            var attributeNameWithCompanyId = $"{attributeName}_{companyId}";
+            var inManagedExist = await CheckAttributeExistInManaged(project, attributeNameWithCompanyId);
+            if (inManagedExist.IsAttributeInLogi)
+                return inManagedExist;
+            //Check VDD flag is on in config
+            var checkAttributeInVDD = bool.Parse(ConfigurationManager.AppSettings[LogiConstants.LOGI_DEFAULT_CHECK_ATTRIBUTE_IN_VDD]);
+            if (checkAttributeInVDD)
+            {
+                var inComposerExist = await CheckAttributeExistInDiscovery(attributeNameWithCompanyId);
+                return inComposerExist;
+            }
+            return inManagedExist;
+        }
+
+        private async Task<LogiCheckAttributeDto> CheckAttributeExistInManaged(LogiGetProjectItemsOptions project, string attributeName)
+        {
+            LogiCheckAttributeDto result = new LogiCheckAttributeDto();
+            //Get all dashboards and reports
+            var projectDashboardsandReports = await _logiProjectService.GetAllProjectDashboardsandReports(project);
+            if (!projectDashboardsandReports.IsSuccess)
+            {
+                return result;
+            }
+            //Get Dashboard Ids
+            var dashboardIds = GetItemIds(projectDashboardsandReports.Result, LOGI_DASHBOARD);
+
+            if (dashboardIds.Any())
+            {
+                var dashboards = await _logiApiReportService.GetManagedDashboards(dashboardIds.ToArray());
+                var dashboardsColumns = GetItemColumns(dashboards.Result);
+                return CheckColumnExist(result, dashboardsColumns, attributeName);
+
+            }
+            //Get Report Ids
+            var reportIds = GetItemIds(projectDashboardsandReports.Result, LOGI_REPORT);
+            if (reportIds.Any())
+            {
+                var reports = await _logiApiReportService.GetManagedReports(reportIds.ToArray());
+                var reportsColumns = GetItemColumns(reports.Result);
+                return CheckColumnExist(result, reportsColumns, attributeName);
+            }
+            return result;
+        }
+
+        private static LogiCheckAttributeDto CheckColumnExist(LogiCheckAttributeDto result, IList<string> columns, string attributeName)
+        {
+            if (columns.Any(x => x == attributeName))
+            {
+                result.IsAttributeInLogi = true;
+            }
+            return result;
+        }
+
+        private async Task<LogiCheckAttributeDto> CheckAttributeExistInDiscovery(string attributeName)
+        {
+            LogiCheckAttributeDto result = new LogiCheckAttributeDto();
+            result.IsAttributeInLogi = false;
+            var dashboardsVDD = await _logiApiReportService.GetDiscoveryDashboards();
+            var discoveryDashboardIds = GetDiscoveryDashboardIds(dashboardsVDD.Result);
+
+            var dashboardDetails = await _logiApiReportService.GetExportDashboards(discoveryDashboardIds.ToArray());
+            var discoveryDashboardColumns = GetDiscoveryDashboardColumns(dashboardDetails.Result);
+
+            result.IsAttributeInLogi = discoveryDashboardColumns.Any(x => x.Contains(attributeName));
+            return result;
+        }
+
+        private List<Guid> GetItemIds(List<LogiFileDataDto> projectItems, string type)
+        {
+            return projectItems
+                .Where(z => z.ObjectType == type)
+                .Select(x => x.Id)
+                .ToList();
+        }
+
+        private IList<string> GetItemColumns(IList<LogiViewData> dashboards)
+        {
+            return dashboards
+                .SelectMany(a => a.Adapters)
+                .SelectMany(x => x.MetricSetBindings)
+                .SelectMany(x => x.Bindings)
+                .Select(y => y.ElementUsageUniqueName)
+                .ToList();
+        }
+
+        private HashSet<string> GetDiscoveryDashboardIds(LogiComposerDashboardDto dashboards)
+        {
+            return new HashSet<string>(dashboards.Content.Select(a => a.Id));
+        }
+
+        private List<string> GetDiscoveryDashboardColumns(LogiComposerExportDashboard dashboardDetails)
+        {
+            return dashboardDetails.Visuals
+                .Select(y => y.Source)
+                .Select(z => z.Variables)
+                .Where(x => x.Columns != null)
+                .SelectMany(z => z.Columns)
+                .Select(x => x.Name)
+                .ToList();
         }
 
         private async Task<LogiAPIResponseDTO<bool>> AssignReportRolePrivileges(IList<LogiRoleReportResult> roleReports, decimal userId)
@@ -255,7 +368,7 @@ namespace EM.BusinessLogic.Services.Logi
                 Field = FILTER_FIELD_OBJECTTYPE,
                 Operator = FILTER_OPERATOR_EQUALS,
                 Options = FILTER_OPTIONS_NONE,
-                Value = FILTER_VALUE_DASHBOARD
+                Value = LOGI_DASHBOARD
             };
 
             IList<LogiFileSystemQueryFilterRuleDataDto> filters = new List<LogiFileSystemQueryFilterRuleDataDto>();

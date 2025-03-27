@@ -2,6 +2,7 @@
 using EM.DTO.Logi;
 using EM.LogiServices.Common;
 using EM.LogiServices.Project.Interfaces;
+using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
@@ -11,10 +12,13 @@ namespace EM.LogiServices.Project.Services
     {
         private const string LOGI_GET_PROJECT_ROUTE = "PROJECT/";
         private readonly ILogiAPICallHelper _logiAPICallHelper;
+        private const string LOGI_PROJECT_ALLITEMS_ROUTE = "Project/getallprojectitems/";
+        private readonly ILogiAPIUserSessionManagement _logiAPIUserSessionManagement;
 
-        public LogiApiProjectService(ILogiAPICallHelper logiAPICallHelper)
+        public LogiApiProjectService(ILogiAPICallHelper logiAPICallHelper, ILogiAPIUserSessionManagement logiAPIUserSessionManagement)
         {
             this._logiAPICallHelper = logiAPICallHelper;
+            _logiAPIUserSessionManagement = logiAPIUserSessionManagement;
         }
         /// <summary>
         /// Getting project details based on Logi project id.
@@ -27,6 +31,23 @@ namespace EM.LogiServices.Project.Services
             var headers = _logiAPICallHelper.GetAuthHeader(sessionId);
 
             return await _logiAPICallHelper.GetAsync<LogiProjectDataDto>(LOGI_GET_PROJECT_ROUTE + $"{data.ProjectId}/", headers);
+        }
+
+        /// <summary>
+        /// Get All project dashboards/reports
+        /// </summary>
+        /// <returns>LogiAPIResponseDTO<LogiPrivilegeDataDto></returns>
+        public async Task<LogiAPIResponseDTO<List<LogiFileDataDto>>> GetAllProjectDashboardsandReports(LogiGetProjectItemsOptions getProjectItemsOptions)
+        {
+            var adminHeaders = await GetAdminHeader();
+            var response = await _logiAPICallHelper.PostAsync<LogiGetProjectItemsOptions, List<LogiFileDataDto>>(getProjectItemsOptions, LOGI_PROJECT_ALLITEMS_ROUTE, adminHeaders);
+            return response;
+        }
+        private async Task<Dictionary<string, IEnumerable<string>>> GetAdminHeader()
+        {
+            var token = await _logiAPIUserSessionManagement.GetAdminSessionIdAsync();
+            var headers = _logiAPICallHelper.GetAuthHeader(token);
+            return headers;
         }
     }
 }

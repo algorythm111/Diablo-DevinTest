@@ -30,6 +30,9 @@ namespace settings.utilities {
         public getGrantAttributeById(participantAttributeId) {
             return this.grantAttributeGatewaySvc.getGrantAttributeById(participantAttributeId);
         }
+        public isAttributeUsedInLogi(attributeName) {
+            return this.grantAttributeGatewaySvc.isAttributeUsedInLogi(attributeName);
+        }
     }
 
     angular.module('settings.util').service('grantAttributeSvc', GrantAttributeService);
