@@ -12,11 +12,11 @@
     <div class="modal-body" ng-form="fairValueOverrideForm">
         <treasure-overlay-spinner active="ctrl.isLoading">
             <div class="row">
-                <div class="row form-group">
+                <div class="form-group">
                     <div class="col-sm-12 divmargin">
                         <label class="control-label col-form-label">
                             <i class="ri-error-warning-fill"></i><strong><em>Record will be added if does not exist or updated if it exists with unique identifier. <br />
-                            &nbsp;&nbsp;&nbsp;&nbsp;Purchase Price, Volatility Rate, Expected Term, Risk-Free Interest Rate, Dividend &nbsp;&nbsp;&nbsp;&nbsp;yield rate are only applicable for option grants.</em></strong><br />
+                            &nbsp;&nbsp;&nbsp;&nbsp;Purchase Price, Volatility Rate, Expected Term, Risk-Free Interest Rate, Dividend yield rate are only applicable for option grants.</em></strong><br />
                         </label>
                     </div>
                 </div>
@@ -29,7 +29,7 @@
                         </div>
                         <div class="col-sm-6">
                             <date-picker-input input-id="fairValueAsOfDate" input-name="fairValueAsOfDate" ng-model="ctrl.newFairValueOverride.asOfDate"
-                                               date-model="ctrl.newFairValueOverride.asOfDate" is-required="ctrl.isNew"></date-picker-input>
+                                               date-model="ctrl.newFairValueOverride.asOfDate"></date-picker-input>
                         </div>
                     </div>
 
@@ -40,7 +40,7 @@
                         </div>
                         <div class="col-sm-6">
                             <date-picker-input input-id="fairValueVestingDate" input-name="fairValueVestingDate"
-                                               date-model="ctrl.newFairValueOverride.vestingDate" is-required="ctrl.isNew"></date-picker-input>
+                                               date-model="ctrl.newFairValueOverride.vestingDate"></date-picker-input>
                         </div>
                     </div>
 
@@ -51,7 +51,7 @@
                         </div>
                         <div class="col-sm-6">
                             <input type="number" class="form-control input-sm" name="purchasePrice" id="purchasePrice"
-                                   element-modifier="inputValModifier" ng-required="ctrl.isNew" min="0"
+                                   element-modifier="inputValModifier" min="0"
                                    min-err-type="notNegative" ng-model="ctrl.newFairValueOverride.purchasePrice" />
                         </div>
                     </div>
@@ -63,7 +63,7 @@
                         </div>
                         <div class="col-sm-6">
                             <input type="number" class="form-control input-sm" name="expectedTerm" id="expectedTerm"
-                                   element-modifier="inputValModifier" ng-required="ctrl.isNew" min="0"
+                                   element-modifier="inputValModifier" min="0"
                                    min-err-type="notNegative" ng-model="ctrl.newFairValueOverride.expectedTerm" />
                         </div>
                     </div>
@@ -75,7 +75,7 @@
                         </div>
                         <div class="col-sm-6">
                             <input type="number" class="form-control input-sm" name="dividendYield" id="dividendYield"
-                                   element-modifier="inputValModifier" ng-required="ctrl.isNew" min="0"
+                                   element-modifier="inputValModifier" min="0"
                                    min-err-type="notNegative" ng-model="ctrl.newFairValueOverride.dividendYield" />
                         </div>
                     </div>
@@ -90,7 +90,7 @@
                         </div>
                         <div class="col-sm-6">
                             <input type="number" class="form-control input-sm" name="fairValue" id="fairValue"
-                                   element-modifier="inputValModifier" ng-required="ctrl.isNew" min="0"
+                                   element-modifier="inputValModifier" min="0"
                                    min-err-type="notNegative" ng-model="ctrl.newFairValueOverride.fairValue" />
                         </div>
                     </div>
@@ -102,7 +102,7 @@
                         </div>
                         <div class="col-sm-6">
                             <input type="number" class="form-control input-sm" name="marketPrice" id="marketPrice"
-                                   element-modifier="inputValModifier" ng-required="ctrl.isNew" min="0"
+                                   element-modifier="inputValModifier" min="0"
                                    min-err-type="notNegative" ng-model="ctrl.newFairValueOverride.marketPrice" />
                         </div>
                     </div>
@@ -114,7 +114,7 @@
                         </div>
                         <div class="col-sm-6">
                             <input type="number" class="form-control input-sm" name="volatilityRate" id="volatilityRate"
-                                   element-modifier="inputValModifier" ng-required="ctrl.isNew" min="0"
+                                   element-modifier="inputValModifier" min="0"
                                    min-err-type="notNegative" ng-model="ctrl.newFairValueOverride.volatilityRate" />
                         </div>
                     </div>
@@ -130,7 +130,6 @@
                                    name="interestRate"
                                    id="interestRate"
                                    element-modifier="inputValModifier"
-                                   ng-required="ctrl.isNew"
                                    min="0"
                                    min-err-type="notNegative"
                                    ng-model="ctrl.newFairValueOverride.interestRate" />
