@@ -276,15 +276,7 @@
             .map((id: number) => this.awardOptions.performanceSchedules.find(x => x.id === id))
             .map((perfSchedule) => ({
                 id: perfSchedule.id,
-                name: perfSchedule.cycleScheduleName,
-                perfMetricSegments: perfSchedule.performanceCycleSegments
-                    .flatMap(segment => segment.performanceMetricSegments)
-                    .map(({ id, metricNumber, metricName, performanceScheduleId }) => ({
-                        id,
-                        metricNumber,
-                        metricName,
-                        performanceScheduleId: perfSchedule.id
-                    }))
+                cycleScheduleName: perfSchedule.cycleScheduleName,
             }));
 
         return customPerfSchedules;

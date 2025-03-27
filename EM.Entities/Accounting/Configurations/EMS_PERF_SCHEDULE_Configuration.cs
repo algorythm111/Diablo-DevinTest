@@ -44,6 +44,9 @@ namespace EM.Entities.Accounting.Configurations
                 Property(e => e.VESTINGTEMPLATEID)
                 .HasPrecision(38, 0);
             
+                HasMany(e => e.EMS_SERVICE_PERIOD_OVERRIDE)
+                .WithOptional(r => r.EMS_PERF_SCHEDULE)
+                .HasForeignKey(k => k.PerfScheduleId);
         }
     }
 }

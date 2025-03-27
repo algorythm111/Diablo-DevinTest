@@ -659,23 +659,23 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="row" ng-if="ctrl.safeForReadOnly && ctrl.isHybridAward">
+                            <div class="row" ng-if="ctrl.safeForReadOnly && ctrl.isHybridAward()">
                                 <!--Performance Cycle-->
-                                <div class="col-sm-3" ng-if="ctrl.isHybridAward">
+                                <div class="col-sm-3" ng-if="ctrl.isHybridAward()">
                                     <div class="form form-group">
                                         <label class="control-label" for="spoPerfCycle">PERFORMANCE CYCLE</label>
-                                        <select ng-model="ctrl.newServicePeriod.perfCycle" class="form-control input-sm" id="spoPerfCycleId" name="spoPerfCycleId" ng-change="ctrl.updateSPOMetrics()"
-                                                ng-options="cycle as cycle.name for cycle in ctrl.grantService.perfSchedulesOverrides track by cycle.id">
+                                        <select ng-model="ctrl.newServicePeriod.performanceCycle" class="form-control input-sm" id="spoPerfCycleId" name="spoPerfCycleId" ng-change="ctrl.updateSPOMetrics()"
+                                                ng-options="cycle as cycle.cycleScheduleName for cycle in ctrl.grantService.perfSchedulesOverrides track by cycle.id">
                                             <option value=""></option>
                                         </select>
                                     </div>
                                 </div>
                                 <!-- Metric -->
-                                <div class="col-sm-3" ng-if="ctrl.isHybridAward">
+                                <div class="col-sm-3" ng-if="ctrl.isHybridAward()">
                                     <div class="form form-group">
                                         <label class="control-label" for="spoMetricId">METRIC</label>
-                                        <select ng-model="ctrl.newServicePeriod.metric" class="form-control input-sm" id="spoMetricId" name="spoMetricId" ng-change="addNewServicePeriodForm.spoMetricId.$setDirty()"
-                                                ng-options="m as m.metricNumber+' - '+m.metricName for m in ctrl.spoFilteredMetrics track by m.id"
+                                        <select ng-model="ctrl.newServicePeriod.performanceMetric" class="form-control input-sm" id="spoMetricId" name="spoMetricId"
+                                                ng-options="m as m.metric for m in ctrl.spoFilteredMetrics track by m.id"
                                                 ng-disabled="ctrl.spoFilteredMetrics.length == 0">
                                             <option value=""></option>
                                         </select>
