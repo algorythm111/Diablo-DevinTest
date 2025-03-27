@@ -99,7 +99,7 @@ namespace settings.utilities {
 
         get rowOnClick() {
             return (selectedFile: CustomImportLayoutDescriptor) => {
-                if (selectedFile.importType != CustomImportOperation.Flex) {
+                if (selectedFile.importType) {
                     this.editSelected(selectedFile);
                 }
             }
@@ -209,10 +209,8 @@ namespace settings.utilities {
                     return 'Update';
                 case CustomImportOperation.InsertAndUpdate:
                     return 'Insert and Update';
-                case CustomImportOperation.Flex:
-                    return 'Flex';
                 default:
-                    return '';
+                    return 'Flex';
             }
         }
 

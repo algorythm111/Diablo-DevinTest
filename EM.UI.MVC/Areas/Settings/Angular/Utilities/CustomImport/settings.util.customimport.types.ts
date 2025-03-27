@@ -13,8 +13,7 @@ namespace settings.utilities {
     export enum CustomImportOperation {
         Insert = 1,
         Update,
-        InsertAndUpdate,
-        Flex
+        InsertAndUpdate
     }
 
     export enum RequirementType {

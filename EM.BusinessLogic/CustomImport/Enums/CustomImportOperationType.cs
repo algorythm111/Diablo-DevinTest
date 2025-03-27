@@ -4,7 +4,6 @@
     {
         Insert = 1, 
         Update,
-        InsertAndUpdate,
-        Flex
+        InsertAndUpdate
     }
 }

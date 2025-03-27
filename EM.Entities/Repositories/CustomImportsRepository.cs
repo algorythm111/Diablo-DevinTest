@@ -286,7 +286,7 @@ namespace EM.Entities.Repositories
                         FileTypeName = x.cft.DISPLAYNAME,
                         FileTypeId = (int)x.cft.CIMPFILETYPEID,
                         FileNameTemplate = x.ccf.FILENAME,
-                        ImportType = x.cft.LAYOUTTYPE == "F" ? CustomImportOperationType.Flex : x.cl != null ? x.cl.OPERATIONTYPE : (CustomImportOperationType?) null,
+                        ImportType = x.cl != null ? x.cl.OPERATIONTYPE : (CustomImportOperationType?) null,
                         ActionType = x.cl != null ? x.cl.ACTIONTYPE : null,
                     })
                     .OrderBy(x => x.Name)
