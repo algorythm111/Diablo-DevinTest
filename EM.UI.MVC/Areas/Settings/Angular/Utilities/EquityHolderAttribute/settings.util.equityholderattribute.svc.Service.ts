@@ -37,6 +37,10 @@
             const deletePromise = this.equityHolderAttributeGatewaySvc.deleteEquityHolderAttribute(EquityHolderAttributeId);
             return deletePromise;
         }
+
+        public isAttributeUsedInLogi(attributeName) {
+            return this.equityHolderAttributeGatewaySvc.isAttributeUsedInLogi(attributeName);
+        }
     }
 
     angular.module('settings.util').service('equityHolderAttributeSvc', EquityHolderAttributeService);

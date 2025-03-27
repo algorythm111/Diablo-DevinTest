@@ -90,6 +90,7 @@
     public esppReleaseDateLabelFlag = false;
     public walkMeUuid = '';
     public compLevelGrantNumGenFlag = false;
+    public enableEnhancedTermination = false;
 
     private userSession = {} as UserSession;
 
@@ -201,6 +202,7 @@
         this.esppReleaseDateLabelFlag = false;
         this.walkMeUuid = '';
         this.compLevelGrantNumGenFlag = false;
+        this.enableEnhancedTermination = false;
     }
 
     public reload(forceReload: boolean) {
@@ -324,6 +326,7 @@
                 // TODO Temporary solution for a value to uniquely identify the current logged in user without exposing PII
                 this.walkMeUuid = this.getHashCode(result.userId.toString());
                 this.compLevelGrantNumGenFlag = result.company.compLevelGrantNumGenFlag;
+                this.enableEnhancedTermination = result.enableEnhancedTermination;
 
                 this.saveToCache();
                 this.initializing = false;
@@ -414,6 +417,7 @@
         this.esppReleaseDateLabelFlag = this.storage["esppReleaseDateLabelFlag"];
         this.walkMeUuid = this.storage["walkMeUuid"];
         this.compLevelGrantNumGenFlag = this.storage["compLevelGrantNumGenFlag"];
+        this.enableEnhancedTermination = this.storage["enableEnhancedTermination"];
     }
 
     public saveToCache() {
@@ -499,6 +503,7 @@
         this.storage["esppReleaseDateLabelFlag"] = this.esppReleaseDateLabelFlag;
         this.storage["walkMeUuid"] = this.walkMeUuid;
         this.storage["compLevelGrantNumGenFlag"] = this.compLevelGrantNumGenFlag;
+        this.storage["enableEnhancedTermination"] = this.enableEnhancedTermination;
     }
 
     public getUserSession() {

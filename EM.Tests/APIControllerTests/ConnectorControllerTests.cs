@@ -26,7 +26,6 @@ namespace EM.Tests.APIControllerTests
     {
         private const int TestCompanyId = 153600;
         private const int TestRoleId = 22;
-        private ConnectorController _controller;
         private string _suid;
         private int _userId;
         private readonly Fixture _fixture;

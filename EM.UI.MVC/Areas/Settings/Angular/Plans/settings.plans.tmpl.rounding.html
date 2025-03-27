@@ -56,7 +56,7 @@
                                     <select class="form-control input-sm" ng-disabled="rule.isDisabled" ng-model="rule.roundingRule" required
                                             ng-options="option for option in ctrl.calculationRoundingRuleOptions">
                                     </select>
-                                </div>                               
+                                </div>
                             </div>
                         </div>
 
@@ -154,11 +154,6 @@
                                 <select class="form-control input-sm" id="restrictedAwardsTaxPaymentWHTCRule" required
                                         ng-model="(ctrl.planService.planRoundingRules | filter:{roundingPurpose:'Restricted Awards Tax Payment: Withhold to Cover'})[0].displayName"
                                         ng-options="option for option in ctrl.wtcPaymentOptions">
-                                    <<!--option value="Round Down and Collect">Round Down and Collect</option>
-                                    <option value="Round Down and Ignore">Round Down and Ignore</option>
-                                    <option value="Round Up and Pay Out">Round Up and Pay Out</option>
-                                    <option value="Round Up and Place in Taxes">Round Up and Place in Taxes</option>
-                                    <option value="Round Up and Ignore">Round Up and Ignore</option>-->
                                 </select>
                             </div>
                         </div>

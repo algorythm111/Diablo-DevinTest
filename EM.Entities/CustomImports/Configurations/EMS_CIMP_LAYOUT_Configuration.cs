@@ -39,6 +39,10 @@ namespace EM.Entities.CustomImports.Configurations
             Property(e => e.OPERATIONTYPE)
                 .IsRequired();
 
+            Property(e => e.LASTMODUSERID)
+                .HasPrecision(38, 0);
+
+
             HasRequired(e => e.EMS_CIMP_FILE_TYPE)
                 .WithMany()
                 .HasForeignKey(e => e.CIMPFILETYPEID)
@@ -57,6 +61,11 @@ namespace EM.Entities.CustomImports.Configurations
             HasMany(e => e.EMS_CIMP_LAYOUT_COLUMNS)
                 .WithRequired(e => e.EMS_CIMP_LAYOUT)
                 .HasForeignKey(e => new { e.CIMPLAYOUTID, e.CIMPFILETYPEID })
+                .WillCascadeOnDelete();
+
+            HasOptional(e => e.BS__EMS_USER)
+                .WithMany()
+                .HasForeignKey(e => e.LASTMODUSERID)
                 .WillCascadeOnDelete();
 
             HasIndex(e => new { e.CIMPLAYOUTID, e.CIMPFILETYPEID })

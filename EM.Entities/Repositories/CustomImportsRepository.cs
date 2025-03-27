@@ -8,6 +8,7 @@ using EM.Entities.CustomImports;
 using EM.Entities.Helpers;
 using EM.Entities.Results;
 using EM.Utilities.Extensions;
+using EM.DTO.CustomImport;
 using LinqKit;
 using Microsoft.Extensions.Logging;
 using Oracle.ManagedDataAccess.Client;
@@ -53,7 +54,7 @@ namespace EM.Entities.Repositories
                 var enabledColumns = featureFlagColumnsWithCompany.Where(x => x.fc.ENABLED == "Y" && x.fc.COMPANYID == companyId).Select(x => x.cfr.CIMPCOLUMNID);
                 var excludedFeatureColumns = featureFlagColumnsWithCompany.Where(x => x.fc.ENABLED == "N" && x.fc.COMPANYID == companyId).Select(x => x.cfr.CIMPCOLUMNID);
                 enabledColumns = enabledColumns.Where(x => !excludedFeatureColumns.Contains(x));
-                var excludedColumns = featureFlagColumns.Except(enabledColumns).Select(x => (int) x);
+                var excludedColumns = featureFlagColumns.Except(enabledColumns).Select(x => (int)x);
                 return await columns.Where(x => !excludedColumns.Contains(x.Id)).ToListAsync();
             }
             catch (Exception ex)
@@ -114,7 +115,6 @@ namespace EM.Entities.Repositories
                             return result;
                         }
                         existingLayout.ISACTIVE = "N";
-                        existingLayout.LASTMODDATETIME = DateTime.Now;
                         existingLayout.LASTMODUSERID = userId;
                     }
 
@@ -286,7 +286,7 @@ namespace EM.Entities.Repositories
                         FileTypeName = x.cft.DISPLAYNAME,
                         FileTypeId = (int)x.cft.CIMPFILETYPEID,
                         FileNameTemplate = x.ccf.FILENAME,
-                        ImportType = x.cl != null ? x.cl.OPERATIONTYPE : (CustomImportOperationType?) null,
+                        ImportType = x.cl != null ? x.cl.OPERATIONTYPE : (CustomImportOperationType?)null,
                         ActionType = x.cl != null ? x.cl.ACTIONTYPE : null,
                         LayoutType = x.cft.LAYOUTTYPE
                     })
@@ -489,5 +489,17 @@ namespace EM.Entities.Repositories
                                       (combined.cft.LAYOUTTYPE == "F" ||
                                        combined.ccf.EMS_CIMP_LAYOUTS.Any(ecl => ecl.ISACTIVE == "Y")));
         }
+
+        public async Task<List<CustomImportLayoutHistoryDTO>> GetCustomImportLayoutHistory(int connectorCompanyFileId, int companyId)
+        => await context.EMS_CIMP_LAYOUTS
+            .Include(u => u.BS__EMS_USER.LOGINID)
+            .Where(x => x.CONNECTORCOMPANYFILEID == connectorCompanyFileId && x.COMPANYID == companyId)
+            .Select(cimp => new CustomImportLayoutHistoryDTO
+            {
+                LastModDateTime = cimp.LASTMODDATETIME,
+                LastModUser = cimp.BS__EMS_USER != null ? cimp.BS__EMS_USER.LOGINID : "User not found"
+            })
+            .OrderByDescending(x => x.LastModDateTime)
+            .ToListAsync();
     }
 }

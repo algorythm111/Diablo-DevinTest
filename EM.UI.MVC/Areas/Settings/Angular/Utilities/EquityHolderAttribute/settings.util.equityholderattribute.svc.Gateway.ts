@@ -2,6 +2,7 @@
     export class EquityHolderAttributeGatewayService {
 
         private EquityHolderAttributeUrl: string = '/em/api/equityholderattribute';
+        private readonly LogiReportUrl: string = '/em/api/reports/logi';
 
         public static readonly $inject = ['gatewaySvc'];
 
@@ -35,6 +36,10 @@
         deleteEquityHolderAttribute = function (equityHolderAttributeId) {
             const deleteEquityHolderAttributePromise = this.gatewaySvc.createResourceWithParams(this.EquityHolderAttributeUrl + "/:id", { id: equityHolderAttributeId });
             return deleteEquityHolderAttributePromise.delete().$promise;
+        }
+        isAttributeUsedInLogi = function (attributeName) {
+            const isAttributeUsedInLogiPromise = this.gatewaySvc.createResourceWithParams(this.LogiReportUrl + "/checkAttributeExist", { attributeName: attributeName });
+            return isAttributeUsedInLogiPromise.query().$promise;
         }
 
     }

@@ -48,6 +48,12 @@ namespace settings.utilities {
                 disabled: () => !this.selectedItems.length || this.spinnerStatus.active || this.selectedItems.some(x => !x.cImpLayoutId),
             },
             {
+                displayName: 'View Change History',
+                action: () => this.viewSelectedLayoutHistory(),
+                safeForReadOnly: false,
+                disabled: () => this.selectedItems.length !== 1 || this.spinnerStatus.active || !this.selectedItems[0].cImpLayoutId,
+            },
+            {
                 displayName: 'Manage Automated Imports',
                 action: () => this.manageAutomatedImports(),
                 safeForReadOnly: false,
@@ -153,6 +159,27 @@ namespace settings.utilities {
                 } else {
                     this.uiAlertsService.addDanger('Error Occured while editing Custom Import Layout');
                 }
+            });
+        }
+
+        private viewSelectedLayoutHistory(): void {
+            if (this.selectedItems.length !== 1) return;
+            var modalInstance = this.$uibModal.open({
+                templateUrl: '/em/Areas/Settings/Angular/Utilities/CustomImport/LayoutHistory/settings.util.customimport.layouthistory.tmpl.html',
+                controller: 'SettingsUtilitiesCustomImportLayoutHistoryController',
+                controllerAs: 'ctrl',
+                size: 'sm',
+                scope: this.$scope,
+                resolve: {
+                    cImpLayoutLog: {
+                        connectorCompanyFileId: this.selectedItems[0].connectorCompanyFileId,
+                        cImpLayoutName: this.selectedItems[0].name,
+                    }
+                }
+            });
+
+            modalInstance.result.then(function (result) {
+                return;
             });
         }
 

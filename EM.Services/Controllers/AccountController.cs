@@ -1006,6 +1006,7 @@ namespace EM.Services.Controllers
             dto.EnabledHybridModel = features.Contains(FeatureCode.PerformanceHybridModel);
             dto.ENABLE_PERIOD_END_CLOSE = features.Contains(FeatureCode.ENABLE_PERIOD_END_CLOSE);
             dto.EnabledTaxGroup = features.Contains(FeatureCode.EnableTaxGroup);
+            dto.EnableEnhancedTermination = features.Contains(FeatureCode.EnhancedTermination);
 
             dto.ShowPIU = features.Contains(FeatureCode.ProfitInterestUnits) && _schemaPropertiesRepository
                 .GetSchemaPropertyValueByName("ENABLE_PRIVATE_MARKET")

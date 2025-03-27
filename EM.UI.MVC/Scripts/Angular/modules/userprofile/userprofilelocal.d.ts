@@ -90,6 +90,7 @@ interface UserProfileDTO {
     enhancedAccountingEnabled: boolean;
     maskingRestrictions: string[];
     accessRestrictionConfigurations: any;
+    enableEnhancedTermination: boolean;
 }
 
 /** EM.DTO.Companies.BasicCompanyDTO */

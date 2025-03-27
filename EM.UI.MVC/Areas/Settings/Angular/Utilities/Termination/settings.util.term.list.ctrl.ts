@@ -10,12 +10,11 @@
 
         columnDefs: uiGrid.IColumnDef[] = [
             {
-                field: 'terminationReason.value',
+                field: 'terminationReasonText',
                 displayName: 'Termination Reason',
                 visible: true,
                 filterCellFiltered: true,
                 cellTooltip: true,
-                cellFilter: "suffix:this.row.entity.terminationReason.description:' - '",
             },
             {
                 field: 'plans',
@@ -120,6 +119,7 @@
             );
 
             data.forEach(r => {
+                r.terminationReasonText = `${r.terminationReason.value} - ${r.terminationReason.description}`;
                 r.qualification = this.normalizeQualification(r);
                 r.terminationAction = this.normalizeAction(r);
                 r.id = `${r.id}/${r.qualification?.id || 0}`;
@@ -173,13 +173,11 @@
                         columnContent = this.getDateRangeText(criteria);
                         break;
                     case 'customParticipantField':
-                        columnContent = `${criteria.selectedItem}: ${criteria.valueText}`;
-                        break;
                     case 'customGrantField':
-                        columnContent = `${criteria.selectedItem}: ${criteria.valueText}`;
+                        columnContent = `${criteria.selectedItem.description}: ${criteria.valueText}`;
                         break;
                     case 'countryOfResidence':
-                        columnContent = `${criteria.selectedCountry?.description || ''}`;
+                        columnContent = `${criteria.selectedItem?.description || ''}`;
                         break;
                     case 'awardsGranted':
                         columnContent = `${criteria.valueText}`;
