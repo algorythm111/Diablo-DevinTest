@@ -3,6 +3,15 @@ namespace settings.utilities {
         data: CustomImportLayoutHistory[] = [];
         cImpLayoutName: string;
         isLoading: boolean = false;
+
+        public static $inject: string[] = [
+            '$uibModalInstance',
+            '$scope',
+            'cImpLayoutLog',
+            'customImportGateway',
+            'modalAlertService'
+        ];
+
         constructor(
             private readonly $uibModalInstance: ng.ui.bootstrap.IModalInstanceService,
             private readonly $scope: ng.IScope,
