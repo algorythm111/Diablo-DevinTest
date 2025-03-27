@@ -1,14 +1,5 @@
 variables:
 - group: Common
-trigger:
-  branches:
-    include:
-    - refs/heads/develop
-  paths:
-    exclude:
-    - build/**
-    - em.tests/**
-  batch: True
 name: $(Build.DefinitionName)_$(SprintVersion)$(rev:.r)
 jobs:
 - job: Job_1
