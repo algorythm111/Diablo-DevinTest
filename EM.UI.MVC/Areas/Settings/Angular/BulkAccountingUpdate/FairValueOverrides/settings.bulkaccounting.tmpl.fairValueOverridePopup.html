@@ -36,7 +36,7 @@
                     <!-- VESTING DATE -->
                     <div class="row form-group">
                         <div class="col-sm-6 divmargin">
-                            <label class="control-label col-form-label" for="fairValueVestingDate">{{ctrl.bulkAccountingService.isPerformanceHybridEnabled ? 'VESTING DATE' : 'TRANCHE DATE'}}</label>
+                            <label class="control-label col-form-label" for="fairValueVestingDate">{{ctrl.vestingDateOrTrancheDate}}</label>
                         </div>
                         <div class="col-sm-6">
                             <date-picker-input input-id="fairValueVestingDate" input-name="fairValueVestingDate"
@@ -137,7 +137,7 @@
                     </div>
 
                     <!-- ACCOUNTING STANDARD -->
-                    <div class="row form-group" ng-show="ctrl.fasOrIrsfExpenseRewrite">
+                    <div class="row form-group" ng-if="ctrl.fasOrIrsfExpenseRewrite">
                         <div class="col-sm-6 divmargin">
                             <label class="control-label" for="newOptionFVOAccountingStandard">ACCOUNTING STANDARD</label>
                         </div>
@@ -147,9 +147,8 @@
                                     class="form-control input-sm"
                                     id="newOptionFVOAccountingStandard"
                                     name="newOptionFVOAccountingStandard"
-                                    ng-model="ctrl.newFairValueOverride.accountingStandard">
-                                <option value="FAS">FAS</option>
-                                <option value="IFRS">IFRS</option>
+                                    ng-model="ctrl.newFairValueOverride.accountingStandard"
+                                    ng-options="data.name as data.id for data in ctrl.accountingStandards">
                             </select>
                         </div>
                      </div>

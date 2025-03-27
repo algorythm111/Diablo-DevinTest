@@ -8,13 +8,16 @@
             "selectedRows",
             "action"
         ];
-        public selectedRowData: any[];
         private readonly pageName: string = '';
         public newFairValueOverride: IFairValueOverride = this.getNewFairValueOverride(); 
         public isLoading: boolean = false;
         public FormValid: boolean = false;
         public isNew: boolean = false;
         public fasOrIrsfExpenseRewrite: boolean = false;
+        public vestingDateOrTrancheDate: string;
+        public accountingStandards = Object.keys(AccountingStandard)
+            .filter(key => key)
+            .map(key => ({ name: key, id: AccountingStandard[key] }));
 
         constructor(
             private readonly bulkAccountingService: BulkAccountingService,
@@ -24,14 +27,13 @@
             private readonly selectedRows: any[],
             private readonly action: string
         ) {
-            this.selectedRowData = selectedRows;
             this.isNew = action === "Add";
             this.pageName = this.isNew ? "Add New Fair value Override" : "Fair value Overrides Value Updates";
             this.fasOrIrsfExpenseRewrite = this.$localStorage.userProfileLocal.fasOrIrsfExpenseRewrite;
-            this.isFormValid()
             this.$scope.$watch('ctrl.newFairValueOverride', (newValue, oldValue) => {
                 this.isFormValid();
             }, true);
+            this.vestingDateOrTrancheDate = this.bulkAccountingService.isPerformanceHybridEnabled ? "VESTING DATE" : "TRANCHE DATE";
         }
 
         private getNewFairValueOverride(): IFairValueOverride {

@@ -113,7 +113,13 @@
         expectedTerm?: number;
         interestRate?: number;
         dividendYield?: number;
-        accountingStandard?: number;
+        accountingStandard?: AccountingStandard;
+    }
+
+    /** Enum for Accounting Standard */
+    export enum AccountingStandard {
+        FAS = "FAS",
+        IFRS = "IFRS",
     }
 
     export interface IUpdateForfeitureRateOverride extends IForfeitureRateOverride {
