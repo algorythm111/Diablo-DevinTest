@@ -34,9 +34,9 @@
                     </div>
 
                     <!-- VESTING DATE -->
-                    <div class="row form-group" ng-if="ctrl.bulkAccountingService.isPerformanceHybridEnabled">
+                    <div class="row form-group">
                         <div class="col-sm-6 divmargin">
-                            <label class="control-label col-form-label" for="fairValueVestingDate">VESTING DATE</label>
+                            <label class="control-label col-form-label" for="fairValueVestingDate">{{ctrl.bulkAccountingService.isPerformanceHybridEnabled ? 'VESTING DATE' : 'TRANCHE DATE'}}</label>
                         </div>
                         <div class="col-sm-6">
                             <date-picker-input input-id="fairValueVestingDate" input-name="fairValueVestingDate"
