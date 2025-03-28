@@ -15,47 +15,46 @@ namespace EM.BusinessLogic.Termination.Validation
                 .When(x => x.Ratio == "Constant")
                 .WithMessage("Constant proration must be between 0 and 100 percent.");
 
-            RuleFor(x => x.MinimumRequiredServicePeriod)
+            RuleFor(x => x.MinimumActivePeriod)
                 .GreaterThan(0)
-                .When(x => !string.IsNullOrEmpty(x.MinimumRequiredServicePeriodType))
-                .WithMessage("Minimum required service period must be greater than 0 if a type is selected.");
+                .When(x => x.UseMinimumRequiredServicePeriod)
+                .WithMessage("Minimum active period must be greater than 0 if required service period is used.");
 
-            RuleFor(x => x.MinimumRequiredServicePeriodType)
+            RuleFor(x => x.MinimumActiveTimeUnit)
                 .NotEmpty()
-                .When(x => x.MinimumRequiredServicePeriod.HasValue)
-                .WithMessage("Minimum required service period type must be specified if a period is set.");
+                .When(x => x.UseMinimumRequiredServicePeriod)
+                .WithMessage("Minimum active period type must be specified if a period is used.");
 
             RuleFor(x => x.CreditForMonthOfServiceDay)
                 .InclusiveBetween(1, 31)
                 .When(x => x.CreditForPartialMonths)
                 .WithMessage("Credit for month of service day must be between 1 and 31.");
 
-            RuleFor(x => x.TerminationDatePlusMonths)
-                .GreaterThanOrEqualTo(0)
-                .When(x => x.VestingOnProratedShares == "A" || x.VestingOnProratedShares == "B")
-                .WithMessage("Termination Date Plus Months must be non-negative for accelerated vesting options.");
+            RuleFor(x => x.MinimumRequiredServicePeriod)
+                .GreaterThan(0)
+                .When(x => x.UseMinimumRequiredServicePeriod)
+                .WithMessage("Minimum required service period must be greater than 0 if the flag is enabled.");
 
-            RuleFor(x => x.Numerator).SetValidator(new ProrationNumeratorValidator());
-            RuleFor(x => x.Denominator).SetValidator(new ProrationDenominatorValidator());
-        }
-    }
+            RuleFor(x => x.MinimumRequiredServicePeriodType)
+                .NotEmpty()
+                .When(x => x.UseMinimumRequiredServicePeriod)
+                .WithMessage("Minimum required service period type must be specified.");
 
-    public class ProrationNumeratorValidator : AbstractValidator<ProrationNumerator>
-    {
-        public ProrationNumeratorValidator()
-        {
-            RuleFor(x => x.StartDate).NotEmpty();
-            RuleFor(x => x.StartDateType).NotEmpty();
-            RuleFor(x => x.EndDateType).NotEmpty();
-        }
-    }
+            RuleFor(x => x.NumeratorStartDate).NotEmpty();
+            RuleFor(x => x.NumeratorStartDateType).NotEmpty();
+            RuleFor(x => x.NumeratorEndDateType).NotEmpty();
 
-    public class ProrationDenominatorValidator : AbstractValidator<ProrationDenominator>
-    {
-        public ProrationDenominatorValidator()
-        {
-            Include(new ProrationNumeratorValidator());
-            RuleFor(x => x.EndDate).NotEmpty();
+            RuleFor(x => x.DenominatorStartDate).NotEmpty();
+            RuleFor(x => x.DenominatorStartDateType).NotEmpty();
+            RuleFor(x => x.DenominatorEndDateType).NotEmpty();
+            RuleFor(x => x.DenominatorEndDate).NotEmpty();
+
+            RuleFor(x => new { x.TermRuleId, x.QualificationId })
+                .Must(ids =>
+                    (ids.TermRuleId.HasValue && !ids.QualificationId.HasValue) ||
+                    (!ids.TermRuleId.HasValue && ids.QualificationId.HasValue)
+                )
+                .WithMessage("Either TermRuleId or QualificationId must be provided, but not both.");
         }
     }
 }

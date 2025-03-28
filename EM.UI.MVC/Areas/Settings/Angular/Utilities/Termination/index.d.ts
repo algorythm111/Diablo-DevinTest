@@ -36,7 +36,6 @@ type FractionRoundingType = 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G' | 'H';
 type MinimumRequiredServicePeriodUnit = 'Days' | 'Months' | 'Years';
 type ProrationFractionDateType = 'Exact' | 'FirstDate' | 'LastDate';
 type ProrationRatio = 'Constant' | 'Linear';
-type ProrationRoundingMethod = 'Down' | 'Standard 5/4' | 'Up';
 type TranchesToProrateType = 'CurrentUnvested' | 'Grant' | 'Unvested';
 type VestingOnProratedSharesType = 'A' | 'B' | 'C' | 'D' | 'E' | 'F';
 

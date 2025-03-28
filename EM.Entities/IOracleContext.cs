@@ -695,6 +695,7 @@ namespace EM.Entities
 
         DbSet<EMS_TERM_RULE> EMS_TERM_RULE { get; set; }
         DbSet<EMS_TERM_RULE_PRORATION> EMS_TERM_RULE_PRORATION { get; set; }
+        DbSet<EMS_TERM_RULE_PRORATION_LINEAR> EMS_TERM_RULE_PRORATION_LINEAR { get; set; }
 
         DbSet<LOCKDOWN_MASTER> LOCKDOWN_MASTERS { get; set; }
         DbSet<PEC_MASTER> PEC_MASTERS { get; set; }

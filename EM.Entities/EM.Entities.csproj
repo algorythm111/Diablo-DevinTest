@@ -1425,6 +1425,7 @@
     <Compile Include="Repositories\TerminationRepository.cs" />
     <Compile Include="Termination\EMS_TERM_RULE_ACT_SETTING.cs" />
     <Compile Include="Termination\EMS_TERM_RULE_PRORATION.cs" />
+    <Compile Include="Termination\EMS_TERM_RULE_PRORATION_LINEAR.cs" />
     <Compile Include="Termination\EMS_TERM_RULE_QLF.cs" />
     <Compile Include="Termination\EMS_TERM_RULE.cs" />
     <Compile Include="Termination\EMS_TERM_RULE_AWARDTYPE.cs" />

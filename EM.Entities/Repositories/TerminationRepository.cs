@@ -331,49 +331,83 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
+        public async Task<ISaveResult> SaveProrationSettingsAsync(ProrationSettings model, int companyId, int userId, CancellationToken ct)
+        {
+            if (model == null)
+                throw new ArgumentNullException(nameof(model));
+
+            using (var tr = context.BeginTransaction())
+            {
+                var entity = await context.EMS_TERM_RULE_PRORATION
+                    .FirstOrDefaultAsync(x => x.PRORATIONID == model.Id, ct);
+
+                if (entity == null)
+                {
+                    entity = new EMS_TERM_RULE_PRORATION
+                    {
+                        TERMRULEID = model.TermRuleId > 0 ? model.TermRuleId : null,
+                        QUALIFICATIONID = model.QualificationId > 0 ? model.QualificationId : null,
+                        SYSENTRYDATE = DateTime.UtcNow
+                    };
+
+                    context.EMS_TERM_RULE_PRORATION.Add(entity);
+                }
+
+                // Update fields
+                entity.CONSTANTRATIOOF = model.ConstantProrationOf;
+                entity.USEPERFORMANCEPERIODFLAG = model.UsePerformancePeriodFlag ? "Y" : "N";
+                entity.INCLUDEENDDATEINPRORATION = model.IncludeEndDateInProrationPeriod ? "Y" : "N";
+                entity.TRANCHESPRORATE = model.TranchesToProrate;
+                entity.CREDITFORPARTIALMONTHS = model.CreditForPartialMonths ? "Y" : "N";
+                entity.CREDITFORMONTHOFSERVICEDAY = model.CreditForMonthOfServiceDay;
+                entity.HISTORICALPERIODS = model.UseHistoricalPeriods ? "Y" : "N";
+                entity.USEMINIMUMREQUIREDSERVICEPERIOD = model.UseMinimumRequiredServicePeriod ? "Y" : "N";
+                entity.MINIMUMACTIVEPERIOD = model.MinimumActivePeriod;
+                entity.MINIMUMACTIVETIMEUNIT = model.MinimumActiveTimeUnit;
+                entity.VESTINGONPRORATEDSHARES = model.VestingOnProratedShares;
+                entity.USEESTIMATEDPERFORMANCERULEQUANTITYFACTOR = model.UseEstimatedPerformanceRule ? "Y" : "N";
+
+                entity.LASTMODDATETIME = DateTime.UtcNow;
+                entity.LASTMODUSERID = userId;
+
+                var recordsChanged = await context.SaveChangesAsync(ct);
+                tr.Commit();
+
+                return new SaveResult(recordsChanged, (int)entity.PRORATIONID);
+            }
+        }
+
+        [Trace]
         public async Task<ProrationSettings> GetProrationSettingsAsync(int companyId, int termRuleId, CancellationToken ct = default)
         {
             var entity = await context.EMS_TERM_RULE_PRORATION
-                .Include(x => x.LinearProration)
-                .FirstOrDefaultAsync(x => x.TERMRULEID == termRuleId, ct);
+                .AsNoTracking()
+                .Where(x => x.TERMRULEID == termRuleId)
+                .FirstOrDefaultAsync(ct);
 
             if (entity == null)
-            {
-                return null; // No proration settings exist for this termination rule
-            }
+                return null;
 
-            var model = new ProrationSettings()
+            return new ProrationSettings
             {
                 Id = (int)entity.PRORATIONID,
-                Ratio = entity.CONSTANTRATIOOF.HasValue ? "Constant" : "Linear",
+                TermRuleId = entity.TERMRULEID ?? 0,
+                QualificationId = entity.QUALIFICATIONID ?? 0,
                 ConstantProrationOf = entity.CONSTANTRATIOOF,
+                UsePerformancePeriodFlag = entity.USEPERFORMANCEPERIODFLAG == "Y",
                 IncludeEndDateInProrationPeriod = entity.INCLUDEENDDATEINPRORATION == "Y",
+                UseMinimumRequiredServicePeriod = entity.USEMINIMUMREQUIREDSERVICEPERIOD == "Y",
+                MinimumActivePeriod = entity.MINIMUMACTIVEPERIOD,
+                MinimumActiveTimeUnit = entity.MINIMUMACTIVETIMEUNIT,
+                VestingOnProratedShares = entity.VESTINGONPRORATEDSHARES,
+                UseEstimatedPerformanceRule = entity.USEESTIMATEDPERFORMANCERULEQUANTITYFACTOR == "Y",
                 TranchesToProrate = entity.TRANCHESPRORATE,
                 CreditForPartialMonths = entity.CREDITFORPARTIALMONTHS == "Y",
                 CreditForMonthOfServiceDay = entity.CREDITFORMONTHOFSERVICEDAY,
                 UseHistoricalPeriods = entity.HISTORICALPERIODS == "Y",
-                UseMinimumRequiredServicePeriod = entity.USEMINIMUMREQUIREDSERVICEPERIOD == "Y",
-                MinimumRequiredServicePeriod = entity.MINIMUMACTIVEPERIOD,
-                MinimumRequiredServicePeriodType = entity.MINIMUMACTIVETIMEUNIT,
-                VestingOnProratedShares = entity.VESTINGONPRORATEDSHARES,
-                TerminationDatePlusMonths = entity.USEESTIMATEDPERFORMANCERULEQUANTITYFACTOR == "Y" ? (int?)entity.MINIMUMACTIVEPERIOD : null,
-                UseEstimatedPerformanceRule = entity.USEESTIMATEDPERFORMANCERULEQUANTITYFACTOR == "Y",
-                Numerator = entity.LinearProration != null ? new ProrationNumerator()
-                {
-                    StartDate = entity.LinearProration.NUMERATORSTARTDATE,
-                    StartDateType = entity.LinearProration.NUMERATORSTARTDATETYPE,
-                    EndDateType = entity.LinearProration.NUMERATORENDDATE,
-                } : null,
-                Denominator = entity.LinearProration != null ? new ProrationDenominator()
-                {
-                    StartDate = entity.LinearProration.DENOMINATORSTARTDATE,
-                    StartDateType = entity.LinearProration.DENOMINATORSTARTDATETYPE,
-                    EndDate = entity.LinearProration.DENOMINATORENDDATE,
-                    EndDateType = entity.LinearProration.DENOMINATORENDDATETYPE,
-                } : null
-            };
 
-            return model;
+                // For now Linear is skipped — you can include this later if needed.
+            };
         }
     }
 }

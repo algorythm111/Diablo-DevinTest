@@ -18,13 +18,11 @@
                 startDateType: null
             },
             ratio: "Constant",
-            roundingMethod: "Standard 5/4",
-            roundingPrecision: null,
             tranchesToProrate: null,
             useEstimatedPerformanceRule: false,
             useHistoricalPeriods: false,
             useMinimumRequiredServicePeriod: false,
-            usePerformancePeriod: false,
+            usePerformancePeriodFlag: false,
             vestingOnProratedShares: null
         };
 
