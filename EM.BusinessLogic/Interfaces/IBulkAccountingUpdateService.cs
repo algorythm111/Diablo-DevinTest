@@ -148,6 +148,14 @@ namespace EM.BusinessLogic.Interfaces
         Task<ISaveResult> DeleteServicePeriodOverridesAsync(long[] overrideIds, long companyId);
 
         /// <summary>
+        /// Deletes the selected fair value override(s)
+        /// </summary>
+        /// <param name="overrideIds"></param>
+        /// <param name="companyId"></param>
+        /// <returns></returns>
+        Task<ISaveResult> DeleteFairValueOverridesAsync(long[] overrideIds, long companyId);
+
+        /// <summary>
         /// Adds new expense override to the grant in the database
         /// </summary>
         /// <param name="newExpenseOverrides"></param>

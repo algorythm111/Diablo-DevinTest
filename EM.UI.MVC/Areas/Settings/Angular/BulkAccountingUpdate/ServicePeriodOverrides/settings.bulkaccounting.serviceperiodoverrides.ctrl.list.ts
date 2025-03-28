@@ -33,10 +33,10 @@ namespace settings.bulkAccountingUpdate {
                 () => this.selectedRows,
                 (newVal) => {
                     this.actionList.forEach((item) => {
-                        if (item.displayName === "UPDATE" || item.displayName === "ADD NEW OVERRIDE") {
+                        if (item.displayName.toUpperCase() === "UPDATE" || item.displayName.toUpperCase() === "ADD NEW OVERRIDE") {
                             item.disabled = !newVal || newVal.length === 0;
                         }
-                        if (item.displayName === "DELETE") {
+                        if (item.displayName.toUpperCase() === "DELETE") {
                             item.disabled = !newVal.some(row => row.overrideId);
                         }
                     });

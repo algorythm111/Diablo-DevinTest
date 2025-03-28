@@ -284,7 +284,13 @@
             var newData = [];
             origData.forEach(function (item) {
                 if (item.equityHolderCompanyInfo.hireDate) {
-                    item.equityHolderCompanyInfo.hireDate = new Date(item.equityHolderCompanyInfo.hireDate);
+                    var parsedDate = new Date(item.equityHolderCompanyInfo.hireDate);
+                    if (!isNaN(parsedDate.getTime())) {
+                        var formattedDate = (parsedDate.getMonth() + 1) + '/' + parsedDate.getDate() + '/' + parsedDate.getFullYear();
+                        item.equityHolderCompanyInfo.hireDate = formattedDate;
+                    } else {
+                        item.equityHolderCompanyInfo.hireDate = null;
+                    }
                 }
                 if (vm.taxEntities) {
                     // Assigned the display name based on the ID 

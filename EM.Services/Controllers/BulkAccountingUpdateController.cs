@@ -288,6 +288,24 @@ namespace EM.Services.Controllers
             var deleteServicePeriodResult = await _bulkAccountingUpdateService.DeleteServicePeriodOverridesAsync(overrideIds, SessionVars.CompanyID);
             return CreateResponseFromResult(deleteServicePeriodResult);
         }
+
+        /// <summary>
+        /// Deletes the selected fair value override(s).
+        /// </summary>
+        /// <returns></returns>
+        /// <param name="overrideIds"></param>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token.</response>
+        /// <response code="500">Unhandled exception occurred.</response>
+        [HttpPost]
+        [Route("FairValueOverridesDelete")]
+        [ResponseType(typeof(ISaveResult))]
+        [Trace]
+        public async Task<HttpResponseMessage> DeleteFairValueOverridesAsync([FromBody] long[] overrideIds)
+        {
+            var deleteFairValueResult = await _bulkAccountingUpdateService.DeleteFairValueOverridesAsync(overrideIds, SessionVars.CompanyID);
+            return CreateResponseFromResult(deleteFairValueResult);
+        }
         /// <summary>
         /// Get all cancellation expense treatment data based on company, awards, and options And return to client.
         /// </summary>

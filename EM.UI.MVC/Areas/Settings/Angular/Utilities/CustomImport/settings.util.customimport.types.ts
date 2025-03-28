@@ -33,6 +33,11 @@ namespace settings.utilities {
         Import = "I"
     }
 
+    export enum LayoutType {
+        F = "F",
+        C = "C"
+    }
+
     export enum FileTypeConfigCode {
         ValidateForErrorsOnlyAction = "VALIDATE_FOR_ERRORS_ONLY_ACTION",
         ImportIfNoErrorsAction = "IMPORT_IF_NO_ERRORS_ACTION",
@@ -94,6 +99,7 @@ namespace settings.utilities {
         issuerImport: (request: ImportFileInfo) => Promise<ISaveResult>;
         updateConnectorCompanyFileName: (connectorCompanyFileId: number, fileNameTemplate: string) => Promise<ISaveResult>;
         deleteCustomImportLayout: (layoutId: number) => Promise<ISaveResult>;
+        getCustomImportLayoutHistory: (connectorCompanyFileId: number) => Promise<DataResponse<CustomImportLayoutHistory[]>>;
     }
 
     export interface TableRow {
@@ -150,6 +156,7 @@ namespace settings.utilities {
         importType: CustomImportOperation;
         importTypeName: string;
         actionType: Action;
+        layoutType: string;
     }
 
     export interface ColumnMeta {
@@ -177,5 +184,15 @@ namespace settings.utilities {
     export interface TransferEditRequest {
         requestType: TransferRequestType;
         items: RowBase[];
+    }
+
+    export interface CustomImportLayoutHistory {
+        lastModDateTime: Date;
+        lastModUser: string;
+    }
+
+    export interface CustomImportLayoutLog {
+        connectorCompanyFileId: number;
+        cImpLayoutName: string;
     }
 }

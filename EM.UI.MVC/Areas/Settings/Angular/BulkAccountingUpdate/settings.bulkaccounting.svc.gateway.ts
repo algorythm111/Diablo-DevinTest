@@ -96,6 +96,11 @@
             return deleteServicePeriodOverrideResource.save(servicePeriodOverridesToDelete).$promise;
         }
 
+        public deleteFairValueOverrides(fairValueOverridesToDelete) {
+            const deleteFairValueOverrideResource = this.gatewaySvc.createResourceWithParams(this.bulkAccountingUrl + '/FairValueOverridesDelete');
+            return deleteFairValueOverrideResource.save(fairValueOverridesToDelete).$promise;
+        }
+
         public loadParticipantAttributes() {
             const loadParticipantAttributesPromise = this.gatewaySvc.createResource(this.bulkAccountingUrl + '/LoadParticipantAttribute');
             return loadParticipantAttributesPromise.query().$promise;

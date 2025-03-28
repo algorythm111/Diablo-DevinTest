@@ -17,5 +17,11 @@ namespace EM.BusinessLogic.Interfaces.Logi
         /// <param name="sessionId"></param>
         /// <returns></returns>
         Task<LogiAPIResponseDTO<LogiProjectDataDto>> GetProjectDetails(LogiProjectDTO data, string sessionId);
+       
+        /// <summary>
+        /// Get All project dashboards/reports
+        /// </summary>
+        /// <returns>LogiAPIResponseDTO<LogiPrivilegeDataDto></returns>
+        Task<LogiAPIResponseDTO<List<LogiFileDataDto>>> GetAllProjectDashboardsandReports(LogiGetProjectItemsOptions getProjectItemsOptions);
     }
 }
