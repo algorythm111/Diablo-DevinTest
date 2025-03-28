@@ -176,26 +176,29 @@ namespace EM.Tests.APIControllerTests
             deleteServicePeriodOverrideResult.Errors.Count.Should().Be(0);
         }
 
-        //[Trait("TestCategory", "IntegrationTest")]
-        //[Fact]
-        //public async Task DeleteFairValueOverridesAsync_Test()
-        //{
-        //    //Arrange
-        //    var sut = GenerateBulkAccountingUpdateController();
-        //    long[] overrideIds = new long[] { 1, 2 };
+        [Trait("TestCategory", "IntegrationTest")]
+        [Fact]
+        public async Task DeleteFairValueOverridesAsync_Test()
+        {
+            // Arrange.
+            var sut = GenerateBulkAccountingUpdateController();
+            var fairValueOverrideDeleteDTO = new List<FairValueOverrideDeleteDTO>()
+            {
+                new FairValueOverrideDeleteDTO {
+                OverrideId= 1,
+                GrantType = "O"
+                }
+            };
 
-        //    //Act
-        //    var deleteFairValueOverrideResponse = await sut.DeleteFairValueOverridesAsync(overrideIds);
+            //Act.
+            var response = await sut.DeleteFairValueOverridesAsync(fairValueOverrideDeleteDTO);
 
-        //    //Assert
-        //    deleteFairValueOverrideResponse.Should().BeAssignableTo<HttpResponseMessage>();
-        //    deleteFairValueOverrideResponse.StatusCode.Should().Be(HttpStatusCode.OK);
-        //    var deleteFairValueOverrideResult = JsonConvert.DeserializeObject<SaveResult>(await deleteFairValueOverrideResponse.Content.ReadAsStringAsync());
-
-        //    deleteFairValueOverrideResult.Should().NotBeNull();
-        //    deleteFairValueOverrideResult.Successful.Should().BeTrue();
-        //    deleteFairValueOverrideResult.Errors.Count.Should().Be(0);
-        //}
+            //Assert
+            var deleteFairValueOverrideResult = JsonConvert.DeserializeObject<SaveResult>(await response.Content.ReadAsStringAsync());
+            deleteFairValueOverrideResult.Should().NotBeNull();
+            deleteFairValueOverrideResult.Successful.Should().BeTrue();
+            deleteFairValueOverrideResult.Errors.Count.Should().Be(0);
+        }
 
         [Trait("TestCategory", "IntegrationTest")]
         [Fact]

@@ -34,8 +34,6 @@ namespace EM.BusinessLogic.Services
         private readonly IFairValueOverrideRepository _fairValueOverrideRepository;
         private readonly IAwardEnumTranslator _awardEnumTranslator;
         private readonly IFeatureRepository _featureRepository;
-        private const string AWARDTYPE_OPTION = "O";
-        private const string AWARDTYPE_RESTRICTION = "R";
 
         public BulkAccountingUpdateService(IBulkAccountingUpdateRepository bulkAccountingUpdateRepository, IExpenseOverrideRepository expenseOverrideRepository, IGrantCancellationRepository grantCancellationRepo, IForfeitureRateOverrideRepository forfeitureRateOverrideRepository, IServicePeriodOverrideRepository servicePeriodOverrideRepository, IGrantRepository grantRepository, IFairValueOverrideRepository fairValueOverrideRepository, IAwardEnumTranslator awardEnumTranslator, IFeatureRepository featureRepository)
         {

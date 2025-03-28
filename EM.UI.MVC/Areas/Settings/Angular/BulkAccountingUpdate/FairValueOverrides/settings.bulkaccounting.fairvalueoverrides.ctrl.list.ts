@@ -15,11 +15,29 @@ namespace settings.bulkAccountingUpdate {
         ) {
             this.isPerformanceHybridEnabled = this.bulkAccountingService.isPerformanceHybridEnabled;
             this.columnDefs = this.getColumnDefs();
+            this.watchActionList();
             this.datasourcepromise = this.bulkAccountingService.getFairValueOverrides($sessionStorage.grantIds);
         }
 
         public setCallingDataSourcePromiseFunction(directiveFn: Function) {
             this.callingDataSourcePromiseFunction = directiveFn;
+        }
+
+        private watchActionList() {
+            this.$scope.$watch(
+                () => this.selectedRows,
+                (newVal) => {
+                    this.actionList.forEach((item) => {
+                        if (item.displayName === "UPDATE" || item.displayName === "ADD NEW OVERRIDE") {
+                            item.disabled = !newVal || newVal.length === 0;
+                        }
+                        if (item.displayName === "DELETE") {
+                            item.disabled = !newVal.some(row => row.overrideId);
+                        }
+                    });
+                },
+                true
+            );
         }
 
         pageName = "Fair Value Overrides";
@@ -29,19 +47,19 @@ namespace settings.bulkAccountingUpdate {
                 displayName: 'Update',
                 action: () => null,
                 safeForReadOnly: true,
-                disabled: this.enableAddOrUpdate()
+                disabled: true
             },
             {
                 displayName: 'Add New Override',
                 action: () => null,
                 safeForReadOnly: true,
-                disabled: this.enableAddOrUpdate()
+                disabled: true
             },
             {
                 displayName: 'Delete',
                 action: () => this.deleteFairValueOverride(),
                 safeForReadOnly: true,
-                disabled: this.enableDelete()
+                disabled: true
             },
         ];
 
@@ -58,15 +76,6 @@ namespace settings.bulkAccountingUpdate {
                 { field: 'metricNumber', displayName: 'METRIC NUMBER', visible: this.isPerformanceHybridEnabled, removeFromAvailable: !this.isPerformanceHybridEnabled },
             ];
         }
-
-        private enableDelete(): boolean {
-            return !this.selectedRows.some(row => row.overrideId);
-        }
-
-        private enableAddOrUpdate(): boolean {
-            return !this.selectedRows || this.selectedRows.length === 0;
-        }
-
 
         private deleteFairValueOverride(): void {
             const overrideIdsToDelete = this.selectedRows

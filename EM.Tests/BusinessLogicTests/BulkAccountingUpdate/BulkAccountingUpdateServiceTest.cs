@@ -36,6 +36,7 @@ namespace EM.Tests.BusinessLogicTests.BulkAccountingUpdate
         private readonly IFairValueOverrideRepository _fairValueOverrideRepository;
         private IList<BulkExpenseOverride> _bulkExpenseOverrideToUpdate;
         private IList<BulkExpenseOverrideDelete> _bulkExpenseOverrideToDelete;
+        private IList<FairValueOverrideDelete> _fairValueOverrideToDelete;
         private readonly IForfeitureRateOverrideRepository _grantForfeitureRateOverrideRepository;
         private readonly IFeatureRepository _featureRepository;
 
@@ -96,21 +97,24 @@ namespace EM.Tests.BusinessLogicTests.BulkAccountingUpdate
             //Assert
             result.Should().NotBeNull();
         }
-        //[Fact]
-        //public async Task DeleteFairValueOverridesAsync_Test()
-        //{
-        //    //Arrange
-        //    var sut = CreateSubjectUnderTest(_bulkAccountingUpdateRepository, _expenseOverrideRepository, _grantCancellationRepository, _grantForfeitureRateOverrideRepository, _servicePeriodOverrideRepository, _grantRepository, _fairValueOverrideRepository);
 
-        //    //Mock
-        //    _fairValueOverrideRepository.DeleteFairValueOverridesAsync(Arg.Any<long[]>(), Arg.Any<long>()).Returns(new SaveResult());
+        [Fact]
+        public async Task DeleteFairValueOverridesAsync_Test()
+        {
+            //Arrange
+            var sut = CreateSubjectUnderTest(_bulkAccountingUpdateRepository, _expenseOverrideRepository, _grantCancellationRepository, _grantForfeitureRateOverrideRepository, _servicePeriodOverrideRepository, _grantRepository, _fairValueOverrideRepository);
 
-        //    //Act
-        //    var deleteFairValueOverrideResult = await sut.DeleteFairValueOverridesAsync(Arg.Any<long[]>(), AAA_DEMO_COMPANY_COMPANY_ID);
+            //Mock
+            _fairValueOverrideToDelete = Substitute.For<IList<FairValueOverrideDelete>>();
+            _fairValueOverrideRepository.DeleteFairValueOverridesAsync(_fairValueOverrideToDelete, AAA_DEMO_COMPANY_COMPANY_ID).Returns(new SaveResult());
 
-        //    //Assert
-        //    deleteFairValueOverrideResult.Should().NotBeNull();
-        //}
+            //Act
+            var deleteFairValueOverrideResult = await sut.DeleteFairValueOverridesAsync(_fairValueOverrideToDelete, AAA_DEMO_COMPANY_COMPANY_ID);
+
+            //Assert
+            deleteFairValueOverrideResult.Successful.Should().BeTrue();
+            deleteFairValueOverrideResult.Errors.Count.Should().Be(0);
+        }
 
         [Fact]
         public async Task GetCancellationExpenseTreatmentAsync_Test()

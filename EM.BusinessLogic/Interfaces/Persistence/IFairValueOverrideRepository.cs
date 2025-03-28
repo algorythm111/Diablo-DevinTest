@@ -27,7 +27,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         Task<IList<FairValueOverride>> GetFairValueOverridesForOptionsAsync(long companyId, long[] optionIds);
 
         /// <summary>
-        /// Deletes the selected award fair value override(s)
+        /// Deletes the selected fair value override(s)
         /// </summary>
         /// <param name="deleteFairValueOverrides"></param>
         /// <param name="companyId"></param>
