@@ -42,7 +42,7 @@ namespace EM.Entities.Accounting
         public string REPORTED { get; set; }
         public string LIFETODATE { get; set; }
 
-        public string ACCOUNTINGMETHOD { get; set; }
+        public string ACCOUNTINGSTANDARD { get; set; }
         public string STATUS { get; set; }
         public string ISLIVE { get; set; }
         public short? NUMBEROFFUTUREPROJECTIONS { get; set; }
