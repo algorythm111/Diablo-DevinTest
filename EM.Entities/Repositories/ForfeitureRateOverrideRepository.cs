@@ -111,19 +111,22 @@ namespace EM.Entities.Repositories
 
             var overrideIds = forfeitureRateOverrides.Select(forfeitureRateOverride => forfeitureRateOverride.ForfeitureRateId);
 
-            var ForfeitureRateEntities = await context.EMS_FORFEITURE_EXP_PERCENTAGES.Where(s => overrideIds.Contains((long)s.FORFEITUREEXPPCTID)).ToListAsync();
+            var ForfeitureRateEntities = await context.EMS_FORFEITURE_EXP_PERCENTAGES.Where(s => overrideIds.Contains((long)s.FORFEITUREEXPPCTID) && companyId==s.COMPANYID).ToListAsync();
 
             foreach (var ForfeitureRate in ForfeitureRateEntities)
             {
                 var forfeitureRateOverrideRecord = forfeitureRateOverrides.FirstOrDefault(forfeitureRateOverride => forfeitureRateOverride.ForfeitureRateId == ForfeitureRate.FORFEITUREEXPPCTID);
                 if (forfeitureRateOverrideRecord == null)
                     continue;
-
+                bool existingrecordofId = context.EMS_FORFEITURE_EXP_PERCENTAGES.Any(f => f.AWARDID == ForfeitureRate.AWARDID && f.AWARDTYPE == ForfeitureRate.AWARDTYPE && f.ASOFDATE == forfeitureRateOverrideRecord.AsOfDate && (f.VESTINGDATE == forfeitureRateOverrideRecord.VestingDate || f.VESTINGDATE == null));
+                if(!existingrecordofId)
+                { 
                 ForfeitureRate.ASOFDATE = (DateTime)forfeitureRateOverrideRecord.AsOfDate;
                 ForfeitureRate.FORFEITUREPCT = forfeitureRateOverrideRecord.ForfeiturePercentage;
                 ForfeitureRate.LASTMODDATETIME = DateTime.Now;
                 ForfeitureRate.LASTMODUSERID = userId;
                 ForfeitureRate.VESTINGDATE = isPerformanceHybridModelFeatureEnabled ? forfeitureRateOverrideRecord.VestingDate : null;
+                }
             }
 
             var result = new SaveResult();
