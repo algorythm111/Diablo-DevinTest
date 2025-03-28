@@ -141,7 +141,7 @@ namespace settings.utilities {
                 }
                 this.isFileSelected = true;
             } catch (e) {
-                this.modalAlertService.createErrorAlert(e);
+                this.modalAlertService.createErrorAlert(e);                
             } finally {
                 this.isLoading = false;
                 await this.$scope.$applyAsync();
@@ -168,35 +168,30 @@ namespace settings.utilities {
         private readFirstLine(file: File): Promise<void> {
             return new Promise((resolve, reject) => {
                 try {
-
                     let firstLine = '';
                     const reader = new FileReader();
                     const chunkSize = 2048; // Read in chunks of 2KB
                     let offset = 0;
                     let foundNewLine = false;
-
                     reader.onload = (e: ProgressEvent<FileReader>) => {
                         const text = e.target.result as string;
-                        firstLine += text;
+                        firstLine += text;                                              
                         const newLineIndex = firstLine.indexOf('\r\n');
                         if (newLineIndex !== -1) {
                             firstLine = firstLine.slice(0, newLineIndex);
                             foundNewLine = true;
-                        } else {
-                            offset += chunkSize;
-                            if (offset < file.size) {
-                                const blob = file.slice(offset, offset + chunkSize);
-                                reader.readAsText(blob);
-                            }
                         }
-
-                        if (foundNewLine) {
+                        if (foundNewLine || offset >= file.size) {
                             this.textFileFirstLine = this.preprocessFirstLine(firstLine);
                             resolve();
+                        } else {                            
+                            offset += chunkSize;
+                            const blob = file.slice(offset, offset + chunkSize);
+                            reader.readAsText(blob);
                         }
                     };
 
-                    const blob = file.slice(offset, offset + chunkSize);
+                     const blob = file.slice(offset, offset + chunkSize);
                     reader.readAsText(blob);
                 } catch (e) {
                     reject(e);
