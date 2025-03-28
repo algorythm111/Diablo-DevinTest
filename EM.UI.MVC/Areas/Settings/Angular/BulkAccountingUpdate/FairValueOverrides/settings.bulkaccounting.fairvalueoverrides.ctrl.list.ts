@@ -78,7 +78,12 @@ namespace settings.bulkAccountingUpdate {
         }
 
         private deleteFairValueOverride(): void {
-            const overrideIdsToDelete = this.selectedRows.filter(row => row.overrideId).map(row => row.overrideId);
+            const overrideIdsToDelete = this.selectedRows
+                .filter(row => row.overrideId)
+                .map(row => ({
+                    overrideId: row.overrideId,
+                    grantType: row.optionId ? "O" : row.awardId ? "R" : null
+                }));
 
             this.$confirm({ text: "Do you want to proceed with Delete?", title: `Confirm Delete` }, { size: 'sm' }).then(() => {
                 const deleteFairValueOverrides = this.bulkAccountingService.deleteFairValueOverrides(overrideIdsToDelete);

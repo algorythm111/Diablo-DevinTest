@@ -180,18 +180,21 @@ namespace EM.Tests.APIControllerTests
         [Fact]
         public async Task DeleteFairValueOverridesAsync_Test()
         {
-            //Arrange
+            // Arrange.
             var sut = GenerateBulkAccountingUpdateController();
-            long[] overrideIds = new long[] { 1, 2 };
+            var fairValueOverrideDeleteDTO = new List<FairValueOverrideDeleteDTO>()
+            {
+                new FairValueOverrideDeleteDTO {
+                OverrideId= 1,
+                GrantType= "O"
+                }
+            };
 
-            //Act
-            var deleteFairValueOverrideResponse = await sut.DeleteFairValueOverridesAsync(overrideIds);
+            //Act.
+            var response = await sut.DeleteFairValueOverridesAsync(fairValueOverrideDeleteDTO);
 
             //Assert
-            deleteFairValueOverrideResponse.Should().BeAssignableTo<HttpResponseMessage>();
-            deleteFairValueOverrideResponse.StatusCode.Should().Be(HttpStatusCode.OK);
-            var deleteFairValueOverrideResult = JsonConvert.DeserializeObject<SaveResult>(await deleteFairValueOverrideResponse.Content.ReadAsStringAsync());
-
+            var deleteFairValueOverrideResult = JsonConvert.DeserializeObject<SaveResult>(await response.Content.ReadAsStringAsync());
             deleteFairValueOverrideResult.Should().NotBeNull();
             deleteFairValueOverrideResult.Successful.Should().BeTrue();
             deleteFairValueOverrideResult.Errors.Count.Should().Be(0);

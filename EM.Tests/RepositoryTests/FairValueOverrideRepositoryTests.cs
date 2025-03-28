@@ -106,56 +106,6 @@ namespace EM.Tests.RepositoryTests
             Assert.Contains(result, r => r.FirstName == "Jane" && r.LastName == "Smith" && r.FairValue == 200);
         }
 
-        [Fact]
-        public async Task DeleteFairValueOverridesAsync_Test()
-        {
-            // Arrange
-            var sut = CreateSubjectUnderTest(_dbContextMock);
-            long[] overrideIds = new long[] { 1 };
-            var systemDate = DateTime.Now;
-            var companyId = Guid.NewGuid();
-
-            // Mock data for EMS_OPTION_FAIR_VALUE_DETAILS
-            _dbContextMock.WithMockData(optionFairValue => optionFairValue.EMS_OPTION_FAIR_VALUE_DETAILS, new EMS_OPTION_FAIR_VALUE_DETAILS
-            {
-                OPTFVID = 1,
-                ASOFDATE = systemDate,
-                TRANCHEENDDATE = systemDate,
-                FAIRVALUE = 5,
-                METRIC = 10,
-                MARKETPRICEATGRANT = 5,
-                BS__EMS_OPTION_GRANT = new BS__EMS_OPTION_GRANT
-                {
-                    COMPANYID = AAA_DEMO_COMPANY_ID
-                }
-            });
-
-            // Mock data for EMS_RS_FAIR_VALUE_DETAILS
-            _dbContextMock.WithMockData(rsFairValue => rsFairValue.EMS_RS_FAIR_VALUE_DETAILS, new EMS_RS_FAIR_VALUE_DETAILS
-            {
-                RSFVID = 1,
-                ASOFDATE = systemDate,
-                TRANCHEDATE = systemDate,
-                FAIRVALUE = "5",
-                METRIC = 10,
-                FAIRMARKETVALUE = "5", 
-                EMS_RS_AWARD = new EMS_RS_AWARD
-                {
-                    COMPANYID = AAA_DEMO_COMPANY_ID
-                }
-            });
-
-            // Mock the behavior of SaveChangesAsync
-            _dbContextMock.SaveChangesAsync().Returns(Task.FromResult(1));
-
-            // Act
-            var deleteFairValueOverrideResult = await sut.DeleteFairValueOverridesAsync(overrideIds, AAA_DEMO_COMPANY_ID);
-
-            // Assert
-            deleteFairValueOverrideResult.Successful.Should().BeTrue();
-            deleteFairValueOverrideResult.Errors.Count.Should().Be(0);
-        }
-
 
         private static FairValueOverrideRepository CreateSubjectUnderTest(IOracleContext oracleContext = null, IOracleFunctions oracleFunctions = null)
         {

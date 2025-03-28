@@ -801,6 +801,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromBulkExpenseOverrideDeleteDTOProfile());
                 config.AddProfile(new FromServicePeriodOverrideDTOProfile());
                 config.AddProfile(new FromServicePeriodUpdateDTOProfile());
+                config.AddProfile(new FromFairValueOverrideDeleteDTOProfile());
                 config.AddProfile(new FromBulkGrantInfoUpdateTOProfile());
                 config.AddProfile(new FromBulkCancellationExpenseTreatmentUpdateDTOProfile());
 
