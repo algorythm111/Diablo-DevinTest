@@ -1,17 +1,15 @@
-﻿using System;
+﻿using Datadog.Trace.Annotations;
+using EM.BusinessLogic.BulkAccountingUpdate.Override.ForfeitureRateOverride;
+using EM.BusinessLogic.Features.Enums;
+using EM.BusinessLogic.Interfaces.Persistence;
+using EM.BusinessLogic.Interfaces.Results;
+using EM.Entities.Results;
+using LinqKit;
+using System;
 using System.Collections.Generic;
 using System.Data.Entity;
 using System.Linq;
 using System.Threading.Tasks;
-using Datadog.Trace.Annotations;
-using EM.BusinessLogic.BulkAccountingUpdate.Override.ForfeitureRateOverride;
-using EM.BusinessLogic.Interfaces;
-using LinqKit;
-using EM.BusinessLogic.Awards.Enums;
-using EM.BusinessLogic.Interfaces.Persistence;
-using static EM.DTO.BulkAccountingUpdate.Enum.BulkAccountingEnum;
-using EM.BusinessLogic.Features.Enums;
-using EM.BusinessLogic.Awards;
 
 namespace EM.Entities.Repositories
 {
@@ -90,6 +88,22 @@ namespace EM.Entities.Repositories
             optionEntities.AddRange(awardEntities);
 
             return optionEntities.OrderBy(x => x.GrantNumber).ThenBy(x => x.AsOfDate).ToList();
+        }
+
+        /// <inheritdoc cref="IForfeitureRateOverrideRepository.DeleteForfeitureRateOverridesAsync"/>
+        [Trace]
+        public async Task<ISaveResult> DeleteForfeitureRateOverridesAsync(long[] overrideIds, long companyId)
+        {
+            var forfeitureRateOverridesToDelete = await context.EMS_FORFEITURE_EXP_PERCENTAGES
+                .AsExpandable()
+                .Where(forfeitureRate => overrideIds.Contains((long)forfeitureRate.FORFEITUREEXPPCTID)
+                            && forfeitureRate.COMPANYID == companyId)
+                .ToListAsync();
+
+            context.EMS_FORFEITURE_EXP_PERCENTAGES.RemoveRange(forfeitureRateOverridesToDelete);
+
+            int recordsChanged = await context.SaveChangesAsync();
+            return new SaveResult(recordsChanged);
         }
     }
 }

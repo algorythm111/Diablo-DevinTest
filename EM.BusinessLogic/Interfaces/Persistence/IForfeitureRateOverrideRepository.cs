@@ -1,9 +1,7 @@
-﻿using System;
+﻿using EM.BusinessLogic.BulkAccountingUpdate.Override.ForfeitureRateOverride;
+using EM.BusinessLogic.Interfaces.Results;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
-using EM.BusinessLogic.BulkAccountingUpdate.Override.ForfeitureRateOverride;
 
 namespace EM.BusinessLogic.Interfaces.Persistence
 {
@@ -17,5 +15,13 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         /// <param name="optionIds"></param>
         /// <returns><list type="ForfeitureRateOverride"</returns>
         Task<IList<ForfeitureRateOverride>> GetForfeitureRateOverrideAsync(long companyId, long[] awardIds, long[] optionIds);
+
+        /// <summary>
+        /// Delete forfeiture-rate override(s) for a company.
+        /// </summary>
+        /// <param name="overrideIds"></param>
+        /// <param name="companyId"></param>
+        /// <returns></returns>
+        Task<ISaveResult> DeleteForfeitureRateOverridesAsync(long[] overrideIds, long companyId);
     }
 }

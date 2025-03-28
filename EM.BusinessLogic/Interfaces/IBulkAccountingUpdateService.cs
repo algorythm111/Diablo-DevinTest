@@ -182,5 +182,12 @@ namespace EM.BusinessLogic.Interfaces
         /// <returns><list type="FairValueOverride"</returns>
         Task<IList<FairValueOverride>> GetFairValueOverridesAsync(long companyId, long[] awardIds, long[] optionIds);
 
+        /// <summary>
+        /// Delete forfeiture-rate override(s) for a company.
+        /// </summary>
+        /// <param name="overrideIds"></param>
+        /// <param name="companyId"></param>
+        /// <returns></returns>
+        Task<ISaveResult> DeleteForfeitureRateOverridesAsync(long[] overrideIds, long companyId);
     }
 }

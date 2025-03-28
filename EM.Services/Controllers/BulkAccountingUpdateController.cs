@@ -18,9 +18,9 @@ using EM.DTO.Awards;
 using EM.DTO.BulkAccountingUpdate;
 using EM.DTO.BulkAccountingUpdate.Override;
 using EM.DTO.BulkAccountingUpdate.Override.ExpenseOverride;
-using EM.DTO.BulkAccountingUpdate.Override.ForfeitureRateOverride;
-using EM.DTO.BulkAccountingUpdate.Override.GrantInfoOverride;
 using EM.DTO.BulkAccountingUpdate.Override.FairValueOverride;
+using EM.DTO.BulkAccountingUpdate.Override.GrantInfoOverride;
+using EM.DTO.BulkAccountingUpdate.Override.ServicePeriodOverides;
 using EM.DTO.Common;
 using EM.DTO.Equityholders;
 using EM.Services.Attributes;
@@ -36,7 +36,6 @@ using System.Threading.Tasks;
 using System.Web.Http;
 using System.Web.Http.Description;
 using ForfeitureRateOverrideDTO = EM.DTO.BulkAccountingUpdate.Override.ForfeitureRateOverride.ForfeitureRateOverrideDTO;
-using EM.DTO.BulkAccountingUpdate.Override.ServicePeriodOverides;
 
 namespace EM.Services.Controllers
 {
@@ -336,6 +335,24 @@ namespace EM.Services.Controllers
             _maskingHelper.Mask<IList<ForfeitureRateOverrideDTO>>(forfeitureRateOverrideAsResponse);
 
             return Request.CreateResponseMessage(forfeitureRateOverrideAsResponse);
+        }
+
+        /// <summary>
+        /// Delete forfeiture-rate override(s) for a company.
+        /// </summary>
+        /// <returns></returns>
+        /// <param name="overrideIds"></param>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token.</response>
+        /// <response code="500">Unhandled exception occurred.</response>
+        [HttpPost]
+        [Route("ForfeitureRateOverridesDelete")]
+        [ResponseType(typeof(ISaveResult))]
+        [Trace]
+        public async Task<HttpResponseMessage> DeleteForfeitureRateOverridesAsync([FromBody] long[] overrideIds)
+        {
+            var deletedForfeitureRateResult = await _bulkAccountingUpdateService.DeleteForfeitureRateOverridesAsync(overrideIds, SessionVars.CompanyID);
+            return CreateResponseFromResult(deletedForfeitureRateResult);
         }
 
         /// <summary>
