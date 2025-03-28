@@ -262,7 +262,7 @@
                 this.additionalSegments = 1;
             this.grantService.grant.vestingTemplateId = 0;
             for (let i = 0; i < this.additionalSegments; i++) {
-                let newCycle = { cycleNumber: this.grantService.grant.performanceCycleSegmentsHybridCopy.length + 1, cycleTargetShares: 0, percentSharesGranted: 0, percentOfSegmentShares: 0 };
+                let newCycle = { cycleNumber: this.grantService.grant.performanceCycleSegmentsHybridCopy.length + 1, cycleTargetShares: 0, percentSharesGranted: 0, percentOfSegmentShares: 0, performanceMetricSegments: [] };
                 if (this.grantService.grant.performanceCycleSegmentsHybridCopy.length === 0) {
                     newCycle.cycleTargetShares = this.grantService.grant.sharesGranted;
                     newCycle.percentSharesGranted = 100;
@@ -306,6 +306,9 @@
                 var cycle = this.getPerfCycle(cycleNumber);
                 if (cycle && cycle.vestDate) {
                     this.grantService.grant.vestingTemplateId = 0;
+                    cycle.cycleBeginDate = this.getPrevVestDate(cycleNumber);
+                    cycle.cycleEndDate.setDate(cycle.cycleBeginDate.getDate() + 1);
+                    cycle.endDate = new Date(cycle.vestDate);
                     var nextCycle = this.getPerfCycle(cycleNumber + 1);
                     if (nextCycle) {
                         nextCycle.cycleBeginDate = new Date(cycle.vestDate);
