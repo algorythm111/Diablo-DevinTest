@@ -67,20 +67,29 @@
             }
 
         }
-        
+
         public isHybridAward() {
-            let a2 = false;
+            let isHybridAwardType = false;
             const awardType = this.grantService.grant.awardType;
             switch (awardType) {
                 case admin.grants.AwardType.PSUB:
                 case admin.grants.AwardType.PSSB:
                 case admin.grants.AwardType.CPSUB:
-                    a2 = true;
+                    isHybridAwardType = true;
                     break;
 
             }
-            return this.isPerformanceHybridEnabled && (this.grantService.grant.isHybridModel ?? false) && a2;
+            return this.isPerformanceHybridEnabled && (this.grantService.grant.isHybridModel ?? false) && isHybridAwardType;
         };
+
+        public getComparableKey(override) { 
+            return {
+                asOfDate: new Date(override.asOfDate).getTime(),
+                vestingDate: override.vestingDate ? new Date(override.vestingDate).getTime() : null,
+                performanceCycleId: override.performanceCycle?.id ?? null,
+                performanceMetricId: override.performanceMetric?.id ?? null,
+            }
+        }
 
         public toggleAll() {
             this.toggleAllInternal(this.toggleAllText !== "Collapse All");
@@ -293,9 +302,16 @@
                 this.validationService.setFormDirty(activeForm);
             }
             else {
-                const newOverrideTime = this.newServicePeriod.asOfDate.getTime();
+                const newOverrideKey = this.getComparableKey(this.newServicePeriod);
                 for (let i = 0, j = this.servicePeriodOptions.data.length; i < j; i++) {
-                    if (new Date(this.servicePeriodOptions.data[i].asOfDate).getTime() === newOverrideTime) {
+                    const existingOverrideKey = this.getComparableKey(this.servicePeriodOptions.data[i]);
+
+                    if (
+                        newOverrideKey.asOfDate === existingOverrideKey.asOfDate &&
+                        newOverrideKey.vestingDate === existingOverrideKey.vestingDate &&
+                        newOverrideKey.performanceCycleId === existingOverrideKey.performanceCycleId &&
+                        newOverrideKey.performanceMetricId === existingOverrideKey.performanceMetricId
+                    ) {
                         this.uiAlertsService.warning("An override already exists for that date. The existing record must be deleted to add a new record for that date.");
                         return;
                     }

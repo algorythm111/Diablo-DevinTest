@@ -2545,6 +2545,54 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
+        private ISaveResult ValidateServicePeriodOverrides(int companyId, List<ServicePeriodOverride> servicePeriodOverrides)
+        {
+            var result = new SaveResult();
+
+            var performanceCycleIds = servicePeriodOverrides
+                .Where(o => o.PerformanceCycle != null)
+                .Select(o => (decimal)o.PerformanceCycle.Id)
+                .Distinct()
+                .ToList();
+
+            var performanceMetricIds = servicePeriodOverrides
+                .Where(o => o.PerformanceMetric != null)
+                .Select(o => (decimal)o.PerformanceMetric.Id)
+                .Distinct()
+                .ToList();
+
+            if (performanceCycleIds.Any())
+            {
+                var validPerfCycleIds = context.EMS_PERF_SCHEDULES
+                    .Where(x => x.COMPANYID == companyId && performanceCycleIds.Contains(x.PERFSCHEDULEID))
+                    .Select(x => x.PERFSCHEDULEID)
+                    .ToList();
+
+                var arePerfCycleIdsValid = performanceCycleIds.All(id => validPerfCycleIds.Contains(id));
+
+                // Add errors for each invalid PerformanceCycle ID
+                if (!arePerfCycleIdsValid)
+                    result.AddError($"Invalid Performance Cycle entered in Service Period Overrides.");
+            }
+
+            if (performanceMetricIds.Any())
+            {
+                var validPerfMetricIds = context.EMS_PERF_SEGMENT_METRICS
+                    .Where(x => performanceMetricIds.Contains(x.SEGMENTMETRICID))
+                    .Select(x => x.SEGMENTMETRICID)
+                    .ToList();
+
+                var arePerfMetricIdsValid = performanceMetricIds.All(id => validPerfMetricIds.Contains(id));
+
+                // Add errors for each invalid PerformanceCycle ID
+                if (!arePerfMetricIdsValid)
+                    result.AddError($"Invalid Metric entered in Service Period Overrides.");
+            }
+
+            return result;
+        }
+
+        [Trace]
         public void UpdateRSServicePeriodOverride(int companyId, int userId, int awardId,
             ServicePeriodOverride spoOverride, bool isNewTransfer = false)
         {
@@ -5990,6 +6038,16 @@ namespace EM.Entities.Repositories
                         #endregion forfeiture rate overrides
 
                         #region service period override
+
+                        var SPOValidateResult = ValidateServicePeriodOverrides(companyId, model.ServicePeriodOverrides);
+
+                        if (SPOValidateResult.Errors.Any())
+                        {
+                            trans.Rollback();
+                            Log.Error("Validation failed for Service Period Overrides.");
+                            result.Errors.AddRange(SPOValidateResult.Errors);
+                            return result;
+                        }
 
                         //delete existing service override ids
                         var existingServicePeriodOverrideIds = GetRSServicePeriodOverrideIdsForDelete(model.Id,
