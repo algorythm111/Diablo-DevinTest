@@ -395,7 +395,7 @@
                         value.cycleEndDate = new Date(value.cycleEndDate);
                     });
                 }
-                this.perfSchedulesOverrides = this.getperfSchedulesOverrides(this.grant.performanceCycleSegments);
+                this.perfSchedulesOverrides = this.grant.isHybridModel ? this.getperfSchedulesOverrides(this.grant.performanceCycleSegments) : null;
             }
             this.grant.accountingCreateDate = new Date(this.grant.accountingCreateDate);
             if (this.grant.piuPerformanceTrueUpProcessedDate) {
