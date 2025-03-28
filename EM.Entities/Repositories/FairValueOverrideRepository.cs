@@ -42,7 +42,6 @@ namespace EM.Entities.Repositories
                     {
                         AwardId = (long)fairValueOverride.Award.RSAWARDID,
                         AwardType = fairValueOverride.Award.RESTRICTEDSTOCKTYPECODE,
-                        GrantType = AWARDTYPE_RESTRICTION,
                         OverrideId = (long)fairValueOverride.Override.RSFVID,
                         FirstName = fairValueOverride.Award.EMS_EQUITYHOLDER.FIRSTNAME,
                         MiddleName = fairValueOverride.Award.EMS_EQUITYHOLDER.MIDDLENAME,
@@ -76,7 +75,6 @@ namespace EM.Entities.Repositories
                 {
                     OptionId = (long)fairValueOverride.Option.GRANTID,
                     AwardType = fairValueOverride.Option.OPTIONTYPECODE,
-                    GrantType = AWARDTYPE_OPTION,
                     OverrideId = (long)fairValueOverride.Override.OPTFVID,
                     PerformanceAwardTypeId = 0,
                     FirstName = fairValueOverride.Option.EMS_EQUITYHOLDER.FIRSTNAME,

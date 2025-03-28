@@ -186,7 +186,7 @@ namespace EM.Tests.APIControllerTests
             {
                 new FairValueOverrideDeleteDTO {
                 OverrideId= 1,
-                GrantType = "O"
+                GrantType= "O"
                 }
             };
 

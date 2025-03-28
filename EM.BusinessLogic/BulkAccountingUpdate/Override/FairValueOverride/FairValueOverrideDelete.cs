@@ -1,11 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace EM.BusinessLogic.BulkAccountingUpdate.Override.FairValueOverride
+﻿namespace EM.BusinessLogic.BulkAccountingUpdate.Override.FairValueOverride
 {
+    /// <summary>
+    /// This class represent all data-points for fair value override delete action.
+    /// </summary>
     public class FairValueOverrideDelete
     {
         public long OverrideId { get; set; }

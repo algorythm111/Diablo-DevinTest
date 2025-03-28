@@ -799,7 +799,6 @@ namespace EM.Services.Mappings
                 //Bulk Accounting Update
                 config.AddProfile(new FromBulkExpenseOverrideDTOProfile());
                 config.AddProfile(new FromBulkExpenseOverrideDeleteDTOProfile());
-                config.AddProfile(new FromBulkExpenseOverrideDeleteDTOProfile());
                 config.AddProfile(new FromServicePeriodOverrideDTOProfile());
                 config.AddProfile(new FromServicePeriodUpdateDTOProfile());
                 config.AddProfile(new FromFairValueOverrideDeleteDTOProfile());

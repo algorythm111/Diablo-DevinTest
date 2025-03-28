@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace EM.DTO.BulkAccountingUpdate.Override.FairValueOverride
+﻿namespace EM.DTO.BulkAccountingUpdate.Override.FairValueOverride
 {
     public class FairValueOverrideDeleteDTO
     {
