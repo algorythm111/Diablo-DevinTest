@@ -100,6 +100,7 @@
         vestingDate?: Date;
         awardId?: number;
         optionId?: number;
+        awardType?: string;
     }
 
     export interface IUpdateForfeitureRateOverride extends IForfeitureRateOverride {

@@ -172,6 +172,8 @@
     <Compile Include="FromDTO\BulkAccountingUpdate\Overrides\FromBulkExpenseOverrideDeleteDTOProfile.cs" />
     <Compile Include="FromDTO\BulkAccountingUpdate\Overrides\FromBulkExpenseOverrideDTOProfile.cs" />
     <Compile Include="FromDTO\BulkAccountingUpdate\Overrides\FromFairValueOverrideDeleteDTOProfile.cs" />
+    <Compile Include="FromDTO\BulkAccountingUpdate\Overrides\FromForfeitureRateOverrideCreateDTOProfile.cs" />
+    <Compile Include="FromDTO\BulkAccountingUpdate\Overrides\FromForfeitureRateOverrideUpdateDTOProfile.cs" />
     <Compile Include="FromDTO\BulkAccountingUpdate\Overrides\FromServicePeriodDTOProfile.cs" />
     <Compile Include="FromDTO\BulkAccountingUpdate\Overrides\FromServicePeriodUpdateDTOProfile.cs" />
     <Compile Include="FromDTO\Common\FromAddressDTOProfile.cs" />

@@ -37,6 +37,7 @@ using System.Web.Http;
 using System.Web.Http.Description;
 using ForfeitureRateOverrideDTO = EM.DTO.BulkAccountingUpdate.Override.ForfeitureRateOverride.ForfeitureRateOverrideDTO;
 using EM.DTO.BulkAccountingUpdate.Override.ServicePeriodOverides;
+using EM.BusinessLogic.BulkAccountingUpdate.Override.ForfeitureRateOverride;
 using EM.BusinessLogic.BulkAccountingUpdate.Override.FairValueOverride;
 
 namespace EM.Services.Controllers
@@ -392,6 +393,40 @@ namespace EM.Services.Controllers
             var updateServicePeriodOverrides = Mapper.Map<IList<ServicePeriodUpdate>>(updateServicePeriodOverrideDTOs);
             await new ServicePeriodUpdateValidator().ValidateAndThrowAsync(updateServicePeriodOverrides);
             var result = await _bulkAccountingUpdateService.UpdateServicePeriodOverrideAsync(updateServicePeriodOverrides, SessionVars.UserID, SessionVars.CompanyID);
+            return CreateResponseFromResult(result);
+        }
+
+        /// <summary>
+        /// Create Forfeiture Rate Override for selected grants
+        /// </summary>
+        /// <param name="ForfeitureRateOverrideDTOs"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("ForfeitureRateOverrides")]
+        [ResponseType(typeof(ISaveResult))]
+        [Trace]
+        public async Task<HttpResponseMessage> AddNewForfeitureRate(List<ForfeitureRateOverideCreateDTO> ForfeitureRateOverrideDTOs)
+        {
+            var ForfeitureRateOverrides = Mapper.Map<IList<ForfeitureRateOverrideCreate>>(ForfeitureRateOverrideDTOs);
+            await new ForfeitureRateOverrideCreateValidator().ValidateAndThrowAsync(ForfeitureRateOverrides);
+            var result = await _bulkAccountingUpdateService.CreateForfeitureRateOverrideAsync(ForfeitureRateOverrides, SessionVars.UserID, SessionVars.CompanyID);
+            return CreateResponseFromResult(result);
+        }
+
+        /// <summary>
+        /// Updates forfeiture rate override based on 
+        /// </summary>
+        /// <param name="updateForfeitureRateOverrideDTOs"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("UpdateForfeitureRateOverrides")]
+        [ResponseType(typeof(ISaveResult))]
+        [Trace]
+        public async Task<HttpResponseMessage> UpdateForfeitureRateOverrideAsync(IList<ForfeitureRateOverrideUpdateDTO> updateForfeitureRateOverrideDTOs)
+        {
+            var updateForfeitureRateOverrides = Mapper.Map<IList<ForfeitureRateOverrideUpdate>>(updateForfeitureRateOverrideDTOs);
+            await new ForfeitureRateOverrideUpdateValidator().ValidateAndThrowAsync(updateForfeitureRateOverrides);
+            var result = await _bulkAccountingUpdateService.UpdateForfeitureRateOverrideAsync(updateForfeitureRateOverrides, SessionVars.UserID, SessionVars.CompanyID);
             return CreateResponseFromResult(result);
         }
 
