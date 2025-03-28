@@ -102,6 +102,26 @@
         optionId?: number;
     }
 
+    /** Interface for the add/update Fair value override*/
+    export interface IFairValueOverride {
+        asOfDate?: Date;
+        fairValue?: number;
+        vestingDate?: Date;
+        marketPrice?: number;
+        purchasePrice?: number;
+        volatilityRate?: number;
+        expectedTerm?: number;
+        interestRate?: number;
+        dividendYield?: number;
+        accountingStandard?: AccountingStandard;
+    }
+
+    /** Enum for Accounting Standard */
+    export enum AccountingStandard {
+        FAS = "FAS",
+        IFRS = "IFRS",
+    }
+
     export interface IUpdateForfeitureRateOverride extends IForfeitureRateOverride {
         forfeitureRateId?: number;
     }
