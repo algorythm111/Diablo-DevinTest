@@ -115,7 +115,6 @@ namespace EM.Entities.Repositories
                             return result;
                         }
                         existingLayout.ISACTIVE = "N";
-                        existingLayout.LASTMODUSERID = userId;
                     }
 
                     var dublicatedFileNameTemplate = await ValidateConnectorCompanyFileName(customImportLayout.FileNameTemplate, customImportLayout.ConnectorCompanyFileId);
