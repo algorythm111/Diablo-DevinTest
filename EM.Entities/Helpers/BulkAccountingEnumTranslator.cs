@@ -56,6 +56,20 @@ namespace EM.Entities.Helpers
         }
 
         [Trace]
+        public static string TranslateAccountingStandard(AccountingStandard? accountingStandard)
+        {
+            switch(accountingStandard)
+            {
+                case AccountingStandard.FAS:
+                    return "F";
+                case AccountingStandard.IFRS:
+                    return "I";
+                default:
+                    return null;
+            }
+        }
+
+        [Trace]
         public static string TranslateExpenseTreatment(CancellationExpenseTreatment method)
         {
             switch (method)
@@ -88,6 +102,12 @@ namespace EM.Entities.Helpers
         public static AmortizationMethod? MapAmortizationMethod(string amortizationMethod)
         {
             return amortizationMethod?.GetValueFromDescription<AmortizationMethod>();
+        }
+
+        [Trace]
+        public static AccountingStandard? MapAccountingStandard(string accountingStandard)
+        {
+            return accountingStandard?.GetValueFromDescription<AccountingStandard>();
         }
 
     }

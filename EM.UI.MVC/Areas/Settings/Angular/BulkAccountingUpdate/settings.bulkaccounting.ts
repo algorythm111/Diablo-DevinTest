@@ -111,8 +111,8 @@
         purchasePrice?: number;
         volatilityRate?: number;
         expectedTerm?: number;
-        interestRate?: number;
         dividendYield?: number;
+        riskFreeInterestRate?: number;
         accountingStandard?: AccountingStandard;
     }
 

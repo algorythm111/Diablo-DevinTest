@@ -217,5 +217,11 @@ namespace EM.BusinessLogic.Services
                 return fairValueOverride;
             }).ToList();
         }
+
+        /// <inheritdoc cref="IBulkAccountingUpdateService.AddFairValueOverridesAsync"/>
+        public async Task<ISaveResult> AddFairValueOverridesAsync(IList<FairValueOverrideAdd> fairValueOverrides, long companyId, long userId)
+        {
+            return await _fairValueOverrideRepository.AddFairValueOverridesAsync(fairValueOverrides, companyId, userId);
+        }
     }
 }

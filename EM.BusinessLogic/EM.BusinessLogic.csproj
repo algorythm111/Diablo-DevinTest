@@ -355,6 +355,7 @@
     <Compile Include="BulkAccountingUpdate\Override\CancellationExpenseTreatment\CancellationExpenseTreatment.cs" />
     <Compile Include="BulkAccountingUpdate\Override\BaseBulkAccountingOverride.cs" />
     <Compile Include="BulkAccountingUpdate\Override\ExpenseOverride\BulkExpenseOverrideDelete.cs" />
+    <Compile Include="BulkAccountingUpdate\Override\FairValueOverride\FairValueOverrideAdd.cs" />
     <Compile Include="BulkAccountingUpdate\Override\FairValueOverride\FairValueOverrideDelete.cs" />
     <Compile Include="BulkAccountingUpdate\Override\ForfeitureRateOverride\ForfeitureRateOverride.cs" />
     <Compile Include="BulkAccountingUpdate\Override\FairValueOverride\FairValueOverride.cs" />
@@ -364,6 +365,7 @@
     <Compile Include="BulkAccountingUpdate\Override\ServicePeriodOverride\ServicePeriodGet.cs" />
     <Compile Include="BulkAccountingUpdate\Override\ServicePeriodOverride\ServicePeriodUpdate.cs" />
     <Compile Include="BulkAccountingUpdate\Override\Validation\BulkExpenseOverrrideUpdateValidator.cs" />
+    <Compile Include="BulkAccountingUpdate\Override\Validation\FairValueOverrideAddValidator.cs" />
     <Compile Include="BulkAccountingUpdate\Override\Validation\ServicePeriodUpdateValidator.cs" />
     <Compile Include="BulkAccountingUpdate\Validation\BulkCancellationExpenseTreatmentUpdateValidator.cs" />
     <Compile Include="BulkAccountingUpdate\Validation\BulkGrantInfoUpdateValidator.cs" />

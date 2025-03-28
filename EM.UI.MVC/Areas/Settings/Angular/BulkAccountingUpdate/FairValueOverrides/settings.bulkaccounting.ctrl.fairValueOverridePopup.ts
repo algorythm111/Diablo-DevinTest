@@ -29,7 +29,7 @@
         ) {
             this.isNew = action === "Add";
             this.pageName = this.isNew ? "Add New Fair value Override" : "Fair value Overrides Value Updates";
-            this.fasOrIrsfExpenseRewrite = this.$localStorage.userProfileLocal.fasOrIrsfExpenseRewrite;
+            this.fasOrIrsfExpenseRewrite = this.bulkAccountingService.fasOrIrsfExpenseRewrite;
             this.$scope.$watch('ctrl.newFairValueOverride', (newValue, oldValue) => {
                 this.isFormValid();
             }, true);
@@ -45,7 +45,7 @@
                 purchasePrice: null,
                 volatilityRate: null,
                 expectedTerm: null,
-                interestRate: null,
+                riskFreeInterestRate: null,
                 dividendYield: null,
                 accountingStandard: null,
             };
@@ -66,7 +66,7 @@
                     this.newFairValueOverride.volatilityRate,
                     this.newFairValueOverride.expectedTerm,
                     this.newFairValueOverride.vestingDate,
-                    this.newFairValueOverride.interestRate
+                    this.newFairValueOverride.riskFreeInterestRate
                 ].some(value => value != null);
             }
         }
@@ -85,12 +85,61 @@
         }
 
         processFairValueOverrideAdd = () => {
+            this.isLoading = true;
+            const fairValueOverrides = this.getUniqueOverrides(this.newFairValueOverrides());
+            this.addFairValueOverrides(fairValueOverrides);
+        }
 
+        newFairValueOverrides = () => {
+            return this.selectedRows.map(g => ({
+                optionId: g.optionId,
+                awardId: g.awardId,
+                asOfDate: this.newFairValueOverride.asOfDate,
+                fairValue: this.newFairValueOverride.fairValue,
+                vestingDate: this.newFairValueOverride.vestingDate,
+                purchasePrice: this.newFairValueOverride.purchasePrice,
+                marketPrice: this.newFairValueOverride.marketPrice,
+                volatilityRate: this.newFairValueOverride.volatilityRate,
+                expectedTerm: this.newFairValueOverride.expectedTerm,
+                dividendYield: this.newFairValueOverride.dividendYield,
+                riskFreeInterestRate: this.newFairValueOverride.riskFreeInterestRate,
+                accountingStandard: this.newFairValueOverride.accountingStandard,
+            }));
+        }
+
+        addFairValueOverrides = (fairValueOverrides) => {
+            this.bulkAccountingService.addFairValueOverrides(fairValueOverrides)
+                .then(this.handleSuccess)
+                .catch(this.handleError)
+                .finally(() => this.isLoading = false);
         }
 
         processFairValueOverrideUpdate = () => {
 
         }
+
+        getUniqueOverrides = (overrides) => {
+            const seen = new Set();
+            return overrides.filter(o => {
+                const identifier = (o.optionId || o.awardId) + (o.optionId ? 'O' : 'R');
+                if (seen.has(identifier)) return false;
+                seen.add(identifier);
+                return true;
+            });
+        }
+
+        handleSuccess = (res) => {
+            if (res.successful) {
+                this.newFairValueOverride = this.getNewFairValueOverride();
+                this.$uibModalInstance.close('saved');
+            }
+        }
+
+        handleError = (ex) => {
+            const errors = ex.data.errors.filter((item, index) => ex.data.errors.indexOf(item) === index).join('|');
+            this.$uibModalInstance.close(errors);
+        } 
+
     }
     angular.module("settings.bulkAccountingUpdate")
         .controller("fairValueOverrideUpdateController", FairValueOverrideUpdateController);

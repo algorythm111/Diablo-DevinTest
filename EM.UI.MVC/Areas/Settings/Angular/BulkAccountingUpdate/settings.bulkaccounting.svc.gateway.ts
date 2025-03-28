@@ -72,6 +72,11 @@
             return fairValueOverrideResource.save(data).$promise;
         }
 
+        public addFairValueOverrides(fairValueOverrides) {
+            const fairValueOverrideResource = this.gatewaySvc.createResource(this.bulkAccountingUrl + '/FairValueOverrideAdd');
+            return fairValueOverrideResource.set(fairValueOverrides).$promise;
+        }
+
         public createServicePeriodOverrides(servicePeriodOverrides) {
             const servicePeriodOverrideResource = this.gatewaySvc.createResource(this.bulkAccountingUrl + '/ServicePeriodOverrides');
             return servicePeriodOverrideResource.set(servicePeriodOverrides).$promise;

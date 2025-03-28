@@ -43,6 +43,7 @@
         public grant = {} as admin.grants.IGrant;
         public selectedGrantIds;
         public isPerformanceHybridEnabled: boolean = false;
+        public fasOrIrsfExpenseRewrite: boolean = false;
         categories: ICategoryDetails[];
         grantAttributeCategories: ICategoryDetails[];
         participantAttributes: IParticipantAttributes[];
@@ -60,6 +61,7 @@
                 this.awardOptions.performanceAwardTypes = ["Multiplier", "Banking"];
             }
             this.isPerformanceHybridEnabled = this.$localStorage.userProfileLocal.enabledHybridModel;
+            this.fasOrIrsfExpenseRewrite = this.$localStorage.userProfileLocal.fasOrIrsfExpenseRewrite;
 
             // entry point init
             this.createDefaultGrant();
@@ -117,6 +119,10 @@
 
         public getFairValueOverrides(grantIds) {
             return this.bulkAccountingGateway.getFairValueOverrides(grantIds);
+        }
+
+        public addFairValueOverrides(fairValueOverrides) {
+            return this.bulkAccountingGateway.addFairValueOverrides(fairValueOverrides);
         }
 
         public createServicePeriodOverrides(servicePeriodOverrides) {

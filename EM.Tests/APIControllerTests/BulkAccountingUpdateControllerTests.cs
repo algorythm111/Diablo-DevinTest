@@ -202,6 +202,59 @@ namespace EM.Tests.APIControllerTests
 
         [Trait("TestCategory", "IntegrationTest")]
         [Fact]
+        public async Task AddFairValueOverrideAsync_Test()
+        {
+            //Arrange
+            var sut = GenerateBulkAccountingUpdateController();
+            var fairValueOverrideAddDTO = new List<FairValueOverrideAddDTO>
+            {
+                new FairValueOverrideAddDTO
+                {
+                    AsOfDate= DateTime.Now,
+                    FairValue = 1,
+                    VestDate = DateTime.Now,
+                    MarketPrice = 1,
+                    PurchasePrice = 1,
+                    VolatilityRate = 1,
+                    ExpectedTerm = 1,
+                    RiskFreeInterestRate = 1,
+                    DividendYield = 1,
+                    AccountingStandard = "FAS"
+                }
+            };
+
+            //Act
+            var fairValueOverrideAddResponse = await sut.AddFairValueOverridesAsync(fairValueOverrideAddDTO);
+
+            //Assert
+            var fairValueOverrideResult = JsonConvert.DeserializeObject<SaveResult>(await fairValueOverrideAddResponse.Content.ReadAsStringAsync());
+
+            fairValueOverrideResult.Should().NotBeNull();
+            fairValueOverrideResult.Successful.Should().BeTrue();
+            fairValueOverrideResult.Errors.Count.Should().Be(0);
+        }
+
+        [Trait("TestCategory", "IntegrationTest")]
+        [Fact]
+        public async Task AddFairValueOverrideAsync_InvalidTest()
+        {
+            //Arrange
+            var sut = GenerateBulkAccountingUpdateController();
+
+            //Act
+            var fairValueOverrideInvalidResponse = await sut.AddFairValueOverridesAsync(default);
+
+            //Assert
+            var fairValueOverrideInvalidResult = JsonConvert.DeserializeObject<SaveResult>(await fairValueOverrideInvalidResponse.Content.ReadAsStringAsync());
+
+            fairValueOverrideInvalidResult.Should().NotBeNull();
+            fairValueOverrideInvalidResult.Successful.Should().BeFalse();
+            fairValueOverrideInvalidResult.Errors.Count.Should().Be(1);
+            fairValueOverrideInvalidResult.Errors[0].Should().Be(InvalidUpdateParam);
+        }
+
+        [Trait("TestCategory", "IntegrationTest")]
+        [Fact]
         public async Task UpdateExpenseOverridesAsync_Test()
         {
             //Arrange

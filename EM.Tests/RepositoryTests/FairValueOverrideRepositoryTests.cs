@@ -1,4 +1,5 @@
-﻿using EM.Entities;
+﻿using EM.BusinessLogic.BulkAccountingUpdate.Override.FairValueOverride;
+using EM.Entities;
 using EM.Entities.Accounting;
 using EM.Entities.Awards;
 using EM.Entities.Equityholders;
@@ -11,6 +12,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Xunit;
+using static EM.DTO.BulkAccountingUpdate.Enum.BulkAccountingEnum;
 
 namespace EM.Tests.RepositoryTests
 {
@@ -20,6 +22,7 @@ namespace EM.Tests.RepositoryTests
         private readonly IOracleContext _dbContextMock;
         private readonly IOracleFunctions _oracleFunction;
         private const int AAA_DEMO_COMPANY_ID = 111751;
+        private const int USER_ID = 1;
 
         public FairValueOverrideRepositoryTests()
         {
@@ -104,6 +107,77 @@ namespace EM.Tests.RepositoryTests
             Assert.Equal(2, result.Count);
             Assert.Contains(result, r => r.FirstName == "John" && r.LastName == "Doe" && r.FairValue == 100);
             Assert.Contains(result, r => r.FirstName == "Jane" && r.LastName == "Smith" && r.FairValue == 200);
+        }
+
+        [Fact]
+        public async Task AddFairValueOverrideAsync_Test()
+        {
+            //Arrange
+            var fairValueOverridesToCreate = new List<FairValueOverrideAdd>
+            {
+                new FairValueOverrideAdd
+                {
+                    OptionId = 1,
+                    AsOfDate = DateTime.Now,
+                    FairValue = 1,
+                    VestDate = DateTime.Now,
+                    MarketPrice = 1,
+                    PurchasePrice = 1,
+                    VolatilityRate = 1,
+                    ExpectedTerm = 1,
+                    RiskFreeInterestRate = 1,
+                    DividendYield = 1,
+                    AccountingStandard = AccountingStandard.FAS
+                }
+            };
+            var sut = CreateSubjectUnderTest(_dbContextMock, _oracleFunction);
+
+            //Mock
+            _dbContextMock.WithMockData(x => x.EMS_OPTION_FAIR_VALUE_DETAILS, new EMS_OPTION_FAIR_VALUE_DETAILS
+            {
+                ASOFDATE = DateTime.Now,
+                FAIRVALUE = 1,
+                TRANCHEENDDATE = DateTime.Now,
+                MARKETPRICEATGRANT = 1,
+                PRICINGTERM = 1,
+                VOLATILITYRATE = 1,
+                RISKFREEINTERESTRATE = 1,
+                DIVIDENDRATE = 1,
+                ACCOUNTINGSTANDARD = "FAS",
+                LASTMODDATETIME = DateTime.Now,
+                GRANTID = 1,
+                OPTFVID = 1,
+                LASTMODUSERID = USER_ID,
+                BS__EMS_OPTION_GRANT = new BS__EMS_OPTION_GRANT
+                {
+                    COMPANYID = AAA_DEMO_COMPANY_ID
+                }
+            });
+            
+            _dbContextMock.WithMockData(x => x.EMS_RS_FAIR_VALUE_DETAILS, new EMS_RS_FAIR_VALUE_DETAILS
+            {
+                ASOFDATE = DateTime.Now,
+                FAIRVALUE = "1",
+                ACCOUNTINGSTANDARD = "FAS",
+                FAIRMARKETVALUE = "1",
+                LASTMODDATETIME = DateTime.Now,
+                LASTMODUSERID = USER_ID,
+                PURCHASEPRICE = "1",
+                RSFVID = 1,
+                AWARDID = 1,
+                TRANCHEDATE = DateTime.Now,
+                EMS_RS_AWARD = new EMS_RS_AWARD
+                {
+                    COMPANYID = AAA_DEMO_COMPANY_ID
+                }
+            });
+
+            //Act
+            var fairValueOverrideAddResult = await sut.AddFairValueOverridesAsync(fairValueOverridesToCreate, AAA_DEMO_COMPANY_ID, USER_ID);
+
+            //Assert
+            fairValueOverrideAddResult.Should().NotBeNull();
+            fairValueOverrideAddResult.Errors.Count.Should().Be(0);
         }
 
 
