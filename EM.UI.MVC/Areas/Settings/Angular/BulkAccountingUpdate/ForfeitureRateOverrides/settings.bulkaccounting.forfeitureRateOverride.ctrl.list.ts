@@ -60,12 +60,6 @@ namespace settings.bulkAccountingUpdate {
                 visible: true
             },
             {
-                field: "awardType",
-                displayName: "award type",
-                type: "number",
-                visible: true
-            },
-            {
                 field: "vestingDate",
                 displayName: "VESTING DATE",
                 cellFilter: "companyDate",
