@@ -42,7 +42,7 @@ namespace EM.BusinessLogic.Awards.Validation
             RuleForEach(x => x.ExpenseOverrides).SetValidator(new ExpenseOverrideValidator());
             RuleFor(x => x.PlanProvisionOverride).SetValidator(new PlanProvisionOverrideValidator());
             RuleFor(x => x.ServicePeriodOverrides).Must(HaveUniqueServicePeriodOverrides).WithMessage(DuplicateOverride);
-            RuleForEach(x => x.ServicePeriodOverrides).SetValidator(x => new ServicePeriodOverrideValidator(x.VestingSchedules.Last().VestingSegments, IsPerformanceHybridEnabled(x)));
+            RuleForEach(x => x.ServicePeriodOverrides).SetValidator(x => new ServicePeriodOverrideValidator(x.VestingSchedules.Last().VestingSegments, IsPerformanceHybridEnabled(x.CompanyId)));
         }
 
         [Trace]
@@ -107,9 +107,9 @@ namespace EM.BusinessLogic.Awards.Validation
         }
 
         [Trace]
-        private bool IsPerformanceHybridEnabled(BaseAward baseAward)
+        private bool IsPerformanceHybridEnabled(int companyId)
         {
-            return _repo.IsFeatureEnabled(FeatureCode.PerformanceHybridModel, baseAward.CompanyId).Enabled;
+            return _repo.IsFeatureEnabled(FeatureCode.PerformanceHybridModel, companyId).Enabled;
         }
 
         [Trace]
