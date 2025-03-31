@@ -180,7 +180,9 @@
                 backdrop: 'static',
                 keyboard: false,
                 size: 'proration', //'xl-auto',
-                resolve: {},
+                resolve: {
+                    termRuleId: () => this.termRule?.id
+                },
             });
 
             instance.result.then((result: ProrationSettings) => {

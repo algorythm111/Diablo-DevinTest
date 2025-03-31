@@ -21,17 +21,18 @@ namespace EM.BusinessLogic.Termination
         public int? MinimumRequiredServicePeriod { get; set; }
         public string MinimumRequiredServicePeriodType { get; set; }
         public string VestingOnProratedShares { get; set; }
+        public int? TerminationDatePlusMonths { get; set; }
         public bool UseEstimatedPerformanceRule { get; set; }
         public string TranchesToProrate { get; set; }
-        public int? MinimumActivePeriod { get; set; }
-        public string MinimumActiveTimeUnit { get; set; }
         public string NumeratorStartDate { get; set; }
         public string NumeratorStartDateType { get; set; }
         public string NumeratorEndDateType { get; set; }
+        public string NumeratorRounding { get; set; }
         public string DenominatorStartDate { get; set; }
         public string DenominatorStartDateType { get; set; }
         public string DenominatorEndDateType { get; set; }
         public string DenominatorEndDate { get; set; }
+        public string DenominatorRounding { get; set; }
 
         public void Validate()
         {

@@ -39,17 +39,17 @@
         <fieldset id="tranchesToProrateGroup">
           <div class="radio radio-primary">
             <input class="form-control" type="radio" name="tranchesToProrate" id="currentUnvested" required
-                   element-modifier="inputValModifier" ng-model="ctrl.prorationSettings.tranchesToProrate" value="CurrentUnvested">
+                   element-modifier="inputValModifier" ng-model="ctrl.prorationSettings.tranchesToProrate" value="Current">
             <label class="control-label" for="currentUnvested">Only prorate the current unvested tranche</label>
           </div>
           <div class="radio radio-primary">
-            <input class="form-control" type="radio" name="trancesToProrate" id="allUnvested" required
-                   element-modifier="inputValModifier" ng-model="ctrl.prorationSettings.tranchesToProrate" value="Unvested">
+            <input class="form-control" type="radio" name="tranchesToProrate" id="allUnvested" required
+                   element-modifier="inputValModifier" ng-model="ctrl.prorationSettings.tranchesToProrate" value="FutureUnvested">
             <label class="control-label" for="allUnvested">Prorate all unvested tranches</label>
           </div>
           <div class="radio radio-primary">
-            <input class="form-control" type="radio" name="trancesToProrate" id="grantLevelProration" required
-                   element-modifier="inputValModifier" ng-model="ctrl.prorationSettings.tranchesToProrate" value="Grant">
+            <input class="form-control" type="radio" name="tranchesToProrate" id="grantLevelProration" required
+                   element-modifier="inputValModifier" ng-model="ctrl.prorationSettings.tranchesToProrate" value="GrantLevelAll">
             <label class="control-label" for="grantLevelProration">Grant Level Proration: Prorate vested and unvested shares</label>
           </div>
         </fieldset>
@@ -68,7 +68,7 @@
                 <label class="checkbox-inline" for="creditForPartialMonths">Credit for month of service on Day</label>
               </div>
               <div class="form-group">
-                <input type="text" id="creditForServiceDay" name="creditForServiceDay" class="form-control"
+                <input type="number" id="creditForServiceDay" name="creditForServiceDay" class="form-control"
                        ng-model="ctrl.prorationSettings.creditForMonthOfServiceDay" 
                        element-modifier="inputValModifier" ng-required="ctrl.prorationSettings.creditForPartialMonths">
                 <label class="control-label">of the month</label>

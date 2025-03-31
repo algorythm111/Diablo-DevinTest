@@ -15,16 +15,6 @@ namespace EM.BusinessLogic.Termination.Validation
                 .When(x => x.Ratio == "Constant")
                 .WithMessage("Constant proration must be between 0 and 100 percent.");
 
-            RuleFor(x => x.MinimumActivePeriod)
-                .GreaterThan(0)
-                .When(x => x.UseMinimumRequiredServicePeriod)
-                .WithMessage("Minimum active period must be greater than 0 if required service period is used.");
-
-            RuleFor(x => x.MinimumActiveTimeUnit)
-                .NotEmpty()
-                .When(x => x.UseMinimumRequiredServicePeriod)
-                .WithMessage("Minimum active period type must be specified if a period is used.");
-
             RuleFor(x => x.CreditForMonthOfServiceDay)
                 .InclusiveBetween(1, 31)
                 .When(x => x.CreditForPartialMonths)

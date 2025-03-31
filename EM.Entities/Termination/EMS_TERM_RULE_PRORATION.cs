@@ -51,6 +51,8 @@ namespace EM.Entities.Termination
         [StringLength(1)]
         public string VESTINGONPRORATEDSHARES { get; set; }
 
+        public int? TERMINATIONDATEPLUSMONTHS { get; set; }
+
         [StringLength(1)]
         public string USEESTIMATEDPERFORMANCERULEQUANTITYFACTOR { get; set; }
 

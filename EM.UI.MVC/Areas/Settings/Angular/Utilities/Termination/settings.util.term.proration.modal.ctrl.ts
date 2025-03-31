@@ -50,7 +50,14 @@
             "$scope",
             "uiAlertsService",
             "settingsUtilTermService",
+            "termRuleId",
         ];
+
+        private readonly trancheMapping: Record<TranchesToProrateType, string> = {
+            Current: 'C',
+            FutureUnvested: 'F',
+            GrantLevelAll: 'A'
+        };
 
         constructor(
             private readonly validationService: ValidationService,
@@ -58,7 +65,8 @@
             private readonly $scope: ng.IScope,
             private readonly uiAlertsService: uic.UiAlertsService,
             private readonly settingsUtilTermService: SettingsUtilTermService,
-        ) { }
+            private readonly termRuleId: number
+        ) {}
 
         get accerlateVestingToTermDateNotSelected(): boolean {
             return this.prorationSettings.vestingOnProratedShares !== 'B';
@@ -77,6 +85,18 @@
         }
 
         $onInit = () => {
+            if (this.termRuleId) {
+                this.settingsUtilTermService.getProrationSettings(this.termRuleId)
+                    .then(data => {
+                        if (data) {
+                            this.prorationSettings = this.mapProrationSettingsFromApi(data);
+                        }
+                    })
+                    .catch(error => {
+                        this.uiAlertsService.createErrorAlert(error);
+                    });
+            }
+
             this.$scope.$watchCollection(() => this.prorationSettings,
                 this.onProrationSettingsChange.bind(this)
             );
@@ -100,7 +120,9 @@
 
             this.uiAlertsService.createSavingAlert();
 
-            this.settingsUtilTermService.persistProrationSettings(this.prorationSettings)
+            const payload = this.mapProrationSettingsForSave(this.prorationSettings);
+
+            this.settingsUtilTermService.persistProrationSettings(payload)
                 .then(response => {
                     if (!response.successful) {
                         throw response;
@@ -166,6 +188,44 @@
                 this.prorationSettings.denominator.startDateType = newValue.startDateType;
             }
         }
+
+        private mapProrationSettingsForSave(settings: ProrationSettings): any {
+            console.log(settings.minimumRequiredServicePeriodType);
+            const mapped = {
+                ...settings,
+                tranchesToProrate: this.trancheMapping[settings.tranchesToProrate],
+                minimumRequiredServicePeriodType: this.unitMapping[settings.minimumRequiredServicePeriodType],
+                termRuleId: this.termRuleId
+            };
+            return mapped;
+        }
+
+        private mapProrationSettingsFromApi(apiData: ProrationSettings): ProrationSettings {
+            const reverseTrancheMapping: Record<string, TranchesToProrateType> = {
+                'C': 'Current',
+                'F': 'FutureUnvested',
+                'A': 'GrantLevelAll'
+            };
+
+            return {
+                ...apiData,
+                tranchesToProrate: reverseTrancheMapping[apiData.tranchesToProrate] || null,
+                minimumRequiredServicePeriodType: this.reverseUnitMapping[apiData.minimumRequiredServicePeriodType] || null,
+                ratio: apiData.constantProrationOf != null ? 'Constant' : 'Linear'
+            };
+        }
+
+        private unitMapping: Record<'Days' | 'Months' | 'Years', string> = {
+            Days: 'D',
+            Months: 'M',
+            Years: 'Y'
+        };
+
+        private reverseUnitMapping: Record<string, 'Days' | 'Months' | 'Years'> = {
+            D: 'Days',
+            M: 'Months',
+            Y: 'Years'
+        };
     }
 
     angular.module("settings.util").controller("settingsUtilTermProrationController", SettingsUtilTermProrationController);

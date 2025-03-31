@@ -1,6 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Data.Entity;
+using System.Data.Entity.Validation;
+using System.Diagnostics;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -362,18 +364,38 @@ namespace EM.Entities.Repositories
                 entity.CREDITFORMONTHOFSERVICEDAY = model.CreditForMonthOfServiceDay;
                 entity.HISTORICALPERIODS = model.UseHistoricalPeriods ? "Y" : "N";
                 entity.USEMINIMUMREQUIREDSERVICEPERIOD = model.UseMinimumRequiredServicePeriod ? "Y" : "N";
-                entity.MINIMUMACTIVEPERIOD = model.MinimumActivePeriod;
-                entity.MINIMUMACTIVETIMEUNIT = model.MinimumActiveTimeUnit;
+                entity.MINIMUMACTIVEPERIOD = model.MinimumRequiredServicePeriod;
+                entity.MINIMUMACTIVETIMEUNIT = model.MinimumRequiredServicePeriodType;
                 entity.VESTINGONPRORATEDSHARES = model.VestingOnProratedShares;
+                entity.TERMINATIONDATEPLUSMONTHS = model.TerminationDatePlusMonths;
                 entity.USEESTIMATEDPERFORMANCERULEQUANTITYFACTOR = model.UseEstimatedPerformanceRule ? "Y" : "N";
 
                 entity.LASTMODDATETIME = DateTime.UtcNow;
                 entity.LASTMODUSERID = userId;
 
-                var recordsChanged = await context.SaveChangesAsync(ct);
-                tr.Commit();
+                //var recordsChanged = await context.SaveChangesAsync(ct);
+                //tr.Commit();
 
-                return new SaveResult(recordsChanged, (int)entity.PRORATIONID);
+                //return new SaveResult(recordsChanged, (int)entity.PRORATIONID);
+
+                try
+                {
+                    var recordsChanged = await context.SaveChangesAsync(ct);
+                    tr.Commit();
+                    return new SaveResult(recordsChanged, (int)entity.PRORATIONID);
+                }
+                catch (DbEntityValidationException ex)
+                {
+                    foreach (var failure in ex.EntityValidationErrors)
+                    {
+                        Debug.WriteLine($"Entity of type {failure.Entry.Entity.GetType()} in state {failure.Entry.State} has validation errors:");
+                        foreach (var error in failure.ValidationErrors)
+                        {
+                            Debug.WriteLine($"- Property: {error.PropertyName}, Error: {error.ErrorMessage}");
+                        }
+                    }
+                    throw; // rethrow or return error result
+                }
             }
         }
 
@@ -397,16 +419,17 @@ namespace EM.Entities.Repositories
                 UsePerformancePeriodFlag = entity.USEPERFORMANCEPERIODFLAG == "Y",
                 IncludeEndDateInProrationPeriod = entity.INCLUDEENDDATEINPRORATION == "Y",
                 UseMinimumRequiredServicePeriod = entity.USEMINIMUMREQUIREDSERVICEPERIOD == "Y",
-                MinimumActivePeriod = entity.MINIMUMACTIVEPERIOD,
-                MinimumActiveTimeUnit = entity.MINIMUMACTIVETIMEUNIT,
+                MinimumRequiredServicePeriod = entity.MINIMUMACTIVEPERIOD,
+                MinimumRequiredServicePeriodType = entity.MINIMUMACTIVETIMEUNIT,
                 VestingOnProratedShares = entity.VESTINGONPRORATEDSHARES,
+                TerminationDatePlusMonths = entity.TERMINATIONDATEPLUSMONTHS,
                 UseEstimatedPerformanceRule = entity.USEESTIMATEDPERFORMANCERULEQUANTITYFACTOR == "Y",
                 TranchesToProrate = entity.TRANCHESPRORATE,
                 CreditForPartialMonths = entity.CREDITFORPARTIALMONTHS == "Y",
                 CreditForMonthOfServiceDay = entity.CREDITFORMONTHOFSERVICEDAY,
                 UseHistoricalPeriods = entity.HISTORICALPERIODS == "Y",
 
-                // For now Linear is skipped — you can include this later if needed.
+                // For now Linear is skipped
             };
         }
     }
