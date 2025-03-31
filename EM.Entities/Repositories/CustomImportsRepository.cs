@@ -1,14 +1,15 @@
 ﻿using EM.BusinessLogic.Connectors;
+using EM.BusinessLogic.Connectors.Enums;
 using EM.BusinessLogic.CustomImport;
 using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
+using EM.DTO.CustomImport;
 using EM.Entities.Connectors;
 using EM.Entities.CustomImports;
 using EM.Entities.Helpers;
 using EM.Entities.Results;
 using EM.Utilities.Extensions;
-using EM.DTO.CustomImport;
 using LinqKit;
 using Microsoft.Extensions.Logging;
 using Oracle.ManagedDataAccess.Client;
@@ -117,7 +118,7 @@ namespace EM.Entities.Repositories
                         existingLayout.ISACTIVE = "N";
                     }
 
-                    var dublicatedFileNameTemplate = await ValidateConnectorCompanyFileName(customImportLayout.FileNameTemplate, customImportLayout.ConnectorCompanyFileId);
+                    var dublicatedFileNameTemplate = await ValidateConnectorCompanyFileName(customImportLayout.FileNameTemplate, customImportLayout.ConnectorCompanyFileId, companyId);
                     if (dublicatedFileNameTemplate)
                     {
                         return ResultErrorFactory.GetErrorResult("The same file name template is already assigned to a different file type");
@@ -258,6 +259,8 @@ namespace EM.Entities.Repositories
         {
             try
             {
+                string commonIssuerConnectorCode = ConnectorEnumTranslator.TranslateConnectorType(ConnectorType.CommonIssuer);
+
                 var configs = await context.EMS_CIMP_FILE_TYPE_CONFIGS.GroupBy(x => x.CIMPFILETYPEID).ToDictionaryAsync(k => k.Key, v => v.Select(c => new FileTypeConfig
                 {
                     ConfigCode = c.CONFIGCODE,
@@ -269,6 +272,11 @@ namespace EM.Entities.Repositories
                         ccf => ccf.EMS_CONNECTOR_FILE.CONNECTORFILEID,
                         cft => cft.CONNECTORFILEID,
                         (ccf, cft) => new { ccf, cft })
+                    .Join(context.EMS_CONNECTOR_COMPANY,
+                        combined => combined.ccf.COMPANYID,
+                        cc => cc.COMPANYID,
+                        (combined, cc) => new { combined.ccf, combined.cft, cc })
+                    .Where(x => x.cc.COMPANYID == companyId && x.cc.EMS_CONNECTOR.EMS_CONNECTOR_TYPE.CONNECTORTYPECODE == commonIssuerConnectorCode)
                     .GroupJoin(context.EMS_CIMP_LAYOUTS.Where(x => x.ISACTIVE == "Y"),
                         combined => combined.ccf.CONNECTORCOMPANYFILEID,
                         cl => cl.CONNECTORCOMPANYFILEID,
@@ -456,7 +464,7 @@ namespace EM.Entities.Repositories
                     return ResultErrorFactory.GetErrorResult("File type not found");
                 }
 
-                var hasDublicates = await ValidateConnectorCompanyFileName(fileNameTemplate, connectorCompanyFile.CONNECTORCOMPANYFILEID);
+                var hasDublicates = await ValidateConnectorCompanyFileName(fileNameTemplate, connectorCompanyFile.CONNECTORCOMPANYFILEID, companyId);
 
                 if (hasDublicates)
                 {
@@ -475,14 +483,14 @@ namespace EM.Entities.Repositories
             }
         }
 
-        private async Task<bool> ValidateConnectorCompanyFileName(string fileNameTemplate, decimal? connectorCompanyFileId)
+        private async Task<bool> ValidateConnectorCompanyFileName(string fileNameTemplate, decimal? connectorCompanyFileId, decimal companyId)
         {
             return await context.EMS_CONNECTOR_COMPANY_FILES
                 .Join(context.EMS_CIMP_FILE_TYPES,
                     ccf => ccf.EMS_CONNECTOR_FILE.CONNECTORFILEID,
                     cft => cft.CONNECTORFILEID,
                     (ccf, cft) => new { ccf, cft })
-                .AnyAsync(combined => combined.ccf.FILENAME == fileNameTemplate &&
+                .AnyAsync(combined => combined.ccf.COMPANYID == companyId && combined.ccf.FILENAME == fileNameTemplate &&
                                       (connectorCompanyFileId == null ||
                                        combined.ccf.CONNECTORCOMPANYFILEID != connectorCompanyFileId) &&
                                       (combined.cft.LAYOUTTYPE == "F" ||
