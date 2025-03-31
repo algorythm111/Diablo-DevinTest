@@ -38,7 +38,7 @@ namespace EM.BusinessLogic.Awards.Validation
             RuleFor(x => x.GrantDate).NotEmpty().WithMessage("Grant date is required");
             RuleFor(x => x).Must(ValidateHireDate).WithMessage("Grant date cannot be before hire date");
             RuleFor(x => x).Must(ValidateTermDate).WithMessage("Grant date cannot be after termination date");
-            RuleForEach(x => x.ForfeitureRateOverrides).SetValidator(new ForfeitureRateOverrideValidator());
+            RuleForEach(x => x.ForfeitureRateOverrides).SetValidator(x => new ForfeitureRateOverrideValidator(x.VestingSchedules.Last().VestingSegments, IsPerformanceHybridEnabled(x.CompanyId)));
             RuleForEach(x => x.ExpenseOverrides).SetValidator(new ExpenseOverrideValidator());
             RuleFor(x => x.PlanProvisionOverride).SetValidator(new PlanProvisionOverrideValidator());
             RuleFor(x => x.ServicePeriodOverrides).Must(HaveUniqueServicePeriodOverrides).WithMessage(DuplicateOverride);

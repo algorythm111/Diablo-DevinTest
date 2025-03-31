@@ -33,6 +33,7 @@
         public RSFairValueGridOptions = { columnDefs: [], data: [] };
 
         public spoFilteredMetrics: any[] = [];
+        public frFilteredMetrics: any[] = [];
 
         public fasOrIrsfExpenseRewrite = false;
         public isPerformanceHybridEnabled = false;
@@ -159,13 +160,21 @@
                 this.setInactive(activeForm);
                 return;
             }
-            const newOverrideTime = this.newForfeitureRate.asOfDate.getTime();
+            const newOverrideKey = this.getComparableKey(this.newForfeitureRate);
             for (let i = 0, j = this.forfeitureGridOptions.data.length; i < j; i++) {
-                if (new Date(this.forfeitureGridOptions.data[i].asOfDate).getTime() === newOverrideTime) {
+                const existingOverrideKey = this.getComparableKey(this.forfeitureGridOptions.data[i]);
+
+                if (
+                    newOverrideKey.asOfDate === existingOverrideKey.asOfDate &&
+                    newOverrideKey.vestingDate === existingOverrideKey.vestingDate &&
+                    newOverrideKey.performanceCycleId === existingOverrideKey.performanceCycleId &&
+                    newOverrideKey.performanceMetricId === existingOverrideKey.performanceMetricId
+                ) {
                     this.uiAlertsService.warning("An override already exists for that date. The existing record must be deleted to add a new record for that date.");
                     return;
                 }
             }
+
             this.forfeitureGridOptions.data.push(angular.copy(this.newForfeitureRate));
             this.grantService.grant.forfeitureRateOverrides = this.forfeitureGridOptions.data;
 
@@ -365,6 +374,22 @@
             this.spoFilteredMetrics = selectedCycle ? selectedCycleMetricSegments : [];
         }
 
+        public updateFRMetrics() {
+            const selectedCycle = this.grantService.awardOptions.performanceSchedules.find(
+                (cycle) => cycle.id === this.newForfeitureRate.performanceCycle?.id
+            );
+            const selectedCycleMetricSegments = selectedCycle?.performanceCycleSegments
+                .flatMap(segment => segment.performanceMetricSegments)
+                .map(({ id, metricNumber, metricName, performanceScheduleId }) => ({
+                    id,
+                    metricNumber,
+                    metricName,
+                    performanceScheduleId: selectedCycle.id,
+                    metric: `${metricNumber} - ${metricName}`
+                }));
+            this.frFilteredMetrics = selectedCycle ? selectedCycleMetricSegments : [];
+        }
+
         private setInactive(activeForm: IFormController) {
             const message = activeForm.$name === "addExpenseForm"
                 ? "There are missing fields required for save. AsOfdate and at least one of the expense field is required."
@@ -383,10 +408,12 @@
         }
 
         private getNewForfeitureRate() {
+            this.frFilteredMetrics = [];
             return {
                 asOfDate: null as Date,
                 forfeiturePercentage: null,
-                metricNumber: null,
+                performanceCycle: null,
+                performanceMetric: null,
                 vestingDate: null as Date
             };
         }
@@ -512,13 +539,21 @@
                     visible: this.isPerformanceHybridEnabled,
                 },
                 {
-                    field: "metricNumber",
-                    displayName: "Metric Number",
+                    field: 'performanceCycle.cycleScheduleName',
+                    displayName: 'Performance Cycle',
                     enableColumnMenu: false,
                     enableCellEdit: false,
-                    filterCellFiltered: true,
-                    type: "number",
-                    minWidth: 100,
+                    filter: { type: 'select' },
+                    minWidth: 150,
+                    visible: this.isHybridAward(),
+                },
+                {
+                    field: 'performanceMetric.metric',
+                    displayName: 'Metric',
+                    enableColumnMenu: false,
+                    enableCellEdit: false,
+                    filter: { type: 'select' },
+                    minWidth: 150,
                     visible: this.isHybridAward(),
                 }
             ] as uiGrid.IColumnDef[];

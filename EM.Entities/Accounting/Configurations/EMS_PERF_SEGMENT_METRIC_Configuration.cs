@@ -66,7 +66,10 @@ namespace EM.Entities.Accounting.Configurations
                     HasMany(e => e.EMS_SERVICE_PERIOD_OVERRIDE)
                     .WithOptional(r => r.EMS_PERF_SEGMENT_METRIC)
                     .HasForeignKey(k => k.SegmentMetricId);
-        }
 
-}
+                    HasMany(e => e.EMS_FORFEITURE_EXP_PERCENTAGE)
+                    .WithOptional(r => r.EMS_PERF_SEGMENT_METRIC)
+                    .HasForeignKey(k => k.SegmentMetricId);
+        }
+    }
 }
