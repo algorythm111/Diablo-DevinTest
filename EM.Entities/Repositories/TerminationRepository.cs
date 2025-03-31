@@ -428,8 +428,6 @@ namespace EM.Entities.Repositories
                 CreditForPartialMonths = entity.CREDITFORPARTIALMONTHS == "Y",
                 CreditForMonthOfServiceDay = entity.CREDITFORMONTHOFSERVICEDAY,
                 UseHistoricalPeriods = entity.HISTORICALPERIODS == "Y",
-
-                // For now Linear is skipped
             };
         }
     }

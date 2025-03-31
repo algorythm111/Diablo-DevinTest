@@ -56,7 +56,7 @@ namespace EM.Entities.Termination
         [StringLength(1)]
         public string USEESTIMATEDPERFORMANCERULEQUANTITYFACTOR { get; set; }
 
-        public DateTime SYSENTRYDATE { get; set; } = DateTime.Now; // ✅ Added
+        public DateTime SYSENTRYDATE { get; set; } = DateTime.Now;
 
         public DateTime? LASTMODDATETIME { get; set; }
 
