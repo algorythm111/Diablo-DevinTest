@@ -307,8 +307,7 @@
                 if (cycle && cycle.vestDate) {
                     this.grantService.grant.vestingTemplateId = 0;
                     cycle.cycleBeginDate = this.getPrevVestDate(cycleNumber);
-                    cycle.cycleEndDate.setDate(cycle.cycleBeginDate.getDate() + 1);
-                    cycle.endDate = new Date(cycle.vestDate);
+                    cycle.cycleEndDate = new Date(cycle.vestDate);
                     var nextCycle = this.getPerfCycle(cycleNumber + 1);
                     if (nextCycle) {
                         nextCycle.cycleBeginDate = new Date(cycle.vestDate);
