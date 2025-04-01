@@ -9,7 +9,7 @@ trigger:
     - build/**
     - em.tests/**
   batch: True
-name: $(Build.DefinitionName)_$(SprintVersion)$(rev:.r)
+name: $(Build.DefinitionName)_$(SprintVersion).812
 jobs:
 - job: Job_1
   displayName: Agent job 1
