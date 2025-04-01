@@ -22,7 +22,7 @@
 
       <div class="form-group" ng-if="ctrl.prorationSettings.ratio === 'Linear'">
         <div class="checkbox checkbox-primary">
-          <input type="checkbox" id="usePerformancePeriod" ng-model="ctrl.prorationSettings.usePerformancePeriod">
+          <input type="checkbox" id="usePerformancePeriod" ng-model="ctrl.prorationSettings.usePerformancePeriodFlag">
           <label class="control-label" for="usePerformancePeriod">Use Performance Period</label>
         </div>
       </div>
@@ -126,10 +126,10 @@
                         ng-options="item.id as item.value for item in ctrl.options.vestingChoice">
                 </select>
                 <input type="number" class="form-control" step="1" min="0" id="terminationDatePlusMonths" element-modifier="inputValModifier"
-                       ng-class="{ 'disabled': ctrl.accerlateVestingToTermDateNotSelected }"
-                       ng-disabled="ctrl.accerlateVestingToTermDateNotSelected"
+                       ng-class="{ 'disabled': ctrl.accelerateVestingToTermDateNotSelected }"
+                       ng-disabled="ctrl.accelerateVestingToTermDateNotSelected"
                        ng-model="ctrl.prorationSettings.terminationDatePlusMonths"
-                       ng-required="!ctrl.accerlateVestingToTermDateNotSelected">
+                       ng-required="!ctrl.accelerateVestingToTermDateNotSelected">
                 <label class="control-label">months</label>
               </div>
             </div>

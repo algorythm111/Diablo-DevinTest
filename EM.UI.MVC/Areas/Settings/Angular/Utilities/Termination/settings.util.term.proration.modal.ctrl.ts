@@ -68,7 +68,7 @@
             private readonly termRuleId: number
         ) {}
 
-        get accerlateVestingToTermDateNotSelected(): boolean {
+        get accelerateVestingToTermDateNotSelected(): boolean {
             return this.prorationSettings.vestingOnProratedShares !== 'B';
         }
 
@@ -195,7 +195,20 @@
                 ...settings,
                 tranchesToProrate: this.trancheMapping[settings.tranchesToProrate],
                 minimumRequiredServicePeriodType: this.unitMapping[settings.minimumRequiredServicePeriodType],
-                termRuleId: this.termRuleId
+                termRuleId: this.termRuleId,
+                numerator: {
+                    rounding: settings.numerator.rounding ?? null,
+                    startDate: this.eventMapping[settings.numerator.startDate],
+                    startDateType: this.dateTypeMapping[settings.numerator.startDateType],
+                    endDateType: this.dateTypeMapping[settings.numerator.endDateType]
+                },
+                denominator: {
+                    rounding: settings.denominator.rounding ?? null,
+                    startDate: this.eventMapping[settings.denominator.startDate],
+                    startDateType: this.dateTypeMapping[settings.denominator.startDateType],
+                    endDate: this.eventMapping[settings.denominator.endDate],
+                    endDateType: this.dateTypeMapping[settings.denominator.endDateType]
+                }
             };
             return mapped;
         }
@@ -211,7 +224,20 @@
                 ...apiData,
                 tranchesToProrate: reverseTrancheMapping[apiData.tranchesToProrate] || null,
                 minimumRequiredServicePeriodType: this.reverseUnitMapping[apiData.minimumRequiredServicePeriodType] || null,
-                ratio: apiData.constantProrationOf != null ? 'Constant' : 'Linear'
+                ratio: apiData.constantProrationOf != null ? 'Constant' : 'Linear',
+                numerator: {
+                    rounding: apiData.numerator?.rounding || null,
+                    startDate: this.reverseBeginEventMapping[apiData.numerator?.startDate] || null,
+                    startDateType: this.reverseDateTypeMapping[apiData.numerator?.startDateType] || null,
+                    endDateType: this.reverseDateTypeMapping[apiData.numerator?.endDateType] || null
+                },
+                denominator: {
+                    rounding: apiData.denominator?.rounding || null,
+                    startDate: this.reverseBeginEventMapping[apiData.denominator?.startDate] || null,
+                    startDateType: this.reverseDateTypeMapping[apiData.denominator?.startDateType] || null,
+                    endDate: this.reverseEndEventMapping[apiData.denominator?.endDate] || null,
+                    endDateType: this.reverseDateTypeMapping[apiData.denominator?.endDateType] || null
+                }
             };
         }
 
@@ -226,6 +252,41 @@
             M: 'Months',
             Y: 'Years'
         };
+
+        private eventMapping: Record<DateBeginWithType | DateEndWithType, string> = {
+            JanFirstOfGrantYear: 'J',
+            GrantDate: 'G',
+            LastVestDate: 'L',
+            VestStartDate: 'V',
+            IndividualVest: 'I',
+            LastDayOfYearPrior: 'D'
+        };
+
+        private dateTypeMapping: Record<ProrationFractionDateType, string> = {
+            Exact: 'E',
+            FirstDate: 'F',
+            LastDate: 'L'
+        };
+
+        private reverseBeginEventMapping: Record<string, DateBeginWithType> = {
+            J: 'JanFirstOfGrantYear',
+            G: 'GrantDate',
+            L: 'LastVestDate',
+            V: 'VestStartDate'
+        };
+
+        private reverseEndEventMapping: Record<string, DateEndWithType> = {
+            I: 'IndividualVest',
+            L: 'LastVestDate',
+            D: 'LastDayOfYearPrior'
+        };
+
+        private reverseDateTypeMapping: Record<string, ProrationFractionDateType> = {
+            E: 'Exact',
+            F: 'FirstDate',
+            L: 'LastDate'
+        };
+
     }
 
     angular.module("settings.util").controller("settingsUtilTermProrationController", SettingsUtilTermProrationController);

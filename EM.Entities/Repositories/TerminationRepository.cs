@@ -381,6 +381,34 @@ namespace EM.Entities.Repositories
                 try
                 {
                     var recordsChanged = await context.SaveChangesAsync(ct);
+
+                    if (model.Ratio == "Linear")
+                    {
+                        var linear = await context.EMS_TERM_RULE_PRORATION_LINEAR
+                            .FirstOrDefaultAsync(x => x.PRORATIONID == entity.PRORATIONID, ct);
+
+                        if (linear == null)
+                        {
+                            linear = new EMS_TERM_RULE_PRORATION_LINEAR
+                            {
+                                PRORATIONID = entity.PRORATIONID
+                            };
+                            context.EMS_TERM_RULE_PRORATION_LINEAR.Add(linear);
+                        }
+
+                        linear.NUMERATORROUNDING = model.NumeratorRounding;
+                        linear.NUMERATORSTARTDATE = model.NumeratorStartDate;
+                        linear.NUMERATORSTARTDATETYPE = model.NumeratorStartDateType;
+                        linear.NUMERATORENDDATE = model.NumeratorEndDateType;
+                        linear.DENOMINATORROUNDING = model.DenominatorRounding;
+                        linear.DENOMINATORSTARTDATE = model.DenominatorStartDate;
+                        linear.DENOMINATORSTARTDATETYPE = model.DenominatorStartDateType;
+                        linear.DENOMINATORENDDATE = model.DenominatorEndDate;
+                        linear.DENOMINATORENDDATETYPE = model.DenominatorEndDateType;
+
+                        recordsChanged += await context.SaveChangesAsync(ct);
+                    }
+
                     tr.Commit();
                     return new SaveResult(recordsChanged, (int)entity.PRORATIONID);
                 }
@@ -404,13 +432,16 @@ namespace EM.Entities.Repositories
         {
             var entity = await context.EMS_TERM_RULE_PRORATION
                 .AsNoTracking()
-                .Where(x => x.TERMRULEID == termRuleId)
-                .FirstOrDefaultAsync(ct);
+                .FirstOrDefaultAsync(x => x.TERMRULEID == termRuleId, ct);
 
             if (entity == null)
                 return null;
 
-            return new ProrationSettings
+            // Determine if it's Linear (ConstantProrationOf is null)
+            bool isLinear = entity.CONSTANTRATIOOF == null;
+
+            // Initialize the result object
+            var result = new ProrationSettings
             {
                 Id = (int)entity.PRORATIONID,
                 TermRuleId = entity.TERMRULEID ?? 0,
@@ -427,8 +458,32 @@ namespace EM.Entities.Repositories
                 TranchesToProrate = entity.TRANCHESPRORATE,
                 CreditForPartialMonths = entity.CREDITFORPARTIALMONTHS == "Y",
                 CreditForMonthOfServiceDay = entity.CREDITFORMONTHOFSERVICEDAY,
-                UseHistoricalPeriods = entity.HISTORICALPERIODS == "Y",
+                UseHistoricalPeriods = entity.HISTORICALPERIODS == "Y"
             };
+
+            // If Linear, fetch and map the linear table
+            if (isLinear)
+            {
+                var linear = await context.EMS_TERM_RULE_PRORATION_LINEAR
+                    .AsNoTracking()
+                    .FirstOrDefaultAsync(x => x.PRORATIONID == entity.PRORATIONID, ct);
+
+                if (linear != null)
+                {
+                    result.NumeratorRounding = linear.NUMERATORROUNDING;
+                    result.NumeratorStartDate = linear.NUMERATORSTARTDATE;
+                    result.NumeratorStartDateType = linear.NUMERATORSTARTDATETYPE;
+                    result.NumeratorEndDateType = linear.NUMERATORENDDATE;
+
+                    result.DenominatorRounding = linear.DENOMINATORROUNDING;
+                    result.DenominatorStartDate = linear.DENOMINATORSTARTDATE;
+                    result.DenominatorStartDateType = linear.DENOMINATORSTARTDATETYPE;
+                    result.DenominatorEndDate = linear.DENOMINATORENDDATE;
+                    result.DenominatorEndDateType = linear.DENOMINATORENDDATETYPE;
+                }
+            }
+
+            return result;
         }
     }
 }
