@@ -248,9 +248,9 @@ namespace EM.Entities.Repositories
         [Trace]
         private void UpdateFairValueOverrideOption(FairValueOverrideAdd newFairValueOverride, long userId, EMS_OPTION_FAIR_VALUE_DETAILS existingOverride, string accountingStandard)
         {
-            existingOverride.ASOFDATE = (DateTime)newFairValueOverride.AsOfDate;
+            existingOverride.ASOFDATE = newFairValueOverride.AsOfDate;
             existingOverride.FAIRVALUE = (decimal?)newFairValueOverride.FairValue;
-            existingOverride.TRANCHEENDDATE = (DateTime)newFairValueOverride.VestDate;
+            existingOverride.TRANCHEENDDATE = newFairValueOverride.VestDate;
             existingOverride.MARKETPRICEATGRANT = (decimal?)newFairValueOverride.MarketPrice;
             existingOverride.VOLATILITYRATE = (decimal?)newFairValueOverride.VolatilityRate;
             existingOverride.PRICINGTERM = (decimal?)newFairValueOverride.ExpectedTerm;
@@ -275,7 +275,7 @@ namespace EM.Entities.Repositories
             {
                 ASOFDATE = (DateTime)newFairValueOverride.AsOfDate,
                 FAIRVALUE = (decimal?)newFairValueOverride.FairValue,
-                TRANCHEENDDATE = (DateTime)newFairValueOverride.VestDate,
+                TRANCHEENDDATE = newFairValueOverride.VestDate,
                 MARKETPRICEATGRANT = (decimal?)newFairValueOverride.MarketPrice,
                 VOLATILITYRATE = (decimal?)newFairValueOverride.VolatilityRate,
                 PRICINGTERM = (decimal?)newFairValueOverride.ExpectedTerm,
@@ -321,7 +321,6 @@ namespace EM.Entities.Repositories
         [Trace]
         private void UpdateFairValueOverrideAward(FairValueOverrideAdd newFairValueOverride, long userId, EMS_RS_FAIR_VALUE_DETAILS existingOverride, string accountingStandard)
         {
-            Expression<Func<string, decimal?>> toNumber = _oracleFunction.F_EMS_TO_NUMBER;
             existingOverride.ASOFDATE = (DateTime)newFairValueOverride.AsOfDate;
             existingOverride.TRANCHEDATE = newFairValueOverride.VestDate;
             existingOverride.FAIRVALUE = newFairValueOverride.FairValue.ToString();
@@ -347,7 +346,7 @@ namespace EM.Entities.Repositories
             {
                 ASOFDATE = (DateTime)newFairValueOverride.AsOfDate,
                 FAIRVALUE = newFairValueOverride.FairValue?.ToString(),
-                TRANCHEDATE = (DateTime)newFairValueOverride.VestDate,
+                TRANCHEDATE = newFairValueOverride.VestDate,
                 PURCHASEPRICE = newFairValueOverride.PurchasePrice?.ToString(),
                 ACCOUNTINGSTANDARD = accountingStandard ?? "",
                 FAIRMARKETVALUE = newFairValueOverride.MarketPrice?.ToString(),
