@@ -120,10 +120,11 @@ namespace admin.status {
                 this.fileTypes = result.value;
                 this.selectedFile = this.fileTypes[0];
                 this.selectedFileChange();
-                this.initialized = true;
                 this.protocol = this.$location.protocol();
                 this.host = this.$location.host();
                 this.cImpLayoutEditModalTemplate = this.protocol + "://" + this.host + "/em/Areas/Administration/Angular/Status/admin.status.modal.modifycimplayout.html";
+            }).finally(() => {
+                this.initialized = true;
             });
         }
 
