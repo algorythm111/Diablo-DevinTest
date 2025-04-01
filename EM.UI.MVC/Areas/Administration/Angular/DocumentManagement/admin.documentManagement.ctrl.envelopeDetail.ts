@@ -389,16 +389,16 @@
                     case recipients.RecipientLinkType.EquityHolder:
                         return `/em/Administration/Participants/Detail/${entityId}`;
                     case recipients.RecipientLinkType.Exercise:
-                        return `/EM/Administration/Transactions/Index#/Transactions/TransactionDetails/${entityId}/Detail`;
+                        return `/EM/Administration/Transactions/Index#/Transactions/EquityTransactions/TransactionDetails/${entityId}/Detail`;
                     case recipients.RecipientLinkType.RsAward:
                     case recipients.RecipientLinkType.StockOption:
                         return `/em/Administration/Grants/Detail/${awardType}/${entityId}`;
                     case recipients.RecipientLinkType.SecurityIssue:
                         return `/em/Administration/Transactions/Index#/Transactions/SecurityTransactions/${entityId}/Details`;
                     case recipients.RecipientLinkType.RsEvent:
-                        return `/em/Administration/Transactions/Index#/Transactions/TransactionDetails/${entityId}/RSEvent`;
+                        return `/em/Administration/Transactions/Index#/Transactions/EquityTransactions/TransactionDetails/${entityId}/RSEvent`;
                     case recipients.RecipientLinkType.PIURepurchase:
-                        return `/em/Administration/Transactions/Index#/Transactions/TransactionDetails/${entityId}/PiuRepurchaseEvent`;
+                        return `/em/Administration/Transactions/Index#/Transactions/EquityTransactions/TransactionDetails/${entityId}/PiuRepurchaseEvent`;
                     case recipients.RecipientLinkType.SeedCapitalIssue:
                         return `/em/Administration/Transactions/SeedCapital#/Details/${entityId}/Profile`;
                     case recipients.RecipientLinkType.Plan:
