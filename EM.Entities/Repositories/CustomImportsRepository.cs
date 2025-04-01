@@ -273,10 +273,10 @@ namespace EM.Entities.Repositories
                         cft => cft.CONNECTORFILEID,
                         (ccf, cft) => new { ccf, cft })
                     .Join(context.EMS_CONNECTOR_COMPANY,
-                        combined => combined.ccf.COMPANYID,
-                        cc => cc.COMPANYID,
+                        combined => new { combined.ccf.COMPANYID, CONNECTORID = (decimal)combined.ccf.EMS_CONNECTOR_FILE.EMS_CONNECTOR_FILE_TYPE.CONNECTORID },
+                        cc => new { cc.COMPANYID, cc.CONNECTORID },
                         (combined, cc) => new { combined.ccf, combined.cft, cc })
-                    .Where(x => x.cc.COMPANYID == companyId && x.cc.EMS_CONNECTOR.EMS_CONNECTOR_TYPE.CONNECTORTYPECODE == commonIssuerConnectorCode)
+                    .Where(x => x.cc.COMPANYID == companyId)
                     .GroupJoin(context.EMS_CIMP_LAYOUTS.Where(x => x.ISACTIVE == "Y"),
                         combined => combined.ccf.CONNECTORCOMPANYFILEID,
                         cl => cl.CONNECTORCOMPANYFILEID,
