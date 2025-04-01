@@ -225,7 +225,7 @@
                     field: 'reported',
                     displayName: 'Reported',
                     enableColumnMenu: false,
-                    enableCellEdit: true,
+                    enableCellEdit: vm.safeForReadOnly,
                     editableCellTemplate: "<div>" +
                         "<form name=\"inputForm\">" +
                         "<select ng-class=\"'colt' + col.uid\" ui-grid-edit-dropdown ng-model=\"MODEL_COL_FIELD\" " +

@@ -20,6 +20,9 @@ using System.Net.Http;
 using System.Threading.Tasks;
 using Xunit;
 using EM.DTO.BulkAccountingUpdate.Override.ServicePeriodOverides;
+using EM.DTO.BulkAccountingUpdate.Override.ForfeitureRateOverride;
+using ForfeitureRateOverrideDTO = EM.DTO.BulkAccountingUpdate.Override.ForfeitureRateOverride.ForfeitureRateOverrideDTO;
+using EM.BusinessLogic.Interfaces.Persistence;
 
 namespace EM.Tests.APIControllerTests
 {
@@ -153,6 +156,61 @@ namespace EM.Tests.APIControllerTests
 
             var forfeitureRateOverride = JsonConvert.DeserializeObject<MetaData<List<ForfeitureRateOverrideDTO>>>(await response.Content.ReadAsStringAsync());
             forfeitureRateOverride.Should().NotBeNull();
+        }
+
+        [Trait("TestCategory", "IntegrationTest")]
+        [Fact]
+        public async Task UpdateforfeitureRateOverideAsync_Test()
+        {
+            //Arrange
+            var sut = GenerateBulkAccountingUpdateController();
+            var updateForfeitureRateOverrideDTO = new List<ForfeitureRateOverrideUpdateDTO>
+            {
+                new ForfeitureRateOverrideUpdateDTO
+                {
+                    AsOfDate = DateTime.Now,
+                    ForfeiturePercentage =4,
+                    VestingDate= DateTime.Now,
+                    ForfeitureRateId=1,
+                    AwardId=500
+                }
+            };
+            //Act
+            var response = await sut.UpdateForfeitureRateOverrideAsync(updateForfeitureRateOverrideDTO);
+
+            //Assert
+            var updatedForfeitureRateOverride = JsonConvert.DeserializeObject<SaveResult>(await response.Content.ReadAsStringAsync());
+
+            updatedForfeitureRateOverride.Should().NotBeNull();
+            updatedForfeitureRateOverride.Successful.Should().BeTrue();
+            updatedForfeitureRateOverride.Errors.Count.Should().Be(0);
+        }
+
+        [Trait("TestCategory", "IntegrationTest")]
+        [Fact]
+        public async Task CreateforfeitureRateOverideAsync_Test()
+        {
+            //Arrange
+            var sut = GenerateBulkAccountingUpdateController();
+            var createForfeitureRateOverrideDTO = new List<ForfeitureRateOverideCreateDTO>
+            {
+                new ForfeitureRateOverideCreateDTO
+                {
+                    AsOfDate = DateTime.Now,
+                    ForfeiturePercentage =4,
+                    VestingDate= DateTime.Now,
+                    AwardId=500
+                }
+            };
+            //Act
+            var response = await sut.AddNewForfeitureRate(createForfeitureRateOverrideDTO);
+
+            //Assert
+            var createForfeitureRateOverride = JsonConvert.DeserializeObject<SaveResult>(await response.Content.ReadAsStringAsync());
+
+            createForfeitureRateOverride.Should().NotBeNull();
+            createForfeitureRateOverride.Successful.Should().BeTrue();
+            createForfeitureRateOverride.Errors.Count.Should().Be(0);
         }
 
         [Trait("TestCategory", "IntegrationTest")]
@@ -300,7 +358,7 @@ namespace EM.Tests.APIControllerTests
             fairValueOverride.Should().NotBeNull();
         }
 
-        private BulkAccountingUpdateController GenerateBulkAccountingUpdateController(IBulkAccountingUpdateService bulkAccountingUpdateService = null, MaskingHelper maskingHelper = null)
+        private BulkAccountingUpdateController GenerateBulkAccountingUpdateController(IBulkAccountingUpdateService bulkAccountingUpdateService = null, MaskingHelper maskingHelper = null, IFeatureRepository featureRepository = null)
         {
             string sUId = string.Empty;
             if (bulkAccountingUpdateService == null)
@@ -314,7 +372,7 @@ namespace EM.Tests.APIControllerTests
                 ? controllerContextGenerator.GenerateEmptyControllerContext()
                 : controllerContextGenerator.GenerateControllerContext(sUId);
 
-            var controller = new BulkAccountingUpdateController(bulkAccountingUpdateService ?? BulkAccountingUpdateService, maskingHelper ?? MaskingHelper)
+            var controller = new BulkAccountingUpdateController(bulkAccountingUpdateService ?? BulkAccountingUpdateService, maskingHelper ?? MaskingHelper, featureRepository ?? FeatureRepository)
             {
                 ControllerContext = context
             };

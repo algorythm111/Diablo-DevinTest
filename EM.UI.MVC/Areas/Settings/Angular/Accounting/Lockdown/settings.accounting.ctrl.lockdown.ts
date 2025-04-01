@@ -41,6 +41,7 @@
                     displayName: 'As Of Date - (UTC Time)',
                     enableColumnMenu: false,
                     filterCellFiltered: false,
+                    enableCellEdit: false,
                     width: '*',
                     cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD}}</div>', 
                 },

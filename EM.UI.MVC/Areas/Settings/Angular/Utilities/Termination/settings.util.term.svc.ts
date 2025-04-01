@@ -59,7 +59,7 @@ class SettingsUtilTermService {
                 { id: 13, key: 'countryOfResidence', value: 'Country of Residence', type: 'country' },
                 { id: 15, key: 'performanceStartDate', value: 'Performance Start Date', type: 'dateRange' },
                 { id: 16, key: 'performanceEndDate', value: 'Performance End Date', type: 'dateRange' },
-                { id: 14, key: 'awardsGranted', value: 'Awards Granted', type: 'awardsGranted' },
+                { id: 14, key: 'sharesGranted', value: 'Shares Granted', type: 'number' },
             ],
         });
     }

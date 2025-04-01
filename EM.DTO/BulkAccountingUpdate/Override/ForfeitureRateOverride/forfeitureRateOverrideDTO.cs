@@ -1,5 +1,4 @@
 ﻿using System;
-using static EM.DTO.BulkAccountingUpdate.Enum.BulkAccountingEnum;
 
 
 namespace EM.DTO.BulkAccountingUpdate.Override.ForfeitureRateOverride
@@ -13,5 +12,6 @@ namespace EM.DTO.BulkAccountingUpdate.Override.ForfeitureRateOverride
         public decimal? ForfeiturePercentage { get; set; }
         public DateTime? VestingDate { get; set; }
         public short? MetricNumber { get; set; }
+
     }
 }

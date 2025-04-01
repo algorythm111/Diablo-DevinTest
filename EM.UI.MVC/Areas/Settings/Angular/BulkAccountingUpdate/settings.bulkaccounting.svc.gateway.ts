@@ -82,12 +82,12 @@
         }
 
         public createForfeitureRateOverrides(forfeitureRateOverrides) {
-            const forfeitureRateOverrideResource = this.gatewaySvc.createResource(this.bulkAccountingUrl + '/NotImplemented');
+            const forfeitureRateOverrideResource = this.gatewaySvc.createResource(this.bulkAccountingUrl + '/ForfeitureRateOverrides');
             return forfeitureRateOverrideResource.set(forfeitureRateOverrides).$promise;
         }
 
         public updateForfeitureRateOverrides(forfeitureRateOverrides) {
-            const forfeitureRateOverrideResource = this.gatewaySvc.createResource(this.bulkAccountingUrl + '/NotImplemented');
+            const forfeitureRateOverrideResource = this.gatewaySvc.createResource(this.bulkAccountingUrl + '/UpdateForfeitureRateOverrides');
             return forfeitureRateOverrideResource.set(forfeitureRateOverrides).$promise;
         }
 

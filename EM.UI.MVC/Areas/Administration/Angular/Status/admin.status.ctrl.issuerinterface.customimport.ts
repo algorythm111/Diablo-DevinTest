@@ -123,6 +123,8 @@ namespace admin.status {
                 this.protocol = this.$location.protocol();
                 this.host = this.$location.host();
                 this.cImpLayoutEditModalTemplate = this.protocol + "://" + this.host + "/em/Areas/Administration/Angular/Status/admin.status.modal.modifycimplayout.html";
+            }).finally(() => {
+                this.initialized = true;
             });
         }
 
