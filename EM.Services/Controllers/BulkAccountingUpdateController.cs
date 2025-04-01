@@ -39,6 +39,8 @@ using ForfeitureRateOverrideDTO = EM.DTO.BulkAccountingUpdate.Override.Forfeitur
 using EM.DTO.BulkAccountingUpdate.Override.ServicePeriodOverides;
 using EM.BusinessLogic.BulkAccountingUpdate.Override.ForfeitureRateOverride;
 using EM.BusinessLogic.BulkAccountingUpdate.Override.FairValueOverride;
+using EM.Entities.Repositories;
+using EM.BusinessLogic.Interfaces.Persistence;
 
 namespace EM.Services.Controllers
 {
@@ -53,13 +55,15 @@ namespace EM.Services.Controllers
         private const string InvalidParam = "Invalid request.";
 
         private readonly IBulkAccountingUpdateService _bulkAccountingUpdateService;
+        private readonly IFeatureRepository _featureRepository;
         /// <summary>
         /// Injecting end-point dependency.
         /// </summary>
         public BulkAccountingUpdateController(
-           IBulkAccountingUpdateService bulkAccountingUpdateService, MaskingHelper maskingHelper)
+           IBulkAccountingUpdateService bulkAccountingUpdateService, MaskingHelper maskingHelper, IFeatureRepository featureRepository)
         {
             _bulkAccountingUpdateService = bulkAccountingUpdateService;
+            _featureRepository = featureRepository;
             _maskingHelper = maskingHelper;
         }
 
@@ -425,7 +429,7 @@ namespace EM.Services.Controllers
         public async Task<HttpResponseMessage> UpdateForfeitureRateOverrideAsync(IList<ForfeitureRateOverrideUpdateDTO> updateForfeitureRateOverrideDTOs)
         {
             var updateForfeitureRateOverrides = Mapper.Map<IList<ForfeitureRateOverrideUpdate>>(updateForfeitureRateOverrideDTOs);
-            await new ForfeitureRateOverrideUpdateValidator().ValidateAndThrowAsync(updateForfeitureRateOverrides);
+            await new ForfeitureRateOverrideUpdateValidator(_featureRepository,SessionVars.CompanyID).ValidateAndThrowAsync(updateForfeitureRateOverrides);
             var result = await _bulkAccountingUpdateService.UpdateForfeitureRateOverrideAsync(updateForfeitureRateOverrides, SessionVars.UserID, SessionVars.CompanyID);
             return CreateResponseFromResult(result);
         }

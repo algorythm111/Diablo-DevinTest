@@ -118,25 +118,18 @@ namespace EM.Entities.Repositories
             var grantIds = optionIds.Concat(awardIds);
             var asOfDates = forfeitureRateOverrides.Select(sp => sp.AsOfDate);
 
-            var existingServicePeriods = await context.EMS_FORFEITURE_EXP_PERCENTAGES
-                .Where(s => grantIds.Contains((long)s.AWARDID) && asOfDates.Contains((DateTime)s.ASOFDATE))
+            var existingForfeitureRateOverrides = await context.EMS_FORFEITURE_EXP_PERCENTAGES
+                .Where(forfeitureRateOverride => grantIds.Contains((long)forfeitureRateOverride.AWARDID) && asOfDates.Contains((DateTime)forfeitureRateOverride.ASOFDATE) && forfeitureRateOverride.COMPANYID == companyId)
                 .ToListAsync();
 
             var duplicateResult = forfeitureRateOverrides
-                .Select(forfeitureRateOverride => HasDuplicateAsOfDate(forfeitureRateOverride.AwardId ?? forfeitureRateOverride.OptionId, forfeitureRateOverride.AsOfDate, forfeitureRateOverride.VestingDate, existingServicePeriods))
+                .Select(forfeitureRateOverride => HasDuplicateAsOfDate(forfeitureRateOverride.AwardId ?? forfeitureRateOverride.OptionId, forfeitureRateOverride.AsOfDate, forfeitureRateOverride.VestingDate, existingForfeitureRateOverrides))
                 .FirstOrDefault(res => res != null);
 
             if (duplicateResult != null)
                 return duplicateResult;
 
-
-            var existingForfeitureRateOverride = await context.EMS_FORFEITURE_EXP_PERCENTAGES
-               .Where(fr => grantIds.Contains((long)fr.AWARDID) && asOfDates.Contains((DateTime)fr.ASOFDATE))
-               .ToListAsync();
-
             var ForfeitureRateEntities = await context.EMS_FORFEITURE_EXP_PERCENTAGES.Where(s => overrideIds.Contains((long)s.FORFEITUREEXPPCTID) && companyId == s.COMPANYID).ToListAsync();
-
-
 
             foreach (var ForfeitureRate in ForfeitureRateEntities)
             {
@@ -162,19 +155,19 @@ namespace EM.Entities.Repositories
 
             if (forfeitureRateOverrides == null)
                 return ResultErrorFactory.GetErrorResult(INVALID_OVERRIDE);
-
+            var isPerformanceHybridModelFeatureEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.PerformanceHybridModel, companyId).Enabled;
             var optionIds = forfeitureRateOverrides.Where(forfeitureRateOverride => forfeitureRateOverride.OptionId != null).Select(forfeitureRateOverride => forfeitureRateOverride.OptionId);
             var awardIds = forfeitureRateOverrides.Where(forfeitureRateOverride => forfeitureRateOverride.AwardId != null).Select(forfeitureRateOverride => forfeitureRateOverride.AwardId);
             var asOfDates = forfeitureRateOverrides.Select(forfeitureRateOverride => forfeitureRateOverride.AsOfDate);
             var grantIds = optionIds.Concat(awardIds);
 
-            var existingForfeitureRateOverrides = await context.EMS_FORFEITURE_EXP_PERCENTAGES.Where(forfeitureRateOverride => grantIds.Contains((long)forfeitureRateOverride.AWARDID) && asOfDates.Contains(forfeitureRateOverride.ASOFDATE)).ToListAsync();
+            var existingForfeitureRateOverrides = await context.EMS_FORFEITURE_EXP_PERCENTAGES.Where(forfeitureRateOverride => grantIds.Contains((long)forfeitureRateOverride.AWARDID) && asOfDates.Contains(forfeitureRateOverride.ASOFDATE) && forfeitureRateOverride.COMPANYID==companyId).ToListAsync();
 
             foreach (var forfeitureRateOverride in forfeitureRateOverrides)
             {
                 var grantId = (forfeitureRateOverride.AwardId ?? forfeitureRateOverride.OptionId);
                 var forfeitureRateOverriderecord = existingForfeitureRateOverrides.FirstOrDefault(s => s.AWARDID == grantId && s.AWARDTYPE == forfeitureRateOverride.AwardType);
-                await ProcessForfeitureRateOverride(grantId, forfeitureRateOverride, forfeitureRateOverriderecord, userId, companyId);
+                await ProcessForfeitureRateOverride(grantId, forfeitureRateOverride, forfeitureRateOverriderecord, userId, companyId, isPerformanceHybridModelFeatureEnabled);
             }
 
             var result = new SaveResult();
@@ -208,9 +201,9 @@ namespace EM.Entities.Repositories
         /// <param name="companyId"></param>
         /// <returns></returns>
         [Trace]
-        private async Task ProcessForfeitureRateOverride(long? grantId, ForfeitureRateOverrideCreate forfeitureRateOverride, EMS_FORFEITURE_EXP_PERCENTAGE forfeitureRateOverrideRecord, long userId, long companyId)
+        private async Task ProcessForfeitureRateOverride(long? grantId, ForfeitureRateOverrideCreate forfeitureRateOverride, EMS_FORFEITURE_EXP_PERCENTAGE forfeitureRateOverrideRecord, long userId, long companyId, bool isPerformanceHybridModelEnabled)
         {
-            var isPerformanceHybridModelFeatureEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.PerformanceHybridModel, companyId).Enabled;
+            var isPerformanceHybridModelFeatureEnabled = isPerformanceHybridModelEnabled;
 
             if (forfeitureRateOverrideRecord == null)
             {
@@ -223,7 +216,7 @@ namespace EM.Entities.Repositories
                     AWARDTYPE = forfeitureRateOverride.AwardType,
                     LASTMODDATETIME = System.DateTime.Now,
                     LASTMODUSERID = userId,
-                    ASOFDATE = forfeitureRateOverride.AsOfDate ?? System.DateTime.Now,
+                    ASOFDATE = forfeitureRateOverride.AsOfDate.Value,
                     COMPANYID = companyId,
                 };
                 if (isPerformanceHybridModelFeatureEnabled)
@@ -234,7 +227,7 @@ namespace EM.Entities.Repositories
             else
             {
                 forfeitureRateOverrideRecord.FORFEITUREPCT = forfeitureRateOverride.ForfeiturePercentage;
-                forfeitureRateOverrideRecord.ASOFDATE = forfeitureRateOverride.AsOfDate ?? System.DateTime.Now.Date;
+                forfeitureRateOverrideRecord.ASOFDATE = forfeitureRateOverride.AsOfDate.Value;
                 forfeitureRateOverrideRecord.LASTMODDATETIME = System.DateTime.Now;
                 forfeitureRateOverrideRecord.LASTMODUSERID = userId;
                 if (isPerformanceHybridModelFeatureEnabled)

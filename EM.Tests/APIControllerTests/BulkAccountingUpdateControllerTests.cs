@@ -22,6 +22,7 @@ using Xunit;
 using EM.DTO.BulkAccountingUpdate.Override.ServicePeriodOverides;
 using EM.DTO.BulkAccountingUpdate.Override.ForfeitureRateOverride;
 using ForfeitureRateOverrideDTO = EM.DTO.BulkAccountingUpdate.Override.ForfeitureRateOverride.ForfeitureRateOverrideDTO;
+using EM.BusinessLogic.Interfaces.Persistence;
 
 namespace EM.Tests.APIControllerTests
 {
@@ -357,7 +358,7 @@ namespace EM.Tests.APIControllerTests
             fairValueOverride.Should().NotBeNull();
         }
 
-        private BulkAccountingUpdateController GenerateBulkAccountingUpdateController(IBulkAccountingUpdateService bulkAccountingUpdateService = null, MaskingHelper maskingHelper = null)
+        private BulkAccountingUpdateController GenerateBulkAccountingUpdateController(IBulkAccountingUpdateService bulkAccountingUpdateService = null, MaskingHelper maskingHelper = null, IFeatureRepository featureRepository = null)
         {
             string sUId = string.Empty;
             if (bulkAccountingUpdateService == null)
@@ -371,7 +372,7 @@ namespace EM.Tests.APIControllerTests
                 ? controllerContextGenerator.GenerateEmptyControllerContext()
                 : controllerContextGenerator.GenerateControllerContext(sUId);
 
-            var controller = new BulkAccountingUpdateController(bulkAccountingUpdateService ?? BulkAccountingUpdateService, maskingHelper ?? MaskingHelper)
+            var controller = new BulkAccountingUpdateController(bulkAccountingUpdateService ?? BulkAccountingUpdateService, maskingHelper ?? MaskingHelper, featureRepository ?? FeatureRepository)
             {
                 ControllerContext = context
             };
