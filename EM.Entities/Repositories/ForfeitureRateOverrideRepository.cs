@@ -170,13 +170,6 @@ namespace EM.Entities.Repositories
 
             var existingForfeitureRateOverrides = await context.EMS_FORFEITURE_EXP_PERCENTAGES.Where(forfeitureRateOverride => grantIds.Contains((long)forfeitureRateOverride.AWARDID) && asOfDates.Contains(forfeitureRateOverride.ASOFDATE)).ToListAsync();
 
-            var duplicateResult = forfeitureRateOverrides
-              .Select(forfeitureRateOverride=> HasDuplicateAsOfDate(forfeitureRateOverride.AwardId ?? forfeitureRateOverride.OptionId, forfeitureRateOverride.AsOfDate, forfeitureRateOverride.VestingDate, existingForfeitureRateOverrides))
-              .FirstOrDefault(res => res != null);
-
-            if (duplicateResult != null)
-                return duplicateResult;
-
             foreach (var forfeitureRateOverride in forfeitureRateOverrides)
             {
                 var grantId = (forfeitureRateOverride.AwardId ?? forfeitureRateOverride.OptionId);
