@@ -5,6 +5,9 @@ using System.Linq;
 
 namespace EM.BusinessLogic.BulkAccountingUpdate.Override.Validation
 {
+    /// <summary>
+    /// Validation for forfeiture rate override update flow's business object
+    /// </summary>
     public class ForfeitureRateOverrideUpdateValidator : AbstractValidator<IList<ForfeitureRateOverrideUpdate>>
     {
         private const string NON_NEGATIVE_FORFEITURE_PERCENTAGE_MESSAGE = "Forfeiture Percentage cannot be negative.";

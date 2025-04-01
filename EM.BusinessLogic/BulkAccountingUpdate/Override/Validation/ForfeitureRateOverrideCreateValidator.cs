@@ -3,6 +3,9 @@ using System.Collections.Generic;
 
 namespace EM.BusinessLogic.BulkAccountingUpdate.Override.Validation
 {
+    /// <summary>
+    /// Validation for forfeiture rate override create flow's business object
+    /// </summary>
     public class ForfeitureRateOverrideCreateValidator : AbstractValidator<IList<ForfeitureRateOverride.ForfeitureRateOverrideCreate>>
     {
         private const string NON_NEGATIVE_FORFEITURE_PERCENTAGE_MESSAGE = "Forfeiture Percentage cannot be negative.";
