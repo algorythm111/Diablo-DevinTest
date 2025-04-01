@@ -1,5 +1,4 @@
 steps:
-- template: rename-pr-build.yml
 - template: install-nuget.yml
 - task: PowerShell@1
   displayName: 'Update Assembly Version'
