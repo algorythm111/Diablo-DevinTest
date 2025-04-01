@@ -84,6 +84,20 @@ namespace EM.BusinessLogic.Services
             return await _servicePeriodOverrideRepository.UpdateServiceOverridesAsync(updateServicePeriodOverrides, userId, companyId);
         }
 
+        /// <inheritdoc cref="IBulkAccountingUpdateService.UpdateForfeitureRateOverrideAsync"/>
+        [Trace]
+        public async Task<ISaveResult> UpdateForfeitureRateOverrideAsync(IList<ForfeitureRateOverrideUpdate> updateForfeitureRateOverrides, long userId, long companyId)
+        {
+            return await _forfeitureRateOverrideRepository.UpdateForfeitureRateOverridesAsync(updateForfeitureRateOverrides, userId, companyId);
+        }
+
+        /// <inheritdoc cref="IBulkAccountingUpdateService.CreateForfeitureRateOverrideAsync"/>
+        [Trace]
+        public async Task<ISaveResult> CreateForfeitureRateOverrideAsync(IList<ForfeitureRateOverrideCreate> createForfeitureRateOverrides, long userId, long companyId)
+        {
+            return await _forfeitureRateOverrideRepository.CreateForfeitureRateOverridesAsync(createForfeitureRateOverrides, userId, companyId);
+        }
+
         // Expense Override Methods
         /// <inheritdoc cref="IBulkAccountingUpdateService.GetExpenseOverrides"/>
         public async Task<IList<BulkExpenseOverride>> GetExpenseOverrides(long companyID, List<long> awardIds, List<long> optionIds)
