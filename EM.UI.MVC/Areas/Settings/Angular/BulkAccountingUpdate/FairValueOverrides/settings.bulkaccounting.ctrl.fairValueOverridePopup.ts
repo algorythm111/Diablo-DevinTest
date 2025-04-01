@@ -47,7 +47,7 @@
                 expectedTerm: null,
                 riskFreeInterestRate: null,
                 dividendYield: null,
-                accountingStandard: null,
+                accountingStandard: AccountingStandard.FAS,
             };
         }
 
@@ -96,7 +96,7 @@
                 awardId: g.awardId,
                 asOfDate: this.newFairValueOverride.asOfDate,
                 fairValue: this.newFairValueOverride.fairValue,
-                vestingDate: this.newFairValueOverride.vestingDate,
+                vestDate: this.newFairValueOverride.vestingDate,
                 purchasePrice: this.newFairValueOverride.purchasePrice,
                 marketPrice: this.newFairValueOverride.marketPrice,
                 volatilityRate: this.newFairValueOverride.volatilityRate,

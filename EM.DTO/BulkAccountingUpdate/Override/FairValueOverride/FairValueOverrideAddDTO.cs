@@ -10,7 +10,6 @@ namespace EM.DTO.BulkAccountingUpdate.Override.FairValueOverride
     public class FairValueOverrideAddDTO 
     {
         public DateTime? AsOfDate { get; set; }
-        public long? OverrideId { get; set; }
         public long? OptionId { get; set; }
         public long? AwardId { get; set; }
         public float? FairValue { get; set; }

@@ -136,8 +136,6 @@ namespace EM.Entities.Repositories
 
             var optionIds = fairValueOverrides.Where(fairValueOverride => fairValueOverride.OptionId != null).Select(fairValueOverride => fairValueOverride.OptionId).ToList();
             var awardIds = fairValueOverrides.Where(fairValueOverride => fairValueOverride.AwardId != null).Select(fairValueOverride => fairValueOverride.AwardId).ToList();
-            var optionOverrideIds = fairValueOverrides.Where(fairValueOverride => fairValueOverride.OptionId != null).Select(fairValueOverride => fairValueOverride.OverrideId).ToList();
-            var awardOverrideIds = fairValueOverrides.Where(fairValueOverride => fairValueOverride.AwardId != null).Select(fairValueOverride => fairValueOverride.OverrideId).ToList();
             var asOfDates = fairValueOverrides.Select(fairValueOverride => fairValueOverride.AsOfDate);
 
             var existingOptionOverrides = await context.EMS_OPTION_FAIR_VALUE_DETAILS
@@ -147,20 +145,6 @@ namespace EM.Entities.Repositories
             var existingAwardOverrides = await context.EMS_RS_FAIR_VALUE_DETAILS
                 .Where(awardOveride => awardIds.Contains((long?)awardOveride.AWARDID) && asOfDates.Contains(awardOveride.ASOFDATE) && awardOveride.EMS_RS_AWARD.COMPANYID == companyId)
                 .AsExpandable().ToListAsync();
-
-            var duplicateOptionOverride = fairValueOverrides
-                .Where(fv => fv.OptionId != null)
-                .Select(fv => HasDuplicateAsOfDateOption(fv.OptionId, fv.AsOfDate, existingOptionOverrides))
-                .FirstOrDefault(res => res != null);
-
-            var duplicateAwardOverride = fairValueOverrides
-                .Where(fv => fv.AwardId != null)
-                .Select(fv => HasDuplicateAsOfDateAward(fv.AwardId, fv.AsOfDate, existingAwardOverrides))
-                .FirstOrDefault(res => res != null);
-
-            var duplicateOverride = duplicateOptionOverride ?? duplicateAwardOverride;
-
-            if (duplicateOverride != null) return duplicateOverride;
 
             var newOptionOverrides = new List<EMS_OPTION_FAIR_VALUE_DETAILS>();
             var newAwardOverrides = new List<EMS_RS_FAIR_VALUE_DETAILS>();

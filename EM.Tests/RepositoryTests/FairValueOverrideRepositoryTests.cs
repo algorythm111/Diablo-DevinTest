@@ -118,7 +118,7 @@ namespace EM.Tests.RepositoryTests
                 new FairValueOverrideAdd
                 {
                     OptionId = 1,
-                    AsOfDate = DateTime.Now,
+                    AsOfDate = DateTime.Now.Date,
                     FairValue = 1,
                     VestDate = DateTime.Now,
                     MarketPrice = 1,
@@ -135,7 +135,7 @@ namespace EM.Tests.RepositoryTests
             //Mock
             _dbContextMock.WithMockData(x => x.EMS_OPTION_FAIR_VALUE_DETAILS, new EMS_OPTION_FAIR_VALUE_DETAILS
             {
-                ASOFDATE = DateTime.Now,
+                ASOFDATE = DateTime.Now.Date,
                 FAIRVALUE = 1,
                 TRANCHEENDDATE = DateTime.Now,
                 MARKETPRICEATGRANT = 1,
@@ -183,7 +183,7 @@ namespace EM.Tests.RepositoryTests
 
         private static FairValueOverrideRepository CreateSubjectUnderTest(IOracleContext oracleContext = null, IOracleFunctions oracleFunctions = null)
         {
-            return new FairValueOverrideRepository(oracleContext, oracleFunctions);
+            return new FairValueOverrideRepository(oracleContext ?? new OracleContext(), oracleFunctions ?? new OracleFunctionsProxy());
         }
 
     }
