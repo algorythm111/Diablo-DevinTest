@@ -2285,7 +2285,6 @@ namespace EM.Entities.Repositories
             var p14 = new OracleParameter("OutUpdateCnt", OracleDbType.Int32, 1);
             p14.Direction = ParameterDirection.Output;
             var p15 = new OracleParameter("InAccountingStandard", optionOverride.AccountingStandard);
-            var p16 = new OracleParameter("InMetric", DBNull.Value);
 
             if (optionOverride.FairValue.HasValue) p4.Value = optionOverride.FairValue;
             if (optionOverride.VolatilityRate.HasValue) p5.Value = optionOverride.VolatilityRate;
@@ -2294,17 +2293,16 @@ namespace EM.Entities.Repositories
             if (optionOverride.RiskFreeInterestRate.HasValue) p8.Value = optionOverride.RiskFreeInterestRate;
             if (optionOverride.DividendRate.HasValue) p9.Value = optionOverride.DividendRate;
             if (optionOverride.TrancheEndDate.HasValue) p13.Value = optionOverride.TrancheEndDate;
-            if (optionOverride.Metric.HasValue) p16.Value = optionOverride.Metric;
 
 
             if (optionOverride.Id > 0) p1.Value = optionOverride.Id;
 
-            var parameters = new object[] { p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14, p15, p16 };
+            var parameters = new object[] { p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14, p15 };
             context.Database.ExecuteSqlCommand(
                 "BEGIN PKG_EMS_OVERRIDES.SP_SAVE_OPT_FV(InOptFVID => :InOptFVID,InGrantID => :InGrantID,InAsOfDate => :InAsOfDate,InFairValue => :InFairValue," +
                 "InVolatilityRate => :InVolatilityRate,InPricingTerm => :InPricingTerm,InMarketPriceAtGrant => :InMarketPriceAtGrant," +
                 "InRiskFreeInterestRate => :InRiskFreeInterestRate,InDividendRate => :InDividendRate,InAsFiltered => :InAsFiltered,InCompanyID => :InCompanyID," +
-                "InUserID => :InUserID, InTrancheEndDate => :InTrancheEndDate, OutUpdateCnt => :OutUpdateCnt, InAccountingStandard => :InAccountingStandard, InMetric => :InMetric);END;",
+                "InUserID => :InUserID, InTrancheEndDate => :InTrancheEndDate, OutUpdateCnt => :OutUpdateCnt, InAccountingStandard => :InAccountingStandard);END;",
                 parameters);
         }
 
@@ -2438,6 +2436,54 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
+        private ISaveResult ValidateFairValueOverrides(int companyId, List<AwardFairValueOverride> fvoOverrides)
+        {
+            var result = new SaveResult();
+
+            var performanceCycleIds = fvoOverrides
+                .Where(o => o.PerformanceCycle != null)
+                .Select(o => (decimal)o.PerformanceCycle.Id)
+                .Distinct()
+                .ToList();
+
+            var performanceMetricIds = fvoOverrides
+                .Where(o => o.PerformanceMetric != null)
+                .Select(o => (decimal)o.PerformanceMetric.Id)
+                .Distinct()
+                .ToList();
+
+            if (performanceCycleIds.Any())
+            {
+                var validPerfCycleIds = context.EMS_PERF_SCHEDULES
+                    .Where(x => x.COMPANYID == companyId && performanceCycleIds.Contains(x.PERFSCHEDULEID))
+                    .Select(x => x.PERFSCHEDULEID)
+                    .ToList();
+
+                var arePerfCycleIdsValid = performanceCycleIds.All(id => validPerfCycleIds.Contains(id));
+
+                // Add errors for each invalid PerformanceCycle ID
+                if (!arePerfCycleIdsValid)
+                    result.AddError($"Invalid Performance Cycle details in Fair value Overrides.");
+            }
+
+            if (performanceMetricIds.Any())
+            {
+                var validPerfMetricIds = context.EMS_PERF_SEGMENT_METRICS
+                    .Where(x => performanceMetricIds.Contains(x.SEGMENTMETRICID))
+                    .Select(x => x.SEGMENTMETRICID)
+                    .ToList();
+
+                var arePerfMetricIdsValid = performanceMetricIds.All(id => validPerfMetricIds.Contains(id));
+
+                // Add errors for each invalid PerformanceCycle ID
+                if (!arePerfMetricIdsValid)
+                    result.AddError($"Invalid Metric details in Fair value Overrides.");
+            }
+
+            return result;
+        }
+
+        [Trace]
         public void UpdateRSFairValueOverride(int companyId, int userId, int awardId,
             AwardFairValueOverride awardOverride)
         {
@@ -2453,7 +2499,9 @@ namespace EM.Entities.Repositories
             var p10 = new OracleParameter("InUserID", userId);
             var p11 = new OracleParameter("OutUpdateCnt", OracleDbType.Int32, 1);
             var p12 = new OracleParameter("InAccountingStandard", awardOverride.AccountingStandard);
-            var p13 = new OracleParameter("InMetric", awardOverride.Metric);
+            var p13 = new OracleParameter("InPerfScheduleId", DBNull.Value);
+            var p14 = new OracleParameter("InSegmentMetricId", DBNull.Value);
+
             p11.Direction = ParameterDirection.Output;
 
             if (awardOverride.Id > 0) p1.Value = awardOverride.Id;
@@ -2461,12 +2509,16 @@ namespace EM.Entities.Repositories
             if (awardOverride.FairMarketValue.HasValue) p5.Value = awardOverride.FairMarketValue;
             if (awardOverride.PurchasePrice.HasValue) p6.Value = awardOverride.PurchasePrice;
             if (awardOverride.TrancheDate.HasValue) p7.Value = awardOverride.TrancheDate;
+            if (awardOverride.PerformanceCycle != null && awardOverride.PerformanceCycle.Id > 0)
+                p13.Value = awardOverride.PerformanceCycle.Id;
+            if (awardOverride.PerformanceMetric != null && awardOverride.PerformanceMetric.Id > 0)
+                p14.Value = awardOverride.PerformanceMetric.Id;
 
-            var parameters = new object[] { p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13 };
+            var parameters = new object[] { p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14 };
             context.Database.ExecuteSqlCommand(
                 "BEGIN PKG_EMS_OVERRIDES.SP_SAVE_AWD_FV(InRsFVID => :InRsFVID,InAwardID => :InAwardID,InAsOfDate => :InAsOfDate,InFairValue => :InFairValue," +
                 "InFairMarketValue => :InFairMarketValue,InPurchasePrice => :InPurchasePrice,InTrancheDate => :InTrancheDate,InAsFiltered => :InAsFiltered," +
-                "InCompanyID => :InCompanyID,InUserID => :InUserID,OutUpdateCnt => :OutUpdateCnt, InAccountingStandard => :InAccountingStandard, InMetric => :InMetric);END;",
+                "InCompanyID => :InCompanyID,InUserID => :InUserID,OutUpdateCnt => :OutUpdateCnt, InAccountingStandard => :InAccountingStandard, InPerfScheduleId => :InPerfScheduleId, InSegmentMetricId => :InSegmentMetricId);END;",
                 parameters);
         }
 
@@ -5991,6 +6043,16 @@ namespace EM.Entities.Repositories
                     try
                     {
                         #region fair value overrides
+                        var fvoValidateResult = ValidateFairValueOverrides(companyId, model.FairValueOverrides);
+
+                        if (fvoValidateResult.Errors.Any())
+                        {
+                            trans.Rollback();
+                            Log.Error("Validation failed for Service Period Overrides.");
+                            result.Errors.AddRange(fvoValidateResult.Errors);
+                            return result;
+                        }
+
                         //get fair value overrides for delete
                         var existingFairValueOverrideIds = GetRSFairValueOverrideIdsForDelete(model.Id,
                             model.FairValueOverrides.Where(a => a.Id > 0).Select(a => (decimal)a.Id).ToList());
@@ -9073,7 +9135,6 @@ namespace EM.Entities.Repositories
                 item.RiskFreeInterestRate = entity.RISKFREEINTERESTRATE;
                 item.VolatilityRate = entity.VOLATILITYRATE;
                 item.TrancheEndDate = entity.TRANCHEENDDATE;
-                item.Metric = entity.METRIC;
                 if (entity.ASOFDATE != null) item.AsOfDate = entity.ASOFDATE.Value;
                 item.AccountingStandard = entity.ACCOUNTINGSTANDARD;
                 overrides.Add(item);
@@ -9094,7 +9155,11 @@ namespace EM.Entities.Repositories
         private List<AwardFairValueOverride> GetRSFairValueOverrides(int awardId)
         {
             var overrides = new List<AwardFairValueOverride>();
-            var entities = context.EMS_RS_FAIR_VALUE_DETAILS.Where(x => x.AWARDID == awardId).OrderBy(x => x.ASOFDATE).ToList();
+            var entities = context.EMS_RS_FAIR_VALUE_DETAILS.Where(x => x.AWARDID == awardId)
+                                                            .OrderBy(x => x.ASOFDATE)
+                                                            .Include(x => x.EMS_PERF_SCHEDULE)
+                                                            .Include(x => x.EMS_PERF_SEGMENT_METRIC)
+                                                            .ToList();
             foreach (var entity in entities)
             {
                 var item = new AwardFairValueOverride();
@@ -9105,7 +9170,24 @@ namespace EM.Entities.Repositories
                 item.TrancheDate = entity.TRANCHEDATE;
                 item.AsOfDate = entity.ASOFDATE;
                 item.AccountingStandard = entity.ACCOUNTINGSTANDARD;
-                item.Metric = entity.METRIC;
+                if (entity.PerfScheduleId != null && entity.EMS_PERF_SCHEDULE != null)
+                {
+                    item.PerformanceCycle = new PerformanceCycle
+                    {
+                        Id = entity.EMS_PERF_SCHEDULE.PERFSCHEDULEID.ToInt(),
+                        CycleScheduleName = entity.EMS_PERF_SCHEDULE.SCHEDULENAME
+                    };
+                }
+                if (entity.SegmentMetricId != null && entity.EMS_PERF_SEGMENT_METRIC != null)
+                {
+                    item.PerformanceMetric = new PerformanceMetric
+                    {
+                        Id = entity.EMS_PERF_SEGMENT_METRIC.SEGMENTMETRICID.ToInt(),
+                        MetricNumber = entity.EMS_PERF_SEGMENT_METRIC.UNIQUEMETRICID.ToInt(),
+                        MetricName = entity.EMS_PERF_SEGMENT_METRIC.METRICNAME,
+                        PerformanceScheduleId = entity.EMS_PERF_SEGMENT_METRIC.PERFSCHEDULEID
+                    };
+                }
                 overrides.Add(item);
             }
             return overrides;

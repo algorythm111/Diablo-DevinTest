@@ -47,6 +47,10 @@ namespace EM.Entities.Accounting.Configurations
                 HasMany(e => e.EMS_SERVICE_PERIOD_OVERRIDE)
                 .WithOptional(r => r.EMS_PERF_SCHEDULE)
                 .HasForeignKey(k => k.PerfScheduleId);
+
+            HasMany(e => e.EMS_RS_FAIR_VALUE_DETAILS)
+                .WithOptional(r => r.EMS_PERF_SCHEDULE)
+                .HasForeignKey(k => k.PerfScheduleId);
         }
     }
 }

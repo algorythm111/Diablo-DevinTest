@@ -11,5 +11,7 @@ namespace EM.BusinessLogic.Awards.Overrides
         public DateTime? TrancheDate { get; set; }
         public string AccountingStandard { get; set; }
         public decimal? Metric { get; set; }
+        public PerformanceCycle PerformanceCycle { get; set; }
+        public PerformanceMetric PerformanceMetric { get; set; }
     }
 }

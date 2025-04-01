@@ -35,8 +35,8 @@ namespace EM.Tests.RepositoryTests
             var awardIds = new long[] { 1, 2, 3 };
             var fairValues_Award = new HashSet<EMS_RS_FAIR_VALUE_DETAILS>
             {
-                new EMS_RS_FAIR_VALUE_DETAILS { AWARDID = 1, RSFVID = 1, ASOFDATE = DateTime.Now, FAIRVALUE = "300", METRIC =10, TRANCHEDATE = DateTime.Now, FAIRMARKETVALUE="0", PURCHASEPRICE="10"  },
-                new EMS_RS_FAIR_VALUE_DETAILS { AWARDID = 2, RSFVID = 2, ASOFDATE = DateTime.Now, FAIRVALUE = "400", METRIC =11, TRANCHEDATE = DateTime.Now, FAIRMARKETVALUE="0", PURCHASEPRICE="10"  }
+                new EMS_RS_FAIR_VALUE_DETAILS { AWARDID = 1, RSFVID = 1, ASOFDATE = DateTime.Now, FAIRVALUE = "300", TRANCHEDATE = DateTime.Now, FAIRMARKETVALUE="0", PURCHASEPRICE="10"  },
+                new EMS_RS_FAIR_VALUE_DETAILS { AWARDID = 2, RSFVID = 2, ASOFDATE = DateTime.Now, FAIRVALUE = "400", TRANCHEDATE = DateTime.Now, FAIRMARKETVALUE="0", PURCHASEPRICE="10"  }
             };
 
             _dbContextMock.WithMockData(awardGrant => awardGrant.EMS_RS_AWARDS, new EMS_RS_AWARD[]
@@ -53,8 +53,8 @@ namespace EM.Tests.RepositoryTests
 
             _dbContextMock.WithMockData(awardFVDetails => awardFVDetails.EMS_RS_FAIR_VALUE_DETAILS, new EMS_RS_FAIR_VALUE_DETAILS[]
             {
-                 new EMS_RS_FAIR_VALUE_DETAILS { AWARDID = 1, RSFVID = 1, ASOFDATE = DateTime.Now, FAIRVALUE = "300", METRIC =10, TRANCHEDATE = DateTime.Now  },
-                new EMS_RS_FAIR_VALUE_DETAILS { AWARDID = 2, RSFVID = 2, ASOFDATE = DateTime.Now, FAIRVALUE = "400", METRIC =11, TRANCHEDATE = DateTime.Now  }
+                 new EMS_RS_FAIR_VALUE_DETAILS { AWARDID = 1, RSFVID = 1, ASOFDATE = DateTime.Now, FAIRVALUE = "300", TRANCHEDATE = DateTime.Now  },
+                 new EMS_RS_FAIR_VALUE_DETAILS { AWARDID = 2, RSFVID = 2, ASOFDATE = DateTime.Now, FAIRVALUE = "400", TRANCHEDATE = DateTime.Now  }
             });
 
             var repository = CreateSubjectUnderTest(_dbContextMock, _oracleFunction);
@@ -78,8 +78,8 @@ namespace EM.Tests.RepositoryTests
 
             var fairValues_Options = new HashSet<EMS_OPTION_FAIR_VALUE_DETAILS>
             {
-               new EMS_OPTION_FAIR_VALUE_DETAILS { GRANTID = 4, OPTFVID = 1, ASOFDATE = DateTime.Now, FAIRVALUE = 100, METRIC = 10, TRANCHEENDDATE = DateTime.Now },
-                new EMS_OPTION_FAIR_VALUE_DETAILS { GRANTID = 5, OPTFVID = 2, ASOFDATE = DateTime.Now, FAIRVALUE = 200, METRIC = 11, TRANCHEENDDATE = DateTime.Now  }
+               new EMS_OPTION_FAIR_VALUE_DETAILS { GRANTID = 4, OPTFVID = 1, ASOFDATE = DateTime.Now, FAIRVALUE = 100, TRANCHEENDDATE = DateTime.Now },
+               new EMS_OPTION_FAIR_VALUE_DETAILS { GRANTID = 5, OPTFVID = 2, ASOFDATE = DateTime.Now, FAIRVALUE = 200, TRANCHEENDDATE = DateTime.Now  }
             };
 
             _dbContextMock.WithMockData(optionGrant => optionGrant.BS__EMS_OPTION_GRANTS, new BS__EMS_OPTION_GRANT[]
@@ -90,8 +90,8 @@ namespace EM.Tests.RepositoryTests
 
             _dbContextMock.WithMockData(optionFVDetails => optionFVDetails.EMS_OPTION_FAIR_VALUE_DETAILS, new EMS_OPTION_FAIR_VALUE_DETAILS[]
             {
-                 new EMS_OPTION_FAIR_VALUE_DETAILS { GRANTID = 4, OPTFVID = 1, ASOFDATE = DateTime.Now, FAIRVALUE = 100, METRIC = 10, TRANCHEENDDATE = DateTime.Now },
-                new EMS_OPTION_FAIR_VALUE_DETAILS { GRANTID = 5, OPTFVID = 2, ASOFDATE = DateTime.Now, FAIRVALUE = 200, METRIC = 11, TRANCHEENDDATE = DateTime.Now  }
+                 new EMS_OPTION_FAIR_VALUE_DETAILS { GRANTID = 4, OPTFVID = 1, ASOFDATE = DateTime.Now, FAIRVALUE = 100, TRANCHEENDDATE = DateTime.Now },
+                 new EMS_OPTION_FAIR_VALUE_DETAILS { GRANTID = 5, OPTFVID = 2, ASOFDATE = DateTime.Now, FAIRVALUE = 200, TRANCHEENDDATE = DateTime.Now  }
             });
 
             var repository = CreateSubjectUnderTest(_dbContextMock, _oracleFunction);
