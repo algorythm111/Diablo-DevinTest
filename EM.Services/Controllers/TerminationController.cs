@@ -127,5 +127,22 @@ namespace EM.Services.Controllers
             var result = await _terminationRepository.DeleteTerminationRuleAsync(id, SessionVars.CompanyID, ct);
             return Request.CreateResponse(result);
         }
+
+        /// <summary>
+        /// Delete the qualification.
+        /// </summary>
+        /// <param name="id"></param>
+        /// <param name="qualificationId"></param>
+        /// <param name="ct"></param>
+        /// <returns></returns>
+        [HttpDelete]
+        [Route("rules/{id:int}/{qualificationId:int}")]
+        [ResponseType(typeof(ISaveResult))]
+        [SaveResultErrorHandlerFilter]
+        public async Task<HttpResponseMessage> DeleteTerminationRule(int id, int qualificationId, CancellationToken ct)
+        {
+            var result = await _terminationRepository.DeleteQualificationAsync(id, qualificationId, SessionVars.CompanyID, ct);
+            return Request.CreateResponse(result);
+        }
     }
 }
