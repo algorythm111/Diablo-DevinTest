@@ -117,6 +117,11 @@ namespace EM.Entities.Repositories
             var grantIds = optionIds.Concat(awardIds);
             var asOfDates = forfeitureRateOverrides.Select(sp => sp.AsOfDate);
 
+            var duplicatesinSelectedRows = forfeitureRateOverrides.GroupBy(x => new { x.AsOfDate, x.VestingDate, x.AwardId }).Any(g => g.Count() > 1) ? ResultErrorFactory.GetErrorResult(ASOFDATE_ALREADY_EXISTS): null;
+
+            if (duplicatesinSelectedRows != null)
+                return duplicatesinSelectedRows;
+
             var existingForfeitureRateOverrides = await context.EMS_FORFEITURE_EXP_PERCENTAGES
                 .Where(forfeitureRateOverride => grantIds.Contains((long)forfeitureRateOverride.AWARDID) && asOfDates.Contains((DateTime)forfeitureRateOverride.ASOFDATE) && forfeitureRateOverride.COMPANYID == companyId)
                 .ToListAsync();
