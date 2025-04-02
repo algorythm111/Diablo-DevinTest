@@ -84,6 +84,7 @@ namespace settings.bulkAccountingUpdate {
                 visible: false,
                 removeFromAvailable: true
             },
+
         ];
 
         actionList: Readonly<uic.types.ICallbackAction[]> = [
@@ -133,16 +134,18 @@ namespace settings.bulkAccountingUpdate {
                         {
                             optionId: forfeitureRateOverrideRow.optionId,
                             awardId: forfeitureRateOverrideRow.awardId,
-                            forfeitureRateId: forfeitureRateOverrideRow.forfeitureRateId
+                            forfeitureRateId: forfeitureRateOverrideRow.forfeitureRateId,
+                            awardType: forfeitureRateOverrideRow.awardType,
+                            asOfDate: forfeitureRateOverrideRow.asOfDate,
+                            forfeiturePercentage: forfeitureRateOverrideRow.forfeiturePercentage,
+                            vestingDate: forfeitureRateOverrideRow.vestingDate
                         }))
                 }
             }).result.then((result) => {
-                if (result === 'Update') {
+                this.uiAlertsService.clearAlerts();
+                if (result === 'saved') {
                     this.callingDataSourcePromiseFunction(this.bulkAccountingService.getForfeitureRateOverride(this.$sessionStorage.grantIds));
                     this.uiAlertsService.success("Forfeiture Rate Overrides updated successfully");
-                }
-                else if (result === 'error') {
-                    this.uiAlertsService.danger("Forfeiture Rate override not updated");
                 }
                 else {
                     for (let warn of result.split('|')) {
@@ -163,16 +166,14 @@ namespace settings.bulkAccountingUpdate {
                     selectedRows: () => this.selectedRows.map(forfeitureRateOverrideRow => (
                         {
                             optionId: forfeitureRateOverrideRow.optionId,
-                            awardId: forfeitureRateOverrideRow.awardId
+                            awardId: forfeitureRateOverrideRow.awardId,
+                            awardType: forfeitureRateOverrideRow.awardType
                         }))
                 }
             }).result.then((result) => {
-                if (result === 'New') {
+                if (result === 'saved') {
                     this.callingDataSourcePromiseFunction(this.bulkAccountingService.getForfeitureRateOverride(this.$sessionStorage.grantIds));
                     this.uiAlertsService.success("Forfeiture Rate Overrides added successfully");
-                }
-                else if (result === 'error') {
-                    this.uiAlertsService.danger("Forfeiture Rate override not added");
                 }
                 else {
                     for (let warn of result.split('|')) {

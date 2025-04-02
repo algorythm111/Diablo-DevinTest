@@ -139,6 +139,10 @@
             return this.bulkAccountingGateway.deleteServicePeriodOverridesPromise(servicePeriodOverridesToDelete);
         }
 
+        public deleteFairValueOverrides(fairValueOverridesToDelete) {
+            return this.bulkAccountingGateway.deleteFairValueOverrides(fairValueOverridesToDelete);
+        }
+
         public deleteForfeitureRateOverridesPromise(forfeitureRateOverridesToDelete) {
             return this.bulkAccountingGateway.deleteForfeitureRateOverridesPromise(forfeitureRateOverridesToDelete);
         }

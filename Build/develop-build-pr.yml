@@ -1,0 +1,18 @@
+variables:
+- group: Common
+trigger: none
+name: $(Build.DefinitionName)_$(SprintVersion)$(rev:.r)
+jobs:
+- job: Job_1
+  displayName: Agent job 1
+  pool:
+    name: EM-Build-Agent-Pool
+  workspace: 
+    clean: all
+  steps:
+  - checkout: self
+    clean: true
+    fetchDepth: 1
+    fetchTags: false
+  - template: templates/build.yml
+...

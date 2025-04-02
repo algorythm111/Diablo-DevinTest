@@ -10,6 +10,7 @@ interface ITerminationRule {
 interface ITerminationListItem extends Omit<ITerminationRule, 'id' | 'qualifications'> {
     id: number | string;
     qualification?: Qualification;
+    terminationReasonText: string;
 }
 
 interface ITerminationRuleDetailsOptions {
@@ -100,12 +101,11 @@ interface Criteria {
     typeRange?: string;
     fromDate?: Date | string;
     toDate?: Date | string;
-    selectedItem?: string | number;
-    selectedCountry?: {
-        id: number;
+    selectedItem?: {
+        id: number | string;
         value: string;
         description: string;
-    };
+    }
     logic?: string;
 }
 

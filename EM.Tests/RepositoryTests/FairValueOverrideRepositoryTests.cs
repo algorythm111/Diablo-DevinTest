@@ -4,6 +4,7 @@ using EM.Entities.Awards;
 using EM.Entities.Equityholders;
 using EM.Entities.Repositories;
 using EM.Utilities.Extensions;
+using FluentAssertions;
 using NSubstitute;
 using System;
 using System.Collections.Generic;
@@ -104,6 +105,7 @@ namespace EM.Tests.RepositoryTests
             Assert.Contains(result, r => r.FirstName == "John" && r.LastName == "Doe" && r.FairValue == 100);
             Assert.Contains(result, r => r.FirstName == "Jane" && r.LastName == "Smith" && r.FairValue == 200);
         }
+
 
         private static FairValueOverrideRepository CreateSubjectUnderTest(IOracleContext oracleContext = null, IOracleFunctions oracleFunctions = null)
         {

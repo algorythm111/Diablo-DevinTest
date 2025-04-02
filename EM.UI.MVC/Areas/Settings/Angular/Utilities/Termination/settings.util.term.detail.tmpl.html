@@ -91,7 +91,7 @@
                                 <div class="col-md-4 form-group">
                                     <label for="valueNumber_{{$parent.$index}}_{{$index}}" class="form-label">Value</label>
                                     <input id="valueNumber_{{$parent.$index}}_{{$index}}" type="number" ng-model="row.valueNumber"
-                                           ng-keyup="$event.keyCode == 13 && ctrl.addCriteriaRow(qualification)"
+                                           ng-keyup="$event.keyCode == 13 && ctrl.addCriteriaRow(qualification)" ng-min="1" ng-max="40000" integer
                                            class="form-control input-sm" placeholder="Value" required element-modifier="inputValModifier">
                                 </div>
                                 <div class="col-md-4 form-group">
@@ -121,7 +121,7 @@
                                 <div class="col-md-4 form-group">
                                     <label for="selectedItem_{{$parent.$index}}_{{$index}}" class="form-label">Participant Defined Field</label>
                                     <select id="selectedItem_{{$parent.$index}}_{{$index}}" ng-model="row.selectedItem"
-                                            ng-options="item.value as item.description for item in ctrl.options.userCodes"
+                                            ng-options="item as item.description for item in ctrl.options.userCodes track by item.value"
                                             class="form-control input-sm" required element-modifier="inputValModifier"></select>
                                 </div>
                                 <div class="col-md-4 form-group">
@@ -144,7 +144,7 @@
                                 <div class="col-md-4 form-group">
                                     <label for="selectedItem_{{$parent.$index}}_{{$index}}" class="form-label">Grant Defined Field</label>
                                     <select id="selectedItem_{{$parent.$index}}_{{$index}}" ng-model="row.selectedItem"
-                                            ng-options="item.value as item.description for item in ctrl.options.grantCodes"
+                                            ng-options="item as item.description for item in ctrl.options.grantCodes track by item.value"
                                             class="form-control input-sm" required element-modifier="inputValModifier"></select>
                                 </div>
                                 <div class="col-md-4 form-group">
@@ -174,26 +174,9 @@
                                 </div>
                                 <div class="col-md-6 form-group">
                                     <label for="selectedItem_{{$parent.$index}}_{{$index}}" class="form-label">Country</label>
-                                    <select id="selectedItem_{{$parent.$index}}_{{$index}}" ng-model="row.selectedCountry"
+                                    <select id="selectedItem_{{$parent.$index}}_{{$index}}" ng-model="row.selectedItem"
                                             ng-options="item as item.description for item in ctrl.options.countries track by item.id"
                                             class="form-control input-sm" required element-modifier="inputValModifier"></select>
-                                </div>
-                            </div>
-                            <div ng-switch-when="awardsGranted">
-                                <div class="col-md-6 form-group">
-                                    <label for="operator_{{$parent.$index}}_{{$index}}" class="form-label">Operator</label>
-                                    <select id="operator_{{$parent.$index}}_{{$index}}" ng-model="row.operator" class="form-control input-sm"
-                                            required element-modifier="inputValModifier">
-                                        <option value="=">Is</option>
-                                        <option value="<>">Is Not</option>
-                                    </select>
-                                </div>
-                                <div class="col-md-6 form-group">
-                                    <label for="valueText_{{$parent.$index}}_{{$index}}" class="form-label">Value</label>
-                                    <input id="valueText_{{$parent.$index}}_{{$index}}" type="text" ng-model="row.valueText"
-                                           class="form-control input-sm" placeholder="Value" ng-maxlength="100" required
-                                           ng-keyup="$event.keyCode == 13 && ctrl.addCriteriaRow(qualification)"
-                                           element-modifier="inputValModifier">
                                 </div>
                             </div>
                             <div ng-switch-when="number">
@@ -209,7 +192,7 @@
                                 <div class="col-md-6 form-group">
                                     <label for="valueNumber_{{$parent.$index}}_{{$index}}" class="form-label">Value</label>
                                     <input id="valueNumber_{{$parent.$index}}_{{$index}}" type="number" ng-model="row.valueNumber"
-                                           ng-keyup="$event.keyCode == 13 && ctrl.addCriteriaRow(qualification)"
+                                           ng-keyup="$event.keyCode == 13 && ctrl.addCriteriaRow(qualification)" ng-min="1" ng-max="999999999999" integer
                                            class="form-control input-sm" placeholder="Value" required element-modifier="inputValModifier">
                                 </div>
                             </div>

@@ -416,7 +416,11 @@
                     { roundingPurpose: 'Restricted Awards Tax Payment: Withhold to Cover', roundingRule: RoundingRule.Down, roundingCategory: RoundingCategory.SharePayment, roundingResidualTreatment: RoundingResidualTreatment.Collect, displayName: 'Round Down and Collect', isDisabled: false }
                 ];
 
-                this.planRoundingRules = planRoundingRules;              
+                if (this.$localStorage.userProfileLocal.enableEnhancedTermination) {
+                    planRoundingRules.push({ roundingPurpose: 'Proration', roundingRule: RoundingRule.Standard54, roundingCategory: RoundingCategory.ShareCalculation, roundingResidualTreatment: RoundingResidualTreatment.Ignore, displayName: 'Proration', isDisabled: false })
+                }
+
+                this.planRoundingRules = planRoundingRules;
 
                 this.planDEUConfigs = [
                     { awardType: 'RSU', dividendEquivalentType: 'N/A', dividendEquivalentVestingMethod: 'Entire Schedule' },

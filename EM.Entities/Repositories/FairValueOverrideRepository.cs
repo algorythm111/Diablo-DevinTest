@@ -1,6 +1,8 @@
 ﻿using Datadog.Trace.Annotations;
 using EM.BusinessLogic.BulkAccountingUpdate.Override.FairValueOverride;
 using EM.BusinessLogic.Interfaces.Persistence;
+using EM.BusinessLogic.Interfaces.Results;
+using EM.Entities.Results;
 using LinqKit;
 using System;
 using System.Collections.Generic;
@@ -17,6 +19,8 @@ namespace EM.Entities.Repositories
     public class FairValueOverrideRepository : SessionInfoRepository, IFairValueOverrideRepository
     {
         private readonly IOracleFunctions _oracleFunction;
+        private const string AWARDTYPE_OPTION = "O";
+        private const string AWARDTYPE_RESTRICTION = "R";
 
         public FairValueOverrideRepository(IOracleContext databaseContext, IOracleFunctions oracleFunction) : base(databaseContext)
         {
@@ -86,5 +90,31 @@ namespace EM.Entities.Repositories
                     MarketPrice = (float?)fairValueOverride.Override.MARKETPRICEATGRANT
                 }).ToListAsync();
         }
+
+        /// <inheritdoc cref="IFairValueOverrideRepository.DeleteFairValueOverridesAsync"/>
+        [Trace]
+        public async Task<ISaveResult> DeleteFairValueOverridesAsync(IList<FairValueOverrideDelete> deleteFairValueOverrides, long companyId)
+        {
+            var optionFairValueOverrides = deleteFairValueOverrides.Where(x => x.GrantType.ToUpper().Equals(AWARDTYPE_OPTION)).Select(x => x.OverrideId).ToList();
+            var awardFairValueOverrides = deleteFairValueOverrides.Where(x => x.GrantType.ToUpper().Equals(AWARDTYPE_RESTRICTION)).Select(x => x.OverrideId).ToList();
+
+            var optionFairValueOverridesToDelete = await context.EMS_OPTION_FAIR_VALUE_DETAILS
+                .AsExpandable()
+                .Where(x => optionFairValueOverrides.Contains((long)x.OPTFVID) && x.BS__EMS_OPTION_GRANT.COMPANYID == companyId)
+                .ToListAsync();
+
+            context.EMS_OPTION_FAIR_VALUE_DETAILS.RemoveRange(optionFairValueOverridesToDelete);
+
+            var rsFairValueOverridesToDelete = await context.EMS_RS_FAIR_VALUE_DETAILS
+                .AsExpandable()
+                .Where(x => awardFairValueOverrides.Contains((long)x.RSFVID) && x.EMS_RS_AWARD.COMPANYID == companyId)
+                .ToListAsync();
+
+            context.EMS_RS_FAIR_VALUE_DETAILS.RemoveRange(rsFairValueOverridesToDelete);
+
+            int recordsChanged = await context.SaveChangesAsync();
+            return new SaveResult(recordsChanged);
+        }
+
     }
 }

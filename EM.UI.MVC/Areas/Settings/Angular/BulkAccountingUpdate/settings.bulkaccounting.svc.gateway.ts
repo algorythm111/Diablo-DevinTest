@@ -82,18 +82,23 @@
         }
 
         public createForfeitureRateOverrides(forfeitureRateOverrides) {
-            const forfeitureRateOverrideResource = this.gatewaySvc.createResource(this.bulkAccountingUrl + '/NotImplemented');
+            const forfeitureRateOverrideResource = this.gatewaySvc.createResource(this.bulkAccountingUrl + '/ForfeitureRateOverrides');
             return forfeitureRateOverrideResource.set(forfeitureRateOverrides).$promise;
         }
 
         public updateForfeitureRateOverrides(forfeitureRateOverrides) {
-            const forfeitureRateOverrideResource = this.gatewaySvc.createResource(this.bulkAccountingUrl + '/NotImplemented');
+            const forfeitureRateOverrideResource = this.gatewaySvc.createResource(this.bulkAccountingUrl + '/UpdateForfeitureRateOverrides');
             return forfeitureRateOverrideResource.set(forfeitureRateOverrides).$promise;
         }
 
         public deleteServicePeriodOverridesPromise(servicePeriodOverridesToDelete) {
             const deleteServicePeriodOverrideResource = this.gatewaySvc.createResourceWithParams(this.bulkAccountingUrl + '/ServicePeriodOverridesDelete');
             return deleteServicePeriodOverrideResource.save(servicePeriodOverridesToDelete).$promise;
+        }
+
+        public deleteFairValueOverrides(fairValueOverridesToDelete) {
+            const deleteFairValueOverrideResource = this.gatewaySvc.createResourceWithParams(this.bulkAccountingUrl + '/FairValueOverridesDelete');
+            return deleteFairValueOverrideResource.save(fairValueOverridesToDelete).$promise;
         }
 
         public deleteForfeitureRateOverridesPromise(forfeitureRateOverridesToDelete) {

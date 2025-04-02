@@ -2967,11 +2967,9 @@ namespace EM.Entities.Repositories
             decimal getNextNumber = 0;
             _mutex.WaitOne();
             try
-            {
-                Thread.Sleep(4000);
+            {                
                 using (OracleContext contextNextNum = new OracleContext())
                 {
-
                     using (var transactionnextNum = contextNextNum.Database.BeginTransaction())
                     {
 
@@ -5030,7 +5028,10 @@ namespace EM.Entities.Repositories
                     }
                 }
                 entity.SPECIALINSTRUCTIONSCODE = awardTranslator.TranslateSpecialInstructions(model.SpecialInstructions);
-                entity.ORIGINALSHARESGRANTED = entity.ISO422ID == null ? model.SharesGranted : model.OriginalSharesGranted;
+                if (model.TransferData == null)
+                    entity.ORIGINALSHARESGRANTED = entity.ISO422ID == null ? model.SharesGranted : model.OriginalSharesGranted;
+                else
+                    entity.ORIGINALSHARESGRANTED = 0;
                 entity.ORIGINALGRANTPRICE = model.GrantPrice;
                 entity.RETURNEXERCISESTOBROKERFLAG = model.ShowReturnExerciseToBroker ? (model.ReturnExerciseToBroker ? "Y" : "N") : "N";
                 entity.EXPENSINGSTARTDATEFLAG = planTranslator.TranslateExpenseStartType(model.ExpenseStartType);
@@ -5435,8 +5436,8 @@ namespace EM.Entities.Repositories
                     entity.PERFTREATMENTTYPEID = 0;
                     entity.SYSENTRYDATE = DateTime.Now;
                     entity.PERFAWARDTYPEID = 0;
-                    entity.ORIGINALMARKETPRICEATAWARD = model.MarketPriceAtAward;
-                    entity.ORIGINALSHARESAWARDED = model.SharesGranted;
+                    entity.ORIGINALMARKETPRICEATAWARD = model.MarketPriceAtAward;                   
+                    entity.ORIGINALSHARESAWARDED = model.TransferData != null ? 0 : model.SharesGranted;
                     entity.ORIGINALRSTYPECODE = awardCode;
                     entity.CURRENTTAXELECTION = "C"; // default to cash. can be changed in participant portal.
                     entity.PAYTAXESWITHPROCEEDS = "N"; // default. updated elsewhere
@@ -6374,7 +6375,7 @@ namespace EM.Entities.Repositories
                 award.EquityHolder.EquityHolderCompanyInfo.HireDate = entity.EquityHolder.HireDate?.Date;
                 award.EquityHolder.EquityHolderCompanyInfo.Status = translator.TranslateEquityHolderStatus(entity.EquityHolder.StatusCode ?? "A");
                 award.IsPerformanceHybridEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.PerformanceHybridModel, companyId).Enabled;
-                 award.ForfeitureMethod = accountingTranslator.TranslateForfeitureMethodFromDescription(entity.ForfeitureMethod);
+                award.ForfeitureMethod = accountingTranslator.TranslateForfeitureMethodFromDescription(entity.ForfeitureMethod);
 
                 // commenting out the Tax ID as this is not being used in the UI
                 //string taxid = context.Database.SqlQuery<string>("SELECT DECRYPT(TAXID) FROM EMS_EQUITYHOLDER WHERE EQUITYHOLDERID = :EQUITYHOLDERID", award.EquityHolder.Id).FirstOrDefault();
@@ -10820,7 +10821,7 @@ namespace EM.Entities.Repositories
         {
             var result = new KeyValuePair<string, List<string>>(award.AWARDNUMBER, new List<string>());
 
-            bool isPerformanceHybridEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.PerformanceHybridModel, companyId).Enabled;            
+            bool isPerformanceHybridEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.PerformanceHybridModel, companyId).Enabled;
 
             var banking =
                 context.EMS_RS_AWARD_BANKING.FirstOrDefault(
@@ -10877,23 +10878,51 @@ namespace EM.Entities.Repositories
 
             if (awardType == AwardType.PSUH && isPerformanceHybridEnabled)
             {
-                var vestingScheduleIds = (from de in context.EMS_DIV_EQUIVALENTS
-                                          join rs in context.EMS_RS_AWARDS on de.RSAWARDID equals rs.RSAWARDID
-                                          join seg in context.BS__EMS_VESTING_SCHED_SEGMENTS on de.VESTINGSCHEDULEID equals seg.VESTINGSCHEDULEID
-                                          where de.ISINPREVIEW == "N" && de.RSAWARDID == award.RSAWARDID
-                                          select seg.VESTINGSCHEDULEID).Distinct();
-              
+                var metric = context.EMS_PERF_SEGMENT_METRICS.Where(x => x.SEGMENTMETRICID == segmentMetricId).FirstOrDefault();
+                var perfCycleShares = metric?.PERCENTOFCYCLESHARES;
+                var totalPerformanceFactor = (decimal)0;
                 try
                 {
+                    if (metric != null)
+                    {
+                        metric.PERFFACTORCASHACCRUED = (decimal)perfCycleShares;
+                        context.SaveChanges();
+
+                        var uniqueCycleId = metric.UNIQUECYCLEID;
+
+                        var metricPerfFactors = (from rs in context.EMS_RS_AWARDS
+                                                 join ps in context.EMS_PERF_SEGMENT_METRICS
+                                                 on rs.PERFSCHEDULEID equals ps.PERFSCHEDULEID
+                                                 where rs.RSAWARDID == award.RSAWARDID && ps.UNIQUECYCLEID == uniqueCycleId
+                                                 select new
+                                                 {
+                                                     ps.PERFFACTORCASHACCRUED
+                                                 }).ToList();
+
+                        foreach (var metricPerfFactor in metricPerfFactors)
+                        {
+                            totalPerformanceFactor += (decimal)(metricPerfFactor.PERFFACTORCASHACCRUED);
+                        }
+                    }
+                    else
+                        totalPerformanceFactor = 100;
+
+                    var vestingScheduleIds = (from de in context.EMS_DIV_EQUIVALENTS
+                                              join rs in context.EMS_RS_AWARDS on de.RSAWARDID equals rs.RSAWARDID
+                                              join seg in context.BS__EMS_VESTING_SCHED_SEGMENTS on de.VESTINGSCHEDULEID equals seg.VESTINGSCHEDULEID
+                                              where de.ISINPREVIEW == "N" && de.RSAWARDID == award.RSAWARDID
+                                              select seg.VESTINGSCHEDULEID).Distinct();
+
+
                     foreach (var id in vestingScheduleIds)
                     {
                         var bankingSegment = context.BS__EMS_VESTING_SCHED_SEGMENTS.Where(x =>
                            x.BS__EMS_VESTING_SCHEDULE.VESTINGSCHEDULEID == id
                            && x.VESTDATE == vestDate).FirstOrDefault();
-                        
+
                         if (bankingSegment != null)
                         {
-                            bankingSegment.PERFORMANCEFACTOR = 100;
+                            bankingSegment.PERFORMANCEFACTOR = totalPerformanceFactor;
                             bankingSegment.LASTMODDATETIME = DateTime.Now;
                             bankingSegment.LASTMODUSERID = userId;
                             context.SaveChanges();
@@ -10903,7 +10932,7 @@ namespace EM.Entities.Repositories
                 catch (Exception ex)
                 {
                     Log.Error(ex, "Error while saving data to BS__EMS_VESTING_SCHED_SEGMENTS table.");
-                }                
+                }
             }
 
             return result;
