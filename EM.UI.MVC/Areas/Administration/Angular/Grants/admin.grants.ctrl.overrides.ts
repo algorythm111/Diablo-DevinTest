@@ -32,8 +32,8 @@
         public servicePeriodOptions = { columnDefs: [], data: [] };
         public RSFairValueGridOptions = { columnDefs: [], data: [] };
 
-        public spoFilteredMetrics: any[] = [];
-        public frFilteredMetrics: any[] = [];
+        public spoFilteredPerformanceCycles: admin.grants.PerformanceCycle[] = [];
+        public spoFilteredMetrics: admin.grants.PerformanceMetric[] = [];
 
         public fasOrIrsfExpenseRewrite = false;
         public isPerformanceHybridEnabled = false;
@@ -83,12 +83,12 @@
             return this.isPerformanceHybridEnabled && (this.grantService.grant.isHybridModel ?? false) && isHybridAwardType;
         };
 
-        public getComparableKey(override) { 
+        public getComparableKey(overrideData) { 
             return {
-                asOfDate: new Date(override.asOfDate).getTime(),
-                vestingDate: override.vestingDate ? new Date(override.vestingDate).getTime() : null,
-                performanceCycleId: override.performanceCycle?.id ?? null,
-                performanceMetricId: override.performanceMetric?.id ?? null,
+                asOfDate: new Date(overrideData.asOfDate).getTime(),
+                vestingDate: overrideData.vestingDate ? new Date(overrideData.vestingDate).getTime() : null,
+                performanceCycleId: overrideData.performanceCycle?.id ?? null,
+                performanceMetricId: overrideData.performanceMetric?.id ?? null,
             }
         }
 
@@ -358,6 +358,11 @@
             this.RSFairValueGridOptions.data = this.grantService.grant.fairValueOverrides;
         }
 
+        public updateSPOPerformanceCycles() {
+            const selectedCycles = this.grantService.perfSchedulesOverrides.filter(perfScheduleOverride => new Date(perfScheduleOverride.vestDate).getTime() === this.newServicePeriod.vestingDate?.getTime());
+            this.spoFilteredPerformanceCycles = selectedCycles ? selectedCycles : [];
+        }
+
         public updateSPOMetrics() {
             const selectedCycle = this.grantService.awardOptions.performanceSchedules.find(
                 (cycle) => cycle.id === this.newServicePeriod.performanceCycle?.id
@@ -434,6 +439,7 @@
         }
 
         private getNewServicePeriod() {
+            this.spoFilteredPerformanceCycles = [];
             this.spoFilteredMetrics = [];
             return {
                 asOfDate: null as Date,

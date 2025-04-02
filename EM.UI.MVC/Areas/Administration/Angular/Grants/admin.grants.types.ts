@@ -413,4 +413,18 @@
         Reverse = 1,
         ContinuetoExpense = 2
     }
+
+    export interface PerformanceCycle {
+        id: number,
+        cycleScheduleName: string,
+        vestDate: Date
+    }
+
+    export interface PerformanceMetric {
+        id: number,
+        metricNumber: number,
+        metricName: string,
+        performanceScheduleId: number,
+        metric: string
+    }
 }

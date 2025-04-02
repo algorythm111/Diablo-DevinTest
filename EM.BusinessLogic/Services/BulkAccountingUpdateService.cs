@@ -65,13 +65,13 @@ namespace EM.BusinessLogic.Services
 
         /// <inheritdoc cref="IBulkAccountingUpdateService.DeleteFairValueOverridesAsync"/>
         [Trace]
-        public async Task<ISaveResult> DeleteFairValueOverridesAsync(long[] overrideIds, long companyId)
+        public async Task<ISaveResult> DeleteFairValueOverridesAsync(IList<FairValueOverrideDelete> deleteFairValueOverrides, long companyId)
         {
-            return await _fairValueOverrideRepository.DeleteFairValueOverridesAsync(overrideIds, companyId);
+            return await _fairValueOverrideRepository.DeleteFairValueOverridesAsync(deleteFairValueOverrides, companyId);
         }
 
         /// <inheritdoc cref="IBulkAccountingUpdateService.CreateServiceOverridesAsync"/>
-        [Trace]
+            [Trace]
         public async Task<ISaveResult> CreateServiceOverridesAsync(IList<ServicePeriod> servicePeriodOverride, int userId, int companyId)
         {
             return await _servicePeriodOverrideRepository.CreateServiceOverridesAsync(servicePeriodOverride, userId, companyId);
@@ -82,6 +82,20 @@ namespace EM.BusinessLogic.Services
         public async Task<ISaveResult> UpdateServicePeriodOverrideAsync(IList<ServicePeriodUpdate> updateServicePeriodOverrides, long userId, long companyId)
         {
             return await _servicePeriodOverrideRepository.UpdateServiceOverridesAsync(updateServicePeriodOverrides, userId, companyId);
+        }
+
+        /// <inheritdoc cref="IBulkAccountingUpdateService.UpdateForfeitureRateOverrideAsync"/>
+        [Trace]
+        public async Task<ISaveResult> UpdateForfeitureRateOverrideAsync(IList<ForfeitureRateOverrideUpdate> updateForfeitureRateOverrides, long userId, long companyId)
+        {
+            return await _forfeitureRateOverrideRepository.UpdateForfeitureRateOverridesAsync(updateForfeitureRateOverrides, userId, companyId);
+        }
+
+        /// <inheritdoc cref="IBulkAccountingUpdateService.CreateForfeitureRateOverrideAsync"/>
+        [Trace]
+        public async Task<ISaveResult> CreateForfeitureRateOverrideAsync(IList<ForfeitureRateOverrideCreate> createForfeitureRateOverrides, long userId, long companyId)
+        {
+            return await _forfeitureRateOverrideRepository.CreateForfeitureRateOverridesAsync(createForfeitureRateOverrides, userId, companyId);
         }
 
         // Expense Override Methods

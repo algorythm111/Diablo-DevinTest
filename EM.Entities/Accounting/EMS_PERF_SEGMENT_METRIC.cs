@@ -17,7 +17,7 @@ namespace EM.Entities.Accounting
         public EMS_PERF_SEGMENT_METRIC()
         {
             EMS_RS_AWARD_BANKING = new HashSet<EMS_RS_AWARD_BANKING>();
-            EMS_SERVICE_PERIOD_OVERRIDE = new HashSet<EMS_SERVICE_PERIOD_OVERRIDE>();
+            EMS_SERVICE_PERIOD_OVERRIDES = new HashSet<EMS_SERVICE_PERIOD_OVERRIDE>();
             EMS_FORFEITURE_EXP_PERCENTAGE = new HashSet<EMS_FORFEITURE_EXP_PERCENTAGE>();
         }
 
@@ -60,7 +60,7 @@ namespace EM.Entities.Accounting
 
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<EMS_RS_AWARD_BANKING> EMS_RS_AWARD_BANKING { get; set; }
-        public virtual ICollection<EMS_SERVICE_PERIOD_OVERRIDE> EMS_SERVICE_PERIOD_OVERRIDE { get; set; }
+        public virtual ICollection<EMS_SERVICE_PERIOD_OVERRIDE> EMS_SERVICE_PERIOD_OVERRIDES { get; set; }
         public virtual ICollection<EMS_FORFEITURE_EXP_PERCENTAGE> EMS_FORFEITURE_EXP_PERCENTAGE { get; set; }
     }
 }

@@ -100,8 +100,8 @@
 
     public processPerfAwardFilters = {};
 
-    public perfSchedulesOverrides = [];
-    public vestDatesOverrides = [];
+    public perfSchedulesOverrides: admin.grants.PerformanceCycle[] = [];
+    public vestDatesOverrides: Date[] = [];
 
     // for Performance NQ Vesting (1), vest with release (2), vest with deferral (3), CPSU Payout with Release 
     public vestBeginDate = new Date("1/1/1990");
@@ -270,13 +270,18 @@
     }
 
     public getperfSchedulesOverrides(perfCycleSegments: any[]): any[] {
-        const uniquePerfScheduleIds = Array.from(new Set(perfCycleSegments.map(item => item.performanceScheduleId)));
+        const uniquePerfScheduleIds = Array.from(new Set(perfCycleSegments.map(item => ({id: item.performanceScheduleId, vestDate: item.vestDate}))));
 
         const customPerfSchedules = uniquePerfScheduleIds
-            .map((id: number) => this.awardOptions.performanceSchedules.find(x => x.id === id))
+            .map((uniquePerfSchedule: any) => { 
+                const perfSchedule = this.awardOptions.performanceSchedules.find(schedule => schedule.id === uniquePerfSchedule.id);
+                return perfSchedule ? { ...perfSchedule, vestDate: uniquePerfSchedule.vestDate}: null;
+            })
+            .filter(schedule => schedule !== null)
             .map((perfSchedule) => ({
                 id: perfSchedule.id,
                 cycleScheduleName: perfSchedule.cycleScheduleName,
+                vestDate: perfSchedule.vestDate,
             }));
 
         return customPerfSchedules;

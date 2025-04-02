@@ -1,4 +1,4 @@
-﻿namespace EM.BusinessLogic.Awards
+﻿namespace EM.BusinessLogic.Awards.Overrides
 {
     public class PerformanceCycle
     {
