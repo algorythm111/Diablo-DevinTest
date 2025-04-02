@@ -339,7 +339,10 @@ namespace EM.Entities.Repositories
             existingOverride.PRICINGTERM = (decimal?)newFairValueOverride.ExpectedTerm;
             existingOverride.RISKFREEINTERESTRATE = (decimal?)newFairValueOverride.RiskFreeInterestRate;
             existingOverride.DIVIDENDRATE = (decimal?)newFairValueOverride.DividendYield;
-            existingOverride.ACCOUNTINGSTANDARD = isFASOrIRSFFeatureEnabled ? accountingStandard : "";
+            if (isFASOrIRSFFeatureEnabled)
+            {
+                existingOverride.ACCOUNTINGSTANDARD = accountingStandard;
+            }
             existingOverride.LASTMODUSERID = userId;
         }
 
@@ -411,7 +414,10 @@ namespace EM.Entities.Repositories
             existingOverride.LASTMODUSERID = userId;
             existingOverride.LASTMODDATETIME = DateTime.Now;
             existingOverride.FAIRMARKETVALUE = newFairValueOverride.MarketPrice.ToString();
-            existingOverride.ACCOUNTINGSTANDARD = isFASOrIRSFFeatureEnabled ? accountingStandard : null;
+            if (isFASOrIRSFFeatureEnabled)
+            {
+                existingOverride.ACCOUNTINGSTANDARD = accountingStandard;
+            }
         }
 
         /// <summary>
