@@ -515,8 +515,7 @@
     </Content>
     <Content Include="Content\Styles\tda.min.css">
       <DependentUpon>tda.css</DependentUpon>
-    </Content>
-    <Content Include="Scripts\Angular\modules\uicomponents\fileUpload.js" />
+    </Content>    
     <Content Include="Scripts\Angular\modules\util\util.filter.customMulticurrency.js" />
     <Content Include="Views\Shared\_RemoteFonts.cshtml" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.hybridPerformanceCycles.ts" />
@@ -685,8 +684,7 @@
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\GrantAttribute\settings.util.grantattribute.svc.Gateway.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\GrantAttribute\settings.util.grantattribute.svc.Service.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\GrantAttribute\settings.util.grantattribute.ts" />
-    <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\dropHandler.ts" />
-    <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\fileUpload.ts" />
+    <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\dropHandler.ts" />    
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\integer.ts" />
     <Content Include="Areas\Settings\Angular\Plans\settings.plans.tmpl.retirementEligibility.html" />
     <Content Include="Areas\Settings\Angular\Utilities\RetirementEligibility\ruledetails.partials\settings.util.retirementeligibility.tmpl.qualification.html" />
