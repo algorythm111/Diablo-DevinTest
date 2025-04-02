@@ -19,7 +19,7 @@ namespace EM.Entities.Accounting
         {
             EMS_PERF_SCHEDULE_2_PLAN = new HashSet<EMS_PERF_SCHEDULE_2_PLAN>();
             EMS_PERF_SEGMENT_METRIC = new HashSet<EMS_PERF_SEGMENT_METRIC>();
-            EMS_SERVICE_PERIOD_OVERRIDE = new HashSet<EMS_SERVICE_PERIOD_OVERRIDE>();
+            EMS_SERVICE_PERIOD_OVERRIDES = new HashSet<EMS_SERVICE_PERIOD_OVERRIDE>();
             EMS_RS_FAIR_VALUE_DETAILS = new HashSet<EMS_RS_FAIR_VALUE_DETAILS>();
         }
 
@@ -68,7 +68,7 @@ namespace EM.Entities.Accounting
         public virtual ICollection<EMS_PERF_SEGMENT_METRIC> EMS_PERF_SEGMENT_METRIC { get; set; }
 
         public virtual EMS_PERFORMANCE_AWARD_TYPE EMS_PERFORMANCE_AWARD_TYPE { get; set; }
-        public virtual ICollection<EMS_SERVICE_PERIOD_OVERRIDE> EMS_SERVICE_PERIOD_OVERRIDE { get; set; }
+        public virtual ICollection<EMS_SERVICE_PERIOD_OVERRIDE> EMS_SERVICE_PERIOD_OVERRIDES { get; set; }
         public virtual ICollection<EMS_RS_FAIR_VALUE_DETAILS> EMS_RS_FAIR_VALUE_DETAILS { get; set; }
     }
 }
