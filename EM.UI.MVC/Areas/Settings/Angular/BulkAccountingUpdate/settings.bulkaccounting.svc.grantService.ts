@@ -125,6 +125,10 @@
             return this.bulkAccountingGateway.addFairValueOverrides(fairValueOverrides);
         }
 
+        public updateFairValueOverrides(fairValueOverrides) {
+            return this.bulkAccountingGateway.updateFairValueOverrides(fairValueOverrides);
+        }
+
         public createServicePeriodOverrides(servicePeriodOverrides) {
             return this.bulkAccountingGateway.createServicePeriodOverrides(servicePeriodOverrides);
         }

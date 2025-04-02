@@ -805,6 +805,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromBulkGrantInfoUpdateTOProfile());
                 config.AddProfile(new FromBulkCancellationExpenseTreatmentUpdateDTOProfile());
                 config.AddProfile(new FromFairValueOverrideAddDTOProfile());
+                config.AddProfile(new FromFairValueOverrideUpdateDTOProfile());
 
                 // connectors
                 config.AddProfile(new FromTransferJobDTOProfile());

@@ -9,12 +9,17 @@ namespace EM.BusinessLogic.BulkAccountingUpdate.Override.Validation
     /// </summary>
     public class FairValueOverrideAddValidator : AbstractValidator<IList<FairValueOverrideAdd>>
     {
+        private const string InvalidAmortizationMessage = "Invalid Accounting Standard.";
+
         public FairValueOverrideAddValidator()
         {
             RuleForEach(s => s).ChildRules(sp =>
             {
                 sp.RuleFor(p => p.AsOfDate).NotEmpty();
                 sp.RuleFor(p => p.FairValue).NotEmpty();
+                sp.RuleFor(x => x.AccountingStandard)
+                    .IsInEnum()
+                    .WithMessage(InvalidAmortizationMessage);
             });
         }
     }

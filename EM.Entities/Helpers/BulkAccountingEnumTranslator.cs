@@ -70,6 +70,20 @@ namespace EM.Entities.Helpers
         }
 
         [Trace]
+        public static AccountingStandard? TranslateAccountingStandard(string accountingStandard)
+        {
+            switch(accountingStandard)
+            {
+                case "F":
+                    return AccountingStandard.FAS;
+                case "I":
+                    return AccountingStandard.IFRS;
+                default:
+                    return null;
+            }
+        }
+
+        [Trace]
         public static string TranslateExpenseTreatment(CancellationExpenseTreatment method)
         {
             switch (method)

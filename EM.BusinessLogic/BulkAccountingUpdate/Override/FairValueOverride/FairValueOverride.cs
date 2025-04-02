@@ -1,4 +1,5 @@
 ﻿using System;
+using static EM.DTO.BulkAccountingUpdate.Enum.BulkAccountingEnum;
 
 namespace EM.BusinessLogic.BulkAccountingUpdate.Override.FairValueOverride
 {
@@ -18,26 +19,6 @@ namespace EM.BusinessLogic.BulkAccountingUpdate.Override.FairValueOverride
         public float? RiskFreeInterestRate { get; set; }
         public float? DividendYield { get; set; }
         public string AccountingStandardCode { get; set; }
-        public string AccountingStandard
-        {
-            get
-            {
-
-                var accountingStandardCode = AccountingStandardCode?.ToUpper().Trim();
-
-                if (accountingStandardCode == "F")
-                {
-                    return "FAS";
-                }
-                else if (accountingStandardCode == "I")
-                {
-                    return "IFRS";
-                }
-                else
-                {
-                    return string.Empty;
-                }
-            }
-        }
+        public AccountingStandard? AccountingStandard { get; set; }
     }
 }

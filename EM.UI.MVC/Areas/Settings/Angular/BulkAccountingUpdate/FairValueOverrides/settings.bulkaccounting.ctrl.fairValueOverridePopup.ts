@@ -47,7 +47,7 @@
                 expectedTerm: null,
                 riskFreeInterestRate: null,
                 dividendYield: null,
-                accountingStandard: AccountingStandard.FAS,
+                ...(this.fasOrIrsfExpenseRewrite && { accountingStandard: AccountingStandard.FAS }),
             };
         }
 
@@ -59,7 +59,7 @@
                 this.FormValid = [
                     this.newFairValueOverride.asOfDate,
                     this.newFairValueOverride.fairValue,
-                    this.newFairValueOverride.accountingStandard,
+                    ...(this.fasOrIrsfExpenseRewrite ? [this.newFairValueOverride.accountingStandard] : []),
                     this.newFairValueOverride.dividendYield,
                     this.newFairValueOverride.marketPrice,
                     this.newFairValueOverride.purchasePrice,
@@ -103,7 +103,25 @@
                 expectedTerm: this.newFairValueOverride.expectedTerm,
                 dividendYield: this.newFairValueOverride.dividendYield,
                 riskFreeInterestRate: this.newFairValueOverride.riskFreeInterestRate,
-                accountingStandard: this.newFairValueOverride.accountingStandard,
+                ...(this.fasOrIrsfExpenseRewrite && { accountingStandard: this.newFairValueOverride.accountingStandard }),
+            }));
+        }
+
+        updateFairValueOverrides = () => {
+            return this.selectedRows.map(g => ({
+                optionId: g.optionId,
+                awardId: g.awardId,
+                overrideId: g.overrideId,
+                asOfDate: this.newFairValueOverride.asOfDate ?? g.asOfDate,
+                fairValue: this.newFairValueOverride.fairValue ?? g.fairValue,
+                vestDate: this.newFairValueOverride.vestingDate ?? g.vestingDate,
+                purchasePrice: this.newFairValueOverride.purchasePrice ?? g.purchasePrice,
+                marketPrice: this.newFairValueOverride.marketPrice ?? g.marketPrice,
+                volatilityRate: this.newFairValueOverride.volatilityRate ?? g.volatilityRate,
+                expectedTerm: this.newFairValueOverride.expectedTerm ?? g.expectedTerm,
+                dividendYield: this.newFairValueOverride.dividendYield ?? g.dividendYield,
+                riskFreeInterestRate: this.newFairValueOverride.riskFreeInterestRate ?? g.riskFreeInterestRate,
+                ...(this.fasOrIrsfExpenseRewrite && { accountingStandard: this.newFairValueOverride.accountingStandard ?? g.accountingStandard }),
             }));
         }
 
@@ -115,7 +133,32 @@
         }
 
         processFairValueOverrideUpdate = () => {
+            let shouldAddOverride = this.shouldAddOverride();
+            if (shouldAddOverride) {
+                let fairValueOverridesToAdd = this.getUniqueOverrides(this.newFairValueOverrides());
+                this.addFairValueOverrides(fairValueOverridesToAdd);
+            }
+            else {
+                let fairValueOverridesToUpdate = this.updateFairValueOverrides();
+                this.bulkAccountingService.updateFairValueOverrides(fairValueOverridesToUpdate)
+                    .then(this.handleSuccess)
+                    .catch(this.handleError)
+                    .finally(() => this.isLoading = false);
+            }
+        }
 
+        shouldAddOverride = () => {
+            return this.selectedRows.some(fairValueOverride => !fairValueOverride.overrideId || (fairValueOverride.asOfDate !== this.newFairValueOverride.asOfDate))
+                && this.newFairValueOverride.asOfDate != null &&
+                this.newFairValueOverride.fairValue != null &&
+                this.newFairValueOverride.vestingDate != null &&
+                this.newFairValueOverride.purchasePrice != null &&
+                this.newFairValueOverride.marketPrice != null &&
+                this.newFairValueOverride.volatilityRate != null &&
+                this.newFairValueOverride.expectedTerm != null &&
+                this.newFairValueOverride.dividendYield != null &&
+                this.newFairValueOverride.riskFreeInterestRate != null &&
+                (this.fasOrIrsfExpenseRewrite ?? this.newFairValueOverride.accountingStandard != null);
         }
 
         getUniqueOverrides = (overrides) => {

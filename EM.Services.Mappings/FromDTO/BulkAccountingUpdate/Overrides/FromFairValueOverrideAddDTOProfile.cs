@@ -18,7 +18,10 @@ namespace EM.Services.Mappings.FromDTO.BulkAccountingUpdate.Overrides
         protected override void Configure()
         {
             Mapper.CreateMap<FairValueOverrideAddDTO, FairValueOverrideAdd>()
-            .ForMember(dest => dest.AccountingStandard, src => src.ResolveUsing(x => BulkAccountingEnumTranslator.MapAccountingStandard(x.AccountingStandard)));
+            .ForMember(dest => dest.AccountingStandard, src => {
+                src.PreCondition(x => !string.IsNullOrWhiteSpace(x.AccountingStandard));
+                src.ResolveUsing(x => BulkAccountingEnumTranslator.MapAccountingStandard(x.AccountingStandard));
+            });
         }
     }
 }

@@ -130,6 +130,7 @@ namespace settings.bulkAccountingUpdate {
                         {
                             awardId: fairValueOverrideRow.awardId,
                             optionId: fairValueOverrideRow.optionId,
+                            overrideId: fairValueOverrideRow.overrideId,
                             asOfDate: fairValueOverrideRow.asOfDate,
                             fairValue: fairValueOverrideRow.fairValue,
                             vestingDate: fairValueOverrideRow.vestDate,

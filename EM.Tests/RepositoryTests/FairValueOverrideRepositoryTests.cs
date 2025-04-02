@@ -1,4 +1,7 @@
 ﻿using EM.BusinessLogic.BulkAccountingUpdate.Override.FairValueOverride;
+using EM.BusinessLogic.Features.Enums;
+using EM.BusinessLogic.Features;
+using EM.BusinessLogic.Interfaces.Persistence;
 using EM.Entities;
 using EM.Entities.Accounting;
 using EM.Entities.Awards;
@@ -23,11 +26,13 @@ namespace EM.Tests.RepositoryTests
         private readonly IOracleFunctions _oracleFunction;
         private const int AAA_DEMO_COMPANY_ID = 111751;
         private const int USER_ID = 1;
+        private readonly IFeatureRepository _featureRepository;
 
         public FairValueOverrideRepositoryTests()
         {
             _dbContextMock = Substitute.For<IOracleContext>();
             _oracleFunction = Substitute.For<IOracleFunctions>();
+            _featureRepository = Substitute.For<IFeatureRepository>();
         }
 
         [Fact]
@@ -130,7 +135,7 @@ namespace EM.Tests.RepositoryTests
                     AccountingStandard = AccountingStandard.FAS
                 }
             };
-            var sut = CreateSubjectUnderTest(_dbContextMock, _oracleFunction);
+            var sut = CreateSubjectUnderTest(_dbContextMock, _oracleFunction, _featureRepository);
 
             //Mock
             _dbContextMock.WithMockData(x => x.EMS_OPTION_FAIR_VALUE_DETAILS, new EMS_OPTION_FAIR_VALUE_DETAILS
@@ -171,6 +176,8 @@ namespace EM.Tests.RepositoryTests
                     COMPANYID = AAA_DEMO_COMPANY_ID
                 }
             });
+            var isFASORIFRSFeatureEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.FAS_IFRS_EXPENSE_REWRITE, AAA_DEMO_COMPANY_ID)
+                 .Returns(new IsFeatureEnabledResult(null, true, false, null));
 
             //Act
             var fairValueOverrideAddResult = await sut.AddFairValueOverridesAsync(fairValueOverridesToCreate, AAA_DEMO_COMPANY_ID, USER_ID);
@@ -181,9 +188,9 @@ namespace EM.Tests.RepositoryTests
         }
 
 
-        private static FairValueOverrideRepository CreateSubjectUnderTest(IOracleContext oracleContext = null, IOracleFunctions oracleFunctions = null)
+        private static FairValueOverrideRepository CreateSubjectUnderTest(IOracleContext oracleContext = null, IOracleFunctions oracleFunctions = null, IFeatureRepository featureRepository = null)
         {
-            return new FairValueOverrideRepository(oracleContext ?? new OracleContext(), oracleFunctions ?? new OracleFunctionsProxy());
+            return new FairValueOverrideRepository(oracleContext ?? new OracleContext(), oracleFunctions ?? new OracleFunctionsProxy(), featureRepository);
         }
 
     }

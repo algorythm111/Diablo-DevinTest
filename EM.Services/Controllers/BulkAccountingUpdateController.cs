@@ -511,5 +511,27 @@ namespace EM.Services.Controllers
             return CreateResponseFromResult(addFairValueOverrideResult);
 
         }
+
+        /// <summary>
+        /// Updates fair values override(s) for grants of a particular company.
+        /// </summary>
+        /// <param name="fairValueOverrideUpdateDTOs"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("FairValueOverrideUpdate")]
+        [ResponseType(typeof(ISaveResult))]
+        [Trace]
+        public async Task<HttpResponseMessage> UpdateFairValueOverridesAsync([FromBody] IList<FairValueOverrideUpdateDTO> fairValueOverrideUpdateDTOs)
+        {
+            if(fairValueOverrideUpdateDTOs is null)
+                return CreateResponseFromResult(ResultErrorFactory.GetErrorResult(InvalidParam));
+
+            var updatedFairValueOverrides = Mapper.Map<IList<FairValueOverrideUpdate>>(fairValueOverrideUpdateDTOs);
+            await new FairValueOverrideUpdateValidator().ValidateAndThrowAsync(updatedFairValueOverrides);
+            var updatedFairValueOverrideResult = await _bulkAccountingUpdateService.UpdateFairValueOverridesAsync(updatedFairValueOverrides, SessionVars.CompanyID, SessionVars.UserID);
+
+            return CreateResponseFromResult(updatedFairValueOverrideResult);
+
+        }
     }
 }

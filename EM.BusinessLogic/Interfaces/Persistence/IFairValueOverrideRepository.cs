@@ -42,5 +42,14 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         /// <param name="userId"></param>
         /// <returns></returns>
         Task<ISaveResult> AddFairValueOverridesAsync(IList<FairValueOverrideAdd> fairValueOverrides, long companyId, long userId);
+
+        /// <summary>
+        /// Updates fair values override(s) in the database for grants based on a  particular company.
+        /// </summary>
+        /// <param name="fairValueOverrides"></param>
+        /// <param name="companyId"></param>
+        /// <param name="userId"></param>
+        /// <returns></returns>
+        Task<ISaveResult> UpdateFairValueOverridesAsync(IList<FairValueOverrideUpdate> fairValueOverrides, long companyId, long userId);
     }
 }
