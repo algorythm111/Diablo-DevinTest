@@ -63,7 +63,7 @@ namespace EM.Entities.Accounting.Configurations
                     .WithRequired(e => e.EMS_PERF_SEGMENT_METRIC)
                     .WillCascadeOnDelete(false);
 
-                    HasMany(e => e.EMS_SERVICE_PERIOD_OVERRIDE)
+                    HasMany(e => e.EMS_SERVICE_PERIOD_OVERRIDES)
                     .WithOptional(r => r.EMS_PERF_SEGMENT_METRIC)
                     .HasForeignKey(k => k.SegmentMetricId);
         }

@@ -100,8 +100,8 @@
 
     public processPerfAwardFilters = {};
 
-    public perfSchedulesOverrides = [];
-    public vestDatesOverrides = [];
+    public perfSchedulesOverrides: admin.grants.PerformanceCycle[] = [];
+    public vestDatesOverrides: Date[] = [];
 
     // for Performance NQ Vesting (1), vest with release (2), vest with deferral (3), CPSU Payout with Release 
     public vestBeginDate = new Date("1/1/1990");

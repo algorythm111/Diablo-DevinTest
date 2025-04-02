@@ -25,65 +25,77 @@ namespace EM.BusinessLogic.Awards.Validation
             {
                 Include(new BaseOverrideValidator());
 
-                RuleFor(x => x.MetricNumber)
-                .Must(x => x == null || (x >= 0 && x <= 99)) // Allow null or validate if within the range
-                .WithMessage("Metric Number must be between 0 and 99 if provided.");
-
-                When(x => !x.RecognizeUnamortizedExpenseStraightline, () =>
-                {
-                    RuleFor(x => x.ServicePeriodBeginDate)
-                        .LessThanOrEqualTo(x => x.ServicePeriodEndDate)
-                        .WithMessage(InvalidServiceDates);
-                });
-
                 if (isPerformanceHybridEnabled)
-                {
-                    RuleFor(x => x.VestingDate)
-                        .NotNull()
-                        .When(x => x.PerformanceCycle != null)
-                        .WithMessage(VestingDateRequiredForCycle);
-
-                    RuleFor(x => x.VestingDate)
-                        .NotNull()
-                        .When(x => x.PerformanceMetric != null)
-                        .WithMessage(VestingDateAndCycleRequiredForMetric);
-
-                    RuleFor(x => x.PerformanceCycle)
-                        .NotNull()
-                        .When(x => x.PerformanceMetric != null)
-                        .WithMessage(VestingDateAndCycleRequiredForMetric);
-
-                    DateTime grantLastVestDate = GetGrantLastVestDate(vestingSegments);
-                    RuleFor(x => x.VestingDate)
-                        .GreaterThanOrEqualTo(x => x.AsOfDate)
-                        .When(x => x.VestingDate.HasValue)
-                        .WithMessage(AsOfDateGreaterThanVestingDate);
-
-                    RuleFor(x => x.ServicePeriodBeginDate)
-                        .LessThanOrEqualTo(grantLastVestDate)
-                        .WithMessage(ServiceBeginDateGreaterThanLastVestDate);
-
-                    RuleFor(x => x.ServicePeriodEndDate)
-                        .LessThanOrEqualTo(grantLastVestDate)
-                        .WithMessage(ServiceEndDateGreaterThanLastVestDate);
-                }
+                    ApplyPerformanceHybridEnabledRules(vestingSegments);
                 else
-                {
-                    RuleFor(x => x.VestingDate)
-                        .Null()
-                        .WithMessage(VestingDateNullPerformanceHybridDisabled);
-
-                    RuleFor(x => x.PerformanceCycle)
-                        .Null()
-                        .WithMessage(PerformanceCycleNullPerformanceHybridDisabled);
-
-                    RuleFor(x => x.PerformanceMetric)
-                        .Null()
-                        .WithMessage(MetricNullPerformanceHybridDisabled);
-                }
+                    ApplyPerformanceHybridDisabledRules();
             });
         }
 
+        /// <summary>
+        /// Applies validation rules when Performance Hybrid Feature is enabled.
+        /// </summary>
+        [Trace]
+        private void ApplyPerformanceHybridEnabledRules(List<VestingScheduleSegment> vestingSegments)
+        {
+            RuleFor(x => x.VestingDate)
+                       .NotNull()
+                       .When(x => x.PerformanceCycle != null)
+                       .WithMessage(VestingDateRequiredForCycle);
+
+            RuleFor(x => x.VestingDate)
+                .NotNull()
+                .When(x => x.PerformanceMetric != null)
+                .WithMessage(VestingDateAndCycleRequiredForMetric);
+
+            RuleFor(x => x.PerformanceCycle)
+                .NotNull()
+                .When(x => x.PerformanceMetric != null)
+                .WithMessage(VestingDateAndCycleRequiredForMetric);
+
+            DateTime grantLastVestDate = GetGrantLastVestDate(vestingSegments);
+            RuleFor(x => x.VestingDate)
+                .GreaterThanOrEqualTo(x => x.AsOfDate)
+                .When(x => x.VestingDate.HasValue)
+                .WithMessage(AsOfDateGreaterThanVestingDate);
+
+            RuleFor(x => x.ServicePeriodBeginDate)
+                .LessThanOrEqualTo(grantLastVestDate)
+                .WithMessage(ServiceBeginDateGreaterThanLastVestDate);
+
+            RuleFor(x => x.ServicePeriodEndDate)
+                .LessThanOrEqualTo(grantLastVestDate)
+                .WithMessage(ServiceEndDateGreaterThanLastVestDate);
+        }
+
+        /// <summary>
+        /// Applies validation rules when Performance Hybrid Feature is disabled.
+        /// </summary>
+        private void ApplyPerformanceHybridDisabledRules()
+        {
+            When(x => !x.RecognizeUnamortizedExpenseStraightline, () =>
+            {
+                RuleFor(x => x.ServicePeriodBeginDate)
+                    .LessThanOrEqualTo(x => x.ServicePeriodEndDate)
+                    .WithMessage(InvalidServiceDates);
+            });
+
+            RuleFor(x => x.VestingDate)
+                .Null()
+                .WithMessage(VestingDateNullPerformanceHybridDisabled);
+
+            RuleFor(x => x.PerformanceCycle)
+                .Null()
+                .WithMessage(PerformanceCycleNullPerformanceHybridDisabled);
+
+            RuleFor(x => x.PerformanceMetric)
+                .Null()
+                .WithMessage(MetricNullPerformanceHybridDisabled);
+        }
+
+        /// <summary>
+        /// Gets the latest vesting date from the vesting schedule segments.
+        /// </summary>
         [Trace]
         private DateTime GetGrantLastVestDate(List<VestingScheduleSegment> vestingSegments)
         {

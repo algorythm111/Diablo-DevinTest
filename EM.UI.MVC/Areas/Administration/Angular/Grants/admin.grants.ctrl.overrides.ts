@@ -32,8 +32,8 @@
         public servicePeriodOptions = { columnDefs: [], data: [] };
         public RSFairValueGridOptions = { columnDefs: [], data: [] };
 
-        public spoFilteredPerformanceCycles: any[] = [];
-        public spoFilteredMetrics: any[] = [];
+        public spoFilteredPerformanceCycles: admin.grants.PerformanceCycle[] = [];
+        public spoFilteredMetrics: admin.grants.PerformanceMetric[] = [];
 
         public fasOrIrsfExpenseRewrite = false;
         public isPerformanceHybridEnabled = false;
@@ -83,12 +83,12 @@
             return this.isPerformanceHybridEnabled && (this.grantService.grant.isHybridModel ?? false) && isHybridAwardType;
         };
 
-        public getComparableKey(override) { 
+        public getComparableKey(overrideData) { 
             return {
-                asOfDate: new Date(override.asOfDate).getTime(),
-                vestingDate: override.vestingDate ? new Date(override.vestingDate).getTime() : null,
-                performanceCycleId: override.performanceCycle?.id ?? null,
-                performanceMetricId: override.performanceMetric?.id ?? null,
+                asOfDate: new Date(overrideData.asOfDate).getTime(),
+                vestingDate: overrideData.vestingDate ? new Date(overrideData.vestingDate).getTime() : null,
+                performanceCycleId: overrideData.performanceCycle?.id ?? null,
+                performanceMetricId: overrideData.performanceMetric?.id ?? null,
             }
         }
 
