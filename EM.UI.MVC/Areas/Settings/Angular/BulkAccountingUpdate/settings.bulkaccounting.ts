@@ -100,6 +100,7 @@
         vestingDate?: Date;
         awardId?: number;
         optionId?: number;
+        awardType?: string;
     }
 
     /** Interface for the add/update Fair value override*/

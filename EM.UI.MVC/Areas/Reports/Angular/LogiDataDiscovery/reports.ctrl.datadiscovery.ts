@@ -13,8 +13,11 @@
             this.reportService = reportSvc;
             this.reportService.isInitialized.initialized = false;
 
-            // Initialize the promises to ensure proper sequence of actions
+            // Initialize the iframe loading process
             this.initLogiDataDiscovery();
+
+            // Attach blur event listener to close menus when iframe gains focus
+            window.addEventListener("blur", this.handleBlur);
         }
 
         private initLogiDataDiscovery = (): void => {
@@ -34,7 +37,6 @@
                     this.createIframe();
                 })
                 .catch((error: any) => {
-                    // Handle any errors from the promises
                     console.error("Error loading Logi Data Discovery:", error);
                 });
         };
@@ -49,6 +51,25 @@
                     sourceContainer.appendChild(iframe);
                 }
             }
+        };
+
+        private handleBlur = (): void => {
+            setTimeout(() => {
+                if (document.activeElement?.tagName === "IFRAME") {
+                    this.closeMenus();
+                }
+            }, 100);
+        };
+
+        private closeMenus = (): void => {
+            // Find all open dropdowns and remove the 'open' class
+            let openDropdowns = document.querySelectorAll(".dropdown-menu");
+            openDropdowns.forEach(menu => {
+                let parent = menu.closest(".dropdown");
+                if (parent) {
+                    parent.classList.remove("open"); // Remove 'open' class
+                }
+            });
         };
     }
 
