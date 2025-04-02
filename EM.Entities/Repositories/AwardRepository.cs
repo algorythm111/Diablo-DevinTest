@@ -61,6 +61,9 @@ namespace EM.Entities.Repositories
         private const string AWARDTYPE_AWARD = "R";
         private readonly IGrantNumberRepository _grantNumberRepository;
         private static Mutex _mutex = new Mutex(false, "Global\\MyUniqueMutex");
+        private const string InvalidSPOMetric = "Invalid Metric entered in Service Period Overrides.";
+        private const string InvalidSPOPerformanceCycle = "Invalid Performance Cycle entered in Service Period Overrides.";
+
         public AwardRepository(
             IOracleContext databaseContext,
             IGrantDal grantDal,
@@ -2411,10 +2414,10 @@ namespace EM.Entities.Repositories
             var p9 = new OracleParameter("InUserID", userId);
             var p10 = new OracleParameter("InRecogUnAmtExpFlag",
                 spoOverride.RecognizeUnamortizedExpenseStraightline ? "Y" : "N");
-            var p11 = new OracleParameter("InVestingDate", spoOverride.VestingDate);
-            var p12 = new OracleParameter("InPerfScheduleId", DBNull.Value);
-            var p13 = new OracleParameter("InSegmentMetricId", DBNull.Value);
-            var p14 = new OracleParameter("OutUpdateCnt", OracleDbType.Int32, 1)
+            var vestingDateParam = new OracleParameter("InVestingDate", spoOverride.VestingDate);
+            var perfScheduleIdParam = new OracleParameter("InPerfScheduleId", DBNull.Value);
+            var segmentMetricIdParam = new OracleParameter("InSegmentMetricId", DBNull.Value);
+            var updateCountParam = new OracleParameter("OutUpdateCnt", OracleDbType.Int32, 1)
             {
                 Direction = ParameterDirection.Output
             };
@@ -2423,12 +2426,8 @@ namespace EM.Entities.Repositories
             {
                 p1.Value = spoOverride.Id;
             }
-            if (spoOverride.PerformanceCycle != null && spoOverride.PerformanceCycle.Id > 0)
-                p12.Value = spoOverride.PerformanceCycle.Id;
-            if (spoOverride.PerformanceMetric != null && spoOverride.PerformanceMetric.Id > 0)
-                p13.Value = spoOverride.PerformanceMetric.Id;
 
-            var parameters = new object[] { p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14 };
+            var parameters = new object[] { p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, vestingDateParam, perfScheduleIdParam, segmentMetricIdParam, updateCountParam };
 
             context.Database.ExecuteSqlCommand(
                 "BEGIN PKG_EMS_OVERRIDES.SP_SAVE_SPO(InSPOID => :InSPOID,InGrantID => :InGrantID,InAwardType => :InAwardType,InAsOfDate => :InAsOfDate,InSPBeginDate => :InSPBeginDate,InSPEndDate => :InSPEndDate,InAsFiltered => :InAsFiltered,InCompanyID => :InCompanyID,InUserID => :InUserID,InRecogUnAmtExpFlag => :InRecogUnAmtExpFlag,InVestingDate => :InVestingDate,InPerfScheduleId => :InPerfScheduleId,InSegmentMetricId => :InSegmentMetricId,OutUpdateCnt => :OutUpdateCnt);END;",
@@ -2597,9 +2596,9 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private ISaveResult ValidateServicePeriodOverrides(int companyId, List<ServicePeriodOverride> servicePeriodOverrides)
+        private List<string> ValidateServicePeriodOverrides(int companyId, List<ServicePeriodOverride> servicePeriodOverrides)
         {
-            var result = new SaveResult();
+            var result = new List<string>();
 
             var performanceCycleIds = servicePeriodOverrides
                 .Where(o => o.PerformanceCycle != null)
@@ -2620,11 +2619,11 @@ namespace EM.Entities.Repositories
                     .Select(x => x.PERFSCHEDULEID)
                     .ToList();
 
-                var arePerfCycleIdsValid = performanceCycleIds.All(id => validPerfCycleIds.Contains(id));
+                var arePerfCycleIdsValid = validPerfCycleIds.Count == performanceCycleIds.Count;
 
                 // Add errors for each invalid PerformanceCycle ID
                 if (!arePerfCycleIdsValid)
-                    result.AddError($"Invalid Performance Cycle entered in Service Period Overrides.");
+                    result.Add(InvalidSPOPerformanceCycle);
             }
 
             if (performanceMetricIds.Any())
@@ -2634,11 +2633,11 @@ namespace EM.Entities.Repositories
                     .Select(x => x.SEGMENTMETRICID)
                     .ToList();
 
-                var arePerfMetricIdsValid = performanceMetricIds.All(id => validPerfMetricIds.Contains(id));
+                var arePerfMetricIdsValid = validPerfMetricIds.Count == performanceMetricIds.Count;
 
                 // Add errors for each invalid PerformanceCycle ID
                 if (!arePerfMetricIdsValid)
-                    result.AddError($"Invalid Metric entered in Service Period Overrides.");
+                    result.Add(InvalidSPOMetric);
             }
 
             return result;
@@ -2667,10 +2666,10 @@ namespace EM.Entities.Repositories
             var p9 = new OracleParameter("InUserID", userId);
             var p10 = new OracleParameter("InRecogUnAmtExpFlag",
                 spoOverride.RecognizeUnamortizedExpenseStraightline ? "Y" : "N");
-            var p11 = new OracleParameter("InVestingDate", spoOverride.VestingDate);
-            var p12 = new OracleParameter("InPerfScheduleId", DBNull.Value);
-            var p13 = new OracleParameter("InSegmentMetricId", DBNull.Value);
-            var p14 = new OracleParameter("OutUpdateCnt", OracleDbType.Int32, 1)
+            var vestingDateParam = new OracleParameter("InVestingDate", spoOverride.VestingDate);
+            var perfScheduleIdParam = new OracleParameter("InPerfScheduleId", DBNull.Value);
+            var segmentMetricIdParam = new OracleParameter("InSegmentMetricId", DBNull.Value);
+            var updateCountParam = new OracleParameter("OutUpdateCnt", OracleDbType.Int32, 1)
             {
                 Direction = ParameterDirection.Output
             };
@@ -2679,12 +2678,12 @@ namespace EM.Entities.Repositories
                 p1.Value = spoOverride.Id;
             }
 
-            if (spoOverride.PerformanceCycle != null && spoOverride.PerformanceCycle.Id > 0)
-                p12.Value = spoOverride.PerformanceCycle.Id;
-            if (spoOverride.PerformanceMetric != null && spoOverride.PerformanceMetric.Id > 0)
-                p13.Value = spoOverride.PerformanceMetric.Id;
+            if (spoOverride.PerformanceCycle?.Id > 0)
+                perfScheduleIdParam.Value = spoOverride.PerformanceCycle.Id;
+            if (spoOverride.PerformanceMetric?.Id > 0)
+                segmentMetricIdParam.Value = spoOverride.PerformanceMetric.Id;
 
-            var parameters = new object[] { p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14 };
+            var parameters = new object[] { p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, vestingDateParam, perfScheduleIdParam, segmentMetricIdParam, updateCountParam };
 
             context.Database.ExecuteSqlCommand(
                 "BEGIN PKG_EMS_OVERRIDES.SP_SAVE_SPO(InSPOID => :InSPOID,InGrantID => :InGrantID,InAwardType => :InAwardType,InAsOfDate => :InAsOfDate,InSPBeginDate => :InSPBeginDate,InSPEndDate => :InSPEndDate,InAsFiltered => :InAsFiltered,InCompanyID => :InCompanyID,InUserID => :InUserID,InRecogUnAmtExpFlag => :InRecogUnAmtExpFlag,InVestingDate => :InVestingDate,InPerfScheduleId => :InPerfScheduleId,InSegmentMetricId => :InSegmentMetricId,OutUpdateCnt => :OutUpdateCnt);END;",
@@ -6103,11 +6102,11 @@ namespace EM.Entities.Repositories
 
                         var SPOValidateResult = ValidateServicePeriodOverrides(companyId, model.ServicePeriodOverrides);
 
-                        if (SPOValidateResult.Errors.Any())
+                        if (SPOValidateResult.Any())
                         {
                             trans.Rollback();
                             Log.Error("Validation failed for Service Period Overrides.");
-                            result.Errors.AddRange(SPOValidateResult.Errors);
+                            result.Errors.AddRange(SPOValidateResult);
                             return result;
                         }
 
@@ -7887,7 +7886,7 @@ namespace EM.Entities.Repositories
                     award.FairValueOverrides = GetRSFairValueOverrides(awardId.ToInt());
                     award.ForfeitureRateOverrides = GetForfeitureOverrides(companyId, awardId.ToInt());
                     award.ExpenseOverrides = GetRSExpenseOverrides(awardId.ToInt());
-                    award.ServicePeriodOverrides = GetRSServicePeriodOverrides(awardId.ToInt());
+                    award.ServicePeriodOverrides = GetRSServicePeriodOverrides(awardId.ToInt(), award.IsPerformanceHybridEnabled, perfAward?.IsHybridModel ?? false);
                     award.AwardProcessingDefaults = GetAwardProcessingDefaults(awardId.ToInt(), entity.PerfAwardTypeCode.ToInt());
                     award.TerminationOverrides = GetTerminationOverridesForRsAward(companyId, awardId.Value);
                     award.PlanProvisionOverride.TerminationOverrides = GetAwardTerminationSettings(awardId.ToInt(), entity.PlanId.ToInt(), award.AwardType, companyId);
@@ -9385,14 +9384,13 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private List<ServicePeriodOverride> GetRSServicePeriodOverrides(int awardId)
+        private List<ServicePeriodOverride> GetRSServicePeriodOverrides(int awardId, bool isPerformanceHybridEnabled = false, bool isHybridAward = false)
         {
             var overrides = new List<ServicePeriodOverride>();
             var entities =
                 context.EMS_SERVICE_PERIOD_OVERRIDES
                 .Where(x => x.AWARDID == awardId && x.AWARDTYPE == "R")
                 .OrderBy(x => x.ASOFDATE)
-                .Include(x => x.EMS_PERF_SCHEDULE)
                 .Include(x => x.EMS_PERF_SEGMENT_METRIC)
                 .ToList();
             foreach (var entity in entities)
@@ -9403,23 +9401,25 @@ namespace EM.Entities.Repositories
                 if (entity.SERVICEPERIODBEGINDATE != null)
                     item.ServicePeriodBeginDate = entity.SERVICEPERIODBEGINDATE.Value;
                 if (entity.SERVICEPERIODENDDATE != null) item.ServicePeriodEndDate = entity.SERVICEPERIODENDDATE.Value;
-                if (entity.VestingDate != null) item.VestingDate = entity.VestingDate.Value;
-                if (entity.MetricNumber != null) item.MetricNumber = entity.MetricNumber.Value;
-                if (entity.PerfScheduleId != null && entity.EMS_PERF_SCHEDULE != null) {
-                    item.PerformanceCycle = new PerformanceCycle
-                    {
-                        Id = entity.EMS_PERF_SCHEDULE.PERFSCHEDULEID.ToInt(),
-                        CycleScheduleName = entity.EMS_PERF_SCHEDULE.SCHEDULENAME
-                    };
-                }
-                if (entity.SegmentMetricId != null && entity.EMS_PERF_SEGMENT_METRIC != null) {
-                    item.PerformanceMetric = new PerformanceMetric
-                    {
-                        Id = entity.EMS_PERF_SEGMENT_METRIC.SEGMENTMETRICID.ToInt(),
-                        MetricNumber = entity.EMS_PERF_SEGMENT_METRIC.UNIQUEMETRICID.ToInt(),
-                        MetricName = entity.EMS_PERF_SEGMENT_METRIC.METRICNAME,
-                        PerformanceScheduleId = entity.EMS_PERF_SEGMENT_METRIC.PERFSCHEDULEID
-                    };
+                if (isPerformanceHybridEnabled && entity.VestingDate != null) item.VestingDate = entity.VestingDate.Value;
+                if (isPerformanceHybridEnabled && isHybridAward)
+                {
+                    if (entity.PerfScheduleId != null && entity.EMS_PERF_SCHEDULE != null) {
+                        item.PerformanceCycle = new PerformanceCycle
+                        {
+                            Id = entity.EMS_PERF_SCHEDULE.PERFSCHEDULEID.ToInt(),
+                            CycleScheduleName = entity.EMS_PERF_SCHEDULE.SCHEDULENAME
+                        };
+                    }
+                    if (entity.SegmentMetricId != null && entity.EMS_PERF_SEGMENT_METRIC != null) {
+                        item.PerformanceMetric = new PerformanceMetric
+                        {
+                            Id = entity.EMS_PERF_SEGMENT_METRIC.SEGMENTMETRICID.ToInt(),
+                            MetricNumber = entity.EMS_PERF_SEGMENT_METRIC.UNIQUEMETRICID.ToInt(),
+                            MetricName = entity.EMS_PERF_SEGMENT_METRIC.METRICNAME,
+                            PerformanceScheduleId = entity.EMS_PERF_SEGMENT_METRIC.PERFSCHEDULEID.ToInt()
+                        };
+                    }
                 }
                 item.AsOfDate = entity.ASOFDATE;
                 overrides.Add(item);

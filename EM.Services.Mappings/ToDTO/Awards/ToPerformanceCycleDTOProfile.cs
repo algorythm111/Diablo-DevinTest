@@ -1,7 +1,7 @@
 ﻿using AutoMapper;
-using EM.BusinessLogic.Awards;
-using EM.DTO.Awards;
 using Datadog.Trace.Annotations;
+using EM.BusinessLogic.Awards.Overrides;
+using EM.DTO.Awards;
 
 namespace EM.Services.Mappings.ToDTO.Awards
 {
