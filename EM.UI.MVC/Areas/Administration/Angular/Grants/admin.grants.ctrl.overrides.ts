@@ -32,6 +32,7 @@
         public servicePeriodOptions = { columnDefs: [], data: [] };
         public RSFairValueGridOptions = { columnDefs: [], data: [] };
 
+        public spoFilteredPerformanceCycles: any[] = [];
         public spoFilteredMetrics: any[] = [];
 
         public fasOrIrsfExpenseRewrite = false;
@@ -349,6 +350,11 @@
             this.RSFairValueGridOptions.data = this.grantService.grant.fairValueOverrides;
         }
 
+        public updateSPOPerformanceCycles() {
+            const selectedCycles = this.grantService.perfSchedulesOverrides.filter(perfScheduleOverride => new Date(perfScheduleOverride.vestDate).getTime() === this.newServicePeriod.vestingDate?.getTime());
+            this.spoFilteredPerformanceCycles = selectedCycles ? selectedCycles : [];
+        }
+
         public updateSPOMetrics() {
             const selectedCycle = this.grantService.awardOptions.performanceSchedules.find(
                 (cycle) => cycle.id === this.newServicePeriod.performanceCycle?.id
@@ -407,6 +413,7 @@
         }
 
         private getNewServicePeriod() {
+            this.spoFilteredPerformanceCycles = [];
             this.spoFilteredMetrics = [];
             return {
                 asOfDate: null as Date,

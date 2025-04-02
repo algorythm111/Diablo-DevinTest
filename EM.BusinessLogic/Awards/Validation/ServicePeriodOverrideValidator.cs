@@ -14,6 +14,11 @@ namespace EM.BusinessLogic.Awards.Validation
         private const string AsOfDateGreaterThanVestingDate = "As of Date cannot be greater than Vesting Date.";
         private const string ServiceBeginDateGreaterThanLastVestDate = "Service Begin Date cannot be greater than Last Vest Date.";
         private const string ServiceEndDateGreaterThanLastVestDate = "Service End Date cannot be greater than Last Vest Date.";
+        private const string VestingDateRequiredForCycle = "Vesting Date is required when Performance Cycle is provided.";
+        private const string VestingDateAndCycleRequiredForMetric = "Vesting Date and Performance Cycle are required when Performance Metric is provided.";
+        private const string VestingDateNullPerformanceHybridDisabled = "Vesting Date must be null when Performance Hybrid is disabled.";
+        private const string PerformanceCycleNullPerformanceHybridDisabled = "Performance Cycle must be null when Performance Hybrid is disabled.";
+        private const string MetricNullPerformanceHybridDisabled = "Metric must be null when Performance Hybrid is disabled.";
 
         public ServicePeriodOverrideValidator(List<VestingScheduleSegment> vestingSegments, bool isPerformanceHybridEnabled = false)
         {
@@ -34,6 +39,21 @@ namespace EM.BusinessLogic.Awards.Validation
 
                 if (isPerformanceHybridEnabled)
                 {
+                    RuleFor(x => x.VestingDate)
+                        .NotNull()
+                        .When(x => x.PerformanceCycle != null)
+                        .WithMessage(VestingDateRequiredForCycle);
+
+                    RuleFor(x => x.VestingDate)
+                        .NotNull()
+                        .When(x => x.PerformanceMetric != null)
+                        .WithMessage(VestingDateAndCycleRequiredForMetric);
+
+                    RuleFor(x => x.PerformanceCycle)
+                        .NotNull()
+                        .When(x => x.PerformanceMetric != null)
+                        .WithMessage(VestingDateAndCycleRequiredForMetric);
+
                     DateTime grantLastVestDate = GetGrantLastVestDate(vestingSegments);
                     RuleFor(x => x.VestingDate)
                         .GreaterThanOrEqualTo(x => x.AsOfDate)
@@ -47,6 +67,20 @@ namespace EM.BusinessLogic.Awards.Validation
                     RuleFor(x => x.ServicePeriodEndDate)
                         .LessThanOrEqualTo(grantLastVestDate)
                         .WithMessage(ServiceEndDateGreaterThanLastVestDate);
+                }
+                else
+                {
+                    RuleFor(x => x.VestingDate)
+                        .Null()
+                        .WithMessage(VestingDateNullPerformanceHybridDisabled);
+
+                    RuleFor(x => x.PerformanceCycle)
+                        .Null()
+                        .WithMessage(PerformanceCycleNullPerformanceHybridDisabled);
+
+                    RuleFor(x => x.PerformanceMetric)
+                        .Null()
+                        .WithMessage(MetricNullPerformanceHybridDisabled);
                 }
             });
         }
