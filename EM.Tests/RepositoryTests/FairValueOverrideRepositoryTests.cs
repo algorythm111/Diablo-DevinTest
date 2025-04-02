@@ -65,8 +65,10 @@ namespace EM.Tests.RepositoryTests
                 new EMS_RS_FAIR_VALUE_DETAILS { AWARDID = 2, RSFVID = 2, ASOFDATE = DateTime.Now, FAIRVALUE = "400", METRIC =11, TRANCHEDATE = DateTime.Now  }
             });
 
-            var repository = CreateSubjectUnderTest(_dbContextMock, _oracleFunction);
+            var repository = CreateSubjectUnderTest(_dbContextMock, _oracleFunction, _featureRepository);
             _oracleFunction.F_EMS_TO_NUMBER.Returns(x => x.ToDecimal());
+            var isFASORIFRSFeatureEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.FAS_IFRS_EXPENSE_REWRITE, AAA_DEMO_COMPANY_ID)
+     .Returns(new IsFeatureEnabledResult(null, true, false, null));
             // Act
             var result = await repository.GetFairValueOverridesForAwardsAsync(companyId, awardIds);
 
@@ -102,8 +104,10 @@ namespace EM.Tests.RepositoryTests
                 new EMS_OPTION_FAIR_VALUE_DETAILS { GRANTID = 5, OPTFVID = 2, ASOFDATE = DateTime.Now, FAIRVALUE = 200, METRIC = 11, TRANCHEENDDATE = DateTime.Now  }
             });
 
-            var repository = CreateSubjectUnderTest(_dbContextMock, _oracleFunction);
+            var repository = CreateSubjectUnderTest(_dbContextMock, _oracleFunction, _featureRepository);
             _oracleFunction.F_EMS_TO_NUMBER.Returns(x => x.ToDecimal());
+            var isFASORIFRSFeatureEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.FAS_IFRS_EXPENSE_REWRITE, AAA_DEMO_COMPANY_ID)
+     .Returns(new IsFeatureEnabledResult(null, true, false, null));
             // Act
             var result = await repository.GetFairValueOverridesForOptionsAsync(companyId, optionIds);
 

@@ -364,7 +364,7 @@ namespace EM.Entities.Repositories
                 PRICINGTERM = (decimal?)newFairValueOverride.ExpectedTerm,
                 RISKFREEINTERESTRATE = (decimal?)newFairValueOverride.RiskFreeInterestRate,
                 DIVIDENDRATE = (decimal?)newFairValueOverride.DividendYield,
-                ACCOUNTINGSTANDARD = isFASOrIRSFFeatureEnabled ? accountingStandard : "",
+                ACCOUNTINGSTANDARD = isFASOrIRSFFeatureEnabled ? accountingStandard : "F",
                 LASTMODUSERID = userId,
                 GRANTID = (decimal)newFairValueOverride.OptionId,
                 OPTFVID = (decimal)overrideId
@@ -431,7 +431,7 @@ namespace EM.Entities.Repositories
                 FAIRVALUE = newFairValueOverride.FairValue?.ToString(),
                 TRANCHEDATE = newFairValueOverride.VestDate,
                 PURCHASEPRICE = newFairValueOverride.PurchasePrice?.ToString(),
-                ACCOUNTINGSTANDARD = isFASOrIRSFFeatureEnabled ? accountingStandard : "",
+                ACCOUNTINGSTANDARD = isFASOrIRSFFeatureEnabled ? accountingStandard : "F",
                 FAIRMARKETVALUE = newFairValueOverride.MarketPrice?.ToString(),
                 LASTMODUSERID = userId,
                 LASTMODDATETIME = DateTime.Now,
