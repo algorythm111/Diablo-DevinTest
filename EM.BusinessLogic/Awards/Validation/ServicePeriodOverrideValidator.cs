@@ -1,5 +1,4 @@
 ﻿using Datadog.Trace.Annotations;
-using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Awards.Overrides;
 using FluentValidation;
 using System;
