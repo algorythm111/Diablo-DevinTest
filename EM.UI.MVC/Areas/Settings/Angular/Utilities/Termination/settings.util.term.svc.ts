@@ -82,27 +82,6 @@ class SettingsUtilTermService {
     private updateTerminationRule = (rule: ITerminationRule) => {
         return this.$http.put<ISaveResult>(`/em/api/termination/rules/${rule.id}`, rule).then(x => x.data);
     };
-
-    getProrationSettings = (termRuleId: number) => {
-        return this.$http.get<ProrationSettings>(`/em/api/termination/proration/${termRuleId}`)
-            .then(x => x.data);
-    };
-
-    persistProrationSettings = (prorationSettings: ProrationSettings) => {
-        return prorationSettings.id
-            ? this.updateProrationSettings(prorationSettings)
-            : this.createProrationSettings(prorationSettings);
-    };
-
-    private createProrationSettings = (prorationSettings: ProrationSettings) => {
-        return this.$http.post<ISaveResult>('/em/api/termination/proration', prorationSettings)
-            .then(x => x.data);
-    };
-
-    private updateProrationSettings = (prorationSettings: ProrationSettings) => {
-        return this.$http.put<ISaveResult>(`/em/api/termination/proration/${prorationSettings.id}`, prorationSettings)
-            .then(x => x.data);
-    };
 }
 
 angular.module("settings.util").service("settingsUtilTermService", SettingsUtilTermService);

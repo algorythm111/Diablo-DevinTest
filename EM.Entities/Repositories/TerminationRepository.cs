@@ -79,10 +79,18 @@ namespace EM.Entities.Repositories
             return await QueryTerminationRules(companyId).ToListAsync(ct);
         }
 
+
         [Trace]
         public async Task<TerminationRule> GetTerminationRuleAsync(int companyId, int terminationRuleId, CancellationToken ct = default)
         {
-            return await QueryTerminationRules(companyId, terminationRuleId).FirstOrDefaultAsync(ct);
+            var rule = await QueryTerminationRules(companyId, terminationRuleId).FirstOrDefaultAsync(ct);
+
+            if (rule != null)
+            {
+                rule.ProrationSettings = await GetProrationSettingsAsync(companyId, terminationRuleId, ct);
+            }
+
+            return rule;
         }
 
         [Trace]
@@ -176,6 +184,11 @@ namespace EM.Entities.Repositories
                 if (entity.Plans.Count == 0)
                 {
                     return ResultErrorFactory.GetErrorResult("Termination rule must be associated with a plan.");
+                }
+
+                if (model.ProrationSettings != null)
+                {
+                    await UpdateProrationSettingsAsync(model.ProrationSettings, (int)entity.TERMRULEID, userId, ct);
                 }
 
                 var recordsChanged = await context.SaveChangesAsync(ct);
@@ -331,104 +344,77 @@ namespace EM.Entities.Repositories
 
             return result;
         }
-
         [Trace]
-        public async Task<ISaveResult> SaveProrationSettingsAsync(ProrationSettings model, int companyId, int userId, CancellationToken ct)
+        private async Task UpdateProrationSettingsAsync(ProrationSettings model, int termRuleId, int userId, CancellationToken ct)
         {
             if (model == null)
-                throw new ArgumentNullException(nameof(model));
+                return;
 
-            using (var tr = context.BeginTransaction())
+            var entity = await context.EMS_TERM_RULE_PRORATION
+                .FirstOrDefaultAsync(x => x.TERMRULEID == termRuleId, ct);
+
+            if (entity == null)
             {
-                var entity = await context.EMS_TERM_RULE_PRORATION
-                    .FirstOrDefaultAsync(x => x.PRORATIONID == model.Id, ct);
-
-                if (entity == null)
+                entity = new EMS_TERM_RULE_PRORATION
                 {
-                    entity = new EMS_TERM_RULE_PRORATION
+                    TERMRULEID = termRuleId,
+                    QUALIFICATIONID = model.QualificationId > 0 ? model.QualificationId : null,
+                    SYSENTRYDATE = DateTime.UtcNow
+                };
+
+                context.EMS_TERM_RULE_PRORATION.Add(entity);
+            }
+
+            // Update main fields
+            entity.CONSTANTRATIOOF = model.ConstantProrationOf;
+            entity.USEPERFORMANCEPERIODFLAG = model.UsePerformancePeriodFlag ? "Y" : "N";
+            entity.INCLUDEENDDATEINPRORATION = model.IncludeEndDateInProrationPeriod ? "Y" : "N";
+            entity.TRANCHESPRORATE = model.TranchesToProrate;
+            entity.CREDITFORPARTIALMONTHS = model.CreditForPartialMonths ? "Y" : "N";
+            entity.CREDITFORMONTHOFSERVICEDAY = model.CreditForMonthOfServiceDay;
+            entity.HISTORICALPERIODS = model.UseHistoricalPeriods ? "Y" : "N";
+            entity.USEMINIMUMREQUIREDSERVICEPERIOD = model.UseMinimumRequiredServicePeriod ? "Y" : "N";
+            entity.MINIMUMACTIVEPERIOD = model.MinimumRequiredServicePeriod;
+            entity.MINIMUMACTIVETIMEUNIT = model.MinimumRequiredServicePeriodType;
+            entity.VESTINGONPRORATEDSHARES = model.VestingOnProratedShares;
+            entity.TERMINATIONDATEPLUSMONTHS = model.TerminationDatePlusMonths;
+            entity.USEESTIMATEDPERFORMANCERULEQUANTITYFACTOR = model.UseEstimatedPerformanceRule ? "Y" : "N";
+            entity.LASTMODDATETIME = DateTime.UtcNow;
+            entity.LASTMODUSERID = userId;
+
+            await context.SaveChangesAsync(ct);
+
+            // Update linea data if needed
+            if (model.Ratio == "Linear")
+            {
+                var linear = await context.EMS_TERM_RULE_PRORATION_LINEAR
+                    .FirstOrDefaultAsync(x => x.PRORATIONID == entity.PRORATIONID, ct);
+
+                if (linear == null)
+                {
+                    linear = new EMS_TERM_RULE_PRORATION_LINEAR
                     {
-                        TERMRULEID = model.TermRuleId > 0 ? model.TermRuleId : null,
-                        QUALIFICATIONID = model.QualificationId > 0 ? model.QualificationId : null,
-                        SYSENTRYDATE = DateTime.UtcNow
+                        PRORATIONID = entity.PRORATIONID
                     };
-
-                    context.EMS_TERM_RULE_PRORATION.Add(entity);
+                    context.EMS_TERM_RULE_PRORATION_LINEAR.Add(linear);
                 }
 
-                // Update fields
-                entity.CONSTANTRATIOOF = model.ConstantProrationOf;
-                entity.USEPERFORMANCEPERIODFLAG = model.UsePerformancePeriodFlag ? "Y" : "N";
-                entity.INCLUDEENDDATEINPRORATION = model.IncludeEndDateInProrationPeriod ? "Y" : "N";
-                entity.TRANCHESPRORATE = model.TranchesToProrate;
-                entity.CREDITFORPARTIALMONTHS = model.CreditForPartialMonths ? "Y" : "N";
-                entity.CREDITFORMONTHOFSERVICEDAY = model.CreditForMonthOfServiceDay;
-                entity.HISTORICALPERIODS = model.UseHistoricalPeriods ? "Y" : "N";
-                entity.USEMINIMUMREQUIREDSERVICEPERIOD = model.UseMinimumRequiredServicePeriod ? "Y" : "N";
-                entity.MINIMUMACTIVEPERIOD = model.MinimumRequiredServicePeriod;
-                entity.MINIMUMACTIVETIMEUNIT = model.MinimumRequiredServicePeriodType;
-                entity.VESTINGONPRORATEDSHARES = model.VestingOnProratedShares;
-                entity.TERMINATIONDATEPLUSMONTHS = model.TerminationDatePlusMonths;
-                entity.USEESTIMATEDPERFORMANCERULEQUANTITYFACTOR = model.UseEstimatedPerformanceRule ? "Y" : "N";
+                linear.NUMERATORROUNDING = model.NumeratorRounding;
+                linear.NUMERATORSTARTDATE = model.NumeratorStartDate;
+                linear.NUMERATORSTARTDATETYPE = model.NumeratorStartDateType;
+                linear.NUMERATORENDDATE = model.NumeratorEndDateType;
+                linear.DENOMINATORROUNDING = model.DenominatorRounding;
+                linear.DENOMINATORSTARTDATE = model.DenominatorStartDate;
+                linear.DENOMINATORSTARTDATETYPE = model.DenominatorStartDateType;
+                linear.DENOMINATORENDDATE = model.DenominatorEndDate;
+                linear.DENOMINATORENDDATETYPE = model.DenominatorEndDateType;
 
-                entity.LASTMODDATETIME = DateTime.UtcNow;
-                entity.LASTMODUSERID = userId;
-
-                //var recordsChanged = await context.SaveChangesAsync(ct);
-                //tr.Commit();
-
-                //return new SaveResult(recordsChanged, (int)entity.PRORATIONID);
-
-                try
-                {
-                    var recordsChanged = await context.SaveChangesAsync(ct);
-
-                    if (model.Ratio == "Linear")
-                    {
-                        var linear = await context.EMS_TERM_RULE_PRORATION_LINEAR
-                            .FirstOrDefaultAsync(x => x.PRORATIONID == entity.PRORATIONID, ct);
-
-                        if (linear == null)
-                        {
-                            linear = new EMS_TERM_RULE_PRORATION_LINEAR
-                            {
-                                PRORATIONID = entity.PRORATIONID
-                            };
-                            context.EMS_TERM_RULE_PRORATION_LINEAR.Add(linear);
-                        }
-
-                        linear.NUMERATORROUNDING = model.NumeratorRounding;
-                        linear.NUMERATORSTARTDATE = model.NumeratorStartDate;
-                        linear.NUMERATORSTARTDATETYPE = model.NumeratorStartDateType;
-                        linear.NUMERATORENDDATE = model.NumeratorEndDateType;
-                        linear.DENOMINATORROUNDING = model.DenominatorRounding;
-                        linear.DENOMINATORSTARTDATE = model.DenominatorStartDate;
-                        linear.DENOMINATORSTARTDATETYPE = model.DenominatorStartDateType;
-                        linear.DENOMINATORENDDATE = model.DenominatorEndDate;
-                        linear.DENOMINATORENDDATETYPE = model.DenominatorEndDateType;
-
-                        recordsChanged += await context.SaveChangesAsync(ct);
-                    }
-
-                    tr.Commit();
-                    return new SaveResult(recordsChanged, (int)entity.PRORATIONID);
-                }
-                catch (DbEntityValidationException ex)
-                {
-                    foreach (var failure in ex.EntityValidationErrors)
-                    {
-                        Debug.WriteLine($"Entity of type {failure.Entry.Entity.GetType()} in state {failure.Entry.State} has validation errors:");
-                        foreach (var error in failure.ValidationErrors)
-                        {
-                            Debug.WriteLine($"- Property: {error.PropertyName}, Error: {error.ErrorMessage}");
-                        }
-                    }
-                    throw; // rethrow or return error result
-                }
+                await context.SaveChangesAsync(ct);
             }
         }
 
         [Trace]
-        public async Task<ProrationSettings> GetProrationSettingsAsync(int companyId, int termRuleId, CancellationToken ct = default)
+        private async Task<ProrationSettings> GetProrationSettingsAsync(int companyId, int termRuleId, CancellationToken ct = default)
         {
             var entity = await context.EMS_TERM_RULE_PRORATION
                 .AsNoTracking()
@@ -437,7 +423,7 @@ namespace EM.Entities.Repositories
             if (entity == null)
                 return null;
 
-            // Determine if it's Linear (ConstantProrationOf is null)
+            // Determine if it's Linear
             bool isLinear = entity.CONSTANTRATIOOF == null;
 
             // Initialize the result object

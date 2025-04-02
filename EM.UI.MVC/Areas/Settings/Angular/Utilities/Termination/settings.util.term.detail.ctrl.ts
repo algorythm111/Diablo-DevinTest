@@ -35,8 +35,6 @@
 
         public options: ITerminationRuleOptions;
 
-        private prorationSettings: ProrationSettings = null; // TODO move to qualifications
-
         static readonly $inject = [
             "$timeout",
             "$scope",
@@ -181,12 +179,12 @@
                 keyboard: false,
                 size: 'proration', //'xl-auto',
                 resolve: {
-                    termRuleId: () => this.termRule?.id
+                    prorationSettings: () => this.termRule.prorationSettings
                 },
             });
 
             instance.result.then((result: ProrationSettings) => {
-                this.prorationSettings = result;
+                this.termRule.prorationSettings = result;
             });
         };
 

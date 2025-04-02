@@ -5,6 +5,7 @@ interface ITerminationRule {
     terminationReason: LookupValue;
     awardTypes: string[];
     terminationAction: string;
+    prorationSettings?: ProrationSettings;
 }
 
 interface ITerminationListItem extends Omit<ITerminationRule, 'id' | 'qualifications'> {

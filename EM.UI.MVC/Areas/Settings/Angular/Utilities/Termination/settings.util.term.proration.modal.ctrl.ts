@@ -50,7 +50,7 @@
             "$scope",
             "uiAlertsService",
             "settingsUtilTermService",
-            "termRuleId",
+            "prorationSettings"
         ];
 
         private readonly trancheMapping: Record<TranchesToProrateType, string> = {
@@ -65,8 +65,12 @@
             private readonly $scope: ng.IScope,
             private readonly uiAlertsService: uic.UiAlertsService,
             private readonly settingsUtilTermService: SettingsUtilTermService,
-            private readonly termRuleId: number
-        ) {}
+            prorationSettings: ProrationSettings
+        ) {
+            if (prorationSettings) {
+                this.prorationSettings = this.mapProrationSettingsFromApi(prorationSettings);
+            }
+        }
 
         get accelerateVestingToTermDateNotSelected(): boolean {
             return this.prorationSettings.vestingOnProratedShares !== 'B';
@@ -85,18 +89,6 @@
         }
 
         $onInit = () => {
-            if (this.termRuleId) {
-                this.settingsUtilTermService.getProrationSettings(this.termRuleId)
-                    .then(data => {
-                        if (data) {
-                            this.prorationSettings = this.mapProrationSettingsFromApi(data);
-                        }
-                    })
-                    .catch(error => {
-                        this.uiAlertsService.createErrorAlert(error);
-                    });
-            }
-
             this.$scope.$watchCollection(() => this.prorationSettings,
                 this.onProrationSettingsChange.bind(this)
             );
@@ -118,23 +110,9 @@
                 return;
             }
 
-            this.uiAlertsService.createSavingAlert();
-
             const payload = this.mapProrationSettingsForSave(this.prorationSettings);
 
-            this.settingsUtilTermService.persistProrationSettings(payload)
-                .then(response => {
-                    if (!response.successful) {
-                        throw response;
-                    }
-
-                    this.uiAlertsService.createSavedAlert();
-                    this.$uibModalInstance.close(response);
-                })
-                .catch(error => {
-                    this.uiAlertsService.clearAlerts();
-                    this.uiAlertsService.createErrorAlert(error);
-                });
+            this.$uibModalInstance.close(payload);
         };
 
         /**
@@ -195,7 +173,6 @@
                 ...settings,
                 tranchesToProrate: this.trancheMapping[settings.tranchesToProrate],
                 minimumRequiredServicePeriodType: this.unitMapping[settings.minimumRequiredServicePeriodType],
-                termRuleId: this.termRuleId,
                 numerator: {
                     rounding: settings.numerator.rounding ?? null,
                     startDate: this.eventMapping[settings.numerator.startDate],
