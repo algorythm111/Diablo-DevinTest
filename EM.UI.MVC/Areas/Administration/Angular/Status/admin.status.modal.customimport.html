@@ -62,7 +62,7 @@
     </treasure-overlay-spinner>
 </div>
 <div class="modal-footer">
-    <button class="btn btn-primary" type="button" ng-click="ctrl.ok()" ng-disabled="!ctrl.loadedFile || (!ctrl.selectedActionType && ctrl.selectedFile.cImpLayoutId)">
+    <button class="btn btn-primary" type="button" ng-click="ctrl.ok()" ng-disabled="!ctrl.loadedFile || !ctrl.selectedFile|| (!ctrl.selectedActionType && ctrl.selectedFile.cImpLayoutId)">
         Import
     </button>
     <button class="btn btn-secondary" type="button" ng-click="ctrl.cancel()">
