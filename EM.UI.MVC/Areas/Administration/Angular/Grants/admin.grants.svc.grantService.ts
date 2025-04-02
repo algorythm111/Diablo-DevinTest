@@ -270,13 +270,18 @@
     }
 
     public getperfSchedulesOverrides(perfCycleSegments: any[]): any[] {
-        const uniquePerfScheduleIds = Array.from(new Set(perfCycleSegments.map(item => item.performanceScheduleId)));
+        const uniquePerfScheduleIds = Array.from(new Set(perfCycleSegments.map(item => ({id: item.performanceScheduleId, vestDate: item.vestDate}))));
 
         const customPerfSchedules = uniquePerfScheduleIds
-            .map((id: number) => this.awardOptions.performanceSchedules.find(x => x.id === id))
+            .map((uniquePerfSchedule: any) => { 
+                const perfSchedule = this.awardOptions.performanceSchedules.find(schedule => schedule.id === uniquePerfSchedule.id);
+                return perfSchedule ? { ...perfSchedule, vestDate: uniquePerfSchedule.vestDate}: null;
+            })
+            .filter(schedule => schedule !== null)
             .map((perfSchedule) => ({
                 id: perfSchedule.id,
                 cycleScheduleName: perfSchedule.cycleScheduleName,
+                vestDate: perfSchedule.vestDate,
             }));
 
         return customPerfSchedules;
