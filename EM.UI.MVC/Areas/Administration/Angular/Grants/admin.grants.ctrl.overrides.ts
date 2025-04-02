@@ -33,8 +33,9 @@
         public RSFairValueGridOptions = { columnDefs: [], data: [] };
 
         public spoFilteredPerformanceCycles: admin.grants.PerformanceCycle[] = [];
+        public fvoFilteredPerformanceCycles: admin.grants.PerformanceCycle[] = [];
         public spoFilteredMetrics: admin.grants.PerformanceMetric[] = [];
-        public fvoFilteredMetrics: any[] = [];
+        public fvoFilteredMetrics: admin.grants.PerformanceMetric[] = [];
 
         public fasOrIrsfExpenseRewrite = false;
         public isPerformanceHybridEnabled = false;
@@ -366,7 +367,10 @@
                 }));
             this.fvoFilteredMetrics = selectedCycle ? selectedCycleMetricSegments : [];
         }
-
+        public updateFVOPerformanceCycles() {
+            const selectedCycles = this.grantService.perfSchedulesOverrides.filter(perfScheduleOverride => new Date(perfScheduleOverride.vestDate).getTime() === this.newFairValueForRS.trancheDate?.getTime());
+            this.fvoFilteredPerformanceCycles = selectedCycles ? selectedCycles : [];
+        }
         public updateSPOPerformanceCycles() {
             const selectedCycles = this.grantService.perfSchedulesOverrides.filter(perfScheduleOverride => new Date(perfScheduleOverride.vestDate).getTime() === this.newServicePeriod.vestingDate?.getTime());
             this.spoFilteredPerformanceCycles = selectedCycles ? selectedCycles : [];
@@ -445,6 +449,7 @@
         }
 
         private getNewFairValueForRS() {
+           this.fvoFilteredPerformanceCycles = [];
            this.fvoFilteredMetrics = [];
             return {
                 asOfDate: null as Date,

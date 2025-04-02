@@ -462,6 +462,7 @@
                                             {{ctrl.vestingDateLabel  | uppercase}}
                                         </label>
                                         <select ng-model="ctrl.newFairValueForRS.trancheDate" class="form-control input-sm" id="fvoAwardTrancheDate" name="fvoAwardTrancheDate"
+                                                ng-change="ctrl.updateFVOPerformanceCycles()"
                                                 ng-options="vestDate as (vestDate | date:'MM-dd-yyyy') for vestDate in ctrl.grantService.vestDatesOverrides track by vestDate.getTime()">
                                             <option value=""></option>
                                         </select>
@@ -474,7 +475,8 @@
                                         <label class="control-label" for="fvoPerfCycle">PERFORMANCE CYCLE</label>
                                         <select ng-model="ctrl.newFairValueForRS.performanceCycle" class="form-control input-sm" id="fvoPerfCycleId" name="fvoPerfCycleId"
                                                 ng-change="ctrl.updateRS_FVOMetrics()"
-                                                ng-options="cycle as cycle.cycleScheduleName for cycle in ctrl.grantService.perfSchedulesOverrides track by cycle.id">
+                                                ng-options="cycle as cycle.cycleScheduleName for cycle in ctrl.fvoFilteredPerformanceCycles track by cycle.id"
+                                                ng-disabled="ctrl.fvoFilteredPerformanceCycles.length == 0">
                                             <option value=""></option>
                                         </select>
                                     </div>

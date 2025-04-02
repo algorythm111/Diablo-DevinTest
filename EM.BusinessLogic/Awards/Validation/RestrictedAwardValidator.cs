@@ -39,12 +39,12 @@ namespace EM.BusinessLogic.Awards.Validation
         }
 
         [Trace]
-        private bool HaveUniqueFairValueOverrides(List<AwardFairValueOverride> servicePeriodOverrides)
+        private bool HaveUniqueFairValueOverrides(List<AwardFairValueOverride> fairValueOverrides)
         {
-            if (servicePeriodOverrides == null || !servicePeriodOverrides.Any())
+            if (fairValueOverrides == null || !fairValueOverrides.Any())
                 return true;
 
-            bool hasDuplicateRecords = servicePeriodOverrides
+            bool hasDuplicateRecords = fairValueOverrides
                 .GroupBy(o => new
                 {
                     o.AsOfDate,
