@@ -119,7 +119,6 @@ namespace admin.status {
             fileTypesPromise.then((result) => {
                 this.fileTypes = result.value;
                 this.selectedFile = null;
-                this.initialized = true;
                 this.protocol = this.$location.protocol();
                 this.host = this.$location.host();
                 this.cImpLayoutEditModalTemplate = this.protocol + "://" + this.host + "/em/Areas/Administration/Angular/Status/admin.status.modal.modifycimplayout.html";
