@@ -180,11 +180,11 @@ namespace EM.Entities.Repositories
             var overrideIds = fairValueOverrides.Select(s => s.OverrideId);
 
             var optionOverrideEntities = await context.EMS_OPTION_FAIR_VALUE_DETAILS
-                .Where(s => overrideIds.Contains((long)s.OPTFVID))
+                .Where(s => overrideIds.Contains((long)s.OPTFVID)).AsExpandable()
                 .ToListAsync();
             
             var awardOverrideEntities = await context.EMS_RS_FAIR_VALUE_DETAILS
-                .Where(s => overrideIds.Contains((long)s.RSFVID))
+                .Where(s => overrideIds.Contains((long)s.RSFVID)).AsExpandable()
                 .ToListAsync();
 
             var duplicateOptionOverride = fairValueOverrides

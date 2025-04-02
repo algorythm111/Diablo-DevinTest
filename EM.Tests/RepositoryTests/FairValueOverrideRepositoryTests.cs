@@ -191,8 +191,82 @@ namespace EM.Tests.RepositoryTests
             fairValueOverrideAddResult.Errors.Count.Should().Be(0);
         }
 
+        [Fact]
+        public async Task UpdateFairValueOverrideAsync_Test()
+        {
+            //Arrange
+            var fairValueOverridesToUpdate = new List<FairValueOverrideUpdate>
+            {
+                new FairValueOverrideUpdate
+                {
+                    OverrideId = 1,
+                    OptionId = 1,
+                    AsOfDate = DateTime.Now.Date,
+                    FairValue = 1,
+                    VestDate = DateTime.Now,
+                    MarketPrice = 1,
+                    PurchasePrice = 1,
+                    VolatilityRate = 1,
+                    ExpectedTerm = 1,
+                    RiskFreeInterestRate = 1,
+                    DividendYield = 1,
+                    AccountingStandard = AccountingStandard.FAS
+                }
+            };
 
-        private static FairValueOverrideRepository CreateSubjectUnderTest(IOracleContext oracleContext = null, IOracleFunctions oracleFunctions = null, IFeatureRepository featureRepository = null)
+            var sut = CreateSubjectUnderTest(_dbContextMock, _oracleFunction, _featureRepository);
+
+            //Mock
+            _dbContextMock.WithMockData(x => x.EMS_OPTION_FAIR_VALUE_DETAILS, new EMS_OPTION_FAIR_VALUE_DETAILS
+            {
+                ASOFDATE = DateTime.Now.Date,
+                FAIRVALUE = 1,
+                TRANCHEENDDATE = DateTime.Now,
+                MARKETPRICEATGRANT = 1,
+                PRICINGTERM = 1,
+                VOLATILITYRATE = 1,
+                RISKFREEINTERESTRATE = 1,
+                DIVIDENDRATE = 1,
+                ACCOUNTINGSTANDARD = "FAS",
+                LASTMODDATETIME = DateTime.Now,
+                GRANTID = 1,
+                OPTFVID = 1,
+                LASTMODUSERID = USER_ID,
+                BS__EMS_OPTION_GRANT = new BS__EMS_OPTION_GRANT
+                {
+                    COMPANYID = AAA_DEMO_COMPANY_ID
+                }
+            });
+
+            _dbContextMock.WithMockData(x => x.EMS_RS_FAIR_VALUE_DETAILS, new EMS_RS_FAIR_VALUE_DETAILS
+            {
+                ASOFDATE = DateTime.Now,
+                FAIRVALUE = "1",
+                ACCOUNTINGSTANDARD = "FAS",
+                FAIRMARKETVALUE = "1",
+                LASTMODDATETIME = DateTime.Now,
+                LASTMODUSERID = USER_ID,
+                PURCHASEPRICE = "1",
+                RSFVID = 1,
+                AWARDID = 1,
+                TRANCHEDATE = DateTime.Now,
+                EMS_RS_AWARD = new EMS_RS_AWARD
+                {
+                    COMPANYID = AAA_DEMO_COMPANY_ID
+                }
+            });
+            var isFASORIFRSFeatureEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.FAS_IFRS_EXPENSE_REWRITE, AAA_DEMO_COMPANY_ID)
+                 .Returns(new IsFeatureEnabledResult(null, true, false, null));
+
+            //Act
+            var fairValueOverrideAddResult = await sut.UpdateFairValueOverridesAsync(fairValueOverridesToUpdate, AAA_DEMO_COMPANY_ID, USER_ID);
+
+            //Assert
+            fairValueOverrideAddResult.Should().NotBeNull();
+            fairValueOverrideAddResult.Errors.Count.Should().Be(0);
+        }
+
+            private static FairValueOverrideRepository CreateSubjectUnderTest(IOracleContext oracleContext = null, IOracleFunctions oracleFunctions = null, IFeatureRepository featureRepository = null)
         {
             return new FairValueOverrideRepository(oracleContext ?? new OracleContext(), oracleFunctions ?? new OracleFunctionsProxy(), featureRepository);
         }

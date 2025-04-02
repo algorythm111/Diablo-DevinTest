@@ -291,6 +291,41 @@ namespace EM.Tests.APIControllerTests
             fairValueOverrideResult.Successful.Should().BeTrue();
             fairValueOverrideResult.Errors.Count.Should().Be(0);
         }
+        
+        [Trait("TestCategory", "IntegrationTest")]
+        [Fact]
+        public async Task UpdateFairValueOverrideAsync_Test()
+        {
+            //Arrange
+            var sut = GenerateBulkAccountingUpdateController();
+            var fairValueOverrideUpdateDTO = new List<FairValueOverrideUpdateDTO>
+            {
+                new FairValueOverrideUpdateDTO
+                {
+                    OverrideId = 1,
+                    AsOfDate= DateTime.Now,
+                    FairValue = 1,
+                    VestDate = DateTime.Now,
+                    MarketPrice = 1,
+                    PurchasePrice = 1,
+                    VolatilityRate = 1,
+                    ExpectedTerm = 1,
+                    RiskFreeInterestRate = 1,
+                    DividendYield = 1,
+                    AccountingStandard = "FAS"
+                }
+            };
+
+            //Act
+            var fairValueOverrideUpdateResponse = await sut.UpdateFairValueOverridesAsync(fairValueOverrideUpdateDTO);
+
+            //Assert
+            var fairValueOverrideUpdateResult = JsonConvert.DeserializeObject<SaveResult>(await fairValueOverrideUpdateResponse.Content.ReadAsStringAsync());
+
+            fairValueOverrideUpdateResult.Should().NotBeNull();
+            fairValueOverrideUpdateResult.Successful.Should().BeTrue();
+            fairValueOverrideUpdateResult.Errors.Count.Should().Be(0);
+        }
 
         [Trait("TestCategory", "IntegrationTest")]
         [Fact]
