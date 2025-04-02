@@ -15,10 +15,19 @@
 
             var currentFileExtension;
             var mostRecentValidFile;
-        
+
             var vm = this;
             vm.fileBuffer = null;
             vm.fileMessage = "No file chosen";
+
+            vm.getAcceptString = function () {
+                if (vm.acceptedTypes && vm.acceptedTypes.length > 0) {
+                    return vm.acceptedTypes.map(function (type) {
+                        return '.' + type;
+                    }).join(',');
+                }
+                return '';
+            };
 
             $scope.$on('fileLoaded', function (event, args) {
 

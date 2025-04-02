@@ -13,7 +13,7 @@
         me.fileTypes = [];
         me.selectedFileType = {};
         me.loadedFile = {};
-
+        me.acceptedFileTypes = ['xls', 'xlsx', 'csv', 'psv', 'txt'];
         var fileTypesPromise = me.statusGateway.getIssuerImportFileTypes(me.issuerProfile.connectorId);
         fileTypesPromise.then(function (result) {
             me.fileTypes = me.gateway.propToArray(result.data);
