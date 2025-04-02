@@ -25,6 +25,13 @@ namespace EM.BusinessLogic.Awards.Validation
             {
                 Include(new BaseOverrideValidator());
 
+                When(x => !x.RecognizeUnamortizedExpenseStraightline, () =>
+                {
+                    RuleFor(x => x.ServicePeriodBeginDate)
+                        .LessThanOrEqualTo(x => x.ServicePeriodEndDate)
+                        .WithMessage(InvalidServiceDates);
+                });
+
                 if (isPerformanceHybridEnabled)
                     ApplyPerformanceHybridEnabledRules(vestingSegments);
                 else
@@ -39,9 +46,9 @@ namespace EM.BusinessLogic.Awards.Validation
         private void ApplyPerformanceHybridEnabledRules(List<VestingScheduleSegment> vestingSegments)
         {
             RuleFor(x => x.VestingDate)
-                       .NotNull()
-                       .When(x => x.PerformanceCycle != null)
-                       .WithMessage(VestingDateRequiredForCycle);
+                .NotNull()
+                .When(x => x.PerformanceCycle != null)
+                .WithMessage(VestingDateRequiredForCycle);
 
             RuleFor(x => x.VestingDate)
                 .NotNull()
@@ -73,13 +80,6 @@ namespace EM.BusinessLogic.Awards.Validation
         /// </summary>
         private void ApplyPerformanceHybridDisabledRules()
         {
-            When(x => !x.RecognizeUnamortizedExpenseStraightline, () =>
-            {
-                RuleFor(x => x.ServicePeriodBeginDate)
-                    .LessThanOrEqualTo(x => x.ServicePeriodEndDate)
-                    .WithMessage(InvalidServiceDates);
-            });
-
             RuleFor(x => x.VestingDate)
                 .Null()
                 .WithMessage(VestingDateNullPerformanceHybridDisabled);
