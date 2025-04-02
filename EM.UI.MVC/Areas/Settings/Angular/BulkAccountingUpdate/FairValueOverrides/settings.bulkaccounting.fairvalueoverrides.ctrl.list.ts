@@ -2,8 +2,8 @@ namespace settings.bulkAccountingUpdate {
     class FairValueOverrideController {
 
         public static readonly $inject = ["bulkAccountingService", "$sessionStorage", "$scope", "$uibModal", "uiAlertsService", "$confirm"];
-        private isPerformanceHybridEnabled: boolean = false;
-        public fasOrIrsfExpenseRewrite: boolean = false;
+        private readonly isPerformanceHybridEnabled: boolean = false;
+        public readonly fasOrIrsfExpenseRewrite: boolean = false;
         private readonly selectedRows: any;
         public columnDefs: uic.UiGridColumnDef[];
         private callingDataSourcePromiseFunction: Function | null;
@@ -22,7 +22,6 @@ namespace settings.bulkAccountingUpdate {
             this.fasOrIrsfExpenseRewrite = this.bulkAccountingService.fasOrIrsfExpenseRewrite;
             this.vestingDateOrTrancheDate = this.bulkAccountingService.isPerformanceHybridEnabled ? "VESTING DATE" : "TRANCHE DATE";
             this.columnDefs = this.getColumnDefs();
-            this.watchActionList();
             this.datasourcepromise = this.bulkAccountingService.getFairValueOverrides($sessionStorage.grantIds);
         }
 
@@ -37,19 +36,19 @@ namespace settings.bulkAccountingUpdate {
                 displayName: 'Update',
                 action: () => this.openModal("Update"),
                 safeForReadOnly: true,
-                disabled: true
+                disabled: () => this.selectedRows.length === 0
             },
             {
                 displayName: 'Add New Override',
                 action: () => this.openModal("Add"),
                 safeForReadOnly: true,
-                disabled: true
+                disabled: () => this.selectedRows.length === 0
             },
             {
                 displayName: 'Delete',
                 action: () => this.deleteFairValueOverride(),
                 safeForReadOnly: true,
-                disabled: true
+                disabled: () => !this.selectedRows.some(row => row.overrideId)
             },
         ];
 
@@ -99,23 +98,6 @@ namespace settings.bulkAccountingUpdate {
                     this.uiAlertsService.danger(deleteFairValueError);
                 });
             });
-        }
-
-        private watchActionList() {
-            this.$scope.$watch(
-                () => this.selectedRows,
-                (newVal) => {
-                    this.actionList.forEach((item) => {
-                        if (item.displayName === "UPDATE" || item.displayName === "ADD NEW OVERRIDE") {
-                            item.disabled = !newVal || newVal?.length === 0;
-                        }
-                        if (item.displayName === "DELETE") {
-                            item.disabled = !newVal?.some(row => row.overrideId);
-                        }
-                    });
-                },
-                true
-            );
         }
 
         private openModal(action: string): void {

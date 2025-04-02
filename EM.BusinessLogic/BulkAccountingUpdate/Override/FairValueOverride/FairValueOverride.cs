@@ -1,5 +1,4 @@
 ﻿using System;
-using static EM.DTO.BulkAccountingUpdate.Enum.BulkAccountingEnum;
 
 namespace EM.BusinessLogic.BulkAccountingUpdate.Override.FairValueOverride
 {
@@ -19,6 +18,5 @@ namespace EM.BusinessLogic.BulkAccountingUpdate.Override.FairValueOverride
         public float? RiskFreeInterestRate { get; set; }
         public float? DividendYield { get; set; }
         public string AccountingStandardCode { get; set; }
-        public AccountingStandard? AccountingStandard { get; set; }
     }
 }

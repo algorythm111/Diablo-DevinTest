@@ -206,43 +206,70 @@ namespace EM.Entities.Repositories
                 var fv = fairValueOverrides.FirstOrDefault(s => s.OverrideId == optionOverride.OPTFVID);
                 if (fv == null) continue;
 
-                optionOverride.ASOFDATE = fv.AsOfDate;
-                optionOverride.FAIRVALUE = (decimal?)fv.FairValue;
-                optionOverride.TRANCHEENDDATE = fv.VestDate;
-                optionOverride.MARKETPRICEATGRANT = (decimal?)fv.MarketPrice;
-                optionOverride.VOLATILITYRATE = (decimal?)fv.VolatilityRate;
-                optionOverride.PRICINGTERM = (decimal?)fv.ExpectedTerm;
-                optionOverride.RISKFREEINTERESTRATE = (decimal?)fv.RiskFreeInterestRate;
-                optionOverride.DIVIDENDRATE = (decimal?)fv.DividendYield;
-                optionOverride.LASTMODDATETIME = DateTime.Now;
-                optionOverride.LASTMODUSERID = userId;
-                if (isFASOrIRSFFeatureEnabled)
-                {
-                    optionOverride.ACCOUNTINGSTANDARD = BulkAccountingEnumTranslator.TranslateAccountingStandard(fv.AccountingStandard); 
-                }
+                UpdateOptionOverride(optionOverride, fv, userId, isFASOrIRSFFeatureEnabled);
             }
-            
+
             foreach (var awardOverride in awardOverrideEntities)
             {
                 var fv = fairValueOverrides.FirstOrDefault(s => s.OverrideId == awardOverride.RSFVID);
                 if (fv == null) continue;
 
-                awardOverride.ASOFDATE = (DateTime)fv.AsOfDate;
-                awardOverride.FAIRVALUE = fv.FairValue?.ToString();
-                awardOverride.TRANCHEDATE = fv.VestDate;
-                awardOverride.FAIRMARKETVALUE = fv.MarketPrice?.ToString();
-                awardOverride.LASTMODDATETIME = DateTime.Now;
-                awardOverride.LASTMODUSERID = userId;
-                awardOverride.PURCHASEPRICE = fv.PurchasePrice?.ToString();
-                if (isFASOrIRSFFeatureEnabled)
-                {
-                    awardOverride.ACCOUNTINGSTANDARD = BulkAccountingEnumTranslator.TranslateAccountingStandard(fv.AccountingStandard); 
-                }
+                UpdateAwardOverride(awardOverride, fv, userId, isFASOrIRSFFeatureEnabled);
             }
 
             var result = new SaveResult();
             result.RecordsChanged += await context.SaveChangesAsync();
             return result;
+        }
+
+        /// <summary>
+        /// Updates the fair value override for award grant
+        /// </summary>
+        /// <param name="awardOverride"></param>
+        /// <param name="fv"></param>
+        /// <param name="userId"></param>
+        /// <param name="isFASOrIRSFFeatureEnabled"></param>
+        [Trace]
+        private void UpdateAwardOverride(EMS_RS_FAIR_VALUE_DETAILS awardOverride, FairValueOverrideUpdate fv, long userId, bool isFASOrIRSFFeatureEnabled)
+        {
+            awardOverride.ASOFDATE = (DateTime)fv.AsOfDate;
+            awardOverride.FAIRVALUE = fv.FairValue?.ToString();
+            awardOverride.TRANCHEDATE = fv.VestDate;
+            awardOverride.FAIRMARKETVALUE = fv.MarketPrice?.ToString();
+            awardOverride.LASTMODDATETIME = DateTime.Now;
+            awardOverride.LASTMODUSERID = userId;
+            awardOverride.PURCHASEPRICE = fv.PurchasePrice?.ToString();
+
+            if (isFASOrIRSFFeatureEnabled)
+            {
+                awardOverride.ACCOUNTINGSTANDARD = BulkAccountingEnumTranslator.TranslateAccountingStandard(fv.AccountingStandard);
+            }
+        }
+
+        /// <summary>
+        /// Updates the fair value override for option grant
+        /// </summary>
+        /// <param name="optionOverride"></param>
+        /// <param name="fv"></param>
+        /// <param name="userId"></param>
+        /// <param name="isFASOrIRSFFeatureEnabled"></param>
+        [Trace]
+        private void UpdateOptionOverride(EMS_OPTION_FAIR_VALUE_DETAILS optionOverride, FairValueOverrideUpdate fv, long userId, bool isFASOrIRSFFeatureEnabled)
+        {
+            optionOverride.ASOFDATE = fv.AsOfDate;
+            optionOverride.FAIRVALUE = (decimal?)fv.FairValue;
+            optionOverride.TRANCHEENDDATE = fv.VestDate;
+            optionOverride.MARKETPRICEATGRANT = (decimal?)fv.MarketPrice;
+            optionOverride.VOLATILITYRATE = (decimal?)fv.VolatilityRate;
+            optionOverride.PRICINGTERM = (decimal?)fv.ExpectedTerm;
+            optionOverride.RISKFREEINTERESTRATE = (decimal?)fv.RiskFreeInterestRate;
+            optionOverride.DIVIDENDRATE = (decimal?)fv.DividendYield;
+            optionOverride.LASTMODDATETIME = DateTime.Now;
+            optionOverride.LASTMODUSERID = userId;
+            if (isFASOrIRSFFeatureEnabled)
+            {
+                optionOverride.ACCOUNTINGSTANDARD = BulkAccountingEnumTranslator.TranslateAccountingStandard(fv.AccountingStandard);
+            }
         }
 
         /// <summary>
@@ -344,6 +371,7 @@ namespace EM.Entities.Repositories
                 existingOverride.ACCOUNTINGSTANDARD = accountingStandard;
             }
             existingOverride.LASTMODUSERID = userId;
+            existingOverride.LASTMODDATETIME = DateTime.Now;
         }
 
         /// <summary>
@@ -369,6 +397,7 @@ namespace EM.Entities.Repositories
                 DIVIDENDRATE = (decimal?)newFairValueOverride.DividendYield,
                 ACCOUNTINGSTANDARD = isFASOrIRSFFeatureEnabled ? accountingStandard : "F",
                 LASTMODUSERID = userId,
+                LASTMODDATETIME = DateTime.Now,
                 GRANTID = (decimal)newFairValueOverride.OptionId,
                 OPTFVID = (decimal)overrideId
             };
