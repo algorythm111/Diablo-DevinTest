@@ -60,11 +60,23 @@
                 </div>
             </div>
 
+            <!-- Vesting Date -->
+            <div class="row" ng-if="ctrl.bulkAccountingService.isPerformanceHybridEnabled">
+                <div class="col-sm-5 divmargin">
+                    <div class="form form-group">
+                        <label class="control-label col-form-label" for="vestingDate">VESTING DATE</label>
+                    </div>
+                </div>
+                <div class="col-sm-6">
+                    <date-picker-input input-id="vestingDate" input-name="vestingDate" ng-model="ctrl.newServicePeriod.vestingDate" date-model="ctrl.newServicePeriod.vestingDate" ng-change="ctrl.isFormValid()"></date-picker-input>
+                </div>
+            </div>
+
             <!-- Recognize Unamortized Expense Straightline from the As of Date -->
             <div class="row" ng-if="!ctrl.bulkAccountingService.isPerformanceHybridEnabled">
                 <div class="col-sm-11 divmargin">
                     <div class="checkbox checkbox-primary">
-                        <input type="checkbox" id="recogStraightline"  name="recogStraightline" ng-model="ctrl.newServicePeriod.recognizeUnamortizedExpenseStraightline" ng-change="ctrl.newServicePeriod.servicePeriodBeginDate = null">
+                        <input type="checkbox" id="recogStraightline" name="recogStraightline" ng-model="ctrl.newServicePeriod.recognizeUnamortizedExpenseStraightline" ng-change="ctrl.newServicePeriod.servicePeriodBeginDate = null">
                         <label class="control-label col-form-label" for="recogStraightline">RECOGNIZE UNAMORTIZED EXPENSE STRAIGHTLINE FROM AS OF DATE</label>
                     </div>
                 </div>

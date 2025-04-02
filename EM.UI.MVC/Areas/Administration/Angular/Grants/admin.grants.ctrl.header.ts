@@ -192,7 +192,7 @@
             me.storage["participant_id"] = Number(me.grantService.grant.equityHolder.id);
             me.storage["grant_id"] = Number(me.grantService.grant.id);
             me.storage["award_type"] = me.grantService.grant.awardType;
-            window.location.href = "/em/Administration/Transactions/Index#/Transactions/NewTransaction";
+            window.location.href = "/em/Administration/Transactions/Index#/Transactions/EquityTransactions/NewTransaction";
         }
 
         me.newRSEvent = function () {

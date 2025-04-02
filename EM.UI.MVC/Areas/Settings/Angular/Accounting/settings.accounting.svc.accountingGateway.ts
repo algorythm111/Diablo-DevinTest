@@ -616,5 +616,10 @@
             let getPerfCyclePromise = gatewaySvc.createResourceWithParams('/EM/api/award/perfcycles/:id', { id: perfCycleId });
             return getPerfCyclePromise.query().$promise;
         }
+
+        me.getHybridMetrices = () => {
+            let getHybridMetricesPromise = gatewaySvc.createResource('/EM/api/award/perfcycles/hybridmetrices');
+            return getHybridMetricesPromise.query().$promise;
+        }
     }
 })();

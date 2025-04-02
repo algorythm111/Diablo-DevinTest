@@ -14,6 +14,11 @@
         me.accessRestrictionConfigurations = $localStorage.userProfileLocal.accessRestrictionConfigurations;
         me.isPerformanceHybridModelEnabled = $localStorage.userProfileLocal.enabledHybridModel;
         me.perfCycles = null;
+        me.hybridMetrices = null;
+
+        accountingGatewaySvc.getHybridMetrices().then((res) => {
+            me.hybridMetrices = res.data;
+        });
 
         me.massageOptionsData = function(data) {
             Object.keys(data).forEach(function (typeOfOption) {

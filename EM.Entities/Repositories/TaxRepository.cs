@@ -150,16 +150,18 @@ namespace EM.Entities.Repositories
             {
                 var taxGroupNames = taxItem.TaxGroups.Select(tg => tg.Value).ToList();
 
-                bool hasDefaultTaxItem = context.EMS_TAX_ITEMS
-                    .Any(x => x.COMPANYID == companyId
-                              && x.DEFAULTTAXITEMRESIDUALFLAG == "Y"
-                              && x.APPLYTO == "TXGP"
-                              && x.TaxGroups.Any(tg => taxGroupNames.Contains(tg.BS__LOOKUP_VALUE.VALUE)));
-
-                if (hasDefaultTaxItem)
+                var defaultTaxItems = context.EMS_TAX_ITEMS
+                                     .Where(x => x.COMPANYID == companyId &&
+                                                 x.DEFAULTTAXITEMRESIDUALFLAG == "Y" &&
+                                                 x.APPLYTO == "TXGP" &&
+                                                 x.TaxGroups.Any(tg => taxGroupNames.Contains(tg.BS__LOOKUP_VALUE.VALUE)))
+                                     .Select(x => x.TAXITEMID)
+                                     .ToList();
+                if (defaultTaxItems.Any() && !defaultTaxItems.Contains(taxItem.Id))
                 {
                     return ResultErrorFactory.GetErrorResult("Only one tax item can have the residual default setting enabled for a group.");
                 }
+
             }
             using (var tr = context.BeginTransaction())
             {
@@ -191,7 +193,8 @@ namespace EM.Entities.Repositories
                 entity.ITEMNAME = taxItem.Name;
                 entity.ITEMCODE = taxItem.Code;
                 entity.DEFAULTTAXITEMFLAG = taxItem.DefaultTaxItem ? "Y" : "N";
-                entity.DEFAULTTAXITEMRESIDUALFLAG = taxItem.DefaultTaxResidualItem ? "Y" : "N";
+                entity.APPLYTO = translator.TranslateTaxAddressApplication(taxItem.ApplyTo);
+                entity.DEFAULTTAXITEMRESIDUALFLAG = entity.APPLYTO == "TXGP" && taxItem.DefaultTaxResidualItem ? "Y" : "N";
 
                 entity.FICAMEDICAREFLAG = taxItem.IsFICAMedicare ? "Y" : "N";
                 entity.COUNTRYLOOKUPID = !string.IsNullOrEmpty(taxItem.Country)
@@ -203,7 +206,7 @@ namespace EM.Entities.Repositories
                 entity.DISTRICTORREGIONLOOKUPID = !string.IsNullOrEmpty(taxItem.District)
                     ? (decimal?)lookup.LookupUsingValue(taxItem.District, LookupCategory.DistrictOrRegion, true, companyId)
                         .Select(x => x.LOOKUPID).FirstOrDefault() : null;
-                entity.APPLYTO = translator.TranslateTaxAddressApplication(taxItem.ApplyTo);
+               
                 entity.ROUNDING = planEnumTranslator.TranslateRoundingRule(taxItem.RoundingRule, "EMS_ROUNDING"); // ems_rounding table has the same rounding rule magic strings
                 entity.PRECISION = taxItem.Precision;
                 entity.MINYTDCOMP = taxItem.MinAnnualSupplementalCompensation;

@@ -1,301 +1,256 @@
 namespace settings.utilities {
     class SettingsUtilitiesCustomImportController implements ng.IController {
+        public selectedItems: CustomImportLayoutDescriptor[] = [];
+        public spinnerStatus = { active: false };
+        public dataSource: Promise<CustomImportLayoutDescriptor[]>;
 
-        selectedAction?: Action = null;
-        isValidateForErrorsOnlyDisabled: boolean = true;
-        isImportIfNoErrorsDisabled: boolean = true;
-        isImportSkippingErrorDisabled: boolean = true;
-        ActionType = Action;
+        public columnDefs: Readonly<uiGrid.IColumnDef[]> = [
+            {
+                field: 'name',
+                displayName: 'Layout Name',
+                visible: true,
+                filterCellFiltered: true,
+                cellTooltip: true,
+            },
+            {
+                field: 'fileTypeName',
+                displayName: 'File Type Name',
+                visible: true,
+                filterCellFiltered: true,
+                cellTooltip: true,
+            },
+            {
+                field: 'importTypeName',
+                displayName: 'Import Type',
+                visible: true,
+                filterCellFiltered: true,
+                cellTooltip: true,
+            },
+            {
+                field: 'fileNameTemplate',
+                displayName: 'File Name Template',
+                visible: true,
+                filterCellFiltered: true,
+                cellTooltip: true,
+            }
+        ];
 
-        defaultFileType: FileType = {
-            id: -1,
-            type: '',
-            fileName: '',
-            connectorFileDataTypeId: -1,
-            connectorFileId: -1,
-            configs: []
-        };
-        fileTypes = <FileType[]>[];
-        newFileTypes = <FileType[]>[];
-        selectedFileType?: FileType = null;
+        public actionList: Readonly<uic.types.ICallbackAction[]> = [
+            {
+                displayName: 'New Custom Import Layout',
+                action: () => this.newCustomImportLayout(),
+                safeForReadOnly: false,
+            },
+            {
+                displayName: 'Delete Selected Custom Import Layout',
+                action: () => this.deleteSelected(),
+                safeForReadOnly: false,
+                disabled: () => !this.selectedItems.length || this.spinnerStatus.active || this.selectedItems.some(x => !x.cImpLayoutId),
+            },
+            {
+                displayName: 'View Change History',
+                action: () => this.viewSelectedLayoutHistory(),
+                safeForReadOnly: false,
+                disabled: () => this.selectedItems.length !== 1 || this.spinnerStatus.active || !this.selectedItems[0].cImpLayoutId,
+            },
+            {
+                displayName: 'Manage Automated Imports',
+                action: () => this.manageAutomatedImports(),
+                safeForReadOnly: false,
+            },
+        ];
 
-        fileExtension: string = '';
-        isFileSelected: boolean = false;
-        inputFileType?: InputFileType = null;
-        excelFile?: Uint8Array = null;
-        textFileFirstLine: string = '';
-        fileName: string = '';
-        textFile?: Uint8Array = null;
-
-        public static readonly $inject = [
+        public static readonly $inject: string[] = [
             'utilitiesMainSvc',
-            '$state',
             '$scope',
+            '$state',
+            "$uibModal",
+            '$confirm',
             'uiAlertsService',
-            'customImportGateway'
+            'customImportGateway',
         ];
 
         constructor(
-            private utilitiesMainService: utilities.MainUtilitiesService,
-            private $state: ng.ui.IStateService,
-            private $scope: ng.IScope,
-            private uiAlertsService: uic.UiAlertsService,
-            private customImportGateway: ISettingsUtilitiesCustomImportGateway,
+            private readonly utilitiesMainSvc: settings.utilities.MainUtilitiesService,
+            private readonly $scope: ng.IScope,
+            private readonly $state: ng.ui.IStateService,
+            private readonly $uibModal: ng.ui.bootstrap.IModalService,
+            private readonly $confirm: IConfirmFactory,
+            private readonly uiAlertsService: uic.UiAlertsService,
+            private readonly customImportGateway: ISettingsUtilitiesCustomImportGateway,
         ) {
             this.init();
         }
 
-        //#region Methods: Public
-
-        public continue(): void {
-            this.utilitiesMainService.isInitialized.intialized = false;
-
-            setTimeout(async () => {
-                try {
-                    const validationResult = this.validateCreateNewLayoutForm();
-                    if (!validationResult.isValid) {
-                        this.uiAlertsService.createWarningAlerts(validationResult.errorMessages);
-                        return;
-                    }
-                    
-                    let fields = this.getFields();
-                    if (!fields) {
-                        return;
-                    }
-
-                    const file = this.inputFileType === InputFileType.Binary ? this.excelFile : this.textFile;
-
-                    let params: StateParams = {
-                        fileType: this.selectedFileType,
-                        fields: fields,
-                        file: file,
-                        action: this.selectedAction,
-                        fileName: this.fileName
-                    };
-
-                    this.$state.go('CustomImport.Mapping', params);
-                } catch (e) {
-                    this.uiAlertsService.createErrorAlert(e);
-                } finally {
-                    this.utilitiesMainService.isInitialized.intialized = true;
-                    this.$scope.$apply();
-                }
-            }, 0);
-        }
-
-        public fileTypeChange(): void {
-            this.selectedAction = null;
-            const { configs } = this.selectedFileType;
-            const validateForErrorsOnlyConfig = configs.find(c => c.configCode === FileTypeConfigCode.ValidateForErrorsOnlyAction);
-            this.isValidateForErrorsOnlyDisabled = !validateForErrorsOnlyConfig || !validateForErrorsOnlyConfig.enabled;
-            const importIfNoErrorsConfig = configs.find(c => c.configCode === FileTypeConfigCode.ImportIfNoErrorsAction);
-            this.isImportIfNoErrorsDisabled = !importIfNoErrorsConfig || !importIfNoErrorsConfig.enabled;
-            const importSkippingErrorsConfig = configs.find(c => c.configCode === FileTypeConfigCode.ImportSkippingErrorsAction);
-            this.isImportSkippingErrorDisabled = !importSkippingErrorsConfig || !importSkippingErrorsConfig.enabled;
-        }
-
-        //#endregion
-
-        //#region Methods: Private
-
         private async init(): Promise<void> {
             try {
-
-                this.utilitiesMainService.isInitialized.intialized = false;
-                let fileTypesResponse = (await this.customImportGateway.getFileTypes()).value;
-                this.newFileTypes = [
-                    this.defaultFileType,
-                    ...fileTypesResponse,
-                ];
-                this.fileTypes = this.newFileTypes;
-                this.selectedFileType = this.defaultFileType;
-                angular.element(document).ready(() => {
-                    const fileUpload = angular.element('#file-upload');
-                    fileUpload.bind('change', this.onFileChange);
+                this.utilitiesMainSvc.isInitialized.intialized = false;
+                this.uiAlertsService.clearAlerts();
+                this.dataSource = this.customImportGateway.getCustomImportLayoutsTable().then(x => {
+                    x.data.forEach(d => {
+                        d.importTypeName = this.getImportTypeName(d);
+                    });
+                    return x.data;
+                }).finally(async () => {
+                    await this.$scope.$applyAsync();
                 });
             } catch (e) {
                 this.uiAlertsService.createErrorAlert(e);
             } finally {
-                this.utilitiesMainService.isInitialized.intialized = true;
-                this.$scope.$apply();
+                this.utilitiesMainSvc.isInitialized.intialized = true;
             }
         }
 
-        private onFileChange = async ($event) => {
-            try {
-                this.utilitiesMainService.isInitialized.intialized = false;
-                this.$scope.$apply();
-                const file = ($event.target as HTMLInputElement).files[0];
-                this.fileName = file.name;
-                this.fileExtension = this.fileName.split('.').pop();
-                if (this.fileExtension === 'xlsx' ||
-                    this.fileExtension === 'xls') {
-                    this.inputFileType = InputFileType.Binary;
-                    await this.readExcelFile(file);
-                } else {
-                    this.inputFileType = InputFileType.Text;
-                    await this.readFirstLine(file);
-                    await this.readTextFile(file);
+        // #region Accessors: Public
+
+        get rowOnClick() {
+            return (selectedFile: CustomImportLayoutDescriptor) => {
+                if (selectedFile.importType) {
+                    this.editSelected(selectedFile);
                 }
-                this.isFileSelected = true;
-            } catch (e) {
-                this.uiAlertsService.createErrorAlert(e);
-            } finally {
-                this.utilitiesMainService.isInitialized.intialized = true;
-                this.$scope.$apply();
             }
         }
 
-        private readExcelFile(file: File): Promise<void> {
-            return new Promise((resolve, reject) => {
-                try {
+        // #endregion
 
-                    const reader = new FileReader();
-                    reader.onload = (e) => {
-                        const arrayBuffer = e.target.result as ArrayBuffer;
-                        this.excelFile = new Uint8Array(arrayBuffer);
-                        resolve();
-                    };
-                    reader.readAsArrayBuffer(file);
-                } catch (e) {
-                    reject(e);
+        // #region actions
+
+        private newCustomImportLayout(): void {
+            this.uiAlertsService.clearAlerts();
+            const modalInstance = this.$uibModal.open({
+                templateUrl: '/em/Areas/Settings/Angular/Utilities/CustomImport/NewLayout/settings.util.customimport.newlayout.tmpl.html',
+                controller: 'SettingsUtilitiesCustomImportNewLayoutController',
+                controllerAs: 'ctrl',
+                size: 'sm',
+                scope: this.$scope,
+                resolve: {
+                }
+            });
+
+            modalInstance.result.then((params) => {
+                if (params) {
+                    this.$state.go('CustomImport.Mapping', params);
                 }
             });
         }
 
-        private readFirstLine(file: File): Promise<void> {
-            return new Promise((resolve, reject) => {
-                try {
-
-                    let firstLine = '';
-                    const reader = new FileReader();
-                    const chunkSize = 2048; // Read in chunks of 2KB
-                    let offset = 0;
-                    let foundNewLine = false;
-
-                    reader.onload = (e: ProgressEvent<FileReader>) => {
-                        const text = e.target.result as string;
-                        firstLine += text;
-                        const newLineIndex = firstLine.indexOf('\r\n');
-                        if (newLineIndex !== -1) {
-                            firstLine = firstLine.slice(0, newLineIndex);
-                            foundNewLine = true;
-                        } else {
-                            offset += chunkSize;
-                            if (offset < file.size) {
-                                const blob = file.slice(offset, offset + chunkSize);
-                                reader.readAsText(blob);
-                            }
-                        }
-
-                        if (foundNewLine) {
-                            this.textFileFirstLine = this.preprocessFirstLine(firstLine);
-                            resolve();
-                        }
-                    };
-
-                    const blob = file.slice(offset, offset + chunkSize);
-                    reader.readAsText(blob);
-                } catch (e) {
-                    reject(e);
-                }
-            });
-        }
-
-        private readTextFile(file: File): Promise<void> {
-            return new Promise((resolve, reject) => {
-                try {
-                    const reader = new FileReader();
-                    reader.onload = (e) => {
-                        const arrayBuffer = e.target.result as ArrayBuffer;
-                        this.textFile = new Uint8Array(arrayBuffer);
-                        resolve();
+        public editSelected(selectedFile): void {
+            var modalInstance = this.$uibModal.open({
+                templateUrl: '/em/Areas/Administration/Angular/Status/admin.status.modal.modifycimplayout.html',
+                controller: 'cImpLayoutModifyModalController',
+                controllerAs: 'ctrl',
+                size: 'bulk-edit',
+                backdrop: 'static',
+                keyboard: false,
+                scope: this.$scope,
+                resolve: {
+                    cImplog: {
+                        layoutId: selectedFile.cImpLayoutId,
+                        actionType: selectedFile.actionType,
+                        fileType: selectedFile,
                     }
-                    reader.readAsArrayBuffer(file);
-                } catch (e) {
-                    reject(e);
+                }
+            });
+            modalInstance.result.then(async (result: ISaveResult) => {
+                this.uiAlertsService.clearAlerts();
+                if (result.successful) {
+                    await this.$state.reload();
+                    this.uiAlertsService.success(`Layout Modified Successfully`);
+                } else {
+                    this.uiAlertsService.addDanger('Error Occured while editing Custom Import Layout');
                 }
             });
         }
 
-        private getFields(): string[] {
-            let fields: string[] = [];
-            switch (this.inputFileType) {
-                case InputFileType.Binary:
-                    fields = this.getFieldsFromBinaryFile();
-                    break;
-                case InputFileType.Text:
-                    fields = this.getFieldsFromTextFile();
-                    break;
-                default:
-                    this.uiAlertsService.addWarning(`Unknown input file type: '${this.inputFileType}'.`);
-                    break;
-            }
-
-            return fields;
-        }
-
-        private getFieldsFromBinaryFile(): string[] {
-            let workbook = window.XLSX.read(this.excelFile, {
-                type: 'array',
-                sheetRows: 1,
+        private viewSelectedLayoutHistory(): void {
+            if (this.selectedItems.length !== 1) return;
+            var modalInstance = this.$uibModal.open({
+                templateUrl: '/em/Areas/Settings/Angular/Utilities/CustomImport/LayoutHistory/settings.util.customimport.layouthistory.tmpl.html',
+                controller: 'SettingsUtilitiesCustomImportLayoutHistoryController',
+                controllerAs: 'ctrl',
+                size: 'sm',
+                scope: this.$scope,
+                resolve: {
+                    cImpLayoutLog: {
+                        connectorCompanyFileId: this.selectedItems[0].connectorCompanyFileId,
+                        cImpLayoutName: this.selectedItems[0].name,
+                    }
+                }
             });
-            let sheetData = window.XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]], {
-                header: 1,
+
+            modalInstance.result.then(function (result) {
+                return;
             });
-            if (sheetData.length < 1) {
-                this.uiAlertsService.addWarning('First row is empty.');
-                return [];
-            }
-            return sheetData[0];
         }
 
-        private getFieldsFromTextFile(): string[] {
-            let fields: string[] = [];
-            switch (this.fileExtension) {
-                case 'csv':
-                    fields = this.textFileFirstLine.split(',');
-                    break;
-                case 'psv':
-                    fields = this.textFileFirstLine.split('|');
-                    break;
-                case 'txt':
-                    fields = this.textFileFirstLine.split('\t');
-                    break;
+        private deleteSelected(): void {
+            if (!this.selectedItems.length) return;
+
+            this.$confirm({
+                text: 'Deleting Custom Import Layouts is permanent. Are you sure you want to proceed?',
+                ok: 'OK'
+            }, { size: 'sm' }).then(async () => {
+                try {
+                    this.spinnerStatus.active = true;
+                    const promises = this.selectedItems.map(x => this.customImportGateway.deleteCustomImportLayout(x.cImpLayoutId));
+                    const saveResults = await Promise.all(promises);
+                    this.spinnerStatus.active = false;
+                    await this.$state.reload();
+                    if (saveResults.every(saveResult => saveResult.successful)) {
+                        this.uiAlertsService.success(`Successfully Deleted ${saveResults.length} Custom Import Layout(s)`);
+                    } else {
+                        this.uiAlertsService.addDanger('Error Occured while deleting some Custom Import Layout(s)');
+                    }
+                } catch (e) {
+                    this.uiAlertsService.createErrorAlert(e);
+                    this.spinnerStatus.active = false;
+                }
+            });
+        }
+
+        private manageAutomatedImports(): void {
+            this.uiAlertsService.clearAlerts();
+            const modalInstance = this.$uibModal.open({
+                templateUrl: '/em/Areas/Settings/Angular/Utilities/CustomImport/ManageAutomatedImports/settings.util.customimport.manageautomatedimports.modal.tmpl.html',
+                controller: 'CustomImportManageAutomatedImportsController',
+                controllerAs: 'ctrl',
+                size: 'sm',
+                scope: this.$scope,
+                resolve: {
+                }
+            });
+
+            modalInstance.result.then(async (result: ISaveResult) => {
+                if (result.successful) {
+                    await this.$state.reload();
+                    this.uiAlertsService.success('Template name has been saved successfully');
+                }
+            });
+        }
+        
+        private getImportTypeName(layout: CustomImportLayoutDescriptor): string {
+            switch (layout.layoutType) {
+                case LayoutType.F:
+                    return 'Flex';
+                case LayoutType.C:
+                    {
+                        switch (layout.importType) {
+                            case CustomImportOperation.Insert:
+                                return 'Insert';
+                            case CustomImportOperation.Update:
+                                return 'Update';
+                            case CustomImportOperation.InsertAndUpdate:
+                                return 'Insert and Update';
+                            default:
+                                return '';
+                        }
+                    }
                 default:
-                    this.uiAlertsService.addWarning(`Unsupported input file extension: '${this.fileExtension}'.`);
-                    break;
+                    return '';
             }
-
-            return fields;
         }
 
-        private preprocessFirstLine(firstLine: string): string {
-            firstLine = firstLine.replace(/\"([\w\d\n]*?)\"/g, '$1');
-            return firstLine;
-        }
-
-        private validateCreateNewLayoutForm(): ValidateResult {
-            const errorMessages: string[] = [];
-
-            if (!this.selectedFileType || !this.selectedFileType.type) {
-                errorMessages.push('File type is not selected');
-            }
-            if (!this.selectedAction) {
-                errorMessages.push('Action is not selected');
-            }
-            if (!this.isFileSelected) {
-                errorMessages.push('File is not selected');
-            }
-
-            return {
-                errorMessages,
-                isValid: errorMessages.length === 0
-            };
-        }
-
-        //#endregion
-
+        // #endregion
     }
     (function () {
         angular.module('settings.util')

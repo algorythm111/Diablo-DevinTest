@@ -38,20 +38,20 @@
             ];
         };
 
-        vm.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;
+        vm.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2 && !accountingSvc.accessRestrictionConfigurations.readonlyGroups.includes(AccessRestrictionGroupComponents.AccountingValuationAssumptions);
 
         vm.isInitialized = false;
         vm.gridOptions = {
             columnDefs: [
                 {
-                    field: 'asOfDate', displayName: 'Effective Date', enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', filterCellFiltered: true, enableCellEdit: true, type: 'date', cellClass: 'grid-align-center',
+                    field: 'asOfDate', displayName: 'Effective Date', enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', filterCellFiltered: true, enableCellEdit: vm.safeForReadOnly, type: 'date', cellClass: 'grid-align-center',
                     editableCellTemplate:
                         "<div><form name=\"inputForm\">" +
                         "<date-picker-inline-edit input-id=\"asOfDate\" input-name=\"asOfDate\" date-model=\"MODEL_COL_FIELD\" no-button=\"true\"></date-picker-inline-edit>" +
                         "</form></div>"
                 },
                 {
-                    field: 'securityName', displayName: 'Security', enableColumnMenu: false, enableCellEdit: true,
+                    field: 'securityName', displayName: 'Security', enableColumnMenu: false, enableCellEdit: vm.safeForReadOnly,
                     editDropdownOptionsFunction: vm.getSecurities,
                     editableCellTemplate: "<div>" +
                                             "<form name=\"inputForm\">" +
@@ -63,7 +63,7 @@
                                         "</div>"
                     , filter: { type: 'select' }
                 },
-                { field: 'rate', displayName: 'Dividend Yield', enableColumnMenu: false, enableCellEdit: true },
+                { field: 'rate', displayName: 'Dividend Yield', enableColumnMenu: false, enableCellEdit: vm.safeForReadOnly },
                 { field: 'originalSecurityId', displayName: '', visible: false }
             ]
         }

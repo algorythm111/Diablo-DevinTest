@@ -16,6 +16,8 @@
         vm.newLockdown.asOfDate = null;
         vm.newLockdown.time = null;
         vm.gridSelectedItems = [];
+
+        vm.safeForReadOnly = !accountingSvc.accessRestrictionConfigurations.readonlyGroups.includes(AccessRestrictionGroupComponents.AccountingDataLockdown);;
        
         //Functions
         vm.gridLockdownOptions = {
@@ -39,6 +41,7 @@
                     displayName: 'As Of Date - (UTC Time)',
                     enableColumnMenu: false,
                     filterCellFiltered: false,
+                    enableCellEdit: false,
                     width: '*',
                     cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD}}</div>', 
                 },

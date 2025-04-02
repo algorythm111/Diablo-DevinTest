@@ -1,9 +1,10 @@
 ﻿using EM.BusinessLogic.Connectors;
+using EM.BusinessLogic.Connectors.Enums;
 using EM.BusinessLogic.CustomImport;
 using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
-using EM.DTO.Users;
+using EM.DTO.CustomImport;
 using EM.Entities.Connectors;
 using EM.Entities.CustomImports;
 using EM.Entities.Helpers;
@@ -54,7 +55,7 @@ namespace EM.Entities.Repositories
                 var enabledColumns = featureFlagColumnsWithCompany.Where(x => x.fc.ENABLED == "Y" && x.fc.COMPANYID == companyId).Select(x => x.cfr.CIMPCOLUMNID);
                 var excludedFeatureColumns = featureFlagColumnsWithCompany.Where(x => x.fc.ENABLED == "N" && x.fc.COMPANYID == companyId).Select(x => x.cfr.CIMPCOLUMNID);
                 enabledColumns = enabledColumns.Where(x => !excludedFeatureColumns.Contains(x));
-                var excludedColumns = featureFlagColumns.Except(enabledColumns).Select(x => (int) x);
+                var excludedColumns = featureFlagColumns.Except(enabledColumns).Select(x => (int)x);
                 return await columns.Where(x => !excludedColumns.Contains(x.Id)).ToListAsync();
             }
             catch (Exception ex)
@@ -115,11 +116,9 @@ namespace EM.Entities.Repositories
                             return result;
                         }
                         existingLayout.ISACTIVE = "N";
-                        existingLayout.LASTMODDATETIME = DateTime.Now;
-                        existingLayout.LASTMODUSERID = userId;
                     }
 
-                    var dublicatedFileNameTemplate = await ValidateConnectorCompanyFileName(customImportLayout.FileNameTemplate, customImportLayout.ConnectorCompanyFileId);
+                    var dublicatedFileNameTemplate = await ValidateConnectorCompanyFileName(customImportLayout.FileNameTemplate, customImportLayout.ConnectorCompanyFileId, companyId);
                     if (dublicatedFileNameTemplate)
                     {
                         return ResultErrorFactory.GetErrorResult("The same file name template is already assigned to a different file type");
@@ -260,6 +259,8 @@ namespace EM.Entities.Repositories
         {
             try
             {
+                string commonIssuerConnectorCode = ConnectorEnumTranslator.TranslateConnectorType(ConnectorType.CommonIssuer);
+
                 var configs = await context.EMS_CIMP_FILE_TYPE_CONFIGS.GroupBy(x => x.CIMPFILETYPEID).ToDictionaryAsync(k => k.Key, v => v.Select(c => new FileTypeConfig
                 {
                     ConfigCode = c.CONFIGCODE,
@@ -267,30 +268,34 @@ namespace EM.Entities.Repositories
                 }));
 
                 var files = await context.EMS_CONNECTOR_COMPANY_FILES
-                    .Join(context.EMS_CONNECTOR_FILES,
-                        ccf => ccf.CONNECTORFILEID,
-                        cf => cf.CONNECTORFILEID,
-                        (ccf, cf) => new { ccf, cf })
                     .Join(context.EMS_CIMP_FILE_TYPES,
-                        combined => combined.cf.CONNECTORFILEID,
+                        ccf => ccf.EMS_CONNECTOR_FILE.CONNECTORFILEID,
                         cft => cft.CONNECTORFILEID,
-                        (combined, cft) => new { combined.ccf, combined.cf, cft })
+                        (ccf, cft) => new { ccf, cft })
+                    .Join(context.EMS_CONNECTOR_COMPANY,
+                        combined => new { combined.ccf.COMPANYID, CONNECTORID = (decimal)combined.ccf.EMS_CONNECTOR_FILE.EMS_CONNECTOR_FILE_TYPE.CONNECTORID },
+                        cc => new { cc.COMPANYID, cc.CONNECTORID },
+                        (combined, cc) => new { combined.ccf, combined.cft, cc })
+                    .Where(x => x.cc.COMPANYID == companyId)
                     .GroupJoin(context.EMS_CIMP_LAYOUTS.Where(x => x.ISACTIVE == "Y"),
                         combined => combined.ccf.CONNECTORCOMPANYFILEID,
                         cl => cl.CONNECTORCOMPANYFILEID,
-                        (combined, clGroup) => new { combined.ccf, combined.cf, combined.cft, clGroup })
+                        (combined, clGroup) => new { combined.ccf, combined.cft, clGroup })
                     .SelectMany(
                         x => x.clGroup.DefaultIfEmpty(),
-                        (x, cl) => new { x.ccf, x.cf, x.cft, cl })
-                    .Where(x => x.ccf.COMPANYID == companyId)
+                        (x, cl) => new { x.ccf, x.cft, cl })
+                    .Where(x => x.ccf.COMPANYID == companyId && (x.cft.LAYOUTTYPE == "F" || x.cl.ISACTIVE == "Y"))
                     .Select(x => new CustomImportLayoutDescriptor
                     {
                         CImpLayoutId = x.cl != null ? (int?)x.cl.CIMPLAYOUTID : null,
                         ConnectorCompanyFileId = (int)x.ccf.CONNECTORCOMPANYFILEID,
-                        Name = x.cl == null ? x.cf.DISPLAYNAME : x.cl.NAME,
-                        FileTypeName = x.cft.CODE,
+                        Name = x.cl == null ? x.ccf.EMS_CONNECTOR_FILE.DISPLAYNAME : x.cl.NAME,
+                        FileTypeName = x.cft.DISPLAYNAME,
                         FileTypeId = (int)x.cft.CIMPFILETYPEID,
-                        FileNameTemplate = x.ccf.FILENAME
+                        FileNameTemplate = x.ccf.FILENAME,
+                        ImportType = x.cl != null ? x.cl.OPERATIONTYPE : (CustomImportOperationType?)null,
+                        ActionType = x.cl != null ? x.cl.ACTIONTYPE : null,
+                        LayoutType = x.cft.LAYOUTTYPE
                     })
                     .OrderBy(x => x.Name)
                     .ToListAsync();
@@ -459,7 +464,7 @@ namespace EM.Entities.Repositories
                     return ResultErrorFactory.GetErrorResult("File type not found");
                 }
 
-                var hasDublicates = await ValidateConnectorCompanyFileName(fileNameTemplate, connectorCompanyFile.CONNECTORCOMPANYFILEID);
+                var hasDublicates = await ValidateConnectorCompanyFileName(fileNameTemplate, connectorCompanyFile.CONNECTORCOMPANYFILEID, companyId);
 
                 if (hasDublicates)
                 {
@@ -478,10 +483,30 @@ namespace EM.Entities.Repositories
             }
         }
 
-        private async Task<bool> ValidateConnectorCompanyFileName(string fileNameTemplate, decimal? connectorCompanyFileId)
+        private async Task<bool> ValidateConnectorCompanyFileName(string fileNameTemplate, decimal? connectorCompanyFileId, decimal companyId)
         {
             return await context.EMS_CONNECTOR_COMPANY_FILES
-                .AnyAsync(x => x.FILENAME == fileNameTemplate && (x.CONNECTORCOMPANYFILEID != connectorCompanyFileId || connectorCompanyFileId == null));
+                .Join(context.EMS_CIMP_FILE_TYPES,
+                    ccf => ccf.EMS_CONNECTOR_FILE.CONNECTORFILEID,
+                    cft => cft.CONNECTORFILEID,
+                    (ccf, cft) => new { ccf, cft })
+                .AnyAsync(combined => combined.ccf.COMPANYID == companyId && combined.ccf.FILENAME == fileNameTemplate &&
+                                      (connectorCompanyFileId == null ||
+                                       combined.ccf.CONNECTORCOMPANYFILEID != connectorCompanyFileId) &&
+                                      (combined.cft.LAYOUTTYPE == "F" ||
+                                       combined.ccf.EMS_CIMP_LAYOUTS.Any(ecl => ecl.ISACTIVE == "Y")));
         }
+
+        public async Task<List<CustomImportLayoutHistoryDTO>> GetCustomImportLayoutHistory(int connectorCompanyFileId, int companyId)
+        => await context.EMS_CIMP_LAYOUTS
+            .Include(u => u.BS__EMS_USER.LOGINID)
+            .Where(x => x.CONNECTORCOMPANYFILEID == connectorCompanyFileId && x.COMPANYID == companyId)
+            .Select(cimp => new CustomImportLayoutHistoryDTO
+            {
+                LastModDateTime = cimp.LASTMODDATETIME,
+                LastModUser = cimp.BS__EMS_USER != null ? cimp.BS__EMS_USER.LOGINID : "User not found"
+            })
+            .OrderByDescending(x => x.LastModDateTime)
+            .ToListAsync();
     }
 }

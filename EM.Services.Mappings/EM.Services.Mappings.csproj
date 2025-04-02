@@ -171,7 +171,11 @@
     <Compile Include="FromDTO\BulkAccountingUpdate\FromBulkCancellationExpenseTreatmentUpdateDTOProfile.cs" />
     <Compile Include="FromDTO\BulkAccountingUpdate\Overrides\FromBulkExpenseOverrideDeleteDTOProfile.cs" />
     <Compile Include="FromDTO\BulkAccountingUpdate\Overrides\FromBulkExpenseOverrideDTOProfile.cs" />
+    <Compile Include="FromDTO\BulkAccountingUpdate\Overrides\FromFairValueOverrideDeleteDTOProfile.cs" />
+    <Compile Include="FromDTO\BulkAccountingUpdate\Overrides\FromForfeitureRateOverrideCreateDTOProfile.cs" />
+    <Compile Include="FromDTO\BulkAccountingUpdate\Overrides\FromForfeitureRateOverrideUpdateDTOProfile.cs" />
     <Compile Include="FromDTO\BulkAccountingUpdate\Overrides\FromServicePeriodDTOProfile.cs" />
+    <Compile Include="FromDTO\BulkAccountingUpdate\Overrides\FromServicePeriodUpdateDTOProfile.cs" />
     <Compile Include="FromDTO\Common\FromAddressDTOProfile.cs" />
     <Compile Include="FromDTO\Common\FromContactInfoDTOProfile.cs" />
     <Compile Include="FromDTO\Common\FromDateSensitivePrimitiveDTOProfile.cs" />
@@ -232,6 +236,8 @@
     <Compile Include="FromDTO\Termination\FromQualificationDTOProfile.cs" />
     <Compile Include="FromDTO\Termination\FromTerminationRuleDTOProfile.cs" />
     <Compile Include="FromDTO\Termination\FromTerminationRuleOptionsDTOProfile.cs" />
+    <Compile Include="ToDTO\Awards\Enums\ToExpenseTreatmentEnumDTOProfile.cs" />
+    <Compile Include="ToDTO\Awards\Enums\ToForfeitureMethodEnumDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\ToBulkAccountingDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\ToTerminationOverrideDTOProfile.cs" />
     <Compile Include="ToDTO\BulkAccountingUpdate\Override\ToBulkExpenseOverrideDTOProfile.cs" />
@@ -240,6 +246,7 @@
     <Compile Include="ToDTO\BulkAccountingUpdate\Override\ToCancellationExpenseTreatmentDTOProfile.cs" />
     <Compile Include="ToDTO\BulkAccountingUpdate\Override\ToFairValueDTOProfile.cs" />
     <Compile Include="ToDTO\BulkAccountingUpdate\Override\ToServicePeriodDTOProfile.cs" />
+    <Compile Include="ToDTO\BulkAccountingUpdate\Override\ToServicePeriodGetDTOProfile.cs" />
     <Compile Include="ToDTO\Connectors\ToTransferErrorRowsDTOProfile.cs" />
     <Compile Include="ToDTO\CustomImports\ToCustomImportLayoutDTOProfile.cs" />
     <Compile Include="ToDTO\Dividend\ToDEUTransferVestingScheduleDTOProfile.cs" />

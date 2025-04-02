@@ -101,12 +101,11 @@ interface Criteria {
     typeRange?: string;
     fromDate?: Date | string;
     toDate?: Date | string;
-    selectedItem?: string | number;
-    selectedCountry?: {
-        id: number;
+    selectedItem?: {
+        id: number | string;
         value: string;
         description: string;
-    };
+    }
     logic?: string;
 }
 

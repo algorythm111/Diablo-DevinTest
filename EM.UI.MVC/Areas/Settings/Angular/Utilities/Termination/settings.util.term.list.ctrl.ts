@@ -34,7 +34,7 @@
             },
             {
                 field: 'qualification.sortOrder',
-                displayName: 'Qualification',
+                displayName: 'Qualification #',
                 visible: true,
                 cellFilter: "join", // ui-grid does not like double quotes here
                 filterCellFiltered: true,
@@ -95,13 +95,18 @@
             this.refreshAfterDelDirFn = directiveFn;
         };
 
+        public onClickRow = (row) => {
+            var targetId = row.id.split('/')[0];
+            window.location.href = '/em/Settings/Utilities/Index#/Termination/' + targetId;
+        }
+
         private addCriteriaColumns = () => {
             this.options.criterias.forEach(c => this.columnDefs.push({
                 field: `qualification.criteriaColumns.${c.key}`,
                 displayName: c.value,
-                visible: true,
+                visible: false,
                 cellFilter: "join",
-                enableFiltering: false,
+                enableFiltering: true,
                 enableSorting: false,
                 cellTooltip: true,
             }));
@@ -114,9 +119,9 @@
             );
 
             data.forEach(r => {
+                r.terminationReasonText = `${r.terminationReason.value} - ${r.terminationReason.description}`;
                 r.qualification = this.normalizeQualification(r);
                 r.terminationAction = this.normalizeAction(r);
-                r.terminationReasonText = `${r.terminationReason.value} - ${r.terminationReason.description}`;
                 r.id = `${r.id}/${r.qualification?.id || 0}`;
             });
 
@@ -126,7 +131,7 @@
         private getDateRangeText = (criteria: Criteria) => {
             return [criteria.fromDate, criteria.toDate]
                 .filter(Boolean)
-                .map(date => moment(new Date(date)).format('MM/DD/YYYY'))
+                .map(date => moment.utc(new Date(date)).format('MM/DD/YYYY'))
                 .join(' - ');
         }
 
@@ -168,13 +173,11 @@
                         columnContent = this.getDateRangeText(criteria);
                         break;
                     case 'customParticipantField':
-                        columnContent = `${criteria.selectedItem}: ${criteria.valueText}`;
-                        break;
                     case 'customGrantField':
-                        columnContent = `${criteria.selectedItem}: ${criteria.valueText}`;
+                        columnContent = `${criteria.selectedItem.description}: ${criteria.valueText}`;
                         break;
                     case 'countryOfResidence':
-                        columnContent = `${criteria.selectedCountry?.description || ''}`;
+                        columnContent = `${criteria.selectedItem?.description || ''}`;
                         break;
                     case 'awardsGranted':
                         columnContent = `${criteria.valueText}`;

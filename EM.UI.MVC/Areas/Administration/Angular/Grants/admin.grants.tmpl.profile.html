@@ -526,7 +526,6 @@
                                                placeholder="Start typing..." autocomplete="one-time-code"
                                                uib-typeahead="taxGroup.value as (taxGroup.value | sanitizeString) for taxGroup in ctrl.grantService.getTaxGroups($viewValue)"
                                                typeahead-min-length="0"
-                                               typeahead-select-on-blur="ctrl.grantService.grant.taxGroup"
                                                typeahead-select-on-exact="true"
                                                typeahead-wait-ms="250"
                                                maxlength="100"
@@ -636,7 +635,7 @@
                         <div class="row" ng-if="ctrl.grantService.grant.isPerformanceHybridEnabled">
                             <div class="col-sm-3">
                                 <div class="form form-group">
-                                    <label class="control-label" for="ForfeitureMethod">FORFEITURE METHOD</label>
+                                    <label class="control-label" for="forfeitureMethod">FORFEITURE METHOD</label>
                                     <select name="forfeitureMethod" id="forfeitureMethod" class="form-control input-sm" element-modifier="inputValModifier"
                                             ng-model="ctrl.grantService.grant.forfeitureMethod"
                                             ng-options="key as value for (key, value) in ctrl.forfeitureMethods" ng-disabled="ctrl.grantService.isFieldReadonly(ctrl.FORFEITURE_METHOD_COMPONENT_ID)"></select>
@@ -1048,7 +1047,6 @@
                                            placeholder="Start typing..." autocomplete="one-time-code"
                                            uib-typeahead="taxGroup.value as (taxGroup.value | sanitizeString) for taxGroup in ctrl.grantService.getTaxGroups($viewValue)"
                                            typeahead-min-length="0"
-                                           typeahead-select-on-blur="ctrl.grantService.grant.taxGroup"
                                            typeahead-select-on-exact="true"
                                            typeahead-wait-ms="250"
                                            maxlength="100"

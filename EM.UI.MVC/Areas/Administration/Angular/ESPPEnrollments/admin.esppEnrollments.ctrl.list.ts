@@ -77,6 +77,15 @@
         me.detailRelativeUrl = '/em/Administration/ESPPOfferingPeriods/Detail/';
         me.pageSource = 'ESPPEnrollments';
 
+        me.goToDetails = function(rowEntity) {
+            if(userLocalProfile.accessibleMenus.indexOf('ADMINISTRATION.ESPPOFFERINGPERIODS.OFFERINGPERIODSDETAIL.ENROLLMENT.ENROLLMENTDETAILS') > -1) {
+                window.location.href = `${me.detailRelativeUrl + rowEntity.offeringPeriodID}#/Enrollment/${rowEntity.enrollmentId}/Details`;
+            }
+            else if(userLocalProfile.accessibleMenus.indexOf('ADMINISTRATION.ESPPOFFERINGPERIODS.OFFERINGPERIODSDETAIL.ENROLLMENT.ENROLLMENTHISTORY') > -1) {
+                window.location.href = `${me.detailRelativeUrl + rowEntity.offeringPeriodID}#/Enrollment/${rowEntity.enrollmentId}/History`;
+            }
+        }
+
         me.dataPager = function (pageSize, pageNum, theDate, filters, sort) {
             var deferredValue = $q.defer();
 

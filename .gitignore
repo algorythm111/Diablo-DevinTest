@@ -210,7 +210,7 @@ serilog.local.json
 /EM.UI.MVC/Scripts/walkme.config.js
 
 # Scripts files converted to TypeScript
-/EM.UI.MVC/Scripts/Angular/modules/*.js
+/EM.UI.MVC/Scripts/Angular/modules/**/*.js
 /EM.UI.MVC/Scripts/Angular/modules/userprofile/userprofile.svc.profileState.js
 /EM.UI.MVC/Scripts/Angular/modules/userprofile/userprofile.svc.gateway.js
 /EM.UI.MVC/Scripts/Angular/modules/gateway/*.js

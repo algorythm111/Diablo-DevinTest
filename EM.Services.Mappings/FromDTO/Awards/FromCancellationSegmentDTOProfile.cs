@@ -17,7 +17,8 @@ namespace EM.Services.Mappings.FromDTO.Awards
         [Trace]
         protected override void Configure()
         {
-            Mapper.CreateMap<CancellationSegmentDTO, CancellationSegment>().ForMember(dest => dest.CancellationReason,
+            Mapper.CreateMap<CancellationSegmentDTO, CancellationSegment>()
+                .ForMember(dest => dest.CancellationReason,
                     src => src.ResolveUsing(x => ReverseAwardEnumMapping.MapCancellationReason(x.CancellationReason)))
                 .IgnoreAllNonExisting();
         }

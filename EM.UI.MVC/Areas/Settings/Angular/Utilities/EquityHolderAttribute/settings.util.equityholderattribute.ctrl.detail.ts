@@ -4,6 +4,7 @@
         equityHolderAttribute: IEquityHolderAttributeCreate;
         equityHolderAttributeId: number;
         isCreatingNew: boolean = false;
+        isAttributeUsedInLogi: boolean = false;
         validationContext: any = {};
         actionList: Readonly<uic.types.ICallbackAction[]> = [
             {
@@ -24,6 +25,7 @@
                 displayName: "Delete",
                 action: () => this.deleteEquityHolderAttribute(),
                 safeForReadOnly: false,
+                disabled: () => this.isAttributeUsedInLogi,
                 hide: () => this.isCreatingNew
             }
 
@@ -79,6 +81,17 @@
 
             getequityHolderAttributePromise.then(result => {
                 this.equityHolderAttribute = result;
+
+                //verify if the attribute is used in the logi
+                if (!this.equityHolderAttribute.disable) {
+                    this.equityHolderAttributeSvc.isAttributeUsedInLogi(this.equityHolderAttribute.name)
+                        .then((resource: any) => {
+                            if (resource)
+                                this.isAttributeUsedInLogi = resource.isAttributeInLogi;
+                        });
+                } else {
+                    this.isAttributeUsedInLogi = false;
+                }
             });
             getequityHolderAttributePromise.finally(() => {
                 this.utilitiesMainService.isInitialized.intialized = true;

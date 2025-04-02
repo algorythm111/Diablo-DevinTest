@@ -8,6 +8,13 @@ namespace EM.BusinessLogic.Workflow
     {
         public static ImportStatusLog ConvertToStatusLog(ImportStatusLogQueryResult importStatusQueryLog)
         {
+            string status = importStatusQueryLog.Status;
+
+            if (string.Equals(status.Trim(), "Completed", System.StringComparison.OrdinalIgnoreCase))
+            {
+                status = importStatusQueryLog.TotalErrors.ToInt() == 0 ? "Completed" : "Completed With Errors";
+            }
+
             return new ImportStatusLog
             {
                 Id = importStatusQueryLog.Id.ToInt(),
@@ -22,9 +29,10 @@ namespace EM.BusinessLogic.Workflow
                 RecordsRejected = importStatusQueryLog.RecordsRejected.ToInt(),
                 TotalErrors = importStatusQueryLog.TotalErrors.ToInt(),
                 UploadedBy = importStatusQueryLog.UploadedBy,
-                Status = importStatusQueryLog.Status,
+                Status = status,
                 IsCustomImportFile = importStatusQueryLog.IsCustomImportFile,
-                ErrorTypes = importStatusQueryLog.ErrorTypes
+                ErrorTypes = importStatusQueryLog.ErrorTypes,
+                Comments = importStatusQueryLog.Comments
             };
         }
 
@@ -48,7 +56,8 @@ namespace EM.BusinessLogic.Workflow
                 RecordsRejected = importRunQueryLog.RecordsRejected.ToInt(),
                 TotalErrors = importRunQueryLog.TotalErrors.ToInt(),
                 Source = importRunQueryLog.Source,
-                ErrorTypes = importRunQueryLog.ErrorTypes
+                ErrorTypes = importRunQueryLog.ErrorTypes,
+                Comments = importRunQueryLog.Comments
             };
         }
         public static List<ImportRunLog> ConvertToRunLogs(IEnumerable<ImportRunLogQueryResult> importRunQueryLogs)

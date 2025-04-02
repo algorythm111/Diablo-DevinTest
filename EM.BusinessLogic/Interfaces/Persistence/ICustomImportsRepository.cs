@@ -1,6 +1,7 @@
 ﻿using EM.BusinessLogic.Connectors;
 using EM.BusinessLogic.CustomImport;
 using EM.BusinessLogic.Interfaces.Results;
+using EM.DTO.CustomImport;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
@@ -17,5 +18,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         Task<ISaveResult> DeleteCustomImportLayoutAsync(int cImpLayoutId, int companyId);
         Task<ValidateCustomImportLayoutResult> ValidateCustomImportLayoutAsync(CustomImportLayout customImportLayout);
         Task<ISaveResult> UpdateConnectorCompanyFileNameAsync(int companyId, int userId, int connectorCompanyFileId, string fileNameTemplate);
+        Task<List<CustomImportLayoutHistoryDTO>> GetCustomImportLayoutHistory(int connectorCompanyFileId, int companyId);
     }
 }

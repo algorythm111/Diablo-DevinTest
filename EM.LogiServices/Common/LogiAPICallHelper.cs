@@ -1,5 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Configuration;
 using System.Net;
 using System.Net.Http;
@@ -16,6 +15,7 @@ namespace EM.LogiServices.Common
     public class LogiAPICallHelper : ILogiAPICallHelper
     {
         private readonly HttpClient _httpClient;
+        private static readonly Serilog.ILogger log = Serilog.Log.ForContext<LogiAPICallHelper>();
 
         public LogiAPICallHelper(HttpClient client)
         {
@@ -119,12 +119,14 @@ namespace EM.LogiServices.Common
                 AddHeaders(headers, _httpClient);
             }
             string url = GetAppBaseUrl(serviceType) + resourcePath;
+            log.Information($"Calling Logi Post API, AbsolutePath : {url},  payload: {JsonConvert.SerializeObject(postData)}" );
 
             using (var response = await _httpClient.PostAsync(url, httpContent))
             {
                 returnResult = ProcessResponse<TResult>(response);
             }
 
+            CheckAndLogErrors(url, HttpMethod.Post.ToString(), returnResult, JsonConvert.SerializeObject(postData));
             return returnResult;
         }
 
@@ -144,10 +146,15 @@ namespace EM.LogiServices.Common
                 AddHeaders(headers, _httpClient);
             }
             string url = GetAppBaseUrl(serviceType) + resourcePath;
+            log.Information($"Calling Logi Get API, AbsolutePath : {url}");
+
             using (httpResponse = await _httpClient.GetAsync(url))
             {
                 returnResult = ProcessResponse<TResult>(httpResponse);
             }
+
+            CheckAndLogErrors(url, HttpMethod.Get.ToString(), returnResult);
+
             return returnResult;
         }
 
@@ -170,11 +177,14 @@ namespace EM.LogiServices.Common
                 AddHeaders(headers, _httpClient);
             }
             string url = GetAppBaseUrl(serviceType) + resourcePath;
+            log.Information($"Calling Logi Put API, AbsolutePath : {url}");
+
             using (httpResponse = await _httpClient.PutAsync(url, httpContent))
             {
                 returnResult = ProcessResponse<TResult>(httpResponse);
             }
 
+            CheckAndLogErrors(url, HttpMethod.Put.ToString(), returnResult, JsonConvert.SerializeObject(postData));
 
             return returnResult;
         }
@@ -196,15 +206,19 @@ namespace EM.LogiServices.Common
                 AddHeaders(headers, _httpClient);
             }
             string url = GetAppBaseUrl(serviceType) + resourcePath;
+            log.Information($"Calling Logi Delete API, AbsolutePath : {url}");
+
             using (httpResponse = await _httpClient.DeleteAsync(url))
             {
                 returnResult = ProcessResponse<TResult>(httpResponse);
             }
 
+            CheckAndLogErrors(url, HttpMethod.Delete.ToString(),returnResult);
             return returnResult;
 
         }
 
+      
         /// <summary>
         /// Short hand to get the auth header
         /// </summary>
@@ -318,5 +332,29 @@ namespace EM.LogiServices.Common
             return result;
         }
 
+        /// <summary>
+        /// Check for Errors in the API  response and log errors
+        /// </summary>
+        /// <typeparam name="TResult"></typeparam>
+        /// <param name="url"></param>
+        /// <param name="httpMethod"></param>
+        /// <param name="returnResult"></param>
+        /// <param name="postData"></param>
+        private void CheckAndLogErrors<TResult>(string url, string httpMethod, LogiAPIResponseDTO<TResult> returnResult, string postData = null)
+        {
+            if (!returnResult.IsSuccess)
+            {
+                string messageTemplate = $"Logi {httpMethod} API call failed, AbsolutePath: {url}";
+
+                if (httpMethod == "POST" || httpMethod == "PUT")
+                {
+                    messageTemplate = messageTemplate + $", payload: {postData}";
+                }
+
+                messageTemplate += $", errors: {JsonConvert.SerializeObject(returnResult.Errors)}";
+
+                log.Error(messageTemplate);
+            }
+        }
     }
 }

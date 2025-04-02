@@ -1211,12 +1211,13 @@ namespace EM.Entities.Repositories
         [Trace]
         public ProcessPerformanceAwardOptions GetPerformanceAwardOptions(int companyId)
         {
+            bool isPerformanceHybridEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.PerformanceHybridModel, companyId).Enabled;
             //get options for user accounts
             var options = new ProcessPerformanceAwardOptions
             {
                 EventTypes = GetPerformanceEventTypes(),
                 OverrideAcctEffectiveDateTypes = GetPerformanceOverrideAcctEffectiveDateTypes(),
-                PerformanceModel = GetPerformanceModelOptions()
+                PerformanceModel = GetPerformanceModelOptions(isPerformanceHybridEnabled)
             };
 
             //return options
@@ -2173,11 +2174,6 @@ namespace EM.Entities.Repositories
                                          DEUsGranted = (decimal?)OracleFunctions.F_WRAP_PKG_DEU_TOTAL_AWARDED(award.RSAWARDID, currentDate)
                                      }).ToList();
 
-            List<PerformanceCycleSegment> perfCycles = null;
-            if (isHybridModel && performanceAwards.FirstOrDefault().AwardType.ToLower() == AwardType.PSU.ToString().ToLower())
-            {
-                 perfCycles = _awardRepository.GetPerformanceCycleSegments((int)performanceAwards.FirstOrDefault().Id, false, AwardType.PSUH, isHybridModel);
-            }
             performanceAwards.ForEach(a =>
             {
                 var ManualOrTerminationCancels = (a.ManualOrTerminationCancels == null ? 0 : (int)a.ManualOrTerminationCancels);
@@ -2188,6 +2184,7 @@ namespace EM.Entities.Repositories
                 decimal? deusGranted = null;
                 if (isHybridModel && a.AwardType.ToLower() == AwardType.PSU.ToString().ToLower())
                 {
+                    var perfCycles = _awardRepository.GetPerformanceCycleSegments((int)a.Id, false, AwardType.PSUH, isHybridModel);
                     cycleBankedDeus = perfCycles?.FirstOrDefault(x => x.VestDate == a.VestDate)?.DEUBankedSharesForCycle;
                     numberOfEventShares = perfCycles?.FirstOrDefault(x => x.VestDate == a.VestDate)?.BankedSharesForCycle;
                     deuAdjustedTargetShares = perfCycles?.FirstOrDefault(x => x.VestDate == a.VestDate)?.DEUAdjustedTargetShares;
@@ -2780,7 +2777,10 @@ namespace EM.Entities.Repositories
                     StockOptionPlanName = plan.STOCKOPTIONPLANNAME,
                     Relationship = ed.RELATIONSHIPTOCOMPANYCODE,
                     EquityholderStatus = ed.STATUSCODE,
-                    DeuEventShares = isPerformanceHybridEnabled && award.RESTRICTEDSTOCKTYPECODE == PSUAward ? banking.TARGETDEUSFORMETRIC : (decimal?)null,
+                    DeuEventShares = isPerformanceHybridEnabled && award.RESTRICTEDSTOCKTYPECODE == PSUAward ?
+                        OracleFunctions.F_EMS_ROUND_VALUE(plan.STOCKOPTIONPLANID, 15,
+                            banking.TARGETDEUSFORMETRIC
+                            , 0, 1) : (decimal?)null,
                     MinPerformanceFactor = banking.MINPERFFACTOR,
                     MaxPerformanceFactor = banking.MAXPERFFACTOR,
                     ManualCancels = vestingSchedule.ManualCancels == null ? 0 : vestingSchedule.ManualCancels,
@@ -3146,14 +3146,18 @@ namespace EM.Entities.Repositories
         /// </summary>
         /// <returns></returns>
         [Trace]
-        private Dictionary<int, string> GetPerformanceModelOptions()
+        private Dictionary<int, string> GetPerformanceModelOptions(bool IsPerformanceHybridEnabled)
         {
+            var selectedKeys = new List<PerformanceAwardType> { PerformanceAwardType.Multiplier, PerformanceAwardType.Banking };
             var data = Enum.GetValues(typeof(PerformanceAwardType))
-                .Cast<PerformanceAwardType>().Where(a => a != PerformanceAwardType.None)
-                .ToDictionary(k => (int)k, v => (v as Enum).GetDescription());
-
+                .Cast<PerformanceAwardType>()
+                .Where(a => ((a != PerformanceAwardType.None && IsPerformanceHybridEnabled) || selectedKeys.Contains(a) && !IsPerformanceHybridEnabled)) // Filter to include only selected keys
+                .ToDictionary(k => (int)k,v => v.GetDescription()
+                );
             return data;
         }
+
+
 
         #endregion Get
 
@@ -4015,12 +4019,14 @@ namespace EM.Entities.Repositories
         [Trace]
         public ProcessPerformanceAwardOptions GetPiuAwardOptions(int companyId)
         {
+
+            bool isPerformanceHybridEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.PerformanceHybridModel, companyId).Enabled;
             //get options for user accounts
             var options = new ProcessPerformanceAwardOptions
             {
                 EventTypes = GetPiuEventTypes(),
                 OverrideAcctEffectiveDateTypes = GetPerformanceOverrideAcctEffectiveDateTypes(),
-                PerformanceModel = GetPerformanceModelOptions()
+                PerformanceModel = GetPerformanceModelOptions(isPerformanceHybridEnabled)
             };
 
             //return options

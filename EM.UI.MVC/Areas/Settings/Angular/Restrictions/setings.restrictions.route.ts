@@ -4,12 +4,35 @@
     angular
         .module('settings.restrictions')
         .config(routeConfig);
+        
+    const clientBaseUrl = "/Settings/Restrictions/Index";
+    
+    const routeMapping = [
+        { url: 'apply', route: 'SETTINGS.RESTRICTIONS.APPLY'},
+        { url: 'masking', route: 'SETTINGS.RESTRICTIONS.MASKING'},
+        { url: 'filtering', route: 'SETTINGS.RESTRICTIONS.FILTERING'},
+        { url: 'reportRestriction', route: 'SETTINGS.RESTRICTIONS.REPORTRESTRICTION'}
+    ];
 
     routeConfig.$inject = ["$stateProvider", "$urlRouterProvider"];
     function routeConfig($stateProvider: ng.ui.IStateProvider, $urlRouterProvider: ng.ui.IUrlRouterProvider) {
-
+        
         // default route
-        $urlRouterProvider.when('', 'apply');
+        if(window.location.href.indexOf(clientBaseUrl) > -1)
+        {
+            var localStorageProfile = JSON.parse(window.localStorage["ngStorage-userProfileLocal"]);        
+            let defaultRoute: string = '';
+            for (let x of routeMapping) {
+                if (localStorageProfile && localStorageProfile.accessibleMenus.indexOf(x.route) > -1) {
+                    defaultRoute = x.url;
+                    break;  // This will exit the loop once defaultRoute is set
+                }
+            }
+
+            if(defaultRoute !== '') {        
+                $urlRouterProvider.when("", defaultRoute);
+            }
+        }
 
         $stateProvider.state("masking",
             {

@@ -361,7 +361,7 @@
         }
 
         me.newExercise = function () {
-            window.location.href = "/em/Administration/Transactions/Index#/Transactions/NewTransaction";
+            window.location.href = "/em/Administration/Transactions/Index#/Transactions/EquityTransactions/NewTransaction";
         }
 
 
@@ -436,7 +436,7 @@
                 displayName: "TRANSFER",
                 action: me.transferGrant,
                 disabled: true,
-                hide: !grantService.isGrantTransferEnabled
+                hide: !grantService.isGrantTransferEnabled || me.grantService.isGroupMasked(AccessRestrictionGroupComponents.GrantTransfer)
             }
 
 

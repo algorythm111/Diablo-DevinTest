@@ -130,7 +130,7 @@
         ];
 
         onClickToDetail = (rowEntity) => {
-            var url = "/em/Administration/Transactions/Index#/Transactions/TransactionDetails/" +
+            var url = "/em/Administration/Transactions/Index#/Transactions/EquityTransactions/TransactionDetails/" +
                 rowEntity.id +
                 "/Detail";
             this.$window.open(url, '_self');

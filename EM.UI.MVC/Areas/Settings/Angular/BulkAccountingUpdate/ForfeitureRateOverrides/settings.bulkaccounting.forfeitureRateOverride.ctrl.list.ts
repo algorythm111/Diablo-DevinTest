@@ -1,7 +1,7 @@
 namespace settings.bulkAccountingUpdate {
     class ForfeitureRateOverrideController {
 
-        public static readonly $inject = ["bulkAccountingService", "$scope", "$localStorage","$sessionStorage"];
+        public static readonly $inject = ["bulkAccountingService", "$scope", "$localStorage", "$sessionStorage", "$uibModal", "uiAlertsService"];
 
         private callingDataSourcePromiseFunction: Function | null;
         private readonly selectedRows: any;
@@ -12,7 +12,9 @@ namespace settings.bulkAccountingUpdate {
             private readonly bulkAccountingService: BulkAccountingService,
             private readonly $scope: ng.IScope,
             private readonly $localStorage: LocalStorageService,
-            private readonly $sessionStorage: ngStorage.StorageService
+            private readonly $sessionStorage: ngStorage.StorageService,
+            private readonly $uibModal: ng.ui.bootstrap.IModalService,
+            private readonly uiAlertsService: uic.UiAlertsService
         ) {
             this.watchActionList();
             this.datasourcepromise = this.bulkAccountingService.getForfeitureRateOverride(this.$sessionStorage.grantIds);
@@ -81,18 +83,19 @@ namespace settings.bulkAccountingUpdate {
                 visible: false,
                 removeFromAvailable: true
             },
+
         ];
 
         actionList: Readonly<uic.types.ICallbackAction[]> = [
             {
                 displayName: 'Update',
-                action: () => null,
+                action: () => this.openUpdateModal(),
                 safeForReadOnly: true,
                 disabled: true
             },
             {
                 displayName: 'Add New Override',
-                action: () => null,
+                action: () => this.openAddNewModal(),
                 safeForReadOnly: true,
                 disabled: true
             },
@@ -117,8 +120,68 @@ namespace settings.bulkAccountingUpdate {
                 true
             );
         }
-    }
 
+        private openUpdateModal(): void {
+            this.$uibModal.open({
+                controller: "forfeitureRateOverrideUpdateController",
+                controllerAs: "ctrl",
+                size: "md",
+                templateUrl: "/em/Areas/Settings/Angular/BulkAccountingUpdate/ForfeitureRateOverrides/settings.bulkaccounting.tmpl.forfeitureRateOverridePopup.html",
+                resolve: {
+                    action: () => "Update",
+                    selectedRows: () => this.selectedRows.map(forfeitureRateOverrideRow => (
+                        {
+                            optionId: forfeitureRateOverrideRow.optionId,
+                            awardId: forfeitureRateOverrideRow.awardId,
+                            forfeitureRateId: forfeitureRateOverrideRow.forfeitureRateId,
+                            awardType: forfeitureRateOverrideRow.awardType,
+                            asOfDate: forfeitureRateOverrideRow.asOfDate,
+                            forfeiturePercentage: forfeitureRateOverrideRow.forfeiturePercentage,
+                            vestingDate: forfeitureRateOverrideRow.vestingDate
+                        }))
+                }
+            }).result.then((result) => {
+                this.uiAlertsService.clearAlerts();
+                if (result === 'saved') {
+                    this.callingDataSourcePromiseFunction(this.bulkAccountingService.getForfeitureRateOverride(this.$sessionStorage.grantIds));
+                    this.uiAlertsService.success("Forfeiture Rate Overrides updated successfully");
+                }
+                else {
+                    for (let warn of result.split('|')) {
+                        this.uiAlertsService.warning(warn);
+                    }
+                }
+            });
+        }
+
+        private openAddNewModal(): void {
+            this.$uibModal.open({
+                controller: "forfeitureRateOverrideUpdateController",
+                controllerAs: "ctrl",
+                size: "md",
+                templateUrl: "/em/Areas/Settings/Angular/BulkAccountingUpdate/ForfeitureRateOverrides/settings.bulkaccounting.tmpl.forfeitureRateOverridePopup.html",
+                resolve: {
+                    action: () => "New",
+                    selectedRows: () => this.selectedRows.map(forfeitureRateOverrideRow => (
+                        {
+                            optionId: forfeitureRateOverrideRow.optionId,
+                            awardId: forfeitureRateOverrideRow.awardId,
+                            awardType: forfeitureRateOverrideRow.awardType
+                        }))
+                }
+            }).result.then((result) => {
+                if (result === 'saved') {
+                    this.callingDataSourcePromiseFunction(this.bulkAccountingService.getForfeitureRateOverride(this.$sessionStorage.grantIds));
+                    this.uiAlertsService.success("Forfeiture Rate Overrides added successfully");
+                }
+                else {
+                    for (let warn of result.split('|')) {
+                        this.uiAlertsService.warning(warn);
+                    }
+                }
+            });
+        }
+    }
     angular.module("settings.bulkAccountingUpdate")
         .controller("forfeitureRateOverrideController", ForfeitureRateOverrideController);
 }

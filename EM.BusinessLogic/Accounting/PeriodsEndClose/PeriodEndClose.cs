@@ -39,6 +39,7 @@ namespace EM.BusinessLogic.Accounting.PeriodsEndClose
 
         public int LockDownId { get; set; }
         public string LockDownName { get; set; }
+        public bool IsNewLockdown { get; set; }
         public string Status { get; set; }
         public bool IsLive { get; set; } = false;
 
@@ -84,8 +85,9 @@ namespace EM.BusinessLogic.Accounting.PeriodsEndClose
 
             if (LockDownId == 0)//Create a new Lockdown
             {
+                IsNewLockdown = true; // Use this flag for FBA job
                 var utcNow = DateTime.UtcNow;
-                var lockDown = new LockDown()
+                var lockDown = new LockDown
                 {
                     AsOfDate = utcNow,
                     Name = $"Lockdown_{utcNow:yyyyMMdd_HHmmss}",
@@ -182,6 +184,7 @@ namespace EM.BusinessLogic.Accounting.PeriodsEndClose
             }
 
             Active = newActive;
+            accountingRepository.RemovePeriodEndCloseFromTransactionUsedTables(this);
             return accountingRepository.UpdatePeriodEndClose(this);
         }
 

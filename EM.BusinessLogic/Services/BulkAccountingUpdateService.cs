@@ -1,17 +1,21 @@
 ﻿using Datadog.Trace.Annotations;
 using EM.BusinessLogic.Awards;
+using EM.BusinessLogic.Awards.Helpers;
 using EM.BusinessLogic.BulkAccountingUpdate;
 using EM.BusinessLogic.BulkAccountingUpdate.Override;
 using EM.BusinessLogic.BulkAccountingUpdate.Override.CancellationExpenseTreatment;
 using EM.BusinessLogic.BulkAccountingUpdate.Override.ExpenseOverride;
-using EM.BusinessLogic.BulkAccountingUpdate.Override.GrantInfoOverride;
 using EM.BusinessLogic.BulkAccountingUpdate.Override.FairValueOverride;
 using EM.BusinessLogic.BulkAccountingUpdate.Override.ForfeitureRateOverride;
+using EM.BusinessLogic.BulkAccountingUpdate.Override.GrantInfoOverride;
+using EM.BusinessLogic.Features.Enums;
 using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
+using EM.BusinessLogic.Interfaces.Translators;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.Services
@@ -28,8 +32,10 @@ namespace EM.BusinessLogic.Services
         private readonly IGrantRepository _grantRepository;
         private readonly IForfeitureRateOverrideRepository _forfeitureRateOverrideRepository;
         private readonly IFairValueOverrideRepository _fairValueOverrideRepository;
+        private readonly IAwardEnumTranslator _awardEnumTranslator;
+        private readonly IFeatureRepository _featureRepository;
 
-        public BulkAccountingUpdateService(IBulkAccountingUpdateRepository bulkAccountingUpdateRepository, IExpenseOverrideRepository expenseOverrideRepository, IGrantCancellationRepository grantCancellationRepo, IForfeitureRateOverrideRepository forfeitureRateOverrideRepository, IServicePeriodOverrideRepository servicePeriodOverrideRepository, IGrantRepository grantRepository, IFairValueOverrideRepository fairValueOverrideRepository)
+        public BulkAccountingUpdateService(IBulkAccountingUpdateRepository bulkAccountingUpdateRepository, IExpenseOverrideRepository expenseOverrideRepository, IGrantCancellationRepository grantCancellationRepo, IForfeitureRateOverrideRepository forfeitureRateOverrideRepository, IServicePeriodOverrideRepository servicePeriodOverrideRepository, IGrantRepository grantRepository, IFairValueOverrideRepository fairValueOverrideRepository, IAwardEnumTranslator awardEnumTranslator, IFeatureRepository featureRepository)
         {
             _bulkAccountingUpdateRepository = bulkAccountingUpdateRepository;
             _expenseOverrideRepository = expenseOverrideRepository;
@@ -38,12 +44,14 @@ namespace EM.BusinessLogic.Services
             _grantRepository = grantRepository;
             _forfeitureRateOverrideRepository = forfeitureRateOverrideRepository;
             _fairValueOverrideRepository = fairValueOverrideRepository;
+            _awardEnumTranslator = awardEnumTranslator;
+            _featureRepository = featureRepository;
         }
 
         // Service Period Override Methods
         /// <inheritdoc cref="IBulkAccountingUpdateService.GetServicePeriodOverridesAsync"/>
         [Trace]
-        public Task<IList<ServicePeriod>> GetServicePeriodOverridesAsync(long companyId, long[] awardIds, long[] optionIds)
+        public Task<IList<ServicePeriodGet>> GetServicePeriodOverridesAsync(long companyId, long[] awardIds, long[] optionIds)
         {
             return _servicePeriodOverrideRepository.GetServicePeriodOverridesAsync(companyId, awardIds, optionIds);
         }
@@ -55,11 +63,39 @@ namespace EM.BusinessLogic.Services
             return await _servicePeriodOverrideRepository.DeleteServicePeriodOverridesAsync(overrideIds, companyId);
         }
 
-        /// <inheritdoc cref="IBulkAccountingUpdateService.CreateServiceOverridesAsync"/>
+        /// <inheritdoc cref="IBulkAccountingUpdateService.DeleteFairValueOverridesAsync"/>
         [Trace]
+        public async Task<ISaveResult> DeleteFairValueOverridesAsync(IList<FairValueOverrideDelete> deleteFairValueOverrides, long companyId)
+        {
+            return await _fairValueOverrideRepository.DeleteFairValueOverridesAsync(deleteFairValueOverrides, companyId);
+        }
+
+        /// <inheritdoc cref="IBulkAccountingUpdateService.CreateServiceOverridesAsync"/>
+            [Trace]
         public async Task<ISaveResult> CreateServiceOverridesAsync(IList<ServicePeriod> servicePeriodOverride, int userId, int companyId)
         {
             return await _servicePeriodOverrideRepository.CreateServiceOverridesAsync(servicePeriodOverride, userId, companyId);
+        }
+
+        /// <inheritdoc cref="IBulkAccountingUpdateService.UpdateServicePeriodOverrideAsync"/>
+        [Trace]
+        public async Task<ISaveResult> UpdateServicePeriodOverrideAsync(IList<ServicePeriodUpdate> updateServicePeriodOverrides, long userId, long companyId)
+        {
+            return await _servicePeriodOverrideRepository.UpdateServiceOverridesAsync(updateServicePeriodOverrides, userId, companyId);
+        }
+
+        /// <inheritdoc cref="IBulkAccountingUpdateService.UpdateForfeitureRateOverrideAsync"/>
+        [Trace]
+        public async Task<ISaveResult> UpdateForfeitureRateOverrideAsync(IList<ForfeitureRateOverrideUpdate> updateForfeitureRateOverrides, long userId, long companyId)
+        {
+            return await _forfeitureRateOverrideRepository.UpdateForfeitureRateOverridesAsync(updateForfeitureRateOverrides, userId, companyId);
+        }
+
+        /// <inheritdoc cref="IBulkAccountingUpdateService.CreateForfeitureRateOverrideAsync"/>
+        [Trace]
+        public async Task<ISaveResult> CreateForfeitureRateOverrideAsync(IList<ForfeitureRateOverrideCreate> createForfeitureRateOverrides, long userId, long companyId)
+        {
+            return await _forfeitureRateOverrideRepository.CreateForfeitureRateOverridesAsync(createForfeitureRateOverrides, userId, companyId);
         }
 
         // Expense Override Methods
@@ -168,9 +204,32 @@ namespace EM.BusinessLogic.Services
         // Fair value Override Methods
         /// <inheritdoc cref="IBulkAccountingUpdateService.GetFairValueOverridesAsync"/>
         [Trace]
-        public Task<IList<FairValueOverride>> GetFairValueOverridesAsync(long companyId, long[] awardIds, long[] optionIds)
+        public async Task<IList<FairValueOverride>> GetFairValueOverridesAsync(long companyId, long[] awardIds, long[] optionIds)
         {
-            return _fairValueOverrideRepository.GetFairValueOverridesAsync(companyId, awardIds, optionIds);
+            var awardOptionFactory = new AwardOptionFactory();
+
+            var fairValueOverridesOption = await _fairValueOverrideRepository.GetFairValueOverridesForOptionsAsync(companyId, optionIds);
+            var fairValueOverridesAward = await _fairValueOverrideRepository.GetFairValueOverridesForAwardsAsync(companyId, awardIds);
+
+            var fairValueOverrides = fairValueOverridesOption.Concat(fairValueOverridesAward)
+                .OrderBy(fairValueOverride => fairValueOverride.GrantNumber)
+                .ThenBy(fairValueOverride => fairValueOverride.AsOfDate)
+                .ToList();
+
+            var isPerformanceHybridEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.PerformanceHybridModel, companyId).Enabled;
+            return fairValueOverrides.Select(fairValueOverride =>
+            {
+                var perfAwardType = _awardEnumTranslator.TranslatePerformanceAwardType((int)fairValueOverride.PerformanceAwardTypeId);
+                var translatedAwardType = _awardEnumTranslator.TranslateAwardType(fairValueOverride.AwardType);
+                var constructedAwardType = awardOptionFactory.Construct(translatedAwardType, perfAwardType, fairValueOverride.IsAutogenerated).AwardType;
+                var awardType = _awardEnumTranslator.TranslateBankingToHybridAwardType(constructedAwardType,
+                    fairValueOverride.IsHybridModel, isPerformanceHybridEnabled);
+
+                fairValueOverride.VestDate = isPerformanceHybridEnabled ? fairValueOverride.VestDate : null;
+                fairValueOverride.MetricNumber = isPerformanceHybridEnabled && awardType.IsPerformanceHybridGrant() ? (short?)fairValueOverride.MetricNumber : null;
+
+                return fairValueOverride;
+            }).ToList();
         }
     }
 }

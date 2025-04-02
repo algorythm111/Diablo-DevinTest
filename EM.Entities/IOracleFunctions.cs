@@ -18,6 +18,6 @@ namespace EM.Entities
         Expression<Func<string, string, decimal?>> F_REGEXP_INSTR { get; }
         Expression<Func<decimal, decimal, string>> F_WRAP_PAYROLL_SITE_ID { get; }
         Expression<Func<long, decimal, decimal, string, DateTime, long, string, string>> F_WRAP_GET_FORFEITUREMETHOD { get; }
-
+        Expression<Func<string, decimal?>> F_EMS_TO_NUMBER { get; }
     }
 }

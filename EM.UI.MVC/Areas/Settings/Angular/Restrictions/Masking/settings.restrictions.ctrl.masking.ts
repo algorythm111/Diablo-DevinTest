@@ -347,6 +347,19 @@ namespace settings.restrictions{
                 this.nodeSelected(this.selectedNode);
                 this.updateChildren(this.selectedNode, this.selectedNode.restrictionValue != '', this.selectedNode.restrictionValue);
                 this.updateParent(this.selectedNode);
+                this.updateSiblings(this.selectedNode);
+            }
+        }
+
+        updateSiblings = (node) => {
+            debugger;   
+            let parent = this.findParentById(node.parentId, this.maskMembers);
+            for (let n of parent.nodes) {
+                if (n.isSelected && n.restrictionValue != parent.restrictionValue && !n.restrictionDefined.includes(n.restrictionValue)) {
+                    n.isSelected = false;
+                    n.restrictionValue = null;
+                    n.additionalLabel = null;
+                }
             }
         }
 
@@ -368,13 +381,13 @@ namespace settings.restrictions{
                 if(!isInit) parent.isDirty = true;
 
                 if (parent.nodes.every(n => n.isSelected && n.restrictionValue == 'r')) {
-                    if (!parent.isSelected) {
+                    //if (!parent.isSelected) {
                         this.partialSelectParent(parent);
-                    }
+                    //}
                 } else if (parent.nodes.every(n => n.isSelected && n.restrictionValue == 'w')) {
-                    if (!parent.isSelected) {
+                    //if (!parent.isSelected) {
                         this.partialSelectParent(parent);
-                    }
+                    //}
                 } else if (parent.nodes.some(n => n.isSelected || n.additionalLabel == '')) {
                     this.partialSelectParent(parent);
                 } else {

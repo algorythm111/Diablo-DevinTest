@@ -94,22 +94,6 @@ namespace admin.status {
             });
         }
 
-        public deleteLayout(): void {
-            var deleteCImpLayoutPromise = this.statusGateway.deleteCustomImportLayout(this.selectedFile.cImpLayoutId);
-            deleteCImpLayoutPromise.then((result) => {
-                if (result && result.successful) {
-                    this.uiAlertsService.success("Layout Deleted Successfully");
-                    this.modalAlertService.clearAlerts();
-                    this.$uibModalInstance.dismiss();
-                }
-                else {
-                    this.modalAlertService.clearAlerts();
-                    this.showAlerts(result.errors);
-                    this.$uibModalInstance.dismiss();
-                }
-            });
-        }
-
         public selectedFileChange(): void {
             this.selectedActionType = null;
             const { configs } = this.selectedFile;
@@ -136,10 +120,11 @@ namespace admin.status {
                 this.fileTypes = result.value;
                 this.selectedFile = this.fileTypes[0];
                 this.selectedFileChange();
-                this.initialized = true;
                 this.protocol = this.$location.protocol();
                 this.host = this.$location.host();
                 this.cImpLayoutEditModalTemplate = this.protocol + "://" + this.host + "/em/Areas/Administration/Angular/Status/admin.status.modal.modifycimplayout.html";
+            }).finally(() => {
+                this.initialized = true;
             });
         }
 

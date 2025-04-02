@@ -469,6 +469,10 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
             code = "CANC";
             result = translator.TranslateCancellationReason(code);
             Assert.Equal(CancellationReason.Cancellation, result);
+
+            code = "CANE";
+            result = translator.TranslateCancellationReason(code);
+            Assert.Equal(CancellationReason.Cancellation, result);
         }
 
         [Fact]
@@ -500,6 +504,10 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
             code = "CANC";
             result = translator.TranslateExpenseTreatment(code);
             Assert.Equal(ExpenseTreatment.Reverse, result);
+
+            code = "CANE";
+            result = translator.TranslateExpenseTreatment(code);
+            Assert.Equal(ExpenseTreatment.ContinuetoExpense, result);
         }
 
         [Fact]
@@ -537,6 +545,11 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
             expenseTreatment = ExpenseTreatment.Reverse;
             result = translator.TranslateCancellationReason(code, expenseTreatment);
             Assert.Equal("CANC", result);
+
+            code = CancellationReason.Cancellation;
+            expenseTreatment = ExpenseTreatment.ContinuetoExpense;
+            result = translator.TranslateCancellationReason(code, expenseTreatment);
+            Assert.Equal("CANE", result);
         }
 
         [Fact]

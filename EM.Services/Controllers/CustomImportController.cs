@@ -4,13 +4,17 @@ using EM.BusinessLogic.Connectors.Enums;
 using EM.BusinessLogic.CustomImport;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
+using EM.DTO;
 using EM.DTO.Common;
 using EM.DTO.Connectors;
+using EM.DTO.CustomImport;
 using EM.Entities.Helpers;
 using EM.Entities.Results;
+using EM.Services.Helpers;
 using Microsoft.Extensions.Logging;
 using Newtonsoft.Json;
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Net;
@@ -61,6 +65,31 @@ namespace EM.Services.Controllers
             {
                 _logger.LogError(ex, "Error while getting File Types for {CompanyId}", SessionVars.CompanyID);
                 return Request.CreateResponse(HttpStatusCode.BadRequest, "Error while getting File Types");
+            }
+        }
+
+        /// <summary>
+        /// Gets all custom import layouts with metadata for a company
+        /// </summary>
+        /// <returns>List of Custom Import Files with metadata</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("customImportLayoutsTable")]
+        [ResponseType(typeof(MetaData<List<CustomImportLayoutDescriptor>>))]
+        [Trace]
+        public async Task<HttpResponseMessage> GetCustomImportLayoutsTable()
+        {
+            try
+            {
+                var files = await _customImportsRepository.GetCustomImportLayoutsAsync(SessionVars.CompanyID);
+
+                return Request.CreateResponseMessage(files);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error while getting Custom Import Layouts table for {CompanyId}", SessionVars.CompanyID);
+                return Request.CreateResponse(HttpStatusCode.BadRequest, "Error while getting Custom Import Layouts.");
             }
         }
 
@@ -162,7 +191,7 @@ namespace EM.Services.Controllers
         {
             try
             {
-                var mappingFields = await _customImportsRepository.GetMappingFieldsAsync(SessionVars.CompanyID,fileTypeId);
+                var mappingFields = await _customImportsRepository.GetMappingFieldsAsync(SessionVars.CompanyID, fileTypeId);
 
                 return Request.CreateResponse(new PrimitiveDTO { Value = mappingFields });
             }
@@ -382,6 +411,35 @@ namespace EM.Services.Controllers
                 errorResult.AddError("Error updating template file name");
                 _logger.LogError(e, "Error while updating template file name for {connectorCompanyFileId}", connectorCompanyFileId);
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errorResult);
+            }
+        }
+
+        /// <summary>
+        /// Get Custom Import Layout History.
+        /// </summary>
+        /// <param name="connectorCompanyFileId"></param>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="400">BadRequest. Importing File process failed</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        /// <response code="404">Not Found</response>
+        [HttpGet]
+        [Route("layouthistory/{connectorCompanyFileId}")]
+        [ResponseType(typeof(MetaData<List<CustomImportLayoutHistoryDTO>>))]
+        [Trace]
+        public async Task<HttpResponseMessage> GetCustomImportLayoutHistory(int connectorCompanyFileId)
+        {
+            try
+            {
+                var cimpLayoutHistory = await this._customImportsRepository.GetCustomImportLayoutHistory(connectorCompanyFileId, SessionVars.CompanyID);
+                if (cimpLayoutHistory == null || !cimpLayoutHistory.Any())
+                    return Request.CreateResponse(HttpStatusCode.NotFound, "Custom Import Layout History not found.");
+                return Request.CreateResponseMessage(cimpLayoutHistory);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error while getting Custom Import Layout History for {ConnectorCompanyFileId}", connectorCompanyFileId);
+                return Request.CreateResponse(HttpStatusCode.BadRequest, "Error while getting Custom Import Layout History.");
             }
         }
     }

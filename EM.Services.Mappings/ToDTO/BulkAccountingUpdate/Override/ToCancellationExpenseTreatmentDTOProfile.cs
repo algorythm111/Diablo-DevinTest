@@ -4,6 +4,7 @@ using EM.DTO.BulkAccountingUpdate.Override;
 using EM.BusinessLogic.BulkAccountingUpdate.Override.CancellationExpenseTreatment;
 using EM.Entities.Helpers;
 using EM.BusinessLogic.Awards.Enums;
+using EM.Utilities.Extensions;
 
 namespace EM.Services.Mappings.ToDTO.BulkAccountingUpdate.Override
 {
@@ -27,7 +28,7 @@ namespace EM.Services.Mappings.ToDTO.BulkAccountingUpdate.Override
                 .ForMember(dest => dest.ExpenseTreatment, opt =>
                 {
                     opt.PreCondition(c => HasValidCancellationData(c));
-                    opt.MapFrom(src => GetTranslatedExpenseTreatment(src));
+                    opt.MapFrom(src => GetTranslatedExpenseTreatment(src).GetDescription());
                 })
 
                 .ForMember(dest => dest.DESharesCancelled, opt =>

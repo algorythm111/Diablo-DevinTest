@@ -596,7 +596,6 @@
                                        placeholder="Start typing..." autocomplete="one-time-code"
                                        uib-typeahead="taxGroup.value as (taxGroup.value | sanitizeString) for taxGroup in ctrl.participantService.getTaxGroups($viewValue)"
                                        typeahead-min-length="0"
-                                       typeahead-select-on-blur="ctrl.participantService.equityHolder.equityHolderInfo.taxGroupAsOf"
                                        typeahead-select-on-exact="true"
                                        typeahead-wait-ms="250"
                                        maxlength="100"

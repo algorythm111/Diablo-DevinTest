@@ -46,6 +46,24 @@
             let dundasApp = dundas.embed.create(document.getElementById('ReportingStudioEmbed'), embedOptions);
             dundasApp.load();
         };
+        window.addEventListener("blur", function () {
+        setTimeout(() => {
+            if (document.activeElement?.tagName === "IFRAME") {
+                closeMenus();
+            }
+        }, 100);
+        });
+
+        function closeMenus() {
+            // Find all open dropdowns and remove the 'open' class
+            let openDropdowns = document.querySelectorAll(".dropdown-menu");
+            openDropdowns.forEach(menu => {
+                let parent = menu.closest(".dropdown");
+                if (parent) {
+                    parent.classList.remove("open"); // Remove 'open' class
+                }
+            });
+        }
 
         //KeepAlive Logi Session
         ctrl.keepAliveLogiSession = setInterval(function () {

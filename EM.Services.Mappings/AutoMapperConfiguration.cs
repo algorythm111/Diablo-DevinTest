@@ -94,6 +94,8 @@ using EM.Services.Mappings.ToDTO.Workflow;
 using EM.Services.Mappings.ToDTO.Workflow.Enums;
 using ToBulkForfeitureRateOverrideDTOProfile = EM.Services.Mappings.ToDTO.BulkAccountingUpdate.Override.ToForfeitureRateOverrideDTOProfile;
 using ToAwardForfeitureRateOverrideDTOProfile = EM.Services.Mappings.ToDTO.Awards.ToForfeitureRateOverrideDTOProfile;
+using FromBulkForfeitureRateOverrideDTOProfile = EM.Services.Mappings.FromDTO.BulkAccountingUpdate.Overrides.FromForfeitureRateOverrideCreateDTOProfile;
+using FromAwardForfeitureRateOverrideDTOProfile = EM.Services.Mappings.FromDTO.Awards.FromForfeitureRateOverrideDTOProfile;
 
 namespace EM.Services.Mappings
 {
@@ -443,6 +445,8 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToDispositionSourceEnumDTOProfile());
                 config.AddProfile(new ToVestFrequencyEnumDTOProfile());
                 config.AddProfile(new ToCancellationReasonEnumDTOProfile());
+                config.AddProfile(new ToExpenseTreatmentEnumDTOProfile());
+                config.AddProfile(new ToForfeitureMethodEnumDTOProfile());
                 config.AddProfile(new ToPerformanceTypeEnumDTOProfile());
                 config.AddProfile(new ToPerformanceCycleParameterDTOProfile());
                 config.AddProfile(new ToVestingTemplateOptionDTOProfile());
@@ -464,6 +468,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToBulkExpenseOverrideDTOProfile());
                 config.AddProfile(new ToBulkGrantInfoDTOProfile());
                 config.AddProfile(new ToServicePeriodDTOProfile());
+                config.AddProfile(new ToServicePeriodGetDTOProfile());
                 config.AddProfile(new FromServicePeriodDTOProfile());
                 config.AddProfile(new ToCancellationExpenseTreatmentDTOProfile());
                 config.AddProfile(new ToBulkForfeitureRateOverrideDTOProfile());
@@ -797,8 +802,12 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromBulkExpenseOverrideDTOProfile());
                 config.AddProfile(new FromBulkExpenseOverrideDeleteDTOProfile());
                 config.AddProfile(new FromServicePeriodOverrideDTOProfile());
+                config.AddProfile(new FromServicePeriodUpdateDTOProfile());
+                config.AddProfile(new FromFairValueOverrideDeleteDTOProfile());
                 config.AddProfile(new FromBulkGrantInfoUpdateTOProfile());
                 config.AddProfile(new FromBulkCancellationExpenseTreatmentUpdateDTOProfile());
+                config.AddProfile(new FromForfeitureRateOverrideUpdateDTOProfile());
+                config.AddProfile(new FromBulkForfeitureRateOverrideDTOProfile());
 
                 // connectors
                 config.AddProfile(new FromTransferJobDTOProfile());
@@ -873,7 +882,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromAwardFairValueOverrideDTOProfile());
                 config.AddProfile(new FromAwardProcessingDefaultDTOProfile());
                 config.AddProfile(new FromExpenseOverrideDTOProfile());
-                config.AddProfile(new FromForfeitureRateOverrideDTOProfile());
+                config.AddProfile(new FromAwardForfeitureRateOverrideDTOProfile());
                 config.AddProfile(new FromOptionFairValueOverrideDTOProfile());
                 config.AddProfile(new FromPerformanceCycleSegmentDTOProfile());
                 config.AddProfile(new FromPerformanceMetricSegmentDTOProfile());

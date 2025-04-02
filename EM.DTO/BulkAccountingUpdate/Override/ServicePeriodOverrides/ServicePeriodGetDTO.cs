@@ -1,11 +1,11 @@
 ﻿using System;
 
-namespace EM.DTO.BulkAccountingUpdate.Override
+namespace EM.DTO.BulkAccountingUpdate.Override.ServicePeriodOverides
 {
     /// <summary>
-    /// This class represent all data-points for service-period override.
+    /// This class represent all data-points for service-period override list page.
     /// </summary>
-    public class ServicePeriodDTO : BaseBulkAccountingOverrideDTO
+    public class ServicePeriodGetDTO : BaseBulkAccountingOverrideDTO
     {
         public long? OverrideId { get; set; }
         public DateTime? BeginDate { get; set; }

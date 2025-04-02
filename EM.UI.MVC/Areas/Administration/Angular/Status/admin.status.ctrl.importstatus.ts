@@ -88,23 +88,6 @@
             });
         }
 
-        me.manageAutomatedImports = function () {
-            uiAlertsService.clearAlerts();
-            var modalInstance = $uibModal.open({
-                templateUrl: manageAutomatedImportsTemplate,
-                controller: 'CustomImportConnectorCompanyFileController',
-                controllerAs: 'ctrl',
-                size: 'sm',
-                scope: $scope,
-                resolve: {
-                }
-            });
-
-            modalInstance.result.then(function () {
-                return;
-            });
-        }
-
         me.displayerrors = function (row) {
             if (row.totalErrors === 0) {
                 $uibModal.open({
@@ -159,11 +142,6 @@
                 safeForReadOnly: false,
             },
             {
-                displayName: 'Manage Automated Imports',
-                action: me.manageAutomatedImports,
-                safeForReadOnly: false,
-            },
-            {
                 displayName: 'Delete Selected',
                 action: me.delete,
                 safeForReadOnly: false
@@ -194,7 +172,7 @@
             { field: 'endTime', displayName: 'END TIME', cellFilter: 'date:"MM/dd/yyyy"', type: 'date', filterCellFiltered: true, visible: true, cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
             {
                 field: 'fileName', onClick: true, displayName: 'FILE NAME', visible: true, minWidth: 250, cellTemplate:
-                    '<div class="ui-grid-cell-contents" ng-class="row.entity.recordsReadFromFile != row.entity.recordsUploaded ? \'certent-color\' : \'cursor-default\'"><span>{{row.entity.fileName}}</span></div>'
+                    '<div class="ui-grid-cell-contents" ng-class="(row.entity.recordsReadFromFile != row.entity.recordsUploaded || row.entity.recordsReadFromFile == 0) ? \'certent-color\' : \'cursor-default\'"><span>{{row.entity.fileName}}</span></div>'
             },
             {
                 field: 'fileType', displayName: 'FILE TYPE', visible: true, minWidth: 250
@@ -202,22 +180,26 @@
             { field: 'status', displayName: 'Status', visible: true, minWidth: 250 },
             {
                 field: 'errorTypes', onClick: true, displayName: 'ERROR TYPES', visible: true, cellClass: 'grid-align-center', cellTemplate:
-                    '<div class="ui-grid-cell-contents" ng-class="row.entity.recordsReadFromFile != row.entity.recordsUploaded ? \'certent-color\' : \'cursor-default\'"><span>{{row.entity.errorTypes}}</span></div>'
+                    '<div class="ui-grid-cell-contents" ng-class="(row.entity.recordsReadFromFile != row.entity.recordsUploaded || row.entity.recordsReadFromFile == 0) ? \'certent-color\' : \'cursor-default\'"><span>{{row.entity.errorTypes}}</span></div>'
             },
             { field: 'recordsReadFromFile', displayName: 'RECORDS READ FROM FILE', visible: true, type: 'number' },
             {
                 field: 'loadingErrors', onClick: true, displayName: 'LOADING ERRORS', visible: true, type: 'number', cellTemplate:
-                    '<div class="ui-grid-cell-contents" ng-class="row.entity.recordsReadFromFile != row.entity.recordsUploaded ? \'certent-color\' : \'cursor-default\'"><span>{{row.entity.loadingErrors}}</span></div>'
+                    '<div class="ui-grid-cell-contents" ng-class="(row.entity.recordsReadFromFile != row.entity.recordsUploaded || row.entity.recordsReadFromFile == 0) ? \'certent-color\' : \'cursor-default\'"><span>{{row.entity.loadingErrors}}</span></div>'
             },
             { field: 'recordsProcessed', displayName: 'RECORDS PROCESSED', visible: true, type: 'number' },
             { field: 'recordsUploaded', displayName: 'RECORDS UPLOADED', visible: true, type: 'number' },
             { field: 'recordsRejected', displayName: 'RECORDS REJECTED', visible: true, type: 'number' },
             {
                 field: 'totalErrors', onClick: true, displayName: 'TOTAL ERRORS', visible: true, type: 'number', cellTemplate:
-                    '<div class="ui-grid-cell-contents" ng-class="row.entity.recordsReadFromFile != row.entity.recordsUploaded ? \'certent-color\' : \'cursor-default\'"><span>{{row.entity.totalErrors}}</span></div>'
+                    '<div class="ui-grid-cell-contents" ng-class="(row.entity.recordsReadFromFile != row.entity.recordsUploaded || row.entity.recordsReadFromFile == 0) ? \'certent-color\' : \'cursor-default\'"><span>{{row.entity.totalErrors}}</span></div>'
             },
             { field: 'duration', displayName: 'DURATION', visible: true, minWidth: 250 },
-            { field: 'uploadedBy', displayName: 'UPLOADED BY', visible: true, minWidth: 250 }
+            { field: 'uploadedBy', displayName: 'UPLOADED BY', visible: true, minWidth: 250 },
+            {
+                field: 'comments', displayName: 'MESSAGE', visible: true, minWidth: 700, cellTemplate:
+                    '<div class="ui-grid-cell-contents" title="{{row.entity.comments}}"><a href="" title="{{row.entity.comments}}" ng-if="row.entity.hasErrors">{{row.entity.comments}} &nbsp;&nbsp; <b class="color-red">See Validation Log</b></a><span ng-if="!row.entity.hasErrors" title="{{row.entity.comments}}">{{row.entity.comments}}</span></div>'
+            }
         ];
 
         // this function will be called if any of the above columnDefs define onClick as true
@@ -326,7 +308,6 @@
         var displayDataTemplate = protocol + "://" + host + "/em/Areas/Administration/Angular/Status/admin.status.modal.uploadDisplayData.html";
         var errorRowTemplate = protocol + "://" + host + "/em/Areas/Administration/Angular/Status/admin.status.modal.issuerrowerrordetail.html";
         var importFileTemplate = protocol + "://" + host + "/em/Areas/Administration/Angular/Status/admin.status.modal.customimport.html";
-        var manageAutomatedImportsTemplate = protocol + "://" + host + "/em/Areas/Administration/Angular/Status/admin.status.ctrl.modal.manageconnectorcompanyfiles.html";
     }
 
 })();

@@ -68,7 +68,7 @@
                 awardIds: grantIds.awardIds,
                 optionIds: grantIds.optionIds
             };
-            const fairValueOverrideResource = this.gatewaySvc.createResourceWithParams(this.bulkAccountingUrl + '/FairValueOverridesList');
+            const fairValueOverrideResource = this.gatewaySvc.createResourceWithParams(this.bulkAccountingUrl + '/FairValueOverrideList');
             return fairValueOverrideResource.save(data).$promise;
         }
 
@@ -76,10 +76,29 @@
             const servicePeriodOverrideResource = this.gatewaySvc.createResource(this.bulkAccountingUrl + '/ServicePeriodOverrides');
             return servicePeriodOverrideResource.set(servicePeriodOverrides).$promise;
         }
+        public updateServicePeriodOverrides(servicePeriodOverrides) {
+            const updateServicePeriodOverridesResource = this.gatewaySvc.createResource(this.bulkAccountingUrl + '/UpdateServicePeriodOverrides');
+            return updateServicePeriodOverridesResource.set(servicePeriodOverrides).$promise;
+        }
+
+        public createForfeitureRateOverrides(forfeitureRateOverrides) {
+            const forfeitureRateOverrideResource = this.gatewaySvc.createResource(this.bulkAccountingUrl + '/ForfeitureRateOverrides');
+            return forfeitureRateOverrideResource.set(forfeitureRateOverrides).$promise;
+        }
+
+        public updateForfeitureRateOverrides(forfeitureRateOverrides) {
+            const forfeitureRateOverrideResource = this.gatewaySvc.createResource(this.bulkAccountingUrl + '/UpdateForfeitureRateOverrides');
+            return forfeitureRateOverrideResource.set(forfeitureRateOverrides).$promise;
+        }
 
         public deleteServicePeriodOverridesPromise(servicePeriodOverridesToDelete) {
             const deleteServicePeriodOverrideResource = this.gatewaySvc.createResourceWithParams(this.bulkAccountingUrl + '/ServicePeriodOverridesDelete');
             return deleteServicePeriodOverrideResource.save(servicePeriodOverridesToDelete).$promise;
+        }
+
+        public deleteFairValueOverrides(fairValueOverridesToDelete) {
+            const deleteFairValueOverrideResource = this.gatewaySvc.createResourceWithParams(this.bulkAccountingUrl + '/FairValueOverridesDelete');
+            return deleteFairValueOverrideResource.save(fairValueOverridesToDelete).$promise;
         }
 
         public loadParticipantAttributes() {

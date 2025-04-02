@@ -63,6 +63,7 @@ namespace EM.DTO.Users
         public bool ENABLE_PERIOD_END_CLOSE { get; set; }
         public bool EnabledTaxGroup { get; set; }
         public bool EnableRetirementEligibilityRule { get; set; }
+        public bool EnableEnhancedTermination { get; set; }
         [JsonProperty(ItemConverterType = typeof(StringEnumConverter))]
         public List<UserProfileFeatures> EnabledFeatures { get; set; }
         public List<string> MaskingRestrictions { get; set; }

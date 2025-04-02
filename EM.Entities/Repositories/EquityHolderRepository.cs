@@ -3164,6 +3164,11 @@ namespace EM.Entities.Repositories
 
             if (termId.HasValue)
             {
+                // Save termination overrides before calling SP_EMS_SET_VALUE because it will read them
+                UpdateTerminationOverridesForOptionGrants(entity, equityHolder, userId);
+                UpdateTerminationOverridesForRsAwards(entity, equityHolder, userId);
+                context.SaveChanges();
+                
                 userParams = new[]
                 {
                     new OracleParameter("IN_TABLE_CODE", OracleDbType.Varchar2).Value = "D",
@@ -3177,9 +3182,6 @@ namespace EM.Entities.Repositories
                     new OracleParameter("IN_USERID", OracleDbType.Decimal).Value = userId
                 };
                 context.Database.ExecuteSqlCommand("BEGIN PKG_EMS_EQUITYHOLDER.SP_EMS_SET_VALUE(IN_TABLE_CODE => :IN_TABLE_CODE,IN_COLUMN_NAME => :IN_COLUMN_NAME,IN_EQUITYHOLDER_ID => :IN_EQUITYHOLDER_ID,IN_ASOFDATE => :IN_ASOFDATE,IN_LOCATION_TYPE_CODE => :IN_LOCATION_TYPE_CODE,IN_CATEGORY_ID => :IN_CATEGORY_ID,IN_VALUE => :IN_VALUE,IN_FORFEITUNVESTED => :IN_FORFEITUNVESTED,IN_USERID => :IN_USERID); END;", userParams);
-
-                UpdateTerminationOverridesForOptionGrants(entity, equityHolder, userId);
-                UpdateTerminationOverridesForRsAwards(entity, equityHolder, userId);
             }
         }
 
