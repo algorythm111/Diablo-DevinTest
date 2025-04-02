@@ -3477,7 +3477,7 @@ namespace EM.Entities.Repositories
                         var segment = context.BS__EMS_VESTING_SCHED_SEGMENTS.Where(x =>
                            x.BS__EMS_VESTING_SCHEDULE.VESTINGSCHEDULEID == id
                            && x.VESTDATE == award.VestDate).OrderByDescending(x => x.ASOFDATE).FirstOrDefault();
-                        segment.PERFORMANCEFACTOR = totalPerformanceFactor);
+                        segment.PERFORMANCEFACTOR = totalPerformanceFactor;
                         segment.LASTMODDATETIME = DateTime.Now;
                         segment.LASTMODUSERID = userId;
                         context.SaveChanges();
