@@ -49,7 +49,7 @@
         }
 
         shouldAddOverride = () => {
-            return this.selectedRowData.some(forfeitureRateOverride => !forfeitureRateOverride.forfeitureRateId || (forfeitureRateOverride.asOfDate !== this.newForfeitureRateOverride.asOfDate && this.newForfeitureRateOverride.asOfDate)) &&
+            return this.selectedRowData.some(forfeitureRateOverride => !forfeitureRateOverride.forfeitureRateId && (forfeitureRateOverride.asOfDate !== this.newForfeitureRateOverride.asOfDate && this.newForfeitureRateOverride.asOfDate)) &&
                 this.newForfeitureRateOverride.forFeiturePercentage != null;
         }
 

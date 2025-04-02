@@ -122,7 +122,7 @@ namespace EM.Entities.Repositories
                 .ToListAsync();
 
             var duplicateResult = forfeitureRateOverrides
-                .Select(forfeitureRateOverride => HasDuplicateAsOfDate(forfeitureRateOverride.AwardId ?? forfeitureRateOverride.OptionId, forfeitureRateOverride.AsOfDate, forfeitureRateOverride.VestingDate, existingForfeitureRateOverrides))
+                .Select(forfeitureRateOverride => HasDuplicateAsOfDate(forfeitureRateOverride.AwardId ?? forfeitureRateOverride.OptionId, forfeitureRateOverride.AsOfDate, forfeitureRateOverride.VestingDate, existingForfeitureRateOverrides, (long)forfeitureRateOverride.ForfeitureRateId))
                 .FirstOrDefault(res => res != null);
 
             if (duplicateResult != null)
@@ -183,9 +183,9 @@ namespace EM.Entities.Repositories
         /// <param name="existingServicePeriodOverrides"></param>
         /// <returns></returns>
         [Trace]
-        private ISaveResult HasDuplicateAsOfDate(long? grantId, DateTime? asOfDate, DateTime? vestingDate, List<EMS_FORFEITURE_EXP_PERCENTAGE> existingForfeitureRateOverrides)
+        private ISaveResult HasDuplicateAsOfDate(long? grantId, DateTime? asOfDate, DateTime? vestingDate, List<EMS_FORFEITURE_EXP_PERCENTAGE> existingForfeitureRateOverrides, long forfeitureRateId)
         {
-            return existingForfeitureRateOverrides.Any(f => f.AWARDID == grantId && f.ASOFDATE == asOfDate && f.VESTINGDATE == vestingDate)
+            return existingForfeitureRateOverrides.Any(f => f.AWARDID == grantId && f.ASOFDATE == asOfDate && f.VESTINGDATE == vestingDate && f.FORFEITUREEXPPCTID != forfeitureRateId)
                 ? ResultErrorFactory.GetErrorResult(ASOFDATE_ALREADY_EXISTS)
                 : null;
         }
