@@ -9225,7 +9225,6 @@ namespace EM.Entities.Repositories
             var overrides = new List<ForfeitureRateOverride>();
             var entities =
                 context.EMS_FORFEITURE_EXP_PERCENTAGES.Where(x => x.COMPANYID == companyId && x.AWARDID == awardId).OrderBy(x => x.ASOFDATE)
-                    .Include(x => x.EMS_PERF_SCHEDULE)
                     .Include(x => x.EMS_PERF_SEGMENT_METRIC)
                     .ToList();
             foreach (var entity in entities)
