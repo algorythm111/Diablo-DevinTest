@@ -15,5 +15,7 @@ namespace EM.BusinessLogic.Awards.Overrides
         public DateTime? BeginDate { get; set; }
         public DateTime? VestingDate { get; set; }
         public int? MetricNumber { get; set; }
+        public PerformanceCycle PerformanceCycle { get; set; }
+        public PerformanceMetric PerformanceMetric { get; set; }
     }
 }
