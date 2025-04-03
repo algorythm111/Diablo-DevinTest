@@ -85,7 +85,7 @@
         }
 
         showPiuRepurchaseDetail = (rowItem: admin.grants.IPiuRepurchaseEventDTO): void => {
-            const url = `/em/Administration/Transactions/Index#/Transactions/TransactionDetails/${rowItem.id}/PiuRepurchaseEvent`;
+            const url = `/em/Administration/Transactions/Index#/Transactions/EquityTransactions/TransactionDetails/${rowItem.id}/PiuRepurchaseEvent`;
             this.$window.open(url, "_self");
         }
 

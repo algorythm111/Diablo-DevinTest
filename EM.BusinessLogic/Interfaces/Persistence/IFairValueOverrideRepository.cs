@@ -29,9 +29,9 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         /// <summary>
         /// Deletes the selected fair value override(s)
         /// </summary>
-        /// <param name="overrideIds"></param>
+        /// <param name="deleteFairValueOverrides"></param>
         /// <param name="companyId"></param>
         /// <returns></returns>
-        Task<ISaveResult> DeleteFairValueOverridesAsync(long[] overrideIds, long companyId);
+        Task<ISaveResult> DeleteFairValueOverridesAsync(IList<FairValueOverrideDelete> deleteFairValueOverrides, long companyId);
     }
 }

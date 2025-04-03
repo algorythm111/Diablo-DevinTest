@@ -1,6 +1,7 @@
 ﻿using EM.BusinessLogic.CustomImport;
 using EM.Entities.Companies;
 using EM.Entities.Connectors;
+using EM.Entities.Users;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
@@ -52,6 +53,8 @@ namespace EM.Entities.CustomImports
         public virtual EMS_CONNECTOR_COMPANY_FILE EMS_CONNECTOR_COMPANY_FILE { get; set; }
 
         public virtual BS__EMS_COMPANY BS__EMS_COMPANY { get; set; }
+        
+        public virtual BS__EMS_USER BS__EMS_USER { get; set; }
 
         public virtual ICollection<EMS_CIMP_LAYOUT_COLUMN> EMS_CIMP_LAYOUT_COLUMNS { get; set; }
     }

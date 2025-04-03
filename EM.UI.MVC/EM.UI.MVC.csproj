@@ -474,6 +474,7 @@
     <Content Include="Areas\Settings\Angular\BulkAccountingUpdate\CancellationExpenseTreatment\settings.bulkaccounting.cancellationexpensetreatmentPopUp.html" />
     <Content Include="Areas\Settings\Angular\BulkAccountingUpdate\ExpenseOverrides\settings.bulkaccounting.ctrl.expenseOverridePopup.js" />
     <Content Include="Areas\Settings\Angular\BulkAccountingUpdate\ExpenseOverrides\settings.bulkaccounting.tmpl.expenseOverride.html" />
+    <Content Include="Areas\Settings\Angular\BulkAccountingUpdate\FairValueOverrides\settings.bulkaccounting.tmpl.fairValueOverridePopup.html" />
     <Content Include="Areas\Settings\Angular\BulkAccountingUpdate\ForfeitureRateOverrides\settings.bulkaccounting.forfeitureRateOverride.tmpl.list.html" />
     <Content Include="Areas\Settings\Angular\BulkAccountingUpdate\ForfeitureRateOverrides\settings.bulkaccounting.tmpl.forfeitureRateOverridePopup.html" />
     <Content Include="Areas\Settings\Angular\BulkAccountingUpdate\GrantInfos\settings.bulkaccounting.ctrl.grantInfoUpdate.html" />
@@ -529,6 +530,7 @@
     <TypeScriptCompile Include="Areas\Administration\Angular\Participants\admin.part.ctrl.termOverride.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Status\admin.status.ctrl.esppngintegrations.scheduleexport.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Status\admin.status.ctrl.esppngintegrations.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\BulkAccountingUpdate\FairValueOverrides\settings.bulkaccounting.ctrl.fairValueOverridePopup.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\CustomImport\ManageAutomatedImports\settings.util.customimport.manageautomatedimports.ctrl.ts" />
     <Content Include="Areas\Settings\Angular\Utilities\CustomImport\ManageAutomatedImports\settings.util.customimport.manageautomatedimports.modal.tmpl.html" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Status\admin.status.ctrl.modifycimplayout.ts" />
@@ -650,6 +652,7 @@
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\CustomImport\settings.util.customimport.types.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\CustomImport\settings.util.customimport.ctrl.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\CustomImport\Mapping\settings.util.customimport.ctrl.mapping.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\CustomImport\LayoutHistory\settings.util.customimport.layouthistory.ctrl.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\RetirementEligibility\settings.util.retirementeligibility.ctrl.ruleDetail.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\RetirementEligibility\settings.util.retirementeligibility.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\RetirementEligibility\settings.util.retirementeligibility.svc.Service.ts" />
@@ -2799,6 +2802,7 @@
     <Compile Include="Areas\Navigation\NavigationAreaRegistration.cs" />
     <Compile Include="Areas\Administration\Controllers\CapControlsController.cs" />
     <None Include="Areas\Settings\Content\_bulkAccountingUpdate.scss" />
+    <Content Include="Areas\Settings\Angular\Utilities\CustomImport\LayoutHistory\settings.util.customimport.layouthistory.tmpl.html" />
     <Compile Include="Areas\Settings\Controllers\BulkAccountingUpdateController.cs" />
     <Compile Include="Areas\Settings\Controllers\DashboardEditorController.cs" />
     <Compile Include="Areas\Settings\Controllers\ESPPForfeiturePercentageController.cs" />

@@ -21,7 +21,7 @@ namespace EM.LogiServices.Common
         public const string LOGIADMINPWD = "LogiAdmnPwd";
         public const string DEFAULT_ACCOUNT_TYPE = "LocalUser";
         public const string CUSTOM_ATTRIBUTE_USER_ID = "UserId";
-        public const string CUSTOM_ATTRIBUTE_COMPANY_ID = "CompanyID";
+        public const string CUSTOM_ATTRIBUTE_COMPANY_IDs = "CompanyIDs";
         public const string EXPECTED_EXCEPTION_NOT_FOUND = "Dundas.BI.NotFoundException";
         public const string EXPECTED_ACCOUNT_CREATION_ERROR = "Account Creation Failed.";
         public const string EXPECTED_GROUP_DATASOURCE_PERMISSION_ERROR = "Datasource permission Failed.";
@@ -33,6 +33,7 @@ namespace EM.LogiServices.Common
         public const string CUSTOM_ATTRIBUTE_SHOWPARAMETERSONREPORT = "ShowParametersOnReport";
         public const string LOGI_DEFAULT_PROJECT = "LogiDefaultProject";
         public const string LOGI_COMPOSER_GROUP_UPDATE_FAILED = "Logi Composer Group Update Failed";
+        public const string LOGI_DEFAULT_CHECK_ATTRIBUTE_IN_VDD = "LogiDefaultCheckAttributeInVDD";
         // Routes
         public const string LOGI_LOG_ON_ROUTE = "LogOn/";
         public const string LOGI_LOG_ON_TOKEN = LOGI_LOG_ON_ROUTE + "Token/";
