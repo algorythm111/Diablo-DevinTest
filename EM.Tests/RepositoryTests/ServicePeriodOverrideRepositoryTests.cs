@@ -190,7 +190,16 @@ namespace EM.Tests.RepositoryTests
                     SERVICEPERIODBEGINDATE = systemDate,
                     SERVICEPERIODENDDATE = systemDate,
                     RECOGNIZEUNAMTEXP = "N",
-                    AWARDTYPE ="R"
+                    AWARDTYPE ="R",
+                    EMS_PERF_SCHEDULE = new EMS_PERF_SCHEDULE
+                    {
+                        SCHEDULENAME = "S1"
+                    },
+                    EMS_PERF_SEGMENT_METRIC = new EMS_PERF_SEGMENT_METRIC
+                    {
+                        METRICNAME = "M1",
+                        UNIQUEMETRICID = 1
+                    }
                 },
                 new EMS_SERVICE_PERIOD_OVERRIDE
                 {
@@ -200,7 +209,16 @@ namespace EM.Tests.RepositoryTests
                     SERVICEPERIODBEGINDATE = systemDate,
                     SERVICEPERIODENDDATE = systemDate,
                     RECOGNIZEUNAMTEXP = "Y",
-                    AWARDTYPE = "R"
+                    AWARDTYPE = "R",
+                    EMS_PERF_SCHEDULE = new EMS_PERF_SCHEDULE
+                    {
+                        SCHEDULENAME = "S2"
+                    },
+                    EMS_PERF_SEGMENT_METRIC = new EMS_PERF_SEGMENT_METRIC
+                    {
+                        METRICNAME = "M2",
+                        UNIQUEMETRICID = 2
+                    }
                 },
                 new EMS_SERVICE_PERIOD_OVERRIDE
                 {
@@ -210,7 +228,16 @@ namespace EM.Tests.RepositoryTests
                     SERVICEPERIODBEGINDATE = systemDate,
                     SERVICEPERIODENDDATE = systemDate,
                     RECOGNIZEUNAMTEXP = "Y",
-                    AWARDTYPE = "R"
+                    AWARDTYPE = "R",
+                    EMS_PERF_SCHEDULE = new EMS_PERF_SCHEDULE
+                    {
+                        SCHEDULENAME = "S3"
+                    },
+                    EMS_PERF_SEGMENT_METRIC = new EMS_PERF_SEGMENT_METRIC
+                    {
+                        METRICNAME = "M3",
+                        UNIQUEMETRICID = 3
+                    }
                 }
             });
             _dbContextMock.WithMockData(c => c.EMS_FEATURES, new EMS_FEATURE

@@ -43,8 +43,44 @@ namespace EM.Tests.RepositoryTests
             var awardIds = new long[] { 1, 2, 3 };
             var fairValues_Award = new HashSet<EMS_RS_FAIR_VALUE_DETAILS>
             {
-                new EMS_RS_FAIR_VALUE_DETAILS { AWARDID = 1, RSFVID = 1, ASOFDATE = DateTime.Now, FAIRVALUE = "300", TRANCHEDATE = DateTime.Now, FAIRMARKETVALUE="0", PURCHASEPRICE="10"  },
-                new EMS_RS_FAIR_VALUE_DETAILS { AWARDID = 2, RSFVID = 2, ASOFDATE = DateTime.Now, FAIRVALUE = "400", TRANCHEDATE = DateTime.Now, FAIRMARKETVALUE="0", PURCHASEPRICE="10"  }
+                new EMS_RS_FAIR_VALUE_DETAILS 
+                { 
+                    AWARDID = 1,
+                    RSFVID = 1, 
+                    ASOFDATE = DateTime.Now, 
+                    FAIRVALUE = "300", 
+                    TRANCHEDATE = DateTime.Now, 
+                    FAIRMARKETVALUE="0", 
+                    PURCHASEPRICE="10",
+                    EMS_PERF_SCHEDULE = new EMS_PERF_SCHEDULE
+                     {
+                        SCHEDULENAME = "S1"
+                     },
+                     EMS_PERF_SEGMENT_METRIC = new EMS_PERF_SEGMENT_METRIC
+                     {
+                        METRICNAME = "M1",
+                        UNIQUEMETRICID = 1
+                     }
+                },
+                new EMS_RS_FAIR_VALUE_DETAILS 
+                { 
+                    AWARDID = 2, 
+                    RSFVID = 2, 
+                    ASOFDATE = DateTime.Now, 
+                    FAIRVALUE = "400", 
+                    TRANCHEDATE = DateTime.Now, 
+                    FAIRMARKETVALUE="0", 
+                    PURCHASEPRICE="10",
+                    EMS_PERF_SCHEDULE = new EMS_PERF_SCHEDULE
+                     {
+                        SCHEDULENAME = "S2"
+                     },
+                     EMS_PERF_SEGMENT_METRIC = new EMS_PERF_SEGMENT_METRIC
+                     {
+                        METRICNAME = "M2",
+                        UNIQUEMETRICID = 2
+                     }
+                }
             };
 
             _dbContextMock.WithMockData(awardGrant => awardGrant.EMS_RS_AWARDS, new EMS_RS_AWARD[]
@@ -61,14 +97,28 @@ namespace EM.Tests.RepositoryTests
 
             _dbContextMock.WithMockData(awardFVDetails => awardFVDetails.EMS_RS_FAIR_VALUE_DETAILS, new EMS_RS_FAIR_VALUE_DETAILS[]
             {
-                 new EMS_RS_FAIR_VALUE_DETAILS { AWARDID = 1, RSFVID = 1, ASOFDATE = DateTime.Now, FAIRVALUE = "300", TRANCHEDATE = DateTime.Now  },
-                 new EMS_RS_FAIR_VALUE_DETAILS { AWARDID = 2, RSFVID = 2, ASOFDATE = DateTime.Now, FAIRVALUE = "400", TRANCHEDATE = DateTime.Now  }
+                 new EMS_RS_FAIR_VALUE_DETAILS { 
+                     AWARDID = 1, 
+                     RSFVID = 1, 
+                     ASOFDATE = DateTime.Now, 
+                     FAIRVALUE = "300", 
+                     TRANCHEDATE = DateTime.Now
+                 },
+                 new EMS_RS_FAIR_VALUE_DETAILS { 
+                     AWARDID = 2, 
+                     RSFVID = 2, 
+                     ASOFDATE = DateTime.Now, 
+                     FAIRVALUE = "400", 
+                     TRANCHEDATE = DateTime.Now
+                 }
             });
 
             var repository = CreateSubjectUnderTest(_dbContextMock, _oracleFunction, _featureRepository);
             _oracleFunction.F_EMS_TO_NUMBER.Returns(x => x.ToDecimal());
             var isFASORIFRSFeatureEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.FAS_IFRS_EXPENSE_REWRITE, AAA_DEMO_COMPANY_ID)
      .Returns(new IsFeatureEnabledResult(null, true, false, null));
+            var isPerformanceHybridEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.PerformanceHybridModel, AAA_DEMO_COMPANY_ID)
+              .Returns(new IsFeatureEnabledResult(null, true, false, null));
             // Act
             var result = await repository.GetFairValueOverridesForAwardsAsync(companyId, awardIds);
 
