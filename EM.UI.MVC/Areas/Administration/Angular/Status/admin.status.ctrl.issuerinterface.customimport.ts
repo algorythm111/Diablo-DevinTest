@@ -14,7 +14,7 @@ namespace admin.status {
         cImpLayoutEditModalTemplate: string;
         protocol: any;
         host:any;
-
+        acceptedFileTypes = ['xls', 'xlsx', 'csv', 'psv', 'txt'];
         // Injection notation needed for proper minification
         public static $inject: string[] = [
             "$scope",
@@ -96,7 +96,12 @@ namespace admin.status {
 
         public selectedFileChange(): void {
             this.selectedActionType = null;
-            const { configs } = this.selectedFile;
+            const { configs, fileTypeName } = this.selectedFile;
+            if (fileTypeName && fileTypeName.toLowerCase().includes("flex")) {
+                this.acceptedFileTypes = ['txt', 'psv'];
+            } else {
+                this.acceptedFileTypes = ['xls', 'xlsx', 'csv', 'psv', 'txt'];
+            }
             const validateForErrorsOnlyConfig = configs.find(c => c.configCode === settings.utilities.FileTypeConfigCode.ValidateForErrorsOnlyAction);
             this.isValidateForErrorsOnlyDisabled = !validateForErrorsOnlyConfig || !validateForErrorsOnlyConfig.enabled;
             const importIfNoErrorsConfig = configs.find(c => c.configCode === settings.utilities.FileTypeConfigCode.ImportIfNoErrorsAction);
@@ -118,8 +123,7 @@ namespace admin.status {
             var fileTypesPromise = this.statusGateway.getCustomImportLayouts();
             fileTypesPromise.then((result) => {
                 this.fileTypes = result.value;
-                this.selectedFile = this.fileTypes[0];
-                this.selectedFileChange();
+                this.selectedFile = null;
                 this.protocol = this.$location.protocol();
                 this.host = this.$location.host();
                 this.cImpLayoutEditModalTemplate = this.protocol + "://" + this.host + "/em/Areas/Administration/Angular/Status/admin.status.modal.modifycimplayout.html";

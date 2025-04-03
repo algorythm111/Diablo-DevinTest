@@ -1,5 +1,6 @@
 variables:
 - group: Common
+trigger: none
 name: $(Build.DefinitionName)_$(SprintVersion)$(rev:.r)
 jobs:
 - job: Job_1

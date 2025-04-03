@@ -506,6 +506,11 @@ namespace EM.Services.Controllers
             return CreateResponseFromResult(deleteExpenseOverrideResult);
         }
 
+        /// <summary>
+        /// Gets the list of fair value overrides for a particular company
+        /// </summary>
+        /// <param name="request"></param>
+        /// <returns></returns>
         [HttpPost]
         [Route("FairValueOverrideList")]
         [ResponseType(typeof(MetaData<IList<FairValueOverrideDTO>>))]
@@ -522,6 +527,50 @@ namespace EM.Services.Controllers
             _maskingHelper.Mask(fairValueOverridesAsResponse);
 
             return Request.CreateResponseMessage(fairValueOverridesAsResponse);
+        }
+
+        /// <summary>
+        /// Adds new fair values override(s) for grants of a particular company.
+        /// </summary>
+        /// <param name="fairValueOverrideAddDTOs"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("FairValueOverrideAdd")]
+        [ResponseType(typeof(ISaveResult))]
+        [Trace]
+        public async Task<HttpResponseMessage> AddFairValueOverridesAsync([FromBody] IList<FairValueOverrideAddDTO> fairValueOverrideAddDTOs)
+        {
+            if(fairValueOverrideAddDTOs is null)
+                return CreateResponseFromResult(ResultErrorFactory.GetErrorResult(InvalidParam));
+
+            var newFairValueOverrides = Mapper.Map<IList<FairValueOverrideAdd>>(fairValueOverrideAddDTOs);
+            await new FairValueOverrideAddValidator().ValidateAndThrowAsync(newFairValueOverrides);
+            var addFairValueOverrideResult = await _bulkAccountingUpdateService.AddFairValueOverridesAsync(newFairValueOverrides, SessionVars.CompanyID, SessionVars.UserID);
+
+            return CreateResponseFromResult(addFairValueOverrideResult);
+
+        }
+
+        /// <summary>
+        /// Updates fair values override(s) for grants of a particular company.
+        /// </summary>
+        /// <param name="fairValueOverrideUpdateDTOs"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("FairValueOverrideUpdate")]
+        [ResponseType(typeof(ISaveResult))]
+        [Trace]
+        public async Task<HttpResponseMessage> UpdateFairValueOverridesAsync([FromBody] IList<FairValueOverrideUpdateDTO> fairValueOverrideUpdateDTOs)
+        {
+            if(fairValueOverrideUpdateDTOs is null)
+                return CreateResponseFromResult(ResultErrorFactory.GetErrorResult(InvalidParam));
+
+            var updatedFairValueOverrides = Mapper.Map<IList<FairValueOverrideUpdate>>(fairValueOverrideUpdateDTOs);
+            await new FairValueOverrideUpdateValidator().ValidateAndThrowAsync(updatedFairValueOverrides);
+            var updatedFairValueOverrideResult = await _bulkAccountingUpdateService.UpdateFairValueOverridesAsync(updatedFairValueOverrides, SessionVars.CompanyID, SessionVars.UserID);
+
+            return CreateResponseFromResult(updatedFairValueOverrideResult);
+
         }
     }
 }

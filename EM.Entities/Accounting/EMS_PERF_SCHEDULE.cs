@@ -21,6 +21,7 @@ namespace EM.Entities.Accounting
             EMS_PERF_SEGMENT_METRIC = new HashSet<EMS_PERF_SEGMENT_METRIC>();
             EMS_SERVICE_PERIOD_OVERRIDES = new HashSet<EMS_SERVICE_PERIOD_OVERRIDE>();
             EMS_FORFEITURE_EXP_PERCENTAGES = new HashSet<EMS_FORFEITURE_EXP_PERCENTAGE>();
+            EMS_RS_FAIR_VALUE_DETAILS = new HashSet<EMS_RS_FAIR_VALUE_DETAILS>();
         }
 
         [Key]
@@ -70,5 +71,6 @@ namespace EM.Entities.Accounting
         public virtual EMS_PERFORMANCE_AWARD_TYPE EMS_PERFORMANCE_AWARD_TYPE { get; set; }
         public virtual ICollection<EMS_SERVICE_PERIOD_OVERRIDE> EMS_SERVICE_PERIOD_OVERRIDES { get; set; }
         public virtual ICollection<EMS_FORFEITURE_EXP_PERCENTAGE> EMS_FORFEITURE_EXP_PERCENTAGES { get; set; }
+        public virtual ICollection<EMS_RS_FAIR_VALUE_DETAILS> EMS_RS_FAIR_VALUE_DETAILS { get; set; }
     }
 }

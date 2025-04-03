@@ -12,7 +12,7 @@ namespace EM.BusinessLogic.Awards.Validation
     public class BaseAwardValidator<T> : AbstractValidator<T> where T : BaseAward
     {
         private readonly IAwardValidationRepository _repo;
-        private const string DuplicateOverride = "An override already exists for that date. The existing record must be deleted to add a new record for that date.";
+        public const string DuplicateOverride = "An override already exists for that date. The existing record must be deleted to add a new record for that date.";
 
         public BaseAwardValidator(IAwardValidationRepository repo)
         {
@@ -108,7 +108,7 @@ namespace EM.BusinessLogic.Awards.Validation
         }
 
         [Trace]
-        private bool IsPerformanceHybridEnabled(int companyId)
+        public bool IsPerformanceHybridEnabled(int companyId)
         {
             return _repo.IsFeatureEnabled(FeatureCode.PerformanceHybridModel, companyId).Enabled;
         }

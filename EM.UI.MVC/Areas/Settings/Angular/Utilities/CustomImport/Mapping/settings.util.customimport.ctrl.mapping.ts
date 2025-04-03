@@ -64,7 +64,7 @@
         public async continue(): Promise<void> {
             try {
                 this.utilitiesMainSvc.isInitialized.intialized = false;
-
+                this.uiAlertsService.clearAlerts();
                 const validationResult = this.validateLayout();
 
                 if (validationResult.isValid) {
@@ -100,7 +100,7 @@
         public async saveForLater(): Promise<void> {
             try {
                 this.utilitiesMainSvc.isInitialized.intialized = false;
-
+                this.uiAlertsService.clearAlerts();
                 const validationResult = this.validateLayout();
 
                 if (validationResult.isValid) {
