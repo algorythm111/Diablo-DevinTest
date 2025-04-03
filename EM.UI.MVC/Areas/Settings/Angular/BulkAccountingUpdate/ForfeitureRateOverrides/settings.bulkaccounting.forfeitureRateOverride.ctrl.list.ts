@@ -184,10 +184,10 @@ namespace settings.bulkAccountingUpdate {
         }
 
         private deleteForfeitureRateOverride(): void {
-            const overrideIdsToDelete = this.selectedRows.filter(row => row.overrideId).map(row => row.forfeitureRateId);
+            const overrideIdsToDelete = this.selectedRows.filter(row => row.forfeitureRateId).map(row => row.forfeitureRateId);
 
             this.$confirm({ text: "Do you want to proceed with Delete?", title: `Confirm Delete` }, { size: 'sm' }).then(() => {
-                const deleteForfeitureRateOverridesPromise = this.bulkAccountingService.deleteServicePeriodOverridesPromise(overrideIdsToDelete);
+                const deleteForfeitureRateOverridesPromise = this.bulkAccountingService.deleteForfeitureRateOverridesPromise(overrideIdsToDelete);
                 deleteForfeitureRateOverridesPromise.then((deleteForfeitureRateResult) => {
                     if (deleteForfeitureRateResult.successful) {
                         this.uiAlertsService.success("Forfeiture Rate Overrides deleted successfully");
