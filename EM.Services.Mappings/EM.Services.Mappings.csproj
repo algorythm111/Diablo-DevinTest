@@ -106,6 +106,8 @@
     <Compile Include="FromDTO\Analytics\FromScenarioAdjustmentDTOProfile.cs" />
     <Compile Include="FromDTO\Audits\FromAuditJoinInfoDTOProfile.cs" />
     <Compile Include="FromDTO\Audits\FromAuditParamDTOProfile.cs" />
+    <Compile Include="FromDTO\Awards\FromPerformanceCycleDTOProfile.cs" />
+    <Compile Include="FromDTO\Awards\FromPerformanceMetricDTOProfile.cs" />
     <Compile Include="FromDTO\Awards\FromTerminationOverrideDTOProfile.cs" />
     <Compile Include="FromDTO\Awards\FromCurrencyInputDTOProfile.cs" />
     <Compile Include="FromDTO\Awards\FromAwardFairValueOverrideDTOProfile.cs" />
@@ -239,6 +241,8 @@
     <Compile Include="ToDTO\Awards\Enums\ToExpenseTreatmentEnumDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\Enums\ToForfeitureMethodEnumDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\ToBulkAccountingDTOProfile.cs" />
+    <Compile Include="ToDTO\Awards\ToPerformanceCycleDTOProfile.cs" />
+    <Compile Include="ToDTO\Awards\ToPerformanceMetricDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\ToTerminationOverrideDTOProfile.cs" />
     <Compile Include="ToDTO\BulkAccountingUpdate\Override\ToBulkExpenseOverrideDTOProfile.cs" />
     <Compile Include="ToDTO\BulkAccountingUpdate\Override\ToForfeitureRateOverrideDTOProfile.cs" />

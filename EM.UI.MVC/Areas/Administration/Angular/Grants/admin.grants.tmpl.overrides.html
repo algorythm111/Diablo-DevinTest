@@ -603,65 +603,10 @@
                         <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.spoSection.open, 'glyphicon-chevron-right': !ctrl.spoSection.open}"></i>
                     </uib-accordion-heading>
                     <div class="card-body">
-                        <div class="row" ng-form="addNewServicePeriodForm">
-                            <div ng-if="ctrl.safeForReadOnly">
-                                <!-- Service Period as of Date -->
-                                <div ng-class="{'col-sm-3': !ctrl.isPerformanceHybridEnabled, 'col-sm-2': ctrl.isPerformanceHybridEnabled}">
-                                    <div class="form form-group">
-                                        <label class="control-label" for="spoAsOfDate">AS OF DATE</label>
-                                        <date-picker-input input-id="spoAsOfDate" input-name="spoAsOfDate" date-model="ctrl.newServicePeriod.asOfDate" is-required="true"></date-picker-input>
-                                    </div>
-                                </div>
-                                <!-- Service Period Begin Date-->
-                                <div ng-class="{'col-sm-3': !ctrl.isPerformanceHybridEnabled, 'col-sm-2': ctrl.isPerformanceHybridEnabled}">
-                                    <div class="form form-group">
-                                        <label class="control-label" for="spoBegin">SERVICE PERIOD BEGIN DATE</label>
-                                        <date-picker-input input-id="spoBegin" input-name="spoBegin" date-model="ctrl.newServicePeriod.servicePeriodBeginDate"
-                                                           is-required="!ctrl.newServicePeriod.recognizeUnamortizedExpenseStraightline" is-disabled="ctrl.newServicePeriod.recognizeUnamortizedExpenseStraightline"></date-picker-input>
-                                    </div>
-                                </div>
-                                <!-- Service Period End Date -->
-                                <div ng-class="{'col-sm-3': !ctrl.isPerformanceHybridEnabled, 'col-sm-2': ctrl.isPerformanceHybridEnabled}">
-                                    <div class="form form-group">
-                                        <label class="control-label" for="spoEnd">SERVICE PERIOD END DATE</label>
-                                        <date-picker-input input-id="spoEnd" input-name="spoEnd" date-model="ctrl.newServicePeriod.servicePeriodEndDate" is-required="true"></date-picker-input>
-                                    </div>
-                                </div>
-                                <!-- Vesting Date -->
-                                <div class="col-sm-2" ng-if="ctrl.isPerformanceHybridEnabled">
-                                    <div class="form form-group">
-                                        <label class="control-label" for="spoVestDate">VESTING DATE</label>
-                                        <date-picker-input input-id="spoVestDate" input-name="spoVestDate" date-model="ctrl.newServicePeriod.vestingDate" is-required="true"></date-picker-input>
-                                    </div>
-                                </div>
-                                <!-- Metric Number -->
-                                <div class="col-sm-2" ng-if="ctrl.isPerformanceHybridEnabled && ctrl.grantService.isPerformanceAward && (ctrl.grantService.getDisplayAwardType() === 'PSUH' || ctrl.grantService.getDisplayAwardType() === 'PSSH' || ctrl.grantService.getDisplayAwardType() === 'CPSUH')">
-                                    <div class="form form-group">
-                                        <label class="control-label" for="spoMetricNumber">METRIC NUMBER</label>
-                                        <input type="number"
-                                               class="form-control input-sm"
-                                               name="spoMetricNumber"
-                                               id="spoMetricNumber"
-                                               element-modifier="inputValModifier"
-                                               min="0"
-                                               max="99"
-                                               min-err-type="notNegative"
-                                               ng-keypress="ctrl.validatMetricKeyPress($event)"
-                                               ng-model="ctrl.newServicePeriod.metricNumber" />
-                                    </div>
-                                </div>
-                                <!-- Recognize Unamortized Expense Straightline from the As of Date -->
-                                <div class="col-sm-2" ng-if="!ctrl.isPerformanceHybridEnabled">
-                                    <div class="form form-group">
-                                        <label></label>
-                                        <div class="checkbox checkbox-primary">
-                                            <input type="checkbox" id="recogStraightline" name="recogStraightline" ng-model="ctrl.newServicePeriod.recognizeUnamortizedExpenseStraightline" ng-change="ctrl.newServicePeriod.servicePeriodBeginDate = null">
-                                            <label class="control-label" for="recogStraightline">RECOGNIZE UNAMORTIZED EXPENSE STRAIGHTLINE FROM AS OF DATE</label>
-                                        </div>
-                                    </div>
-                                </div>
-                                <!-- Add Service Period button-->
-                                <div class="col-sm-1">
+                        <div ng-form="addNewServicePeriodForm">
+                            <!-- Add Service Period button-->
+                            <div class="row" ng-if="ctrl.safeForReadOnly">
+                                <div class="col-sm-2 col-sm-offset-10">
                                     <div class="form form-group">
                                         <label></label>
                                         <button type="button" class="form-control input-sm btn btn-primary" id="addSPOButton" ng-click="ctrl.addServicePeriod()">
@@ -670,17 +615,85 @@
                                     </div>
                                 </div>
                             </div>
+                            <div class="row" ng-if="ctrl.safeForReadOnly">
+                                <!-- Service Period as of Date -->
+                                <div class="col-sm-3">
+                                    <div class="form form-group">
+                                        <label class="control-label" for="spoAsOfDate">AS OF DATE</label>
+                                        <date-picker-input input-id="spoAsOfDate" input-name="spoAsOfDate" date-model="ctrl.newServicePeriod.asOfDate" is-required="true"></date-picker-input>
+                                    </div>
+                                </div>
+                                <!-- Service Period Begin Date-->
+                                <div class="col-sm-3">
+                                    <div class="form form-group">
+                                        <label class="control-label" for="spoBegin">SERVICE PERIOD BEGIN DATE</label>
+                                        <date-picker-input input-id="spoBegin" input-name="spoBegin" date-model="ctrl.newServicePeriod.servicePeriodBeginDate"
+                                                            is-required="!ctrl.newServicePeriod.recognizeUnamortizedExpenseStraightline" is-disabled="ctrl.newServicePeriod.recognizeUnamortizedExpenseStraightline"></date-picker-input>
+                                    </div>
+                                </div>
+                                <!-- Service Period End Date -->
+                                <div class="col-sm-3">
+                                    <div class="form form-group">
+                                        <label class="control-label" for="spoEnd">SERVICE PERIOD END DATE</label>
+                                        <date-picker-input input-id="spoEnd" input-name="spoEnd" date-model="ctrl.newServicePeriod.servicePeriodEndDate" is-required="true"></date-picker-input>
+                                    </div>
+                                </div>
+                                <!-- Recognize Unamortized Expense Straightline from the As of Date -->
+                                <div class="col-sm-3" ng-if="!ctrl.isPerformanceHybridEnabled">
+                                    <div class="form form-group">
+                                        <label></label>
+                                        <div class="checkbox checkbox-primary">
+                                            <input type="checkbox" id="recogStraightline" name="recogStraightline" ng-model="ctrl.newServicePeriod.recognizeUnamortizedExpenseStraightline" ng-change="ctrl.newServicePeriod.servicePeriodBeginDate = null">
+                                            <label class="control-label" for="recogStraightline">RECOGNIZE UNAMORTIZED EXPENSE STRAIGHTLINE FROM AS OF DATE</label>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- Vesting Date -->
+                                <div class="col-sm-3" ng-if="ctrl.isPerformanceHybridEnabled">
+                                    <div class="form form-group">
+                                        <label class="control-label" for="spoVestDate">VESTING DATE</label>
+                                        <select ng-model="ctrl.newServicePeriod.vestingDate" class="form-control input-sm" id="spoVestDate" name="spoVestDate" ng-change="ctrl.updateSPOPerformanceCycles()"
+                                                ng-options="vestDate as (vestDate | date:'MM/dd/yyyy') for vestDate in ctrl.grantService.vestDatesOverrides track by vestDate.getTime()">
+                                            <option value=""></option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row" ng-if="ctrl.safeForReadOnly && ctrl.isHybridAward()">
+                                <!--Performance Cycle-->
+                                <div class="col-sm-3" ng-if="ctrl.isHybridAward()">
+                                    <div class="form form-group">
+                                        <label class="control-label" for="spoPerfCycle">PERFORMANCE CYCLE</label>
+                                        <select ng-model="ctrl.newServicePeriod.performanceCycle" class="form-control input-sm" id="spoPerfCycleId" name="spoPerfCycleId" ng-change="ctrl.updateSPOMetrics()"
+                                                ng-options="cycle as cycle.cycleScheduleName for cycle in ctrl.spoFilteredPerformanceCycles track by cycle.id"
+                                                ng-disabled="ctrl.spoFilteredPerformanceCycles.length == 0">
+                                            <option value=""></option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <!-- Metric -->
+                                <div class="col-sm-3" ng-if="ctrl.isHybridAward()">
+                                    <div class="form form-group">
+                                        <label class="control-label" for="spoMetricId">METRIC</label>
+                                        <select ng-model="ctrl.newServicePeriod.performanceMetric" class="form-control input-sm" id="spoMetricId" name="spoMetricId"
+                                                ng-options="m as m.metric for m in ctrl.spoFilteredMetrics track by m.id"
+                                                ng-disabled="ctrl.spoFilteredMetrics.length == 0">
+                                            <option value=""></option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
+                        <hr />
                         <div class="row" ng-if="ctrl.safeForReadOnly">
                             <!-- DEL btn -->
-                            <div class="col-sm-2">
+                            <div class="col-sm-2 col-sm-offset-10">
                                 <div class="form form-group">
                                     <label></label>
                                     <button type="button" class="form-control input-sm btn btn-destructive" ng-click="ctrl.deleteServicePeriod()" ng-disabled="ctrl.selectedServicePeriods.length === 0">DELETE SELECTED</button>
                                 </div>
                             </div>
                         </div>
-                        <hr />
                         <!-- service period override grid list -->
                         <grant-list options="ctrl.servicePeriodOptions" selectionrowheaderwidth="80" enablerowselection="true"
                                     enableselectall="true" selectedrows="ctrl.selectedServicePeriods"></grant-list>

@@ -345,6 +345,8 @@
     <Compile Include="Awards\BulkAccounting.cs" />
     <Compile Include="Awards\CurrencyInput.cs" />
     <Compile Include="Awards\Overrides\TerminationOverride.cs" />
+    <Compile Include="Awards\Overrides\PerformanceCycle.cs" />
+    <Compile Include="Awards\Overrides\PerformanceMetric.cs" />
     <Compile Include="Awards\TransferData.cs" />
     <Compile Include="Awards\Validation\ServicePeriodOverrideValidator.cs" />
     <Compile Include="Awards\Validation\GrantPriceInputValidator.cs" />

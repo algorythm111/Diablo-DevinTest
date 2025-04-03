@@ -1,4 +1,5 @@
-﻿using EM.Entities.Equityholders;
+﻿using EM.Entities.Accounting;
+using EM.Entities.Equityholders;
 using System;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -37,7 +38,11 @@ namespace EM.Entities.Awards
 
         public short? MetricNumber { get; set; }
         public DateTime? VestingDate { get; set; }
+        public decimal? PerfScheduleId { get; set; }
+        public decimal? SegmentMetricId { get; set; }
 
         public virtual EMS_EQUITYHOLDER EMS_EQUITYHOLDER { get; set; }
+        public virtual EMS_PERF_SCHEDULE EMS_PERF_SCHEDULE { get; set; }
+        public virtual EMS_PERF_SEGMENT_METRIC EMS_PERF_SEGMENT_METRIC { get; set; }
     }
 }

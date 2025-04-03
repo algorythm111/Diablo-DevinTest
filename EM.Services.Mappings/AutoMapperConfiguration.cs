@@ -463,6 +463,8 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToPerformanceProfitInterestDTOProfile());
                 config.AddProfile(new ToPreclearanceRequestDTO());
                 config.AddProfile(new ToCurrencyInputDTOProfile());
+                config.AddProfile(new ToPerformanceCycleDTOProfile());
+                config.AddProfile(new ToPerformanceMetricDTOProfile());
 
                 // Bulk Accounting Update
                 config.AddProfile(new ToBulkExpenseOverrideDTOProfile());
@@ -931,6 +933,8 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromPerformanceProfitInterestDTOProfile());
                 config.AddProfile(new FromRestrictedAwardRepurchaseDTOProfile());
                 config.AddProfile(new FromCurrencyInputDTOProfile());
+                config.AddProfile(new FromPerformanceCycleDTOProfile());
+                config.AddProfile(new FromPerformanceMetricDTOProfile());
 
                 //user
                 config.AddProfile(new FromUserDTOProfile());
