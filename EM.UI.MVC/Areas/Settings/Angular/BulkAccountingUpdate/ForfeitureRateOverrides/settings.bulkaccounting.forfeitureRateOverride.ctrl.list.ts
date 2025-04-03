@@ -190,7 +190,7 @@ namespace settings.bulkAccountingUpdate {
                 const deleteForfeitureRateOverridesPromise = this.bulkAccountingService.deleteForfeitureRateOverridesPromise(overrideIdsToDelete);
                 deleteForfeitureRateOverridesPromise.then((deleteForfeitureRateResult) => {
                     if (deleteForfeitureRateResult.successful) {
-                        this.uiAlertsService.success("Forfeiture Rate Overrides deleted successfully");
+                        this.uiAlertsService.success("Forfeiture Rate Overrides deleted successfully.");
                         this.callingDataSourcePromiseFunction(this.bulkAccountingService.getForfeitureRateOverride(this.$sessionStorage.grantIds));
                     }
                 }).catch((deleteForfeitureRateError) => {
