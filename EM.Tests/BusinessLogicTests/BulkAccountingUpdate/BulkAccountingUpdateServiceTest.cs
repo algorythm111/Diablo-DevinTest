@@ -119,6 +119,25 @@ namespace EM.Tests.BusinessLogicTests.BulkAccountingUpdate
         }
 
         [Fact]
+        public async Task ShouldDeleteForfeitureRateOverrides()
+        {
+            //Arrange
+            var overrideIds = new long[] { 1, 2, 3 };
+            var sut = CreateSubjectUnderTest(_bulkAccountingUpdateRepository, _expenseOverrideRepository, _grantCancellationRepository, _grantForfeitureRateOverrideRepository, _servicePeriodOverrideRepository, _grantRepository, _fairValueOverrideRepository);
+
+            //Mock
+            _grantForfeitureRateOverrideRepository.DeleteForfeitureRateOverridesAsync(overrideIds, AAA_DEMO_COMPANY_COMPANY_ID).Returns(new SaveResult());
+
+            //Act
+            var deleteForfeitureRateOverrideResult = await sut.DeleteForfeitureRateOverridesAsync(overrideIds, AAA_DEMO_COMPANY_COMPANY_ID);
+
+            //Assert
+            deleteForfeitureRateOverrideResult.Successful.Should().BeTrue();
+            deleteForfeitureRateOverrideResult.Errors.Count.Should().Be(0);
+        }
+
+
+        [Fact]
         public async Task GetCancellationExpenseTreatmentAsync_Test()
         {
             //Arrange

@@ -5,6 +5,8 @@ using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.BulkAccountingUpdate;
 using EM.BusinessLogic.BulkAccountingUpdate.Override;
 using EM.BusinessLogic.BulkAccountingUpdate.Override.ExpenseOverride;
+using EM.BusinessLogic.BulkAccountingUpdate.Override.FairValueOverride;
+using EM.BusinessLogic.BulkAccountingUpdate.Override.ForfeitureRateOverride;
 using EM.BusinessLogic.BulkAccountingUpdate.Override.GrantInfoOverride;
 using EM.BusinessLogic.BulkAccountingUpdate.Override.Validation;
 using EM.BusinessLogic.BulkAccountingUpdate.Validation;
@@ -12,6 +14,7 @@ using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Features.Enums;
 using EM.BusinessLogic.FieldLevelRestriction.Processors;
 using EM.BusinessLogic.Interfaces;
+using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.DTO;
 using EM.DTO.Awards;
@@ -19,6 +22,7 @@ using EM.DTO.BulkAccountingUpdate;
 using EM.DTO.BulkAccountingUpdate.Override;
 using EM.DTO.BulkAccountingUpdate.Override.ExpenseOverride;
 using EM.DTO.BulkAccountingUpdate.Override.FairValueOverride;
+using EM.DTO.BulkAccountingUpdate.Override.ForfeitureRateOverride;
 using EM.DTO.BulkAccountingUpdate.Override.GrantInfoOverride;
 using EM.DTO.BulkAccountingUpdate.Override.ServicePeriodOverides;
 using EM.DTO.Common;
@@ -36,11 +40,6 @@ using System.Threading.Tasks;
 using System.Web.Http;
 using System.Web.Http.Description;
 using ForfeitureRateOverrideDTO = EM.DTO.BulkAccountingUpdate.Override.ForfeitureRateOverride.ForfeitureRateOverrideDTO;
-using EM.DTO.BulkAccountingUpdate.Override.ServicePeriodOverides;
-using EM.BusinessLogic.BulkAccountingUpdate.Override.ForfeitureRateOverride;
-using EM.BusinessLogic.BulkAccountingUpdate.Override.FairValueOverride;
-using EM.Entities.Repositories;
-using EM.BusinessLogic.Interfaces.Persistence;
 
 namespace EM.Services.Controllers
 {
@@ -447,7 +446,7 @@ namespace EM.Services.Controllers
         public async Task<HttpResponseMessage> UpdateForfeitureRateOverrideAsync(IList<ForfeitureRateOverrideUpdateDTO> updateForfeitureRateOverrideDTOs)
         {
             var updateForfeitureRateOverrides = Mapper.Map<IList<ForfeitureRateOverrideUpdate>>(updateForfeitureRateOverrideDTOs);
-            await new ForfeitureRateOverrideUpdateValidator(_featureRepository,SessionVars.CompanyID).ValidateAndThrowAsync(updateForfeitureRateOverrides);
+            await new ForfeitureRateOverrideUpdateValidator(_featureRepository, SessionVars.CompanyID).ValidateAndThrowAsync(updateForfeitureRateOverrides);
             var result = await _bulkAccountingUpdateService.UpdateForfeitureRateOverrideAsync(updateForfeitureRateOverrides, SessionVars.UserID, SessionVars.CompanyID);
             return CreateResponseFromResult(result);
         }
@@ -558,7 +557,7 @@ namespace EM.Services.Controllers
         [Trace]
         public async Task<HttpResponseMessage> AddFairValueOverridesAsync([FromBody] IList<FairValueOverrideAddDTO> fairValueOverrideAddDTOs)
         {
-            if(fairValueOverrideAddDTOs is null)
+            if (fairValueOverrideAddDTOs is null)
                 return CreateResponseFromResult(ResultErrorFactory.GetErrorResult(InvalidParam));
 
             var newFairValueOverrides = Mapper.Map<IList<FairValueOverrideAdd>>(fairValueOverrideAddDTOs);
@@ -580,7 +579,7 @@ namespace EM.Services.Controllers
         [Trace]
         public async Task<HttpResponseMessage> UpdateFairValueOverridesAsync([FromBody] IList<FairValueOverrideUpdateDTO> fairValueOverrideUpdateDTOs)
         {
-            if(fairValueOverrideUpdateDTOs is null)
+            if (fairValueOverrideUpdateDTOs is null)
                 return CreateResponseFromResult(ResultErrorFactory.GetErrorResult(InvalidParam));
 
             var updatedFairValueOverrides = Mapper.Map<IList<FairValueOverrideUpdate>>(fairValueOverrideUpdateDTOs);

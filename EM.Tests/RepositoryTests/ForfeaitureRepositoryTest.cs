@@ -132,18 +132,19 @@ namespace EM.Tests.RepositoryTests
             var sut = CreateSubjectUnderTest(_dbContextMock, _featureRepository);
             var overrideIds = new long[] { 1, 2, 3 };
             var companyId = AAA_DEMO_COMPANY_ID;
-            var forfeitureRateOverrides = new EMS_FORFEITURE_EXP_PERCENTAGE[]
+
+            //Mock
+            _dbContextMock.WithMockData(x => x.EMS_FORFEITURE_EXP_PERCENTAGES, new EMS_FORFEITURE_EXP_PERCENTAGE[]
             {
                 new EMS_FORFEITURE_EXP_PERCENTAGE { FORFEITUREEXPPCTID = 1, COMPANYID = companyId },
                 new EMS_FORFEITURE_EXP_PERCENTAGE { FORFEITUREEXPPCTID = 2, COMPANYID = companyId },
                 new EMS_FORFEITURE_EXP_PERCENTAGE { FORFEITUREEXPPCTID = 3, COMPANYID = companyId }
-            }.AsQueryable();
-
+            });
             // Act
             var result = await sut.DeleteForfeitureRateOverridesAsync(overrideIds, companyId);
 
             // Assert
-            result.Errors.Count().Should().Be(0);
+            result.Errors.Count.Should().Be(0);
         }
 
         private static ForfeitureRateOverrideRepository CreateSubjectUnderTest(IOracleContext oracleContext = null, IFeatureRepository featureRepository = null)
