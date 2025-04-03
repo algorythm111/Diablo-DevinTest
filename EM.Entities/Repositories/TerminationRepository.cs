@@ -203,7 +203,7 @@ namespace EM.Entities.Repositories
 
                 if (model.ProrationSettings != null)
                 {
-                    await UpdateProrationSettingsAsync(model.ProrationSettings, (int)entity.TERMRULEID, userId, ct);
+                    await UpdateProrationSettingsAsync(model.ProrationSettings, entity.TERMRULEID, userId, ct);
                 }
 
                 var recordsChanged = await context.SaveChangesAsync(ct);
@@ -272,7 +272,7 @@ namespace EM.Entities.Repositories
                 {
                     qModel.ProrationSettings.QualificationId = qEntity.QUALIFICATIONID;
 
-                    await UpdateProrationSettingsAsync(qModel.ProrationSettings, (int)entity.TERMRULEID, userId, ct);
+                    await UpdateProrationSettingsAsync(qModel.ProrationSettings, entity.TERMRULEID, userId, ct);
                 }
             }
         }
@@ -405,7 +405,7 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private async Task UpdateProrationSettingsAsync(ProrationSettings model, int termRuleId, int userId, CancellationToken ct)
+        private async Task UpdateProrationSettingsAsync(ProrationSettings model, long termRuleId, int userId, CancellationToken ct)
         {
             if (model == null)
                 return;
@@ -427,7 +427,7 @@ namespace EM.Entities.Repositories
             {
                 entity = new EMS_TERM_RULE_PRORATION
                 {
-                    TERMRULEID = model.QualificationId > 0 ? (int?)null : termRuleId,
+                    TERMRULEID = model.QualificationId > 0 ? (long?)null : termRuleId,
                     QUALIFICATIONID = model.QualificationId > 0 ? model.QualificationId : (int?)null,
                     SYSENTRYDATE = DateTime.UtcNow
                 };
