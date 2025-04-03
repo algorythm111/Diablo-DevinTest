@@ -17,6 +17,7 @@ using EM.Entities.Results;
 using EM.Entities.Termination;
 using EM.Utilities.Extensions;
 using LinqKit;
+using Serilog;
 
 namespace EM.Entities.Repositories
 {
@@ -199,17 +200,25 @@ namespace EM.Entities.Repositories
 
                 await context.SaveChangesAsync(ct);
 
-                await UpdateQualificationProrationSettingsAsync(entity, model, userId, ct);
-
-                if (model.ProrationSettings != null)
+                try
                 {
-                    await UpdateProrationSettingsAsync(model.ProrationSettings, entity.TERMRULEID, userId, ct);
+                    await UpdateQualificationProrationSettingsAsync(entity, model, userId, ct);
+
+                    if (model.ProrationSettings != null)
+                    {
+                        await UpdateProrationSettingsAsync(model.ProrationSettings, entity.TERMRULEID, userId, ct);
+                    }
+
+                    var recordsChanged = await context.SaveChangesAsync(ct);
+                    tr.Commit();
+
+                    return new SaveResult(recordsChanged, (int)entity.TERMRULEID);
                 }
-
-                var recordsChanged = await context.SaveChangesAsync(ct);
-                tr.Commit();
-
-                return new SaveResult(recordsChanged, (int)entity.TERMRULEID);
+                catch (Exception ex)
+                {
+                    Log.Error(ex, "Failed to save proration settings: {ExceptionMessage}", ex.Message);
+                    return ResultErrorFactory.GetErrorResult("Database error while saving proration settings.");
+                }
             }
         }
 
