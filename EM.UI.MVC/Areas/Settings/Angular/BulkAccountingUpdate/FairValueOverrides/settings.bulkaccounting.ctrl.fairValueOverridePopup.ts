@@ -38,6 +38,14 @@
         }
 
         private getNewFairValueOverride(): IFairValueOverride {
+            let accountingStandard = null;
+
+            if (this.fasOrIrsfExpenseRewrite) {
+                if (this.action === "Add") {
+                    accountingStandard = AccountingStandard.FAS;
+                }
+            }
+
             return {
                 asOfDate: null,
                 fairValue: null,
@@ -48,9 +56,9 @@
                 expectedTerm: null,
                 riskFreeInterestRate: null,
                 dividendYield: null,
-                ...(this.fasOrIrsfExpenseRewrite && { accountingStandard: AccountingStandard.FAS }),
-            };
-        }
+                ...(accountingStandard !== null ? { accountingStandard } : {}),
+                };
+            }
 
         isFormValid = () => {
             if (this.action === "Add") {

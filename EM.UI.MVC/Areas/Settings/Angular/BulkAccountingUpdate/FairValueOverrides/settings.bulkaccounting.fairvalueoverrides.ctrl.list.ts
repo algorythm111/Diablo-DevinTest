@@ -104,7 +104,7 @@ namespace settings.bulkAccountingUpdate {
             this.$uibModal.open({
                 controller: "fairValueOverrideUpdateController",
                 controllerAs: "ctrl",
-                size: "md",
+                size: "lg",
                 templateUrl: "/em/Areas/Settings/Angular/BulkAccountingUpdate/FairValueOverrides/settings.bulkaccounting.tmpl.fairValueOverridePopup.html",
                 resolve: {
                     action: () => action,
