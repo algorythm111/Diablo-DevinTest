@@ -808,6 +808,8 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromFairValueOverrideDeleteDTOProfile());
                 config.AddProfile(new FromBulkGrantInfoUpdateTOProfile());
                 config.AddProfile(new FromBulkCancellationExpenseTreatmentUpdateDTOProfile());
+                config.AddProfile(new FromFairValueOverrideAddDTOProfile());
+                config.AddProfile(new FromFairValueOverrideUpdateDTOProfile());
                 config.AddProfile(new FromForfeitureRateOverrideUpdateDTOProfile());
                 config.AddProfile(new FromBulkForfeitureRateOverrideDTOProfile());
 

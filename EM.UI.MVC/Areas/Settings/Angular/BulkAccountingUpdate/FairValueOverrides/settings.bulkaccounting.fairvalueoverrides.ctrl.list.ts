@@ -2,11 +2,14 @@ namespace settings.bulkAccountingUpdate {
     class FairValueOverrideController {
 
         public static readonly $inject = ["bulkAccountingService", "$sessionStorage", "$scope", "$uibModal", "uiAlertsService", "$confirm"];
-        private isPerformanceHybridEnabled: boolean = false;
+        private readonly isPerformanceHybridEnabled: boolean = false;
+        public readonly fasOrIrsfExpenseRewrite: boolean = false;
         private readonly selectedRows: any;
         public columnDefs: uic.UiGridColumnDef[];
         private callingDataSourcePromiseFunction: Function | null;
         private readonly storage: ngStorage.StorageService;
+        public vestingDateOrTrancheDate: string;
+
         constructor(
             private readonly bulkAccountingService: BulkAccountingService,
             private readonly $sessionStorage: ngStorage.StorageService,
@@ -16,8 +19,9 @@ namespace settings.bulkAccountingUpdate {
             private readonly $confirm: IConfirmFactory
         ) {
             this.isPerformanceHybridEnabled = this.bulkAccountingService.isPerformanceHybridEnabled;
+            this.fasOrIrsfExpenseRewrite = this.bulkAccountingService.fasOrIrsfExpenseRewrite;
+            this.vestingDateOrTrancheDate = this.bulkAccountingService.isPerformanceHybridEnabled ? "VESTING DATE" : "TRANCHE DATE";
             this.columnDefs = this.getColumnDefs();
-            this.watchActionList();
             this.datasourcepromise = this.bulkAccountingService.getFairValueOverrides($sessionStorage.grantIds);
         }
 
@@ -32,19 +36,19 @@ namespace settings.bulkAccountingUpdate {
                 displayName: 'Update',
                 action: () => this.openModal("Update"),
                 safeForReadOnly: true,
-                disabled: true
+                disabled: () => this.selectedRows.length === 0
             },
             {
                 displayName: 'Add New Override',
                 action: () => this.openModal("Add"),
                 safeForReadOnly: true,
-                disabled: true
+                disabled: () => this.selectedRows.length === 0
             },
             {
                 displayName: 'Delete',
                 action: () => this.deleteFairValueOverride(),
                 safeForReadOnly: true,
-                disabled: true
+                disabled: () => !this.selectedRows.some(row => row.overrideId)
             },
         ];
 
@@ -57,7 +61,12 @@ namespace settings.bulkAccountingUpdate {
                 { field: 'fairValue', displayName: 'FAIR VALUE', visible: true },
                 { field: 'marketPrice', displayName: 'MARKET PRICE', visible: true },
                 { field: 'purchasePrice', displayName: 'PURCHASE PRICE', visible: true },
-                { field: 'vestDate', displayName: 'VESTING DATE', visible: this.isPerformanceHybridEnabled, removeFromAvailable: !this.isPerformanceHybridEnabled, cellFilter: "companyDate", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
+                { field: 'volatilityRate', displayName: 'VOLATILITY RATE', visible: true },
+                { field: 'expectedTerm', displayName: 'EXPECTED TERM', visible: true },
+                { field: 'riskFreeInterestRate', displayName: 'RISK FREE INTEREST RATE', visible: true },
+                { field: 'dividendYield', displayName: 'DIVIDEND YIELD', visible: true },
+                { field: 'accountingStandard', displayName: 'ACCOUNTING STANDARD', visible: this.fasOrIrsfExpenseRewrite, filter: { type: 'select' }, filterCellFiltered: true, removeFromAvailable: !this.fasOrIrsfExpenseRewrite },
+                { field: 'vestDate', displayName: this.vestingDateOrTrancheDate, visible: true, cellFilter: "companyDate", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
                 { field: 'metricNumber', displayName: 'METRIC NUMBER', visible: this.isPerformanceHybridEnabled, removeFromAvailable: !this.isPerformanceHybridEnabled },
             ];
         }
@@ -65,10 +74,18 @@ namespace settings.bulkAccountingUpdate {
         private deleteFairValueOverride(): void {
             const overrideIdsToDelete = this.selectedRows
                 .filter(row => row.overrideId)
-                .map(row => ({
-                    overrideId: row.overrideId,
-                    grantType: row.optionId ? "O" : row.awardId ? "R" : null
-                }));
+                .map(row => {
+                    let grantType: string | null = null;
+                    if (row.optionId != null) {
+                        grantType = "O";
+                    } else if (row.awardId != null) {
+                        grantType = "R";
+                    }
+                    return {
+                        overrideId: row.overrideId,
+                        grantType
+                    };
+                });
 
             this.$confirm({ text: "Do you want to proceed with Delete?", title: `Confirm Delete` }, { size: 'sm' }).then(() => {
                 const deleteFairValueOverrides = this.bulkAccountingService.deleteFairValueOverrides(overrideIdsToDelete);
@@ -83,23 +100,6 @@ namespace settings.bulkAccountingUpdate {
             });
         }
 
-        private watchActionList() {
-            this.$scope.$watch(
-                () => this.selectedRows,
-                (newVal) => {
-                    this.actionList.forEach((item) => {
-                        if (item.displayName === "UPDATE" || item.displayName === "ADD NEW OVERRIDE") {
-                            item.disabled = !newVal || newVal.length === 0;
-                        }
-                        if (item.displayName === "DELETE") {
-                            item.disabled = !newVal.some(row => row.overrideId);
-                        }
-                    });
-                },
-                true
-            );
-        }
-
         private openModal(action: string): void {
             this.$uibModal.open({
                 controller: "fairValueOverrideUpdateController",
@@ -112,7 +112,17 @@ namespace settings.bulkAccountingUpdate {
                         {
                             awardId: fairValueOverrideRow.awardId,
                             optionId: fairValueOverrideRow.optionId,
+                            overrideId: fairValueOverrideRow.overrideId,
                             asOfDate: fairValueOverrideRow.asOfDate,
+                            fairValue: fairValueOverrideRow.fairValue,
+                            vestingDate: fairValueOverrideRow.vestDate,
+                            purchasePrice: fairValueOverrideRow.purchasePrice,
+                            marketPrice: fairValueOverrideRow.marketPrice,
+                            volatilityRate: fairValueOverrideRow.volatilityRate,
+                            expectedTerm: fairValueOverrideRow.expectedTerm,
+                            dividendYield: fairValueOverrideRow.dividendYield,
+                            riskFreeInterestRate: fairValueOverrideRow.riskFreeInterestRate,
+                            accountingStandard: fairValueOverrideRow.accountingStandard
                         }))
                 }
             }).result.then((result) => {

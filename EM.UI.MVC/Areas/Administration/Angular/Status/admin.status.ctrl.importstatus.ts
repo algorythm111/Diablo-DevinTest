@@ -144,7 +144,8 @@
             {
                 displayName: 'Delete Selected',
                 action: me.delete,
-                safeForReadOnly: false
+                safeForReadOnly: false,
+                hide: true
             },
             {
                 displayName: "Refresh",
@@ -179,8 +180,9 @@
             },
             { field: 'status', displayName: 'Status', visible: true, minWidth: 250 },
             {
-                field: 'errorTypes', onClick: true, displayName: 'ERROR TYPES', visible: true, cellClass: 'grid-align-center', cellTemplate:
-                    '<div class="ui-grid-cell-contents" ng-class="(row.entity.recordsReadFromFile != row.entity.recordsUploaded || row.entity.recordsReadFromFile == 0) ? \'certent-color\' : \'cursor-default\'"><span>{{row.entity.errorTypes}}</span></div>'
+                field: 'errorTypes', onClick: true, displayName: 'ERROR TYPES 🛈', visible: true, cellClass: 'grid-align-center',
+                headerTooltip: (col) => "The different Error Types are as follows:\nD: Invalid Datatype\nF: Parent record not found\nM: No value in a Mandatory field\nA: Field contains unallowed values\nR: Record not found for updation/deletion\nE: Other unknown error found in the record",
+                cellTemplate: '<div class="ui-grid-cell-contents" ng-class="(row.entity.recordsReadFromFile != row.entity.recordsUploaded || row.entity.recordsReadFromFile == 0) ? \'certent-color\' : \'cursor-default\'"><span>{{row.entity.errorTypes}}</span></div>'
             },
             { field: 'recordsReadFromFile', displayName: 'RECORDS READ FROM FILE', visible: true, type: 'number' },
             {

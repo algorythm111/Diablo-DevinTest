@@ -236,7 +236,6 @@ namespace EM.Entities.Repositories
                     EndDate = servicePeriod.Override.SERVICEPERIODENDDATE,
                     UnamortizedExpense = !isPerformanceHybridModelFeatureEnabled ? servicePeriod.Override.RECOGNIZEUNAMTEXP : null,
                     VestingDate = isPerformanceHybridModelFeatureEnabled ? servicePeriod.Override.VestingDate : null,
-                    MetricNumber = isPerformanceHybridModelFeatureEnabled ? servicePeriod.Override.MetricNumber : null,
                     PerformanceAwardTypeId = 0,
                     AwardType = servicePeriod.Option.OPTIONTYPECODE,
                     IsPerformanceHybridModel = isPerformanceHybridModelFeatureEnabled
@@ -276,7 +275,6 @@ namespace EM.Entities.Repositories
                     EndDate = servicePeriod.Override.SERVICEPERIODENDDATE,
                     UnamortizedExpense = !isPerformanceHybridModelFeatureEnabled ? servicePeriod.Override.RECOGNIZEUNAMTEXP : null,
                     VestingDate = isPerformanceHybridModelFeatureEnabled ? servicePeriod.Override.VestingDate : null,
-                    MetricNumber = isPerformanceHybridModelFeatureEnabled ? servicePeriod.Override.MetricNumber : null,
                     PerformanceAwardTypeId = (int)servicePeriod.Award.PERFAWARDTYPEID,
                     IsPerformanceHybridModel = isPerformanceHybridModelFeatureEnabled,
                     AwardType = servicePeriod.Award.RESTRICTEDSTOCKTYPECODE,

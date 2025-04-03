@@ -22,6 +22,12 @@ namespace EM.DTO.BulkAccountingUpdate.Enum
         {
             StraightLine,
             Graded
-        }  
+        } 
+        
+        public enum AccountingStandard
+        {
+            FAS,
+            IFRS
+        }
     }
 }
