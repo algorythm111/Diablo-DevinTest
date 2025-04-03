@@ -80,6 +80,7 @@ interface Qualification {
     terminationAction: string;
     expression?: string;
     sortOrder?: number;
+    prorationSettings?: ProrationSettings;
 }
 
 interface CriteriaSettings {

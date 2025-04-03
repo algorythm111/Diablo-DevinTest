@@ -168,7 +168,6 @@
         }
 
         private mapProrationSettingsForSave(settings: ProrationSettings): any {
-            console.log(settings.minimumRequiredServicePeriodType);
             const mapped = {
                 ...settings,
                 tranchesToProrate: this.trancheMapping[settings.tranchesToProrate],

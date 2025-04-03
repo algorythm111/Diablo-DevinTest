@@ -88,6 +88,20 @@ namespace EM.Entities.Repositories
             if (rule != null)
             {
                 rule.ProrationSettings = await GetProrationSettingsAsync(companyId, terminationRuleId, ct);
+
+                var qualificationProrations = await context.EMS_TERM_RULE_PRORATION
+                    .Where(x => x.QUALIFICATIONID != null)
+                    .ToListAsync(ct);
+
+                var prorationMap = qualificationProrations.ToDictionary(x => x.QUALIFICATIONID.Value);
+
+                foreach (var q in rule.Qualifications)
+                {
+                    if (prorationMap.TryGetValue(q.Id, out var prorationEntity))
+                    {
+                        q.ProrationSettings = await MapProrationSettingsFromEntityAsync(prorationEntity, ct);
+                    }
+                }
             }
 
             return rule;
@@ -186,6 +200,10 @@ namespace EM.Entities.Repositories
                     return ResultErrorFactory.GetErrorResult("Termination rule must be associated with a plan.");
                 }
 
+                await context.SaveChangesAsync(ct);
+
+                await UpdateQualificationProrationSettingsAsync(entity, model, userId, ct);
+
                 if (model.ProrationSettings != null)
                 {
                     await UpdateProrationSettingsAsync(model.ProrationSettings, (int)entity.TERMRULEID, userId, ct);
@@ -201,21 +219,65 @@ namespace EM.Entities.Repositories
         [Trace]
         private void UpdateQualifications(EMS_TERM_RULE entity, TerminationRule model)
         {
-            var entitiesToAdd = model.Qualifications.Select((x, i) => new EMS_TERM_RULE_QLF()
-            {
-                EMS_TERM_RULE = entity,
-                SORTORDER = i,
-                EXPRESSION = x.Expression,
-                TERMINATIONACTION = x.TerminationAction?.Substring(0, 1).ToUpper(),
-            });
+            var existing = entity.Qualifications.ToList();
 
-            // delete all qualifications
-            foreach (var q in entity.Qualifications.ToList())
+            // Delete the ones not present
+            foreach (var q in existing)
             {
-                context.Entry(q).State = EntityState.Deleted;
+                if (!model.Qualifications.Any(mq => mq.Id == q.QUALIFICATIONID))
+                {
+                    context.Entry(q).State = EntityState.Deleted;
+                }
             }
 
-            entity.Qualifications.AddRange(entitiesToAdd);
+            // Update existing or add new ones
+            for (int i = 0; i < model.Qualifications.Count; i++)
+            {
+                var mq = model.Qualifications[i];
+                var existingQ = existing.FirstOrDefault(eq => eq.QUALIFICATIONID == mq.Id);
+
+                if (existingQ != null)
+                {
+                    existingQ.SORTORDER = i;
+                    existingQ.EXPRESSION = mq.Expression;
+                    existingQ.TERMINATIONACTION = mq.TerminationAction?.Substring(0, 1).ToUpper();
+                }
+                else
+                {
+                    var newQ = new EMS_TERM_RULE_QLF
+                    {
+                        EMS_TERM_RULE = entity,
+                        SORTORDER = i,
+                        EXPRESSION = mq.Expression,
+                        TERMINATIONACTION = mq.TerminationAction?.Substring(0, 1).ToUpper()
+                    };
+                    entity.Qualifications.Add(newQ);
+                }
+            }
+        }
+
+        private async Task UpdateQualificationProrationSettingsAsync(
+            EMS_TERM_RULE entity,
+            TerminationRule model,
+            int userId,
+            CancellationToken ct)
+        {
+            var qualificationMap = entity.Qualifications
+                .OrderBy(q => q.SORTORDER)
+                .ToList();
+
+            for (int i = 0; i < qualificationMap.Count; i++)
+            {
+                var qModel = model.Qualifications[i];
+                var qEntity = qualificationMap[i];
+
+                if (qModel.ProrationSettings != null)
+                {
+                    qModel.ProrationSettings.QualificationId = qEntity.QUALIFICATIONID;
+
+                    await UpdateProrationSettingsAsync(qModel.ProrationSettings, (int)entity.TERMRULEID, userId, ct);
+                }
+            }
         }
 
         [Trace]
@@ -344,25 +406,52 @@ namespace EM.Entities.Repositories
 
             return result;
         }
+
         [Trace]
         private async Task UpdateProrationSettingsAsync(ProrationSettings model, int termRuleId, int userId, CancellationToken ct)
         {
             if (model == null)
                 return;
 
-            var entity = await context.EMS_TERM_RULE_PRORATION
-                .FirstOrDefaultAsync(x => x.TERMRULEID == termRuleId, ct);
+            EMS_TERM_RULE_PRORATION entity = null;
+
+            if (model.QualificationId > 0)
+            {
+                entity = await context.EMS_TERM_RULE_PRORATION
+                    .FirstOrDefaultAsync(x => x.QUALIFICATIONID == model.QualificationId, ct);
+            }
+            else
+            {
+                entity = await context.EMS_TERM_RULE_PRORATION
+                    .FirstOrDefaultAsync(x => x.TERMRULEID == termRuleId, ct);
+            }
 
             if (entity == null)
             {
                 entity = new EMS_TERM_RULE_PRORATION
                 {
-                    TERMRULEID = termRuleId,
-                    QUALIFICATIONID = model.QualificationId > 0 ? model.QualificationId : null,
+                    TERMRULEID = model.QualificationId > 0 ? (int?)null : termRuleId,
+                    QUALIFICATIONID = model.QualificationId > 0 ? model.QualificationId : (int?)null,
                     SYSENTRYDATE = DateTime.UtcNow
                 };
 
                 context.EMS_TERM_RULE_PRORATION.Add(entity);
+            }
+
+            // Clean up previous stat
+            if (model.Ratio == "Linear")
+            {
+                entity.CONSTANTRATIOOF = null;
+            }
+            else if (model.Ratio == "Constant")
+            {
+                var existingLinear = await context.EMS_TERM_RULE_PRORATION_LINEAR
+                    .FirstOrDefaultAsync(x => x.PRORATIONID == entity.PRORATIONID, ct);
+
+                if (existingLinear != null)
+                {
+                    context.EMS_TERM_RULE_PRORATION_LINEAR.Remove(existingLinear);
+                }
             }
 
             // Update main fields
@@ -384,7 +473,7 @@ namespace EM.Entities.Repositories
 
             await context.SaveChangesAsync(ct);
 
-            // Update linea data if needed
+            // Handle linear  fields
             if (model.Ratio == "Linear")
             {
                 var linear = await context.EMS_TERM_RULE_PRORATION_LINEAR
@@ -413,20 +502,15 @@ namespace EM.Entities.Repositories
             }
         }
 
-        [Trace]
-        private async Task<ProrationSettings> GetProrationSettingsAsync(int companyId, int termRuleId, CancellationToken ct = default)
-        {
-            var entity = await context.EMS_TERM_RULE_PRORATION
-                .AsNoTracking()
-                .FirstOrDefaultAsync(x => x.TERMRULEID == termRuleId, ct);
 
+        [Trace]
+        private async Task<ProrationSettings> MapProrationSettingsFromEntityAsync(EMS_TERM_RULE_PRORATION entity, CancellationToken ct)
+        {
             if (entity == null)
                 return null;
 
-            // Determine if it's Linear
             bool isLinear = entity.CONSTANTRATIOOF == null;
 
-            // Initialize the result object
             var result = new ProrationSettings
             {
                 Id = (int)entity.PRORATIONID,
@@ -447,7 +531,6 @@ namespace EM.Entities.Repositories
                 UseHistoricalPeriods = entity.HISTORICALPERIODS == "Y"
             };
 
-            // If Linear, fetch and map the linear table
             if (isLinear)
             {
                 var linear = await context.EMS_TERM_RULE_PRORATION_LINEAR
@@ -470,6 +553,19 @@ namespace EM.Entities.Repositories
             }
 
             return result;
+        }
+
+        [Trace]
+        private async Task<ProrationSettings> GetProrationSettingsAsync(int companyId, int termRuleId, CancellationToken ct = default)
+        {
+            var entity = await context.EMS_TERM_RULE_PRORATION
+                .AsNoTracking()
+                .FirstOrDefaultAsync(x =>
+                    x.TERMRULEID == termRuleId &&
+                    x.QUALIFICATIONID == null,
+                    ct);
+
+            return await MapProrationSettingsFromEntityAsync(entity, ct);
         }
     }
 }

@@ -9,5 +9,7 @@
         public string TerminationAction { get; set; }
 
         public int SortOrder { get; set; }
+
+        public ProrationSettingsDTO ProrationSettings { get; set; }
     }
 }

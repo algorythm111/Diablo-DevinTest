@@ -170,7 +170,7 @@
             });
         };
 
-        public openProrationSettings = () => {
+        public openProrationSettings = (qualification?: Qualification) => {
             const instance: ng.ui.bootstrap.IModalInstanceService = this.$uibModal.open({
                 templateUrl: '/em/Areas/Settings/Angular/Utilities/Termination/settings.util.term.proration.modal.tmpl.html',
                 controller: 'settingsUtilTermProrationController',
@@ -179,12 +179,15 @@
                 keyboard: false,
                 size: 'proration', //'xl-auto',
                 resolve: {
-                    prorationSettings: () => this.termRule.prorationSettings
-                },
+                    prorationSettings: () => qualification ? qualification.prorationSettings : this.termRule.prorationSettings                },
             });
 
             instance.result.then((result: ProrationSettings) => {
-                this.termRule.prorationSettings = result;
+                if (qualification) {
+                    qualification.prorationSettings = result;
+                } else {
+                    this.termRule.prorationSettings = result;
+                }
             });
         };
 
