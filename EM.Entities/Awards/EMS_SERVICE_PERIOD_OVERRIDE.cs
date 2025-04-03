@@ -36,7 +36,6 @@ namespace EM.Entities.Awards
         [StringLength(1)]
         public string RECOGNIZEUNAMTEXP { get; set; }
 
-        public short? MetricNumber { get; set; }
         public DateTime? VestingDate { get; set; }
         public decimal? PerfScheduleId { get; set; }
         public decimal? SegmentMetricId { get; set; }
