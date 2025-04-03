@@ -2694,7 +2694,7 @@ namespace EM.Entities.Repositories
                     .Select(x => x.SEGMENTMETRICID)
                     .ToList();
 
-                var arePerfMetricIdsValid = performanceMetricIds.All(id => validPerfMetricIds.Contains(id));
+                var arePerfMetricIdsValid = validPerfMetricIds.Count == performanceMetricIds.Count;
 
                 // Add errors for each invalid PerformanceCycle ID
                 if (!arePerfMetricIdsValid)
@@ -9327,7 +9327,7 @@ namespace EM.Entities.Repositories
                 item.VestingYears = entity.VESTINGYEARS?.ToInt();
                 item.AsOfDate = entity.ASOFDATE;
                 item.VestingDate = entity.VESTINGDATE;
-                if (entity.PerfScheduleId != null && entity.EMS_PERF_SCHEDULE != null)
+                if (entity.EMS_PERF_SCHEDULE != null)
                 {
                     item.PerformanceCycle = new PerformanceCycle
                     {
@@ -9335,7 +9335,7 @@ namespace EM.Entities.Repositories
                         CycleScheduleName = entity.EMS_PERF_SCHEDULE.SCHEDULENAME
                     };
                 }
-                if (entity.SegmentMetricId != null && entity.EMS_PERF_SEGMENT_METRIC != null)
+                if (entity.EMS_PERF_SEGMENT_METRIC != null)
                 {
                     item.PerformanceMetric = new PerformanceMetric
                     {
