@@ -9,7 +9,7 @@
             "action"
         ];
         private readonly pageName: string = '';
-        public newFairValueOverride: IFairValueOverride = this.getNewFairValueOverride(); 
+        public newFairValueOverride: IFairValueOverride; 
         public isLoading: boolean = false;
         public FormValid: boolean = false;
         public isNew: boolean = false;
@@ -33,6 +33,7 @@
             this.$scope.$watch('ctrl.newFairValueOverride', (newValue, oldValue) => {
                 this.isFormValid();
             }, true);
+            this.newFairValueOverride = this.getNewFairValueOverride();
             this.vestingDateOrTrancheDate = this.bulkAccountingService.isPerformanceHybridEnabled ? "VESTING DATE" : "TRANCHE DATE";
         }
 
