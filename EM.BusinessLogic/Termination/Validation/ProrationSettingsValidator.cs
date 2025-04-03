@@ -30,14 +30,17 @@ namespace EM.BusinessLogic.Termination.Validation
                 .When(x => x.UseMinimumRequiredServicePeriod)
                 .WithMessage("Minimum required service period type must be specified.");
 
-            RuleFor(x => x.NumeratorStartDate).NotEmpty();
-            RuleFor(x => x.NumeratorStartDateType).NotEmpty();
-            RuleFor(x => x.NumeratorEndDateType).NotEmpty();
+            When(x => x.ConstantProrationOf == null, () =>
+            {
+                RuleFor(x => x.NumeratorStartDate).NotEmpty();
+                RuleFor(x => x.NumeratorStartDateType).NotEmpty();
+                RuleFor(x => x.NumeratorEndDateType).NotEmpty();
 
-            RuleFor(x => x.DenominatorStartDate).NotEmpty();
-            RuleFor(x => x.DenominatorStartDateType).NotEmpty();
-            RuleFor(x => x.DenominatorEndDateType).NotEmpty();
-            RuleFor(x => x.DenominatorEndDate).NotEmpty();
+                RuleFor(x => x.DenominatorStartDate).NotEmpty();
+                RuleFor(x => x.DenominatorStartDateType).NotEmpty();
+                RuleFor(x => x.DenominatorEndDate).NotEmpty();
+                RuleFor(x => x.DenominatorEndDateType).NotEmpty();
+            });
 
             RuleFor(x => new { x.TermRuleId, x.QualificationId })
                 .Must(ids =>
