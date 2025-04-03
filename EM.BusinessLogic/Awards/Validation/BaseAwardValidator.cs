@@ -1,14 +1,18 @@
-﻿using EM.BusinessLogic.Awards.Enums;
+﻿using Datadog.Trace.Annotations;
+using EM.BusinessLogic.Awards.Enums;
+using EM.BusinessLogic.Awards.Overrides;
+using EM.BusinessLogic.Features.Enums;
 using EM.BusinessLogic.Interfaces.Validation;
 using FluentValidation;
-using Datadog.Trace.Annotations;
-using EM.BusinessLogic.Features.Enums;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace EM.BusinessLogic.Awards.Validation
 {
     public class BaseAwardValidator<T> : AbstractValidator<T> where T : BaseAward
     {
         private readonly IAwardValidationRepository _repo;
+        public const string DuplicateOverride = "An override already exists for that date. The existing record must be deleted to add a new record for that date.";
 
         public BaseAwardValidator(IAwardValidationRepository repo)
         {
@@ -37,6 +41,8 @@ namespace EM.BusinessLogic.Awards.Validation
             RuleForEach(x => x.ForfeitureRateOverrides).SetValidator(new ForfeitureRateOverrideValidator());
             RuleForEach(x => x.ExpenseOverrides).SetValidator(new ExpenseOverrideValidator());
             RuleFor(x => x.PlanProvisionOverride).SetValidator(new PlanProvisionOverrideValidator());
+            RuleFor(x => x.ServicePeriodOverrides).Must(HaveUniqueServicePeriodOverrides).WithMessage(DuplicateOverride);
+            RuleForEach(x => x.ServicePeriodOverrides).SetValidator(x => new ServicePeriodOverrideValidator(x.VestingSchedules.Last().VestingSegments, IsPerformanceHybridEnabled(x.CompanyId)));
         }
 
         [Trace]
@@ -98,6 +104,31 @@ namespace EM.BusinessLogic.Awards.Validation
             }
 
             return isTransferFeatureEnabled && (isChildGrantCreation || isChildGrantUpdation);
+        }
+
+        [Trace]
+        public bool IsPerformanceHybridEnabled(int companyId)
+        {
+            return _repo.IsFeatureEnabled(FeatureCode.PerformanceHybridModel, companyId).Enabled;
+        }
+
+        [Trace]
+        private bool HaveUniqueServicePeriodOverrides(List<ServicePeriodOverride> servicePeriodOverrides)
+        {
+            if (servicePeriodOverrides == null || !servicePeriodOverrides.Any())
+                return true;
+
+            bool hasDuplicateRecords = servicePeriodOverrides
+                .GroupBy(o => new
+                {
+                    o.AsOfDate,
+                    o.VestingDate,
+                    PerformanceCycleId = o.PerformanceCycle?.Id,
+                    PerformanceMetricId = o.PerformanceMetric?.Id
+                })
+                .Any(g => g.Count() > 1);
+
+            return !hasDuplicateRecords;
         }
     }
 }

@@ -10,6 +10,7 @@ using EM.BusinessLogic.Interfaces.Results;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using EM.DTO.BulkAccountingUpdate.Override.FairValueOverride;
 
 namespace EM.BusinessLogic.Interfaces
 {
@@ -209,6 +210,22 @@ namespace EM.BusinessLogic.Interfaces
         /// <returns><list type="FairValueOverride"</returns>
         Task<IList<FairValueOverride>> GetFairValueOverridesAsync(long companyId, long[] awardIds, long[] optionIds);
 
+        /// <summary>
+        /// Adds new fair values override(s) for grants of a particular company.
+        /// </summary>
+        /// <param name="fairValueOverrides"></param>
+        /// <param name="companyId"></param>
+        /// <param name="userId"></param>
+        /// <returns></returns>
+        Task<ISaveResult> AddFairValueOverridesAsync(IList<FairValueOverrideAdd> fairValueOverrides, long companyId, long userId);
+        /// <summary>
+        /// Updates fair values override(s) for grants of a particular company.
+        /// </summary>
+        /// <param name="updatedFairValueOverrides"></param>
+        /// <param name="companyId"></param>
+        /// <param name="userId"></param>
+        /// <returns></returns>
+        Task<ISaveResult> UpdateFairValueOverridesAsync(IList<FairValueOverrideUpdate> updatedFairValueOverrides, long companyId, long userId);
         /// <summary>
         /// Delete forfeiture-rate override(s) for a company.
         /// </summary>

@@ -123,8 +123,7 @@ namespace admin.status {
             var fileTypesPromise = this.statusGateway.getCustomImportLayouts();
             fileTypesPromise.then((result) => {
                 this.fileTypes = result.value;
-                this.selectedFile = this.fileTypes[0];
-                this.selectedFileChange();
+                this.selectedFile = null;
                 this.protocol = this.$location.protocol();
                 this.host = this.$location.host();
                 this.cImpLayoutEditModalTemplate = this.protocol + "://" + this.host + "/em/Areas/Administration/Angular/Status/admin.status.modal.modifycimplayout.html";

@@ -9,6 +9,7 @@
             "$scope",
             "$timeout",
             "uiGridConstants",
+            "uiAlertsService",
             "$uibModal"
         ];
 
@@ -50,6 +51,7 @@
             private readonly $scope: ng.IScope,
             private readonly $timeout: ng.ITimeoutService,
             private readonly uiGridConstants: uiGrid.IUiGridConstants,
+            private readonly uiAlertService: uic.UiAlertsService,
             private readonly $uibModal: ng.ui.bootstrap.IModalService
         ) {
             this.pageSource = 'award';
@@ -290,6 +292,7 @@
                     participantAttributeKey[`participantAttributeId_${participantAttributeValue.participantAttributeId}`] = participantAttributeValue.participantAttributeValues
                         .filter(value => !value.disabled)
                         .map(value => value.equityHolderAttributeValue);
+                         this.uiAlertService.success("Filters applied Successfully.");
                     return participantAttributeKey;
                 }, {});
                 this.participantAttributeFilters = participantAttributeFilters;
@@ -318,6 +321,7 @@
                     grantAttributeKey[`grantAttributeId_${grantAttributeValue.participantAttributeId}`] = grantAttributeValue.participantAttributeValues
                         .filter(value => !value.disabled)
                         .map(value => value.equityHolderAttributeValue);
+                    this.uiAlertService.success("Filters applied Successfully.");
                     return grantAttributeKey;
                 }, {});
                 this.grantAttributeFilters = grantAttributeFilters;

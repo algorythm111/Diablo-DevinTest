@@ -4,8 +4,9 @@ namespace EM.Entities.Awards.Configurations
 {
     public class EMS_SERVICE_PERIOD_OVERRIDE_Configuration : EntityTypeConfiguration<EMS_SERVICE_PERIOD_OVERRIDE>
     {
-        private const string METRIC_NUMBER = "METRICNUMBER";
         private const string VESTING_DATE = "VESTINGDATE";
+        private const string PERF_SCHEDULE_ID = "PERFSCHEDULEID";
+        private const string SEGMENT_METRIC_ID = "SEGMENTMETRICID";
 
         public EMS_SERVICE_PERIOD_OVERRIDE_Configuration()
         {
@@ -32,12 +33,24 @@ namespace EM.Entities.Awards.Configurations
                 .IsFixedLength()
                 .IsUnicode(false);
 
-            Property(v => v.MetricNumber)
-                .HasColumnName(METRIC_NUMBER);
-
-            Property(v => v.VestingDate)
+            Property(e => e.VestingDate)
                 .HasColumnName(VESTING_DATE);
 
+            Property(e => e.PerfScheduleId)
+                .HasColumnName(PERF_SCHEDULE_ID);
+
+            Property(e => e.SegmentMetricId)
+                .HasColumnName(SEGMENT_METRIC_ID);
+
+            HasOptional(e => e.EMS_PERF_SCHEDULE)
+                .WithMany()
+                .HasForeignKey(v => v.PerfScheduleId)
+                .WillCascadeOnDelete(false);
+
+            HasOptional(e => e.EMS_PERF_SEGMENT_METRIC)
+                .WithMany()
+                .HasForeignKey(v => v.SegmentMetricId)
+                .WillCascadeOnDelete(false);
         }
     }
 }
