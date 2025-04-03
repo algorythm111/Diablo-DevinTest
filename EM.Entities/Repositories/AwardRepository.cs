@@ -2382,9 +2382,9 @@ namespace EM.Entities.Repositories
                 p7.Value = forfOverride.AllExperienceGroups.Value ? "Y" : "N";
             if (forfOverride.AllVestingYears.HasValue) p8.Value = forfOverride.AllVestingYears.Value ? "Y" : "N";
             if (forfOverride.BeginDate.HasValue) p9.Value = forfOverride.BeginDate;
-            if (forfOverride.PerformanceCycle != null && forfOverride.PerformanceCycle.Id > 0)
+            if (forfOverride.PerformanceCycle?.Id > 0)
                 p14.Value = forfOverride.PerformanceCycle.Id;
-            if (forfOverride.PerformanceMetric != null && forfOverride.PerformanceMetric.Id > 0)
+            if (forfOverride.PerformanceMetric?.Id > 0)
                 p15.Value = forfOverride.PerformanceMetric.Id;
 
             context.Database.ExecuteSqlCommand(
@@ -2543,9 +2543,9 @@ namespace EM.Entities.Repositories
                 p7.Value = forfOverride.AllExperienceGroups.Value ? "Y" : "N";
             if (forfOverride.AllVestingYears.HasValue) p8.Value = forfOverride.AllVestingYears.Value ? "Y" : "N";
             if (forfOverride.BeginDate.HasValue) p9.Value = forfOverride.BeginDate;
-            if (forfOverride.PerformanceCycle != null && forfOverride.PerformanceCycle.Id > 0)
+            if (forfOverride.PerformanceCycle?.Id > 0)
                 p14.Value = forfOverride.PerformanceCycle.Id;
-            if (forfOverride.PerformanceMetric != null && forfOverride.PerformanceMetric.Id > 0)
+            if (forfOverride.PerformanceMetric?.Id > 0)
                 p15.Value = forfOverride.PerformanceMetric.Id;
 
             context.Database.ExecuteSqlCommand(
@@ -2601,9 +2601,9 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        private ISaveResult ValidateForfeitureRateOverrides(int companyId, List<ForfeitureRateOverride> forfeitureRateOverrides)
+        private List<string> ValidateForfeitureRateOverrides(int companyId, List<ForfeitureRateOverride> forfeitureRateOverrides)
         {
-            var result = new SaveResult();
+            var result = new List<string>();
 
             var performanceCycleIds = forfeitureRateOverrides
                 .Where(o => o.PerformanceCycle != null)
@@ -2624,11 +2624,11 @@ namespace EM.Entities.Repositories
                     .Select(x => x.PERFSCHEDULEID)
                     .ToList();
 
-                var arePerfCycleIdsValid = performanceCycleIds.All(id => validPerfCycleIds.Contains(id));
+                var arePerfCycleIdsValid = validPerfCycleIds.Count == performanceCycleIds.Count;
 
                 // Add errors for each invalid PerformanceCycle ID
                 if (!arePerfCycleIdsValid)
-                    result.AddError($"Invalid Performance Cycle entered in Forfeiture Rate Overrides.");
+                    result.Add(InvalidSPOPerformanceCycle);
             }
 
             if (performanceMetricIds.Any())
@@ -2642,7 +2642,7 @@ namespace EM.Entities.Repositories
 
                 // Add errors for each invalid PerformanceCycle ID
                 if (!arePerfMetricIdsValid)
-                    result.AddError($"Invalid Metric entered in Forfeiture Rate Overrides.");
+                    result.Add(InvalidSPOMetric);
             }
 
             return result;
@@ -6079,11 +6079,11 @@ namespace EM.Entities.Repositories
                         #region forfeiture rate overrides
                         var FROValidateResult = ValidateForfeitureRateOverrides(companyId, model.ForfeitureRateOverrides);
 
-                        if(FROValidateResult.Errors.Any())
+                        if(FROValidateResult.Any())
                         {
                             trans.Rollback();
                             Log.Error("Validation failed for Forfeiture Rate Overrides");
-                            result.Errors.AddRange(FROValidateResult.Errors);
+                            result.Errors.AddRange(FROValidateResult);
                             return result;
                         }
 
@@ -9225,7 +9225,6 @@ namespace EM.Entities.Repositories
             var overrides = new List<ForfeitureRateOverride>();
             var entities =
                 context.EMS_FORFEITURE_EXP_PERCENTAGES.Where(x => x.COMPANYID == companyId && x.AWARDID == awardId).OrderBy(x => x.ASOFDATE)
-                    .Include(x => x.EMS_PERF_SEGMENT_METRIC)
                     .ToList();
             foreach (var entity in entities)
             {
@@ -9392,7 +9391,6 @@ namespace EM.Entities.Repositories
                 context.EMS_SERVICE_PERIOD_OVERRIDES
                 .Where(x => x.AWARDID == awardId && x.AWARDTYPE == "R")
                 .OrderBy(x => x.ASOFDATE)
-                .Include(x => x.EMS_PERF_SEGMENT_METRIC)
                 .ToList();
             foreach (var entity in entities)
             {

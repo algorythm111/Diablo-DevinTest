@@ -568,7 +568,7 @@
                                     </div>
                                 </div>
                                 <!--Performance Cycle-->
-                                <div class="col-sm-3" ng-if="ctrl.isPerformanceHybridEnabled && ctrl.isHybridAward(ctrl.grantService.getDisplayAwardType())">
+                                <div class="col-sm-3" ng-if="ctrl.isHybridAward()">
                                     <div class="form form-group">
                                         <label class="control-label" for="frPerfCycle">PERFORMANCE CYCLE</label>
                                         <select ng-model="ctrl.newForfeitureRate.performanceCycle" class="form-control input-sm" id="frPerfCycleId" name="frPerfCycleId" ng-change="ctrl.updateFRMetrics()"
@@ -579,7 +579,7 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="row" ng-if="ctrl.safeForReadOnly && ctrl.isPerformanceHybridEnabled && ctrl.isHybridAward(ctrl.grantService.getDisplayAwardType())">
+                            <div class="row" ng-if="ctrl.isHybridAward()">
                                 <!-- Metric -->
                                 <div class="col-sm-3" ng-if="ctrl.isPerformanceHybridEnabled && ctrl.isHybridAward(ctrl.grantService.getDisplayAwardType())">
                                     <div class="form form-group">
