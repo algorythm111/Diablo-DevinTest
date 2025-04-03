@@ -6772,7 +6772,7 @@ namespace EM.Entities.Repositories
                     award.FairValueOverrides = GetOptionFairValueOverrides(awardId.Value);
                     award.ExpenseOverrides = GetOptionExpenseOverrides(awardId.Value);
                     award.ForfeitureRateOverrides = GetForfeitureOverrides(companyId, awardId.Value);
-                    award.ServicePeriodOverrides = GetOptionServicePeriodOverrides(awardId.Value);
+                    award.ServicePeriodOverrides = GetOptionServicePeriodOverrides(awardId.Value, award.IsPerformanceHybridEnabled);
                     award.Cancellations = GetStockOptionCancellationDetails(companyId, awardId.Value);
                     award.TerminationOverrides = GetTerminationOverridesForOptionGrant(companyId, awardId.Value);
 
@@ -9355,7 +9355,7 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private List<ServicePeriodOverride> GetOptionServicePeriodOverrides(int awardId)
+        private List<ServicePeriodOverride> GetOptionServicePeriodOverrides(int awardId, bool isPerformanceHybridEnabled = false)
         {
             var overrides = new List<ServicePeriodOverride>();
             var entities =
@@ -9368,8 +9368,7 @@ namespace EM.Entities.Repositories
                 if (entity.SERVICEPERIODBEGINDATE != null)
                     item.ServicePeriodBeginDate = entity.SERVICEPERIODBEGINDATE.Value;
                 if (entity.SERVICEPERIODENDDATE != null) item.ServicePeriodEndDate = entity.SERVICEPERIODENDDATE.Value;
-                if (entity.VestingDate != null) item.VestingDate = entity.VestingDate.Value;
-                if (entity.MetricNumber != null) item.MetricNumber = entity.MetricNumber.Value;
+                if (isPerformanceHybridEnabled && entity.VestingDate != null) item.VestingDate = entity.VestingDate.Value;
                 item.AsOfDate = entity.ASOFDATE;
                 overrides.Add(item);
             }
