@@ -561,7 +561,7 @@
                                 <div class="col-sm-3" ng-if="ctrl.isPerformanceHybridEnabled">
                                     <div class="form form-group">
                                         <label class="control-label" for="frVestDate">VESTING DATE</label>
-                                        <select ng-model="ctrl.newForfeitureRate.vestingDate" class="form-control input-sm" id="frVestDate" name="frVestDate" ng-change="addForfeitureRateForm.froVestDate.$setDirty()"
+                                        <select ng-model="ctrl.newForfeitureRate.vestingDate" class="form-control input-sm" id="frVestDate" name="frVestDate" ng-change="ctrl.updateFrPerformanceCycles()"
                                                 ng-options="vestDate as (vestDate | date:'MM/dd/yyyy') for vestDate in ctrl.grantService.vestDatesOverrides track by vestDate.getTime()">
                                             <option value=""></option>
                                         </select>
@@ -572,7 +572,8 @@
                                     <div class="form form-group">
                                         <label class="control-label" for="frPerfCycle">PERFORMANCE CYCLE</label>
                                         <select ng-model="ctrl.newForfeitureRate.performanceCycle" class="form-control input-sm" id="frPerfCycleId" name="frPerfCycleId" ng-change="ctrl.updateFRMetrics()"
-                                                ng-options="cycle as cycle.cycleScheduleName for cycle in ctrl.grantService.perfSchedulesOverrides track by cycle.id">
+                                                ng-options="cycle as cycle.cycleScheduleName for cycle in ctrl.frFilteredPerformanceCycles track by cycle.id"
+                                                ng-disabled="ctrl.frFilteredPerformanceCycles.length == 0">
                                             <option value=""></option>
                                         </select>
                                     </div>

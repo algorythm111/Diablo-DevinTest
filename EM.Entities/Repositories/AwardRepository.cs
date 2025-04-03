@@ -2517,12 +2517,12 @@ namespace EM.Entities.Repositories
             var p11 = new OracleParameter("InAsFiltered", "N");
             var p12 = new OracleParameter("InCompanyID", companyId);
             var p13 = new OracleParameter("InUserID", userId);
-            var p14 = new OracleParameter("InVestingDate", forfOverride.VestingDate);
-            var p15 = new OracleParameter("InPerfScheduleId", DBNull.Value);
-            var p16 = new OracleParameter("InSegmentMetricId", DBNull.Value);
+            var p14 = new OracleParameter("InPerfScheduleId", DBNull.Value);
+            var p15 = new OracleParameter("InSegmentMetricId", DBNull.Value);
+            var p16 = new OracleParameter("InVestingDate", forfOverride.VestingDate);
             var p17 = new OracleParameter("OutUpdateCnt", OracleDbType.Int32, 1);
             var parameters = new object[] { p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14, p15, p16, p17 };
-            p16.Direction = ParameterDirection.Output;
+            p17.Direction = ParameterDirection.Output;
             if (forfOverride.Id > 0) p1.Value = forfOverride.Id;
 
             int lookupCatId = (int)LookupCategory.ExperienceGroup;
@@ -2544,12 +2544,12 @@ namespace EM.Entities.Repositories
             if (forfOverride.AllVestingYears.HasValue) p8.Value = forfOverride.AllVestingYears.Value ? "Y" : "N";
             if (forfOverride.BeginDate.HasValue) p9.Value = forfOverride.BeginDate;
             if (forfOverride.PerformanceCycle != null && forfOverride.PerformanceCycle.Id > 0)
-                p15.Value = forfOverride.PerformanceCycle.Id;
+                p14.Value = forfOverride.PerformanceCycle.Id;
             if (forfOverride.PerformanceMetric != null && forfOverride.PerformanceMetric.Id > 0)
-                p16.Value = forfOverride.PerformanceMetric.Id;
+                p15.Value = forfOverride.PerformanceMetric.Id;
 
             context.Database.ExecuteSqlCommand(
-                 "BEGIN PKG_EMS_OVERRIDES.SP_SAVE_AWD_FORF(InForfeitureExpPctID => :InForfeitureExpPctID,InAsOfDate => :InAsOfDate,InExperienceGroupID => :InExperienceGroupID,InVestingYears => :InVestingYears,InStatForfPct => :InStatForfPct,InForfeiturePct => :InForfeiturePct,InAllExpGroups => :InAllExpGroups,InAllVestingYrs => :InAllVestingYrs,InBeginDate => :InBeginDate,InAwardID => :InAwardID,InAsFiltered => :InAsFiltered,InCompanyID => :InCompanyID,InUserID => :InUserID,InVestingDate => :InVestingDate,InPerfScheduleId => :InPerfScheduleId,InSegmentMetricId => :InSegmentMetricId,OutUpdateCnt => :OutUpdateCnt);END;",
+                 "BEGIN PKG_EMS_OVERRIDES.SP_SAVE_AWD_FORF(InForfeitureExpPctID => :InForfeitureExpPctID,InAsOfDate => :InAsOfDate,InExperienceGroupID => :InExperienceGroupID,InVestingYears => :InVestingYears,InStatForfPct => :InStatForfPct,InForfeiturePct => :InForfeiturePct,InAllExpGroups => :InAllExpGroups,InAllVestingYrs => :InAllVestingYrs,InBeginDate => :InBeginDate,InAwardID => :InAwardID,InAsFiltered => :InAsFiltered,InCompanyID => :InCompanyID,InUserID => :InUserID,InPerfScheduleId => :InPerfScheduleId,InSegmentMetricId => :InSegmentMetricId,InVestingDate => :InVestingDate,OutUpdateCnt => :OutUpdateCnt);END;",
                 parameters);
         }
 
@@ -9255,7 +9255,7 @@ namespace EM.Entities.Repositories
                         Id = entity.EMS_PERF_SEGMENT_METRIC.SEGMENTMETRICID.ToInt(),
                         MetricNumber = entity.EMS_PERF_SEGMENT_METRIC.UNIQUEMETRICID.ToInt(),
                         MetricName = entity.EMS_PERF_SEGMENT_METRIC.METRICNAME,
-                        PerformanceScheduleId = entity.EMS_PERF_SEGMENT_METRIC.PERFSCHEDULEID
+                        PerformanceScheduleId = entity.EMS_PERF_SEGMENT_METRIC.PERFSCHEDULEID.ToInt()
                     };
                 }
 

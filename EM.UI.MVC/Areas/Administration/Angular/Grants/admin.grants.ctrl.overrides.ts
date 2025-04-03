@@ -35,6 +35,9 @@
         public spoFilteredPerformanceCycles: admin.grants.PerformanceCycle[] = [];
         public spoFilteredMetrics: admin.grants.PerformanceMetric[] = [];
 
+        public frFilteredPerformanceCycles: admin.grants.PerformanceCycle[] = [];
+        public frFilteredMetrics: admin.grants.PerformanceMetric[] = [];
+
         public fasOrIrsfExpenseRewrite = false;
         public isPerformanceHybridEnabled = false;
 
@@ -379,6 +382,11 @@
             this.spoFilteredMetrics = selectedCycle ? selectedCycleMetricSegments : [];
         }
 
+        public updateFrPerformanceCycles() {
+            const selectedCycles = this.grantService.perfSchedulesOverrides.filter(perfScheduleOverride => new Date(perfScheduleOverride.vestDate).getTime() === this.newForfeitureRate.vestingDate?.getTime());
+            this.frFilteredPerformanceCycles = selectedCycles ? selectedCycles : [];
+        }
+
         public updateFRMetrics() {
             const selectedCycle = this.grantService.awardOptions.performanceSchedules.find(
                 (cycle) => cycle.id === this.newForfeitureRate.performanceCycle?.id
@@ -413,6 +421,7 @@
         }
 
         private getNewForfeitureRate() {
+            this.frFilteredPerformanceCycles = [];
             this.frFilteredMetrics = [];
             return {
                 asOfDate: null as Date,

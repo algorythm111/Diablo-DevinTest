@@ -48,7 +48,7 @@ namespace EM.Entities.Accounting.Configurations
                 .WithOptional(r => r.EMS_PERF_SCHEDULE)
                 .HasForeignKey(k => k.PerfScheduleId);
 
-                HasMany(e => e.EMS_FORFEITURE_EXP_PERCENTAGE)
+                HasMany(e => e.EMS_FORFEITURE_EXP_PERCENTAGES)
                 .WithRequired(r => r.EMS_PERF_SCHEDULE)
                 .HasForeignKey(k => k.PerfScheduleId);
         }

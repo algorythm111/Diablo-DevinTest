@@ -38,6 +38,7 @@ namespace EM.BusinessLogic.Awards.Validation
             RuleFor(x => x.GrantDate).NotEmpty().WithMessage("Grant date is required");
             RuleFor(x => x).Must(ValidateHireDate).WithMessage("Grant date cannot be before hire date");
             RuleFor(x => x).Must(ValidateTermDate).WithMessage("Grant date cannot be after termination date");
+            RuleFor(x => x.ForfeitureRateOverrides).Must(HaveUniqueForfeitureRateOverrides).WithMessage(DuplicateOverride);
             RuleForEach(x => x.ForfeitureRateOverrides).SetValidator(x => new ForfeitureRateOverrideValidator(x.VestingSchedules.Last().VestingSegments, IsPerformanceHybridEnabled(x.CompanyId)));
             RuleForEach(x => x.ExpenseOverrides).SetValidator(new ExpenseOverrideValidator());
             RuleFor(x => x.PlanProvisionOverride).SetValidator(new PlanProvisionOverrideValidator());
@@ -119,6 +120,25 @@ namespace EM.BusinessLogic.Awards.Validation
                 return true;
 
             bool hasDuplicateRecords = servicePeriodOverrides
+                .GroupBy(o => new
+                {
+                    o.AsOfDate,
+                    o.VestingDate,
+                    PerformanceCycleId = o.PerformanceCycle?.Id,
+                    PerformanceMetricId = o.PerformanceMetric?.Id
+                })
+                .Any(g => g.Count() > 1);
+
+            return !hasDuplicateRecords;
+        }
+
+        [Trace]
+        private bool HaveUniqueForfeitureRateOverrides(List<ForfeitureRateOverride> forfeitureRateOverrides)
+        {
+            if (forfeitureRateOverrides == null || !forfeitureRateOverrides.Any())
+                return true;
+
+            bool hasDuplicateRecords = forfeitureRateOverrides
                 .GroupBy(o => new
                 {
                     o.AsOfDate,
