@@ -33,12 +33,14 @@
         public RSFairValueGridOptions = { columnDefs: [], data: [] };
 
         public spoFilteredPerformanceCycles: admin.grants.PerformanceCycle[] = [];
+        public fvoFilteredPerformanceCycles: admin.grants.PerformanceCycle[] = [];
         public spoFilteredMetrics: admin.grants.PerformanceMetric[] = [];
+        public fvoFilteredMetrics: admin.grants.PerformanceMetric[] = [];
 
         public fasOrIrsfExpenseRewrite = false;
         public isPerformanceHybridEnabled = false;
 
-        public vestingDateLabel: string = "TRANCHE DATE";
+        public vestingDateLabel: string = "Tranche Date";
         static readonly $inject = [
             "grantService",
             "$scope",
@@ -58,7 +60,7 @@
         ) {
             this.fasOrIrsfExpenseRewrite = $localStorage.userProfileLocal.fasOrIrsfExpenseRewrite;
             this.isPerformanceHybridEnabled = $localStorage.userProfileLocal.enabledHybridModel;
-            this.vestingDateLabel = this.isPerformanceHybridEnabled ? "VESTING DATE" : "TRANCHE DATE";
+            this.vestingDateLabel = this.isPerformanceHybridEnabled ? "Vesting Date" : "Tranche Date";
             this.setupDataForOverrides();
             // when refresh the page on Overrides tab, need this to listen on when the data is ready.
             this.$scope.$on('grantDataReady', () => this.setupDataForOverrides());
@@ -350,6 +352,25 @@
             this.RSFairValueGridOptions.data = this.grantService.grant.fairValueOverrides;
         }
 
+        public updateRS_FVOMetrics() {
+            const selectedCycle = this.grantService.awardOptions.performanceSchedules.find(
+                (cycle) => cycle.id === this.newFairValueForRS.performanceCycle?.id
+            );
+            const selectedCycleMetricSegments = selectedCycle?.performanceCycleSegments
+                .flatMap(segment => segment.performanceMetricSegments)
+                .map(({ id, metricNumber, metricName, performanceScheduleId }) => ({
+                    id,
+                    metricNumber,
+                    metricName,
+                    performanceScheduleId: selectedCycle.id,
+                    metric: `${metricNumber} - ${metricName}`
+                }));
+            this.fvoFilteredMetrics = selectedCycle ? selectedCycleMetricSegments : [];
+        }
+        public updateFVOPerformanceCycles() {
+            const selectedCycles = this.grantService.perfSchedulesOverrides.filter(perfScheduleOverride => new Date(perfScheduleOverride.vestDate).getTime() === this.newFairValueForRS.trancheDate?.getTime());
+            this.fvoFilteredPerformanceCycles = selectedCycles ? selectedCycles : [];
+        }
         public updateSPOPerformanceCycles() {
             const selectedCycles = this.grantService.perfSchedulesOverrides.filter(perfScheduleOverride => new Date(perfScheduleOverride.vestDate).getTime() === this.newServicePeriod.vestingDate?.getTime());
             this.spoFilteredPerformanceCycles = selectedCycles ? selectedCycles : [];
@@ -397,6 +418,7 @@
             };
         }
 
+        //option
         private getNewOptionFVO() {
             return {
                 asOfDate: null as Date,
@@ -427,13 +449,17 @@
         }
 
         private getNewFairValueForRS() {
+           this.fvoFilteredPerformanceCycles = [];
+           this.fvoFilteredMetrics = [];
             return {
                 asOfDate: null as Date,
                 fairValue: null,
                 fairMarketValue: null,
                 purchasePrice: null,
                 trancheDate: null,
-                accountingStandard: "FAS"
+                accountingStandard: "FAS",
+                performanceCycle: null,
+                performanceMetric: null,
             };
         }
 
@@ -811,13 +837,21 @@
                     minWidth: 100,
                 },
                 {
-                    field: "metric",
-                    displayName: "Metric Number",
+                    field: 'performanceCycle.cycleScheduleName',
+                    displayName: 'Performance Cycle',
                     enableColumnMenu: false,
                     enableCellEdit: false,
-                    filterCellFiltered: true,
-                    type: "number",
-                    minWidth: 100,
+                    filter: { type: 'select' },
+                    minWidth: 150,
+                    visible: this.isHybridAward(),
+                },
+                {
+                    field: 'performanceMetric.metric',
+                    displayName: 'Metric',
+                    enableColumnMenu: false,
+                    enableCellEdit: false,
+                    filter: { type: 'select' },
+                    minWidth: 150,
                     visible: this.isHybridAward(),
                 },
                 {
