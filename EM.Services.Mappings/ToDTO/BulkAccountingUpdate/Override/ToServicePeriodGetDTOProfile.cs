@@ -21,7 +21,9 @@ namespace EM.Services.Mappings.ToDTO.BulkAccountingUpdate.Override
                 {
                     opt.PreCondition(c => !string.IsNullOrWhiteSpace(c.UnamortizedExpense));
                     opt.MapFrom(src => src.UnamortizedExpense.ToUpper().Equals("Y"));
-                });
+                })
+                .ForMember(dest => dest.Metric, opt =>
+                    opt.MapFrom(src => (src.MetricNumber != null && src.MetricName != null) ? $"{src.MetricNumber} - {src.MetricName}" : null));
         }
     }
 }

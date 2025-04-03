@@ -11,7 +11,9 @@ namespace EM.BusinessLogic.BulkAccountingUpdate.Override
         public DateTime? BeginDate { get; set; }
         public DateTime? EndDate { get; set; }
         public string UnamortizedExpense { get; set; }
-        public short? MetricNumber { get; set; }
         public DateTime? VestingDate { get; set; }
+        public string PerformanceCycle { get; set; }
+        public short? MetricNumber { get; set; }
+        public string MetricName { get; set; }
     }
 }

@@ -11,7 +11,8 @@ namespace EM.DTO.BulkAccountingUpdate.Override.ServicePeriodOverides
         public DateTime? BeginDate { get; set; }
         public DateTime? EndDate { get; set; }
         public bool? UnamortizedExpense { get; set; }
-        public short? MetricNumber { get; set; }
         public DateTime? VestingDate { get; set; }
+        public string PerformanceCycle { get; set; }
+        public string Metric {  get; set; }
     }
 }

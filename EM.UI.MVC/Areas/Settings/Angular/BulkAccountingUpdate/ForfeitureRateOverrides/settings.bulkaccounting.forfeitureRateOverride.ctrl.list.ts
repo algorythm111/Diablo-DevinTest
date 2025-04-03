@@ -70,10 +70,22 @@ namespace settings.bulkAccountingUpdate {
                 removeFromAvailable: !this.isPerformanceHybridEnabled
             },
             {
-                field: "metricNumber",
-                displayName: "METRIC NUMBER",
-                filterCellFiltered: true,
-                type: "number",
+                field: 'performanceCycle',
+                displayName: 'Performance Cycle',
+                enableColumnMenu: false,
+                enableCellEdit: false,
+                filter: { type: 'select' },
+                minWidth: 180,
+                visible: this.isPerformanceHybridEnabled,
+                removeFromAvailable: !this.isPerformanceHybridEnabled
+            },
+            {
+                field: 'metric',
+                displayName: 'Metric',
+                enableColumnMenu: false,
+                enableCellEdit: false,
+                filter: { type: 'select' },
+                minWidth: 180,
                 visible: this.isPerformanceHybridEnabled,
                 removeFromAvailable: !this.isPerformanceHybridEnabled
             },

@@ -226,7 +226,9 @@ namespace EM.BusinessLogic.Services
                     fairValueOverride.IsHybridModel, isPerformanceHybridEnabled);
 
                 fairValueOverride.VestDate = isPerformanceHybridEnabled ? fairValueOverride.VestDate : null;
-                fairValueOverride.MetricNumber = isPerformanceHybridEnabled && awardType.IsPerformanceHybridGrant() ? (short?)fairValueOverride.MetricNumber : null;
+                fairValueOverride.PerformanceCycle = isPerformanceHybridEnabled && awardType.IsPerformanceHybridGrant() ? fairValueOverride.PerformanceCycle : null;
+                fairValueOverride.MetricName = isPerformanceHybridEnabled && awardType.IsPerformanceHybridGrant() ? fairValueOverride.MetricName : null;
+                fairValueOverride.MetricNumber = isPerformanceHybridEnabled && awardType.IsPerformanceHybridGrant() ? fairValueOverride.MetricNumber : null;
 
                 return fairValueOverride;
             }).ToList();
