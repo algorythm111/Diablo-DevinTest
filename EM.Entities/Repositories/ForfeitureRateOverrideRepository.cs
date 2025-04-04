@@ -21,6 +21,7 @@ using EM.Utilities.Extensions;
 using EM.Entities.Plans;
 using EM.BusinessLogic.Awards.Overrides;
 using ForfeitureRateOverride = EM.BusinessLogic.BulkAccountingUpdate.Override.ForfeitureRateOverride.ForfeitureRateOverride;
+using EM.BusinessLogic.BulkAccountingUpdate.Override.FairValueOverride;
 
 namespace EM.Entities.Repositories
 {
@@ -85,7 +86,6 @@ namespace EM.Entities.Repositories
                     ForfeitureRateId = (long)forfeitureRateOverride.Override.FORFEITUREEXPPCTID,
                     ForfeiturePercentage = forfeitureRateOverride.Override.FORFEITUREPCT,
                     VestingDate = isPerformanceHybridModel ? forfeitureRateOverride.Override.VESTINGDATE : null,
-                    MetricNumber = isPerformanceHybridModel ? (short?)forfeitureRateOverride.Override.METRICNUMBER : null,
                     AwardType = forfeitureRateOverride.Award.RESTRICTEDSTOCKTYPECODE,
                     FirstName = forfeitureRateOverride.Award.EMS_EQUITYHOLDER.FIRSTNAME,
                     MiddleName = forfeitureRateOverride.Award.EMS_EQUITYHOLDER.MIDDLENAME,
@@ -94,7 +94,10 @@ namespace EM.Entities.Repositories
                     EquityHolderCode = forfeitureRateOverride.Award.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
                     GrantNumber = forfeitureRateOverride.Award.AWARDNUMBER,
                     AsOfDate = forfeitureRateOverride.Override.ASOFDATE,
-                    IsPerformanceHybridModel = isPerformanceHybridModel
+                    IsPerformanceHybridModel = isPerformanceHybridModel,
+                    PerformanceCycle = isPerformanceHybridModel ? forfeitureRateOverride.Override.EMS_PERF_SCHEDULE.SCHEDULENAME : null,
+                    MetricName = isPerformanceHybridModel ? forfeitureRateOverride.Override.EMS_PERF_SEGMENT_METRIC.METRICNAME : null,
+                    MetricNumber = isPerformanceHybridModel ? (short?)forfeitureRateOverride.Override.EMS_PERF_SEGMENT_METRIC.UNIQUEMETRICID : null,
                 })
                 .ToListAsync();
 

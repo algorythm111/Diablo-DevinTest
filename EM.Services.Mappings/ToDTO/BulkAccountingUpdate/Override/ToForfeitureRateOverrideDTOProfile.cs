@@ -24,10 +24,10 @@ namespace EM.Services.Mappings.ToDTO.BulkAccountingUpdate.Override
         protected override void Configure()
         {
             Mapper.CreateMap<ForfeitureRateOverride, ForfeitureRateOverrideDTO>()
-               .ForMember(dest => dest.MetricNumber, opt =>
+               .ForMember(dest => dest.Metric, opt =>
                {
                    opt.PreCondition(f => isPerformanceAwardType(f));
-                   opt.MapFrom(src => src.MetricNumber);
+                   opt.MapFrom(src => (src.MetricNumber != null && src.MetricName != null) ? $"{src.MetricNumber} - {src.MetricName}" : null);
                });
         }
 
