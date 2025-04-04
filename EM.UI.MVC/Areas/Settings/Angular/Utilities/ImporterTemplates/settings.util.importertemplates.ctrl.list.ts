@@ -556,8 +556,21 @@
                 });
             vm.gridOptions.data = vm.esppdata;
         }
+        else if (userProfile.roleId === 1000) {
+            vm.gridOptions.data = [
+                {
+                    type: "Restrictions",
+                    templateName: "Assign Restrictions to Users",
+                    fileName: "applyrestrictions.txt",
+                    abstract: "Used to add/update restriction(s) assigned to Users."
+                }
+            ];
+
+        }
         else {
             vm.gridOptions.data = vm.data;
         }
+
+        
     }
 })();
