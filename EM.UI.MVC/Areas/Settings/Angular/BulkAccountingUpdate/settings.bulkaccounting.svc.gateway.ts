@@ -78,8 +78,8 @@
         }
 
         public updateFairValueOverrides(fairValueOverrides) {
-            const fairValueOverrideUpdateResource = this.gatewaySvc.createResource(this.bulkAccountingUrl + '/FairValueOverrideUpdate');
-            return fairValueOverrideUpdateResource.set(fairValueOverrides).$promise;
+            const fairValueOverrideUpdateResource = this.gatewaySvc.createResourceWithParams(this.bulkAccountingUrl + '/FairValueOverrideUpdate');
+            return fairValueOverrideUpdateResource.update(fairValueOverrides).$promise;
         }
 
         public createServicePeriodOverrides(servicePeriodOverrides) {
@@ -87,8 +87,8 @@
             return servicePeriodOverrideResource.set(servicePeriodOverrides).$promise;
         }
         public updateServicePeriodOverrides(servicePeriodOverrides) {
-            const updateServicePeriodOverridesResource = this.gatewaySvc.createResource(this.bulkAccountingUrl + '/UpdateServicePeriodOverrides');
-            return updateServicePeriodOverridesResource.set(servicePeriodOverrides).$promise;
+            const updateServicePeriodOverridesResource = this.gatewaySvc.createResourceWithParams(this.bulkAccountingUrl + '/UpdateServicePeriodOverrides');
+            return updateServicePeriodOverridesResource.update(servicePeriodOverrides).$promise;
         }
 
         public createForfeitureRateOverrides(forfeitureRateOverrides) {
@@ -97,8 +97,8 @@
         }
 
         public updateForfeitureRateOverrides(forfeitureRateOverrides) {
-            const forfeitureRateOverrideResource = this.gatewaySvc.createResource(this.bulkAccountingUrl + '/UpdateForfeitureRateOverrides');
-            return forfeitureRateOverrideResource.set(forfeitureRateOverrides).$promise;
+            const forfeitureRateOverrideResource = this.gatewaySvc.createResourceWithParams(this.bulkAccountingUrl + '/UpdateForfeitureRateOverrides');
+            return forfeitureRateOverrideResource.update(forfeitureRateOverrides).$promise;
         }
 
         public deleteServicePeriodOverridesPromise(servicePeriodOverridesToDelete) {
