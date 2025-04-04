@@ -11,7 +11,5 @@ namespace EM.DTO.BulkAccountingUpdate.Override.ForfeitureRateOverride
         public long? ForfeitureRateId { get; set; }
         public decimal? ForfeiturePercentage { get; set; }
         public DateTime? VestingDate { get; set; }
-        public short? MetricNumber { get; set; }
-
     }
 }
