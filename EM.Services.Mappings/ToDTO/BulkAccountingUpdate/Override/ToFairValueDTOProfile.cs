@@ -27,7 +27,10 @@ namespace EM.Services.Mappings.ToDTO.BulkAccountingUpdate.Override
                 opt.MapFrom(src => GetTranslatedAccountingStandard(src).GetDescription());
             })
             .ForMember(dest => dest.Metric, opt =>
-                    opt.MapFrom(src => (src.MetricNumber != null && src.MetricName != null) ? $"{src.MetricNumber} - {src.MetricName}" : null));
+            {
+                opt.PreCondition(f => f.MetricNumber.HasValue && !string.IsNullOrWhiteSpace(f.MetricName));
+                opt.MapFrom(src => $"{src.MetricNumber} - {src.MetricName}");
+            });
         }
 
         private AccountingStandard? GetTranslatedAccountingStandard(FairValueOverride x)

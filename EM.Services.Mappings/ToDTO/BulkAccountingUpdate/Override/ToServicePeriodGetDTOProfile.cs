@@ -23,7 +23,10 @@ namespace EM.Services.Mappings.ToDTO.BulkAccountingUpdate.Override
                     opt.MapFrom(src => src.UnamortizedExpense.ToUpper().Equals("Y"));
                 })
                 .ForMember(dest => dest.Metric, opt =>
-                    opt.MapFrom(src => (src.MetricNumber != null && src.MetricName != null) ? $"{src.MetricNumber} - {src.MetricName}" : null));
+                {
+                    opt.PreCondition(c => c.MetricNumber.HasValue && !string.IsNullOrWhiteSpace(c.MetricName));
+                    opt.MapFrom(src => $"{src.MetricNumber} - {src.MetricName}");
+                });
         }
     }
 }

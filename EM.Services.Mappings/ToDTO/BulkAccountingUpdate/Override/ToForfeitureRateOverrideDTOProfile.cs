@@ -27,7 +27,8 @@ namespace EM.Services.Mappings.ToDTO.BulkAccountingUpdate.Override
                .ForMember(dest => dest.Metric, opt =>
                {
                    opt.PreCondition(f => isPerformanceAwardType(f));
-                   opt.MapFrom(src => (src.MetricNumber != null && src.MetricName != null) ? $"{src.MetricNumber} - {src.MetricName}" : null);
+                   opt.PreCondition(f => f.MetricNumber.HasValue && !string.IsNullOrWhiteSpace(f.MetricName));
+                   opt.MapFrom(src => $"{src.MetricNumber} - {src.MetricName}");
                });
         }
 

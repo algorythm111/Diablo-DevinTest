@@ -10,8 +10,5 @@ namespace EM.BusinessLogic.BulkAccountingUpdate.Override.ForfeitureRateOverride
         public long? ForfeitureRateId { get; set; }
         public decimal? ForfeiturePercentage { get; set; }
         public DateTime? VestingDate { get; set; }
-        public string PerformanceCycle { get; set; }
-        public short? MetricNumber { get; set; }
-        public string MetricName { get; set; }
     }
 }

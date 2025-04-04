@@ -17,8 +17,5 @@ namespace EM.BusinessLogic.BulkAccountingUpdate.Override.FairValueOverride
         public float? RiskFreeInterestRate { get; set; }
         public float? DividendYield { get; set; }
         public string AccountingStandardCode { get; set; }
-        public string PerformanceCycle { get; set; }
-        public short? MetricNumber { get; set; }
-        public string MetricName { get; set; }
     }
 }

@@ -195,9 +195,9 @@ namespace EM.Entities.Repositories
                     servicePeriodOverride.IsHybridModel, isPerformanceHybridModelFeatureEnabled);
 
                 servicePeriodOverride.VestingDate = isPerformanceHybridModelFeatureEnabled ? servicePeriodOverride.VestingDate : null;
-                servicePeriodOverride.PerformanceCycle = isPerformanceHybridModelFeatureEnabled && awardType.IsPerformanceHybridGrant() ? servicePeriodOverride.PerformanceCycle : null;
-                servicePeriodOverride.MetricName = isPerformanceHybridModelFeatureEnabled && awardType.IsPerformanceHybridGrant() ? servicePeriodOverride.MetricName : null;
-                servicePeriodOverride.MetricNumber = isPerformanceHybridModelFeatureEnabled && awardType.IsPerformanceHybridGrant() ? servicePeriodOverride.MetricNumber : null;
+                servicePeriodOverride.PerformanceCycle = awardType.IsPerformanceHybridGrant() ? servicePeriodOverride.PerformanceCycle : null;
+                servicePeriodOverride.MetricName = awardType.IsPerformanceHybridGrant() ? servicePeriodOverride.MetricName : null;
+                servicePeriodOverride.MetricNumber = awardType.IsPerformanceHybridGrant() ? servicePeriodOverride.MetricNumber : null;
 
                 return servicePeriodOverride;
             }).ToList();

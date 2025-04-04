@@ -17,8 +17,6 @@ namespace EM.DTO.BulkAccountingUpdate.Override.FairValueOverride
         public float? RiskFreeInterestRate { get; set; }
         public float? DividendYield { get; set; }
         public string AccountingStandard { get; set; }
-        public string PerformanceCycle { get; set; }
-        public string Metric { get; set; }
 
     }
 }
