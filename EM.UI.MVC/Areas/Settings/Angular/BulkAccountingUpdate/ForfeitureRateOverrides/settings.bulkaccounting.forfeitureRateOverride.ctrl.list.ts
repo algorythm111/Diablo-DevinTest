@@ -71,7 +71,7 @@ namespace settings.bulkAccountingUpdate {
             },
             {
                 field: 'performanceCycle',
-                displayName: 'Performance Cycle',
+                displayName: 'PERFORMANCE CYCLE',
                 enableColumnMenu: false,
                 enableCellEdit: false,
                 filter: { type: 'select' },
@@ -81,7 +81,7 @@ namespace settings.bulkAccountingUpdate {
             },
             {
                 field: 'metric',
-                displayName: 'Metric',
+                displayName: 'METRIC',
                 enableColumnMenu: false,
                 enableCellEdit: false,
                 filter: { type: 'select' },
