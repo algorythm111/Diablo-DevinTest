@@ -2355,11 +2355,12 @@ namespace EM.Entities.Repositories
             var p11 = new OracleParameter("InAsFiltered", "N");
             var p12 = new OracleParameter("InCompanyID", companyId);
             var p13 = new OracleParameter("InUserID", userId);
-            var p14 = new OracleParameter("InMetricNumber", forfOverride.MetricNumber);
-            var p15 = new OracleParameter("InVestingDate", forfOverride.VestingDate);
-            var p16 = new OracleParameter("OutUpdateCnt", OracleDbType.Int32, 1);
+            var p14 = new OracleParameter("InPerfScheduleId", DBNull.Value);
+            var p15 = new OracleParameter("InSegmentMetricId", DBNull.Value);
+            var p16 = new OracleParameter("InVestingDate", forfOverride.VestingDate);
+            var p17 = new OracleParameter("OutUpdateCnt", OracleDbType.Int32, 1);
 
-            var parameters = new object[] { p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14, p15, p16 };
+            var parameters = new object[] { p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14, p15, p16, p17 };
             p16.Direction = ParameterDirection.Output;
             if (forfOverride.Id > 0) p1.Value = forfOverride.Id;
 
@@ -2381,12 +2382,16 @@ namespace EM.Entities.Repositories
                 p7.Value = forfOverride.AllExperienceGroups.Value ? "Y" : "N";
             if (forfOverride.AllVestingYears.HasValue) p8.Value = forfOverride.AllVestingYears.Value ? "Y" : "N";
             if (forfOverride.BeginDate.HasValue) p9.Value = forfOverride.BeginDate;
+            if (forfOverride.PerformanceCycle?.Id > 0)
+                p14.Value = forfOverride.PerformanceCycle.Id;
+            if (forfOverride.PerformanceMetric?.Id > 0)
+                p15.Value = forfOverride.PerformanceMetric.Id;
 
             context.Database.ExecuteSqlCommand(
                 "BEGIN PKG_EMS_OVERRIDES.SP_SAVE_OPT_FORF(InForfeitureExpPctID => :InForfeitureExpPctID,InAsOfDate => :InAsOfDate,InExperienceGroupID => :InExperienceGroupID," +
                 "InVestingYears => :InVestingYears,InStatForfPct => :InStatForfPct,InForfeiturePct => :InForfeiturePct,InAllExpGroups => :InAllExpGroups,InAllVestingYrs => :InAllVestingYrs," +
                 "InBeginDate => :InBeginDate,InAwardID => :InAwardID,InAsFiltered => :InAsFiltered,InCompanyID => :InCompanyID,InUserID => :InUserID," +
-                "InMetricNumber => :InMetricNumber,InVestingDate => :InVestingDate, OutUpdateCnt => :OutUpdateCnt);END;",
+                "InPerfScheduleId => :InPerfScheduleId,InSegmentMetricId => :InSegmentMetricId,InVestingDate => :InVestingDate, OutUpdateCnt => :OutUpdateCnt);END;",
                 parameters);
         }
 
@@ -2568,11 +2573,12 @@ namespace EM.Entities.Repositories
             var p11 = new OracleParameter("InAsFiltered", "N");
             var p12 = new OracleParameter("InCompanyID", companyId);
             var p13 = new OracleParameter("InUserID", userId);
-            var p14 = new OracleParameter("InVestingDate", forfOverride.VestingDate);
-            var p15 = new OracleParameter("InMetricNumber", forfOverride.MetricNumber);
-            var p16 = new OracleParameter("OutUpdateCnt", OracleDbType.Int32, 1);
-            var parameters = new object[] { p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14, p15, p16 };
-            p16.Direction = ParameterDirection.Output;
+            var p14 = new OracleParameter("InPerfScheduleId", DBNull.Value);
+            var p15 = new OracleParameter("InSegmentMetricId", DBNull.Value);
+            var p16 = new OracleParameter("InVestingDate", forfOverride.VestingDate);
+            var p17 = new OracleParameter("OutUpdateCnt", OracleDbType.Int32, 1);
+            var parameters = new object[] { p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14, p15, p16, p17 };
+            p17.Direction = ParameterDirection.Output;
             if (forfOverride.Id > 0) p1.Value = forfOverride.Id;
 
             int lookupCatId = (int)LookupCategory.ExperienceGroup;
@@ -2593,9 +2599,13 @@ namespace EM.Entities.Repositories
                 p7.Value = forfOverride.AllExperienceGroups.Value ? "Y" : "N";
             if (forfOverride.AllVestingYears.HasValue) p8.Value = forfOverride.AllVestingYears.Value ? "Y" : "N";
             if (forfOverride.BeginDate.HasValue) p9.Value = forfOverride.BeginDate;
+            if (forfOverride.PerformanceCycle?.Id > 0)
+                p14.Value = forfOverride.PerformanceCycle.Id;
+            if (forfOverride.PerformanceMetric?.Id > 0)
+                p15.Value = forfOverride.PerformanceMetric.Id;
 
             context.Database.ExecuteSqlCommand(
-                 "BEGIN PKG_EMS_OVERRIDES.SP_SAVE_AWD_FORF(InForfeitureExpPctID => :InForfeitureExpPctID,InAsOfDate => :InAsOfDate,InExperienceGroupID => :InExperienceGroupID,InVestingYears => :InVestingYears,InStatForfPct => :InStatForfPct,InForfeiturePct => :InForfeiturePct,InAllExpGroups => :InAllExpGroups,InAllVestingYrs => :InAllVestingYrs,InBeginDate => :InBeginDate,InAwardID => :InAwardID,InAsFiltered => :InAsFiltered,InCompanyID => :InCompanyID,InUserID => :InUserID,InVestingDate => :InVestingDate,InMetricNumber => :InMetricNumber,OutUpdateCnt => :OutUpdateCnt);END;",
+                 "BEGIN PKG_EMS_OVERRIDES.SP_SAVE_AWD_FORF(InForfeitureExpPctID => :InForfeitureExpPctID,InAsOfDate => :InAsOfDate,InExperienceGroupID => :InExperienceGroupID,InVestingYears => :InVestingYears,InStatForfPct => :InStatForfPct,InForfeiturePct => :InForfeiturePct,InAllExpGroups => :InAllExpGroups,InAllVestingYrs => :InAllVestingYrs,InBeginDate => :InBeginDate,InAwardID => :InAwardID,InAsFiltered => :InAsFiltered,InCompanyID => :InCompanyID,InUserID => :InUserID,InPerfScheduleId => :InPerfScheduleId,InSegmentMetricId => :InSegmentMetricId,InVestingDate => :InVestingDate,OutUpdateCnt => :OutUpdateCnt);END;",
                 parameters);
         }
 
@@ -2611,6 +2621,53 @@ namespace EM.Entities.Repositories
                 .ToList();
 
             var performanceMetricIds = servicePeriodOverrides
+                .Where(o => o.PerformanceMetric != null)
+                .Select(o => (decimal)o.PerformanceMetric.Id)
+                .Distinct()
+                .ToList();
+
+            if (performanceCycleIds.Any())
+            {
+                var validPerfCycleIds = context.EMS_PERF_SCHEDULES
+                    .Where(x => x.COMPANYID == companyId && performanceCycleIds.Contains(x.PERFSCHEDULEID))
+                    .Select(x => x.PERFSCHEDULEID)
+                    .ToList();
+
+                var arePerfCycleIdsValid = validPerfCycleIds.Count == performanceCycleIds.Count;
+
+                // Add errors for each invalid PerformanceCycle ID
+                if (!arePerfCycleIdsValid)
+                    result.Add(InvalidSPOPerformanceCycle);
+            }
+
+            if (performanceMetricIds.Any())
+            {
+                var validPerfMetricIds = context.EMS_PERF_SEGMENT_METRICS
+                    .Where(x => performanceMetricIds.Contains(x.SEGMENTMETRICID))
+                    .Select(x => x.SEGMENTMETRICID)
+                    .ToList();
+
+                var arePerfMetricIdsValid = validPerfMetricIds.Count == performanceMetricIds.Count;
+
+                // Add errors for each invalid PerformanceCycle ID
+                if (!arePerfMetricIdsValid)
+                    result.Add(InvalidSPOMetric);
+            }
+
+            return result;
+        }
+
+        private List<string> ValidateForfeitureRateOverrides(int companyId, List<ForfeitureRateOverride> forfeitureRateOverrides)
+        {
+            var result = new List<string>();
+
+            var performanceCycleIds = forfeitureRateOverrides
+                .Where(o => o.PerformanceCycle != null)
+                .Select(o => (decimal)o.PerformanceCycle.Id)
+                .Distinct()
+                .ToList();
+
+            var performanceMetricIds = forfeitureRateOverrides
                 .Where(o => o.PerformanceMetric != null)
                 .Select(o => (decimal)o.PerformanceMetric.Id)
                 .Distinct()
@@ -6086,6 +6143,15 @@ namespace EM.Entities.Repositories
                         #endregion expense overrides
 
                         #region forfeiture rate overrides
+                        var FROValidateResult = ValidateForfeitureRateOverrides(companyId, model.ForfeitureRateOverrides);
+
+                        if(FROValidateResult.Any())
+                        {
+                            trans.Rollback();
+                            Log.Error("Validation failed for Forfeiture Rate Overrides");
+                            result.Errors.AddRange(FROValidateResult);
+                            return result;
+                        }
 
                         //get forfeiture rate overrides for delete
                         var existingForfeitureOverrideIds = GetForfeitureOverrideIdsForDelete(companyId, model.Id,
@@ -9261,7 +9327,24 @@ namespace EM.Entities.Repositories
                 item.VestingYears = entity.VESTINGYEARS?.ToInt();
                 item.AsOfDate = entity.ASOFDATE;
                 item.VestingDate = entity.VESTINGDATE;
-                item.MetricNumber = entity.METRICNUMBER?.ToInt();
+                if (entity.EMS_PERF_SCHEDULE != null)
+                {
+                    item.PerformanceCycle = new PerformanceCycle
+                    {
+                        Id = entity.EMS_PERF_SCHEDULE.PERFSCHEDULEID.ToInt(),
+                        CycleScheduleName = entity.EMS_PERF_SCHEDULE.SCHEDULENAME
+                    };
+                }
+                if (entity.EMS_PERF_SEGMENT_METRIC != null)
+                {
+                    item.PerformanceMetric = new PerformanceMetric
+                    {
+                        Id = entity.EMS_PERF_SEGMENT_METRIC.SEGMENTMETRICID.ToInt(),
+                        MetricNumber = entity.EMS_PERF_SEGMENT_METRIC.UNIQUEMETRICID.ToInt(),
+                        MetricName = entity.EMS_PERF_SEGMENT_METRIC.METRICNAME,
+                        PerformanceScheduleId = entity.EMS_PERF_SEGMENT_METRIC.PERFSCHEDULEID.ToInt()
+                    };
+                }
 
                 if (entity.EXPERIENCEGROUPID.HasValue)
                 {
@@ -9397,7 +9480,6 @@ namespace EM.Entities.Repositories
                 context.EMS_SERVICE_PERIOD_OVERRIDES
                 .Where(x => x.AWARDID == awardId && x.AWARDTYPE == "R")
                 .OrderBy(x => x.ASOFDATE)
-                .Include(x => x.EMS_PERF_SEGMENT_METRIC)
                 .ToList();
             foreach (var entity in entities)
             {

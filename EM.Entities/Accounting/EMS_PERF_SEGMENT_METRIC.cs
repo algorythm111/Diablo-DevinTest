@@ -2,10 +2,8 @@
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using EM.Entities.Awards;
+using EM.Entities.Plans;
 
 namespace EM.Entities.Accounting
 {
@@ -17,6 +15,7 @@ namespace EM.Entities.Accounting
         {
             EMS_RS_AWARD_BANKING = new HashSet<EMS_RS_AWARD_BANKING>();
             EMS_SERVICE_PERIOD_OVERRIDES = new HashSet<EMS_SERVICE_PERIOD_OVERRIDE>();
+            EMS_FORFEITURE_EXP_PERCENTAGES = new HashSet<EMS_FORFEITURE_EXP_PERCENTAGE>();
             EMS_RS_FAIR_VALUE_DETAILS = new HashSet<EMS_RS_FAIR_VALUE_DETAILS>();
         }
 
@@ -61,6 +60,7 @@ namespace EM.Entities.Accounting
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<EMS_RS_AWARD_BANKING> EMS_RS_AWARD_BANKING { get; set; }
         public virtual ICollection<EMS_SERVICE_PERIOD_OVERRIDE> EMS_SERVICE_PERIOD_OVERRIDES { get; set; }
+        public virtual ICollection<EMS_FORFEITURE_EXP_PERCENTAGE> EMS_FORFEITURE_EXP_PERCENTAGES { get; set; }
         public virtual ICollection<EMS_RS_FAIR_VALUE_DETAILS> EMS_RS_FAIR_VALUE_DETAILS { get; set; }
     }
 }
