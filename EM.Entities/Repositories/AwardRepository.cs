@@ -10890,18 +10890,19 @@ namespace EM.Entities.Repositories
 
                         var uniqueCycleId = metric.UNIQUECYCLEID;
 
-                        var metricPerfFactors = (from rs in context.EMS_RS_AWARDS
+                        var metricDetails = (from rs in context.EMS_RS_AWARDS
                                                  join ps in context.EMS_PERF_SEGMENT_METRICS
                                                  on rs.PERFSCHEDULEID equals ps.PERFSCHEDULEID
                                                  where rs.RSAWARDID == award.RSAWARDID && ps.UNIQUECYCLEID == uniqueCycleId
-                                                 select new
-                                                 {
-                                                     ps.PERFFACTORCASHACCRUED
-                                                 }).ToList();
+                                                 select ps).ToList();
 
-                        foreach (var metricPerfFactor in metricPerfFactors)
+                        foreach (var metricData in metricDetails)
                         {
-                            totalPerformanceFactor += (decimal)(metricPerfFactor.PERFFACTORCASHACCRUED);
+                            if (metricData.PERFFACTORCASHACCRUED == null)
+                            {
+                                metricData.PERFFACTORCASHACCRUED = (decimal)metricData.PERCENTOFCYCLESHARES;
+                            }
+                            totalPerformanceFactor += (decimal)(metricData.PERFFACTORCASHACCRUED);
                         }
                     }
                     else

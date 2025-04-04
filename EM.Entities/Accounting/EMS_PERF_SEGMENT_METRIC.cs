@@ -46,7 +46,7 @@ namespace EM.Entities.Accounting
         public string TIMEUNIT { get; set; }
 
         public decimal PERCENTOFCYCLESHARES { get; set; }
-        public decimal PERFFACTORCASHACCRUED { get; set; }        
+        public decimal? PERFFACTORCASHACCRUED { get; set; }        
 
         public decimal? PERFTREATMENTTYPEID { get; set; }
 
