@@ -18,13 +18,11 @@
                 startDateType: null
             },
             ratio: "Constant",
-            roundingMethod: "Standard 5/4",
-            roundingPrecision: null,
             tranchesToProrate: null,
             useEstimatedPerformanceRule: false,
             useHistoricalPeriods: false,
             useMinimumRequiredServicePeriod: false,
-            usePerformancePeriod: false,
+            usePerformancePeriodFlag: false,
             vestingOnProratedShares: null
         };
 
@@ -49,16 +47,32 @@
         public static readonly $inject = [
             "validationService",
             "$uibModalInstance",
-            "$scope"
+            "$scope",
+            "uiAlertsService",
+            "settingsUtilTermService",
+            "prorationSettings"
         ];
+
+        private readonly trancheMapping: Record<TranchesToProrateType, string> = {
+            Current: 'C',
+            FutureUnvested: 'F',
+            GrantLevelAll: 'A'
+        };
 
         constructor(
             private readonly validationService: ValidationService,
             private readonly $uibModalInstance: ng.ui.bootstrap.IModalInstanceService,
-            private readonly $scope: ng.IScope
-        ) { }
+            private readonly $scope: ng.IScope,
+            private readonly uiAlertsService: uic.UiAlertsService,
+            private readonly settingsUtilTermService: SettingsUtilTermService,
+            prorationSettings: ProrationSettings
+        ) {
+            if (prorationSettings) {
+                this.prorationSettings = this.mapProrationSettingsFromApi(prorationSettings);
+            }
+        }
 
-        get accerlateVestingToTermDateNotSelected(): boolean {
+        get accelerateVestingToTermDateNotSelected(): boolean {
             return this.prorationSettings.vestingOnProratedShares !== 'B';
         }
 
@@ -96,7 +110,9 @@
                 return;
             }
 
-            this.$uibModalInstance.close(this.prorationSettings);
+            const payload = this.mapProrationSettingsForSave(this.prorationSettings);
+
+            this.$uibModalInstance.close(payload);
         };
 
         /**
@@ -150,6 +166,103 @@
                 this.prorationSettings.denominator.startDateType = newValue.startDateType;
             }
         }
+
+        private mapProrationSettingsForSave(settings: ProrationSettings): any {
+            const mapped = {
+                ...settings,
+                tranchesToProrate: this.trancheMapping[settings.tranchesToProrate],
+                minimumRequiredServicePeriodType: this.unitMapping[settings.minimumRequiredServicePeriodType],
+                numerator: {
+                    rounding: settings.numerator.rounding ?? null,
+                    startDate: this.eventMapping[settings.numerator.startDate],
+                    startDateType: this.dateTypeMapping[settings.numerator.startDateType],
+                    endDateType: this.dateTypeMapping[settings.numerator.endDateType]
+                },
+                denominator: {
+                    rounding: settings.denominator.rounding ?? null,
+                    startDate: this.eventMapping[settings.denominator.startDate],
+                    startDateType: this.dateTypeMapping[settings.denominator.startDateType],
+                    endDate: this.eventMapping[settings.denominator.endDate],
+                    endDateType: this.dateTypeMapping[settings.denominator.endDateType]
+                }
+            };
+            return mapped;
+        }
+
+        private mapProrationSettingsFromApi(apiData: ProrationSettings): ProrationSettings {
+            const reverseTrancheMapping: Record<string, TranchesToProrateType> = {
+                'C': 'Current',
+                'F': 'FutureUnvested',
+                'A': 'GrantLevelAll'
+            };
+
+            return {
+                ...apiData,
+                tranchesToProrate: reverseTrancheMapping[apiData.tranchesToProrate] || null,
+                minimumRequiredServicePeriodType: this.reverseUnitMapping[apiData.minimumRequiredServicePeriodType] || null,
+                ratio: apiData.constantProrationOf != null ? 'Constant' : 'Linear',
+                numerator: {
+                    rounding: apiData.numerator?.rounding || null,
+                    startDate: this.reverseBeginEventMapping[apiData.numerator?.startDate] || null,
+                    startDateType: this.reverseDateTypeMapping[apiData.numerator?.startDateType] || null,
+                    endDateType: this.reverseDateTypeMapping[apiData.numerator?.endDateType] || null
+                },
+                denominator: {
+                    rounding: apiData.denominator?.rounding || null,
+                    startDate: this.reverseBeginEventMapping[apiData.denominator?.startDate] || null,
+                    startDateType: this.reverseDateTypeMapping[apiData.denominator?.startDateType] || null,
+                    endDate: this.reverseEndEventMapping[apiData.denominator?.endDate] || null,
+                    endDateType: this.reverseDateTypeMapping[apiData.denominator?.endDateType] || null
+                }
+            };
+        }
+
+        private unitMapping: Record<'Days' | 'Months' | 'Years', string> = {
+            Days: 'D',
+            Months: 'M',
+            Years: 'Y'
+        };
+
+        private reverseUnitMapping: Record<string, 'Days' | 'Months' | 'Years'> = {
+            D: 'Days',
+            M: 'Months',
+            Y: 'Years'
+        };
+
+        private eventMapping: Record<DateBeginWithType | DateEndWithType, string> = {
+            JanFirstOfGrantYear: 'J',
+            GrantDate: 'G',
+            LastVestDate: 'L',
+            VestStartDate: 'V',
+            IndividualVest: 'I',
+            LastDayOfYearPrior: 'D'
+        };
+
+        private dateTypeMapping: Record<ProrationFractionDateType, string> = {
+            Exact: 'E',
+            FirstDate: 'F',
+            LastDate: 'L'
+        };
+
+        private reverseBeginEventMapping: Record<string, DateBeginWithType> = {
+            J: 'JanFirstOfGrantYear',
+            G: 'GrantDate',
+            L: 'LastVestDate',
+            V: 'VestStartDate'
+        };
+
+        private reverseEndEventMapping: Record<string, DateEndWithType> = {
+            I: 'IndividualVest',
+            L: 'LastVestDate',
+            D: 'LastDayOfYearPrior'
+        };
+
+        private reverseDateTypeMapping: Record<string, ProrationFractionDateType> = {
+            E: 'Exact',
+            F: 'FirstDate',
+            L: 'LastDate'
+        };
+
     }
 
     angular.module("settings.util").controller("settingsUtilTermProrationController", SettingsUtilTermProrationController);

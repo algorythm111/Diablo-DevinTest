@@ -16,5 +16,7 @@ namespace EM.DTO.Termination
         public string TerminationAction { get; set; }
 
         public List<QualificationDTO> Qualifications { get; set; }
+
+        public ProrationSettingsDTO ProrationSettings { get; set; }
     }
 }

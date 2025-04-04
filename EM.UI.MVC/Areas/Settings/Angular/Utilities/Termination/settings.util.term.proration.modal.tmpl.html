@@ -22,7 +22,7 @@
 
       <div class="form-group" ng-if="ctrl.prorationSettings.ratio === 'Linear'">
         <div class="checkbox checkbox-primary">
-          <input type="checkbox" id="usePerformancePeriod" ng-model="ctrl.prorationSettings.usePerformancePeriod">
+          <input type="checkbox" id="usePerformancePeriod" ng-model="ctrl.prorationSettings.usePerformancePeriodFlag">
           <label class="control-label" for="usePerformancePeriod">Use Performance Period</label>
         </div>
       </div>
@@ -39,17 +39,17 @@
         <fieldset id="tranchesToProrateGroup">
           <div class="radio radio-primary">
             <input class="form-control" type="radio" name="tranchesToProrate" id="currentUnvested" required
-                   element-modifier="inputValModifier" ng-model="ctrl.prorationSettings.tranchesToProrate" value="CurrentUnvested">
+                   element-modifier="inputValModifier" ng-model="ctrl.prorationSettings.tranchesToProrate" value="Current">
             <label class="control-label" for="currentUnvested">Only prorate the current unvested tranche</label>
           </div>
           <div class="radio radio-primary">
-            <input class="form-control" type="radio" name="trancesToProrate" id="allUnvested" required
-                   element-modifier="inputValModifier" ng-model="ctrl.prorationSettings.tranchesToProrate" value="Unvested">
+            <input class="form-control" type="radio" name="tranchesToProrate" id="allUnvested" required
+                   element-modifier="inputValModifier" ng-model="ctrl.prorationSettings.tranchesToProrate" value="FutureUnvested">
             <label class="control-label" for="allUnvested">Prorate all unvested tranches</label>
           </div>
           <div class="radio radio-primary">
-            <input class="form-control" type="radio" name="trancesToProrate" id="grantLevelProration" required
-                   element-modifier="inputValModifier" ng-model="ctrl.prorationSettings.tranchesToProrate" value="Grant">
+            <input class="form-control" type="radio" name="tranchesToProrate" id="grantLevelProration" required
+                   element-modifier="inputValModifier" ng-model="ctrl.prorationSettings.tranchesToProrate" value="GrantLevelAll">
             <label class="control-label" for="grantLevelProration">Grant Level Proration: Prorate vested and unvested shares</label>
           </div>
         </fieldset>
@@ -68,7 +68,7 @@
                 <label class="checkbox-inline" for="creditForPartialMonths">Credit for month of service on Day</label>
               </div>
               <div class="form-group">
-                <input type="text" id="creditForServiceDay" name="creditForServiceDay" class="form-control"
+                <input type="number" id="creditForServiceDay" name="creditForServiceDay" class="form-control"
                        ng-model="ctrl.prorationSettings.creditForMonthOfServiceDay" 
                        element-modifier="inputValModifier" ng-required="ctrl.prorationSettings.creditForPartialMonths">
                 <label class="control-label">of the month</label>
@@ -84,25 +84,6 @@
               <div class="checkbox checkbox-primary">
                 <input type="checkbox" id="useHistoricalPeriods" ng-model="ctrl.prorationSettings.useHistoricalPeriods">
                 <label class="checkbox-inline" for="useHistoricalPeriods">Allow status events to be back-dated (when the effective date is in the past)</label>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="form-group">
-          <label class="control-label col-sm-3">Rounding Rule for prorated Shares</label>
-          <div class="col-sm-9">
-            <div class="form-inline">
-              <div class="form-group">
-                <select class="form-control" id="proratedSharesRoundingMethod"
-                        ng-model="ctrl.prorationSettings.roundingMethod"
-                        ng-options="item for item in ctrl.options.roundingChoice">
-                </select>
-                <label class="control-label">to the nearest</label>
-                <input type="number" id="roundToDecimalPlace" class="form-control" step="1"
-                       ng-min="ctrl.options.minPrecision" ng-max="ctrl.options.maxPrecision"
-                       ng-model="ctrl.prorationSettings.roundingPrecision" />
-                <label class="control-label">decimal</label>
               </div>
             </div>
           </div>
@@ -145,10 +126,10 @@
                         ng-options="item.id as item.value for item in ctrl.options.vestingChoice">
                 </select>
                 <input type="number" class="form-control" step="1" min="0" id="terminationDatePlusMonths" element-modifier="inputValModifier"
-                       ng-class="{ 'disabled': ctrl.accerlateVestingToTermDateNotSelected }"
-                       ng-disabled="ctrl.accerlateVestingToTermDateNotSelected"
+                       ng-class="{ 'disabled': ctrl.accelerateVestingToTermDateNotSelected }"
+                       ng-disabled="ctrl.accelerateVestingToTermDateNotSelected"
                        ng-model="ctrl.prorationSettings.terminationDatePlusMonths"
-                       ng-required="!ctrl.accerlateVestingToTermDateNotSelected">
+                       ng-required="!ctrl.accelerateVestingToTermDateNotSelected">
                 <label class="control-label">months</label>
               </div>
             </div>
