@@ -111,6 +111,11 @@
             return deleteFairValueOverrideResource.save(fairValueOverridesToDelete).$promise;
         }
 
+        public deleteForfeitureRateOverridesPromise(forfeitureRateOverridesToDelete) {
+            const deleteForfeitureRateOverrideResource = this.gatewaySvc.createResourceWithParams(this.bulkAccountingUrl + '/ForfeitureRateOverridesDelete');
+            return deleteForfeitureRateOverrideResource.save(forfeitureRateOverridesToDelete).$promise;
+        }
+
         public loadParticipantAttributes() {
             const loadParticipantAttributesPromise = this.gatewaySvc.createResource(this.bulkAccountingUrl + '/LoadParticipantAttribute');
             return loadParticipantAttributesPromise.query().$promise;

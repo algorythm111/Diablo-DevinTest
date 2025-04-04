@@ -13,8 +13,7 @@ namespace EM.BusinessLogic.BulkAccountingUpdate.Override.Validation
         {
             RuleForEach(s => s).ChildRules(sp =>
             {
-                sp.RuleFor(p => p.AsOfDate).NotEmpty();
-                sp.RuleFor(p => p.FairValue).NotEmpty();
+                sp.RuleFor(p => p.OverrideId).NotEmpty();
             });
         }
     }

@@ -1,4 +1,11 @@
-﻿using System;
+﻿using Datadog.Trace.Annotations;
+using EM.BusinessLogic.BulkAccountingUpdate.Override.ForfeitureRateOverride;
+using EM.BusinessLogic.Features.Enums;
+using EM.BusinessLogic.Interfaces.Persistence;
+using EM.BusinessLogic.Interfaces.Results;
+using EM.Entities.Results;
+using LinqKit;
+using System;
 using System.Collections.Generic;
 using System.Data.Entity;
 using System.Linq;
@@ -235,6 +242,22 @@ namespace EM.Entities.Repositories
                 if (isPerformanceHybridModelEnabled)
                     forfeitureRateOverrideRecord.VESTINGDATE = forfeitureRateOverride.VestingDate;
             }
+        }
+
+        /// <inheritdoc cref="IForfeitureRateOverrideRepository.DeleteForfeitureRateOverridesAsync"/>
+        [Trace]
+        public async Task<ISaveResult> DeleteForfeitureRateOverridesAsync(long[] overrideIds, long companyId)
+        {
+            var forfeitureRateOverridesToDelete = await context.EMS_FORFEITURE_EXP_PERCENTAGES
+                .AsExpandable()
+                .Where(forfeitureRate => overrideIds.Contains((long)forfeitureRate.FORFEITUREEXPPCTID)
+                            && forfeitureRate.COMPANYID == companyId)
+                .ToListAsync();
+
+            context.EMS_FORFEITURE_EXP_PERCENTAGES.RemoveRange(forfeitureRateOverridesToDelete);
+
+            int recordsChanged = await context.SaveChangesAsync();
+            return new SaveResult(recordsChanged);
         }
     }
 }

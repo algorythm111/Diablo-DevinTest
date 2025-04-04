@@ -1,11 +1,13 @@
 ﻿using EM.BusinessLogic.FieldLevelRestriction.Processors;
 using EM.BusinessLogic.Interfaces;
+using EM.BusinessLogic.Interfaces.Persistence;
 using EM.DTO;
-using EM.DTO.Awards;
 using EM.DTO.BulkAccountingUpdate.Override;
 using EM.DTO.BulkAccountingUpdate.Override.ExpenseOverride;
 using EM.DTO.BulkAccountingUpdate.Override.FairValueOverride;
+using EM.DTO.BulkAccountingUpdate.Override.ForfeitureRateOverride;
 using EM.DTO.BulkAccountingUpdate.Override.GrantInfoOverride;
+using EM.DTO.BulkAccountingUpdate.Override.ServicePeriodOverides;
 using EM.Entities.Results;
 using EM.Services.Controllers;
 using EM.Tests.Fixtures;
@@ -19,10 +21,7 @@ using System.Net;
 using System.Net.Http;
 using System.Threading.Tasks;
 using Xunit;
-using EM.DTO.BulkAccountingUpdate.Override.ServicePeriodOverides;
-using EM.DTO.BulkAccountingUpdate.Override.ForfeitureRateOverride;
 using ForfeitureRateOverrideDTO = EM.DTO.BulkAccountingUpdate.Override.ForfeitureRateOverride.ForfeitureRateOverrideDTO;
-using EM.BusinessLogic.Interfaces.Persistence;
 
 namespace EM.Tests.APIControllerTests
 {
@@ -236,6 +235,27 @@ namespace EM.Tests.APIControllerTests
 
         [Trait("TestCategory", "IntegrationTest")]
         [Fact]
+        public async Task ShouldDeleteForfeitureRateOverrides()
+        {
+            //Arrange
+            var sut = GenerateBulkAccountingUpdateController();
+            long[] overrideIds = new long[] { 1, 2 };
+
+            //Act
+            var deleteForfeitureRateOverrideResponse = await sut.DeleteForfeitureRateOverridesAsync(overrideIds);
+
+            //Assert
+            deleteForfeitureRateOverrideResponse.Should().BeAssignableTo<HttpResponseMessage>();
+            deleteForfeitureRateOverrideResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+            var deleteForfeitureRateOverrideResult = JsonConvert.DeserializeObject<SaveResult>(await deleteForfeitureRateOverrideResponse.Content.ReadAsStringAsync());
+
+            deleteForfeitureRateOverrideResult.Should().NotBeNull();
+            deleteForfeitureRateOverrideResult.Successful.Should().BeTrue();
+            deleteForfeitureRateOverrideResult.Errors.Count.Should().Be(0);
+        }
+
+        [Trait("TestCategory", "IntegrationTest")]
+        [Fact]
         public async Task DeleteFairValueOverridesAsync_Test()
         {
             // Arrange.
@@ -291,7 +311,7 @@ namespace EM.Tests.APIControllerTests
             fairValueOverrideResult.Successful.Should().BeTrue();
             fairValueOverrideResult.Errors.Count.Should().Be(0);
         }
-        
+
         [Trait("TestCategory", "IntegrationTest")]
         [Fact]
         public async Task UpdateFairValueOverrideAsync_Test()
@@ -303,9 +323,7 @@ namespace EM.Tests.APIControllerTests
                 new FairValueOverrideUpdateDTO
                 {
                     OverrideId = 1,
-                    AsOfDate= DateTime.Now,
                     FairValue = 1,
-                    VestDate = DateTime.Now,
                     MarketPrice = 1,
                     PurchasePrice = 1,
                     VolatilityRate = 1,
