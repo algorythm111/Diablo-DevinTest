@@ -201,9 +201,7 @@ namespace EM.Tests.RepositoryTests
                 {
                     OverrideId = 1,
                     OptionId = 1,
-                    AsOfDate = DateTime.Now.Date,
                     FairValue = 1,
-                    VestDate = DateTime.Now,
                     MarketPrice = 1,
                     PurchasePrice = 1,
                     VolatilityRate = 1,
