@@ -303,9 +303,7 @@ namespace EM.Tests.APIControllerTests
                 new FairValueOverrideUpdateDTO
                 {
                     OverrideId = 1,
-                    AsOfDate= DateTime.Now,
                     FairValue = 1,
-                    VestDate = DateTime.Now,
                     MarketPrice = 1,
                     PurchasePrice = 1,
                     VolatilityRate = 1,

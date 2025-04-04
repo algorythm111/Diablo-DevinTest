@@ -15,15 +15,19 @@
                 <div class="form-group">
                     <div class="col-sm-12 divmargin">
                         <label class="control-label col-form-label">
-                            <i class="ri-error-warning-fill"></i><strong><em>Record will be added if does not exist or updated if it exists with unique identifier. <br />
-                            &nbsp;&nbsp;&nbsp;&nbsp;Volatility Rate, Expected Term, Risk-Free Interest Rate, Dividend yield rate are only applicable for option grants.</em></strong><br />
+                            <i class="ri-error-warning-fill"></i><strong>
+                                <em>
+                                    Record will be added if does not exist or updated if it exists with unique identifier. <br />
+                                    &nbsp;&nbsp;&nbsp;&nbsp;Volatility Rate, Expected Term, Risk-Free Interest Rate, Dividend yield rate are only applicable for option grants.
+                                </em>
+                            </strong><br />
                         </label>
                     </div>
                 </div>
                 <!-- Left Column -->
                 <div class="col-sm-6">
                     <!-- AS OF DATE -->
-                    <div class="row form-group">
+                    <div class="row form-group" ng-if="ctrl.isNew">
                         <div class="col-sm-6 divmargin">
                             <label class="control-label col-form-label" for="fairValueAsOfDate">AS OF DATE</label>
                         </div>
@@ -33,14 +37,15 @@
                         </div>
                     </div>
 
-                    <!-- VESTING DATE -->
+                    <!-- FAIR VALUE -->
                     <div class="row form-group">
                         <div class="col-sm-6 divmargin">
-                            <label class="control-label col-form-label" for="fairValueVestingDate">{{ctrl.vestingDateOrTrancheDate}}</label>
+                            <label class="control-label col-form-label" for="fairValue">FAIR VALUE</label>
                         </div>
                         <div class="col-sm-6">
-                            <date-picker-input input-id="fairValueVestingDate" input-name="fairValueVestingDate"
-                                               date-model="ctrl.newFairValueOverride.vestingDate"></date-picker-input>
+                            <input type="number" class="form-control input-sm" name="fairValue" id="fairValue"
+                                   element-modifier="inputValModifier" min="0"
+                                   min-err-type="notNegative" ng-model="ctrl.newFairValueOverride.fairValue" />
                         </div>
                     </div>
 
@@ -56,7 +61,7 @@
                         </div>
                     </div>
 
-                    <!-- EXPECTED TERM -->
+                    <!-- EXPENSE -->
                     <div class="row form-group">
                         <div class="col-sm-6 divmargin">
                             <label class="control-label col-form-label" for="expectedTerm">EXPECTED TERM</label>
@@ -83,15 +88,14 @@
 
                 <!-- Right Column -->
                 <div class="col-sm-6">
-                    <!-- FAIR VALUE -->
-                    <div class="row form-group">
+                    <!-- VESTING DATE -->
+                    <div class="row form-group" ng-if="ctrl.isNew">
                         <div class="col-sm-6 divmargin">
-                            <label class="control-label col-form-label" for="fairValue">FAIR VALUE</label>
+                            <label class="control-label col-form-label" for="fairValueVestingDate">{{ctrl.vestingDateOrTrancheDate}}</label>
                         </div>
                         <div class="col-sm-6">
-                            <input type="number" class="form-control input-sm" name="fairValue" id="fairValue"
-                                   element-modifier="inputValModifier" min="0"
-                                   min-err-type="notNegative" ng-model="ctrl.newFairValueOverride.fairValue" />
+                            <date-picker-input input-id="fairValueVestingDate" input-name="fairValueVestingDate"
+                                               date-model="ctrl.newFairValueOverride.vestingDate"></date-picker-input>
                         </div>
                     </div>
 
@@ -119,20 +123,15 @@
                         </div>
                     </div>
 
-                    <!-- Risk Free Interest Rate -->
+                    <!-- RISK FREE INTEREST RATE -->
                     <div class="row form-group">
                         <div class="col-sm-6 divmargin">
                             <label class="control-label col-form-label" for="riskFreeInterestRate">RISK FREE INTEREST RATE</label>
                         </div>
                         <div class="col-sm-6">
-                            <input type="number"
-                                   class="form-control input-sm"
-                                   name="riskFreeInterestRate"
-                                   id="riskFreeInterestRate"
-                                   element-modifier="inputValModifier"
-                                   min="0"
-                                   min-err-type="notNegative"
-                                   ng-model="ctrl.newFairValueOverride.riskFreeInterestRate" />
+                            <input type="number" class="form-control input-sm" name="riskFreeInterestRate" id="riskFreeInterestRate"
+                                   element-modifier="inputValModifier" min="0"
+                                   min-err-type="notNegative" ng-model="ctrl.newFairValueOverride.riskFreeInterestRate" />
                         </div>
                     </div>
 
@@ -151,11 +150,9 @@
                                     ng-options="data.name as data.id for data in ctrl.accountingStandards">
                             </select>
                         </div>
-                     </div>
-
+                    </div>
                 </div>
             </div>
-
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" ng-click="ctrl.cancel()">Cancel</button>
                 <button type="button" class="btn btn-primary" ng-click="ctrl.saveAndClose()"

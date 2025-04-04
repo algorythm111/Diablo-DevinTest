@@ -27,7 +27,6 @@ namespace EM.Entities.Repositories
         private const string AWARDTYPE_OPTION = "O";
         private const string AWARDTYPE_RESTRICTION = "R";
         private const string InvalidFairValueOverrides = "Invalid Fair Value Overrides";
-        private const string AsofDateAlreadyExists = "An override already exists for that date. The existing record must be deleted to add a new record for that date.";
         private readonly IFeatureRepository _featureRepository;
 
         public FairValueOverrideRepository(IOracleContext databaseContext, IOracleFunctions oracleFunction, IFeatureRepository featureRepository) : base(databaseContext)
@@ -187,20 +186,6 @@ namespace EM.Entities.Repositories
                 .Where(s => overrideIds.Contains((long)s.RSFVID)).AsExpandable()
                 .ToListAsync();
 
-            var duplicateOptionOverride = fairValueOverrides
-                .Where(fv => fv.OptionId != null)
-                .Select(fv => HasDuplicateAsOfDateOption(fv.OptionId, fv.AsOfDate, optionOverrideEntities, fv.OverrideId))
-                .FirstOrDefault(res => res != null);
-
-            var duplicateAwardOverride = fairValueOverrides
-                .Where(fv => fv.AwardId != null)
-                .Select(fv => HasDuplicateAsOfDateAward(fv.AwardId, fv.AsOfDate, awardOverrideEntities, fv.OverrideId))
-                .FirstOrDefault(res => res != null);
-
-            var duplicateOverride = duplicateOptionOverride ?? duplicateAwardOverride;
-
-            if (duplicateOverride != null) return duplicateOverride;
-
             foreach (var optionOverride in optionOverrideEntities)
             {
                 var fv = fairValueOverrides.FirstOrDefault(s => s.OverrideId == optionOverride.OPTFVID);
@@ -232,9 +217,7 @@ namespace EM.Entities.Repositories
         [Trace]
         private void UpdateAwardOverride(EMS_RS_FAIR_VALUE_DETAILS awardOverride, FairValueOverrideUpdate fv, long userId, bool isFASOrIRSFFeatureEnabled)
         {
-            awardOverride.ASOFDATE = (DateTime)fv.AsOfDate;
             awardOverride.FAIRVALUE = fv.FairValue?.ToString();
-            awardOverride.TRANCHEDATE = fv.VestDate;
             awardOverride.FAIRMARKETVALUE = fv.MarketPrice?.ToString();
             awardOverride.LASTMODDATETIME = DateTime.Now;
             awardOverride.LASTMODUSERID = userId;
@@ -256,9 +239,7 @@ namespace EM.Entities.Repositories
         [Trace]
         private void UpdateOptionOverride(EMS_OPTION_FAIR_VALUE_DETAILS optionOverride, FairValueOverrideUpdate fv, long userId, bool isFASOrIRSFFeatureEnabled)
         {
-            optionOverride.ASOFDATE = fv.AsOfDate;
             optionOverride.FAIRVALUE = (decimal?)fv.FairValue;
-            optionOverride.TRANCHEENDDATE = fv.VestDate;
             optionOverride.MARKETPRICEATGRANT = (decimal?)fv.MarketPrice;
             optionOverride.VOLATILITYRATE = (decimal?)fv.VolatilityRate;
             optionOverride.PRICINGTERM = (decimal?)fv.ExpectedTerm;
@@ -270,36 +251,6 @@ namespace EM.Entities.Repositories
             {
                 optionOverride.ACCOUNTINGSTANDARD = BulkAccountingEnumTranslator.TranslateAccountingStandard(fv.AccountingStandard);
             }
-        }
-
-        /// <summary>
-        /// Checks whether the fair value overrides has duplicate asofdate for options
-        /// </summary>
-        /// <param name="grantId"></param>
-        /// <param name="asOfDate"></param>
-        /// <param name="existingFairValueOverrides"></param>
-        /// <returns></returns>
-        [Trace]
-        private ISaveResult HasDuplicateAsOfDateOption(long? grantId, DateTime? asOfDate, List<EMS_OPTION_FAIR_VALUE_DETAILS> existingFairValueOverrides, long? overrideId)
-        {
-            return existingFairValueOverrides.Any(s => s.GRANTID == grantId && s.ASOFDATE == asOfDate && s.OPTFVID != overrideId)
-                ? ResultErrorFactory.GetErrorResult(AsofDateAlreadyExists)
-                : null;
-        }
-
-        /// <summary>
-        /// Checks whether the fair value overrides has duplicate asofdate for award
-        /// </summary>
-        /// <param name="grantId"></param>
-        /// <param name="asOfDate"></param>
-        /// <param name="existingFairValueOverrides"></param>
-        /// <returns></returns>
-        [Trace]
-        private ISaveResult HasDuplicateAsOfDateAward(long? grantId, DateTime? asOfDate, List<EMS_RS_FAIR_VALUE_DETAILS> existingFairValueOverrides, long? overrideId)
-        {
-            return existingFairValueOverrides.Any(s => s.AWARDID == grantId && s.ASOFDATE == asOfDate && s.RSFVID != overrideId)
-                ? ResultErrorFactory.GetErrorResult(AsofDateAlreadyExists)
-                : null;
         }
 
         /// <summary>

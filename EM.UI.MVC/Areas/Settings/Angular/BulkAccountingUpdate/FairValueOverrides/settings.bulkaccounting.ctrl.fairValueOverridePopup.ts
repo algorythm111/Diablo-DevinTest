@@ -56,7 +56,7 @@
                 expectedTerm: null,
                 riskFreeInterestRate: null,
                 dividendYield: null,
-                ...(accountingStandard !== null ? { accountingStandard } : {}),
+                accountingStandard: accountingStandard,
                 };
             }
 
@@ -66,7 +66,6 @@
             }
             else if (this.action == "Update") {
                 this.FormValid = [
-                    this.newFairValueOverride.asOfDate,
                     this.newFairValueOverride.fairValue,
                     ...(this.fasOrIrsfExpenseRewrite ? [this.newFairValueOverride.accountingStandard] : []),
                     this.newFairValueOverride.dividendYield,
@@ -74,7 +73,6 @@
                     this.newFairValueOverride.purchasePrice,
                     this.newFairValueOverride.volatilityRate,
                     this.newFairValueOverride.expectedTerm,
-                    this.newFairValueOverride.vestingDate,
                     this.newFairValueOverride.riskFreeInterestRate
                 ].some(value => value != null);
             }
@@ -121,9 +119,7 @@
                 optionId: g.optionId,
                 awardId: g.awardId,
                 overrideId: g.overrideId,
-                asOfDate: this.newFairValueOverride.asOfDate ?? g.asOfDate,
                 fairValue: this.newFairValueOverride.fairValue ?? g.fairValue,
-                vestDate: this.newFairValueOverride.vestingDate ?? g.vestingDate,
                 purchasePrice: this.newFairValueOverride.purchasePrice ?? g.purchasePrice,
                 marketPrice: this.newFairValueOverride.marketPrice ?? g.marketPrice,
                 volatilityRate: this.newFairValueOverride.volatilityRate ?? g.volatilityRate,
@@ -131,7 +127,7 @@
                 dividendYield: this.newFairValueOverride.dividendYield ?? g.dividendYield,
                 riskFreeInterestRate: this.newFairValueOverride.riskFreeInterestRate ?? g.riskFreeInterestRate,
                 ...(this.fasOrIrsfExpenseRewrite && { accountingStandard: this.newFairValueOverride.accountingStandard ?? g.accountingStandard }),
-            }));
+            })).filter(x => x.overrideId != null);
         }
 
         addFairValueOverrides = (fairValueOverrides) => {
@@ -142,32 +138,11 @@
         }
 
         processFairValueOverrideUpdate = () => {
-            let shouldAddOverride = this.shouldAddOverride();
-            if (shouldAddOverride) {
-                let fairValueOverridesToAdd = this.getUniqueOverrides(this.newFairValueOverrides());
-                this.addFairValueOverrides(fairValueOverridesToAdd);
-            }
-            else {
-                let fairValueOverridesToUpdate = this.updateFairValueOverrides();
-                this.bulkAccountingService.updateFairValueOverrides(fairValueOverridesToUpdate)
-                    .then(this.handleSuccess)
-                    .catch(this.handleError)
-                    .finally(() => this.isLoading = false);
-            }
-        }
-
-        shouldAddOverride = () => {
-            return this.selectedRows.some(fairValueOverride => !fairValueOverride.overrideId || (fairValueOverride.asOfDate !== this.newFairValueOverride.asOfDate))
-                && this.newFairValueOverride.asOfDate != null &&
-                this.newFairValueOverride.fairValue != null &&
-                this.newFairValueOverride.vestingDate != null &&
-                this.newFairValueOverride.purchasePrice != null &&
-                this.newFairValueOverride.marketPrice != null &&
-                this.newFairValueOverride.volatilityRate != null &&
-                this.newFairValueOverride.expectedTerm != null &&
-                this.newFairValueOverride.dividendYield != null &&
-                this.newFairValueOverride.riskFreeInterestRate != null &&
-                (this.fasOrIrsfExpenseRewrite ?? this.newFairValueOverride.accountingStandard != null);
+            let fairValueOverridesToUpdate = this.updateFairValueOverrides();
+            this.bulkAccountingService.updateFairValueOverrides(fairValueOverridesToUpdate)
+                .then(this.handleSuccess)
+                .catch(this.handleError)
+                .finally(() => this.isLoading = false);
         }
 
         getUniqueOverrides = (overrides) => {
