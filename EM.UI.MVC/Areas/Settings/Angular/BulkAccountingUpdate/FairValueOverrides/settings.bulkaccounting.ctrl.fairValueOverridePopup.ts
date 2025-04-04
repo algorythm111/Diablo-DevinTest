@@ -67,11 +67,6 @@
                     && (this.newFairValueOverride.vestingDate == null
                         || this.newFairValueOverride.asOfDate <= this.newFairValueOverride.vestingDate);
 
-                let asOfDate = this.newFairValueOverride.asOfDate as unknown as ng.INgModelController;
-                let validationErrorKey = "AsOfDate cannot be greater than Vesting/Tranche Date";
-                asOfDate.$setValidity(validationErrorKey, this.FormValid);
-
-
             }
             else if (this.action == "Update") {
                 this.FormValid = [
