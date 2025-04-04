@@ -330,7 +330,7 @@
 
                                         <select ng-model="ctrl.newOptionFVO.trancheEndDate" class="form-control input-sm" id="fvoOptionTrancheEndDate" name="fvoOptionTrancheEndDate"
                                                 ng-change="addOptionFVOForm.fvoVestDate.$setDirty()"
-                                                ng-options="vestDate as (vestDate | date:'MM-dd-yyyy') for vestDate in ctrl.grantService.vestDatesOverrides track by vestDate.getTime()">
+                                                ng-options="vestDate as (vestDate | date:'MM/dd/yyyy') for vestDate in ctrl.grantService.vestDatesOverrides track by vestDate.getTime()">
                                             <option value=""></option>
                                         </select>
                                     </div>
@@ -463,7 +463,7 @@
                                         </label>
                                         <select ng-model="ctrl.newFairValueForRS.trancheDate" class="form-control input-sm" id="fvoAwardTrancheDate" name="fvoAwardTrancheDate"
                                                 ng-change="ctrl.updateFVOPerformanceCycles()"
-                                                ng-options="vestDate as (vestDate | date:'MM-dd-yyyy') for vestDate in ctrl.grantService.vestDatesOverrides track by vestDate.getTime()">
+                                                ng-options="vestDate as (vestDate | date:'MM/dd/yyyy') for vestDate in ctrl.grantService.vestDatesOverrides track by vestDate.getTime()">
                                             <option value=""></option>
                                         </select>
                                     </div>
