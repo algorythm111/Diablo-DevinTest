@@ -87,7 +87,10 @@ namespace EM.Entities.Repositories
             {
                 rule.ProrationSettings = await GetProrationSettingsAsync(companyId, terminationRuleId, ct);
 
+                // Load proration settings for qualifications
                 var qualificationProrations = await context.EMS_TERM_RULE_PRORATION
+                    .AsNoTracking()
+                    .Include(x => x.EMS_TERM_RULE_PRORATION_LINEAR)
                     .Where(x => x.QUALIFICATIONID != null)
                     .ToListAsync(ct);
 
@@ -97,7 +100,7 @@ namespace EM.Entities.Repositories
                 {
                     if (prorationMap.TryGetValue(q.Id, out var prorationEntity))
                     {
-                        q.ProrationSettings = await MapProrationSettingsFromEntityAsync(prorationEntity, ct);
+                        q.ProrationSettings = MapProrationSettingsFromEntity(prorationEntity);
                     }
                 }
             }
@@ -419,16 +422,18 @@ namespace EM.Entities.Repositories
             if (model == null)
                 return;
 
-            EMS_TERM_RULE_PRORATION entity = null;
+            EMS_TERM_RULE_PRORATION entity;
 
             if (model.QualificationId > 0)
             {
                 entity = await context.EMS_TERM_RULE_PRORATION
+                    .Include(x => x.EMS_TERM_RULE_PRORATION_LINEAR)
                     .FirstOrDefaultAsync(x => x.QUALIFICATIONID == model.QualificationId, ct);
             }
             else
             {
                 entity = await context.EMS_TERM_RULE_PRORATION
+                    .Include(x => x.EMS_TERM_RULE_PRORATION_LINEAR)
                     .FirstOrDefaultAsync(x => x.TERMRULEID == termRuleId, ct);
             }
 
@@ -444,20 +449,15 @@ namespace EM.Entities.Repositories
                 context.EMS_TERM_RULE_PRORATION.Add(entity);
             }
 
-            // Clean up previous stat
+            // Clean up previous state if switching types
             if (model.Ratio == "Linear")
             {
                 entity.CONSTANTRATIOOF = null;
             }
-            else if (model.Ratio == "Constant")
+            else if (model.Ratio == "Constant" && entity.EMS_TERM_RULE_PRORATION_LINEAR != null)
             {
-                var existingLinear = await context.EMS_TERM_RULE_PRORATION_LINEAR
-                    .FirstOrDefaultAsync(x => x.PRORATIONID == entity.PRORATIONID, ct);
-
-                if (existingLinear != null)
-                {
-                    context.EMS_TERM_RULE_PRORATION_LINEAR.Remove(existingLinear);
-                }
+                context.EMS_TERM_RULE_PRORATION_LINEAR.Remove(entity.EMS_TERM_RULE_PRORATION_LINEAR);
+                entity.EMS_TERM_RULE_PRORATION_LINEAR = null;
             }
 
             // Update main fields
@@ -477,13 +477,12 @@ namespace EM.Entities.Repositories
             entity.LASTMODDATETIME = DateTime.UtcNow;
             entity.LASTMODUSERID = userId;
 
-            await context.SaveChangesAsync(ct);
+            await context.SaveChangesAsync(ct); // Needed to generate PRORATIONID
 
-            // Handle linear  fields
+            // Handle linear fields
             if (model.Ratio == "Linear")
             {
-                var linear = await context.EMS_TERM_RULE_PRORATION_LINEAR
-                    .FirstOrDefaultAsync(x => x.PRORATIONID == entity.PRORATIONID, ct);
+                var linear = entity.EMS_TERM_RULE_PRORATION_LINEAR;
 
                 if (linear == null)
                 {
@@ -498,6 +497,7 @@ namespace EM.Entities.Repositories
                 linear.NUMERATORSTARTDATE = model.NumeratorStartDate;
                 linear.NUMERATORSTARTDATETYPE = model.NumeratorStartDateType;
                 linear.NUMERATORENDDATE = model.NumeratorEndDateType;
+
                 linear.DENOMINATORROUNDING = model.DenominatorRounding;
                 linear.DENOMINATORSTARTDATE = model.DenominatorStartDate;
                 linear.DENOMINATORSTARTDATETYPE = model.DenominatorStartDateType;
@@ -508,9 +508,8 @@ namespace EM.Entities.Repositories
             }
         }
 
-
         [Trace]
-        private async Task<ProrationSettings> MapProrationSettingsFromEntityAsync(EMS_TERM_RULE_PRORATION entity, CancellationToken ct)
+        private ProrationSettings MapProrationSettingsFromEntity(EMS_TERM_RULE_PRORATION entity)
         {
             if (entity == null)
                 return null;
@@ -537,25 +536,20 @@ namespace EM.Entities.Repositories
                 UseHistoricalPeriods = entity.HISTORICALPERIODS == "Y"
             };
 
-            if (isLinear)
+            if (isLinear && entity.EMS_TERM_RULE_PRORATION_LINEAR != null)
             {
-                var linear = await context.EMS_TERM_RULE_PRORATION_LINEAR
-                    .AsNoTracking()
-                    .FirstOrDefaultAsync(x => x.PRORATIONID == entity.PRORATIONID, ct);
+                var linear = entity.EMS_TERM_RULE_PRORATION_LINEAR;
 
-                if (linear != null)
-                {
-                    result.NumeratorRounding = linear.NUMERATORROUNDING;
-                    result.NumeratorStartDate = linear.NUMERATORSTARTDATE;
-                    result.NumeratorStartDateType = linear.NUMERATORSTARTDATETYPE;
-                    result.NumeratorEndDateType = linear.NUMERATORENDDATE;
+                result.NumeratorRounding = linear.NUMERATORROUNDING;
+                result.NumeratorStartDate = linear.NUMERATORSTARTDATE;
+                result.NumeratorStartDateType = linear.NUMERATORSTARTDATETYPE;
+                result.NumeratorEndDateType = linear.NUMERATORENDDATE;
 
-                    result.DenominatorRounding = linear.DENOMINATORROUNDING;
-                    result.DenominatorStartDate = linear.DENOMINATORSTARTDATE;
-                    result.DenominatorStartDateType = linear.DENOMINATORSTARTDATETYPE;
-                    result.DenominatorEndDate = linear.DENOMINATORENDDATE;
-                    result.DenominatorEndDateType = linear.DENOMINATORENDDATETYPE;
-                }
+                result.DenominatorRounding = linear.DENOMINATORROUNDING;
+                result.DenominatorStartDate = linear.DENOMINATORSTARTDATE;
+                result.DenominatorStartDateType = linear.DENOMINATORSTARTDATETYPE;
+                result.DenominatorEndDate = linear.DENOMINATORENDDATE;
+                result.DenominatorEndDateType = linear.DENOMINATORENDDATETYPE;
             }
 
             return result;
@@ -566,12 +560,12 @@ namespace EM.Entities.Repositories
         {
             var entity = await context.EMS_TERM_RULE_PRORATION
                 .AsNoTracking()
+                .Include(x => x.EMS_TERM_RULE_PRORATION_LINEAR)
                 .FirstOrDefaultAsync(x =>
-                    x.TERMRULEID == termRuleId &&
-                    x.QUALIFICATIONID == null,
+                    x.TERMRULEID == termRuleId,
                     ct);
 
-            return await MapProrationSettingsFromEntityAsync(entity, ct);
+            return MapProrationSettingsFromEntity(entity);
         }
     }
 }

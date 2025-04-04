@@ -64,5 +64,6 @@ namespace EM.Entities.Termination
 
         public virtual EMS_TERM_RULE EMS_TERM_RULE { get; set; }
         public virtual EMS_TERM_RULE_QLF EMS_TERM_RULE_QLF { get; set; }
+        public virtual EMS_TERM_RULE_PRORATION_LINEAR EMS_TERM_RULE_PRORATION_LINEAR { get; set; }
     }
 }
