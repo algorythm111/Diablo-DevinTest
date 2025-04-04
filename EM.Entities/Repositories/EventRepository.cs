@@ -3449,19 +3449,21 @@ namespace EM.Entities.Repositories
 
                         var uniqueCycleId = metric.UNIQUECYCLEID;
 
-                        var metricPerfFactors = (from rs in context.EMS_RS_AWARDS
+                        var metricDetails = (from rs in context.EMS_RS_AWARDS
                                                  join ps in context.EMS_PERF_SEGMENT_METRICS
                                                  on rs.PERFSCHEDULEID equals ps.PERFSCHEDULEID
                                                  where rs.RSAWARDID == award.Id && ps.UNIQUECYCLEID == uniqueCycleId
-                                                 select new
-                                                 {
-                                                     ps.PERFFACTORCASHACCRUED
-                                                 }).ToList();
+                                                 select ps).ToList();
 
-                        foreach (var metricPerfFactor in metricPerfFactors)
+                        foreach (var metricData in metricDetails)
                         {
-                            totalPerformanceFactor += (decimal)(metricPerfFactor.PERFFACTORCASHACCRUED);
+                            if (metricData.PERFFACTORCASHACCRUED == null)
+                            {
+                                metricData.PERFFACTORCASHACCRUED = (decimal)metricData.PERCENTOFCYCLESHARES;
+                            }
+                            totalPerformanceFactor += (decimal)(metricData.PERFFACTORCASHACCRUED);
                         }
+                        context.SaveChanges();
                     }
                     else                         
                         totalPerformanceFactor = 100;
@@ -3477,10 +3479,13 @@ namespace EM.Entities.Repositories
                         var segment = context.BS__EMS_VESTING_SCHED_SEGMENTS.Where(x =>
                            x.BS__EMS_VESTING_SCHEDULE.VESTINGSCHEDULEID == id
                            && x.VESTDATE == award.VestDate).OrderByDescending(x => x.ASOFDATE).FirstOrDefault();
-                        segment.PERFORMANCEFACTOR = totalPerformanceFactor;
-                        segment.LASTMODDATETIME = DateTime.Now;
-                        segment.LASTMODUSERID = userId;
-                        context.SaveChanges();
+                        if(segment != null)
+                        {
+                            segment.PERFORMANCEFACTOR = totalPerformanceFactor;
+                            segment.LASTMODDATETIME = DateTime.Now;
+                            segment.LASTMODUSERID = userId;
+                            context.SaveChanges();
+                        }                       
                     }
                 }
                 catch (Exception ex)
