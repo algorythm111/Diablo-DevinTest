@@ -1,18 +1,18 @@
-﻿using System;
-using System.Linq;
-using System.Threading.Tasks;
+﻿using EM.BusinessLogic.Features;
 using EM.BusinessLogic.Features.Enums;
-using EM.BusinessLogic.Features;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.Entities;
+using EM.Entities.Accounting;
 using EM.Entities.Awards;
 using EM.Entities.Equityholders;
 using EM.Entities.Plans;
 using EM.Entities.Repositories;
 using FluentAssertions;
 using NSubstitute;
+using System;
+using System.Linq;
+using System.Threading.Tasks;
 using Xunit;
-using EM.Entities.Accounting;
 
 namespace EM.Tests.RepositoryTests
 {
@@ -22,11 +22,13 @@ namespace EM.Tests.RepositoryTests
         private readonly IOracleContext _dbContextMock;
         private const int AAA_DEMO_COMPANY_ID = 111751;
         private readonly IFeatureRepository _featureRepository;
+
         public ForfeitureRepositoryTest()
         {
             _dbContextMock = Substitute.For<IOracleContext>();
             _featureRepository = Substitute.For<IFeatureRepository>();
         }
+
         [Fact]
         public async Task GetforfeitureRateOverrideAsync_Test()
         {
@@ -121,9 +123,30 @@ namespace EM.Tests.RepositoryTests
             var firstResult = result.First();
             firstResult.ForfeitureRateId.Should().Be(2);
             firstResult.ForfeiturePercentage.Should().Be(4.5M);
-
-
         }
+
+        [Fact]
+        public async Task ShouldDeleteForfeitureRateOverrides()
+        {
+            // Arrange
+            var sut = CreateSubjectUnderTest(_dbContextMock, _featureRepository);
+            var overrideIds = new long[] { 1, 2, 3 };
+            var companyId = AAA_DEMO_COMPANY_ID;
+
+            //Mock
+            _dbContextMock.WithMockData(x => x.EMS_FORFEITURE_EXP_PERCENTAGES, new EMS_FORFEITURE_EXP_PERCENTAGE[]
+            {
+                new EMS_FORFEITURE_EXP_PERCENTAGE { FORFEITUREEXPPCTID = 1, COMPANYID = companyId },
+                new EMS_FORFEITURE_EXP_PERCENTAGE { FORFEITUREEXPPCTID = 2, COMPANYID = companyId },
+                new EMS_FORFEITURE_EXP_PERCENTAGE { FORFEITUREEXPPCTID = 3, COMPANYID = companyId }
+            });
+            // Act
+            var result = await sut.DeleteForfeitureRateOverridesAsync(overrideIds, companyId);
+
+            // Assert
+            result.Errors.Count.Should().Be(0);
+        }
+
         private static ForfeitureRateOverrideRepository CreateSubjectUnderTest(IOracleContext oracleContext = null, IFeatureRepository featureRepository = null)
         {
             return new ForfeitureRateOverrideRepository(oracleContext, featureRepository);

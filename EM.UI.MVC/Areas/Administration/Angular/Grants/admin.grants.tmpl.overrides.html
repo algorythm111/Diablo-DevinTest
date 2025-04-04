@@ -326,7 +326,7 @@
                                 <!-- Vesting Date -->
                                 <div class="col-sm-3">
                                     <div class="form form-group">
-                                        <label class="control-label" for="fvoOptionTrancheEndDate"> {{ctrl.vestingDateLabel}}</label>
+                                        <label class="control-label" for="fvoOptionTrancheEndDate"> {{ctrl.vestingDateLabel | uppercase}}</label>
 
                                         <select ng-model="ctrl.newOptionFVO.trancheEndDate" class="form-control input-sm" id="fvoOptionTrancheEndDate" name="fvoOptionTrancheEndDate"
                                                 ng-change="addOptionFVOForm.fvoVestDate.$setDirty()"

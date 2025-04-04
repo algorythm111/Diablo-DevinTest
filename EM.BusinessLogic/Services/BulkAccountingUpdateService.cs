@@ -243,5 +243,12 @@ namespace EM.BusinessLogic.Services
         {
             return await _fairValueOverrideRepository.UpdateFairValueOverridesAsync(fairValueOverrides, companyId, userId);
         }
+
+        /// <inheritdoc cref="IBulkAccountingUpdateService.DeleteForfeitureRateOverridesAsync"/>
+        [Trace]
+        public Task<ISaveResult> DeleteForfeitureRateOverridesAsync(long[] overrideIds, long companyId)
+        {
+            return _forfeitureRateOverrideRepository.DeleteForfeitureRateOverridesAsync(overrideIds, companyId);
+        }
     }
 }
