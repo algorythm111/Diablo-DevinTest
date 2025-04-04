@@ -388,7 +388,7 @@ namespace EM.Services.Controllers
         /// </summary>
         /// <param name="updateServicePeriodOverrideDTOs"></param>
         /// <returns></returns>
-        [HttpPost]
+        [HttpPut]
         [Route("UpdateServicePeriodOverrides")]
         [ResponseType(typeof(ISaveResult))]
         [Trace]
@@ -422,7 +422,7 @@ namespace EM.Services.Controllers
         /// </summary>
         /// <param name="updateForfeitureRateOverrideDTOs"></param>
         /// <returns></returns>
-        [HttpPost]
+        [HttpPut]
         [Route("UpdateForfeitureRateOverrides")]
         [ResponseType(typeof(ISaveResult))]
         [Trace]
@@ -556,7 +556,7 @@ namespace EM.Services.Controllers
         /// </summary>
         /// <param name="fairValueOverrideUpdateDTOs"></param>
         /// <returns></returns>
-        [HttpPost]
+        [HttpPut]
         [Route("FairValueOverrideUpdate")]
         [ResponseType(typeof(ISaveResult))]
         [Trace]

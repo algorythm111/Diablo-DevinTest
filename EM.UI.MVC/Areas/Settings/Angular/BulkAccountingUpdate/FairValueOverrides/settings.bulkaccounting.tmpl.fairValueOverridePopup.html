@@ -33,7 +33,7 @@
                         </div>
                         <div class="col-sm-6">
                             <date-picker-input input-id="fairValueAsOfDate" input-name="fairValueAsOfDate" ng-model="ctrl.newFairValueOverride.asOfDate"
-                                               date-model="ctrl.newFairValueOverride.asOfDate"></date-picker-input>
+                                               date-model="ctrl.newFairValueOverride.asOfDate" title="ASOFDATE Cannot be Greater Than {{ctrl.vestingDateOrTrancheDate}}"></date-picker-input>
                         </div>
                     </div>
 
@@ -95,7 +95,7 @@
                         </div>
                         <div class="col-sm-6">
                             <date-picker-input input-id="fairValueVestingDate" input-name="fairValueVestingDate"
-                                               date-model="ctrl.newFairValueOverride.vestingDate"></date-picker-input>
+                                               date-model="ctrl.newFairValueOverride.vestingDate" title="ASOFDATE Cannot be Greater Than {{ctrl.vestingDateOrTrancheDate}}"></date-picker-input>
                         </div>
                     </div>
 
