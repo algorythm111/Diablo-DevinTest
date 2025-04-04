@@ -40,13 +40,11 @@ namespace EM.BusinessLogic.Awards.Validation
                 .NotEmpty()
                 .WithMessage("Accounting Standard cannot be empty.");
 
-            if (isPerformanceHybridEnabled)
-            {
-                RuleFor(x => x.TrancheEndDate)
-                    .GreaterThanOrEqualTo(x => x.AsOfDate)
-                    .When(x => x.TrancheEndDate.HasValue)
-                    .WithMessage(AsOfDateGreaterThanVestingDate);
-            }
+            RuleFor(x => x.TrancheEndDate)
+                .GreaterThanOrEqualTo(x => x.AsOfDate)
+                .When(x => x.TrancheEndDate.HasValue)
+                .WithMessage(AsOfDateGreaterThanVestingDate);
+
         }
     }
 }

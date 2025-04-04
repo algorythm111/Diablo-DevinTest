@@ -7953,7 +7953,7 @@ namespace EM.Entities.Repositories
                     award.LinkedRegrant = modificationLinks["RegrantAwardNumber"];
                     award.AwardLabels = GetAwardLabels(entity.Id.ToInt(), "R");
 
-                    award.FairValueOverrides = GetRSFairValueOverrides(awardId.ToInt());
+                    award.FairValueOverrides = GetRSFairValueOverrides(awardId.ToInt(), award.IsPerformanceHybridEnabled, perfAward?.IsHybridModel ?? false);
                     award.ForfeitureRateOverrides = GetForfeitureOverrides(companyId, awardId.ToInt());
                     award.ExpenseOverrides = GetRSExpenseOverrides(awardId.ToInt());
                     award.ServicePeriodOverrides = GetRSServicePeriodOverrides(awardId.ToInt(), award.IsPerformanceHybridEnabled, perfAward?.IsHybridModel ?? false);
@@ -9226,7 +9226,6 @@ namespace EM.Entities.Repositories
             var overrides = new List<AwardFairValueOverride>();
             var entities = context.EMS_RS_FAIR_VALUE_DETAILS.Where(x => x.AWARDID == awardId)
                                                             .OrderBy(x => x.ASOFDATE)
-                                                            .Include(x => x.EMS_PERF_SEGMENT_METRIC)
                                                             .ToList();
             foreach (var entity in entities)
             {
@@ -9241,7 +9240,7 @@ namespace EM.Entities.Repositories
                 if (isPerformanceHybridEnabled && entity.TRANCHEDATE != null) item.TrancheDate = entity.TRANCHEDATE.Value;
                 if (isPerformanceHybridEnabled && isHybridAward)
                 {
-                    if (entity.PerfScheduleId != null && entity.EMS_PERF_SCHEDULE != null)
+                    if (entity.EMS_PERF_SCHEDULE != null)
                     {
                         item.PerformanceCycle = new PerformanceCycle
                         {
@@ -9249,7 +9248,7 @@ namespace EM.Entities.Repositories
                             CycleScheduleName = entity.EMS_PERF_SCHEDULE.SCHEDULENAME
                         };
                     }
-                    if (entity.SegmentMetricId != null && entity.EMS_PERF_SEGMENT_METRIC != null)
+                    if (entity.EMS_PERF_SEGMENT_METRIC != null)
                     {
                         item.PerformanceMetric = new PerformanceMetric
                         {
