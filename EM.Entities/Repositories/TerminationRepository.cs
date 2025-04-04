@@ -219,6 +219,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
+                    tr.Rollback();
                     Log.Error(ex, "Failed to save proration settings: {ExceptionMessage}", ex.Message);
                     return ResultErrorFactory.GetErrorResult("Database error while saving proration settings.");
                 }
