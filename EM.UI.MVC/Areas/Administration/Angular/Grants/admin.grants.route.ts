@@ -1,41 +1,14 @@
 ﻿module admin.grants {
-    const clientBaseUrl = "/Administration/Grants/Detail/";    
-    const routeMapping = [
-        { url: 'Profile', route: 'ADMINISTRATION.GRANTS.PROFILE'},
-        { url: 'VestingSchedules', route: 'ADMINISTRATION.GRANTS.GRANTDETAILS.VESTINGSCHEDULES'},
-        { url: 'PerformanceEarning', route: 'ADMINISTRATION.GRANTS.GRANTDETAILS.PERFORMANCE'},
-        { url: 'Overrides', route: 'ADMINISTRATION.GRANTS.GRANTDETAILS.OVERRIDES'},
-        { url: 'Transactions', route: 'ADMINISTRATION.GRANTS.GRANTDETAILS.TRANSACTIONS'},
-        { url: 'Cancellations', route: 'ADMINISTRATION.GRANTS.GRANTDETAILS.CANCELLATIONS'},
-        { url: 'Documents', route: 'ADMINISTRATION.GRANTS.GRANTDETAILS.DOCUMENTS'},
-        { url: 'HybridPerformance', route: 'ADMINISTRATION.GRANTS.GRANTDETAILS.HYBRIDPERFORMANCE'}
-    ];
-
-    function routeConfig($stateProvider: ng.ui.IStateProvider, $urlRouterProvider: ng.ui.IUrlRouterProvider): void {
-        // default route
-        if(window.location.href.indexOf(clientBaseUrl) > -1)
-        {
-            var localStorageProfile = JSON.parse(window.localStorage["ngStorage-userProfileLocal"]);        
-            let defaultRoute: string = '';
-            for (let x of routeMapping) {
-                if (localStorageProfile && localStorageProfile.accessibleMenus.indexOf(x.route) > -1) {
-                    defaultRoute = x.url;
-                    break;  // This will exit the loop once defaultRoute is set
-                }
-            }
-
-            if(defaultRoute !== '') {        
-                $urlRouterProvider.when("", defaultRoute);
-            }
-        }
     
+    function routeConfig($stateProvider: ng.ui.IStateProvider, $urlRouterProvider: ng.ui.IUrlRouterProvider): void {
+        
         $stateProvider.state("Profile",
             {
                 url: "/Profile",
                 templateUrl: "/EM/Areas/Administration/Angular/Grants/admin.grants.tmpl.profile.html",
                 controller: "adminGrantsProfileController as ctrl",
                 onEnter: () => {
-                    currentContext.set("ADMINISTRATION.GRANTS.PROFILE");
+                    currentContext.set("ADMINISTRATION.GRANTS.GRANTDETAILS.PROFILE");
                 }
             });
 
