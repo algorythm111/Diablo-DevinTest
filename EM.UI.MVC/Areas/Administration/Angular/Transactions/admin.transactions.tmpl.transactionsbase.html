@@ -1,7 +1,7 @@
 ﻿<div class="ui-view-container">
     <div ui-view="main">
 
-        <div ng-controller="adminTransactionsHeaderCtrl as ctrl">
+        <div ng-controller="adminTransactionsHeaderCtrl as ctrl" ng-init="ctrl.init()">
             <div class="container-fluid title-bar-container">
                 <div class="row title-bar static-first-row">
                     <div class="col-sm-2 pull-left">
