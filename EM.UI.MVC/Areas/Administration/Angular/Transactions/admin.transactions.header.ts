@@ -2,9 +2,9 @@
     'use strict';
     angular.module("admin.transactions").controller("adminTransactionsHeaderCtrl", ctrlFn);
 
-    ctrlFn.$inject = ["transactionSvc", "$stateParams", "$localStorage", "$q", "$state"];
+    ctrlFn.$inject = ["$rootScope", "transactionSvc", "$stateParams", "$localStorage", "$q", "$state"];
 
-    function ctrlFn(transactionSvc, $stateParams, $localStorage, $q, $state) {
+    function ctrlFn($rootScope, transactionSvc, $stateParams, $localStorage, $q, $state) {
         var vm = this;
         vm.transactionSvc = transactionSvc;
         var pathArray = window.location.pathname.split('/');
@@ -29,7 +29,7 @@
                 vm.HasSeedCapital = !!result.seedCapitalSecurities?.length;
             });
         }
-        
+
         this.clientBaseUrl = "/Administration/Transactions/Index";
         this.needsRedirection = window.location.href.indexOf('#/Transactions') === -1 || window.location.href.split('#/Transactions')[1].length === 0;
         this.routeMapping = [
@@ -57,11 +57,17 @@
                 for (let x of this.routeMapping) {
                     if ((x.enabled === undefined || x.enabled()) && $localStorage?.userProfileLocal?.accessibleMenus?.indexOf(x.route) > -1) {
                         $state.go(x.url);
-                        console.log('routing to ',x.url);
                         break;  // Navigate to First Route
                     }
                 }
             }
         }
+        
+        $rootScope.$on('$stateChangeSuccess', function(_, toState) {
+            if(toState.name === 'Transactions')
+            {
+                vm.redirectToTab();
+            }
+        });
     }
 })();
