@@ -20,11 +20,6 @@ namespace admin.status {
         selectedOperationType: settings.utilities.CustomImportOperation;
         connectorFileId: number;
 
-        private validationContext = {
-            cImpLayoutModifyForm: true,
-            isValid: () => this.validationContext.cImpLayoutModifyForm,
-        };
-
         public static $inject: string[] = [
             "gatewaySvc",
             "$scope",
@@ -87,13 +82,6 @@ namespace admin.status {
                     this.hasChanges = false;
                     this.watchForChanges();
                     this.watchForOperationTypeChanges();
-
-                    // validation
-                    this.$scope.$watch(() => this.$scope.cImpLayoutModifyForm.$valid, (value) => {
-                        if (angular.isDefined(value)) {
-                            this.validationContext.cImpLayoutModifyForm = value;
-                        }
-                    });
 
                     this.$scope.$on("cImpLayoutModifyFormValidation", (event, data) => {
                         this.validationService.setFormDirty(this.$scope.cImpLayoutModifyForm);
@@ -239,7 +227,7 @@ namespace admin.status {
                 }
             });
 
-            if (!isValid || !this.validationContext.isValid()) {
+            if (!isValid || !this.$scope.cImpLayoutModifyForm.$valid) {
                 errorMessages.push('There are fields missing or invalid required for save. See the field(s) indicated below.');
                 this.$scope.$broadcast("cImpLayoutModifyFormValidation", true);
             }

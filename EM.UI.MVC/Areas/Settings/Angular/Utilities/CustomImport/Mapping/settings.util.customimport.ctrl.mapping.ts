@@ -22,11 +22,6 @@
 
         public maxHeight: number = 629; // initial maxHeight value for 1080p as default
 
-        private validationContext = {
-            customImportMappingForm: true,
-            isValid: () => this.validationContext.customImportMappingForm,
-        };
-
         public static readonly $inject = [
             '$stateParams',
             'utilitiesMainSvc',
@@ -129,6 +124,8 @@
                         if (issuerImportResult.successful) {
                             this.uiAlertsService.createSavedAlert();
 
+                            this.$scope.customImportMappingForm.$setPristine();
+                            await this.$scope.$applyAsync();
                             window.location.href = '/em/Administration/Status/Index#/ImportStatus';
                         }
                     } else {
@@ -163,6 +160,8 @@
 
                     if (result && result.successful) {
                         this.uiAlertsService.createSavedAlert();
+                        this.$scope.customImportMappingForm.$setPristine();
+                        await this.$scope.$applyAsync();
                         this.$state.go("CustomImport", null, { reload: true });
                     } else {
                         result.errors.forEach(error => this.uiAlertsService.createErrorAlert(error));
@@ -205,13 +204,6 @@
 
             this.$scope.$on('$destroy', () => {
                 angular.element(window).off('resize', this.calculateMaxHeight);
-            });
-
-            // validation
-            this.$scope.$watch(() => this.$scope.customImportMappingForm.$valid, (value) => {
-                if (angular.isDefined(value)) {
-                    this.validationContext.customImportMappingForm = value;
-                }
             });
 
             this.$scope.$on("customImportMappingFormValidation", (event, data) => {
@@ -300,7 +292,7 @@
                 }
             });
 
-            if (!isValid || !this.validationContext.isValid()) {
+            if (!isValid || !this.$scope.customImportMappingForm.$valid) {
                 errorMessages.push('There are fields missing or invalid required for save. See the field(s) indicated below.');
                 this.$scope.$broadcast("customImportMappingFormValidation", true);
             } else {
@@ -437,13 +429,13 @@
         }
 
         private calculateMaxHeight = () => {
-            setTimeout(async () => {
+            setTimeout(() => {
                 const windowHeight = window.innerHeight - 1;
                 const navbarHeight = (document.querySelector('nav.navbar') as any).offsetHeight + 1;
                 const staticHeaderViewContainerTopMargin = 150; // .static-header-view-container { margin-top: 150px; }
                 const margins = 30; // current page 15px top + 15px bottom margins
                 this.maxHeight = windowHeight - navbarHeight - staticHeaderViewContainerTopMargin - margins;
-                await this.$scope.$applyAsync();
+                this.$scope.$apply();
             }, 0);
         }
 
