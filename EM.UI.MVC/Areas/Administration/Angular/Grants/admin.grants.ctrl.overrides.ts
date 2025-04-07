@@ -97,6 +97,15 @@
             }
         }
 
+        public getFVOComparableKey(overrideData) {
+            return {
+                asOfDate: new Date(overrideData.asOfDate).getTime(),
+                trancheDate: overrideData.trancheDate ? new Date(overrideData.trancheDate).getTime() : null,
+                performanceCycleId: overrideData.performanceCycle?.id ?? null,
+                performanceMetricId: overrideData.performanceMetric?.id ?? null,
+            }
+        }
+
         public toggleAll() {
             this.toggleAllInternal(this.toggleAllText !== "Collapse All");
         }
@@ -249,6 +258,8 @@
             }
             else {
                 const newOverrideTime = this.newFairValueForRS.asOfDate.getTime();
+                const newOverrideKey = this.getFVOComparableKey(this.newFairValueForRS);
+
                 for (let i = 0, j = this.RSFairValueGridOptions.data.length; i < j; i++) {
                     let trancheDateCheck = true;
                     if (this.newFairValueForRS.trancheDate != null && this.RSFairValueGridOptions.data[i].trancheDate != null) {
@@ -257,13 +268,25 @@
                     else if ((this.newFairValueForRS.trancheDate !== null && this.RSFairValueGridOptions.data[i].trancheDate == null) || (this.newFairValueForRS.trancheDate == null && this.RSFairValueGridOptions.data[i].trancheDate != null)) {
                         trancheDateCheck = false;
                     }
-                    if (this.fasOrIrsfExpenseRewrite == false && new Date(this.RSFairValueGridOptions.data[i].asOfDate).getTime() === newOverrideTime && trancheDateCheck) {
+                    if (this.fasOrIrsfExpenseRewrite == false && new Date(this.RSFairValueGridOptions.data[i].asOfDate).getTime() === newOverrideTime && trancheDateCheck && !this.isHybridAward()) {
                         this.uiAlertsService.warning("An override already exists for that date. The existing record must be deleted to add a new record for that date.");
                         return;
                     }
                     if (this.isDateAndAccountingStandardDuplicated(this.newFairValueForRS, this.RSFairValueGridOptions.data[i], trancheDateCheck)) {
                         this.uiAlertsService.warning("Only one Accounting standard allowed on any particular date and Vesting Date.");
                         return;
+                    }
+                    if (this.isHybridAward()) {
+                        const existingOverrideKey = this.getFVOComparableKey(this.RSFairValueGridOptions.data[i]);
+                        if (
+                            newOverrideKey.asOfDate === existingOverrideKey.asOfDate &&
+                            newOverrideKey.trancheDate === existingOverrideKey.trancheDate &&
+                            newOverrideKey.performanceCycleId === existingOverrideKey.performanceCycleId &&
+                            newOverrideKey.performanceMetricId === existingOverrideKey.performanceMetricId
+                        ) {
+                            this.uiAlertsService.warning("An override already exists for that date. The existing record must be deleted to add a new record for that date.");
+                            return;
+                        }
                     }
                 }
 
