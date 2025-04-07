@@ -1,9 +1,33 @@
 ﻿.custom-import-mapping {
+    overflow: scroll;
     margin: 15px 0;
+
+    .dropdown-menu {
+        z-index: 4;
+    }
 
     .header {
         display: flex;
-        margin-bottom: -15px;
+        flex-direction: column;
+        margin-bottom: -20px;
+
+        .form-group {
+            .control-label {
+                min-width: 140px;
+                margin-right: 10px;
+            }
+
+            .form-control {
+                width: 100%;
+            }
+        }
+
+        .title-block {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 15px;
+        }
     }
 
     .title {
@@ -11,7 +35,6 @@
         color: #001737;
         font-weight: 450;
         font-family: "Inter", sans-serif;
-        margin-bottom: 1.5rem;
     }
 
     .types {
@@ -38,18 +61,20 @@
     .form-group {
         display: flex;
         align-items: center;
+
+        &.has-error {
+            .form-control {
+                color: #c7532f;
+
+                > option {
+                    color: #001737;
+                }
+            }
+        }
     }
 
     select.form-control {
         height: 100%;
-    }
-
-    .type-label {
-        margin: 0;
-    }
-
-    .ignored-label {
-        margin: 0;
     }
 
     .content {
@@ -71,19 +96,6 @@
 
     .blank {
         margin-top: 0;
-    }
-
-    .bot {
-        justify-content: end;
-        margin-bottom: 0;
-
-        > button {
-            margin: 0 1rem 0 0;
-        }
-
-        > button:last-child {
-            margin: 0;
-        }
     }
 
     .field-name {
