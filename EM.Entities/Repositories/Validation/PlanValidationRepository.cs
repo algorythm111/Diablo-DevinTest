@@ -36,7 +36,7 @@ namespace EM.Entities.Repositories.Validation
         }
 
         [Trace]
-        public bool IsCompantLevelGrantNumber(int companyId)
+        public bool IsCompanyLevelGrantNumber(int companyId)
         {
 
             var compGrantFlag = context.BS__EMS_COMPANIES.Where(x => x.COMPANYID == companyId).FirstOrDefault().COMPLEVELGRANTNUMGENFLAG;

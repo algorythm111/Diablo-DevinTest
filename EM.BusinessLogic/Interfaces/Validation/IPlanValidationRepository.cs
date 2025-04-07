@@ -7,7 +7,7 @@ namespace EM.BusinessLogic.Interfaces.Validation
         bool ValidatePiuDistributionMethod(StockIncentivePlan plan);
         bool ValidateEnablePiuFlag(int planId, bool enablePiu);
         bool IsDuplicateGrantNumber(string grantNumber, int planId);
-        bool IsCompantLevelGrantNumber(int companyId);
+        bool IsCompanyLevelGrantNumber(int companyId);
         decimal GetMaxGrantNumberForPlan(int planId);
     }
 }
