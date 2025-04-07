@@ -194,7 +194,8 @@ namespace admin.status {
             // Validate required/invalid mapping fields
             this.tableRows.forEach((row, index) => {
                 if (!!row.selectedMappingField) {
-                    const hasMappingFieldError = typeof (row.selectedMappingField) !== 'object' || !this.mappingFields.some(x => x.id === row.selectedMappingField.id);
+                    const hasMappingFieldError = typeof (row.selectedMappingField) !== 'object'
+                        || !this.mappingFields.some(x => x.id === row.selectedMappingField.id);
 
                     if (hasMappingFieldError) {
                         this.$scope.cImpLayoutModifyForm[`field-map-${index}`].$setValidity('invalidFormat', false);
@@ -214,7 +215,7 @@ namespace admin.status {
                         }
                     }
 
-                    if (row.selectedMappingField && row.selectedMappingField.type === 'D') {
+                    if (row.selectedMappingField.type === 'D') {
                         const hasAdditionalFieldMapError = !this.dateFormats.some(x => x === row.format);
 
                         if (hasAdditionalFieldMapError) {

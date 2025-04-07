@@ -261,7 +261,8 @@
             // Validate required/invalid mapping fields
             this.tableRows.forEach((row, index) => {
                 if (!!row.selectedMappingField) {
-                    const hasMappingFieldError = typeof (row.selectedMappingField) !== 'object' || !this.mappingFields.some(x => x.id === row.selectedMappingField.id);
+                    const hasMappingFieldError = typeof (row.selectedMappingField) !== 'object'
+                        || !this.mappingFields.some(x => x.id === row.selectedMappingField.id);
 
                     // Check if the form is dirty and set validity accordingly
                     if (hasMappingFieldError) {
@@ -271,7 +272,8 @@
                     }
 
                     if (row.selectedMappingField.isEquityHolderAttribute) {
-                        const hasEquityHolderAttributeMappingFieldError = typeof (row.selectedEquityHolderAttributeMappingField) !== 'object' || !this.equityHolderAttributeMappingField.some(x => x.id === row.selectedEquityHolderAttributeMappingField.id);
+                        const hasEquityHolderAttributeMappingFieldError = typeof (row.selectedEquityHolderAttributeMappingField) !== 'object'
+                            || !this.equityHolderAttributeMappingField.some(x => x.id === row.selectedEquityHolderAttributeMappingField.id);
 
                         // Check if the form is dirty and set validity accordingly
                         if (hasEquityHolderAttributeMappingFieldError) {
