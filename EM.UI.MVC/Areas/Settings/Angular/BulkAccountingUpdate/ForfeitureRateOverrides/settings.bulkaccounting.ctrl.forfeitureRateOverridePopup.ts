@@ -85,8 +85,8 @@
 
         processNewForfeitureRateOverrideSave = () => {
             this.isLoading = true;
-            const servicePeriodOverrides = this.getUniqueOverrides(this.newForfeitureRate());
-            this.createForfeitureRateOverrides(servicePeriodOverrides);
+            const forfeitureRateOverrides = this.getUniqueOverrides(this.newForfeitureRate());
+            this.createForfeitureRateOverrides(forfeitureRateOverrides);
         }
 
         createForfeitureRateOverrides = (forfeitureRateOverrides: IForfeitureRateOverride[]) => {

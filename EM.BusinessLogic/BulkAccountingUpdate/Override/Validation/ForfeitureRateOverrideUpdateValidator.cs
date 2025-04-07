@@ -20,12 +20,9 @@ namespace EM.BusinessLogic.BulkAccountingUpdate.Override.Validation
                 .ChildRules(fr =>
                 {
                     fr.RuleFor(f => f.ForfeiturePercentage)
+                        .NotNull()
                         .GreaterThanOrEqualTo(0)
-                        .WithMessage(NON_NEGATIVE_FORFEITURE_PERCENTAGE_MESSAGE);
-
-                    fr.RuleFor(f => new { f.ForfeiturePercentage })
-                    .Must(x =>  x.ForfeiturePercentage.HasValue)
-                    .WithMessage(FIELD_REQUIRED_MESSAGE);
+                        .WithMessage(f => f.ForfeiturePercentage == null ? FIELD_REQUIRED_MESSAGE : NON_NEGATIVE_FORFEITURE_PERCENTAGE_MESSAGE);
                 });
         }
     }

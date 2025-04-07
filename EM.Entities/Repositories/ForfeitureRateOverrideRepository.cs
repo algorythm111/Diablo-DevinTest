@@ -145,6 +145,7 @@ namespace EM.Entities.Repositories
 
             if (forfeitureRateOverrides == null)
                 return ResultErrorFactory.GetErrorResult(INVALID_OVERRIDE);
+
             var isPerformanceHybridModelFeatureEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.PerformanceHybridModel, companyId).Enabled;
             var optionIds = forfeitureRateOverrides.Where(forfeitureRateOverride => forfeitureRateOverride.OptionId != null).Select(forfeitureRateOverride => forfeitureRateOverride.OptionId);
             var awardIds = forfeitureRateOverrides.Where(forfeitureRateOverride => forfeitureRateOverride.AwardId != null).Select(forfeitureRateOverride => forfeitureRateOverride.AwardId);
@@ -152,8 +153,15 @@ namespace EM.Entities.Repositories
             var VestingDates = forfeitureRateOverrides.Select(ForfeitureRateOverride => ForfeitureRateOverride.VestingDate);
             var grantIds = optionIds.Concat(awardIds);
 
-            var existingForfeitureRateOverrides = await context.EMS_FORFEITURE_EXP_PERCENTAGES.Where(forfeitureRateOverride => grantIds.Contains((long)forfeitureRateOverride.AWARDID) && asOfDates.Contains(forfeitureRateOverride.ASOFDATE) &&
-             (isPerformanceHybridModelFeatureEnabled ? VestingDates.Contains(forfeitureRateOverride.VESTINGDATE) : true) && forfeitureRateOverride.COMPANYID == companyId).ToListAsync();
+            var predicate = PredicateBuilder.True<EMS_FORFEITURE_EXP_PERCENTAGE>();
+            predicate = predicate.And(forfeitureRateOverride => grantIds.Contains((long)forfeitureRateOverride.AWARDID) && asOfDates.Contains(forfeitureRateOverride.ASOFDATE) && forfeitureRateOverride.COMPANYID == companyId);
+
+            if (isPerformanceHybridModelFeatureEnabled)
+            {
+                predicate = predicate.And(forfeitureRateOverride => VestingDates.Contains(forfeitureRateOverride.VESTINGDATE));
+            }
+
+            var existingForfeitureRateOverrides = await context.EMS_FORFEITURE_EXP_PERCENTAGES.AsExpandable().Where(predicate).ToListAsync();
 
             foreach (var forfeitureRateOverride in forfeitureRateOverrides)
             {
