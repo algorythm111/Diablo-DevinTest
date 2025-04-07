@@ -78,6 +78,7 @@
         me.statusReportButtonLabel = "TERMINATION PREVIEW";
 
         me.maskingRestrictions = $localStorage.userProfileLocal.maskingRestrictions;
+        me.accessRestrictionConfigurations = $localStorage.userProfileLocal.accessRestrictionConfigurations;
 
 
         // api calls
