@@ -1,40 +1,6 @@
 ﻿module admin.status {
-    const clientBaseUrl = "/Administration/Status/Index";
-    
-    const routeMapping = [
-        { url: 'ExerciseApprovals', route: 'ADMINISTRATION.STATUS.EXERCISEAPPROVALS'},
-        { url: 'UploadStatus', route: 'ADMINISTRATION.STATUS.UPLOADSTATUS'},
-        { url: 'Section16EventLog', route: 'ADMINISTRATION.STATUS.SECTION16EVENTLOG'},
-        { url: 'BrokerInterface', route: 'ADMINISTRATION.STATUS.BROKERINTERFACE'},
-        { url: 'ESPPIntegrations', route: 'ADMINISTRATION.STATUS.ESPPINTEGRATIONS'},
-        { url: 'EsppNGIntegrations', route: 'ADMINISTRATION.STATUS.ESPPNGINTEGRATIONS'},
-        { url: 'ESPPExportFilter', route: 'ADMINISTRATION.STATUS.ESPPEXPORTFILTER'},
-        { url: 'Integrations', route: 'ADMINISTRATION.STATUS.INTEGRATIONS'},
-        { url: 'HRPCIntegrations', route: 'ADMINISTRATION.STATUS.HRPCINTEGRATIONS'},
-        { url: 'Orders', route: 'ADMINISTRATION.STATUS.ORDERS'},
-        { url: 'PreclearanceRequests', route: 'ADMINISTRATION.STATUS.PRECLEARANCEREQUESTS'},
-        { url: 'BatchStatus', route: 'ADMINISTRATION.STATUS.BATCHSTATUS'},
-        { url: 'ImportStatus', route: 'ADMINISTRATION.STATUS.IMPORTSTATUS'}
-    ];
-
     function routeConfig($stateProvider: ng.ui.IStateProvider, $urlRouterProvider: ng.ui.IUrlRouterProvider): void {
-        // default route
-        if(window.location.href.indexOf(clientBaseUrl) > -1)
-        {
-            var localStorageProfile = JSON.parse(window.localStorage["ngStorage-userProfileLocal"]);        
-            let defaultRoute: string = '';
-            for (let x of routeMapping) {
-                if (localStorageProfile && localStorageProfile.accessibleMenus.indexOf(x.route) > -1) {
-                    defaultRoute = x.url;
-                    break;  // This will exit the loop once defaultRoute is set
-                }
-            }
-
-            if(defaultRoute !== '') {        
-                $urlRouterProvider.when("", defaultRoute);
-            }
-        }
-
+        
         $stateProvider.state("ExerciseApprovals", {
             url: "/ExerciseApprovals",
             templateUrl: "/EM/Areas/Administration/Angular/Status/admin.status.tmpl.exerapprovals.html",
