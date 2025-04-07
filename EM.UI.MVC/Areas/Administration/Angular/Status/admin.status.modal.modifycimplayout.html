@@ -43,7 +43,7 @@
                     </thead>
                     <tbody>
                     <tr class="row" ng-repeat="tableRow in ctrl.tableRows">
-                        <th class="index" scope="row"><input type="number" ng-model="tableRow.columnOrder"></th>
+                        <th class="index" scope="row"><input type="number" id="column-order-{{$index}}" ng-model="tableRow.columnOrder" element-modifier="inputValModifier"></th>
                         <td class="col-xs-4 field-name" title="{{tableRow.title}}">{{tableRow.title}}</td>
                         <td class="col-xs-4">
                             <div class="row form-group">

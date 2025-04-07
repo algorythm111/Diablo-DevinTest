@@ -191,6 +191,54 @@ namespace admin.status {
         private validateLayout(): settings.utilities.ValidateResult {
             let errorMessages = [];
 
+            // Validate required/invalid mapping fields
+            this.tableRows.forEach((row, index) => {
+                if (!!row.selectedMappingField) {
+                    const hasMappingFieldError = typeof (row.selectedMappingField) !== 'object' || !this.mappingFields.some(x => x.id === row.selectedMappingField.id);
+
+                    if (hasMappingFieldError) {
+                        this.$scope.cImpLayoutModifyForm[`field-map-${index}`].$setValidity('invalidFormat', false);
+                    } else {
+                        this.$scope.cImpLayoutModifyForm[`field-map-${index}`].$setValidity('invalidFormat', true);
+                    }
+
+                    if (row.selectedMappingField.isEquityHolderAttribute) {
+                        const hasEquityHolderAttributeMappingFieldError =
+                            typeof (row.selectedEquityHolderAttributeMappingField) !== 'object'
+                            || !this.equityHolderAttributeMappingField.some(x => x.id === row.selectedEquityHolderAttributeMappingField.id);
+
+                        if (hasEquityHolderAttributeMappingFieldError) {
+                            this.$scope.cImpLayoutModifyForm[`participant-attribute-field-map-${index}`].$setValidity('invalidFormat', false);
+                        } else {
+                            this.$scope.cImpLayoutModifyForm[`participant-attribute-field-map-${index}`].$setValidity('invalidFormat', true);
+                        }
+                    }
+
+                    if (row.selectedMappingField && row.selectedMappingField.type === 'D') {
+                        const hasAdditionalFieldMapError = !this.dateFormats.some(x => x === row.format);
+
+                        if (hasAdditionalFieldMapError) {
+                            this.$scope.cImpLayoutModifyForm[`additional-field-map-${index}`].$setValidity('invalidFormat', false);
+                        } else {
+                            this.$scope.cImpLayoutModifyForm[`additional-field-map-${index}`].$setValidity('invalidFormat', true);
+                        }
+                    }
+
+                    const hasColumnOrderError = row.columnOrder === null || row.columnOrder === undefined;
+                    if (hasColumnOrderError) {
+                        this.$scope.cImpLayoutModifyForm[`column-order-${index}`].$setValidity('invalidFormat', false);
+                    } else {
+                        this.$scope.cImpLayoutModifyForm[`column-order-${index}`].$setValidity('invalidFormat', true);
+                    }
+                }
+            });
+
+            if (!this.validationContext.isValid()) {
+                errorMessages.push('There are fields missing or invalid required for save. See the field(s) indicated below.');
+                this.$scope.$broadcast("cImpLayoutModifyFormValidation", true);
+            }
+
+            // Validate column orders are unique
             var columnOrderSet = new Set(this.tableRows.map(x => x.columnOrder));
             if (columnOrderSet.size !== this.tableRows.length) {
                 errorMessages.push('Column order must be unique.');
@@ -201,54 +249,6 @@ namespace admin.status {
             var mappingFieldSet = new Set(populatedMappingFields.map(x => x.selectedMappingField.id));
             if (mappingFieldSet.size !== populatedMappingFields.length) {
                 errorMessages.push('Mapping fields must be unique');
-            }
-
-            // Validate mapping fields are one of the available values
-            let hasAnyInvalidField = false;
-            this.tableRows.forEach((row, index) => {
-                const hasMappingFieldError =
-                    !!row.selectedMappingField
-                    && (typeof (row.selectedMappingField) !== 'object'
-                        || !this.mappingFields.some(x => x.id === row.selectedMappingField.id));
-
-                if (hasMappingFieldError) {
-                    hasAnyInvalidField = true;
-                    this.$scope.cImpLayoutModifyForm[`field-map-${index}`].$setValidity('invalidFormat', false);
-                } else {
-                    this.$scope.cImpLayoutModifyForm[`field-map-${index}`].$setValidity('invalidFormat', true);
-                }
-
-                if (row.selectedMappingField && row.selectedMappingField.isEquityHolderAttribute) {
-                    const hasEquityHolderAttributeMappingFieldError =
-                        !!row.selectedMappingField
-                        && (typeof (row.selectedEquityHolderAttributeMappingField) !== 'object'
-                            || !this.equityHolderAttributeMappingField.some(x => x.id === row.selectedEquityHolderAttributeMappingField.id));
-
-                    if (hasEquityHolderAttributeMappingFieldError) {
-                        hasAnyInvalidField = true;
-                        this.$scope.cImpLayoutModifyForm[`participant-attribute-field-map-${index}`].$setValidity('invalidFormat', false);
-                    } else {
-                        this.$scope.cImpLayoutModifyForm[`participant-attribute-field-map-${index}`].$setValidity('invalidFormat', true);
-                    }
-                }
-
-                if (row.selectedMappingField && row.selectedMappingField.type === 'D') {
-                    const hasAdditionalFieldMapError =
-                        !!row.selectedMappingField
-                        && !this.dateFormats.some(x => x === row.format);
-
-                    if (hasAdditionalFieldMapError) {
-                        hasAnyInvalidField = true;
-                        this.$scope.cImpLayoutModifyForm[`additional-field-map-${index}`].$setValidity('invalidFormat', false);
-                    } else {
-                        this.$scope.cImpLayoutModifyForm[`additional-field-map-${index}`].$setValidity('invalidFormat', true);
-                    }
-                }
-            });
-
-            if (!this.validationContext.isValid()) {
-                errorMessages.push('There are fields missing or invalid required for save. See the field(s) indicated below.');
-                this.$scope.$broadcast("cImpLayoutModifyFormValidation", true);
             }
 
             // Validate EquityHolderAttribute

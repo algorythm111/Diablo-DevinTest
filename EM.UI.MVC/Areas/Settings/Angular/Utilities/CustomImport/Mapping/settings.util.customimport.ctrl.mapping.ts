@@ -258,55 +258,38 @@
         private validateLayout(): ValidateResult {
             let errorMessages = [];
 
-            // Validate mapping fields are unique
-            const populatedMappingFields = this.tableRows.filter(x => !!x.selectedMappingField && typeof (x.selectedMappingField) === 'object' && !x.selectedMappingField.isEquityHolderAttribute);
-            var mappingFieldSet = new Set(populatedMappingFields.map(x => x.selectedMappingField.id));
-            if (mappingFieldSet.size !== populatedMappingFields.length) {
-                errorMessages.push('Mapping fields must be unique');
-            }
-
-            // Validate mapping fields are one of the available values
-            let hasAnyInvalidField = false;
+            // Validate required/invalid mapping fields
             this.tableRows.forEach((row, index) => {
-                const hasMappingFieldError =
-                    !!row.selectedMappingField
-                    && (typeof (row.selectedMappingField) !== 'object'
-                        || !this.mappingFields.some(x => x.id === row.selectedMappingField.id));
-
-                // Check if the form is dirty and set validity accordingly
-                if (hasMappingFieldError) {
-                    hasAnyInvalidField = true;
-                    this.$scope.customImportMappingForm[`field-map-${index}`].$setValidity('invalidFormat', false);
-                } else {
-                    this.$scope.customImportMappingForm[`field-map-${index}`].$setValidity('invalidFormat', true);
-                }
-
-                if (row.selectedMappingField && row.selectedMappingField.isEquityHolderAttribute) {
-                    const hasEquityHolderAttributeMappingFieldError =
-                        !!row.selectedMappingField
-                        && (typeof (row.selectedEquityHolderAttributeMappingField) !== 'object'
-                            || !this.equityHolderAttributeMappingField.some(x => x.id === row.selectedEquityHolderAttributeMappingField.id));
+                if (!!row.selectedMappingField) {
+                    const hasMappingFieldError = typeof (row.selectedMappingField) !== 'object' || !this.mappingFields.some(x => x.id === row.selectedMappingField.id);
 
                     // Check if the form is dirty and set validity accordingly
-                    if (hasEquityHolderAttributeMappingFieldError) {
-                        hasAnyInvalidField = true;
-                        this.$scope.customImportMappingForm[`participant-attribute-field-map-${index}`].$setValidity('invalidFormat', false);
+                    if (hasMappingFieldError) {
+                        this.$scope.customImportMappingForm[`field-map-${index}`].$setValidity('invalidFormat', false);
                     } else {
-                        this.$scope.customImportMappingForm[`participant-attribute-field-map-${index}`].$setValidity('invalidFormat', true);
+                        this.$scope.customImportMappingForm[`field-map-${index}`].$setValidity('invalidFormat', true);
                     }
-                }
 
-                if (row.selectedMappingField && row.selectedMappingField.type === 'D') {
-                    const hasAdditionalFieldMapError =
-                        !!row.selectedMappingField
-                        && !this.dateFormats.some(x => x === row.format);
+                    if (row.selectedMappingField.isEquityHolderAttribute) {
+                        const hasEquityHolderAttributeMappingFieldError = typeof (row.selectedEquityHolderAttributeMappingField) !== 'object' || !this.equityHolderAttributeMappingField.some(x => x.id === row.selectedEquityHolderAttributeMappingField.id);
 
-                    // Check if the form is dirty and set validity accordingly
-                    if (hasAdditionalFieldMapError) {
-                        hasAnyInvalidField = true;
-                        this.$scope.customImportMappingForm[`additional-field-map-${index}`].$setValidity('invalidFormat', false);
-                    } else {
-                        this.$scope.customImportMappingForm[`additional-field-map-${index}`].$setValidity('invalidFormat', true);
+                        // Check if the form is dirty and set validity accordingly
+                        if (hasEquityHolderAttributeMappingFieldError) {
+                            this.$scope.customImportMappingForm[`participant-attribute-field-map-${index}`].$setValidity('invalidFormat', false);
+                        } else {
+                            this.$scope.customImportMappingForm[`participant-attribute-field-map-${index}`].$setValidity('invalidFormat', true);
+                        }
+                    }
+
+                    if (row.selectedMappingField.type === 'D') {
+                        const hasAdditionalFieldMapError = !this.dateFormats.some(x => x === row.format);
+
+                        // Check if the form is dirty and set validity accordingly
+                        if (hasAdditionalFieldMapError) {
+                            this.$scope.customImportMappingForm[`additional-field-map-${index}`].$setValidity('invalidFormat', false);
+                        } else {
+                            this.$scope.customImportMappingForm[`additional-field-map-${index}`].$setValidity('invalidFormat', true);
+                        }
                     }
                 }
             });
@@ -324,6 +307,13 @@
                 if (!this.validateFileNameTemplate()) {
                     errorMessages.push('File Name Template must include a name and an extension');
                 }
+            }
+
+            // Validate mapping fields are unique
+            const populatedMappingFields = this.tableRows.filter(x => !!x.selectedMappingField && typeof (x.selectedMappingField) === 'object' && !x.selectedMappingField.isEquityHolderAttribute);
+            var mappingFieldSet = new Set(populatedMappingFields.map(x => x.selectedMappingField.id));
+            if (mappingFieldSet.size !== populatedMappingFields.length) {
+                errorMessages.push('Mapping fields must be unique');
             }
 
             // Validate EquityHolderAttribute
