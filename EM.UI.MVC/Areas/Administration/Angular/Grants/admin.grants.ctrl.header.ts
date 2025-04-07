@@ -229,7 +229,13 @@
         me.viewRelatedParticipant = function () {
             window.location.href = '/em/Administration/Participants/Detail/' + me.grantService.grant.equityHolder.id;
         }
+
         // init from mvc controller
+        $scope.init = function(model) {
+            $scope.getAwardType(model);
+            me.redirectToTab();
+        }
+
         $scope.getAwardType = function (model) {
             var pathArray = window.location.pathname.split('/');
             var grantId = pathArray.pop();
@@ -302,8 +308,6 @@
                         if (error.status == "401") { me.exit(); }
                     });
             }
-
-            me.redirectToTab();
         }
 
         me.redirectToTab = function() {
