@@ -38,7 +38,6 @@ namespace EM.Entities.Repositories
     public class ForfeitureRateOverrideRepository : SessionInfoRepository, IForfeitureRateOverrideRepository
     {
         private const string INVALID_OVERRIDE = "Invalid Forfeiture Rate Overrides";
-        private const string ASOFDATE_ALREADY_EXISTS = "An override already exists for that date. The existing record must be deleted to add a new record for that date.";
         private readonly IFeatureRepository _featureRepository;
         public ForfeitureRateOverrideRepository(IOracleContext dbContext, IFeatureRepository featureRepository)
            : base(dbContext)
