@@ -2306,7 +2306,7 @@ namespace EM.Entities.Repositories
                 GetAwardId(performanceFactor.CompanyId, performanceFactor.AwardNumber, performanceFactor.GrantDate,
                     awardTypeTranslator.TranslateAwardType(performanceFactor.AwardType, ""));
             entity.SOURCE_FLAG = "O"; //means it's being set from UI
-            entity.CYCLE = (performanceFactor.VestingDate == DateTime.MinValue || performanceFactor.VestingDate == default) ? (DateTime?)null : performanceFactor.VestingDate;
+            entity.VESTDATE = (performanceFactor.VestingDate == DateTime.MinValue || performanceFactor.VestingDate == default) ? (DateTime?)null : performanceFactor.VestingDate;
             entity.METRIC = performanceFactor.MetricId;
             entity.PERFSCHEDULEID = performanceFactor.PerfCycle;
             entity.LASTMODUSERID = userId;
@@ -2388,7 +2388,7 @@ namespace EM.Entities.Repositories
                     ExpectedVestFactor = x.EXPECTEDVESTFACTOR,
                     StockIncetivePlanId = x.STOCKOPTIONPLANID,
                     GrantPackageCodeId = x.GRANTPACKAGECODEID,
-                    Cycle = x.CYCLE,
+                    VestDate = x.VESTDATE,
                     Metric = x.METRIC,
                     PerfCycle = x.PERFSCHEDULEID,
                     PerfCycleName = context.EMS_PERF_SCHEDULES.Where(sc => sc.PERFSCHEDULEID == x.PERFSCHEDULEID).FirstOrDefault().SCHEDULENAME,
@@ -2435,7 +2435,7 @@ namespace EM.Entities.Repositories
                 EVFPerformanceFactor.PlanName = planName;
                 EVFPerformanceFactor.GrantPackageCodeId = entity.GrantPackageCodeId.ToInt();
                 EVFPerformanceFactor.GrantPackageCode = GrantPackageCode;
-                EVFPerformanceFactor.VestingDate = entity.Cycle;
+                EVFPerformanceFactor.VestingDate = entity.VestDate;
                 EVFPerformanceFactor.MetricNumber = entity.Metric;
                 EVFPerformanceFactor.MetricId = entity.Metric;
                 EVFPerformanceFactor.PerfCycle = entity.PerfCycle;
@@ -2605,7 +2605,7 @@ namespace EM.Entities.Repositories
             entity.LASTMODDATETIME = DateTime.Now;
             entity.LASTMODUSERID = userId;
             entity.SOURCE_FLAG = "O"; // Source flag can be "O" or "P". O => evf from supplemental file or from UI. P => evf record set by importer. Hence, hard coding it to O. See column comments.
-            entity.CYCLE = (expectedPerformanceFactor.VestingDate == DateTime.MinValue || expectedPerformanceFactor.VestingDate == default) ? (DateTime?)null : expectedPerformanceFactor.VestingDate;
+            entity.VESTDATE = (expectedPerformanceFactor.VestingDate == DateTime.MinValue || expectedPerformanceFactor.VestingDate == default) ? (DateTime?)null : expectedPerformanceFactor.VestingDate;
             entity.METRIC = expectedPerformanceFactor.MetricId;
             entity.PERFSCHEDULEID = expectedPerformanceFactor.PerfCycle;
             if (createNew)
@@ -2704,7 +2704,7 @@ namespace EM.Entities.Repositories
                         PerformanceFactor = x.PERFORMANCEFACTOR,
                         StockIncentivePlanId = x.STOCKOPTIONPLANID,
                         GrantPackageCodeId = x.GRANTPACKAGECODEID,
-                        Cycle = x.CYCLE,
+                        VestDate = x.VESTDATE,
                         Metric = x.METRIC,
                         PerfCycle = x.PERFSCHEDULEID,
                         PerfCycleName = context.EMS_PERF_SCHEDULES.Where(sc => sc.PERFSCHEDULEID == x.PERFSCHEDULEID).FirstOrDefault().SCHEDULENAME,
@@ -2748,7 +2748,7 @@ namespace EM.Entities.Repositories
                     context.BS__LOOKUP_VALUES.Where(x => x.LOOKUPID == entity.GrantPackageCodeId.Value)
                         .Select(y => y.VALUE)
                         .FirstOrDefault();
-                performanceFactor.VestingDate = entity.Cycle;
+                performanceFactor.VestingDate = entity.VestDate;
                 performanceFactor.MetricNumber = entity.Metric;
                 performanceFactor.MetricId = entity.Metric;
                 performanceFactor.PerfCycle = entity.PerfCycle;
