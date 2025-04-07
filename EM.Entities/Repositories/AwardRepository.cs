@@ -3138,7 +3138,7 @@ namespace EM.Entities.Repositories
             decimal getNextNumber = 0;
             _mutex.WaitOne();
             try
-            {                
+            {
                 using (OracleContext contextNextNum = new OracleContext())
                 {
                     using (var transactionnextNum = contextNextNum.Database.BeginTransaction())
@@ -5419,7 +5419,8 @@ namespace EM.Entities.Repositories
 
                 //Update next grant number 
                 decimal number;
-                if (decimal.TryParse(model.AwardNumber, out number))
+                var isCompanyLevelGrantEnabled = context.BS__EMS_COMPANIES.Where(x => x.COMPANYID == model.CompanyId).FirstOrDefault().COMPLEVELGRANTNUMGENFLAG == "Y" ? true : false;
+                if (!isCompanyLevelGrantEnabled && decimal.TryParse(model.AwardNumber, out number))
                 {
                     var gnnEntity = context.BS__EMS_OPTION_GRANT_NEXT_NUMS.First(x => x.STOCKOPTIONPLANID == model.PlanId && x.OPTIONTYPECODE == "Plan");
                     if (number >= gnnEntity.NEXTNUMBER)
@@ -5607,7 +5608,7 @@ namespace EM.Entities.Repositories
                     entity.PERFTREATMENTTYPEID = 0;
                     entity.SYSENTRYDATE = DateTime.Now;
                     entity.PERFAWARDTYPEID = 0;
-                    entity.ORIGINALMARKETPRICEATAWARD = model.MarketPriceAtAward;                   
+                    entity.ORIGINALMARKETPRICEATAWARD = model.MarketPriceAtAward;
                     entity.ORIGINALSHARESAWARDED = model.TransferData != null ? 0 : model.SharesGranted;
                     entity.ORIGINALRSTYPECODE = awardCode;
                     entity.CURRENTTAXELECTION = "C"; // default to cash. can be changed in participant portal.
@@ -6218,7 +6219,7 @@ namespace EM.Entities.Repositories
                 if (decimal.TryParse(model.AwardNumber, out number))
                 {
                     var gnnEntity = context.BS__EMS_OPTION_GRANT_NEXT_NUMS.First(x => x.STOCKOPTIONPLANID == model.PlanId && x.OPTIONTYPECODE == "Plan");
-                    if (number >= gnnEntity.NEXTNUMBER)
+                    if (gnnEntity != null && number >= gnnEntity.NEXTNUMBER)
                         gnnEntity.NEXTNUMBER = number + 1;
                 }
 
@@ -9491,14 +9492,16 @@ namespace EM.Entities.Repositories
                 if (isPerformanceHybridEnabled && entity.VestingDate != null) item.VestingDate = entity.VestingDate.Value;
                 if (isPerformanceHybridEnabled && isHybridAward)
                 {
-                    if (entity.PerfScheduleId != null && entity.EMS_PERF_SCHEDULE != null) {
+                    if (entity.PerfScheduleId != null && entity.EMS_PERF_SCHEDULE != null)
+                    {
                         item.PerformanceCycle = new PerformanceCycle
                         {
                             Id = entity.EMS_PERF_SCHEDULE.PERFSCHEDULEID.ToInt(),
                             CycleScheduleName = entity.EMS_PERF_SCHEDULE.SCHEDULENAME
                         };
                     }
-                    if (entity.SegmentMetricId != null && entity.EMS_PERF_SEGMENT_METRIC != null) {
+                    if (entity.SegmentMetricId != null && entity.EMS_PERF_SEGMENT_METRIC != null)
+                    {
                         item.PerformanceMetric = new PerformanceMetric
                         {
                             Id = entity.EMS_PERF_SEGMENT_METRIC.SEGMENTMETRICID.ToInt(),

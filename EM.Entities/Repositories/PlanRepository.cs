@@ -1176,7 +1176,11 @@ namespace EM.Entities.Repositories
                 context.SaveChanges();
 
                 // plan level grant numbers & pre/suffix live in a separate spot
-                UpdatePlanLevelNextNumber(plan.PlanLevelNextGrantNumber, planId);
+                var company = _companyRepo.GetCompanyById(companyId);
+                if (!company.CompLevelGrantNumGenFlag)
+                {
+                    UpdatePlanLevelNextNumber(plan.PlanLevelNextGrantNumber, planId);
+                }
 
                 // plan provisions & terms must be updated at the same time since they touch the same entity
                 UpdatePlanProvisionAndTermination(entity, plan);
