@@ -23,6 +23,7 @@ namespace EM.Tests.BusinessObjectTests.Plans
             _planValidationRepository.ValidateEnablePiuFlag(Arg.Any<int>(), Arg.Any<bool>()).Returns(true);
             _planValidationRepository.ValidatePiuDistributionMethod(Arg.Any<StockIncentivePlan>()).Returns(true);
             _planValidationRepository.IsDuplicateGrantNumber(Arg.Any<string>(), Arg.Any<int>()).Returns(false);
+            _planValidationRepository.IsCompantLevelGrantNumber(Arg.Any<int>()).Returns(false);
         }
 
         [Fact]
