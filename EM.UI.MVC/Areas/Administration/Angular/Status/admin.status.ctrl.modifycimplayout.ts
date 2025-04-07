@@ -54,7 +54,6 @@ namespace admin.status {
         }
 
         //#region Methods: Private
-        // TODO: rewrite this function to be async and use await, try catch finally
         private async init(): Promise<void> {
             try {
                 this.initialized = false;
@@ -65,7 +64,6 @@ namespace admin.status {
                 this.connectorCompanyFileId = this.cImplog.fileType.connectorCompanyFileId;
                 this.setCustomImportOperations();
 
-                // Optimize all awaits below using Promise.all
                 const equityHolderAttributesPromise = this.getEquityHolderAttributes();
                 const mappingFieldsPromise = this.getMappingFields(this.fileTypeId);
                 const customImportLayoutPromise = this.getCustomImportLayoutById(this.cImpLayoutId);
@@ -352,12 +350,12 @@ namespace admin.status {
                 };
 
                 const saveLayoutResult = await this.saveLayout(layout);
+                this.initialized = true;
                 this.$uibModalInstance.close(saveLayoutResult);
             } catch (e) {
-                this.showErrorMessage('Error updating Layout.');
-            } finally {
                 this.initialized = true;
                 await this.$scope.$applyAsync();
+                this.showErrorMessage('Error updating Layout.');
             }
         }
         public close(): void {
