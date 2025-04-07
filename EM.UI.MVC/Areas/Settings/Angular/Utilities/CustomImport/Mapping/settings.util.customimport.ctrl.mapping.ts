@@ -259,6 +259,7 @@
             let errorMessages = [];
 
             // Validate required/invalid mapping fields
+            let isValid = true;
             this.tableRows.forEach((row, index) => {
                 if (!!row.selectedMappingField) {
                     const hasMappingFieldError = typeof (row.selectedMappingField) !== 'object'
@@ -266,6 +267,7 @@
 
                     // Check if the form is dirty and set validity accordingly
                     if (hasMappingFieldError) {
+                        isValid = false;
                         this.$scope.customImportMappingForm[`field-map-${index}`].$setValidity('invalidFormat', false);
                     } else {
                         this.$scope.customImportMappingForm[`field-map-${index}`].$setValidity('invalidFormat', true);
@@ -277,6 +279,7 @@
 
                         // Check if the form is dirty and set validity accordingly
                         if (hasEquityHolderAttributeMappingFieldError) {
+                            isValid = false;
                             this.$scope.customImportMappingForm[`participant-attribute-field-map-${index}`].$setValidity('invalidFormat', false);
                         } else {
                             this.$scope.customImportMappingForm[`participant-attribute-field-map-${index}`].$setValidity('invalidFormat', true);
@@ -288,6 +291,7 @@
 
                         // Check if the form is dirty and set validity accordingly
                         if (hasAdditionalFieldMapError) {
+                            isValid = false;
                             this.$scope.customImportMappingForm[`additional-field-map-${index}`].$setValidity('invalidFormat', false);
                         } else {
                             this.$scope.customImportMappingForm[`additional-field-map-${index}`].$setValidity('invalidFormat', true);
@@ -296,7 +300,7 @@
                 }
             });
 
-            if (!this.validationContext.isValid()) {
+            if (!isValid || !this.validationContext.isValid()) {
                 errorMessages.push('There are fields missing or invalid required for save. See the field(s) indicated below.');
                 this.$scope.$broadcast("customImportMappingFormValidation", true);
             } else {

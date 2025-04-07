@@ -192,12 +192,14 @@ namespace admin.status {
             let errorMessages = [];
 
             // Validate required/invalid mapping fields
+            let isValid = true;
             this.tableRows.forEach((row, index) => {
                 if (!!row.selectedMappingField) {
                     const hasMappingFieldError = typeof (row.selectedMappingField) !== 'object'
                         || !this.mappingFields.some(x => x.id === row.selectedMappingField.id);
 
                     if (hasMappingFieldError) {
+                        isValid = false;
                         this.$scope.cImpLayoutModifyForm[`field-map-${index}`].$setValidity('invalidFormat', false);
                     } else {
                         this.$scope.cImpLayoutModifyForm[`field-map-${index}`].$setValidity('invalidFormat', true);
@@ -209,6 +211,7 @@ namespace admin.status {
                             || !this.equityHolderAttributeMappingField.some(x => x.id === row.selectedEquityHolderAttributeMappingField.id);
 
                         if (hasEquityHolderAttributeMappingFieldError) {
+                            isValid = false;
                             this.$scope.cImpLayoutModifyForm[`participant-attribute-field-map-${index}`].$setValidity('invalidFormat', false);
                         } else {
                             this.$scope.cImpLayoutModifyForm[`participant-attribute-field-map-${index}`].$setValidity('invalidFormat', true);
@@ -219,14 +222,16 @@ namespace admin.status {
                         const hasAdditionalFieldMapError = !this.dateFormats.some(x => x === row.format);
 
                         if (hasAdditionalFieldMapError) {
+                            isValid = false;
                             this.$scope.cImpLayoutModifyForm[`additional-field-map-${index}`].$setValidity('invalidFormat', false);
                         } else {
                             this.$scope.cImpLayoutModifyForm[`additional-field-map-${index}`].$setValidity('invalidFormat', true);
                         }
                     }
 
-                    const hasColumnOrderError = row.columnOrder === null || row.columnOrder === undefined;
+                    const hasColumnOrderError = !row.columnOrder;
                     if (hasColumnOrderError) {
+                        isValid = false;
                         this.$scope.cImpLayoutModifyForm[`column-order-${index}`].$setValidity('invalidFormat', false);
                     } else {
                         this.$scope.cImpLayoutModifyForm[`column-order-${index}`].$setValidity('invalidFormat', true);
@@ -234,7 +239,7 @@ namespace admin.status {
                 }
             });
 
-            if (!this.validationContext.isValid()) {
+            if (!isValid || !this.validationContext.isValid()) {
                 errorMessages.push('There are fields missing or invalid required for save. See the field(s) indicated below.');
                 this.$scope.$broadcast("cImpLayoutModifyFormValidation", true);
             }
