@@ -13,7 +13,7 @@
     <div class="modal-body" ng-form="forfeitureRateOverrideForm">
         <treasure-overlay-spinner active="ctrl.isLoading">
 
-            <div class="row form-group">
+            <div class="row form-group" ng-if="ctrl.isNew">
                 <div class="col-sm-11 divmargin">
                     <label class="control-label col-form-label">
                         <i class="ri-error-warning-fill"></i><strong><em>Record will be added if does not exist or updated if it exists with unique identifier</em></strong>
@@ -22,7 +22,7 @@
             </div>
 
             <!-- Forfeiture as of Date -->
-            <div class="row form-group">
+            <div class="row form-group" ng-if="ctrl.isNew">
                 <div class="col-sm-6 divmargin">
                     <label class="control-label col-form-label" for="froAsOfDate">
                         AS OF DATE
@@ -53,13 +53,13 @@
             </div>
 
             <!-- Vesting Date -->
-            <div class="row form-group" ng-if="ctrl.bulkAccountingService.isPerformanceHybridEnabled">
+            <div class="row form-group" ng-if="ctrl.isNew && ctrl.bulkAccountingService.isPerformanceHybridEnabled">
                 <div class="col-sm-6 divmargin">
                     <label class="control-label col-form-label" for="frVestingDate">VESTING DATE</label>
                 </div>
                 <div class="col-sm-6">
                     <date-picker-input input-id="frVestingDate" input-name="frVestingDate"
-                                       date-model="ctrl.newForfeitureRateOverride.vestingDate" is-required="ctrl.isNew"></date-picker-input>
+                                       date-model="ctrl.newForfeitureRateOverride.vestingDate" is-required="false"></date-picker-input>
                 </div>
             </div>
 
@@ -69,9 +69,7 @@
                 </button>
 
                 <button type="button" class="btn btn-primary" ng-click="ctrl.saveAndClose()"
-                        ng-disabled=" !ctrl.newForfeitureRateOverride.asOfDate
-                        && !ctrl.newForfeitureRateOverride.forFeiturePercentage
-                        && !ctrl.newForfeitureRateOverride.vestingDate
+                        ng-disabled="!ctrl.newForfeitureRateOverride.forFeiturePercentage
                         || forfeitureRateOverrideForm.$invalid">
                     {{ctrl.isNew ? 'Add' : 'Save'}}
                 </button>
