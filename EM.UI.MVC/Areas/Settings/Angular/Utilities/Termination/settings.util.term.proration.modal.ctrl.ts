@@ -48,8 +48,6 @@
             "validationService",
             "$uibModalInstance",
             "$scope",
-            "uiAlertsService",
-            "settingsUtilTermService",
             "prorationSettings"
         ];
 
