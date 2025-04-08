@@ -15,14 +15,14 @@
             <div class="row">
                 <div class="col-sm-11 divmargin">
                     <div class="form form-group">
-                        <label class="control-label col-form-label">
+                        <label class="control-label col-form-label" ng-if="ctrl.isNew">
                             <i class="ri-error-warning-fill"></i><strong><em>Record will be added if does not exist or updated if it exists with unique identifier</em></strong>
                         </label>
                     </div>
                 </div>
             </div>
             <!-- Service Period as of Date -->
-            <div class="row">
+            <div class="row" ng-if="ctrl.isNew">
                 <div class="col-sm-5 divmargin">
                     <div class="form form-group">
                         <label class="control-label col-form-label" for="spoAsOfDate">
@@ -31,7 +31,7 @@
                     </div>
                 </div>
                 <div class="col-sm-6">
-                    <date-picker-input input-id="spoAsOfDate" input-name="spoAsOfDate" ng-model="ctrl.newServicePeriod.asOfDate" date-model="ctrl.newServicePeriod.asOfDate" ng-change="ctrl.isFormValid()"></date-picker-input>
+                    <date-picker-input input-id="spoAsOfDate" input-name="spoAsOfDate" ng-model="ctrl.newServicePeriod.asOfDate" date-model="ctrl.newServicePeriod.asOfDate"  title="{{ctrl.asOfDateGreaterThanVestingDate}}"></date-picker-input>
                 </div>
             </div>
 
@@ -43,8 +43,8 @@
                     </div>
                 </div>
                 <div class="col-sm-6">
-                    <date-picker-input input-id="spoBegin" input-name="spoBegin" ng-model="ctrl.newServicePeriod.servicePeriodBeginDate" date-model="ctrl.newServicePeriod.servicePeriodBeginDate" ng-change="ctrl.isFormValid()"
-                                       is-disabled="ctrl.newServicePeriod.recognizeUnamortizedExpenseStraightline"></date-picker-input>
+                    <date-picker-input input-id="spoBegin" input-name="spoBegin" ng-model="ctrl.newServicePeriod.servicePeriodBeginDate" date-model="ctrl.newServicePeriod.servicePeriodBeginDate" 
+                                       is-disabled="ctrl.newServicePeriod.recognizeUnamortizedExpenseStraightline" title="SERVICE PERIOD BEGIN DATE cannot be greater than SERVICE PERIOD END DATE"></date-picker-input>
                 </div>
             </div>
 
@@ -56,19 +56,19 @@
                     </div>
                 </div>
                 <div class="col-sm-6">
-                    <date-picker-input input-id="spoEnd" input-name="spoEnd" ng-model="ctrl.newServicePeriod.servicePeriodEndDate" date-model="ctrl.newServicePeriod.servicePeriodEndDate" ng-change="ctrl.isFormValid()"></date-picker-input>
+                    <date-picker-input input-id="spoEnd" input-name="spoEnd" ng-model="ctrl.newServicePeriod.servicePeriodEndDate" date-model="ctrl.newServicePeriod.servicePeriodEndDate"  title="SERVICE PERIOD BEGIN DATE cannot be greater than SERVICE PERIOD END DATE"></date-picker-input>
                 </div>
             </div>
 
             <!-- Vesting Date -->
-            <div class="row" ng-if="ctrl.bulkAccountingService.isPerformanceHybridEnabled">
+            <div class="row" ng-if="ctrl.bulkAccountingService.isPerformanceHybridEnabled && ctrl.isNew">
                 <div class="col-sm-5 divmargin">
                     <div class="form form-group">
                         <label class="control-label col-form-label" for="vestingDate">VESTING DATE</label>
                     </div>
                 </div>
                 <div class="col-sm-6">
-                    <date-picker-input input-id="vestingDate" input-name="vestingDate" ng-model="ctrl.newServicePeriod.vestingDate" date-model="ctrl.newServicePeriod.vestingDate" ng-change="ctrl.isFormValid()"></date-picker-input>
+                    <date-picker-input input-id="vestingDate" input-name="vestingDate" ng-model="ctrl.newServicePeriod.vestingDate" date-model="ctrl.newServicePeriod.vestingDate"  title="{{ctrl.asOfDateGreaterThanVestingDate}}"></date-picker-input>
                 </div>
             </div>
 

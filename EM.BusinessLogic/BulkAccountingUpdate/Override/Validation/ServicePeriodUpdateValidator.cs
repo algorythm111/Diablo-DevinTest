@@ -18,12 +18,6 @@ namespace EM.BusinessLogic.BulkAccountingUpdate.Override.Validation
                     .Must(x => x.BeginDate.HasValue || x.EndDate.HasValue || (x.IsPerformanceHybridModel && x.VestingDate.HasValue) || x.AsOfDate.HasValue)
                     .WithMessage(ONE_OF_THE_VALUE_SHOULD_NOT_BE_NULL);
 
-                sp.When(p => p.UnamortizedExpense?.ToUpper().Equals("Y") == true, () =>
-                {
-                    sp.RuleFor(p => p.BeginDate).NotNull();
-                    sp.RuleFor(p => p.AsOfDate).NotNull().Equal(p => p.BeginDate);
-                });
-
                 sp.When(p => p.BeginDate.HasValue && p.EndDate.HasValue, () =>
                 {
                     sp.RuleFor(p => p.EndDate)
