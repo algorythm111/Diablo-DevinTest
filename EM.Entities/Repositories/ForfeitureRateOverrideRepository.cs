@@ -154,7 +154,9 @@ namespace EM.Entities.Repositories
             var grantIds = optionIds.Concat(awardIds);
 
             var predicate = PredicateBuilder.True<EMS_FORFEITURE_EXP_PERCENTAGE>();
-            predicate = predicate.And(forfeitureRateOverride => grantIds.Contains((long)forfeitureRateOverride.AWARDID) && asOfDates.Contains(forfeitureRateOverride.ASOFDATE) && forfeitureRateOverride.COMPANYID == companyId);
+            predicate = predicate.And(forfeitureRateOverride => forfeitureRateOverride.COMPANYID == companyId);
+            predicate = predicate.And(forfeitureRateOverride => grantIds.Contains((long)forfeitureRateOverride.AWARDID));
+            predicate = predicate.And(forfeitureRateOverride => asOfDates.Contains(forfeitureRateOverride.ASOFDATE));
 
             if (isPerformanceHybridModelFeatureEnabled)
             {
