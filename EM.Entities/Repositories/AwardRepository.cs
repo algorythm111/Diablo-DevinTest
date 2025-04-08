@@ -2361,7 +2361,7 @@ namespace EM.Entities.Repositories
             var p17 = new OracleParameter("OutUpdateCnt", OracleDbType.Int32, 1);
 
             var parameters = new object[] { p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14, p15, p16, p17 };
-            p16.Direction = ParameterDirection.Output;
+            p17.Direction = ParameterDirection.Output;
             if (forfOverride.Id > 0) p1.Value = forfOverride.Id;
 
             int lookupCatId = (int)LookupCategory.ExperienceGroup;
@@ -3072,7 +3072,7 @@ namespace EM.Entities.Repositories
                 && divEquivalents.DIVEQUIVPAYMENTID == divEquivalentPayment.DIVEQUIVPAYMENTID
                 && divEquivalents.EMS_RS_AWARD.COMPANYID == companyId
                 && divEquivalents.RSAWARDID == awardId
-                && divEquivalentPayment.DIVEQUIV != "S"
+                && divEquivalentPayment.DIVEQUIV == "A"
                 && divEquivalents.ISINPREVIEW == "N"
                 select new
                 {
@@ -5419,7 +5419,7 @@ namespace EM.Entities.Repositories
 
                 //Update next grant number 
                 decimal number;
-                var isCompanyLevelGrantEnabled = context.BS__EMS_COMPANIES.Where(x => x.COMPANYID == model.CompanyId).FirstOrDefault().COMPLEVELGRANTNUMGENFLAG == "Y" ? true : false;
+                var isCompanyLevelGrantEnabled = context.BS__EMS_COMPANIES.Where(x => x.COMPANYID == companyId).FirstOrDefault().COMPLEVELGRANTNUMGENFLAG == "Y" ? true : false;
                 if (!isCompanyLevelGrantEnabled && decimal.TryParse(model.AwardNumber, out number))
                 {
                     var gnnEntity = context.BS__EMS_OPTION_GRANT_NEXT_NUMS.First(x => x.STOCKOPTIONPLANID == model.PlanId && x.OPTIONTYPECODE == "Plan");
@@ -6216,7 +6216,8 @@ namespace EM.Entities.Repositories
 
                 //Update next grant number 
                 decimal number;
-                if (decimal.TryParse(model.AwardNumber, out number))
+                var isCompanyLevelGrantEnabled = context.BS__EMS_COMPANIES.Where(x => x.COMPANYID == companyId).FirstOrDefault().COMPLEVELGRANTNUMGENFLAG == "Y" ? true : false;
+                if (!isCompanyLevelGrantEnabled && decimal.TryParse(model.AwardNumber, out number))
                 {
                     var gnnEntity = context.BS__EMS_OPTION_GRANT_NEXT_NUMS.First(x => x.STOCKOPTIONPLANID == model.PlanId && x.OPTIONTYPECODE == "Plan");
                     if (gnnEntity != null && number >= gnnEntity.NEXTNUMBER)
@@ -11136,7 +11137,7 @@ namespace EM.Entities.Repositories
                                                                         in_userid => :in_userid);
                         end;";
 
-            context.Database.ExecuteSqlCommand(sql, parameters);
+            context.Database.ExecuteSqlCommand(sql, parameters);            
 
             if (awardType == AwardType.PSUH && isPerformanceHybridEnabled)
             {
@@ -11171,11 +11172,12 @@ namespace EM.Entities.Repositories
                         totalPerformanceFactor = 100;
 
                     var vestingScheduleIds = (from de in context.EMS_DIV_EQUIVALENTS
+                                              join dp in context.EMS_DIV_EQUIV_PAYMENTS
+                                              on de.DIVEQUIVPAYMENTID equals dp.DIVEQUIVPAYMENTID
                                               join rs in context.EMS_RS_AWARDS on de.RSAWARDID equals rs.RSAWARDID
                                               join seg in context.BS__EMS_VESTING_SCHED_SEGMENTS on de.VESTINGSCHEDULEID equals seg.VESTINGSCHEDULEID
-                                              where de.ISINPREVIEW == "N" && de.RSAWARDID == award.RSAWARDID
+                                              where de.ISINPREVIEW == "N" && de.RSAWARDID == award.RSAWARDID && dp.DIVEQUIV == "A"
                                               select seg.VESTINGSCHEDULEID).Distinct();
-
 
                     foreach (var id in vestingScheduleIds)
                     {

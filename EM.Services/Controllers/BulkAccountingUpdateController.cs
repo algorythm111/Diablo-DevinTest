@@ -54,7 +54,6 @@ namespace EM.Services.Controllers
         private const string InvalidParam = "Invalid request.";
 
         private readonly IBulkAccountingUpdateService _bulkAccountingUpdateService;
-        private readonly IFeatureRepository _featureRepository;
         /// <summary>
         /// Injecting end-point dependency.
         /// </summary>
@@ -62,7 +61,6 @@ namespace EM.Services.Controllers
            IBulkAccountingUpdateService bulkAccountingUpdateService, MaskingHelper maskingHelper, IFeatureRepository featureRepository)
         {
             _bulkAccountingUpdateService = bulkAccountingUpdateService;
-            _featureRepository = featureRepository;
             _maskingHelper = maskingHelper;
         }
 
@@ -446,7 +444,7 @@ namespace EM.Services.Controllers
         public async Task<HttpResponseMessage> UpdateForfeitureRateOverrideAsync(IList<ForfeitureRateOverrideUpdateDTO> updateForfeitureRateOverrideDTOs)
         {
             var updateForfeitureRateOverrides = Mapper.Map<IList<ForfeitureRateOverrideUpdate>>(updateForfeitureRateOverrideDTOs);
-            await new ForfeitureRateOverrideUpdateValidator(_featureRepository, SessionVars.CompanyID).ValidateAndThrowAsync(updateForfeitureRateOverrides);
+            await new ForfeitureRateOverrideUpdateValidator().ValidateAndThrowAsync(updateForfeitureRateOverrides);
             var result = await _bulkAccountingUpdateService.UpdateForfeitureRateOverrideAsync(updateForfeitureRateOverrides, SessionVars.UserID, SessionVars.CompanyID);
             return CreateResponseFromResult(result);
         }

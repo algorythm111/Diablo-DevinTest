@@ -17,7 +17,10 @@
                         <label class="control-label col-form-label">
                             <i class="ri-error-warning-fill"></i><strong>
                                 <em>
-                                    Record will be added if does not exist or updated if it exists with unique identifier. <br />
+                                    <span ng-if="ctrl.isNew">
+                                        Record will be added if does not exist or updated if it exists with unique identifier. <br />    
+                                    </span>
+                                    &nbsp;&nbsp;&nbsp;&nbsp;Purchase Price is only applicable for award grants.<br />
                                     &nbsp;&nbsp;&nbsp;&nbsp;Volatility Rate, Expected Term, Risk-Free Interest Rate, Dividend yield rate are only applicable for option grants.
                                 </em>
                             </strong><br />
