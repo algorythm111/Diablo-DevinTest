@@ -37,7 +37,7 @@
             vestingChoice: [
                 { id: "A", value: "Accelerate Vesting" },
                 { id: "B", value: "Accelerate Vesting to termination date plus" },
-                { id: "C", value: "Leave vest schedule unchanged (prorated shares continue to vest)" },
+                { id: "C", value: "Continue to vest" },
                 { id: "D", value: "Accelerate Prorated shares; Cancelled keep original vest date" },
                 { id: "E", value: "Cancellation vest date remains the same" },
                 { id: "F", value: "Performance Factor / Metric" }
@@ -63,8 +63,6 @@
             private readonly validationService: ValidationService,
             private readonly $uibModalInstance: ng.ui.bootstrap.IModalInstanceService,
             private readonly $scope: ng.IScope,
-            private readonly uiAlertsService: uic.UiAlertsService,
-            private readonly settingsUtilTermService: SettingsUtilTermService,
             prorationSettings: ProrationSettings
         ) {
             if (prorationSettings) {
@@ -114,6 +112,17 @@
 
             this.$uibModalInstance.close(payload);
         };
+
+        public validateIntegerField(fieldName: string): void {
+            const fieldCtrl = this.prorationForm[fieldName] as ng.INgModelController;
+            if (!fieldCtrl) return;
+
+            const value = fieldCtrl.$modelValue;
+            const isInteger = Number.isInteger(value);
+            const isPositive = value >= 0;
+
+            fieldCtrl.$setValidity("integer", isInteger && isPositive);
+        }
 
         /**
          * Method resets certain inputs when certain properties of the proration settings object change.
