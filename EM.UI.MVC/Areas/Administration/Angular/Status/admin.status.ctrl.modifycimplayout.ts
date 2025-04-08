@@ -207,7 +207,7 @@ namespace admin.status {
                     }
 
                     if (row.selectedMappingField.type === 'D') {
-                        const hasAdditionalFieldMapError = !this.dateFormats.some(x => x === row.format);
+                        const hasAdditionalFieldMapError = !row.format;
 
                         if (hasAdditionalFieldMapError) {
                             isValid = false;

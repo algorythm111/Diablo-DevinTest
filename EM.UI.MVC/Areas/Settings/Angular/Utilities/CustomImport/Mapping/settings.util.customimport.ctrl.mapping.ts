@@ -20,8 +20,6 @@
         existingFileTypes: CustomImportLayoutDescriptor[] = [];
         fileNameTemplate: string;
 
-        public maxHeight: number = 629; // initial maxHeight value for 1080p as default
-
         public static readonly $inject = [
             '$stateParams',
             'utilitiesMainSvc',
@@ -93,8 +91,6 @@
             this.fileName = this.$stateParams.fileName;
             this.customImportOperations = this.getCustomImportOperations();
             this.selectedOperationType = null;
-
-            this.calculateMaxHeight();
 
             this.init();
         }
@@ -200,12 +196,6 @@
         //#region Methods: Private
 
         private async init(): Promise<void> {
-            angular.element(window).on('resize', this.calculateMaxHeight);
-
-            this.$scope.$on('$destroy', () => {
-                angular.element(window).off('resize', this.calculateMaxHeight);
-            });
-
             this.$scope.$on("customImportMappingFormValidation", (event, data) => {
                 this.validationService.setFormDirty(this.$scope.customImportMappingForm);
             });
@@ -279,7 +269,7 @@
                     }
 
                     if (row.selectedMappingField.type === 'D') {
-                        const hasAdditionalFieldMapError = !this.dateFormats.some(x => x === row.format);
+                        const hasAdditionalFieldMapError = !row.format;
 
                         // Check if the form is dirty and set validity accordingly
                         if (hasAdditionalFieldMapError) {
@@ -426,17 +416,6 @@
             const regex = /^[^\\\/:*?"<>|]+\.[^\\\/:*?"<>|]+$/;
             const templateWithoutPlaceholders = this.fileNameTemplate.replace(/%[^%]+%/g, 'placeholder');
             return regex.test(templateWithoutPlaceholders);
-        }
-
-        private calculateMaxHeight = () => {
-            setTimeout(() => {
-                const windowHeight = window.innerHeight - 1;
-                const navbarHeight = (document.querySelector('nav.navbar') as any).offsetHeight + 1;
-                const staticHeaderViewContainerTopMargin = 150; // .static-header-view-container { margin-top: 150px; }
-                const margins = 30; // current page 15px top + 15px bottom margins
-                this.maxHeight = windowHeight - navbarHeight - staticHeaderViewContainerTopMargin - margins;
-                this.$scope.$apply();
-            }, 0);
         }
 
         //#endregion

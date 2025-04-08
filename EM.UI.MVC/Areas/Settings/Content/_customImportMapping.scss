@@ -1,6 +1,9 @@
-﻿.custom-import-mapping {
+﻿@import '../../../Content/Styles/Areas/navs';
+
+.custom-import-mapping {
     overflow: scroll;
     margin: 15px 0;
+    max-height: calc(100vh - $certent-main-nav-height - 150px - 31px); // .static-header-view-container margin-top: 150px, 31px - local margin
 
     .dropdown-menu {
         z-index: 4;
@@ -61,16 +64,6 @@
     .form-group {
         display: flex;
         align-items: center;
-
-        &.has-error {
-            .form-control {
-                color: #c7532f;
-
-                > option {
-                    color: #001737;
-                }
-            }
-        }
     }
 
     select.form-control {
