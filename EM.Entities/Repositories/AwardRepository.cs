@@ -2361,7 +2361,7 @@ namespace EM.Entities.Repositories
             var p17 = new OracleParameter("OutUpdateCnt", OracleDbType.Int32, 1);
 
             var parameters = new object[] { p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14, p15, p16, p17 };
-            p16.Direction = ParameterDirection.Output;
+            p17.Direction = ParameterDirection.Output;
             if (forfOverride.Id > 0) p1.Value = forfOverride.Id;
 
             int lookupCatId = (int)LookupCategory.ExperienceGroup;
