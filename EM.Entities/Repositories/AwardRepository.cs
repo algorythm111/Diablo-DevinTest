@@ -3072,7 +3072,7 @@ namespace EM.Entities.Repositories
                 && divEquivalents.DIVEQUIVPAYMENTID == divEquivalentPayment.DIVEQUIVPAYMENTID
                 && divEquivalents.EMS_RS_AWARD.COMPANYID == companyId
                 && divEquivalents.RSAWARDID == awardId
-                && divEquivalentPayment.DIVEQUIV != "S"
+                && divEquivalentPayment.DIVEQUIV == "A"
                 && divEquivalents.ISINPREVIEW == "N"
                 select new
                 {
@@ -11137,7 +11137,7 @@ namespace EM.Entities.Repositories
                                                                         in_userid => :in_userid);
                         end;";
 
-            context.Database.ExecuteSqlCommand(sql, parameters);
+            context.Database.ExecuteSqlCommand(sql, parameters);            
 
             if (awardType == AwardType.PSUH && isPerformanceHybridEnabled)
             {
@@ -11172,11 +11172,12 @@ namespace EM.Entities.Repositories
                         totalPerformanceFactor = 100;
 
                     var vestingScheduleIds = (from de in context.EMS_DIV_EQUIVALENTS
+                                              join dp in context.EMS_DIV_EQUIV_PAYMENTS
+                                              on de.DIVEQUIVPAYMENTID equals dp.DIVEQUIVPAYMENTID
                                               join rs in context.EMS_RS_AWARDS on de.RSAWARDID equals rs.RSAWARDID
                                               join seg in context.BS__EMS_VESTING_SCHED_SEGMENTS on de.VESTINGSCHEDULEID equals seg.VESTINGSCHEDULEID
-                                              where de.ISINPREVIEW == "N" && de.RSAWARDID == award.RSAWARDID
+                                              where de.ISINPREVIEW == "N" && de.RSAWARDID == award.RSAWARDID && dp.DIVEQUIV == "A"
                                               select seg.VESTINGSCHEDULEID).Distinct();
-
 
                     foreach (var id in vestingScheduleIds)
                     {
