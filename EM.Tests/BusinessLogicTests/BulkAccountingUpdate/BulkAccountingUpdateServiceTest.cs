@@ -341,7 +341,6 @@ namespace EM.Tests.BusinessLogicTests.BulkAccountingUpdate
             // Assert: Verify the results
             var fairValueOverride = result.First();
             Assert.NotNull(fairValueOverride);
-            Assert.Contains(result, r => r.VestDate == null == !enabled);
             Assert.Contains(result, r => r.MetricNumber == null == !enabled);
         }
 
