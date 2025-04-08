@@ -5419,7 +5419,7 @@ namespace EM.Entities.Repositories
 
                 //Update next grant number 
                 decimal number;
-                var isCompanyLevelGrantEnabled = context.BS__EMS_COMPANIES.Where(x => x.COMPANYID == model.CompanyId).FirstOrDefault().COMPLEVELGRANTNUMGENFLAG == "Y" ? true : false;
+                var isCompanyLevelGrantEnabled = context.BS__EMS_COMPANIES.Where(x => x.COMPANYID == companyId).FirstOrDefault().COMPLEVELGRANTNUMGENFLAG == "Y" ? true : false;
                 if (!isCompanyLevelGrantEnabled && decimal.TryParse(model.AwardNumber, out number))
                 {
                     var gnnEntity = context.BS__EMS_OPTION_GRANT_NEXT_NUMS.First(x => x.STOCKOPTIONPLANID == model.PlanId && x.OPTIONTYPECODE == "Plan");
@@ -6216,7 +6216,8 @@ namespace EM.Entities.Repositories
 
                 //Update next grant number 
                 decimal number;
-                if (decimal.TryParse(model.AwardNumber, out number))
+                var isCompanyLevelGrantEnabled = context.BS__EMS_COMPANIES.Where(x => x.COMPANYID == companyId).FirstOrDefault().COMPLEVELGRANTNUMGENFLAG == "Y" ? true : false;
+                if (!isCompanyLevelGrantEnabled && decimal.TryParse(model.AwardNumber, out number))
                 {
                     var gnnEntity = context.BS__EMS_OPTION_GRANT_NEXT_NUMS.First(x => x.STOCKOPTIONPLANID == model.PlanId && x.OPTIONTYPECODE == "Plan");
                     if (gnnEntity != null && number >= gnnEntity.NEXTNUMBER)
