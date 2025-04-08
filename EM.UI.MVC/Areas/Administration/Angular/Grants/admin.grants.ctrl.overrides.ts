@@ -610,6 +610,7 @@
                     filter: { type: 'select' },
                     minWidth: 150,
                     visible: this.isHybridAward(),
+                    cellTooltip: true,
                 },
                 {
                     field: 'performanceMetric.metric',
@@ -619,6 +620,7 @@
                     filter: { type: 'select' },
                     minWidth: 150,
                     visible: this.isHybridAward(),
+                    cellTooltip: true,
                 }
             ] as uiGrid.IColumnDef[];
         }
@@ -821,6 +823,7 @@
                     filter: { type: 'select' },
                     minWidth: 150,
                     visible: this.isHybridAward(),
+                    cellTooltip: true,
                 },
                 {
                     field: 'performanceMetric.metric',
@@ -830,6 +833,7 @@
                     filter: { type: 'select' },
                     minWidth: 150,
                     visible: this.isHybridAward(),
+                    cellTooltip: true,
                 }
             ] as uiGrid.IColumnDef[];
         }
@@ -910,6 +914,7 @@
                     filter: { type: 'select' },
                     minWidth: 150,
                     visible: this.isHybridAward(),
+                    cellTooltip: true,
                 },
                 {
                     field: 'performanceMetric.metric',
@@ -919,6 +924,7 @@
                     filter: { type: 'select' },
                     minWidth: 150,
                     visible: this.isHybridAward(),
+                    cellTooltip:true
                 },
                 {
                     field: 'accountingStandard',
