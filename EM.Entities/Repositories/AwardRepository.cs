@@ -9004,7 +9004,7 @@ namespace EM.Entities.Repositories
                 {
                     MetricNumber = (int)m.UNIQUEMETRICID,
                     MetricName = m.METRICNAME,
-                    Id = (int)m.SEGMENTMETRICID,
+                    Id = (int)m.UNIQUEMETRICID,
                     PerformanceScheduleId = m.PERFSCHEDULEID
                 })
                 .ToList();

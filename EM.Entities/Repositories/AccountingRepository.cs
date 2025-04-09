@@ -2406,7 +2406,7 @@ namespace EM.Entities.Repositories
                     Metric = x.METRIC,
                     PerfCycle = x.PERFSCHEDULEID,
                     PerfCycleName = context.EMS_PERF_SCHEDULES.Where(sc => sc.PERFSCHEDULEID == x.PERFSCHEDULEID).FirstOrDefault().SCHEDULENAME,
-                    MetricName = context.EMS_PERF_SEGMENT_METRICS.Where(m => m.SEGMENTMETRICID == x.METRIC).Select(m => m.UNIQUEMETRICID + "-" + m.METRICNAME).FirstOrDefault(),
+                    MetricName = context.EMS_PERF_SEGMENT_METRICS.Where(m => m.UNIQUEMETRICID == x.METRIC && x.PERFSCHEDULEID == m.PERFSCHEDULEID).Select(m => m.UNIQUEMETRICID + "-" + m.METRICNAME).FirstOrDefault(),
                     ParticipantAttributes = context.EMS_EVF_EQUITYHOLDER_ATTRIBUTE_MAPPING
                         .Where(y => y.EXPECTEDVESTFACTORID == x.EXPECTEDVESTFACTORID)
                         .Join(context.EMS_EQUITYHOLDER_ATTRIBUTE,
@@ -2579,7 +2579,7 @@ namespace EM.Entities.Repositories
 
                 var metricIds = context.EMS_PERF_SEGMENT_METRICS
                     .Where(m => perfCycleIds.Contains(m.PERFSCHEDULEID) && (m.UNIQUEMETRICID + "-" + m.METRICNAME).ToLower().Contains(searchItem))
-                    .Select(m => m.SEGMENTMETRICID)
+                    .Select(m => m.UNIQUEMETRICID)
                     .ToList();
 
                 predicate = predicate.And(x => metricIds.Contains(x.METRIC ?? 0));
@@ -2864,7 +2864,7 @@ namespace EM.Entities.Repositories
                         Metric = x.METRIC,
                         PerfCycle = x.PERFSCHEDULEID,
                         PerfCycleName = context.EMS_PERF_SCHEDULES.Where(sc => sc.PERFSCHEDULEID == x.PERFSCHEDULEID).FirstOrDefault().SCHEDULENAME,
-                        MetricName = context.EMS_PERF_SEGMENT_METRICS.Where(m => m.SEGMENTMETRICID == x.METRIC).Select(m => m.UNIQUEMETRICID + "-" + m.METRICNAME).FirstOrDefault(),
+                        MetricName = context.EMS_PERF_SEGMENT_METRICS.Where(m => m.UNIQUEMETRICID == x.METRIC && x.PERFSCHEDULEID == m.PERFSCHEDULEID).Select(m => m.UNIQUEMETRICID + "-" + m.METRICNAME).FirstOrDefault(),
                         ParticipantAttributes = context.EMS_EPF_EQUITYHOLDER_ATTRIBUTE_MAPPING
                         .Where(y => y.PERFORMANCEFACTORID == x.PERFORMANCEFACTORID)
                         .Join(context.EMS_EQUITYHOLDER_ATTRIBUTE,

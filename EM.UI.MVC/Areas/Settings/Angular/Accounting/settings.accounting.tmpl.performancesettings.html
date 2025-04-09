@@ -236,7 +236,7 @@
                                     <div class="form form-group">
                                         <label class="control-label" for="metricNumber">METRIC</label>
                                         <select ng-model="ctrl.evf.metricId" class="form-control input-sm" id="metricId" name="metricId" ng-change="forms.evfForm.metricId.$setDirty()"
-                                                ng-options="m.id as m.metricNumber+' - '+m.metricName for m in ctrl.metrices track by m.id"
+                                                ng-options="m.metricNumber as m.metricNumber+' - '+m.metricName for m in ctrl.metrices track by m.id"
                                                 ng-disabled="ctrl.metrices.length == 0">
                                             <option value=""></option>
                                         </select>
@@ -394,7 +394,7 @@
                                         <div class="form form-group">
                                             <label class="control-label" for="metricNumber">METRIC</label>
                                             <select ng-model="ctrl.epf.metricId" class="form-control input-sm" id="metricId" name="metricId" ng-change="forms.epfForm.metricId.$setDirty()"
-                                                    ng-options="m.id as m.metricNumber+' - '+m.metricName for m in ctrl.metrices track by m.id"
+                                                    ng-options="m.metricNumber as m.metricNumber+' - '+m.metricName for m in ctrl.metrices track by m.id"
                                                     ng-disabled="ctrl.metrices.length == 0">
                                                 <option value=""></option>
                                             </select>
