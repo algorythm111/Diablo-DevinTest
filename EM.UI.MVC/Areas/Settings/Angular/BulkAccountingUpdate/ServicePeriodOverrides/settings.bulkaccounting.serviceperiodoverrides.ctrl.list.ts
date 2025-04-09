@@ -91,9 +91,9 @@ namespace settings.bulkAccountingUpdate {
                 }
             }).result.then((result) => {
                 this.uiAlertService.clearAlerts();
-                if (result == 'saved') {
+                if (result === 'added' || result === 'updated') {
                     this.callingDataSourcePromiseFunction(this.bulkAccountingService.getServicePeriodOverrides(this.$sessionStorage.grantIds));
-                    this.uiAlertService.success("Bulk Update Successful.")
+                    this.uiAlertService.success(`Service Period Overrides has been ${result}  successfully`)
                 } else {
                     for (let warn of result.split('|')) {
                         this.uiAlertService.addWarning(warn);
@@ -109,7 +109,7 @@ namespace settings.bulkAccountingUpdate {
                 const deleteServicePeriodOverridesPromise = this.bulkAccountingService.deleteServicePeriodOverridesPromise(overrideIdsToDelete);
                 deleteServicePeriodOverridesPromise.then((deleteServicePeriodResult) => {
                     if (deleteServicePeriodResult.successful) {
-                        this.uiAlertService.success("Service Period Overrides deleted successfully");
+                        this.uiAlertService.success("Service Period Overrides has been deleted successfully");
                         this.callingDataSourcePromiseFunction(this.bulkAccountingService.getServicePeriodOverrides(this.$sessionStorage.grantIds));
                     }
                 }).catch((deleteServicePeriodError) => {

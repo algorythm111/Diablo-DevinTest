@@ -92,7 +92,7 @@ namespace settings.bulkAccountingUpdate {
                 const deleteFairValueOverrides = this.bulkAccountingService.deleteFairValueOverrides(overrideIdsToDelete);
                 deleteFairValueOverrides.then((deleteFairValueResult) => {
                     if (deleteFairValueResult.successful) {
-                        this.uiAlertsService.success("Fair Value Overrides deleted successfully");
+                        this.uiAlertsService.success("Fair Value Overrides has been deleted successfully");
                         this.callingDataSourcePromiseFunction(this.bulkAccountingService.getFairValueOverrides(this.$sessionStorage.grantIds));
                     }
                 }).catch((deleteFairValueError) => {
@@ -127,9 +127,9 @@ namespace settings.bulkAccountingUpdate {
                         }))
                 }
             }).result.then((result) => {
-                if (result == 'saved') {
+                if (result === 'added' || result === 'updated') {
                     this.callingDataSourcePromiseFunction(this.bulkAccountingService.getFairValueOverrides(this.$sessionStorage.grantIds));
-                    this.uiAlertsService.success("Bulk Update Successful.")
+                    this.uiAlertsService.success(`Fair Value Overrides has been ${result} successfully`);
                 } else {
                     for (let warn of result.split('|')) {
                         this.uiAlertsService.addWarning(warn);

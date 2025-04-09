@@ -142,7 +142,7 @@ namespace settings.bulkAccountingUpdate {
                 this.uiAlertsService.clearAlerts();
                 if (result === 'saved') {
                     this.callingDataSourcePromiseFunction(this.bulkAccountingService.getForfeitureRateOverride(this.$sessionStorage.grantIds));
-                    this.uiAlertsService.success("Forfeiture Rate Overrides updated successfully");
+                    this.uiAlertsService.success("Forfeiture Rate Overrides has been updated successfully");
                 }
                 else {
                     for (let warn of result.split('|')) {
@@ -170,7 +170,7 @@ namespace settings.bulkAccountingUpdate {
             }).result.then((result) => {
                 if (result === 'saved') {
                     this.callingDataSourcePromiseFunction(this.bulkAccountingService.getForfeitureRateOverride(this.$sessionStorage.grantIds));
-                    this.uiAlertsService.success("Forfeiture Rate Overrides added successfully");
+                    this.uiAlertsService.success("Forfeiture Rate Overrides has been added successfully");
                 }
                 else {
                     for (let warn of result.split('|')) {
@@ -187,7 +187,7 @@ namespace settings.bulkAccountingUpdate {
                 const deleteForfeitureRateOverridesPromise = this.bulkAccountingService.deleteForfeitureRateOverridesPromise(overrideIdsToDelete);
                 deleteForfeitureRateOverridesPromise.then((deleteForfeitureRateResult) => {
                     if (deleteForfeitureRateResult.successful) {
-                        this.uiAlertsService.success("Forfeiture Rate Overrides deleted successfully.");
+                        this.uiAlertsService.success("Forfeiture Rate Overrides has been deleted successfully.");
                         this.callingDataSourcePromiseFunction(this.bulkAccountingService.getForfeitureRateOverride(this.$sessionStorage.grantIds));
                     }
                 }).catch((deleteForfeitureRateError) => {
