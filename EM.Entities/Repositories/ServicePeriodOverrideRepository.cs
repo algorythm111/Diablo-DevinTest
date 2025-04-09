@@ -127,7 +127,7 @@ namespace EM.Entities.Repositories
                     return servicePeriod;
                 })
                 .Where(e => e != null)
-                .ToList(); // optional if you want to force execution or reuse updatedEntities
+                .ToList(); 
 
             var result = new SaveResult();
             result.RecordsChanged += await context.SaveChangesAsync();
