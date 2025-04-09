@@ -2571,35 +2571,18 @@ namespace EM.Entities.Repositories
             if (filters.ContainsKey("metricName") && filters["metricName"].Count > 0)
             {
                 var searchItem = filters["metricName"].FirstOrDefault()?.ToLower();
-                if (!string.IsNullOrWhiteSpace(searchItem))
-                {
-                    List<decimal> metricIds = new List<decimal>();
-                    if (searchItem.Contains("-"))
-                    {
-                        var parts = searchItem.Split(new[] { '-' }, 2, StringSplitOptions.RemoveEmptyEntries);
-                        var metricNumberSearch = parts[0]?.Trim();
-                        var metricNameSearch = parts.Length > 1 ? parts[1]?.Trim() : null;
 
-                        metricIds = context.EMS_PERF_SEGMENT_METRICS
-                            .Where(m =>
-                                (
-                                    (metricNumberSearch == null || m.UNIQUEMETRICID.ToString().ToLower().Contains(metricNumberSearch)) &&
-                                    (metricNameSearch == null || m.METRICNAME.ToLower().Contains(metricNameSearch))
-                                )
-                            )
-                            .Select(m => m.SEGMENTMETRICID)
-                            .ToList();
-                    }
-                    else
-                    {
-                        metricIds = context.EMS_PERF_SEGMENT_METRICS
-                           .Where(m => ( m.UNIQUEMETRICID.ToString().ToLower().Contains(searchItem)) || m.METRICNAME.ToLower().Contains(searchItem))
-                           .Select(m => m.SEGMENTMETRICID)
-                           .ToList();
-                    }
+                var perfCycleIds = context.EMS_PERF_SCHEDULES
+                    .Where(sc => sc.COMPANYID == companyId && sc.APPLYTOHYBRIDMODEL == "Y")
+                    .Select(sc => sc.PERFSCHEDULEID)
+                    .ToList();
 
-                    predicate = predicate.And(x => metricIds.Contains(x.METRIC ?? 0));
-                }
+                var metricIds = context.EMS_PERF_SEGMENT_METRICS
+                    .Where(m => perfCycleIds.Contains(m.PERFSCHEDULEID) && (m.UNIQUEMETRICID + "-" + m.METRICNAME).ToLower().Contains(searchItem))
+                    .Select(m => m.SEGMENTMETRICID)
+                    .ToList();
+
+                predicate = predicate.And(x => metricIds.Contains(x.METRIC ?? 0));
             }
 
             return predicate;
@@ -3045,35 +3028,18 @@ namespace EM.Entities.Repositories
             if (filters.ContainsKey("metricName") && filters["metricName"].Count > 0)
             {
                 var searchItem = filters["metricName"].FirstOrDefault()?.ToLower();
-                if (!string.IsNullOrWhiteSpace(searchItem))
-                {
-                    List<decimal> metricIds = new List<decimal>();
-                    if (searchItem.Contains("-"))
-                    {
-                        var parts = searchItem.Split(new[] { '-' }, 2, StringSplitOptions.RemoveEmptyEntries);
-                        var metricNumberSearch = parts[0]?.Trim();
-                        var metricNameSearch = parts.Length > 1 ? parts[1]?.Trim() : null;
 
-                        metricIds = context.EMS_PERF_SEGMENT_METRICS
-                            .Where(m =>
-                                (
-                                    (metricNumberSearch == null || m.UNIQUEMETRICID.ToString().ToLower().Contains(metricNumberSearch)) &&
-                                    (metricNameSearch == null || m.METRICNAME.ToLower().Contains(metricNameSearch))
-                                )
-                            )
-                            .Select(m => m.SEGMENTMETRICID)
-                            .ToList();
-                    }
-                    else
-                    {
-                        metricIds = context.EMS_PERF_SEGMENT_METRICS
-                           .Where(m => (m.UNIQUEMETRICID.ToString().ToLower().Contains(searchItem)) || m.METRICNAME.ToLower().Contains(searchItem))
-                           .Select(m => m.SEGMENTMETRICID)
-                           .ToList();
-                    }
+                var perfCycleIds = context.EMS_PERF_SCHEDULES
+                    .Where(sc => sc.COMPANYID == companyId && sc.APPLYTOHYBRIDMODEL == "Y")
+                    .Select(sc => sc.PERFSCHEDULEID)
+                    .ToList();
 
-                    predicate = predicate.And(x => metricIds.Contains(x.METRIC ?? 0));
-                }
+                var metricIds = context.EMS_PERF_SEGMENT_METRICS
+                    .Where(m => perfCycleIds.Contains(m.PERFSCHEDULEID) && (m.UNIQUEMETRICID + "-" + m.METRICNAME).ToLower().Contains(searchItem))
+                    .Select(m => m.SEGMENTMETRICID)
+                    .ToList();
+
+                predicate = predicate.And(x => metricIds.Contains(x.METRIC ?? 0));
             }
 
             return predicate;

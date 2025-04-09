@@ -265,7 +265,7 @@
                         "</select>" +
                         "</form>" +
                         "</div>", 
-                    editDropdownOptionsFunction: vm.getPerfCyclesForEdit, enableSorting: false, enableFiltering: false,
+                    editDropdownOptionsFunction: vm.getPerfCyclesForEdit, enableSorting: true, enableFiltering: true,
                     cellTooltip: function (row, col) {
                         return row.entity.perfCycleName || '';
                     }
@@ -281,7 +281,7 @@
                         "</select>" +
                         "</form>" +
                         "</div>", 
-                    editDropdownOptionsFunction: vm.getMetricesForEdit, enableSorting: false, enableFiltering: false,
+                    editDropdownOptionsFunction: vm.getMetricesForEdit, enableSorting: false, enableFiltering: true,
                     cellTooltip: function (row, col) {
                         return row.entity.metricName || '';
                     }
