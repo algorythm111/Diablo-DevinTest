@@ -36,7 +36,7 @@ namespace settings.bulkAccountingUpdate {
                 displayName: 'Update',
                 action: () => this.openModal("Update"),
                 safeForReadOnly: true,
-                disabled: () => this.selectedRows.length === 0
+                disabled: () => !this.selectedRows.some(row => row.overrideId)
             },
             {
                 displayName: 'Add New Override',

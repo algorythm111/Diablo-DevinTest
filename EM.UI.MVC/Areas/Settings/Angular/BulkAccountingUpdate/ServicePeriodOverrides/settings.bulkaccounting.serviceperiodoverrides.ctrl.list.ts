@@ -19,30 +19,12 @@ namespace settings.bulkAccountingUpdate {
 
         ) {
             this.datasourcepromise = this.bulkAccountingService.getServicePeriodOverrides($sessionStorage.grantIds);
-            this.watchActionList();
             this.isPerformanceHybridModelEnabled = this.bulkAccountingService.isPerformanceHybridEnabled;
             this.initializeColumnDefs();
         }
 
         public setCallingDataSourcePromiseFunction(directiveFn: Function) {
             this.callingDataSourcePromiseFunction = directiveFn;
-        }
-
-        private watchActionList() {
-            this.$scope.$watch(
-                () => this.selectedRows,
-                (newVal) => {
-                    this.actionList.forEach((item) => {
-                        if (item.displayName.toUpperCase() === "UPDATE" || item.displayName.toUpperCase() === "ADD NEW OVERRIDE") {
-                            item.disabled = !newVal || newVal.length === 0;
-                        }
-                        if (item.displayName.toUpperCase() === "DELETE") {
-                            item.disabled = !newVal.some(row => row.overrideId);
-                        }
-                    });
-                },
-                true
-            );
         }
 
         pageName = "Service Period Overrides";
@@ -52,19 +34,19 @@ namespace settings.bulkAccountingUpdate {
                 displayName: 'Update',
                 action: () => this.updateAction('Update'),
                 safeForReadOnly: true,
-                disabled: true
+                disabled: () => !this.selectedRows.some(row => row.overrideId)
             },
             {
                 displayName: 'Add New Override',
                 action: () => this.updateAction('New'),
                 safeForReadOnly: true,
-                disabled: true
+                disabled: () => this.selectedRows.length === 0
             },
             {
                 displayName: 'Delete',
                 action: () => this.deleteServicePeriodOverride(),
                 safeForReadOnly: true,
-                disabled: true
+                disabled: () => !this.selectedRows.some(row => row.overrideId)
             },
         ];
 
