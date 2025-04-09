@@ -304,7 +304,7 @@
             this.$uibModal.open({
                 templateUrl: this.confirmUploadModal,
                 controller: 'settingsUtilParticpantAttributeControllerDir',
-                size: 'md',
+                size: 'lg',
                 controllerAs: 'ctrl',
                 resolve:
                 {
