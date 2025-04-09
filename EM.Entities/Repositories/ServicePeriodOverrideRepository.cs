@@ -158,10 +158,10 @@ namespace EM.Entities.Repositories
             var queryResult = context.Database.SqlQuery<DateTime>(commandText,
                 new[]
                 {
-                    new OracleParameter(grantIdParameter, grantId),
-                    new OracleParameter(awardTypeParameter, awardType),
-                    new OracleParameter(asOfDateParameter, asOfDate.Value),
-                    new OracleParameter(endDateParameter, endDate)
+                    new OracleParameter(grantIdParameter, OracleDbType.Decimal) { Value = grantId },
+                    new OracleParameter(awardTypeParameter, OracleDbType.Varchar2) { Value = awardType },
+                    new OracleParameter(asOfDateParameter, OracleDbType.Date) { Value = asOfDate.Value },
+                    new OracleParameter(endDateParameter, OracleDbType.Date) { Value = endDate }
                 });
 
             return queryResult.FirstOrDefault();

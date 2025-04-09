@@ -144,34 +144,34 @@
         };
 
         isUpdateFormValid = function () {
-            const ns = this.newServicePeriod;
+            const newServicePeriod = this.newServicePeriod;
 
             const hasAnyDate =
-                ns.asOfDate != null || ns.vestingDate != null ||
-                ns.servicePeriodBeginDate != null || ns.servicePeriodEndDate != null;
+                newServicePeriod.asOfDate != null || newServicePeriod.vestingDate != null ||
+                newServicePeriod.servicePeriodBeginDate != null || newServicePeriod.servicePeriodEndDate != null;
 
-            const isRangeValid = ns.servicePeriodBeginDate != null && ns.servicePeriodEndDate != null
-                ? ns.servicePeriodBeginDate <= ns.servicePeriodEndDate
+            const isRangeValid = newServicePeriod.servicePeriodBeginDate != null && newServicePeriod.servicePeriodEndDate != null
+                ? newServicePeriod.servicePeriodBeginDate <= newServicePeriod.servicePeriodEndDate
                 : true;
 
             return hasAnyDate && isRangeValid;
         };
 
         isNewFormValid = function () {
-            const ns = this.newServicePeriod;
+            const newServicePeriod = this.newServicePeriod;
 
             const hasValidDates = ns.recognizeUnamortizedExpenseStraightline
-                ? ns.asOfDate != null && ns.servicePeriodEndDate != null
-                : ns.asOfDate != null && ns.servicePeriodBeginDate != null && ns.servicePeriodEndDate != null;
+                ? newServicePeriod.asOfDate != null && newServicePeriod.servicePeriodEndDate != null
+                : newServicePeriod.asOfDate != null && newServicePeriod.servicePeriodBeginDate != null && newServicePeriod.servicePeriodEndDate != null;
 
             if (!hasValidDates) return false;
 
-            if (ns.vestingDate != null && ns.asOfDate > ns.vestingDate) {
+            if (newServicePeriod.vestingDate != null && newServicePeriod.asOfDate > newServicePeriod.vestingDate) {
                 return false;
             }
 
-            if (!ns.recognizeUnamortizedExpenseStraightline &&
-                ns.servicePeriodBeginDate > ns.servicePeriodEndDate) {
+            if (!newServicePeriod.recognizeUnamortizedExpenseStraightline &&
+                newServicePeriod.servicePeriodBeginDate > newServicePeriod.servicePeriodEndDate) {
                 return false;
             }
 
