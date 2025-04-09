@@ -17,7 +17,6 @@ namespace settings.bulkAccountingUpdate {
             private readonly uiAlertsService: uic.UiAlertsService,
             private readonly $confirm: IConfirmFactory
         ) {
-            this.watchActionList();
             this.datasourcepromise = this.bulkAccountingService.getForfeitureRateOverride(this.$sessionStorage.grantIds);
         }
 
@@ -104,13 +103,13 @@ namespace settings.bulkAccountingUpdate {
                 displayName: 'Update',
                 action: () => this.openUpdateModal(),
                 safeForReadOnly: true,
-                disabled: true
+                disabled: () => !this.selectedRows.some(row => row.forfeitureRateId)
             },
             {
                 displayName: 'Add New Override',
                 action: () => this.openAddNewModal(),
                 safeForReadOnly: true,
-                disabled: true
+                disabled: () => this.selectedRows.length === 0
             },
             {
                 displayName: 'Delete',
@@ -119,20 +118,6 @@ namespace settings.bulkAccountingUpdate {
                 disabled: () => !this.selectedRows.some(row => row.forfeitureRateId)
             }
         ];
-
-        private watchActionList() {
-            this.$scope.$watch(
-                () => this.selectedRows,
-                (newVal) => {
-                    this.actionList.forEach((item) => {
-                        if (item.displayName === "UPDATE" || item.displayName === "ADD NEW OVERRIDE") {
-                            item.disabled = !newVal || newVal.length === 0;
-                        }
-                    });
-                },
-                true
-            );
-        }
 
         private openUpdateModal(): void {
             this.$uibModal.open({

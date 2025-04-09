@@ -28,7 +28,6 @@
             this.storage = $sessionStorage;
             this.initializeWindowUnload();
             this.datasourcepromise = this.bulkAccountingService.getExpenseOverrides(this.storage.grantIds);
-            this.watchActionList();
         }
         pageName = "Expense Overrides";
         columnDefs: uic.UiGridColumnDef[] = [
@@ -44,41 +43,24 @@
 
         ];
 
-        private watchActionList() {
-            this.$scope.$watch(
-                () => this.selectedRows,
-                (newVal) => {
-                    this.actionList.forEach((item) => {
-                        if (item.displayName === "UPDATE" || item.displayName === "ADD NEW OVERRIDE") {
-                            item.disabled = !newVal || newVal.length === 0;
-                        }
-                        if (item.displayName === "DELETE") {
-                            item.disabled = !newVal.some(row => row.asOfDate);
-                        }
-                    });
-                },
-                true
-            );
-        }
-
         actionList: Readonly<uic.types.ICallbackAction[]> = [
             {
                 displayName: 'Update',
                 action: () => this.openModal("Update"),
                 safeForReadOnly: true,
-                disabled: true
+                disabled: () => !this.selectedRows.some(row => row.asOfDate)
             },
             {
                 displayName: 'Add New Override',
                 action: () => this.openModal("Add"),
                 safeForReadOnly: true,
-                disabled: true
+                disabled: () => this.selectedRows.length === 0
             },
             {
                 displayName: 'Delete',
                 action: () => this.deleteExpenseOverride(),
                 safeForReadOnly: true,
-                disabled: true
+                disabled: () => !this.selectedRows.some(row => row.asOfDate)
             },
         ];
 
