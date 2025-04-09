@@ -1,8 +1,8 @@
-﻿using System;
-using System.Net.Http;
+﻿using Datadog.Trace.Annotations;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.Utilities.Extensions;
-using Datadog.Trace.Annotations;
+using System;
+using System.Net.Http;
 
 namespace EM.Services.Security
 {
@@ -55,6 +55,10 @@ namespace EM.Services.Security
                 if (companyId > 0 && userId > 0)
                 {
                     accessRestrictionResult = _fieldLevelRestrictionMaskingRepository.CanAccessUrl(companyId, userId, incomingRoute, request.Method).Result;
+                }
+                else if (companyId == 0)
+                {
+                    accessRestrictionResult = true;
                 }
 
                 // security level 1 is READ-ONLY
