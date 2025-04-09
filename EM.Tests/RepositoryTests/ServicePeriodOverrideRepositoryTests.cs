@@ -316,9 +316,9 @@ namespace EM.Tests.RepositoryTests
             deleteServicePeriodOverrideResult.Errors.Count.Should().Be(0);
         }
 
-        private static ServicePeriodOverrideRepository CreateSubjectUnderTest(IOracleContext oracleContext = null, IFeatureRepository featureRepository = null/*, IOracleFunctions oracleFunctions = null*/)
+        private static ServicePeriodOverrideRepository CreateSubjectUnderTest(IOracleContext oracleContext = null, IFeatureRepository featureRepository = null)
         {
-            return new ServicePeriodOverrideRepository(oracleContext, featureRepository/*, oracleFunctions*/);
+            return new ServicePeriodOverrideRepository(oracleContext, featureRepository);
         }
     }
 }

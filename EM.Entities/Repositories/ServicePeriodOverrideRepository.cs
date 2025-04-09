@@ -16,8 +16,6 @@ using System.Linq;
 using System.Threading.Tasks;
 using EM.Entities.Helpers;
 using EM.BusinessLogic.Awards.Helpers;
-using EM.Entities.Plans;
-using System.Linq.Expressions;
 using Oracle.ManagedDataAccess.Client;
 
 namespace EM.Entities.Repositories
@@ -55,7 +53,8 @@ namespace EM.Entities.Repositories
             var isPerformanceHybridModelFeatureEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.PerformanceHybridModel, companyId).Enabled;
 
             var predicate = PredicateBuilder.True<EMS_SERVICE_PERIOD_OVERRIDE>();
-            predicate = predicate.And(servicePeriodOverrides => grantIds.Contains((long)servicePeriodOverrides.AWARDID) && asOfDates.Contains(servicePeriodOverrides.ASOFDATE));
+            predicate = predicate.And(servicePeriodOverrides => grantIds.Contains((long)servicePeriodOverrides.AWARDID));
+            predicate = predicate.And(servicePeriodOverrides => asOfDates.Contains(servicePeriodOverrides.ASOFDATE));
             if(isPerformanceHybridModelFeatureEnabled)
             {
                 predicate = predicate.And(servicePeriodOverrides => vestingDates.Contains(servicePeriodOverrides.VestingDate));
