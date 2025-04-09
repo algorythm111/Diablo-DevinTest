@@ -56,7 +56,7 @@ namespace EM.Services.Security
                 {
                     accessRestrictionResult = _fieldLevelRestrictionMaskingRepository.CanAccessUrl(companyId, userId, incomingRoute, request.Method).Result;
                 }
-                else if (companyId == 0)
+                else if (companyId <= 0)
                 {
                     accessRestrictionResult = true;
                 }
