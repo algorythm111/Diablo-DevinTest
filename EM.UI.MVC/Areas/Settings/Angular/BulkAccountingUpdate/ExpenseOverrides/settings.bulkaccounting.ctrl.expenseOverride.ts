@@ -88,7 +88,7 @@
                 const deleteExpenseOverridePromise = this.bulkAccountingService.deleteExpenseOverrides(expenseOverridesToDelete);
                 deleteExpenseOverridePromise.then((result) => {
                     if (result.successful) {
-                        this.uiAlertsService.success("Expense Overrides deleted successfully");
+                        this.uiAlertsService.success("Expense Overrides has been deleted successfully");
                         this.callingDataSourcePromiseFunction(this.bulkAccountingService.getExpenseOverrides(this.storage.grantIds));
                     }
                 }).catch((err) => {
@@ -120,7 +120,7 @@
             }).result.then((result) => {
                 if (result === 'added' || result === 'updated') {
                     this.callingDataSourcePromiseFunction(this.bulkAccountingService.getExpenseOverrides(this.storage.grantIds));
-                    this.uiAlertsService.success(`Expense Overrides ${result} successfully`);
+                    this.uiAlertsService.success(`Expense Overrides has been ${result} successfully`);
                 }
                 else if (result === 'error') {
                     this.uiAlertsService.danger("Expense override not updated");

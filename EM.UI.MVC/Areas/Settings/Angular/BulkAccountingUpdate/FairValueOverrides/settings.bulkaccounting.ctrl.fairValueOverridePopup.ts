@@ -9,7 +9,7 @@
             "action"
         ];
         private readonly pageName: string = '';
-        public newFairValueOverride: IFairValueOverride; 
+        public newFairValueOverride: IFairValueOverride;
         public isLoading: boolean = false;
         public FormValid: boolean = false;
         public isNew: boolean = false;
@@ -57,8 +57,8 @@
                 riskFreeInterestRate: null,
                 dividendYield: null,
                 accountingStandard: accountingStandard,
-                };
-            }
+            };
+        }
 
         isFormValid = () => {
             if (this.action === "Add") {
@@ -136,7 +136,7 @@
 
         addFairValueOverrides = (fairValueOverrides) => {
             this.bulkAccountingService.addFairValueOverrides(fairValueOverrides)
-                .then(this.handleSuccess)
+                .then(createFairValueOverrideResult => this.handleSuccess(createFairValueOverrideResult, "added"))
                 .catch(this.handleError)
                 .finally(() => this.isLoading = false);
         }
@@ -144,7 +144,7 @@
         processFairValueOverrideUpdate = () => {
             let fairValueOverridesToUpdate = this.updateFairValueOverrides();
             this.bulkAccountingService.updateFairValueOverrides(fairValueOverridesToUpdate)
-                .then(this.handleSuccess)
+                .then(updateFairValueOverrideResult => this.handleSuccess(updateFairValueOverrideResult, "updated"))
                 .catch(this.handleError)
                 .finally(() => this.isLoading = false);
         }
@@ -159,17 +159,18 @@
             });
         }
 
-        handleSuccess = (res) => {
+        handleSuccess = (res, message) => {
+
             if (res.successful) {
                 this.newFairValueOverride = this.getNewFairValueOverride();
-                this.$uibModalInstance.close('saved');
+                this.$uibModalInstance.close(message);
             }
         }
 
         handleError = (ex) => {
             const errors = ex.data.errors.filter((item, index) => ex.data.errors.indexOf(item) === index).join('|');
             this.$uibModalInstance.close(errors);
-        } 
+        }
 
     }
     angular.module("settings.bulkAccountingUpdate")

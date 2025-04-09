@@ -12,8 +12,8 @@
         private readonly storage: ngStorage.StorageService;
         selectedGrantIds: any[];
         private readonly pageName: string = '';
-        public newServicePeriod = this.getNewServicePeriod(); 
-        addNewServicePeriodForm: any; 
+        public newServicePeriod = this.getNewServicePeriod();
+        addNewServicePeriodForm: any;
         FormValid: boolean = false;
         isLoading: boolean = false;
         isNew: boolean = false;
@@ -63,7 +63,7 @@
             this.isLoading = true;
             const servicePeriodOverrides = this.updateServicePeriodOverride();
             this.bulkAccountingService.updateServicePeriodOverrides(servicePeriodOverrides)
-                .then(this.handleSuccess)
+                .then(updateServicePeriodOverride => this.handleSuccess(updateServicePeriodOverride, "updated"))
                 .catch(this.handleError)
                 .finally(() => this.isLoading = false);
         }
@@ -99,8 +99,8 @@
                     unamortizedExpense: this.newServicePeriod.recognizeUnamortizedExpenseStraightline
                         ?? selectedGrant.unamortizedExpense
                 }),
-                isPerformanceHybridModel : this.isPerformanceEnabled,
-                overrideId : selectedGrant.overrideId
+                isPerformanceHybridModel: this.isPerformanceEnabled,
+                overrideId: selectedGrant.overrideId
             })).filter(g => g.overrideId != null);
         }
 
@@ -116,22 +116,22 @@
 
         createServicePeriodOverrides = (servicePeriodOverrides) => {
             this.bulkAccountingService.createServicePeriodOverrides(servicePeriodOverrides)
-                .then(this.handleSuccess)
+                .then(createServicePeriodOverride => this.handleSuccess(createServicePeriodOverride,"added"))
                 .catch(this.handleError)
                 .finally(() => this.isLoading = false);
         }
 
-        handleSuccess = (res) => {
+        handleSuccess = (res, message) => {
             if (res.successful) {
                 this.newServicePeriod = this.getNewServicePeriod();
-                this.$uibModalInstance.close('saved');
+                this.$uibModalInstance.close(message);
             }
         }
 
         handleError = (ex) => {
             const errors = ex.data.errors.filter((item, index) => ex.data.errors.indexOf(item) === index).join('|');
             this.$uibModalInstance.close(errors);
-        } 
+        }
 
         isFormValid = function () {
             if (this.action === "Update") {
