@@ -160,7 +160,7 @@
         isNewFormValid = function () {
             const newServicePeriod = this.newServicePeriod;
 
-            const hasValidDates = ns.recognizeUnamortizedExpenseStraightline
+            const hasValidDates = newServicePeriod.recognizeUnamortizedExpenseStraightline
                 ? newServicePeriod.asOfDate != null && newServicePeriod.servicePeriodEndDate != null
                 : newServicePeriod.asOfDate != null && newServicePeriod.servicePeriodBeginDate != null && newServicePeriod.servicePeriodEndDate != null;
 
