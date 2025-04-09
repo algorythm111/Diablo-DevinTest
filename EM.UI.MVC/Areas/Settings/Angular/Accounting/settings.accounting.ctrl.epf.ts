@@ -3,7 +3,7 @@
 
     angular.module('settings.accounting').controller('settingsAcctExpectedPerformanceFactorController', controllerFn);
 
-    controllerFn.$inject = ["accountingSvc", "accountingGatewaySvc", "uiAlertsService", "$uibModal", "$q", "$scope", "validationService", "deleteService", "$localStorage", "uiGridConstants", "$timeout", "$confirm"];
+    controllerFn.$inject = ["accountingSvc", "accountingGatewaySvc", "uiAlertsService", "$uibModal", "$q", "$scope", "validationService", "deleteService", "$localStorage", "uiGridEditConstants", "uiGridConstants", "$timeout", "$confirm"];
 
     function controllerFn(
         accountingSvc,
@@ -15,6 +15,7 @@
         validationService,
         deleteService,
         $localStorage,
+        uiGridEditConstants: any,
         uiGridConstants,
         $timeout: ng.ITimeoutService,
         $confirm: IConfirmFactory,

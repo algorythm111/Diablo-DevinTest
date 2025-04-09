@@ -271,7 +271,7 @@
 
         // Expected Performance Factor
         me.getExpectedPerformanceFactorsListPromise = function (pageSize, pageNum, filters, sort) {
-            var getExpectedPerformanceFactorsListPromise = gatewaySvc.createResource('/EM/api/accounting/expectedperformancefactors', { page: pageNum, pageSize: pageSize, filters: filters, sort: sort });
+            var getExpectedPerformanceFactorsListPromise = gatewaySvc.createResourceWithParams('/EM/api/accounting/expectedperformancefactors', { page: pageNum, pageSize: pageSize, filters: filters, sort: sort });
             var deferredValue = $q.defer();
             var actualPromise = getExpectedPerformanceFactorsListPromise.query().$promise;
             actualPromise.then(function (result) {
