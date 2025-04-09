@@ -33,7 +33,7 @@
                     <td ng-if="ctrl.participantAttrPopUpEditMode" class="col-sm-6">
                         <multiselect id="value"
                                      name="value"
-                                     class="multiselect company-rule-table"
+                                     class="multiselect"
                                      ng-model="data.participantAttributeValues"
                                      options="item.key as item.equityHolderAttributeValue disable when item.disabled for item in data.participantAttributeDropdownValues track by item.equityHolderAttributeValue "
                                      header="-- Select Value --"
