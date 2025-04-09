@@ -110,16 +110,15 @@ namespace EM.Entities.Repositories
                 .Select(servicePeriod =>
                 {
                     var sp = servicePeriodOverride.FirstOrDefault(s =>
-                        s.OverrideId == servicePeriod.SERVICEPERIODOVERRIDEID &&
-                        (!isPerformanceHybridModelFeatureEnabled || s.VestingDate == servicePeriod.VestingDate));
+                        s.OverrideId == servicePeriod.SERVICEPERIODOVERRIDEID);
 
                     if (sp == null)
                         return null;
 
-                    bool recognizeUnamortized = sp.UnamortizedExpense?.ToUpper().Equals("Y") == true;
+                    var recognizeUnamortized = sp.UnamortizedExpense?.ToUpper() == "Y";
 
                     servicePeriod.SERVICEPERIODBEGINDATE = !isPerformanceHybridModelFeatureEnabled && recognizeUnamortized ?
-                                                            GetServicePeriodOverrideBeginDate((int)servicePeriod.AWARDID, servicePeriod.AWARDTYPE, servicePeriod.ASOFDATE, (DateTime)sp.EndDate) : null;
+                                                            GetServicePeriodOverrideBeginDate((int)servicePeriod.AWARDID, servicePeriod.AWARDTYPE, servicePeriod.ASOFDATE, sp.EndDate ?? DateTime.Now) : sp.BeginDate;
                     servicePeriod.SERVICEPERIODENDDATE = sp.EndDate;
                     servicePeriod.LASTMODDATETIME = DateTime.Now;
                     servicePeriod.LASTMODUSERID = userId;
@@ -151,7 +150,7 @@ namespace EM.Entities.Repositories
         /// <returns></returns>
         [Trace]
         private DateTime? GetServicePeriodOverrideBeginDate(int grantId, string awardType,
-            DateTime? asOfDate, DateTime endDate)
+            DateTime? asOfDate, DateTime? endDate)
         {
             if (!asOfDate.HasValue) { return null; }
 
@@ -201,7 +200,7 @@ namespace EM.Entities.Repositories
                     AWARDID = grantId,
                     AWARDTYPE = awardType,
                     SERVICEPERIODBEGINDATE = !isPerformanceHybridModelFeatureEnabled && sp.UnamortizedExpense?.ToUpper().Equals("Y") == true ?
-                                                            GetServicePeriodOverrideBeginDate((int)sp.AwardId, sp.AwardType, sp.AsOfDate, (DateTime)sp.EndDate) : sp.BeginDate,
+                                                            GetServicePeriodOverrideBeginDate((int)(sp.AwardId != null ? sp.AwardId : sp.OptionId), sp.AwardType, sp.AsOfDate, sp.EndDate) : sp.BeginDate,
                     SERVICEPERIODENDDATE = sp.EndDate,
                     LASTMODDATETIME = System.DateTime.Now,
                     LASTMODUSERID = userId,
@@ -216,8 +215,8 @@ namespace EM.Entities.Repositories
             }
             else
             {
-                servicePeriod.SERVICEPERIODBEGINDATE = !isPerformanceHybridModelFeatureEnabled && sp.UnamortizedExpense?.ToUpper().Equals("Y") == true ?
-                                                            GetServicePeriodOverrideBeginDate((int)servicePeriod.AWARDID, servicePeriod.AWARDTYPE, servicePeriod.ASOFDATE, (DateTime)sp.EndDate) : sp.BeginDate;
+                servicePeriod.SERVICEPERIODBEGINDATE = !isPerformanceHybridModelFeatureEnabled && sp.UnamortizedExpense.ToUpper().Equals("Y") ?
+                                                            GetServicePeriodOverrideBeginDate((int)servicePeriod.AWARDID, servicePeriod.AWARDTYPE, servicePeriod.ASOFDATE, sp.EndDate) : sp.BeginDate;
                 servicePeriod.SERVICEPERIODENDDATE = sp.EndDate;
                 servicePeriod.LASTMODDATETIME = System.DateTime.Now;
                 servicePeriod.LASTMODUSERID = userId;  

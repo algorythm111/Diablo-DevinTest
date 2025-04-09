@@ -21,7 +21,7 @@ namespace EM.BusinessLogic.BulkAccountingUpdate.Override.Validation
                 sp.When(p => p.BeginDate.HasValue && p.EndDate.HasValue, () =>
                 {
                     sp.RuleFor(p => p.EndDate)
-                      .GreaterThan(p => p.BeginDate)
+                      .GreaterThanOrEqualTo(p => p.BeginDate)
                       .WithMessage(STARTDATE_GREATER_THAN_ENDDATE_MESSEGE);
                 });
 

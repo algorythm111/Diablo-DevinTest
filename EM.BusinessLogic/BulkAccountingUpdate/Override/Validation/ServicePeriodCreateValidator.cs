@@ -16,7 +16,7 @@ namespace EM.BusinessLogic.BulkAccountingUpdate.Override.Validation
             {
                 sp.When(p => p.BeginDate != null && p.EndDate != null, () =>
                 {
-                    sp.RuleFor(p => p.EndDate).GreaterThan(p => p.BeginDate).WithMessage(STARTDATE_GREATER_THAN_ENDDATE_MESSEGE);
+                    sp.RuleFor(p => p.EndDate).GreaterThanOrEqualTo(p => p.BeginDate).WithMessage(STARTDATE_GREATER_THAN_ENDDATE_MESSEGE);
                 });
                 sp.RuleFor(p => p.AsOfDate).NotNull();
                 sp.RuleFor(p => p.EndDate).NotNull();
@@ -30,7 +30,7 @@ namespace EM.BusinessLogic.BulkAccountingUpdate.Override.Validation
                 });
                 sp.When(p => p.VestingDate != null, () =>
                 {
-                    sp.RuleFor(p => p.VestingDate).GreaterThan(p => p.AsOfDate).WithMessage(ASOFDATE_GREATER_THAN_VESTINGDATE);
+                    sp.RuleFor(p => p.VestingDate).GreaterThanOrEqualTo(p => p.AsOfDate).WithMessage(ASOFDATE_GREATER_THAN_VESTINGDATE);
                 });
                 });
         }

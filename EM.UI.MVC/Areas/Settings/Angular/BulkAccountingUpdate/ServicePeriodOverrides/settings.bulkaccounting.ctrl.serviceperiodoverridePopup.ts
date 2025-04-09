@@ -78,6 +78,7 @@
             return this.selectedGrantIds.map(g => ({
                 optionId: g.optionId,
                 awardId: g.awardId,
+                awardType: g.awardId != null ? "R" : "O",
                 asOfDate: this.newServicePeriod.asOfDate,
                 beginDate: !this.newServicePeriod.recognizeUnamortizedExpenseStraightline || this.isPerformanceEnabled ? this.newServicePeriod.servicePeriodBeginDate : null,
                 endDate: this.newServicePeriod.servicePeriodEndDate,
@@ -91,6 +92,7 @@
             return this.selectedGrantIds.map(selectedGrant => ({
                 optionId: selectedGrant.optionId,
                 awardId: selectedGrant.awardId,
+                awardType: selectedGrant.awardId != null ? "R" : "O",
                 beginDate: !this.newServicePeriod.recognizeUnamortizedExpenseStraightline || this.isPerformanceEnabled ? (this.newServicePeriod.servicePeriodBeginDate ?? selectedGrant.beginDate) : null,
                 endDate: this.newServicePeriod.servicePeriodEndDate ?? selectedGrant.endDate,
                 ...(!this.isPerformanceEnabled && {
