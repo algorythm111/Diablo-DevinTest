@@ -2611,7 +2611,7 @@ namespace EM.Entities.Repositories
             if (sortCol == "expectedVestFactor") return "ExpectedVestFactor";
             if (sortCol == "planName") return "PlanName";
             if (sortCol == "grantPackageCode") return "GrantPackageCode";
-            if (sortCol == "vestingDate") return "Cycle";
+            if (sortCol == "vestingDate") return "VestDate";
             if (sortCol == "perfCycleName") return "PerfCycleName";
             if (sortCol == "metricName") return "MetricSortDetails";
             return "ExpectedVestFactor";
