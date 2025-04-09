@@ -18,9 +18,9 @@ namespace EM.BusinessLogic.BulkAccountingUpdate.Override.Validation
             {
                 sp.RuleFor(p => p.AsOfDate).NotEmpty();
                 sp.RuleFor(p => p.FairValue).NotEmpty();
-                sp.When(p => p.VestDate != null, () =>
+                sp.When(p => p.VestDate.HasValue, () =>
                 {
-                    sp.RuleFor(p => p.VestDate).GreaterThan(p => p.AsOfDate).WithMessage(ASOFDATE_GREATER_THAN_VESTDATE_MESSEGE);
+                    sp.RuleFor(p => p.VestDate).GreaterThanOrEqualTo(p => p.AsOfDate).WithMessage(ASOFDATE_GREATER_THAN_VESTDATE_MESSEGE);
                 });
                 sp.RuleFor(x => x.AccountingStandard)
                     .IsInEnum()

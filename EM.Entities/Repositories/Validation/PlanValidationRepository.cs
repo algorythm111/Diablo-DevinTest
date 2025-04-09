@@ -31,8 +31,16 @@ namespace EM.Entities.Repositories.Validation
         public bool ValidateEnablePiuFlag(int planId, bool enablePiu)
         {
             if (!enablePiu)
-                return !context.BS__EMS_STOCK_OPTION_PLANS.Join(context.EMS_RS_AWARDS, sop=>sop.STOCKOPTIONPLANID, rs=>rs.STOCKOPTIONPLANID, (sop, rs) => new { sop, rs }).Any(x => x.sop.STOCKOPTIONPLANID == planId && x.rs.RESTRICTEDSTOCKTYPECODE.Equals("PIU"));
+                return !context.BS__EMS_STOCK_OPTION_PLANS.Join(context.EMS_RS_AWARDS, sop => sop.STOCKOPTIONPLANID, rs => rs.STOCKOPTIONPLANID, (sop, rs) => new { sop, rs }).Any(x => x.sop.STOCKOPTIONPLANID == planId && x.rs.RESTRICTEDSTOCKTYPECODE.Equals("PIU"));
             return true;
+        }
+
+        [Trace]
+        public bool IsCompanyLevelGrantNumber(int companyId)
+        {
+
+            var compGrantFlag = context.BS__EMS_COMPANIES.Where(x => x.COMPANYID == companyId).FirstOrDefault().COMPLEVELGRANTNUMGENFLAG;
+            return compGrantFlag == "Y" ? true : false;
         }
 
         [Trace]
@@ -42,7 +50,8 @@ namespace EM.Entities.Repositories.Validation
             {
                 return false;
             }
-            return context.EMS_RS_AWARDS.Where(x => x.STOCKOPTIONPLANID == planId).Select(x => x.AWARDNUMBER)
+            return context.EMS_RS_AWARDS
+                .Where(x => x.STOCKOPTIONPLANID == planId).Select(x => x.AWARDNUMBER)
                                         .Union(context.BS__EMS_OPTION_GRANTS.Where(x => x.STOCKOPTIONPLANID == planId).Select(x => x.GRANTNUMBER))
                                         .Any(x => x == grantNumber);
         }
@@ -50,11 +59,11 @@ namespace EM.Entities.Repositories.Validation
         [Trace]
         public decimal GetMaxGrantNumberForPlan(int planId)
         {
-            if(_maxGrantNumber.HasValue && _maxGrantNumber.Value > 0) return _maxGrantNumber.Value;
+            if (_maxGrantNumber.HasValue && _maxGrantNumber.Value > 0) return _maxGrantNumber.Value;
             _maxGrantNumber = context.EMS_RS_AWARDS.Where(x => x.STOCKOPTIONPLANID == planId).Select(x => OracleFunctions.F_EMS_TO_NUMBER(x.AWARDNUMBER))
                                         .Union(context.BS__EMS_OPTION_GRANTS.Where(x => x.STOCKOPTIONPLANID == planId).Select(x => OracleFunctions.F_EMS_TO_NUMBER(x.GRANTNUMBER)))
                                         .Max(x => x);
-            return _maxGrantNumber??0;
+            return _maxGrantNumber ?? 0;
         }
     }
 }

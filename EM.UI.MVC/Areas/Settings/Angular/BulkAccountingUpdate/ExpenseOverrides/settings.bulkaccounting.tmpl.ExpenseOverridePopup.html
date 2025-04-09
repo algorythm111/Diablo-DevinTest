@@ -11,7 +11,7 @@
 
     <div class="modal-body">
         <treasure-overlay-spinner active="ctrl.isLoading">
-            <div class="row">
+            <div class="row" ng-if="ctrl.action === 'Add'">
                 <div class="col-sm-11 divmargin">
                     <div class="form form-group">
                         <label class="control-label col-form-label">
@@ -20,7 +20,7 @@
                     </div>
                 </div>
             </div>
-            <div class="row">
+            <div class="row" ng-if="ctrl.action === 'Add'">
                 <div class="col-sm-4 divmargin">
                     <div class="form form-group">
                         <label class="control-label col-form-label" for="expenseAsOfDate">AS OF DATE</label>

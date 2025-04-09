@@ -9,7 +9,6 @@ namespace EM.BusinessLogic.Awards.Validation
         private const string AsOfDateGreaterThanVestingDate = "As of Date cannot be greater than Vesting Date.";
         private const string VestingDateRequiredForCycle = "Vesting Date is required when Performance Cycle is provided.";
         private const string VestingDateAndCycleRequiredForMetric = "Vesting Date and Performance Cycle are required when Performance Metric is provided.";
-        private const string VestingDateNullPerformanceHybridDisabled = "Vesting Date must be null when Performance Hybrid is disabled.";
         private const string PerformanceCycleNullPerformanceHybridDisabled = "Performance Cycle must be null when Performance Hybrid is disabled.";
         private const string MetricNullPerformanceHybridDisabled = "Metric must be null when Performance Hybrid is disabled.";
 
@@ -46,10 +45,6 @@ namespace EM.BusinessLogic.Awards.Validation
 
         private void ApplyPerformanceHybridDisabledRules()
         {
-            RuleFor(x => x.TrancheDate)
-                .Null()
-                .WithMessage(VestingDateNullPerformanceHybridDisabled);
-
             RuleFor(x => x.PerformanceCycle)
                 .Null()
                 .WithMessage(PerformanceCycleNullPerformanceHybridDisabled);

@@ -8,7 +8,7 @@
 
 
 <div id="admin.grants">
-    <div ng-controller="adminGrantsHeaderController as headerCtrl" ng-init="getAwardType(@Newtonsoft.Json.JsonConvert.SerializeObject(Model))">
+    <div ng-controller="adminGrantsHeaderController as headerCtrl" ng-init="init(@Newtonsoft.Json.JsonConvert.SerializeObject(Model))">
 
         <div class="container-fluid title-bar-container" ng-cloak>
             <div class="row title-bar static-first-row">
@@ -43,11 +43,11 @@
                             <a href="#" role="tab" ui-sref="VestingSchedules" ui-sref-active="tab-title-active">Vesting Schedule</a>
                         </li>                       
 
-                        <li ng-if="headerCtrl.isHybridModel() && headerCtrl.isPerformanceType" role="presentation" ng-class="headerCtrl.valService.validationContext.performanceForm || !headerCtrl.valService.validationContext.persistTabErrors ? '' : 'tab-title-error'">
+                        <li ng-if="headerCtrl.isHybridModel() && headerCtrl.isPerformanceType && headerCtrl.accessibleMenus.indexOf('ADMINISTRATION.GRANTS.GRANTDETAILS.HYBRIDPERFORMANCE') > -1" role="presentation" ng-class="headerCtrl.valService.validationContext.performanceForm || !headerCtrl.valService.validationContext.persistTabErrors ? '' : 'tab-title-error'">
                             <a href="#" role="tab" ui-sref="HybridPerformance" ui-sref-active="tab-title-active">Hybrid Performance</a>
                         </li>
 
-                        <li ng-if="headerCtrl.isPerformanceType" role="presentation" ng-class="headerCtrl.valService.validationContext.performanceForm || !headerCtrl.valService.validationContext.persistTabErrors ? '' : 'tab-title-error'">
+                        <li ng-if="headerCtrl.isPerformanceType && headerCtrl.accessibleMenus.indexOf('ADMINISTRATION.GRANTS.GRANTDETAILS.PERFORMANCE') > -1" role="presentation" ng-class="headerCtrl.valService.validationContext.performanceForm || !headerCtrl.valService.validationContext.persistTabErrors ? '' : 'tab-title-error'">
                             <a href="#" role="tab" ui-sref="PerformanceEarning" ui-sref-active="tab-title-active">Performance</a>
                         </li>
 
@@ -68,7 +68,7 @@
                         </li>
 
                         <li role="presentation"
-                            ng-if="headerCtrl.accessibleMenus.indexOf('ADMINISTRATION.DOCUMENTMANAGEMENT') > -1">
+                            ng-if="headerCtrl.accessibleMenus.indexOf('ADMINISTRATION.GRANTS.GRANTDETAILS.DOCUMENTS') > -1">
                             <a href="" role="tab" ui-sref="Documents" ui-sref-active="tab-title-active" data-target="#/Documents">Documents</a>
                         </li>
                     </ul>

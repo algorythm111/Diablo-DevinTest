@@ -33,9 +33,9 @@ class SettingsUtilTermService {
             countries: [],
             terminationActions: [
                 { id: '1', value: 'Accelerate Unvested within a Grace Period, Cancel Balance' },
-                { id: '2', value: 'Cancel Outstanding (as of Effective Date)' },
+                { id: 'C', value: 'Cancel Outstanding (as of Effective Date)' },
                 { id: 'F', value: 'Cancel Unvested (as of Effective Date)' }, // F=Forfeit
-                { id: '4', value: 'Cancel Unvested with Grace Period' },
+                { id: 'G', value: 'Cancel Unvested with Grace Period' },
                 { id: '5', value: 'Holding Period Date (as of Effective Date)' },
                 { id: '6', value: 'ISO/CSOP Disqualification Date (as of Effective Date)' },
                 { id: '7', value: 'Prorate Unvested and Cancel Balance' },
