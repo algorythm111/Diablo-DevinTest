@@ -225,7 +225,7 @@ namespace EM.BusinessLogic.Services
                 var awardType = _awardEnumTranslator.TranslateBankingToHybridAwardType(constructedAwardType,
                     fairValueOverride.IsHybridModel, isPerformanceHybridEnabled);
 
-                fairValueOverride.VestDate = isPerformanceHybridEnabled ? fairValueOverride.VestDate : null;
+                fairValueOverride.IsPerformanceHybridModel = isPerformanceHybridEnabled;
                 fairValueOverride.PerformanceCycle = awardType.IsPerformanceHybridGrant() ? fairValueOverride.PerformanceCycle : null;
                 fairValueOverride.MetricName = awardType.IsPerformanceHybridGrant() ? fairValueOverride.MetricName : null;
                 fairValueOverride.MetricNumber = awardType.IsPerformanceHybridGrant() ? fairValueOverride.MetricNumber : null;

@@ -16,7 +16,8 @@
         me.perfCycles = null;
         me.hybridMetrices = null;
 
-        accountingGatewaySvc.getHybridMetrices().then((res) => {
+        me.metricsPromise = accountingGatewaySvc.getHybridMetrices();
+        me.metricsPromise.then((res) => {
             me.hybridMetrices = res.data;
         });
 

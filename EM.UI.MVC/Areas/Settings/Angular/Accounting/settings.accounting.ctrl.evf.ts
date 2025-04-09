@@ -62,6 +62,7 @@
         vm.results = {};
         vm.grantPackageCodeFilterOptions = [];
         vm.perfCycleFilterOptions = [];
+        vm.metricesFilterOptions = [];
         vm.isDropdownDataReady = false;
 
         let categoryNamesPromise = accountingSvc.getCategoryNames();
@@ -273,7 +274,7 @@
                     }
                 },
                 {
-                    field: 'metricName', displayName: 'Metric Name', enableColumnMenu: false, enableCellEdit: vm.safeForReadOnly, type: 'text',
+                    field: 'metricName', displayName: 'Metric Name', enableColumnMenu: false, enableCellEdit: vm.safeForReadOnly,
                     editableCellTemplate: "<div>" +
                         "<form name=\"inputForm\">" +
                         "<select ng-class=\"'colt' + col.uid\" ui-grid-edit-dropdown ng-model=\"row.entity.metricId\" ng-change=\"MODEL_COL_FIELD = row.entity.metricId\" " +
@@ -283,7 +284,7 @@
                         "</select>" +
                         "</form>" +
                         "</div>", 
-                    editDropdownOptionsFunction: vm.getMetricesForEdit, enableSorting: false, enableFiltering: true,
+                    editDropdownOptionsFunction: vm.getMetricesForEdit, filter: { type: 'select', selectOptions: vm.metricesFilterOptions },
                     cellTooltip: function (row, col) {
                         return row.entity.metricName || '';
                     }
@@ -401,7 +402,7 @@
             var dataPromise = accountingSvc.getExpectedVestFactorsPromise(vm.pageSize, vm.nextPage, JSON.stringify(vm.filters), JSON.stringify(vm.sort));
             promises.push(dataPromise);
             promises.push(vm.perfCyclePromise);
-
+            promises.push(accountingSvc.metricsPromise);
             $q.all(promises).then(function (results) {
                 // accountig options dropdown list
                 vm.accountingOptions = accountingSvc.massageOptionsData(results[0]);
@@ -450,6 +451,20 @@
                         value: item.cycleScheduleName,
                         label: item.cycleScheduleName
                     })
+                });
+
+                let seenLabels = new Set();
+                results[4].data.forEach(function (item) {
+                    let label = item.metricNumber + '-' + item.metricName;
+
+                    if (!seenLabels.has(label)) {
+                        seenLabels.add(label);
+                        vm.metricesFilterOptions.push({
+                            id: item.id,
+                            value: label,
+                            label: label
+                        });
+                    }
                 });
 
                 vm.isDropdownDataReady = true;

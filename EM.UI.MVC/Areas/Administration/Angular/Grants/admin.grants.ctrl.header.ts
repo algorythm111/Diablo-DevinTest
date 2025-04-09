@@ -54,6 +54,25 @@
         // same variable used for process RS event and performance event
         $scope.selectedRecords = { rows: [] };
 
+        me.clientBaseUrl = "/Administration/Grants/Detail/";
+        me.needsRedirection = window.location.href.indexOf('#/') === -1 || window.location.href.indexOf('#') + 2 >= window.location.href.split('?')[0].length;
+        me.query = window.location.href.split('?').length == 2 ? window.location.href.split('?')[1] : '';
+        me.queryParams = this.query.split('&').reduce((params, pair) => {
+            const [key, value] = pair.split('=');
+            if (key) params[key] = value || true;
+            return params;
+        }, {}); 
+        me.routeMapping = [
+            { url: 'Profile', route: 'ADMINISTRATION.GRANTS.GRANTDETAILS.PROFILE'},
+            { url: 'VestingSchedules', route: 'ADMINISTRATION.GRANTS.GRANTDETAILS.VESTINGSCHEDULES'},
+            { url: 'HybridPerformance', route: 'ADMINISTRATION.GRANTS.GRANTDETAILS.HYBRIDPERFORMANCE', enabled:() => { return me.isHybridModel() && me.isPerformanceType} },
+            { url: 'PerformanceEarning', route: 'ADMINISTRATION.GRANTS.GRANTDETAILS.PERFORMANCE', enabled:() => me.isPerformanceType },
+            { url: 'Overrides', route: 'ADMINISTRATION.GRANTS.GRANTDETAILS.OVERRIDES'},
+            { url: 'Transactions', route: 'ADMINISTRATION.GRANTS.GRANTDETAILS.TRANSACTIONS'},
+            { url: 'Cancellations', route: 'ADMINISTRATION.GRANTS.GRANTDETAILS.CANCELLATIONS'},
+            { url: 'Documents', route: 'ADMINISTRATION.GRANTS.GRANTDETAILS.DOCUMENTS'}
+        ];
+
         me.isLongSharesEnabled = function () {
             return typeof $localStorage.userProfileLocal.enableLongShares === "boolean" &&
                 $localStorage.userProfileLocal.enableLongShares;
@@ -210,7 +229,13 @@
         me.viewRelatedParticipant = function () {
             window.location.href = '/em/Administration/Participants/Detail/' + me.grantService.grant.equityHolder.id;
         }
+
         // init from mvc controller
+        $scope.init = function(model) {
+            $scope.getAwardType(model);
+            me.redirectToTab();
+        }
+
         $scope.getAwardType = function (model) {
             var pathArray = window.location.pathname.split('/');
             var grantId = pathArray.pop();
@@ -282,6 +307,18 @@
                     }).catch((error) => {
                         if (error.status == "401") { me.exit(); }
                     });
+            }
+        }
+
+        me.redirectToTab = function() {
+            if(window.location.href.indexOf(me.clientBaseUrl) > -1 && me.needsRedirection)
+            {
+                for (let x of me.routeMapping) {
+                    if ((x.enabled === undefined || x.enabled()) && $localStorage?.userProfileLocal?.accessibleMenus?.indexOf(x.route) > -1) {
+                        $state.go(x.url, me.queryParams);
+                        break;  // Navigate to First Route
+                    }
+                }
             }
         }
 

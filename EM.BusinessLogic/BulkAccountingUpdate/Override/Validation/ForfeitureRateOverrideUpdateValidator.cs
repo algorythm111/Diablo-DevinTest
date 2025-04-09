@@ -13,21 +13,16 @@ namespace EM.BusinessLogic.BulkAccountingUpdate.Override.Validation
     {
 
         private const string NON_NEGATIVE_FORFEITURE_PERCENTAGE_MESSAGE = "Forfeiture Percentage cannot be negative.";
-        private const string AT_LEAST_ONE_FIELD_REQUIRED_MESSAGE = "At least one of values must be not null.";
-        public ForfeitureRateOverrideUpdateValidator(IFeatureRepository featureRepository, int companyId)
+        private const string FIELD_REQUIRED_MESSAGE = "Forfeiture Percentage is required. ";
+        public ForfeitureRateOverrideUpdateValidator()
         {
-            var isPerformanceHybridModel = featureRepository.IsFeatureEnabled(FeatureCode.PerformanceHybridModel,companyId).Enabled;
             RuleForEach(f => f)
                 .ChildRules(fr =>
                 {
                     fr.RuleFor(f => f.ForfeiturePercentage)
+                        .NotNull()
                         .GreaterThanOrEqualTo(0)
-                        .WithMessage(NON_NEGATIVE_FORFEITURE_PERCENTAGE_MESSAGE);
-
-                    fr.RuleFor(f => new {f.AsOfDate, f.ForfeiturePercentage, f.VestingDate })
-                    .Must(x => x.AsOfDate.HasValue || x.ForfeiturePercentage.HasValue || (isPerformanceHybridModel && x.VestingDate.HasValue))
-                    .WithMessage(AT_LEAST_ONE_FIELD_REQUIRED_MESSAGE);
-
+                        .WithMessage(f => f.ForfeiturePercentage == null ? FIELD_REQUIRED_MESSAGE : NON_NEGATIVE_FORFEITURE_PERCENTAGE_MESSAGE);
                 });
         }
     }

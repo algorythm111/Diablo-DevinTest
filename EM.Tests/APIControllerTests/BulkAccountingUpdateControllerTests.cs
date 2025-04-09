@@ -167,11 +167,8 @@ namespace EM.Tests.APIControllerTests
             {
                 new ForfeitureRateOverrideUpdateDTO
                 {
-                    AsOfDate = DateTime.Now,
                     ForfeiturePercentage =4,
-                    VestingDate= DateTime.Now,
-                    ForfeitureRateId=1,
-                    AwardId=500
+                    ForfeitureRateId=1
                 }
             };
             //Act

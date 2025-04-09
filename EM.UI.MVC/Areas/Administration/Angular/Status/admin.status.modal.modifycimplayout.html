@@ -4,7 +4,7 @@
     </div>
     <style>
         .table td, .table th {
-            min-width: 200px;
+            min-width: 80px;
         }
 
         .required:after {
@@ -15,73 +15,77 @@
         <treasure-overlay-spinner active="!ctrl.initialized">
             <div class="content">
                 <div class="row form-group">
-                    <div class="col-xs-2 col-sm-2">
-                        <label class="type-label" for="types">Import Type</label>
+                    <div class="col-xs-3 col-sm-2">
+                        <label class="control-label" for="types">Import Type</label>
                     </div>
-                    <div class="col-xs-2 col-sm-2">
+                    <div class="col-xs-5 col-sm-4 col-md-3 col-lg-2">
                         <select class="form-control input-sm types" name="types" id="types" ng-model="ctrl.selectedOperationType"
                                 ng-options="importOperation.value as importOperation.name for importOperation in ctrl.customImportOperations">
                         </select>
                     </div>
                 </div>
                 <div class="row form-group" title="Example value: '2, 3, 4, 8-10, last 8'">
-                    <div class="col-xs-2 col-sm-2">
-                        <label class="ignored-label" for="ignored">Ignored Rows</label>
+                    <div class="col-xs-3 col-sm-2">
+                        <label class="control-label" for="ignored">Ignored Rows</label>
                     </div>
-                    <div class="col-xs-2 col-sm-2">
-                        <input class="form-control" ng-model="ctrl.ignoredLines" type="text" name="ignored" id="ignored">
+                    <div class="col-xs-5 col-sm-4 col-md-3 col-lg-2">
+                        <input class="form-control input-sm" ng-model="ctrl.ignoredLines" type="text" name="ignored" id="ignored">
                     </div>
                 </div>
                 <table class="table table-bordered">
                     <thead>
-                        <tr class="row">
-                            <th scope="col" class="index">#</th>
-                            <th scope="col" class="col-xs-4">Fields on File</th>
-                            <th scope="col" class="col-xs-4">Mapping Field</th>
-                            <th scope="col" class="col-xs-4">Additional Information</th>
-                        </tr>
+                    <tr class="row">
+                        <th scope="col" class="index">#</th>
+                        <th scope="col" class="col-xs-4">Fields in File</th>
+                        <th scope="col" class="col-xs-4">Mapping Field</th>
+                        <th scope="col" class="col-xs-4">Additional Instructions</th>
+                    </tr>
                     </thead>
                     <tbody>
-                        <tr class="row" ng-repeat="tableRow in ctrl.tableRows">
-                            <th class="index" scope="row"><input type="number" ng-model="tableRow.columnOrder"></th>
-                            <td class="col-xs-4 field-name" title="{{tableRow.title}}">{{tableRow.title}}</td>
-                            <td class="col-xs-4">
-                                <div class="row form-group">
-                                    <div class="col-xs-12">
-                                        <input type="text" name="field-map-{{$index}}" id="field-map-{{$index}}" ng-model="tableRow.selectedMappingField" ng-change="" placeholder="Select Mapping Field..."
-                                               uib-typeahead="mappingField as mappingField.fieldName for mappingField in ctrl.mappingFields | filter:{fieldName:$viewValue}" typeahead-select-on-exact="true"
-                                               class="form-control" typeahead-show-hint="true" typeahead-min-length="0" autocomplete="off">
-                                    </div>
+                    <tr class="row" ng-repeat="tableRow in ctrl.tableRows">
+                        <th class="index" scope="row">
+                            <div class="form-group">
+                                <input class="form-control" type="number" name="column-order-{{$index}}" id="column-order-{{$index}}" ng-model="tableRow.columnOrder" element-modifier="inputValModifier">
+                            </div>
+                        </th>
+                        <td class="col-xs-4 field-name" title="{{tableRow.title}}">{{tableRow.title}}</td>
+                        <td class="col-xs-4">
+                            <div class="row form-group">
+                                <div class="col-xs-12">
+                                    <input type="text" name="field-map-{{$index}}" id="field-map-{{$index}}" ng-model="tableRow.selectedMappingField" placeholder="Select Mapping Field..."
+                                           uib-typeahead="mappingField as mappingField.fieldName for mappingField in ctrl.mappingFields | filter:{fieldName:$viewValue}" typeahead-select-on-exact="true"
+                                           class="form-control" typeahead-show-hint="true" typeahead-min-length="0" autocomplete="off" typeahead-template-url="mappingFieldListItemTemplate.html" element-modifier="inputValModifier">
                                 </div>
-                                <div class="row form-group" ng-show="tableRow.selectedMappingField && tableRow.selectedMappingField.isEquityHolderAttribute">
-                                    <div class="col-xs-12">
-                                        <input type="text" name="participant-attribute-field-map-{{$index}}" id="participant-attribute-field-map-{{$index}}" ng-model="tableRow.selectedEquityHolderAttributeMappingField" placeholder="Select a Participant Attribute Field..."
-                                               uib-typeahead="equityHolderAttributeMappingField as equityHolderAttributeMappingField.name for equityHolderAttributeMappingField in ctrl.equityHolderAttributeMappingField | filter:{name:$viewValue}" typeahead-select-on-exact="true"
-                                               class="form-control" typeahead-show-hint="true" typeahead-min-length="0" autocomplete="off">
-                                    </div>
+                            </div>
+                            <div class="row form-group" ng-if="tableRow.selectedMappingField && tableRow.selectedMappingField.isEquityHolderAttribute">
+                                <div class="col-xs-12">
+                                    <input type="text" name="participant-attribute-field-map-{{$index}}" id="participant-attribute-field-map-{{$index}}" ng-model="tableRow.selectedEquityHolderAttributeMappingField" placeholder="Select a Participant Attribute Field..."
+                                           uib-typeahead="equityHolderAttributeMappingField as equityHolderAttributeMappingField.name for equityHolderAttributeMappingField in ctrl.equityHolderAttributeMappingField | filter:{name:$viewValue}" typeahead-select-on-exact="true"
+                                           class="form-control" typeahead-show-hint="true" typeahead-min-length="0" autocomplete="off" element-modifier="inputValModifier" required>
                                 </div>
-                            </td>
-                            <td class="col-xs-4">
-                                <div class="row form-group" ng-show="tableRow.selectedMappingField && tableRow.selectedMappingField.type === 'D'">
-                                    <div class="col-xs-12">
-                                        <input type="text" name="additional-field-map-{{$index}}" id="additional-field-map-{{$index}}" ng-model="tableRow.format" placeholder="Select Date Format..."
-                                               uib-typeahead="item for item in ctrl.dateFormats | filter:$viewValue" typeahead-select-on-exact="true"
-                                               class="form-control" typeahead-show-hint="true" typeahead-min-length="0" autocomplete="off">
-                                    </div>
+                            </div>
+                        </td>
+                        <td class="col-xs-4">
+                            <div class="row form-group" ng-if="tableRow.selectedMappingField && tableRow.selectedMappingField.type === 'D'">
+                                <div class="col-xs-12">
+                                    <input type="text" name="additional-field-map-{{$index}}" id="additional-field-map-{{$index}}" ng-model="tableRow.format" placeholder="Select Date Format..."
+                                           uib-typeahead="item for item in ctrl.dateFormats | filter:$viewValue" typeahead-select-on-exact="true"
+                                           class="form-control" typeahead-show-hint="true" typeahead-min-length="0" autocomplete="off" element-modifier="inputValModifier" required>
                                 </div>
-                                <div class="blank form-group checkbox checkbox-default" ng-show="ctrl.shouldShowOverwriteExistingDataCheckbox(tableRow.selectedMappingField)">
-                                    <input type="checkbox" ng-model="tableRow.updateWithNull" name="blank-{{$index}}" id="blank-{{$index}}">
-                                    <label for="blank-{{$index}}">If blank, overwrite existing data with blank values</label>
-                                </div>
-                            </td>
-                        </tr>
+                            </div>
+                            <div class="blank form-group checkbox checkbox-default" ng-show="ctrl.shouldShowOverwriteExistingDataCheckbox(tableRow.selectedMappingField)">
+                                <input type="checkbox" ng-model="tableRow.updateWithNull" name="blank-{{$index}}" id="blank-{{$index}}">
+                                <label for="blank-{{$index}}">If blank, overwrite existing data with blank values</label>
+                            </div>
+                        </td>
+                    </tr>
                     </tbody>
                 </table>
             </div>
         </treasure-overlay-spinner>
     </div>
     <div class="modal-footer">
-        <button type="button" class="btn btn-primary" ng-click="ctrl.updateLayout()">
+        <button type="button" class="btn btn-primary" ng-click="ctrl.updateLayout()" ng-disabled="!ctrl.initialized">
             Update
         </button>
         <button class="btn btn-secondary pull-right" type="button" ng-click="ctrl.close()">
@@ -89,3 +93,9 @@
         </button>
     </div>
 </div>
+
+<script type="text/ng-template" id="mappingFieldListItemTemplate.html">
+    <a>
+        <span ng-style="match.model.requirementType === 'K' && {'font-weight':'bold'}" ng-bind-html="match.label | uibTypeaheadHighlight:query"></span>
+    </a>
+</script>

@@ -54,7 +54,7 @@
                 vm.totalCancelledCashPlusInterest = vm.deuVestingScheduleDetails.cancelledCashPlusInterest.toFixed(2);
                 vm.totalIncrementalCash = vm.deuVestingScheduleDetails.incrementalCash.toFixed(2);
 
-                if (vm.deuVestingScheduleDetails.divEquivType === "A" || vm.deuVestingScheduleDetails.divEquivType === "C") {
+                if (vm.deuVestingScheduleDetails.divEquivType === "A") {
                     vm.showCashColumn = true;
                     vm.isCashPayout = vm.deuVestingScheduleDetails.divEquivType === "C";
                     vm.deuVestingScheduleDetails.isScheduleEditable = false;

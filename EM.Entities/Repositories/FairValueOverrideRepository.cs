@@ -290,7 +290,7 @@ namespace EM.Entities.Repositories
         private async Task ProcessOptionOverride(FairValueOverrideAdd newFairValueOverride, long userId, List<EMS_OPTION_FAIR_VALUE_DETAILS> existingOptionOverrides, List<EMS_OPTION_FAIR_VALUE_DETAILS> newOptionOverrides, string accountingStandard, bool isFASOrIRSFFeatureEnabled)
         {
             var existingOverride = existingOptionOverrides
-                .FirstOrDefault(existingOptionOverride => existingOptionOverride.GRANTID == newFairValueOverride.OptionId && existingOptionOverride.ASOFDATE == newFairValueOverride.AsOfDate);
+                .FirstOrDefault(existingOptionOverride => existingOptionOverride.GRANTID == newFairValueOverride.OptionId && existingOptionOverride.ASOFDATE == newFairValueOverride.AsOfDate && existingOptionOverride.TRANCHEENDDATE == newFairValueOverride.VestDate);
 
             if (existingOverride == null)
             {
@@ -311,9 +311,7 @@ namespace EM.Entities.Repositories
         [Trace]
         private void UpdateFairValueOverrideOption(FairValueOverrideAdd newFairValueOverride, long userId, EMS_OPTION_FAIR_VALUE_DETAILS existingOverride, string accountingStandard, bool isFASOrIRSFFeatureEnabled)
         {
-            existingOverride.ASOFDATE = newFairValueOverride.AsOfDate;
             existingOverride.FAIRVALUE = (decimal?)newFairValueOverride.FairValue;
-            existingOverride.TRANCHEENDDATE = newFairValueOverride.VestDate;
             existingOverride.MARKETPRICEATGRANT = (decimal?)newFairValueOverride.MarketPrice;
             existingOverride.VOLATILITYRATE = (decimal?)newFairValueOverride.VolatilityRate;
             existingOverride.PRICINGTERM = (decimal?)newFairValueOverride.ExpectedTerm;
@@ -368,7 +366,7 @@ namespace EM.Entities.Repositories
         private async Task ProcessAwardOverride(FairValueOverrideAdd newFairValueOverride, long userId, List<EMS_RS_FAIR_VALUE_DETAILS> existingAwardOverrides, List<EMS_RS_FAIR_VALUE_DETAILS> newAwardOverrides, string accountingStandard, bool isFASOrIRSFFeatureEnabled)
         {
             var existingOverride = existingAwardOverrides
-                .FirstOrDefault(existingOptionOverride => existingOptionOverride.AWARDID == newFairValueOverride.AwardId && existingOptionOverride.ASOFDATE == newFairValueOverride.AsOfDate);
+                .FirstOrDefault(existingAwardOverride => existingAwardOverride.AWARDID == newFairValueOverride.AwardId && existingAwardOverride.ASOFDATE == newFairValueOverride.AsOfDate && existingAwardOverride.TRANCHEDATE == newFairValueOverride.VestDate);
 
             if (existingOverride == null)
             {
@@ -389,8 +387,6 @@ namespace EM.Entities.Repositories
         [Trace]
         private void UpdateFairValueOverrideAward(FairValueOverrideAdd newFairValueOverride, long userId, EMS_RS_FAIR_VALUE_DETAILS existingOverride, string accountingStandard, bool isFASOrIRSFFeatureEnabled)
         {
-            existingOverride.ASOFDATE = (DateTime)newFairValueOverride.AsOfDate;
-            existingOverride.TRANCHEDATE = newFairValueOverride.VestDate;
             existingOverride.FAIRVALUE = newFairValueOverride.FairValue.ToString();
             existingOverride.PURCHASEPRICE = newFairValueOverride.PurchasePrice.ToString();
             existingOverride.LASTMODUSERID = userId;

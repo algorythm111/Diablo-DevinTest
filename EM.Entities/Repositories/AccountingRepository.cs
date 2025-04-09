@@ -2307,7 +2307,7 @@ namespace EM.Entities.Repositories
                 GetAwardId(performanceFactor.CompanyId, performanceFactor.AwardNumber, performanceFactor.GrantDate,
                     awardTypeTranslator.TranslateAwardType(performanceFactor.AwardType, ""));
             entity.SOURCE_FLAG = "O"; //means it's being set from UI
-            entity.CYCLE = (performanceFactor.VestingDate == DateTime.MinValue || performanceFactor.VestingDate == default) ? (DateTime?)null : performanceFactor.VestingDate;
+            entity.VESTDATE = (performanceFactor.VestingDate == DateTime.MinValue || performanceFactor.VestingDate == default) ? (DateTime?)null : performanceFactor.VestingDate;
             entity.METRIC = performanceFactor.MetricId;
             entity.PERFSCHEDULEID = performanceFactor.PerfCycle;
             entity.LASTMODUSERID = userId;
@@ -2402,10 +2402,11 @@ namespace EM.Entities.Repositories
                     GrantPackageCode = context.BS__LOOKUP_VALUES.Where(gc => gc.LOOKUPID == x.GRANTPACKAGECODEID.Value && gc.COMPANYID == companyId)
                         .Select(gc => gc.VALUE)
                         .FirstOrDefault(),
-                    Cycle = x.CYCLE,
+                    VestDate = x.VESTDATE,
                     Metric = x.METRIC,
                     PerfCycle = x.PERFSCHEDULEID,
                     PerfCycleName = context.EMS_PERF_SCHEDULES.Where(sc => sc.PERFSCHEDULEID == x.PERFSCHEDULEID).FirstOrDefault().SCHEDULENAME,
+                    MetricSortDetails = context.EMS_PERF_SEGMENT_METRICS.Where(m => m.UNIQUEMETRICID == x.METRIC && x.PERFSCHEDULEID == m.PERFSCHEDULEID).Select(m => new { MetricName = m.METRICNAME, MetricNumber = m.UNIQUEMETRICID }).FirstOrDefault(),
                     MetricName = context.EMS_PERF_SEGMENT_METRICS.Where(m => m.UNIQUEMETRICID == x.METRIC && x.PERFSCHEDULEID == m.PERFSCHEDULEID).Select(m => m.UNIQUEMETRICID + "-" + m.METRICNAME).FirstOrDefault(),
                     ParticipantAttributes = context.EMS_EVF_EQUITYHOLDER_ATTRIBUTE_MAPPING
                         .Where(y => y.EXPECTEDVESTFACTORID == x.EXPECTEDVESTFACTORID)
@@ -2425,7 +2426,18 @@ namespace EM.Entities.Repositories
                             ParticipantAttributeValues = group.Select(y => y.paMapping.EQUITYHOLDERATTRIBUTEVALUE).ToList()
                         }).ToList()
                 }
-            ).Sort(sortCol, sortDescending);
+            );
+
+            if (sortCol == "MetricSortDetails")
+            {
+                entities = sortDescending
+                    ? entities.OrderByDescending(x => x.MetricSortDetails.MetricNumber).ThenByDescending(x => x.MetricSortDetails.MetricName)
+                    : entities.OrderBy(x => x.MetricSortDetails.MetricNumber).ThenBy(x => x.MetricSortDetails.MetricName);
+            }
+            else
+            {
+                entities = entities.Sort(sortCol, sortDescending);
+            }
 
             var materializedEntities = entities.Skip(pageSize * (page - 1)).Take(pageSize).ToList();
 
@@ -2442,7 +2454,7 @@ namespace EM.Entities.Repositories
                 EVFPerformanceFactor.PlanName = entity.PlanName;
                 EVFPerformanceFactor.GrantPackageCodeId = entity.GrantPackageCodeId.ToInt();
                 EVFPerformanceFactor.GrantPackageCode = entity.GrantPackageCode;
-                EVFPerformanceFactor.VestingDate = entity.Cycle;
+                EVFPerformanceFactor.VestingDate = entity.VestDate;
                 EVFPerformanceFactor.MetricNumber = entity.Metric;
                 EVFPerformanceFactor.MetricId = entity.Metric;
                 EVFPerformanceFactor.PerfCycle = entity.PerfCycle;
@@ -2601,7 +2613,7 @@ namespace EM.Entities.Repositories
             if (sortCol == "grantPackageCode") return "GrantPackageCode";
             if (sortCol == "vestingDate") return "Cycle";
             if (sortCol == "perfCycleName") return "PerfCycleName";
-            if (sortCol == "metricName") return "MetricName";
+            if (sortCol == "metricName") return "MetricSortDetails";
             return "ExpectedVestFactor";
         }
 
@@ -2748,7 +2760,7 @@ namespace EM.Entities.Repositories
             entity.LASTMODDATETIME = DateTime.Now;
             entity.LASTMODUSERID = userId;
             entity.SOURCE_FLAG = "O"; // Source flag can be "O" or "P". O => evf from supplemental file or from UI. P => evf record set by importer. Hence, hard coding it to O. See column comments.
-            entity.CYCLE = (expectedPerformanceFactor.VestingDate == DateTime.MinValue || expectedPerformanceFactor.VestingDate == default) ? (DateTime?)null : expectedPerformanceFactor.VestingDate;
+            entity.VESTDATE = (expectedPerformanceFactor.VestingDate == DateTime.MinValue || expectedPerformanceFactor.VestingDate == default) ? (DateTime?)null : expectedPerformanceFactor.VestingDate;
             entity.METRIC = expectedPerformanceFactor.MetricId;
             entity.PERFSCHEDULEID = expectedPerformanceFactor.PerfCycle;
             if (createNew)
@@ -2860,10 +2872,11 @@ namespace EM.Entities.Repositories
                         GrantPackageCode = context.BS__LOOKUP_VALUES.Where(gc => gc.LOOKUPID == x.GRANTPACKAGECODEID.Value && gc.COMPANYID == companyId)
                             .Select(gc => gc.VALUE)
                             .FirstOrDefault(),
-                        Cycle = x.CYCLE,
+                        VestDate = x.VESTDATE,
                         Metric = x.METRIC,
                         PerfCycle = x.PERFSCHEDULEID,
                         PerfCycleName = context.EMS_PERF_SCHEDULES.Where(sc => sc.PERFSCHEDULEID == x.PERFSCHEDULEID).FirstOrDefault().SCHEDULENAME,
+                        MetricSortDetails = context.EMS_PERF_SEGMENT_METRICS.Where(m => m.UNIQUEMETRICID == x.METRIC && x.PERFSCHEDULEID == m.PERFSCHEDULEID).Select(m => new { MetricName = m.METRICNAME, MetricNumber = m.UNIQUEMETRICID }).FirstOrDefault(),
                         MetricName = context.EMS_PERF_SEGMENT_METRICS.Where(m => m.UNIQUEMETRICID == x.METRIC && x.PERFSCHEDULEID == m.PERFSCHEDULEID).Select(m => m.UNIQUEMETRICID + "-" + m.METRICNAME).FirstOrDefault(),
                         ParticipantAttributes = context.EMS_EPF_EQUITYHOLDER_ATTRIBUTE_MAPPING
                         .Where(y => y.PERFORMANCEFACTORID == x.PERFORMANCEFACTORID)
@@ -2883,7 +2896,18 @@ namespace EM.Entities.Repositories
                             ParticipantAttributeValues = group.Select(y => y.paMapping.EQUITYHOLDERATTRIBUTEVALUE).ToList()
                         }).ToList()
                     }
-            ).Sort(sortCol, sortDescending);
+            );
+
+            if (sortCol == "MetricSortDetails")
+            {
+                entities = sortDescending
+                    ? entities.OrderByDescending(x => x.MetricSortDetails.MetricNumber).ThenByDescending(x => x.MetricSortDetails.MetricName)
+                    : entities.OrderBy(x => x.MetricSortDetails.MetricNumber).ThenBy(x => x.MetricSortDetails.MetricName);
+            }
+            else
+            {
+                entities = entities.Sort(sortCol, sortDescending);
+            }
 
             var materializedEntities = entities.Skip(pageSize * (page - 1)).Take(pageSize).ToList();
 
@@ -2900,7 +2924,8 @@ namespace EM.Entities.Repositories
                 performanceFactor.PlanName = entity.PlanName;
                 performanceFactor.GrantPackageCodeId = entity.GrantPackageCodeId.ToInt();
                 performanceFactor.GrantPackageCode = entity.GrantPackageCode;
-                performanceFactor.VestingDate = entity.Cycle;
+                
+                performanceFactor.VestingDate = entity.VestDate;
                 performanceFactor.MetricNumber = entity.Metric;
                 performanceFactor.MetricId = entity.Metric;
                 performanceFactor.PerfCycle = entity.PerfCycle;
@@ -3058,7 +3083,7 @@ namespace EM.Entities.Repositories
             if (sortCol == "grantPackageCode") return "GrantPackageCode";
             if (sortCol == "vestingDate") return "Cycle";
             if (sortCol == "perfCycleName") return "PerfCycleName";
-            if (sortCol == "metricName") return "MetricName";
+            if (sortCol == "metricName") return "MetricSortDetails";
             return "PerformanceFactor";
         }
         #endregion

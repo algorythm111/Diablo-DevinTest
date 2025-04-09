@@ -129,15 +129,27 @@
             vm.reportFilterItems.filters.push(generateFilter("Text", "SharesGranted", vm.expenseModel.expenseParams.sharesGranted));
 
             if (vm.expenseModel.expenseParams.forfeitureRate != null && vm.expenseModel.expenseParams.effectiveDate != null) {
-                vm.reportFilterItems.filters.push(generateFilter("Text", "PostForfRate", vm.expenseModel.expenseParams.effectiveDate.toLocaleDateString() + "," + vm.expenseModel.expenseParams.forfeitureRate, true));
+                vm.reportFilterItems.filters.push(generateFilter("Text", "PostForfRate", vm.expenseModel.expenseParams.effectiveDate.toLocaleString('en-US', {
+                    day: 'numeric',
+                    month: 'numeric',
+                    year: 'numeric'
+                }).replace(/[^ -~]/g, '') + "," + vm.expenseModel.expenseParams.forfeitureRate, true));
             }
             if (vm.expenseModel.expenseParams.forfeitureRate1 != null && vm.expenseModel.expenseParams.effectiveDate1 != null) {
-                vm.reportFilterItems.filters.push(generateFilter("Text", "PostForfRate", vm.expenseModel.expenseParams.effectiveDate1.toLocaleDateString() + "," + vm.expenseModel.expenseParams.forfeitureRate1, true));
+                vm.reportFilterItems.filters.push(generateFilter("Text", "PostForfRate", vm.expenseModel.expenseParams.effectiveDate1.toLocaleString('en-US', {
+                    day: 'numeric',
+                    month: 'numeric',
+                    year: 'numeric'
+                }).replace(/[^ -~]/g, '') + "," + vm.expenseModel.expenseParams.forfeitureRate1, true));
             }
 
             for (var i = 0; i < vm.expenseModel.vestingScheduleTranches.length; i++) {
                 vm.sumOfShares = (vm.expenseModel.vestingScheduleTranches[i].sharesVested*1 + vm.sumOfShares*1);
-                vm.reportFilterItems.filters.push(generateFilter("Text", "VestingTranche", vm.expenseModel.vestingScheduleTranches[i].dateVested.toLocaleDateString() + ',' + vm.expenseModel.vestingScheduleTranches[i].sharesVested, true));
+                vm.reportFilterItems.filters.push(generateFilter("Text", "VestingTranche", vm.expenseModel.vestingScheduleTranches[i].dateVested.toLocaleString('en-US', {
+                    day: 'numeric',
+                    month: 'numeric',
+                    year: 'numeric'
+                }).replace(/[^ -~]/g, '') + ',' + vm.expenseModel.vestingScheduleTranches[i].sharesVested, true));
             }
 
         }

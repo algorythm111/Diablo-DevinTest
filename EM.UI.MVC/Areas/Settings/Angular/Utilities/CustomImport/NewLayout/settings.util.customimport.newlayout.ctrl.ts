@@ -72,10 +72,11 @@ namespace settings.utilities {
                         fileName: this.fileName
                     };
 
+                    this.isLoading = false;
+                    await this.$scope.$applyAsync();
                     this.$uibModalInstance.close(params);
                 } catch (e) {
                     this.modalAlertService.createErrorAlert(e);
-                } finally {
                     this.isLoading = false;
                     await this.$scope.$applyAsync();
                 }

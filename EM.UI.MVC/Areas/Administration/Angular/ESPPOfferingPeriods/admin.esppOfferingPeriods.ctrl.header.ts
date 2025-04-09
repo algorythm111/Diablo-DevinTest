@@ -12,6 +12,18 @@
         vm.currentState = "";
         vm.localStorage = $localStorage["userProfileLocal"];
         vm.accessibleMenus = vm.localStorage["accessibleMenus"];
+  
+        vm.clientBaseUrl = "/Administration/ESPPOfferingPeriods/Detail/";
+        vm.needsRedirection = window.location.href.indexOf('#/') === -1 || window.location.href.indexOf('#') + 2 >= window.location.href.split('?')[0].length;
+        vm.routeMapping = [
+            { url: 'Profile', route: 'ADMINISTRATION.ESPPOFFERINGPERIODS.OFFERINGPERIODSDETAIL.PROFILE'},
+            { url: 'ElectionSettings', route: 'ADMINISTRATION.ESPPOFFERINGPERIODS.OFFERINGPERIODSDETAIL.ELECTIONSETTINGS'},
+            { url: 'EnrollmentPeriods', route: 'ADMINISTRATION.ESPPOFFERINGPERIODS.OFFERINGPERIODSDETAIL.ENROLLMENTPERIODS', enabled:() => !vm.offeringPeriodsSvc.isCreatingNewOffering },
+            { url: 'Eligibility', route: 'ADMINISTRATION.ESPPOFFERINGPERIODS.OFFERINGPERIODSDETAIL.ELIGIBILITY', enabled:() => !vm.offeringPeriodsSvc.isCreatingNewOffering && vm.offeringPeriodsSvc.offeringPeriod.useCertentForEligibility },
+            { url: 'Enrollment', route: 'ADMINISTRATION.ESPPOFFERINGPERIODS.OFFERINGPERIODSDETAIL.ENROLLMENT', enabled:() => !vm.offeringPeriodsSvc.isCreatingNewOffering },
+            { url: 'PurchasePeriods', route: 'ADMINISTRATION.ESPPOFFERINGPERIODS.OFFERINGPERIODSDETAIL.PURCHASEPERIODS', enabled:() => !vm.offeringPeriodsSvc.isCreatingNewOffering }
+        ];
+        
         //vm.currentState = $state.
         $rootScope.$on('$stateChangeStart',
             function (event, next, current) {
@@ -82,6 +94,22 @@
         }
 
         $scope.detailForm = { };
+
+        vm.init = function() {
+            vm.redirectToTab();
+        }
+        
+        vm.redirectToTab = function() {
+            if(window.location.href.indexOf(vm.clientBaseUrl) > -1 && vm.needsRedirection)
+            {
+                for (let x of vm.routeMapping) {
+                    if ((x.enabled === undefined || x.enabled()) && $localStorage?.userProfileLocal?.accessibleMenus?.indexOf(x.route) > -1) {
+                        $state.go(x.url);
+                        break;  // Navigate to First Route
+                    }
+                }
+            }
+        }
 
         vm.actionList = [
             {

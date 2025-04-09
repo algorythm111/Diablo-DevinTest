@@ -2361,7 +2361,7 @@ namespace EM.Entities.Repositories
             var p17 = new OracleParameter("OutUpdateCnt", OracleDbType.Int32, 1);
 
             var parameters = new object[] { p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14, p15, p16, p17 };
-            p16.Direction = ParameterDirection.Output;
+            p17.Direction = ParameterDirection.Output;
             if (forfOverride.Id > 0) p1.Value = forfOverride.Id;
 
             int lookupCatId = (int)LookupCategory.ExperienceGroup;
@@ -3072,7 +3072,7 @@ namespace EM.Entities.Repositories
                 && divEquivalents.DIVEQUIVPAYMENTID == divEquivalentPayment.DIVEQUIVPAYMENTID
                 && divEquivalents.EMS_RS_AWARD.COMPANYID == companyId
                 && divEquivalents.RSAWARDID == awardId
-                && divEquivalentPayment.DIVEQUIV != "S"
+                && divEquivalentPayment.DIVEQUIV == "A"
                 && divEquivalents.ISINPREVIEW == "N"
                 select new
                 {
@@ -3138,7 +3138,7 @@ namespace EM.Entities.Repositories
             decimal getNextNumber = 0;
             _mutex.WaitOne();
             try
-            {                
+            {
                 using (OracleContext contextNextNum = new OracleContext())
                 {
                     using (var transactionnextNum = contextNextNum.Database.BeginTransaction())
@@ -5607,7 +5607,7 @@ namespace EM.Entities.Repositories
                     entity.PERFTREATMENTTYPEID = 0;
                     entity.SYSENTRYDATE = DateTime.Now;
                     entity.PERFAWARDTYPEID = 0;
-                    entity.ORIGINALMARKETPRICEATAWARD = model.MarketPriceAtAward;                   
+                    entity.ORIGINALMARKETPRICEATAWARD = model.MarketPriceAtAward;
                     entity.ORIGINALSHARESAWARDED = model.TransferData != null ? 0 : model.SharesGranted;
                     entity.ORIGINALRSTYPECODE = awardCode;
                     entity.CURRENTTAXELECTION = "C"; // default to cash. can be changed in participant portal.
@@ -6218,7 +6218,7 @@ namespace EM.Entities.Repositories
                 if (decimal.TryParse(model.AwardNumber, out number))
                 {
                     var gnnEntity = context.BS__EMS_OPTION_GRANT_NEXT_NUMS.First(x => x.STOCKOPTIONPLANID == model.PlanId && x.OPTIONTYPECODE == "Plan");
-                    if (number >= gnnEntity.NEXTNUMBER)
+                    if (gnnEntity != null && number >= gnnEntity.NEXTNUMBER)
                         gnnEntity.NEXTNUMBER = number + 1;
                 }
 
@@ -9491,14 +9491,16 @@ namespace EM.Entities.Repositories
                 if (isPerformanceHybridEnabled && entity.VestingDate != null) item.VestingDate = entity.VestingDate.Value;
                 if (isPerformanceHybridEnabled && isHybridAward)
                 {
-                    if (entity.PerfScheduleId != null && entity.EMS_PERF_SCHEDULE != null) {
+                    if (entity.PerfScheduleId != null && entity.EMS_PERF_SCHEDULE != null)
+                    {
                         item.PerformanceCycle = new PerformanceCycle
                         {
                             Id = entity.EMS_PERF_SCHEDULE.PERFSCHEDULEID.ToInt(),
                             CycleScheduleName = entity.EMS_PERF_SCHEDULE.SCHEDULENAME
                         };
                     }
-                    if (entity.SegmentMetricId != null && entity.EMS_PERF_SEGMENT_METRIC != null) {
+                    if (entity.SegmentMetricId != null && entity.EMS_PERF_SEGMENT_METRIC != null)
+                    {
                         item.PerformanceMetric = new PerformanceMetric
                         {
                             Id = entity.EMS_PERF_SEGMENT_METRIC.SEGMENTMETRICID.ToInt(),
@@ -11133,7 +11135,7 @@ namespace EM.Entities.Repositories
                                                                         in_userid => :in_userid);
                         end;";
 
-            context.Database.ExecuteSqlCommand(sql, parameters);
+            context.Database.ExecuteSqlCommand(sql, parameters);            
 
             if (awardType == AwardType.PSUH && isPerformanceHybridEnabled)
             {
@@ -11168,11 +11170,12 @@ namespace EM.Entities.Repositories
                         totalPerformanceFactor = 100;
 
                     var vestingScheduleIds = (from de in context.EMS_DIV_EQUIVALENTS
+                                              join dp in context.EMS_DIV_EQUIV_PAYMENTS
+                                              on de.DIVEQUIVPAYMENTID equals dp.DIVEQUIVPAYMENTID
                                               join rs in context.EMS_RS_AWARDS on de.RSAWARDID equals rs.RSAWARDID
                                               join seg in context.BS__EMS_VESTING_SCHED_SEGMENTS on de.VESTINGSCHEDULEID equals seg.VESTINGSCHEDULEID
-                                              where de.ISINPREVIEW == "N" && de.RSAWARDID == award.RSAWARDID
+                                              where de.ISINPREVIEW == "N" && de.RSAWARDID == award.RSAWARDID && dp.DIVEQUIV == "A"
                                               select seg.VESTINGSCHEDULEID).Distinct();
-
 
                     foreach (var id in vestingScheduleIds)
                     {

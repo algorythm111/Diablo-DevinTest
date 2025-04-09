@@ -508,6 +508,16 @@
                 });
         }
 
+        if (userProfile.enhancedAccountingEnabled) {
+            vm.data.push(
+                {
+                    type: "Other",
+                    templateName: "Grant Override",
+                    fileName: "grantoverride.txt",
+                    abstract: "Add or update grant overrides"
+                });
+        }
+
         if (userProfile.grantTransfersEnabled) {
             vm.data.push(
                 {
