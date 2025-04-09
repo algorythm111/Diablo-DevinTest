@@ -164,7 +164,7 @@ namespace EM.Entities.Repositories
                     new OracleParameter(endDateParameter, endDate)
                 });
 
-            return queryResult.Any() ? queryResult.First() : (DateTime?)null;
+            return queryResult.FirstOrDefault();
         }
 
         /// <summary>
