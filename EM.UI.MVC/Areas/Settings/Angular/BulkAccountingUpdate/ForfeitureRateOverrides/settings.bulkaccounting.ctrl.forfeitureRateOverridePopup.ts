@@ -48,11 +48,6 @@
             }));
         }
 
-        shouldAddOverride = () => {
-            return this.selectedRowData.some(forfeitureRateOverride => !forfeitureRateOverride.forfeitureRateId && (forfeitureRateOverride.asOfDate !== this.newForfeitureRateOverride.asOfDate && this.newForfeitureRateOverride.asOfDate)) &&
-                this.newForfeitureRateOverride.forFeiturePercentage != null;
-        }
-
         getUniqueOverrides = (overrides) => {
             const seen = new Set();
             return overrides.filter(o => {
@@ -81,11 +76,17 @@
 
         saveAndClose = () => {
             if (this.isNew) {
-                // yet to implement
-            }
+                this.processNewForfeitureRateOverrideSave();
+;            }
             else {
                 this.processForfeitureRateOverrideUpdate();
             }
+        }
+
+        processNewForfeitureRateOverrideSave = () => {
+            this.isLoading = true;
+            const forfeitureRateOverrides = this.getUniqueOverrides(this.newForfeitureRate());
+            this.createForfeitureRateOverrides(forfeitureRateOverrides);
         }
 
         createForfeitureRateOverrides = (forfeitureRateOverrides: IForfeitureRateOverride[]) => {
@@ -95,13 +96,6 @@
         }
 
         processForfeitureRateOverrideUpdate = () => {
-            this.isLoading = true;
-            const shouldAddOverride = this.shouldAddOverride();
-            if (shouldAddOverride) {
-                const forfeitureRateOverrides = this.getUniqueOverrides(this.newForfeitureRate());
-                this.createForfeitureRateOverrides(forfeitureRateOverrides);
-            }
-            else {
                 const forfeitureRateOverrides = this.selectedRowData
                     .filter(data => data.forfeitureRateId != null)
                     .map(data => this.updateForfeitureRateOverride(data));
@@ -110,21 +104,16 @@
                     this.updateForfeitureRateOverrides(forfeitureRateOverrides);
                 }
                 else {
-                    this.$uibModalInstance.close("Please fill the required fields.");
+                    this.$uibModalInstance.close("Please fill the required field.");
                     this.isLoading = false;
                 }
-            }
         }
 
 
         updateForfeitureRateOverride = (data: any): IUpdateForfeitureRateOverride => {
             return {
-                optionId: data.optionId ?? null,
-                awardId: data.awardId ?? null,
                 forfeitureRateId: data.forfeitureRateId,
-                asOfDate: this.newForfeitureRateOverride.asOfDate ?? data.asOfDate,
                 forFeiturePercentage: this.newForfeitureRateOverride.forFeiturePercentage ?? data.forfeiturePercentage,
-                ...(this.isPerformanceEnabled && { vestingDate: this.newForfeitureRateOverride.vestingDate ?? data.vestingDate }),
             };
         }
 

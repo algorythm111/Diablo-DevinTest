@@ -178,12 +178,9 @@
 
         public navigateToSecurityDetails(securityOrSeedCapital: ISecurityOrSeedCapital): void {
             var path = `/em/Settings/Securities/Detail/${securityOrSeedCapital.id}`;
-            var hash = this.isSeedCapitalSecurityType(securityOrSeedCapital.securityType)
-                ? '#/SeedCapital'
-                : this.isGeneralTabAllowed ? '#/General' : '#/Prices';
             var query = securityOrSeedCapital.isProposed ? '?proposed=true' : '';
 
-            this.$window.location.href = path + hash + query;
+            this.$window.location.href = path + query;
         }
 
         public formatShareNumber() {

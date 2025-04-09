@@ -15,5 +15,7 @@ namespace EM.DTO.Awards
         public DateTime? BeginDate { get; set; }
         public int? MetricNumber { get; set; }
         public DateTime? VestingDate { get; set; }
+        public PerformanceCycleDTO PerformanceCycle { get; set; }
+        public PerformanceMetricDTO PerformanceMetric { get; set; }
     }
 }

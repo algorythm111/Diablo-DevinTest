@@ -18,5 +18,7 @@ namespace EM.DTO.BulkAccountingUpdate.Override
         public long? OptionId { get; set; }
         public long? AwardId { get; set; }
         public string AwardType { get; set; }
+        public string PerformanceCycle { get; set; }
+        public string Metric { get; set; }
     }
 }

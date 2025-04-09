@@ -37,6 +37,9 @@
         public spoFilteredMetrics: admin.grants.PerformanceMetric[] = [];
         public fvoFilteredMetrics: admin.grants.PerformanceMetric[] = [];
 
+        public frFilteredPerformanceCycles: admin.grants.PerformanceCycle[] = [];
+        public frFilteredMetrics: admin.grants.PerformanceMetric[] = [];
+
         public fasOrIrsfExpenseRewrite = false;
         public isPerformanceHybridEnabled = false;
 
@@ -89,6 +92,15 @@
             return {
                 asOfDate: new Date(overrideData.asOfDate).getTime(),
                 vestingDate: overrideData.vestingDate ? new Date(overrideData.vestingDate).getTime() : null,
+                performanceCycleId: overrideData.performanceCycle?.id ?? null,
+                performanceMetricId: overrideData.performanceMetric?.id ?? null,
+            }
+        }
+
+        public getFVOComparableKey(overrideData) {
+            return {
+                asOfDate: new Date(overrideData.asOfDate).getTime(),
+                trancheDate: overrideData.trancheDate ? new Date(overrideData.trancheDate).getTime() : null,
                 performanceCycleId: overrideData.performanceCycle?.id ?? null,
                 performanceMetricId: overrideData.performanceMetric?.id ?? null,
             }
@@ -162,13 +174,21 @@
                 this.setInactive(activeForm);
                 return;
             }
-            const newOverrideTime = this.newForfeitureRate.asOfDate.getTime();
+            const newOverrideKey = this.getComparableKey(this.newForfeitureRate);
             for (let i = 0, j = this.forfeitureGridOptions.data.length; i < j; i++) {
-                if (new Date(this.forfeitureGridOptions.data[i].asOfDate).getTime() === newOverrideTime) {
+                const existingOverrideKey = this.getComparableKey(this.forfeitureGridOptions.data[i]);
+
+                if (
+                    newOverrideKey.asOfDate === existingOverrideKey.asOfDate &&
+                    newOverrideKey.vestingDate === existingOverrideKey.vestingDate &&
+                    newOverrideKey.performanceCycleId === existingOverrideKey.performanceCycleId &&
+                    newOverrideKey.performanceMetricId === existingOverrideKey.performanceMetricId
+                ) {
                     this.uiAlertsService.warning("An override already exists for that date. The existing record must be deleted to add a new record for that date.");
                     return;
                 }
             }
+
             this.forfeitureGridOptions.data.push(angular.copy(this.newForfeitureRate));
             this.grantService.grant.forfeitureRateOverrides = this.forfeitureGridOptions.data;
 
@@ -238,6 +258,8 @@
             }
             else {
                 const newOverrideTime = this.newFairValueForRS.asOfDate.getTime();
+                const newOverrideKey = this.getFVOComparableKey(this.newFairValueForRS);
+
                 for (let i = 0, j = this.RSFairValueGridOptions.data.length; i < j; i++) {
                     let trancheDateCheck = true;
                     if (this.newFairValueForRS.trancheDate != null && this.RSFairValueGridOptions.data[i].trancheDate != null) {
@@ -246,13 +268,25 @@
                     else if ((this.newFairValueForRS.trancheDate !== null && this.RSFairValueGridOptions.data[i].trancheDate == null) || (this.newFairValueForRS.trancheDate == null && this.RSFairValueGridOptions.data[i].trancheDate != null)) {
                         trancheDateCheck = false;
                     }
-                    if (this.fasOrIrsfExpenseRewrite == false && new Date(this.RSFairValueGridOptions.data[i].asOfDate).getTime() === newOverrideTime && trancheDateCheck) {
+                    if (this.fasOrIrsfExpenseRewrite == false && new Date(this.RSFairValueGridOptions.data[i].asOfDate).getTime() === newOverrideTime && trancheDateCheck && !this.isHybridAward()) {
                         this.uiAlertsService.warning("An override already exists for that date. The existing record must be deleted to add a new record for that date.");
                         return;
                     }
                     if (this.isDateAndAccountingStandardDuplicated(this.newFairValueForRS, this.RSFairValueGridOptions.data[i], trancheDateCheck)) {
                         this.uiAlertsService.warning("Only one Accounting standard allowed on any particular date and Vesting Date.");
                         return;
+                    }
+                    if (this.isHybridAward()) {
+                        const existingOverrideKey = this.getFVOComparableKey(this.RSFairValueGridOptions.data[i]);
+                        if (
+                            newOverrideKey.asOfDate === existingOverrideKey.asOfDate &&
+                            newOverrideKey.trancheDate === existingOverrideKey.trancheDate &&
+                            newOverrideKey.performanceCycleId === existingOverrideKey.performanceCycleId &&
+                            newOverrideKey.performanceMetricId === existingOverrideKey.performanceMetricId
+                        ) {
+                            this.uiAlertsService.warning("An override already exists for that date. The existing record must be deleted to add a new record for that date.");
+                            return;
+                        }
                     }
                 }
 
@@ -392,6 +426,27 @@
             this.spoFilteredMetrics = selectedCycle ? selectedCycleMetricSegments : [];
         }
 
+        public updateFrPerformanceCycles() {
+            const selectedCycles = this.grantService.perfSchedulesOverrides.filter(perfScheduleOverride => new Date(perfScheduleOverride.vestDate).getTime() === this.newForfeitureRate.vestingDate?.getTime());
+            this.frFilteredPerformanceCycles = selectedCycles ? selectedCycles : [];
+        }
+
+        public updateFRMetrics() {
+            const selectedCycle = this.grantService.awardOptions.performanceSchedules.find(
+                (cycle) => cycle.id === this.newForfeitureRate.performanceCycle?.id
+            );
+            const selectedCycleMetricSegments = selectedCycle?.performanceCycleSegments
+                .flatMap(segment => segment.performanceMetricSegments)
+                .map(({ id, metricNumber, metricName, performanceScheduleId }) => ({
+                    id,
+                    metricNumber,
+                    metricName,
+                    performanceScheduleId: selectedCycle.id,
+                    metric: `${metricNumber} - ${metricName}`
+                }));
+            this.frFilteredMetrics = selectedCycle ? selectedCycleMetricSegments : [];
+        }
+
         private setInactive(activeForm: IFormController) {
             const message = activeForm.$name === "addExpenseForm"
                 ? "There are missing fields required for save. AsOfdate and at least one of the expense field is required."
@@ -410,10 +465,13 @@
         }
 
         private getNewForfeitureRate() {
+            this.frFilteredPerformanceCycles = [];
+            this.frFilteredMetrics = [];
             return {
                 asOfDate: null as Date,
                 forfeiturePercentage: null,
-                metricNumber: null,
+                performanceCycle: null,
+                performanceMetric: null,
                 vestingDate: null as Date
             };
         }
@@ -545,14 +603,24 @@
                     visible: this.isPerformanceHybridEnabled,
                 },
                 {
-                    field: "metricNumber",
-                    displayName: "Metric Number",
+                    field: 'performanceCycle.cycleScheduleName',
+                    displayName: 'Performance Cycle',
                     enableColumnMenu: false,
                     enableCellEdit: false,
-                    filterCellFiltered: true,
-                    type: "number",
-                    minWidth: 100,
+                    filter: { type: 'select' },
+                    minWidth: 150,
                     visible: this.isHybridAward(),
+                    cellTooltip: true,
+                },
+                {
+                    field: 'performanceMetric.metric',
+                    displayName: 'Metric',
+                    enableColumnMenu: false,
+                    enableCellEdit: false,
+                    filter: { type: 'select' },
+                    minWidth: 150,
+                    visible: this.isHybridAward(),
+                    cellTooltip: true,
                 }
             ] as uiGrid.IColumnDef[];
         }
@@ -755,6 +823,7 @@
                     filter: { type: 'select' },
                     minWidth: 150,
                     visible: this.isHybridAward(),
+                    cellTooltip: true,
                 },
                 {
                     field: 'performanceMetric.metric',
@@ -764,6 +833,7 @@
                     filter: { type: 'select' },
                     minWidth: 150,
                     visible: this.isHybridAward(),
+                    cellTooltip: true,
                 }
             ] as uiGrid.IColumnDef[];
         }
@@ -844,6 +914,7 @@
                     filter: { type: 'select' },
                     minWidth: 150,
                     visible: this.isHybridAward(),
+                    cellTooltip: true,
                 },
                 {
                     field: 'performanceMetric.metric',
@@ -853,6 +924,7 @@
                     filter: { type: 'select' },
                     minWidth: 150,
                     visible: this.isHybridAward(),
+                    cellTooltip:true
                 },
                 {
                     field: 'accountingStandard',

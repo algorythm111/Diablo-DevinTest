@@ -16,9 +16,6 @@ using System.Linq;
 using System.Threading.Tasks;
 using EM.Entities.Helpers;
 using EM.BusinessLogic.Awards.Helpers;
-using EM.BusinessLogic.BulkAccountingUpdate.Override.FairValueOverride;
-using Syncfusion.DocIO.DLS;
-using EM.BusinessLogic.Awards.Overrides;
 
 namespace EM.Entities.Repositories
 {
@@ -198,7 +195,9 @@ namespace EM.Entities.Repositories
                     servicePeriodOverride.IsHybridModel, isPerformanceHybridModelFeatureEnabled);
 
                 servicePeriodOverride.VestingDate = isPerformanceHybridModelFeatureEnabled ? servicePeriodOverride.VestingDate : null;
-                servicePeriodOverride.MetricNumber = isPerformanceHybridModelFeatureEnabled && awardType.IsPerformanceHybridGrant() ? (short?)servicePeriodOverride.MetricNumber : null;
+                servicePeriodOverride.PerformanceCycle = awardType.IsPerformanceHybridGrant() ? servicePeriodOverride.PerformanceCycle : null;
+                servicePeriodOverride.MetricName = awardType.IsPerformanceHybridGrant() ? servicePeriodOverride.MetricName : null;
+                servicePeriodOverride.MetricNumber = awardType.IsPerformanceHybridGrant() ? servicePeriodOverride.MetricNumber : null;
 
                 return servicePeriodOverride;
             }).ToList();
@@ -275,6 +274,9 @@ namespace EM.Entities.Repositories
                     EndDate = servicePeriod.Override.SERVICEPERIODENDDATE,
                     UnamortizedExpense = !isPerformanceHybridModelFeatureEnabled ? servicePeriod.Override.RECOGNIZEUNAMTEXP : null,
                     VestingDate = isPerformanceHybridModelFeatureEnabled ? servicePeriod.Override.VestingDate : null,
+                    PerformanceCycle = servicePeriod.Override.EMS_PERF_SCHEDULE.SCHEDULENAME,
+                    MetricName = servicePeriod.Override.EMS_PERF_SEGMENT_METRIC.METRICNAME,
+                    MetricNumber = (short?)servicePeriod.Override.EMS_PERF_SEGMENT_METRIC.UNIQUEMETRICID,
                     PerformanceAwardTypeId = (int)servicePeriod.Award.PERFAWARDTYPEID,
                     IsPerformanceHybridModel = isPerformanceHybridModelFeatureEnabled,
                     AwardType = servicePeriod.Award.RESTRICTEDSTOCKTYPECODE,

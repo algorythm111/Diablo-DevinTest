@@ -19,6 +19,8 @@ namespace EM.BusinessLogic.Termination
 
         public List<Qualification> Qualifications { get; set; } = new List<Qualification>();
 
+        public ProrationSettings ProrationSettings { get; set; }
+
         public void Validate()
         {
             new TerminationRuleValidator().ValidateAndThrow(this);

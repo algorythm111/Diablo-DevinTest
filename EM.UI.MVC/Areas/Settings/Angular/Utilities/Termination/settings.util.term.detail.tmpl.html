@@ -44,7 +44,7 @@
                 </div>
                 <div class="col-sm-4" ng-if="ctrl.termRule.terminationAction === '7'">
                     <button class="btn btn-default btn-lg top-buffer25" type="button" id="prorationSettingsBtn" ng-click="ctrl.openProrationSettings()">
-                        Proration Settings
+                        {{ ctrl.termRule.prorationSettings ? 'Update Proration Settings' : 'Proration Settings' }}
                     </button>
                 </div>
             </div>
@@ -218,8 +218,8 @@
                     <div class="col-sm-4">
                         <div ng-if="qualification.terminationAction === '7'">
                             <button class="btn btn-default btn-lg top-buffer25" type="button" id="prorationSettingsBtn_{{$parent.$index}}_{{$index}}"
-                                    ng-click="ctrl.openProrationSettings()">
-                                Proration Settings
+                                    ng-click="ctrl.openProrationSettings(qualification)">
+                                {{ qualification.prorationSettings ? 'Update Proration Settings' : 'Proration Settings' }}
                             </button>
                         </div>
                     </div>

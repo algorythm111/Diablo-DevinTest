@@ -115,7 +115,7 @@
 
         /** redirect to the MVC controller */
         public newProposedSecurity() {
-            this.$window.location.href = "/em/Settings/Securities/Detail#/General?proposed=true";
+            this.$window.location.href = "/em/Settings/Securities/Detail?proposed=true";
         }
 
         private deleteSecurities(isProposed: boolean): void {

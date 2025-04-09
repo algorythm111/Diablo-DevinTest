@@ -100,6 +100,15 @@ namespace EM.Tests.RepositoryTests
                     AWARDTYPE="SSAR",
                     ASOFDATE=systemDate,
                     AWARDID=1,
+                    EMS_PERF_SCHEDULE = new EMS_PERF_SCHEDULE
+                    {
+                        SCHEDULENAME = "S1"
+                    },
+                    EMS_PERF_SEGMENT_METRIC = new EMS_PERF_SEGMENT_METRIC
+                    {
+                        METRICNAME = "M1",
+                        UNIQUEMETRICID = 1
+                    }
                 },
                 new EMS_FORFEITURE_EXP_PERCENTAGE
                 {
@@ -109,7 +118,16 @@ namespace EM.Tests.RepositoryTests
                     METRICNUMBER=2,
                     AWARDTYPE="CPSU",
                     ASOFDATE=systemDate,
-                    AWARDID=5
+                    AWARDID=5,
+                    EMS_PERF_SCHEDULE = new EMS_PERF_SCHEDULE
+                    {
+                        SCHEDULENAME = "S2"
+                    },
+                    EMS_PERF_SEGMENT_METRIC = new EMS_PERF_SEGMENT_METRIC
+                    {
+                        METRICNAME = "M2",
+                        UNIQUEMETRICID = 2
+                    }
                 },
               });
 

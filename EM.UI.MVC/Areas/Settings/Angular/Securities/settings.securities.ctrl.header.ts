@@ -15,6 +15,25 @@
 
         private readonly errorStockCurrecnyRequired = "Security Currency is required when Multicurrency is enabled.";
         public disabledBtnClass = "";
+            
+        private readonly clientBaseUrl = "/Settings/Securities/Detail";
+        private readonly needsRedirection = window.location.href.indexOf('#/') === -1 || window.location.href.indexOf('#') + 2 >= window.location.href.split('?')[0].length;
+        private readonly query = window.location.href.split('?').length == 2 ? window.location.href.split('?')[1] : '';
+        private queryParams = this.query.split('&').reduce((params, pair) => {
+            const [key, value] = pair.split('=');
+            if (key) params[key] = value || true;
+            return params;
+        }, {});
+
+        private readonly routeMapping = [
+            { url: 'SeedCapital', route: 'SETTINGS.SECURITIES.SEEDCAPITAL.GENERAL', enabled:() => this.tabVisibility.seedCapitalGeneral() },            
+            { url: 'General', route: 'SETTINGS.SECURITIES.SECURITYDETAIL.GENERAL', enabled:() => this.tabVisibility.general() },
+            { url: 'Prices', route: 'SETTINGS.SECURITIES.SECURITYDETAIL.PRICES', enabled:() => this.tabVisibility.prices() },
+            { url: 'AuthorizedShares', route: 'SETTINGS.SECURITIES.SECURITYDETAIL.AUTHORIZEDSHARES', enabled:() => this.tabVisibility.authorizedShares() },
+            { url: 'Splits', route: 'SETTINGS.SECURITIES.SECURITYDETAIL.SPLITS', enabled:() => this.tabVisibility.splits() },
+            { url: 'BlackoutPeriods', route: 'SETTINGS.SECURITIES.SECURITYDETAIL.BLACKOUTPERIODS', enabled:() => this.tabVisibility.blackoutPeriods() },
+            { url: 'BlackoutPeriods', route: 'SETTINGS.SECURITIES.SECURITYDETAIL.RIGHTS', enabled:() => this.tabVisibility.rights() }
+        ];
 
         public actionList: uic.types.ICallbackAction[] = [
             {
@@ -161,6 +180,20 @@
                     this.securitySvc.seedCapital.isProposed = isProposed;
                 }
             });
+
+            this.redirectToTab();
+        }
+
+        public redirectToTab(): void {
+            if(window.location.href.indexOf(this.clientBaseUrl) > -1 && this.needsRedirection)
+            {
+                for (let x of this.routeMapping) {
+                    if ((x.enabled === undefined || x.enabled()) && this.$localStorage?.userProfileLocal?.accessibleMenus?.indexOf(x.route) > -1) {
+                        this.$state.go(x.url, this.queryParams);
+                        break;  // Navigate to First Route
+                    }
+                }
+            }
         }
 
         public getTabCssClass(formName: string): string {

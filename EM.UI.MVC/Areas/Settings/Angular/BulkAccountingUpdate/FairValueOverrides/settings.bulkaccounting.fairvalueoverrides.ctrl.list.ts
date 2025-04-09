@@ -67,7 +67,8 @@ namespace settings.bulkAccountingUpdate {
                 { field: 'dividendYield', displayName: 'DIVIDEND YIELD', visible: true },
                 { field: 'accountingStandard', displayName: 'ACCOUNTING STANDARD', visible: this.fasOrIrsfExpenseRewrite, filter: { type: 'select' }, filterCellFiltered: true, removeFromAvailable: !this.fasOrIrsfExpenseRewrite },
                 { field: 'vestDate', displayName: this.vestingDateOrTrancheDate, visible: true, cellFilter: "companyDate", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
-                { field: 'metricNumber', displayName: 'METRIC NUMBER', visible: this.isPerformanceHybridEnabled, removeFromAvailable: !this.isPerformanceHybridEnabled },
+                { field: 'performanceCycle', displayName: 'PERFORMANCE CYCLE', enableColumnMenu: false, enableCellEdit: false, filter: { type: 'select' }, minWidth: 180, visible: this.isPerformanceHybridEnabled, removeFromAvailable: !this.isPerformanceHybridEnabled },
+                { field: 'metric', displayName: 'METRIC', enableColumnMenu: false, enableCellEdit: false, filter: { type: 'select' }, minWidth: 180, visible: this.isPerformanceHybridEnabled, removeFromAvailable: !this.isPerformanceHybridEnabled },
             ];
         }
 
@@ -104,7 +105,7 @@ namespace settings.bulkAccountingUpdate {
             this.$uibModal.open({
                 controller: "fairValueOverrideUpdateController",
                 controllerAs: "ctrl",
-                size: "md",
+                size: "lg",
                 templateUrl: "/em/Areas/Settings/Angular/BulkAccountingUpdate/FairValueOverrides/settings.bulkaccounting.tmpl.fairValueOverridePopup.html",
                 resolve: {
                     action: () => action,

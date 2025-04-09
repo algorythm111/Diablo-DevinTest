@@ -67,10 +67,13 @@ namespace EM.Entities.Accounting.Configurations
                     .WithOptional(r => r.EMS_PERF_SEGMENT_METRIC)
                     .HasForeignKey(k => k.SegmentMetricId);
 
+                    HasMany(e => e.EMS_FORFEITURE_EXP_PERCENTAGES)
+                    .WithOptional(r => r.EMS_PERF_SEGMENT_METRIC)
+                    .HasForeignKey(k => k.SegmentMetricId);
+
                     HasMany(e => e.EMS_RS_FAIR_VALUE_DETAILS)
                     .WithOptional(r => r.EMS_PERF_SEGMENT_METRIC)
                     .HasForeignKey(k => k.SegmentMetricId);
         }
-
-}
+    }
 }

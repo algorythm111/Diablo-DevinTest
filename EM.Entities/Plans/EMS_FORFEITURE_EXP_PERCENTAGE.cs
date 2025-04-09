@@ -1,4 +1,5 @@
-﻿using EM.Entities.Companies;
+﻿using EM.Entities.Accounting;
+using EM.Entities.Companies;
 using EM.Entities.Lookups;
 using System;
 using System.ComponentModel.DataAnnotations;
@@ -45,6 +46,10 @@ namespace EM.Entities.Plans
 
         public int? METRICNUMBER { get; set; }
 
+        public decimal? PerfScheduleId { get; set; }
+
+        public decimal? SegmentMetricId { get; set; }
+
         public DateTime? VESTINGDATE { get; set; }
 
         public string FORFEITUREMETHOD { get; set; }
@@ -52,5 +57,9 @@ namespace EM.Entities.Plans
         public virtual BS__EMS_COMPANY BS__EMS_COMPANY { get; set; }
 
         public virtual BS__LOOKUP_VALUE BS__LOOKUP_VALUE { get; set; }
+
+        public virtual EMS_PERF_SCHEDULE EMS_PERF_SCHEDULE { get; set; }
+
+        public virtual EMS_PERF_SEGMENT_METRIC EMS_PERF_SEGMENT_METRIC { get; set; }
     }
 }

@@ -330,7 +330,7 @@
 
                                         <select ng-model="ctrl.newOptionFVO.trancheEndDate" class="form-control input-sm" id="fvoOptionTrancheEndDate" name="fvoOptionTrancheEndDate"
                                                 ng-change="addOptionFVOForm.fvoVestDate.$setDirty()"
-                                                ng-options="vestDate as (vestDate | date:'MM-dd-yyyy') for vestDate in ctrl.grantService.vestDatesOverrides track by vestDate.getTime()">
+                                                ng-options="vestDate as (vestDate | date:'MM/dd/yyyy') for vestDate in ctrl.grantService.vestDatesOverrides track by vestDate.getTime()">
                                             <option value=""></option>
                                         </select>
                                     </div>
@@ -463,7 +463,7 @@
                                         </label>
                                         <select ng-model="ctrl.newFairValueForRS.trancheDate" class="form-control input-sm" id="fvoAwardTrancheDate" name="fvoAwardTrancheDate"
                                                 ng-change="ctrl.updateFVOPerformanceCycles()"
-                                                ng-options="vestDate as (vestDate | date:'MM-dd-yyyy') for vestDate in ctrl.grantService.vestDatesOverrides track by vestDate.getTime()">
+                                                ng-options="vestDate as (vestDate | date:'MM/dd/yyyy') for vestDate in ctrl.grantService.vestDatesOverrides track by vestDate.getTime()">
                                             <option value=""></option>
                                         </select>
                                     </div>
@@ -535,8 +535,19 @@
                         <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.frSection.open, 'glyphicon-chevron-right': !ctrl.frSection.open}"></i>
                     </uib-accordion-heading>
                     <div class="card-body">
-                        <div class="row" ng-form="addForfeitureRateForm">
-                            <div ng-if="ctrl.safeForReadOnly">
+                        <div ng-form="addForfeitureRateForm">
+                            <!-- Add forfeiture rate button -->
+                            <div class="row" ng-if="ctrl.safeForReadOnly">
+                                <div class="col-sm-2 col-sm-offset-10">
+                                    <div class="form form-group">
+                                        <label></label>
+                                        <button type="button" class="form-control input-sm btn btn-primary" id="addForfRate" ng-click="ctrl.addForfRateOverride()">
+                                            ADD
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row" ng-if="ctrl.safeForReadOnly">
                                 <!-- as of date -->
                                 <div class="col-sm-3">
                                     <div class="form form-group">
@@ -560,50 +571,51 @@
                                     </div>
                                 </div>
                                 <!-- Vesting Date -->
-                                <div class="col-sm-3" ng-if="ctrl.grantService.grant.isPerformanceHybridEnabled">
+                                <div class="col-sm-3" ng-if="ctrl.isPerformanceHybridEnabled">
                                     <div class="form form-group">
-                                        <label class="control-label" for="frVestingDate">VESTING DATE</label>
-                                        <date-picker-input input-id="frVestingDate" input-name="frVestingDate" date-model="ctrl.newForfeitureRate.vestingDate" is-required="true"></date-picker-input>
+                                        <label class="control-label" for="frVestDate">VESTING DATE</label>
+                                        <select ng-model="ctrl.newForfeitureRate.vestingDate" class="form-control input-sm" id="frVestDate" name="frVestDate" ng-change="ctrl.updateFrPerformanceCycles()"
+                                                ng-options="vestDate as (vestDate | date:'MM/dd/yyyy') for vestDate in ctrl.grantService.vestDatesOverrides track by vestDate.getTime()">
+                                            <option value=""></option>
+                                        </select>
                                     </div>
                                 </div>
-                                <!-- Metric Number -->
-                                <div class="col-sm-2" ng-if="ctrl.grantService.grant.isPerformanceHybridEnabled && (ctrl.grantService.getDisplayAwardType() === 'PSUH' || ctrl.grantService.getDisplayAwardType() === 'PSSH' || ctrl.grantService.getDisplayAwardType() === 'CPSUH')">
+                                <!--Performance Cycle-->
+                                <div class="col-sm-3" ng-if="ctrl.isHybridAward()">
                                     <div class="form form-group">
-                                        <label class="control-label" for="frMetricNumber">METRIC NUMBER</label>
-                                        <input type="number"
-                                               class="form-control input-sm"
-                                               name="frMetricNumber"
-                                               id="frMetricNumber"
-                                               element-modifier="inputValModifier"
-                                               min="0"
-                                               max="99"
-                                               min-err-type="notNegative"
-                                               ng-keypress="ctrl.validatMetricKeyPress($event)"
-                                               ng-model="ctrl.newForfeitureRate.metricNumber" />
+                                        <label class="control-label" for="frPerfCycle">PERFORMANCE CYCLE</label>
+                                        <select ng-model="ctrl.newForfeitureRate.performanceCycle" class="form-control input-sm" id="frPerfCycleId" name="frPerfCycleId" ng-change="ctrl.updateFRMetrics()"
+                                                ng-options="cycle as cycle.cycleScheduleName for cycle in ctrl.frFilteredPerformanceCycles track by cycle.id"
+                                                ng-disabled="ctrl.frFilteredPerformanceCycles.length == 0">
+                                            <option value=""></option>
+                                        </select>
                                     </div>
                                 </div>
-                                <!-- Add forfeiture rate button -->
-                                <div class="col-sm-1">
+                            </div>
+                            <div class="row" ng-if="ctrl.isHybridAward()">
+                                <!-- Metric -->
+                                <div class="col-sm-3">
                                     <div class="form form-group">
-                                        <label></label>
-                                        <button type="button" class="form-control input-sm btn btn-primary" id="addForfRate"
-                                                ng-click="ctrl.addForfRateOverride()">
-                                            ADD
-                                        </button>
+                                        <label class="control-label" for="frMetricId">METRIC</label>
+                                        <select ng-model="ctrl.newForfeitureRate.performanceMetric" class="form-control input-sm" id="frMetricId" name="frMetricId"
+                                                ng-options="m as m.metric for m in ctrl.frFilteredMetrics track by m.id"
+                                                ng-disabled="ctrl.frFilteredMetrics.length == 0">
+                                            <option value=""></option>
+                                        </select>
                                     </div>
                                 </div>
                             </div>
                         </div>
+                        <hr />
                         <div class="row" ng-if="ctrl.safeForReadOnly">
                             <!-- DEL btn -->
-                            <div class="col-sm-2">
+                            <div class="col-sm-2 col-sm-offset-10">
                                 <div class="form form-group">
                                     <label></label>
                                     <button type="button" class="form-control input-sm btn btn-destructive" ng-click="ctrl.deleteForfRate()" ng-disabled="ctrl.selectedForfeitureRates.length === 0">DELETE SELECTED</button>
                                 </div>
                             </div>
                         </div>
-                        <hr />
                         <!-- forfeiture rate override grid list -->
                         <grant-list options="ctrl.forfeitureGridOptions" selectionrowheaderwidth="80" enablerowselection="true"
                                     enableselectall="true" selectedrows="ctrl.selectedForfeitureRates"></grant-list>
