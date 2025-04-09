@@ -242,12 +242,12 @@
         }
 
         // Expected Vest Factor
-        me.getExpectedVestFactorsListPromise = function () {
-            var getExpectedVestFactorsListPromise = gatewaySvc.createResource('/EM/api/accounting/expectedvestfactors');
+        me.getExpectedVestFactorsListPromise = function (pageSize, pageNum, filters, sort) {
+            var getExpectedVestFactorsListPromise = gatewaySvc.createResourceWithParams('/EM/api/accounting/expectedvestfactors', { page: pageNum, pageSize: pageSize, filters: filters, sort: sort });
             var deferredValue = $q.defer();
             var actualPromise = getExpectedVestFactorsListPromise.query().$promise;
             actualPromise.then(function (result) {
-                deferredValue.resolve(result.data);
+                deferredValue.resolve(result);
             });
             return deferredValue.promise;
         }
@@ -270,12 +270,12 @@
         }
 
         // Expected Performance Factor
-        me.getExpectedPerformanceFactorsListPromise = function () {
-            var getExpectedPerformanceFactorsListPromise = gatewaySvc.createResource('/EM/api/accounting/expectedperformancefactors');
+        me.getExpectedPerformanceFactorsListPromise = function (pageSize, pageNum, filters, sort) {
+            var getExpectedPerformanceFactorsListPromise = gatewaySvc.createResource('/EM/api/accounting/expectedperformancefactors', { page: pageNum, pageSize: pageSize, filters: filters, sort: sort });
             var deferredValue = $q.defer();
             var actualPromise = getExpectedPerformanceFactorsListPromise.query().$promise;
             actualPromise.then(function (result) {
-                deferredValue.resolve(result.data);
+                deferredValue.resolve(result);
             });
             return deferredValue.promise;
         }

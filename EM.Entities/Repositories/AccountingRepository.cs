@@ -37,6 +37,7 @@ using System.Data.Entity;
 using System.Data.SqlClient;
 using System.Globalization;
 using System.Linq;
+using System.Linq.Expressions;
 using System.Text;
 
 namespace EM.Entities.Repositories
@@ -123,27 +124,27 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        public List<EVFPerformanceFactor> GetEvfPerformanceFactorsList(int companyId)
+        public List<EVFPerformanceFactor> GetEvfPerformanceFactorsList(int companyId, int pageSize, int page, Dictionary<string, List<string>> filters = null, string sortColumn = "GrantDate", bool sortDescending = false)
         {
-            return QueryEVFPerformanceFactors(companyId, null);
+            return QueryEVFPerformanceFactors(companyId, null, pageSize, page, filters, sortColumn, sortDescending);
         }
 
         [Trace]
         public EVFPerformanceFactor GetEvfPerformanceFactor(int companyId, int EVFId)
         {
-            return QueryEVFPerformanceFactors(companyId, EVFId).FirstOrDefault();
+            return QueryEVFPerformanceFactors(companyId, EVFId, 1, 1).FirstOrDefault();
         }
 
         [Trace]
-        public List<ExpectedPerformanceFactor> GetExpectedPerformanceFactorsList(int companyId)
+        public List<ExpectedPerformanceFactor> GetExpectedPerformanceFactorsList(int companyId, int pageSize, int page, Dictionary<string, List<string>> filters = null, string sortColumn = "GrantDate", bool sortDescending = false)
         {
-            return QueryExpectedPerformanceFactors(companyId, null);
+            return QueryExpectedPerformanceFactors(companyId, null, pageSize, page, filters, sortColumn, sortDescending);
         }
 
         [Trace]
         public ExpectedPerformanceFactor GetExpectedPerformanceFactor(int companyId, int performanceFactorId)
         {
-            return QueryExpectedPerformanceFactors(companyId, performanceFactorId).FirstOrDefault();
+            return QueryExpectedPerformanceFactors(companyId, performanceFactorId, 1, 1).FirstOrDefault();
         }
 
         [Trace]
@@ -2367,11 +2368,18 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private List<EVFPerformanceFactor> QueryEVFPerformanceFactors(int companyId, int? EVFPerformanceFactorsId)
+        private List<EVFPerformanceFactor> QueryEVFPerformanceFactors(int companyId, int? EVFPerformanceFactorsId, int pageSize, int page, Dictionary<string, List<string>> filters = null, string sortColumn = "GrantDate", bool sortDescending = false)
         {
             var EVFPerformanceFactors = new List<EVFPerformanceFactor>();
             var predicate = PredicateBuilder.True<EMS_EXPECTED_VEST_FACTOR>();
             predicate = predicate.And(x => x.COMPANYID == companyId);
+
+            if (filters != null)
+            {
+                var filterPredicate = BuildEVFPerformanceFactorsListFilterPredicate(filters, companyId);
+                predicate = predicate.And(filterPredicate);
+            }
+            var sortCol = ParseEVFPerformanceFactorsSortColumn(sortColumn);
             if (EVFPerformanceFactorsId.HasValue)
             {
                 predicate = predicate.And(x => x.EXPECTEDVESTFACTORID == EVFPerformanceFactorsId.Value);
@@ -2387,7 +2395,13 @@ namespace EM.Entities.Repositories
                     AwardNumber = x.AWARDNUMBER,
                     ExpectedVestFactor = x.EXPECTEDVESTFACTOR,
                     StockIncetivePlanId = x.STOCKOPTIONPLANID,
+                    PlanName = context.BS__EMS_STOCK_OPTION_PLANS.Where(p => p.STOCKOPTIONPLANID == x.STOCKOPTIONPLANID.Value)
+                        .Select(p => p.STOCKOPTIONPLANNAME)
+                        .FirstOrDefault(),
                     GrantPackageCodeId = x.GRANTPACKAGECODEID,
+                    GrantPackageCode = context.BS__LOOKUP_VALUES.Where(gc => gc.LOOKUPID == x.GRANTPACKAGECODEID.Value && gc.COMPANYID == companyId)
+                        .Select(gc => gc.VALUE)
+                        .FirstOrDefault(),
                     Cycle = x.CYCLE,
                     Metric = x.METRIC,
                     PerfCycle = x.PERFSCHEDULEID,
@@ -2411,19 +2425,12 @@ namespace EM.Entities.Repositories
                             ParticipantAttributeValues = group.Select(y => y.paMapping.EQUITYHOLDERATTRIBUTEVALUE).ToList()
                         }).ToList()
                 }
-                );
+            ).Sort(sortCol, sortDescending);
 
-            foreach (var entity in entities.ToList())
+            var materializedEntities = entities.Skip(pageSize * (page - 1)).Take(pageSize).ToList();
+
+            foreach (var entity in materializedEntities)
             {
-                var GrantPackageCode =
-                    context.BS__LOOKUP_VALUES.Where(
-                        x => x.LOOKUPID == entity.GrantPackageCodeId.Value && x.COMPANYID == companyId)
-                        .Select(x => x.VALUE)
-                        .FirstOrDefault();
-                var planName =
-                    context.BS__EMS_STOCK_OPTION_PLANS.Where(x => x.STOCKOPTIONPLANID == entity.StockIncetivePlanId.Value)
-                        .Select(x => x.STOCKOPTIONPLANNAME)
-                        .FirstOrDefault();
                 var EVFPerformanceFactor = new EVFPerformanceFactor();
                 EVFPerformanceFactor.Id = entity.ExpectedPerformanceFactorId.ToInt();
                 EVFPerformanceFactor.AwardType = awardTypeTranslator.TranslateAwardType(entity.AwardType);
@@ -2432,9 +2439,9 @@ namespace EM.Entities.Repositories
                 EVFPerformanceFactor.AwardNumber = entity.AwardNumber;
                 EVFPerformanceFactor.ExpectedVestFactor = entity.ExpectedVestFactor.ToDecimal();
                 EVFPerformanceFactor.Plan = entity.StockIncetivePlanId.ToInt();
-                EVFPerformanceFactor.PlanName = planName;
+                EVFPerformanceFactor.PlanName = entity.PlanName;
                 EVFPerformanceFactor.GrantPackageCodeId = entity.GrantPackageCodeId.ToInt();
-                EVFPerformanceFactor.GrantPackageCode = GrantPackageCode;
+                EVFPerformanceFactor.GrantPackageCode = entity.GrantPackageCode;
                 EVFPerformanceFactor.VestingDate = entity.Cycle;
                 EVFPerformanceFactor.MetricNumber = entity.Metric;
                 EVFPerformanceFactor.MetricId = entity.Metric;
@@ -2460,6 +2467,159 @@ namespace EM.Entities.Repositories
             }
 
             return EVFPerformanceFactors;
+        }
+
+        [Trace]
+        public int GetEVFPerformanceFactorsListCount(int companyId, Dictionary<string, List<string>> filters = null)
+        {
+            var predicate = PredicateBuilder.True<EMS_EXPECTED_VEST_FACTOR>();
+            predicate = predicate.And(x => x.COMPANYID == companyId);
+
+            if (filters != null)
+            {
+                var filterPredicate = BuildEVFPerformanceFactorsListFilterPredicate(filters, companyId);
+                predicate = predicate.And(filterPredicate);
+            }
+
+            var count = context.EMS_EXPECTED_VEST_FACTORS.AsExpandable().Where(predicate)
+                .Select(e => true).AsEnumerable().Count();
+
+            return count;
+        }
+
+        [Trace]
+        private Expression<Func<EMS_EXPECTED_VEST_FACTOR, bool>> BuildEVFPerformanceFactorsListFilterPredicate(Dictionary<string, List<string>> filters, int companyId)
+        {
+            var predicate = PredicateBuilder.True<EMS_EXPECTED_VEST_FACTOR>();
+
+            if (filters.ContainsKey("id") && filters["id"].Count > 0)
+            {
+                var searchItems = filters["id"].Select(x => x.ToDecimal()).ToList();
+                predicate = predicate.And(x => searchItems.Contains(x.EXPECTEDVESTFACTORID));
+            }
+            if (filters.ContainsKey("awardType") && filters["awardType"].Count > 0)
+            {
+                var searchItems = filters["awardType"].Select(x => x.ToString()).ToList();
+                predicate = predicate.And(x => searchItems.Any(searchItem => x.AWARDTYPE.Contains(searchItem)));
+            }
+            if (filters.ContainsKey("grantDate") && filters["grantDate"].Count == 2)
+            {
+                var startDate = filters["grantDate"][0].ToDateTime().Date;
+                var endDate = filters["grantDate"][1].ToDateTime().Date;
+                predicate = predicate.And(x => x.GRANTDATE >= startDate && x.GRANTDATE <= endDate);
+            }
+            if (filters.ContainsKey("asOfDate") && filters["asOfDate"].Count == 2)
+            {
+                var startDate = filters["asOfDate"][0].ToDateTime().Date;
+                var endDate = filters["asOfDate"][1].ToDateTime().Date;
+                predicate = predicate.And(x => x.ASOFDATE >= startDate && x.ASOFDATE <= endDate);
+            }
+            if (filters.ContainsKey("awardNumber") && filters["awardNumber"].Count > 0)
+            {
+                var searchItem = filters["awardNumber"].FirstOrDefault();
+                predicate = predicate.And(x => x.AWARDNUMBER.ToLower().Contains(searchItem.ToLower()));
+            }
+            if (filters.ContainsKey("expectedVestFactor") && filters["expectedVestFactor"].Count > 0)
+            {
+                var searchItem = filters["expectedVestFactor"].FirstOrDefault();
+
+                string digits = searchItem.WithoutLetters();
+                if (!string.IsNullOrEmpty(digits))
+                {
+                    var searchNumber = digits.ToDecimal();
+                    predicate = predicate.And(x => x.EXPECTEDVESTFACTOR == searchNumber || (int)x.EXPECTEDVESTFACTOR == searchNumber);
+                }
+            }
+            if (filters.ContainsKey("planName") && filters["planName"].Count > 0)
+            {
+                var searchItem = (filters["planName"] as List<string>).Select(x => x.Trim().ToUpper()).ToList();
+                var planNames =
+                    context.BS__EMS_STOCK_OPTION_PLANS.Where(y => searchItem.Contains(y.STOCKOPTIONPLANNAME.Trim().ToUpper()))
+                        .Select(y => y.STOCKOPTIONPLANID)
+                        .ToList();
+                var comparisonCodes = planNames.Select(x => x.ToDecimal()).ToList();
+                predicate = predicate.And(x => comparisonCodes.Contains(x.STOCKOPTIONPLANID ?? 0));
+            }
+            if (filters.ContainsKey("grantPackageCode") && filters["grantPackageCode"].Count > 0)
+            {
+                var searchItem = (filters["grantPackageCode"] as List<string>).Select(x => x.Trim().ToUpper()).ToList();
+                var packageCodes =
+                    context.BS__LOOKUP_VALUES.Where(y => searchItem.Contains(y.VALUE.Trim().ToUpper()) && y.COMPANYID == companyId)
+                        .Select(y => y.LOOKUPID)
+                        .ToList();
+                var comparisonCodes = packageCodes.Select(x => x.ToDecimal()).ToList();
+                predicate = predicate.And(x => comparisonCodes.Contains(x.GRANTPACKAGECODEID ?? 0));
+            }
+            if (filters.ContainsKey("vestingDate") && filters["vestingDate"].Count == 2)
+            {
+                var startDate = filters["vestingDate"][0].ToDateTime().Date;
+                var endDate = filters["vestingDate"][1].ToDateTime().Date;
+                predicate = predicate.And(x => x.CYCLE >= startDate && x.CYCLE <= endDate);
+            }
+
+            if (filters.ContainsKey("perfCycleName") && filters["perfCycleName"].Count > 0)
+            {
+                var searchItem = filters["perfCycleName"].FirstOrDefault()?.ToLower();
+
+                var perfCycleIds = context.EMS_PERF_SCHEDULES
+                    .Where(sc => sc.COMPANYID == companyId && sc.SCHEDULENAME.ToLower().Contains(searchItem))
+                    .Select(sc => sc.PERFSCHEDULEID)
+                    .ToList();
+
+                predicate = predicate.And(x => perfCycleIds.Contains(x.PERFSCHEDULEID ?? 0));
+            }
+            if (filters.ContainsKey("metricName") && filters["metricName"].Count > 0)
+            {
+                var searchItem = filters["metricName"].FirstOrDefault()?.ToLower();
+                if (!string.IsNullOrWhiteSpace(searchItem))
+                {
+                    List<decimal> metricIds = new List<decimal>();
+                    if (searchItem.Contains("-"))
+                    {
+                        var parts = searchItem.Split(new[] { '-' }, 2, StringSplitOptions.RemoveEmptyEntries);
+                        var metricNumberSearch = parts[0]?.Trim();
+                        var metricNameSearch = parts.Length > 1 ? parts[1]?.Trim() : null;
+
+                        metricIds = context.EMS_PERF_SEGMENT_METRICS
+                            .Where(m =>
+                                (
+                                    (metricNumberSearch == null || m.UNIQUEMETRICID.ToString().ToLower().Contains(metricNumberSearch)) &&
+                                    (metricNameSearch == null || m.METRICNAME.ToLower().Contains(metricNameSearch))
+                                )
+                            )
+                            .Select(m => m.SEGMENTMETRICID)
+                            .ToList();
+                    }
+                    else
+                    {
+                        metricIds = context.EMS_PERF_SEGMENT_METRICS
+                           .Where(m => ( m.UNIQUEMETRICID.ToString().ToLower().Contains(searchItem)) || m.METRICNAME.ToLower().Contains(searchItem))
+                           .Select(m => m.SEGMENTMETRICID)
+                           .ToList();
+                    }
+
+                    predicate = predicate.And(x => metricIds.Contains(x.METRIC ?? 0));
+                }
+            }
+
+            return predicate;
+        }
+
+        [Trace]
+        private string ParseEVFPerformanceFactorsSortColumn(string sortCol)
+        {
+            // translate JS column defs to EF anon projection sort keys
+            if (sortCol == "awardType") return "AwardType";
+            if (sortCol == "grantDate") return "GrantDate";
+            if (sortCol == "asOfDate") return "ASOfDate";
+            if (sortCol == "awardNumber") return "AwardNumber";
+            if (sortCol == "expectedVestFactor") return "ExpectedVestFactor";
+            if (sortCol == "planName") return "PlanName";
+            if (sortCol == "grantPackageCode") return "GrantPackageCode";
+            if (sortCol == "vestingDate") return "Cycle";
+            if (sortCol == "perfCycleName") return "PerfCycleName";
+            if (sortCol == "metricName") return "MetricName";
+            return "ExpectedVestFactor";
         }
 
         #endregion
@@ -2682,10 +2842,17 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private List<ExpectedPerformanceFactor> QueryExpectedPerformanceFactors(int companyId, int? performanceFactorId)
+        private List<ExpectedPerformanceFactor> QueryExpectedPerformanceFactors(int companyId, int? performanceFactorId, int pageSize, int page, Dictionary<string, List<string>> filters = null, string sortColumn = "GrantDate", bool sortDescending = false)
         {
             var expectedPerformanceFactors = new List<ExpectedPerformanceFactor>();
             var predicate = PredicateBuilder.True<EMS_CE_PERFORMANCE>();
+
+            if (filters != null)
+            {
+                var filterPredicate = BuildEPFPerformanceFactorsListFilterPredicate(filters, companyId);
+                predicate = predicate.And(filterPredicate);
+            }
+            var sortCol = ParseEPFPerformanceFactorsSortColumn(sortColumn);
             var awardsTypeTransalator = new AwardEnumTranslator();
             predicate = predicate.And(x => x.COMPANYID == companyId);
             if (performanceFactorId.HasValue)
@@ -2703,7 +2870,13 @@ namespace EM.Entities.Repositories
                         AwardNumber = x.AWARDNUMBER,
                         PerformanceFactor = x.PERFORMANCEFACTOR,
                         StockIncentivePlanId = x.STOCKOPTIONPLANID,
+                        PlanName = context.BS__EMS_STOCK_OPTION_PLANS.Where(p => p.STOCKOPTIONPLANID == x.STOCKOPTIONPLANID.Value)
+                            .Select(p => p.STOCKOPTIONPLANNAME)
+                            .FirstOrDefault(),
                         GrantPackageCodeId = x.GRANTPACKAGECODEID,
+                        GrantPackageCode = context.BS__LOOKUP_VALUES.Where(gc => gc.LOOKUPID == x.GRANTPACKAGECODEID.Value && gc.COMPANYID == companyId)
+                            .Select(gc => gc.VALUE)
+                            .FirstOrDefault(),
                         Cycle = x.CYCLE,
                         Metric = x.METRIC,
                         PerfCycle = x.PERFSCHEDULEID,
@@ -2727,9 +2900,11 @@ namespace EM.Entities.Repositories
                             ParticipantAttributeValues = group.Select(y => y.paMapping.EQUITYHOLDERATTRIBUTEVALUE).ToList()
                         }).ToList()
                     }
-                );
+            ).Sort(sortCol, sortDescending);
 
-            foreach (var entity in entities.ToList())
+            var materializedEntities = entities.Skip(pageSize * (page - 1)).Take(pageSize).ToList();
+
+            foreach (var entity in materializedEntities)
             {
                 var performanceFactor = new ExpectedPerformanceFactor();
                 performanceFactor.Id = entity.PerformanceFactorId.ToInt();
@@ -2739,15 +2914,9 @@ namespace EM.Entities.Repositories
                 performanceFactor.AwardNumber = entity.AwardNumber;
                 performanceFactor.PerformanceFactor = entity.PerformanceFactor.ToDecimal();
                 performanceFactor.Plan = entity.StockIncentivePlanId.ToInt();
-                performanceFactor.PlanName =
-                    context.BS__EMS_STOCK_OPTION_PLANS.Where(x => x.STOCKOPTIONPLANID == entity.StockIncentivePlanId.Value)
-                        .Select(x => x.STOCKOPTIONPLANNAME)
-                        .FirstOrDefault();
+                performanceFactor.PlanName = entity.PlanName;
                 performanceFactor.GrantPackageCodeId = entity.GrantPackageCodeId.ToInt();
-                performanceFactor.GrantPackageCode =
-                    context.BS__LOOKUP_VALUES.Where(x => x.LOOKUPID == entity.GrantPackageCodeId.Value)
-                        .Select(y => y.VALUE)
-                        .FirstOrDefault();
+                performanceFactor.GrantPackageCode = entity.GrantPackageCode;
                 performanceFactor.VestingDate = entity.Cycle;
                 performanceFactor.MetricNumber = entity.Metric;
                 performanceFactor.MetricId = entity.Metric;
@@ -2772,6 +2941,159 @@ namespace EM.Entities.Repositories
                 expectedPerformanceFactors.Add(performanceFactor);
             }
             return expectedPerformanceFactors;
+        }
+
+        [Trace]
+        public int GetEPFPerformanceFactorsListCount(int companyId, Dictionary<string, List<string>> filters = null)
+        {
+            var predicate = PredicateBuilder.True<EMS_CE_PERFORMANCE>();
+            predicate = predicate.And(x => x.COMPANYID == companyId);
+
+            if (filters != null)
+            {
+                var filterPredicate = BuildEPFPerformanceFactorsListFilterPredicate(filters, companyId);
+                predicate = predicate.And(filterPredicate);
+            }
+
+            var count = context.EMS_CE_PERFORMANCES.AsExpandable().Where(predicate)
+                .Select(e => true).AsEnumerable().Count();
+
+            return count;
+        }
+
+        [Trace]
+        private Expression<Func<EMS_CE_PERFORMANCE, bool>> BuildEPFPerformanceFactorsListFilterPredicate(Dictionary<string, List<string>> filters, int companyId)
+        {
+            var predicate = PredicateBuilder.True<EMS_CE_PERFORMANCE>();
+
+            if (filters.ContainsKey("id") && filters["id"].Count > 0)
+            {
+                var searchItems = filters["id"].Select(x => x.ToDecimal()).ToList();
+                predicate = predicate.And(x => searchItems.Contains(x.PERFORMANCEFACTORID));
+            }
+            if (filters.ContainsKey("awardType") && filters["awardType"].Count > 0)
+            {
+                var searchItems = filters["awardType"].Select(x => x.ToString()).ToList();
+                predicate = predicate.And(x => searchItems.Any(searchItem => x.AWARDTYPE.Contains(searchItem)));
+            }
+            if (filters.ContainsKey("grantDate") && filters["grantDate"].Count == 2)
+            {
+                var startDate = filters["grantDate"][0].ToDateTime().Date;
+                var endDate = filters["grantDate"][1].ToDateTime().Date;
+                predicate = predicate.And(x => x.GRANTDATE >= startDate && x.GRANTDATE <= endDate);
+            }
+            if (filters.ContainsKey("asOfDate") && filters["asOfDate"].Count == 2)
+            {
+                var startDate = filters["asOfDate"][0].ToDateTime().Date;
+                var endDate = filters["asOfDate"][1].ToDateTime().Date;
+                predicate = predicate.And(x => x.ASOFDATE >= startDate && x.ASOFDATE <= endDate);
+            }
+            if (filters.ContainsKey("awardNumber") && filters["awardNumber"].Count > 0)
+            {
+                var searchItem = filters["awardNumber"].FirstOrDefault();
+                predicate = predicate.And(x => x.AWARDNUMBER.ToLower().Contains(searchItem.ToLower()));
+            }
+            if (filters.ContainsKey("performanceFactor") && filters["performanceFactor"].Count > 0)
+            {
+                var searchItem = filters["performanceFactor"].FirstOrDefault();
+
+                string digits = searchItem.WithoutLetters();
+                if (!string.IsNullOrEmpty(digits))
+                {
+                    var searchNumber = digits.ToDecimal();
+                    predicate = predicate.And(x => x.PERFORMANCEFACTOR == searchNumber || (int)x.PERFORMANCEFACTOR == searchNumber);
+                }
+            }
+            if (filters.ContainsKey("planName") && filters["planName"].Count > 0)
+            {
+                var searchItem = (filters["planName"] as List<string>).Select(x => x.Trim().ToUpper()).ToList();
+                var planNames =
+                    context.BS__EMS_STOCK_OPTION_PLANS.Where(y => searchItem.Contains(y.STOCKOPTIONPLANNAME.Trim().ToUpper()))
+                        .Select(y => y.STOCKOPTIONPLANID)
+                        .ToList();
+                var comparisonCodes = planNames.Select(x => x.ToDecimal()).ToList();
+                predicate = predicate.And(x => comparisonCodes.Contains(x.STOCKOPTIONPLANID ?? 0));
+            }
+            if (filters.ContainsKey("grantPackageCode") && filters["grantPackageCode"].Count > 0)
+            {
+                var searchItem = (filters["grantPackageCode"] as List<string>).Select(x => x.Trim().ToUpper()).ToList();
+                var packageCodes =
+                    context.BS__LOOKUP_VALUES.Where(y => searchItem.Contains(y.VALUE.Trim().ToUpper()) && y.COMPANYID == companyId)
+                        .Select(y => y.LOOKUPID)
+                        .ToList();
+                var comparisonCodes = packageCodes.Select(x => x.ToDecimal()).ToList();
+                predicate = predicate.And(x => comparisonCodes.Contains(x.GRANTPACKAGECODEID ?? 0));
+            }
+            if (filters.ContainsKey("vestingDate") && filters["vestingDate"].Count == 2)
+            {
+                var startDate = filters["vestingDate"][0].ToDateTime().Date;
+                var endDate = filters["vestingDate"][1].ToDateTime().Date;
+                predicate = predicate.And(x => x.CYCLE >= startDate && x.CYCLE <= endDate);
+            }
+
+            if (filters.ContainsKey("perfCycleName") && filters["perfCycleName"].Count > 0)
+            {
+                var searchItem = filters["perfCycleName"].FirstOrDefault()?.ToLower();
+
+                var perfCycleIds = context.EMS_PERF_SCHEDULES
+                    .Where(sc => sc.COMPANYID == companyId && sc.SCHEDULENAME.ToLower().Contains(searchItem))
+                    .Select(sc => sc.PERFSCHEDULEID)
+                    .ToList();
+
+                predicate = predicate.And(x => perfCycleIds.Contains(x.PERFSCHEDULEID ?? 0));
+            }
+            if (filters.ContainsKey("metricName") && filters["metricName"].Count > 0)
+            {
+                var searchItem = filters["metricName"].FirstOrDefault()?.ToLower();
+                if (!string.IsNullOrWhiteSpace(searchItem))
+                {
+                    List<decimal> metricIds = new List<decimal>();
+                    if (searchItem.Contains("-"))
+                    {
+                        var parts = searchItem.Split(new[] { '-' }, 2, StringSplitOptions.RemoveEmptyEntries);
+                        var metricNumberSearch = parts[0]?.Trim();
+                        var metricNameSearch = parts.Length > 1 ? parts[1]?.Trim() : null;
+
+                        metricIds = context.EMS_PERF_SEGMENT_METRICS
+                            .Where(m =>
+                                (
+                                    (metricNumberSearch == null || m.UNIQUEMETRICID.ToString().ToLower().Contains(metricNumberSearch)) &&
+                                    (metricNameSearch == null || m.METRICNAME.ToLower().Contains(metricNameSearch))
+                                )
+                            )
+                            .Select(m => m.SEGMENTMETRICID)
+                            .ToList();
+                    }
+                    else
+                    {
+                        metricIds = context.EMS_PERF_SEGMENT_METRICS
+                           .Where(m => (m.UNIQUEMETRICID.ToString().ToLower().Contains(searchItem)) || m.METRICNAME.ToLower().Contains(searchItem))
+                           .Select(m => m.SEGMENTMETRICID)
+                           .ToList();
+                    }
+
+                    predicate = predicate.And(x => metricIds.Contains(x.METRIC ?? 0));
+                }
+            }
+
+            return predicate;
+        }
+
+        [Trace]
+        private string ParseEPFPerformanceFactorsSortColumn(string sortCol)
+        {
+            // translate JS column defs to EF anon projection sort keys
+            if (sortCol == "awardType") return "AwardType";
+            if (sortCol == "grantDate") return "GrantDate";
+            if (sortCol == "asOfDate") return "ASOfDate";
+            if (sortCol == "awardNumber") return "AwardNumber";
+            if (sortCol == "performanceFactor") return "PerformanceFactor";
+            if (sortCol == "planName") return "PlanName";
+            if (sortCol == "grantPackageCode") return "GrantPackageCode";
+            if (sortCol == "vestingDate") return "Cycle";
+            if (sortCol == "perfCycleName") return "PerfCycleName";
+            if (sortCol == "metricName") return "MetricName";
+            return "PerformanceFactor";
         }
         #endregion
 

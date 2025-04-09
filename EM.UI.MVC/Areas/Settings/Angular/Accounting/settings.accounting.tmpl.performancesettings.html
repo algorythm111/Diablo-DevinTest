@@ -281,8 +281,8 @@
                             </div>
                         </div>
                         <div class="row">
-                            <div class="col-sm-12">
-                                <accounting-list options="ctrl.gridOptions" savechanges="ctrl.saveChangesFn" selected="ctrl.selectedExpectedVestFactors" dirfunctionexporter="ctrl.dirFunctionExporter" rowActionFn="ctrl.openPAEditModal"></accounting-list>
+                            <div class="col-sm-12" ng-if="ctrl.isDropdownDataReady">
+                                <div ui-grid="ctrl.gridOptions" ui-grid-infinite-scroll ui-grid-selection ui-grid-edit ui-grid-validate ui-grid-exporter class="accounting-grid"></div>
                             </div>
                         </div>
 
@@ -440,8 +440,8 @@
                             </div>
 
                             <div class="row">
-                                <div class="col-sm-12">
-                                    <accounting-list options="ctrl.gridOptions" savechanges="ctrl.saveChangesFn" selected="ctrl.selectedExpectedPerformanceFactors" dirfunctionexporter="ctrl.dirFunctionExporter" rowActionFn="ctrl.openPAEditModal"></accounting-list>
+                                <div class="col-sm-12" ng-if="ctrl.isDropdownDataReady">
+                                    <div ui-grid="ctrl.gridOptions" ui-grid-infinite-scroll ui-grid-selection ui-grid-edit ui-grid-validate ui-grid-exporter class="accounting-grid"></div>
                                 </div>
                             </div>
 

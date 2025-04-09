@@ -3,9 +3,22 @@
 
     angular.module('settings.accounting').controller('settingsAcctExpectedPerformanceFactorController', controllerFn);
 
-    controllerFn.$inject = ["accountingSvc", "accountingGatewaySvc", "uiAlertsService", "$uibModal", "$q", "$scope", "validationService", "deleteService", "$localStorage", "uiGridConstants"];
+    controllerFn.$inject = ["accountingSvc", "accountingGatewaySvc", "uiAlertsService", "$uibModal", "$q", "$scope", "validationService", "deleteService", "$localStorage", "uiGridConstants", "$timeout", "$confirm"];
 
-    function controllerFn(accountingSvc, accountingGatewaySvc, uiAlertsService: uic.UiAlertsService, $uibModal, $q: ng.IQService, $scope, validationService, deleteService, $localStorage, uiGridConstants) {
+    function controllerFn(
+        accountingSvc,
+        accountingGatewaySvc,
+        uiAlertsService: uic.UiAlertsService,
+        $uibModal,
+        $q: ng.IQService,
+        $scope,
+        validationService,
+        deleteService,
+        $localStorage,
+        uiGridConstants,
+        $timeout: ng.ITimeoutService,
+        $confirm: IConfirmFactory,
+    ) {
 
         $scope.forms = {};
 
@@ -49,6 +62,23 @@
         vm.isCreatingNew = true;
         vm.participantAttributeDetails = [];
 
+        vm.epfGridApis = {};
+        vm.canWrite = false;
+        vm.canDelete = false;
+        vm.canExport = false;
+        vm.errorMessage = [];
+
+        vm.nextPage = 1;
+        vm.pageSize = 50;
+        vm.pagesLoaded;
+        vm.totalResults;
+        vm.filters = {};
+        vm.sort = {};
+        vm.results = {};
+        vm.grantPackageCodeFilterOptions = [];
+        vm.isDropdownDataReady = false;
+        vm.canWrite = vm.safeForReadOnly;
+
         let categoryNamesPromise = accountingSvc.getCategoryNames();
         categoryNamesPromise.then(result => {
             this.categories = result.data;
@@ -72,28 +102,28 @@
         if (vm.isPerformanceHybridEnabled) {
 
             vm.awardTypes.push(...[
-                { id: 'PSSM', value: 'PSSM' },
-                { id: 'PSSH', value: 'PSSH' },
-                { id: 'PSUM', value: 'PSUM' },
-                { id: 'PSUH', value: 'PSUH' },
-                { id: 'CPSUM', value: 'CPSUM' },
-                { id: 'CPSUH', value: 'CPSUH' }
+                { id: 'PSSM', value: 'PSSM', label: 'PSSM' },
+                { id: 'PSSH', value: 'PSSH', label: 'PSSH' },
+                { id: 'PSUM', value: 'PSUM', label: 'PSUM' },
+                { id: 'PSUH', value: 'PSUH', label: 'PSUH' },
+                { id: 'CPSUM', value: 'CPSUM', label: 'CPSUM' },
+                { id: 'CPSUH', value: 'CPSUH', label: 'CPSUH' }
             ]);
 
         } else {
 
             vm.awardTypes.push(...[
-                { id: 'PSS', value: 'PSS' },
-                { id: 'PSU', value: 'PSU' },
-                { id: 'CPSU', value: 'CPSU' }
+                { id: 'PSS', value: 'PSS', label: 'PSS' },
+                { id: 'PSU', value: 'PSU', label: 'PSU' },
+                { id: 'CPSU', value: 'CPSU', label: 'CPSU' }
             ]);
 
         }
 
-        vm.awardTypes.push({ id: 'PNQ', value: 'PNQ' });
+        vm.awardTypes.push({ id: 'PNQ', value: 'PNQ', label: 'PNQ' });
 
         if (accountingSvc.showPIU) {
-            vm.awardTypes.push({ id: 'PIU', value: 'PIU' });
+            vm.awardTypes.push({ id: 'PIU', value: 'PIU', label: 'PIU' });
         }
 
         vm.perfCycleChange = () => {
@@ -111,34 +141,60 @@
             return vm.epf.awardType == AWARDTYPE_PSSH || vm.epf.awardType == AWARDTYPE_PSUH || vm.epf.awardType == AWARDTYPE_CPSUH;
         }
 
-        vm.dirFunctionExporter = {};
+        vm.checkStart = function (term, value, row, column) {
+            term = term.replace(/\\/g, "");
+            let now = moment(value);
+            if (!value) {
+                return false;
+            }
+            if (term) {
+                if (moment(term).isAfter(now, "day")) return false;
+            }
+            return true;
+        }
 
-        vm.exportSelected = function () {
-            vm.dirFunctionExporter.exportSelected();
+        vm.checkEnd = function (term, value, row, column) {
+            term = term.replace(/\\/g, "");
+            let now = moment(value);
+            if (!value) {
+                return false;
+            }
+            if (term) {
+                if (moment(term).isBefore(now, "day")) return false;
+            }
+            return true;
         }
 
         vm.gridOptions = {
             columnDefs: [
                 {
                     field: 'awardType', displayName: 'Award Type', enableColumnMenu: false, enableCellEdit: vm.safeForReadOnly, editableCellTemplate: 'ui-grid/dropdownEditor',
-                    editDropdownOptionsFunction: vm.getAwardTypeOptions, filter: { type: 'select' }, width: 120
+                    editDropdownOptionsFunction: vm.getAwardTypeOptions, filter: { type: 'select', selectOptions: vm.awardTypes }, width: 120
                 },
                 {
-                    field: 'grantDate', displayName: 'Grant Date', enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', filterCellFiltered: true, type: 'date', enableCellEdit: vm.safeForReadOnly, cellClass: 'grid-align-center',
+                    field: 'grantDate', displayName: 'Grant Date', enableColumnMenu: false, cellFilter: "companyDate", filterCellFiltered: true, type: 'date',
+                    filterHeaderTemplate:
+                        '<div class="ui-grid-filter-container"><input placeholder="From" class="ui-grid-filter-input ui-grid-input-45" type="text" ng-model="col.filters[0].term"/> <input placeholder="To" class="ui-grid-filter-input ui-grid-input-50"  type="text" ng-model="col.filters[1].term"/></div>',
+                    filters: [{ condition: vm.checkStart }, { condition: vm.checkEnd }],
+                    enableCellEdit: vm.safeForReadOnly, cellClass: 'grid-align-center',
                     editableCellTemplate:
                         "<div><form name=\"inputForm\">" +
                         "<date-picker-inline-edit input-id=\"grantDate\" input-name=\"grantDate\" date-model=\"MODEL_COL_FIELD\"></date-picker-inline-edit>" +
                         "</form></div>"
                 },
                 {
-                    field: 'asOfDate', displayName: 'As Of Date', enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', filterCellFiltered: true, type: 'date', enableCellEdit: vm.safeForReadOnly, cellClass: 'grid-align-center',
+                    field: 'asOfDate', displayName: 'As Of Date', enableColumnMenu: false, cellFilter: "companyDate", filterCellFiltered: true, type: 'date',
+                    filterHeaderTemplate:
+                        '<div class="ui-grid-filter-container"><input placeholder="From" class="ui-grid-filter-input ui-grid-input-45" type="text" ng-model="col.filters[0].term"/> <input placeholder="To" class="ui-grid-filter-input ui-grid-input-50"  type="text" ng-model="col.filters[1].term"/></div>',
+                    filters: [{ condition: vm.checkStart }, { condition: vm.checkEnd }],
+                    enableCellEdit: vm.safeForReadOnly, cellClass: 'grid-align-center',
                     editableCellTemplate:
                         "<div><form name=\"inputForm\">" +
                         "<date-picker-inline-edit input-id=\"asOfDate\" input-name=\"asOfDate\" date-model=\"MODEL_COL_FIELD\"></date-picker-inline-edit>" +
                         "</form></div>"
                 },
                 { field: 'awardNumber', displayName: 'Award Number', enableColumnMenu: false, enableCellEdit: vm.safeForReadOnly },
-                { field: 'performanceFactor', displayName: 'EPS Performance Factor', enableColumnMenu: false, enableCellEdit: vm.safeForReadOnly },
+                { field: 'performanceFactor', displayName: 'EPS Performance Factor', enableColumnMenu: false, enableCellEdit: vm.safeForReadOnly, type: 'number' },
                 {
                     field: 'planName', displayName: 'Plan', enableColumnMenu: false, enableCellEdit: vm.safeForReadOnly, cellFilter: 'emptySelectFilter',
                     editableCellTemplate: "<div>" +
@@ -149,7 +205,7 @@
                         "</select>" +
                         "</form>" +
                         "</div>",
-                    editDropdownOptionsFunction: vm.getPlanListOptions, filter: { type: 'select' }
+                    editDropdownOptionsFunction: vm.getPlanListOptions, filter: { type: 'select', selectOptions: vm.planList }
                 },
                 {
                     field: 'grantPackageCode', displayName: 'Grant Package Code', enableColumnMenu: false, enableCellEdit: vm.safeForReadOnly, cellFilter: 'emptySelectFilter',
@@ -161,15 +217,31 @@
                         "</select>" +
                         "</form>" +
                         "</div>",
-                    editDropdownOptionsFunction: vm.getGrantPackageCodeListOptions, filter: { type: 'select' }
+                    editDropdownOptionsFunction: vm.getGrantPackageCodeListOptions, filter: { type: 'select', selectOptions: vm.grantPackageCodeFilterOptions }
                 }
-            ]
+            ],
+            enableFiltering: true,
+            selectionRowHeaderWidth: 80,
+            rowHeight: 40,
+            enableRowHeaderSelection: true,
+            exporterCsvFilename: 'EPF.csv',
+            infiniteScrollRowsFromEnd: 50,
+            infiniteScrollDown: true,
+            infiniteScrollUp: false,
+            onRegisterApi: (gridApi) => {
+                vm.epfGridApis = gridApi;
+                vm.GridEvent(gridApi);
+            }
         };
 
         if (vm.isPerformanceHybridEnabled) {
             vm.gridOptions.columnDefs.push(
                 {
-                    field: 'vestingDate', displayName: 'Vesting Date', filterCellFiltered: true, enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', type: 'date', enableCellEdit: vm.safeForReadOnly, cellClass: 'grid-align-center',
+                    field: 'vestingDate', displayName: 'Vesting Date', filterCellFiltered: true, enableColumnMenu: false, cellFilter: "companyDate", type: 'date',
+                    filterHeaderTemplate:
+                        '<div class="ui-grid-filter-container"><input placeholder="From" class="ui-grid-filter-input ui-grid-input-45" type="text" ng-model="col.filters[0].term"/> <input placeholder="To" class="ui-grid-filter-input ui-grid-input-50"  type="text" ng-model="col.filters[1].term"/></div>',
+                    filters: [{ condition: vm.checkStart }, { condition: vm.checkEnd }],
+                    enableCellEdit: vm.safeForReadOnly, cellClass: 'grid-align-center',
                     editableCellTemplate:
                         '<div>' +
                         '<form name="inputForm">' +
@@ -189,7 +261,10 @@
                         "</select>" +
                         "</form>" +
                         "</div>",
-                    editDropdownOptionsFunction: vm.getPerfCyclesForEdit
+                    editDropdownOptionsFunction: vm.getPerfCyclesForEdit, enableSorting: false, enableFiltering: false,
+                    cellTooltip: function (row, col) {
+                        return row.entity.perfCycleName || '';
+                    }
                 },
                 {
                     field: 'metricName', displayName: 'Metric Name', enableColumnMenu: false, enableCellEdit: vm.safeForReadOnly, type: 'text',
@@ -202,31 +277,16 @@
                         "</select>" +
                         "</form>" +
                         "</div>",
-                    editDropdownOptionsFunction: vm.getMetricesForEdit
+                    editDropdownOptionsFunction: vm.getMetricesForEdit, enableSorting: false, enableFiltering: false,
+                    cellTooltip: function (row, col) {
+                        return row.entity.metricName || '';
+                    }
                 }
             );
         }
 
-        //vm.gridOptions.columnDefs.push(
-        //    {
-        //        field: 'participantAttribute', displayName: 'Participant Attribute', enableColumnMenu: false, enableCellEdit: false, cellClass: 'grid-align-center', width: 160,
-        //        cellTemplate: vm.safeForReadOnly ?
-        //            `<button type="button" class="btn btn-primary btn-sm" ng-click="grid.appScope.vm.rowActionFn(row.entity.id, true)">
-        //                 <span class="glyphicon glyphicon-pencil" aria-hidden="true"></span>
-        //            </button>
-        //            <button type="button" class="btn btn-secondary btn-sm" ng-click="grid.appScope.vm.rowActionFn(row.entity.id, false)">
-        //                 <span class="glyphicon glyphicon-eye-open" aria-hidden="true"></span>
-        //            </button>` :
-        //            `<button type="button" class="btn btn-secondary btn-sm" ng-click="grid.appScope.vm.rowActionFn(row.entity.id, false)">
-        //                 <span class="glyphicon glyphicon-eye-open" aria-hidden="true"></span>
-        //            </button>`,
-        //        enableFiltering: false,
-        //        visible: false
-        //    }
-        //);
-
         vm.openPAEditModal = function (id, canEdit) {
-            var record = vm.epfs.find(record => record.id === id);
+            var record = vm.epfs.data.find(record => record.id === id);
             let pa = [];
             let paCopy = [];
             let paCategories = [];
@@ -332,31 +392,52 @@
             var planListPromise = accountingGatewaySvc.getPlanListPromise();
             promises.push(planListPromise);
 
-            var dataPromise = accountingSvc.getExpectedPerformanceFactorsPromise();
+            var dataPromise = accountingSvc.getExpectedPerformanceFactorsPromise(vm.pageSize, vm.nextPage, JSON.stringify(vm.filters), JSON.stringify(vm.sort));
             promises.push(dataPromise);
             $q.all(promises).then(function (results) {
                 // accountig options dropdown list
                 vm.accountingOptions = accountingSvc.massageOptionsData(results[0]);
+
+                vm.grantPackageCodeFilterOptions = vm.accountingOptions.grantPackageCodes.map(item => {
+                    return {
+                        id: item.id,
+                        value: item.value,
+                        label: item.value
+                    };
+                });
+                vm.gridOptions.columnDefs.find(c => c.field === 'grantPackageCode').filter = {
+                    type: 'select',
+                    selectOptions: vm.grantPackageCodeFilterOptions
+                };
 
                 // plans dropdown list
                 var planOptionsList = [];
                 results[1].forEach(function (plan) {
                     planOptionsList.push({
                         id: plan.id,
-                        value: plan.planName
+                        value: plan.planName,
+                        label: plan.planName
                     });
                 });
                 vm.planList = planOptionsList;
 
+                vm.gridOptions.columnDefs.find(c => c.field === 'planName').filter = {
+                    type: 'select',
+                    selectOptions: vm.planList
+                };
+
                 // grid data
-                results[2].forEach(function (item) {
+                results[2].data.forEach(function (item) {
                     item.asOfDate = new Date(item.asOfDate);
                     item.grantDate = new Date(item.grantDate);
                     item.vestingDate = item.vestingDate ? new Date(item.vestingDate) : "";
                 });
-                vm.gridOptions.data = results[2];
+                vm.results = results;
+                vm.gridOptions.data = results[2].data;
                 vm.epfs = results[2];
+                vm.isDropdownDataReady = true;
                 vm.isInitialized = true;
+                vm.loadGridData();
             });
         }();
 
@@ -451,19 +532,22 @@
                     null,
                     function(res) {
                         vm.selectedExpectedPerformanceFactors = [];
+                        vm.reloadData();
                     }
                 );
         }
 
         vm.reloadData = function () {
-            var dataPromise = accountingSvc.getExpectedPerformanceFactorsPromise();
+            vm.pagesLoaded = 0;
+            vm.nextPage = 1;
+            var dataPromise = accountingSvc.getExpectedPerformanceFactorsPromise(vm.pageSize, vm.nextPage, vm.filters, vm.sort);
             dataPromise.then(function (data) {
-                data.forEach(function (item) {
+                data.data.forEach(function (item) {
                     item.asOfDate = item.asOfDate ? new Date(item.asOfDate) : "";
                     item.grantDate = item.grantDate ? new Date(item.grantDate) : "";
                     item.vestingDate = item.vestingDate ? new Date(item.vestingDate) : "";
                 });
-                vm.gridOptions.data = data;
+                vm.gridOptions.data = data.data;
                 vm.epfs = data;
                 vm.isInitialized = true;
             });
@@ -486,6 +570,137 @@
 
             $scope.forms.epfForm.grantDate.$setDirty();
             $scope.forms.epfForm.awardType.$setDirty();
+        }
+
+        vm.exportSelected = function () {
+            vm.epfGridApis.exporter.csvExport('selected', 'visible');
+            $timeout(500).then(() => {
+                vm.epfGridApis.selection.clearSelectedRows();
+            });
+        }
+
+        vm.GridEvent = function (gridApi) {
+            gridApi.edit.on.afterCellEdit($scope, (rowEntity, colDef, newValue: number, oldValue: number) => {
+                if (oldValue !== newValue) {
+                    vm.saveChangesFn(rowEntity, oldValue, colDef);
+                } else {
+                    rowEntity[colDef.field] = oldValue;
+                }
+            });
+            gridApi.infiniteScroll.on.needLoadMoreData($scope, () => {
+                vm.isInitialized = false;
+                vm.nextPage = vm.pagesLoaded + 1;
+                vm.loadServerData(null, null, this.nextPage !== 1);
+            });
+
+            gridApi.selection.on.rowSelectionChanged($scope, () => {
+                vm.selectedExpectedPerformanceFactors = gridApi.selection.getSelectedRows();
+                vm.validateDelete();
+                vm.validateExport();
+            });
+            gridApi.selection.on.rowSelectionChangedBatch($scope, () => {
+                vm.selectedExpectedPerformanceFactors = gridApi.selection.getSelectedRows();
+                vm.validateDelete();
+                vm.validateExport();
+            });
+
+            gridApi.core.on.sortChanged($scope, (grid, sort) => {
+                vm.isInitialized = false;
+                vm.pagesLoaded = 0;
+                vm.nextPage = 1;
+                vm.loadServerData(grid.columns, sort);
+            });
+
+            let filterTimeoutPromise = null;
+            gridApi.core.on.filterChanged($scope, () => {
+                if (filterTimeoutPromise) {
+                    $timeout.cancel(filterTimeoutPromise);
+                }
+
+                filterTimeoutPromise = $timeout(() => {
+                    vm.isInitialized = false;
+                    let grid = gridApi.grid;
+                    let gridCols = grid.columns;
+                    vm.pagesLoaded = 0;
+                    vm.nextPage = 1;
+
+                    vm.epfGridApis.selection.clearSelectedRows();
+                    vm.epfGridApis.infiniteScroll.resetScroll(false, false);
+
+                    $timeout(500).then(() => {
+                        vm.loadServerData(gridCols, null);
+                    });
+                }, 1000);
+            });
+        }
+
+        vm.loadServerData = function (gridCols, sortCols, lazyLoading: boolean = false) {
+            if (gridCols) {
+                vm.filters = {};
+                gridCols.forEach((col) => {
+                    if (col.filters[0].term) {
+                        let defName = col.field;
+                        let term = col.filters[0].term;
+                        // asOfDate filter
+                        if (col.filters.length === 2) {
+                            let startDate = col.filters[0].term;
+                            let endDate = col.filters[1].term;
+                            vm.filters[defName] = [startDate, endDate];
+                        } else {
+                            vm.filters[defName] = [term];
+                        }
+                    }
+                });
+            }
+
+            // set sorts
+            if (sortCols) {
+                vm.sort = {};
+                sortCols.forEach((col) => {
+                    vm.sort = {
+                        sortColumn: col.field,
+                        sortDescending: col.sort.direction !== 'asc'
+                    }
+                });
+            }
+
+            let promise = accountingSvc.getExpectedPerformanceFactorsPromise(vm.pageSize, vm.nextPage, vm.filters, vm.sort);
+
+            promise.then((result) => {
+                vm.epfs = result;
+                vm.loadGridData(lazyLoading);
+
+            });
+            promise.finally(() => {
+                vm.isInitialized = true;
+            });
+        }
+
+        vm.loadGridData = function (lazyLoading: boolean = false) {
+            vm.epfs.data.forEach((item) => {
+                item.asOfDate = new Date(item.asOfDate);
+                item.grantDate = new Date(item.grantDate);
+                item.vestingDate = item.vestingDate ? new Date(item.vestingDate) : "";
+            });
+            if (lazyLoading) {
+                vm.gridOptions.data = [...vm.gridOptions.data, ...vm.epfs.data];
+            } else {
+                vm.gridOptions.data = vm.epfs.data;
+            }
+            vm.totalResults = vm.epfs.totalResults;
+            vm.pagesLoaded = Math.ceil(vm.gridOptions.data.length / vm.pageSize);
+
+            let keepLoading = vm.totalResults - (vm.pagesLoaded * vm.pageSize) > 0;
+
+            vm.epfGridApis.infiniteScroll.dataLoaded(false, keepLoading);
+        }
+
+        vm.validateDelete = function () {
+            vm.canDelete = vm.canWrite && vm.selectedExpectedPerformanceFactors.length > 0;
+        }
+
+        vm.validateExport = function () {
+            vm.canExport = vm.selectedExpectedPerformanceFactors.length > 0;
         }
     }
 
