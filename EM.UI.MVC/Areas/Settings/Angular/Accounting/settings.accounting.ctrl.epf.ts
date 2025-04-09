@@ -40,7 +40,8 @@
         vm.metrices = [];
         vm.isPerformanceHybridEnabled = $localStorage.userProfileLocal.enabledHybridModel;
 
-        accountingSvc.getPerfCycles().then(res => {
+        vm.perfCyclePromise = accountingSvc.getPerfCycles();
+        vm.perfCyclePromise.then(res => {
             vm.perfCycles = res.data.filter(p => p.applyToHybridModel);
         });
 
@@ -77,6 +78,7 @@
         vm.sort = {};
         vm.results = {};
         vm.grantPackageCodeFilterOptions = [];
+        vm.perfCycleFilterOptions = [];
         vm.isDropdownDataReady = false;
         vm.canWrite = vm.safeForReadOnly;
 
@@ -252,7 +254,7 @@
                         '</div>'
                 },
                 {
-                    field: 'perfCycleName', displayName: 'Performance Cycle', enableColumnMenu: false, enableCellEdit: vm.safeForReadOnly, type: 'text',
+                    field: 'perfCycleName', displayName: 'Performance Cycle', enableColumnMenu: false, enableCellEdit: vm.safeForReadOnly,
                     editableCellTemplate: "<div>" +
                         "<form name=\"inputForm\">" +
                         "<select ng-class=\"'colt' + col.uid\" ui-grid-edit-dropdown ng-model=\"row.entity.perfCycle\" ng-change=\"MODEL_COL_FIELD = row.entity.perfCycle\" " +
@@ -262,7 +264,7 @@
                         "</select>" +
                         "</form>" +
                         "</div>",
-                    editDropdownOptionsFunction: vm.getPerfCyclesForEdit, enableSorting: false, enableFiltering: false,
+                    editDropdownOptionsFunction: vm.getPerfCyclesForEdit, filter: { type: 'select', selectOptions: vm.perfCycleFilterOptions },
                     cellTooltip: function (row, col) {
                         return row.entity.perfCycleName || '';
                     }
@@ -395,6 +397,7 @@
 
             var dataPromise = accountingSvc.getExpectedPerformanceFactorsPromise(vm.pageSize, vm.nextPage, JSON.stringify(vm.filters), JSON.stringify(vm.sort));
             promises.push(dataPromise);
+            promises.push(vm.perfCyclePromise);
             $q.all(promises).then(function (results) {
                 // accountig options dropdown list
                 vm.accountingOptions = accountingSvc.massageOptionsData(results[0]);
@@ -436,6 +439,15 @@
                 vm.results = results;
                 vm.gridOptions.data = results[2].data;
                 vm.epfs = results[2];
+
+                results[3].data.forEach(function (item) {
+                    vm.perfCycleFilterOptions.push({
+                        id: item.id,
+                        value: item.cycleScheduleName,
+                        label: item.cycleScheduleName
+                    })
+                });
+
                 vm.isDropdownDataReady = true;
                 vm.isInitialized = true;
                 vm.loadGridData();
