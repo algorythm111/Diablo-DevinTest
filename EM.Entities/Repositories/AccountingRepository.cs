@@ -2566,7 +2566,7 @@ namespace EM.Entities.Repositories
             {
                 var startDate = filters["vestingDate"][0].ToDateTime().Date;
                 var endDate = filters["vestingDate"][1].ToDateTime().Date;
-                predicate = predicate.And(x => x.CYCLE >= startDate && x.CYCLE <= endDate);
+                predicate = predicate.And(x => x.VESTDATE >= startDate && x.VESTDATE <= endDate);
             }
 
             if (filters.ContainsKey("perfCycleName") && filters["perfCycleName"].Count > 0)
@@ -3036,7 +3036,7 @@ namespace EM.Entities.Repositories
             {
                 var startDate = filters["vestingDate"][0].ToDateTime().Date;
                 var endDate = filters["vestingDate"][1].ToDateTime().Date;
-                predicate = predicate.And(x => x.CYCLE >= startDate && x.CYCLE <= endDate);
+                predicate = predicate.And(x => x.VESTDATE >= startDate && x.VESTDATE <= endDate);
             }
 
             if (filters.ContainsKey("perfCycleName") && filters["perfCycleName"].Count > 0)
@@ -3061,7 +3061,7 @@ namespace EM.Entities.Repositories
 
                 var metricIds = context.EMS_PERF_SEGMENT_METRICS
                     .Where(m => perfCycleIds.Contains(m.PERFSCHEDULEID) && (m.UNIQUEMETRICID + "-" + m.METRICNAME).ToLower().Contains(searchItem))
-                    .Select(m => m.SEGMENTMETRICID)
+                    .Select(m => m.UNIQUEMETRICID)
                     .ToList();
 
                 predicate = predicate.And(x => metricIds.Contains(x.METRIC ?? 0));
@@ -3081,7 +3081,7 @@ namespace EM.Entities.Repositories
             if (sortCol == "performanceFactor") return "PerformanceFactor";
             if (sortCol == "planName") return "PlanName";
             if (sortCol == "grantPackageCode") return "GrantPackageCode";
-            if (sortCol == "vestingDate") return "Cycle";
+            if (sortCol == "vestingDate") return "VestDate";
             if (sortCol == "perfCycleName") return "PerfCycleName";
             if (sortCol == "metricName") return "MetricSortDetails";
             return "PerformanceFactor";
