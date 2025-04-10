@@ -5,6 +5,7 @@ interface ITerminationRule {
     terminationReason: LookupValue;
     awardTypes: string[];
     terminationAction: string;
+    prorationSettings?: ProrationSettings;
 }
 
 interface ITerminationListItem extends Omit<ITerminationRule, 'id' | 'qualifications'> {
@@ -36,8 +37,7 @@ type FractionRoundingType = 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G' | 'H';
 type MinimumRequiredServicePeriodUnit = 'Days' | 'Months' | 'Years';
 type ProrationFractionDateType = 'Exact' | 'FirstDate' | 'LastDate';
 type ProrationRatio = 'Constant' | 'Linear';
-type ProrationRoundingMethod = 'Down' | 'Standard 5/4' | 'Up';
-type TranchesToProrateType = 'CurrentUnvested' | 'Grant' | 'Unvested';
+type TranchesToProrateType = 'Current' | 'FutureUnvested' | 'GrantLevelAll';
 type VestingOnProratedSharesType = 'A' | 'B' | 'C' | 'D' | 'E' | 'F';
 
 interface ProrationNumerator {
@@ -52,6 +52,7 @@ interface ProrationDenominator extends ProrationNumerator {
 }
 
 interface ProrationSettings {
+    id?: number;
     creditForPartialMonths: boolean;
     creditForMonthOfServiceDay?: number;
     constantProrationOf?: number;
@@ -62,14 +63,13 @@ interface ProrationSettings {
     monthsConstant?: number;
     numerator: ProrationNumerator;
     ratio: ProrationRatio;
-    roundingMethod: ProrationRoundingMethod;
-    roundingPrecision: number;
     terminationDatePlusMonths?: number;
     tranchesToProrate: TranchesToProrateType;
     useEstimatedPerformanceRule: boolean;
     useHistoricalPeriods: boolean;
+    usePerformancePeriodFlag: boolean;
     useMinimumRequiredServicePeriod: boolean;
-    usePerformancePeriod: boolean;
+    minimumActiveTimeUnit?: string;
     vestingOnProratedShares: VestingOnProratedSharesType;
 }
 
@@ -80,6 +80,7 @@ interface Qualification {
     terminationAction: string;
     expression?: string;
     sortOrder?: number;
+    prorationSettings?: ProrationSettings;
 }
 
 interface CriteriaSettings {

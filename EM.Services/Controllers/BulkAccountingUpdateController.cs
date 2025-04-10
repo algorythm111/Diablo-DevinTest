@@ -5,6 +5,8 @@ using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.BulkAccountingUpdate;
 using EM.BusinessLogic.BulkAccountingUpdate.Override;
 using EM.BusinessLogic.BulkAccountingUpdate.Override.ExpenseOverride;
+using EM.BusinessLogic.BulkAccountingUpdate.Override.FairValueOverride;
+using EM.BusinessLogic.BulkAccountingUpdate.Override.ForfeitureRateOverride;
 using EM.BusinessLogic.BulkAccountingUpdate.Override.GrantInfoOverride;
 using EM.BusinessLogic.BulkAccountingUpdate.Override.Validation;
 using EM.BusinessLogic.BulkAccountingUpdate.Validation;
@@ -12,15 +14,17 @@ using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Features.Enums;
 using EM.BusinessLogic.FieldLevelRestriction.Processors;
 using EM.BusinessLogic.Interfaces;
+using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.DTO;
 using EM.DTO.Awards;
 using EM.DTO.BulkAccountingUpdate;
 using EM.DTO.BulkAccountingUpdate.Override;
 using EM.DTO.BulkAccountingUpdate.Override.ExpenseOverride;
+using EM.DTO.BulkAccountingUpdate.Override.FairValueOverride;
 using EM.DTO.BulkAccountingUpdate.Override.ForfeitureRateOverride;
 using EM.DTO.BulkAccountingUpdate.Override.GrantInfoOverride;
-using EM.DTO.BulkAccountingUpdate.Override.FairValueOverride;
+using EM.DTO.BulkAccountingUpdate.Override.ServicePeriodOverides;
 using EM.DTO.Common;
 using EM.DTO.Equityholders;
 using EM.Services.Attributes;
@@ -36,7 +40,6 @@ using System.Threading.Tasks;
 using System.Web.Http;
 using System.Web.Http.Description;
 using ForfeitureRateOverrideDTO = EM.DTO.BulkAccountingUpdate.Override.ForfeitureRateOverride.ForfeitureRateOverrideDTO;
-using EM.DTO.BulkAccountingUpdate.Override.ServicePeriodOverides;
 
 namespace EM.Services.Controllers
 {
@@ -55,7 +58,7 @@ namespace EM.Services.Controllers
         /// Injecting end-point dependency.
         /// </summary>
         public BulkAccountingUpdateController(
-           IBulkAccountingUpdateService bulkAccountingUpdateService, MaskingHelper maskingHelper)
+           IBulkAccountingUpdateService bulkAccountingUpdateService, MaskingHelper maskingHelper, IFeatureRepository featureRepository)
         {
             _bulkAccountingUpdateService = bulkAccountingUpdateService;
             _maskingHelper = maskingHelper;
@@ -293,7 +296,7 @@ namespace EM.Services.Controllers
         /// Deletes the selected fair value override(s).
         /// </summary>
         /// <returns></returns>
-        /// <param name="overrideIds"></param>
+        /// <param name="deleteFairValueOverridesDTO"></param>
         /// <response code="200">OK</response>
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token.</response>
         /// <response code="500">Unhandled exception occurred.</response>
@@ -301,10 +304,14 @@ namespace EM.Services.Controllers
         [Route("FairValueOverridesDelete")]
         [ResponseType(typeof(ISaveResult))]
         [Trace]
-        public async Task<HttpResponseMessage> DeleteFairValueOverridesAsync([FromBody] long[] overrideIds)
+        public async Task<HttpResponseMessage> DeleteFairValueOverridesAsync([FromBody] IList<FairValueOverrideDeleteDTO> deleteFairValueOverridesDTO)
         {
-            var deleteFairValueResult = await _bulkAccountingUpdateService.DeleteFairValueOverridesAsync(overrideIds, SessionVars.CompanyID);
-            return CreateResponseFromResult(deleteFairValueResult);
+            if (deleteFairValueOverridesDTO is null)
+                return CreateResponseFromResult(ResultErrorFactory.GetErrorResult(InvalidParam));
+
+            var deleteFairValueOverrides = Mapper.Map<IList<FairValueOverrideDelete>>(deleteFairValueOverridesDTO);
+            var deleteFairValueOverrideResult = await _bulkAccountingUpdateService.DeleteFairValueOverridesAsync(deleteFairValueOverrides, SessionVars.CompanyID);
+            return CreateResponseFromResult(deleteFairValueOverrideResult);
         }
         /// <summary>
         /// Get all cancellation expense treatment data based on company, awards, and options And return to client.
@@ -357,6 +364,24 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
+        /// Delete forfeiture-rate override(s) for a company.
+        /// </summary>
+        /// <returns></returns>
+        /// <param name="overrideIds"></param>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token.</response>
+        /// <response code="500">Unhandled exception occurred.</response>
+        [HttpPost]
+        [Route("ForfeitureRateOverridesDelete")]
+        [ResponseType(typeof(ISaveResult))]
+        [Trace]
+        public async Task<HttpResponseMessage> DeleteForfeitureRateOverridesAsync([FromBody] long[] overrideIds)
+        {
+            var deletedForfeitureRateResult = await _bulkAccountingUpdateService.DeleteForfeitureRateOverridesAsync(overrideIds, SessionVars.CompanyID);
+            return CreateResponseFromResult(deletedForfeitureRateResult);
+        }
+
+        /// <summary>
         /// Create Service Override for selected grants
         /// </summary>
         /// <param name="servicePeriodDTOs"></param>
@@ -378,7 +403,7 @@ namespace EM.Services.Controllers
         /// </summary>
         /// <param name="updateServicePeriodOverrideDTOs"></param>
         /// <returns></returns>
-        [HttpPost]
+        [HttpPut]
         [Route("UpdateServicePeriodOverrides")]
         [ResponseType(typeof(ISaveResult))]
         [Trace]
@@ -387,6 +412,40 @@ namespace EM.Services.Controllers
             var updateServicePeriodOverrides = Mapper.Map<IList<ServicePeriodUpdate>>(updateServicePeriodOverrideDTOs);
             await new ServicePeriodUpdateValidator().ValidateAndThrowAsync(updateServicePeriodOverrides);
             var result = await _bulkAccountingUpdateService.UpdateServicePeriodOverrideAsync(updateServicePeriodOverrides, SessionVars.UserID, SessionVars.CompanyID);
+            return CreateResponseFromResult(result);
+        }
+
+        /// <summary>
+        /// Create Forfeiture Rate Override for selected grants
+        /// </summary>
+        /// <param name="ForfeitureRateOverrideDTOs"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("ForfeitureRateOverrides")]
+        [ResponseType(typeof(ISaveResult))]
+        [Trace]
+        public async Task<HttpResponseMessage> AddNewForfeitureRate(List<ForfeitureRateOverideCreateDTO> ForfeitureRateOverrideDTOs)
+        {
+            var ForfeitureRateOverrides = Mapper.Map<IList<ForfeitureRateOverrideCreate>>(ForfeitureRateOverrideDTOs);
+            await new ForfeitureRateOverrideCreateValidator().ValidateAndThrowAsync(ForfeitureRateOverrides);
+            var result = await _bulkAccountingUpdateService.CreateForfeitureRateOverrideAsync(ForfeitureRateOverrides, SessionVars.UserID, SessionVars.CompanyID);
+            return CreateResponseFromResult(result);
+        }
+
+        /// <summary>
+        /// Updates forfeiture rate override based on 
+        /// </summary>
+        /// <param name="updateForfeitureRateOverrideDTOs"></param>
+        /// <returns></returns>
+        [HttpPut]
+        [Route("UpdateForfeitureRateOverrides")]
+        [ResponseType(typeof(ISaveResult))]
+        [Trace]
+        public async Task<HttpResponseMessage> UpdateForfeitureRateOverrideAsync(IList<ForfeitureRateOverrideUpdateDTO> updateForfeitureRateOverrideDTOs)
+        {
+            var updateForfeitureRateOverrides = Mapper.Map<IList<ForfeitureRateOverrideUpdate>>(updateForfeitureRateOverrideDTOs);
+            await new ForfeitureRateOverrideUpdateValidator().ValidateAndThrowAsync(updateForfeitureRateOverrides);
+            var result = await _bulkAccountingUpdateService.UpdateForfeitureRateOverrideAsync(updateForfeitureRateOverrides, SessionVars.UserID, SessionVars.CompanyID);
             return CreateResponseFromResult(result);
         }
 
@@ -462,6 +521,11 @@ namespace EM.Services.Controllers
             return CreateResponseFromResult(deleteExpenseOverrideResult);
         }
 
+        /// <summary>
+        /// Gets the list of fair value overrides for a particular company
+        /// </summary>
+        /// <param name="request"></param>
+        /// <returns></returns>
         [HttpPost]
         [Route("FairValueOverrideList")]
         [ResponseType(typeof(MetaData<IList<FairValueOverrideDTO>>))]
@@ -478,6 +542,50 @@ namespace EM.Services.Controllers
             _maskingHelper.Mask(fairValueOverridesAsResponse);
 
             return Request.CreateResponseMessage(fairValueOverridesAsResponse);
+        }
+
+        /// <summary>
+        /// Adds new fair values override(s) for grants of a particular company.
+        /// </summary>
+        /// <param name="fairValueOverrideAddDTOs"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("FairValueOverrideAdd")]
+        [ResponseType(typeof(ISaveResult))]
+        [Trace]
+        public async Task<HttpResponseMessage> AddFairValueOverridesAsync([FromBody] IList<FairValueOverrideAddDTO> fairValueOverrideAddDTOs)
+        {
+            if (fairValueOverrideAddDTOs is null)
+                return CreateResponseFromResult(ResultErrorFactory.GetErrorResult(InvalidParam));
+
+            var newFairValueOverrides = Mapper.Map<IList<FairValueOverrideAdd>>(fairValueOverrideAddDTOs);
+            await new FairValueOverrideAddValidator().ValidateAndThrowAsync(newFairValueOverrides);
+            var addFairValueOverrideResult = await _bulkAccountingUpdateService.AddFairValueOverridesAsync(newFairValueOverrides, SessionVars.CompanyID, SessionVars.UserID);
+
+            return CreateResponseFromResult(addFairValueOverrideResult);
+
+        }
+
+        /// <summary>
+        /// Updates fair values override(s) for grants of a particular company.
+        /// </summary>
+        /// <param name="fairValueOverrideUpdateDTOs"></param>
+        /// <returns></returns>
+        [HttpPut]
+        [Route("FairValueOverrideUpdate")]
+        [ResponseType(typeof(ISaveResult))]
+        [Trace]
+        public async Task<HttpResponseMessage> UpdateFairValueOverridesAsync([FromBody] IList<FairValueOverrideUpdateDTO> fairValueOverrideUpdateDTOs)
+        {
+            if (fairValueOverrideUpdateDTOs is null)
+                return CreateResponseFromResult(ResultErrorFactory.GetErrorResult(InvalidParam));
+
+            var updatedFairValueOverrides = Mapper.Map<IList<FairValueOverrideUpdate>>(fairValueOverrideUpdateDTOs);
+            await new FairValueOverrideUpdateValidator().ValidateAndThrowAsync(updatedFairValueOverrides);
+            var updatedFairValueOverrideResult = await _bulkAccountingUpdateService.UpdateFairValueOverridesAsync(updatedFairValueOverrides, SessionVars.CompanyID, SessionVars.UserID);
+
+            return CreateResponseFromResult(updatedFairValueOverrideResult);
+
         }
     }
 }

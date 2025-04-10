@@ -129,7 +129,7 @@ namespace EM.Tests.RepositoryTests
         public void GetEvfPerformanceFactorsListTest()
         {
             var companyId = 153774;
-            var EVFPerformanceFactorsList = AccountingRepository.GetEvfPerformanceFactorsList(companyId);
+            var EVFPerformanceFactorsList = AccountingRepository.GetEvfPerformanceFactorsList(companyId, 100, 1);
             Assert.Equal(2, EVFPerformanceFactorsList.Count);
         }
 
@@ -157,7 +157,7 @@ namespace EM.Tests.RepositoryTests
         public void GetExpectedPerformanceFactorsListTest()
         {
             var companyId = 153774;
-            var expectedPerfFactorsList = AccountingRepository.GetExpectedPerformanceFactorsList(companyId);
+            var expectedPerfFactorsList = AccountingRepository.GetExpectedPerformanceFactorsList(companyId, 100, 1);
             Assert.Single(expectedPerfFactorsList);
         }
 

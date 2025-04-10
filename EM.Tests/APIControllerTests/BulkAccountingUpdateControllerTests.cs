@@ -1,11 +1,13 @@
 ﻿using EM.BusinessLogic.FieldLevelRestriction.Processors;
 using EM.BusinessLogic.Interfaces;
+using EM.BusinessLogic.Interfaces.Persistence;
 using EM.DTO;
-using EM.DTO.Awards;
 using EM.DTO.BulkAccountingUpdate.Override;
 using EM.DTO.BulkAccountingUpdate.Override.ExpenseOverride;
 using EM.DTO.BulkAccountingUpdate.Override.FairValueOverride;
+using EM.DTO.BulkAccountingUpdate.Override.ForfeitureRateOverride;
 using EM.DTO.BulkAccountingUpdate.Override.GrantInfoOverride;
+using EM.DTO.BulkAccountingUpdate.Override.ServicePeriodOverides;
 using EM.Entities.Results;
 using EM.Services.Controllers;
 using EM.Tests.Fixtures;
@@ -19,7 +21,7 @@ using System.Net;
 using System.Net.Http;
 using System.Threading.Tasks;
 using Xunit;
-using EM.DTO.BulkAccountingUpdate.Override.ServicePeriodOverides;
+using ForfeitureRateOverrideDTO = EM.DTO.BulkAccountingUpdate.Override.ForfeitureRateOverride.ForfeitureRateOverrideDTO;
 
 namespace EM.Tests.APIControllerTests
 {
@@ -157,6 +159,58 @@ namespace EM.Tests.APIControllerTests
 
         [Trait("TestCategory", "IntegrationTest")]
         [Fact]
+        public async Task UpdateforfeitureRateOverideAsync_Test()
+        {
+            //Arrange
+            var sut = GenerateBulkAccountingUpdateController();
+            var updateForfeitureRateOverrideDTO = new List<ForfeitureRateOverrideUpdateDTO>
+            {
+                new ForfeitureRateOverrideUpdateDTO
+                {
+                    ForfeiturePercentage =4,
+                    ForfeitureRateId=1
+                }
+            };
+            //Act
+            var response = await sut.UpdateForfeitureRateOverrideAsync(updateForfeitureRateOverrideDTO);
+
+            //Assert
+            var updatedForfeitureRateOverride = JsonConvert.DeserializeObject<SaveResult>(await response.Content.ReadAsStringAsync());
+
+            updatedForfeitureRateOverride.Should().NotBeNull();
+            updatedForfeitureRateOverride.Successful.Should().BeTrue();
+            updatedForfeitureRateOverride.Errors.Count.Should().Be(0);
+        }
+
+        [Trait("TestCategory", "IntegrationTest")]
+        [Fact]
+        public async Task CreateforfeitureRateOverideAsync_Test()
+        {
+            //Arrange
+            var sut = GenerateBulkAccountingUpdateController();
+            var createForfeitureRateOverrideDTO = new List<ForfeitureRateOverideCreateDTO>
+            {
+                new ForfeitureRateOverideCreateDTO
+                {
+                    AsOfDate = DateTime.Now,
+                    ForfeiturePercentage =4,
+                    VestingDate= DateTime.Now,
+                    AwardId=500
+                }
+            };
+            //Act
+            var response = await sut.AddNewForfeitureRate(createForfeitureRateOverrideDTO);
+
+            //Assert
+            var createForfeitureRateOverride = JsonConvert.DeserializeObject<SaveResult>(await response.Content.ReadAsStringAsync());
+
+            createForfeitureRateOverride.Should().NotBeNull();
+            createForfeitureRateOverride.Successful.Should().BeTrue();
+            createForfeitureRateOverride.Errors.Count.Should().Be(0);
+        }
+
+        [Trait("TestCategory", "IntegrationTest")]
+        [Fact]
         public async Task DeleteServicePeriodOverridesAsync_Test()
         {
             //Arrange
@@ -178,23 +232,133 @@ namespace EM.Tests.APIControllerTests
 
         [Trait("TestCategory", "IntegrationTest")]
         [Fact]
-        public async Task DeleteFairValueOverridesAsync_Test()
+        public async Task ShouldDeleteForfeitureRateOverrides()
         {
             //Arrange
             var sut = GenerateBulkAccountingUpdateController();
             long[] overrideIds = new long[] { 1, 2 };
 
             //Act
-            var deleteFairValueOverrideResponse = await sut.DeleteFairValueOverridesAsync(overrideIds);
+            var deleteForfeitureRateOverrideResponse = await sut.DeleteForfeitureRateOverridesAsync(overrideIds);
 
             //Assert
-            deleteFairValueOverrideResponse.Should().BeAssignableTo<HttpResponseMessage>();
-            deleteFairValueOverrideResponse.StatusCode.Should().Be(HttpStatusCode.OK);
-            var deleteFairValueOverrideResult = JsonConvert.DeserializeObject<SaveResult>(await deleteFairValueOverrideResponse.Content.ReadAsStringAsync());
+            deleteForfeitureRateOverrideResponse.Should().BeAssignableTo<HttpResponseMessage>();
+            deleteForfeitureRateOverrideResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+            var deleteForfeitureRateOverrideResult = JsonConvert.DeserializeObject<SaveResult>(await deleteForfeitureRateOverrideResponse.Content.ReadAsStringAsync());
 
+            deleteForfeitureRateOverrideResult.Should().NotBeNull();
+            deleteForfeitureRateOverrideResult.Successful.Should().BeTrue();
+            deleteForfeitureRateOverrideResult.Errors.Count.Should().Be(0);
+        }
+
+        [Trait("TestCategory", "IntegrationTest")]
+        [Fact]
+        public async Task DeleteFairValueOverridesAsync_Test()
+        {
+            // Arrange.
+            var sut = GenerateBulkAccountingUpdateController();
+            var fairValueOverrideDeleteDTO = new List<FairValueOverrideDeleteDTO>()
+            {
+                new FairValueOverrideDeleteDTO {
+                OverrideId= 1,
+                GrantType= "O"
+                }
+            };
+
+            //Act.
+            var response = await sut.DeleteFairValueOverridesAsync(fairValueOverrideDeleteDTO);
+
+            //Assert
+            var deleteFairValueOverrideResult = JsonConvert.DeserializeObject<SaveResult>(await response.Content.ReadAsStringAsync());
             deleteFairValueOverrideResult.Should().NotBeNull();
             deleteFairValueOverrideResult.Successful.Should().BeTrue();
             deleteFairValueOverrideResult.Errors.Count.Should().Be(0);
+        }
+
+        [Trait("TestCategory", "IntegrationTest")]
+        [Fact]
+        public async Task AddFairValueOverrideAsync_Test()
+        {
+            //Arrange
+            var sut = GenerateBulkAccountingUpdateController();
+            var fairValueOverrideAddDTO = new List<FairValueOverrideAddDTO>
+            {
+                new FairValueOverrideAddDTO
+                {
+                    AsOfDate= DateTime.Now,
+                    FairValue = 1,
+                    VestDate = DateTime.Now,
+                    MarketPrice = 1,
+                    PurchasePrice = 1,
+                    VolatilityRate = 1,
+                    ExpectedTerm = 1,
+                    RiskFreeInterestRate = 1,
+                    DividendYield = 1,
+                    AccountingStandard = "FAS"
+                }
+            };
+
+            //Act
+            var fairValueOverrideAddResponse = await sut.AddFairValueOverridesAsync(fairValueOverrideAddDTO);
+
+            //Assert
+            var fairValueOverrideResult = JsonConvert.DeserializeObject<SaveResult>(await fairValueOverrideAddResponse.Content.ReadAsStringAsync());
+
+            fairValueOverrideResult.Should().NotBeNull();
+            fairValueOverrideResult.Successful.Should().BeTrue();
+            fairValueOverrideResult.Errors.Count.Should().Be(0);
+        }
+
+        [Trait("TestCategory", "IntegrationTest")]
+        [Fact]
+        public async Task UpdateFairValueOverrideAsync_Test()
+        {
+            //Arrange
+            var sut = GenerateBulkAccountingUpdateController();
+            var fairValueOverrideUpdateDTO = new List<FairValueOverrideUpdateDTO>
+            {
+                new FairValueOverrideUpdateDTO
+                {
+                    OverrideId = 1,
+                    FairValue = 1,
+                    MarketPrice = 1,
+                    PurchasePrice = 1,
+                    VolatilityRate = 1,
+                    ExpectedTerm = 1,
+                    RiskFreeInterestRate = 1,
+                    DividendYield = 1,
+                    AccountingStandard = "FAS"
+                }
+            };
+
+            //Act
+            var fairValueOverrideUpdateResponse = await sut.UpdateFairValueOverridesAsync(fairValueOverrideUpdateDTO);
+
+            //Assert
+            var fairValueOverrideUpdateResult = JsonConvert.DeserializeObject<SaveResult>(await fairValueOverrideUpdateResponse.Content.ReadAsStringAsync());
+
+            fairValueOverrideUpdateResult.Should().NotBeNull();
+            fairValueOverrideUpdateResult.Successful.Should().BeTrue();
+            fairValueOverrideUpdateResult.Errors.Count.Should().Be(0);
+        }
+
+        [Trait("TestCategory", "IntegrationTest")]
+        [Fact]
+        public async Task AddFairValueOverrideAsync_InvalidTest()
+        {
+            //Arrange
+            var sut = GenerateBulkAccountingUpdateController();
+
+            //Act
+            var fairValueOverrideInvalidResponse = await sut.AddFairValueOverridesAsync(default);
+
+            //Assert
+            var fairValueOverrideInvalidResult = JsonConvert.DeserializeObject<SaveResult>(await fairValueOverrideInvalidResponse.Content.ReadAsStringAsync());
+
+            fairValueOverrideInvalidResult.Should().NotBeNull();
+            fairValueOverrideInvalidResult.Successful.Should().BeFalse();
+            fairValueOverrideInvalidResult.Errors.Count.Should().Be(1);
+            fairValueOverrideInvalidResult.Errors[0].Should().Be(InvalidUpdateParam);
         }
 
         [Trait("TestCategory", "IntegrationTest")]
@@ -297,7 +461,7 @@ namespace EM.Tests.APIControllerTests
             fairValueOverride.Should().NotBeNull();
         }
 
-        private BulkAccountingUpdateController GenerateBulkAccountingUpdateController(IBulkAccountingUpdateService bulkAccountingUpdateService = null, MaskingHelper maskingHelper = null)
+        private BulkAccountingUpdateController GenerateBulkAccountingUpdateController(IBulkAccountingUpdateService bulkAccountingUpdateService = null, MaskingHelper maskingHelper = null, IFeatureRepository featureRepository = null)
         {
             string sUId = string.Empty;
             if (bulkAccountingUpdateService == null)
@@ -311,7 +475,7 @@ namespace EM.Tests.APIControllerTests
                 ? controllerContextGenerator.GenerateEmptyControllerContext()
                 : controllerContextGenerator.GenerateControllerContext(sUId);
 
-            var controller = new BulkAccountingUpdateController(bulkAccountingUpdateService ?? BulkAccountingUpdateService, maskingHelper ?? MaskingHelper)
+            var controller = new BulkAccountingUpdateController(bulkAccountingUpdateService ?? BulkAccountingUpdateService, maskingHelper ?? MaskingHelper, featureRepository ?? FeatureRepository)
             {
                 ControllerContext = context
             };

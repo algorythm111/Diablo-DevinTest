@@ -1,4 +1,5 @@
-﻿using System;
+﻿using EM.Entities.Accounting;
+using System;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
@@ -27,11 +28,14 @@ namespace EM.Entities.Awards
         public DateTime? TRANCHEDATE { get; set; }
 
         public string ACCOUNTINGSTANDARD { get; set; }
-        public decimal? METRIC { get; set; }
 
         [Key]
         public decimal RSFVID { get; set; }
+        public decimal? PerfScheduleId { get; set; }
+        public decimal? SegmentMetricId { get; set; }
 
         public virtual EMS_RS_AWARD EMS_RS_AWARD { get; set; }
+        public virtual EMS_PERF_SCHEDULE EMS_PERF_SCHEDULE { get; set; }
+        public virtual EMS_PERF_SEGMENT_METRIC EMS_PERF_SEGMENT_METRIC { get; set; }
     }
 }

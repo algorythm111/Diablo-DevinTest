@@ -1,14 +1,18 @@
-﻿using EM.BusinessLogic.Awards.Enums;
+﻿using Datadog.Trace.Annotations;
+using EM.BusinessLogic.Awards.Enums;
+using EM.BusinessLogic.Awards.Overrides;
+using EM.BusinessLogic.Features.Enums;
 using EM.BusinessLogic.Interfaces.Validation;
 using FluentValidation;
-using Datadog.Trace.Annotations;
-using EM.BusinessLogic.Features.Enums;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace EM.BusinessLogic.Awards.Validation
 {
     public class BaseAwardValidator<T> : AbstractValidator<T> where T : BaseAward
     {
         private readonly IAwardValidationRepository _repo;
+        public const string DuplicateOverride = "An override already exists for that date. The existing record must be deleted to add a new record for that date.";
 
         public BaseAwardValidator(IAwardValidationRepository repo)
         {
@@ -34,9 +38,12 @@ namespace EM.BusinessLogic.Awards.Validation
             RuleFor(x => x.GrantDate).NotEmpty().WithMessage("Grant date is required");
             RuleFor(x => x).Must(ValidateHireDate).WithMessage("Grant date cannot be before hire date");
             RuleFor(x => x).Must(ValidateTermDate).WithMessage("Grant date cannot be after termination date");
-            RuleForEach(x => x.ForfeitureRateOverrides).SetValidator(new ForfeitureRateOverrideValidator());
+            RuleFor(x => x.ForfeitureRateOverrides).Must(HaveUniqueForfeitureRateOverrides).WithMessage(DuplicateOverride);
+            RuleForEach(x => x.ForfeitureRateOverrides).SetValidator(x => new ForfeitureRateOverrideValidator(x.VestingSchedules.Last().VestingSegments, IsPerformanceHybridEnabled(x.CompanyId)));
             RuleForEach(x => x.ExpenseOverrides).SetValidator(new ExpenseOverrideValidator());
             RuleFor(x => x.PlanProvisionOverride).SetValidator(new PlanProvisionOverrideValidator());
+            RuleFor(x => x.ServicePeriodOverrides).Must(HaveUniqueServicePeriodOverrides).WithMessage(DuplicateOverride);
+            RuleForEach(x => x.ServicePeriodOverrides).SetValidator(x => new ServicePeriodOverrideValidator(x.VestingSchedules.Last().VestingSegments, IsPerformanceHybridEnabled(x.CompanyId)));
         }
 
         [Trace]
@@ -98,6 +105,50 @@ namespace EM.BusinessLogic.Awards.Validation
             }
 
             return isTransferFeatureEnabled && (isChildGrantCreation || isChildGrantUpdation);
+        }
+
+        [Trace]
+        public bool IsPerformanceHybridEnabled(int companyId)
+        {
+            return _repo.IsFeatureEnabled(FeatureCode.PerformanceHybridModel, companyId).Enabled;
+        }
+
+        [Trace]
+        private bool HaveUniqueServicePeriodOverrides(List<ServicePeriodOverride> servicePeriodOverrides)
+        {
+            if (servicePeriodOverrides == null || !servicePeriodOverrides.Any())
+                return true;
+
+            bool hasDuplicateRecords = servicePeriodOverrides
+                .GroupBy(o => new
+                {
+                    o.AsOfDate,
+                    o.VestingDate,
+                    PerformanceCycleId = o.PerformanceCycle?.Id,
+                    PerformanceMetricId = o.PerformanceMetric?.Id
+                })
+                .Any(g => g.Count() > 1);
+
+            return !hasDuplicateRecords;
+        }
+
+        [Trace]
+        private bool HaveUniqueForfeitureRateOverrides(List<ForfeitureRateOverride> forfeitureRateOverrides)
+        {
+            if (forfeitureRateOverrides == null || !forfeitureRateOverrides.Any())
+                return true;
+
+            bool hasDuplicateRecords = forfeitureRateOverrides
+                .GroupBy(o => new
+                {
+                    o.AsOfDate,
+                    o.VestingDate,
+                    PerformanceCycleId = o.PerformanceCycle?.Id,
+                    PerformanceMetricId = o.PerformanceMetric?.Id
+                })
+                .Any(g => g.Count() > 1);
+
+            return !hasDuplicateRecords;
         }
     }
 }

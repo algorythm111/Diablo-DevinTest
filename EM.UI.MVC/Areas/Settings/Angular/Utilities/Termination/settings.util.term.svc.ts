@@ -33,9 +33,9 @@ class SettingsUtilTermService {
             countries: [],
             terminationActions: [
                 { id: '1', value: 'Accelerate Unvested within a Grace Period, Cancel Balance' },
-                { id: '2', value: 'Cancel Outstanding (as of Effective Date)' },
+                { id: 'C', value: 'Cancel Outstanding (as of Effective Date)' },
                 { id: 'F', value: 'Cancel Unvested (as of Effective Date)' }, // F=Forfeit
-                { id: '4', value: 'Cancel Unvested with Grace Period' },
+                { id: 'G', value: 'Cancel Unvested with Grace Period' },
                 { id: '5', value: 'Holding Period Date (as of Effective Date)' },
                 { id: '6', value: 'ISO/CSOP Disqualification Date (as of Effective Date)' },
                 { id: '7', value: 'Prorate Unvested and Cancel Balance' },
@@ -59,7 +59,7 @@ class SettingsUtilTermService {
                 { id: 13, key: 'countryOfResidence', value: 'Country of Residence', type: 'country' },
                 { id: 15, key: 'performanceStartDate', value: 'Performance Start Date', type: 'dateRange' },
                 { id: 16, key: 'performanceEndDate', value: 'Performance End Date', type: 'dateRange' },
-                { id: 14, key: 'awardsGranted', value: 'Awards Granted', type: 'awardsGranted' },
+                { id: 14, key: 'sharesGranted', value: 'Shares Granted', type: 'number' },
             ],
         });
     }

@@ -50,7 +50,7 @@
             const { asOfDate, expenseToDate, commonEquivalentExpenseToDate, vestedExpense } = this.newExpenseOverride;
 
             if (this.action === "Update") {
-                this.FormValid = Boolean(asOfDate || expenseToDate || commonEquivalentExpenseToDate || vestedExpense);
+                this.FormValid = Boolean(expenseToDate || commonEquivalentExpenseToDate || vestedExpense);
             } else if (this.action === "Add") {
                 this.FormValid = Boolean(asOfDate && expenseToDate && commonEquivalentExpenseToDate && vestedExpense);
             }
@@ -69,22 +69,11 @@
                     .finally(() => this.isLoading = false);
             }
             if (this.action === "Update") {
-                const shouldAddOverride = this.selectedGrantIds.some(expenseOverride => !expenseOverride.asOfDate || (expenseOverride.asOfDate !== this.newExpenseOverride.asOfDate && this.newExpenseOverride.asOfDate)) && (this.newExpenseOverride.asOfDate != null && this.newExpenseOverride.expenseToDate != null && this.newExpenseOverride.commonEquivalentExpenseToDate != null && this.newExpenseOverride.vestedExpense != null)
-                if (shouldAddOverride) {
-                    const expensePeriodOverrides = this.createExpensePeriodOverrides();
-                    const uniqueExpensePeriodOverrides = this.getUniqueExpensePeriodOverrides(expensePeriodOverrides);
-                    this.bulkAccountingService.updateExpensePeriodOverrides(uniqueExpensePeriodOverrides)
-                        .then(updateExpenseOverrideResult => this.handleSaveResponse(updateExpenseOverrideResult, "updated"))
-                        .catch(updateExpenseOverrideException => this.handleSaveError(updateExpenseOverrideException))
-                        .finally(() => this.isLoading = false);
-                }
-                else {
-                    const expensePeriodOverrides = this.updateExpensePeriodOverrides();
-                    this.bulkAccountingService.updateExpensePeriodOverrides(expensePeriodOverrides)
-                        .then(updateExpenseOverrideResult => this.handleSaveResponse(updateExpenseOverrideResult, "updated"))
-                        .catch(updateExpenseOverrideException => this.handleSaveError(updateExpenseOverrideException))
-                        .finally(() => this.isLoading = false);
-                }
+                const expensePeriodOverrides = this.updateExpensePeriodOverrides();
+                this.bulkAccountingService.updateExpensePeriodOverrides(expensePeriodOverrides)
+                    .then(updateExpenseOverrideResult => this.handleSaveResponse(updateExpenseOverrideResult, "updated"))
+                    .catch(updateExpenseOverrideException => this.handleSaveError(updateExpenseOverrideException))
+                    .finally(() => this.isLoading = false);
             }
         };
 
@@ -103,10 +92,10 @@
             return this.selectedGrantIds.map(selectedGrant => ({
                 grantId: selectedGrant.grantId,
                 grantType: selectedGrant.grantType,
-                asOfDate: this.newExpenseOverride.asOfDate ?? selectedGrant.asOfDate,
+                asOfDate: selectedGrant.asOfDate,
                 expenseToDate: this.newExpenseOverride.expenseToDate ?? selectedGrant.expenseToDate,
                 commonEquivalentExpenseToDate: this.newExpenseOverride.commonEquivalentExpenseToDate ?? selectedGrant.commonEquivalentExpenseToDate,
-                vestedExpense: this.newExpenseOverride.vestedExpense ?? selectedGrant.vestedExpense 
+                vestedExpense: this.newExpenseOverride.vestedExpense ?? selectedGrant.vestedExpense
             })).filter(g => g.asOfDate != null);
         }
 

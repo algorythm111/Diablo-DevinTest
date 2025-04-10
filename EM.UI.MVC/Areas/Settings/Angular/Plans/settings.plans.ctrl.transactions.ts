@@ -34,12 +34,14 @@
             "planSvc",
             "$scope",
             "validationService",
+            '$localStorage',
         ];
 
         constructor(
             private readonly planService: settings.plans.PlanService,
             private readonly $scope: IScope,
             private readonly valSvc: ValidationService,
+            private readonly $localStorage: LocalStorageService,
         ) {
             this.planService.validationContext.activeForm = 'Transactions';
             this.isPlanExercisePackageListDisplayed = userProfile.enabledFeatures.indexOf("PlanExercisePackageForTransaction") < 0;
@@ -80,11 +82,14 @@
                 case "Cash Payout Performance Based":
                 case "Cash Payout Time Based":
                 case "RSA, PSS, RSP 83(b) Election":
-                case "RSU/ DSU -  Retirement Eligibility Date":
-                case "RSU/ DSU - Vest w/Deferral after Retirement Eligibility Date":
-                case "RSU/ DSU - Vest w/Release after Retirement Eligibility Date":
                 case "Vesting w/ Deferral": {
                     return (["Cash/Check", "From Account", "Payroll Withholding", "Loan"] as settings.plans.PaymentMethodTypeOptions[]).includes(paymentMethod)
+                }
+                case "RSU/ DSU - Vest w/Deferral after Retirement Eligibility Date":
+                case "RSU/ DSU -  Retirement Eligibility Date":
+                case "RSU/ DSU - Vest w/Release after Retirement Eligibility Date": {
+                    return this.$localStorage.userProfileLocal.enableRetirementEligibilityRule ? (["Cash/Check", "From Account", "Payroll Withholding", "Loan", "Withhold to Cover"] as settings.plans.PaymentMethodTypeOptions[]).includes(paymentMethod) :
+                        (["Cash/Check", "From Account", "Payroll Withholding", "Loan"] as settings.plans.PaymentMethodTypeOptions[]).includes(paymentMethod);
                 }
                 default: {
                     return true;

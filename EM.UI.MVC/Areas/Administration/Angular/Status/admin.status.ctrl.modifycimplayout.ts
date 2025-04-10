@@ -1,5 +1,10 @@
 namespace admin.status {
+    interface ICimpLayoutModifyScope extends ng.IScope {
+        cImpLayoutModifyForm: ng.IFormController,
+    }
+
     class CImpLayoutModifyController {
+
         initialized: boolean = false;
         cImpLayoutId: number;
         layoutName: string;
@@ -14,12 +19,14 @@ namespace admin.status {
         customImportOperations: settings.utilities.CustomImportOperationType[] = [];
         selectedOperationType: settings.utilities.CustomImportOperation;
         connectorFileId: number;
+
         public static $inject: string[] = [
             "gatewaySvc",
             "$scope",
             "$uibModalInstance",
             "cImplog",
-            "$confirm"
+            "$confirm",
+            "validationService",
         ];
        
         //public readonly dateFormats = [
@@ -48,63 +55,79 @@ namespace admin.status {
             'yyyy-MM-dd',
             'yyyy-MMM-dd'
         ];
+
         constructor(
             private readonly gatewaySvc: GatewayService,
-            private readonly $scope: ng.IScope,
+            private readonly $scope: ICimpLayoutModifyScope,
             private readonly $uibModalInstance: ng.ui.bootstrap.IModalInstanceService,
             private readonly cImplog: CImpLog,
-            private readonly $confirm
+            private readonly $confirm,
+            private readonly validationService: ValidationService,
         ) {
             this.init();
         }
+
         //#region Methods: Private
-        private init(): void {
-            this.cImpLayoutId = this.cImplog.layoutId;
-            this.fileTypeId = this.cImplog.fileType.fileTypeId;
-            this.layoutName = this.cImplog.fileType.name;
-            this.fileNameTemplate = this.cImplog.fileType.fileNameTemplate
-            this.connectorCompanyFileId = this.cImplog.fileType.connectorCompanyFileId;
-            this.setCustomImportOperations();
+        private async init(): Promise<void> {
+            try {
+                this.initialized = false;
+                this.cImpLayoutId = this.cImplog.layoutId;
+                this.fileTypeId = this.cImplog.fileType.fileTypeId;
+                this.layoutName = this.cImplog.fileType.name;
+                this.fileNameTemplate = this.cImplog.fileType.fileNameTemplate;
+                this.connectorCompanyFileId = this.cImplog.fileType.connectorCompanyFileId;
+                this.setCustomImportOperations();
 
-            var equityHolderAttributesPromise = this.getEquityHolderAttributes();
-
-            equityHolderAttributesPromise.then((result) => {
-                if (result && result.data) {
-                    this.equityHolderAttributeMappingField = result.data;
+                const equityHolderAttributesPromise = this.getEquityHolderAttributes();
+                const mappingFieldsPromise = this.getMappingFields(this.fileTypeId);
+                const customImportLayoutPromise = this.getCustomImportLayoutById(this.cImpLayoutId);
+                const [equityHolderAttributesResult, mappingFieldsResult, customImportLayoutResult] = await Promise.all([equityHolderAttributesPromise, mappingFieldsPromise, customImportLayoutPromise]);
+                if (equityHolderAttributesResult && equityHolderAttributesResult.data) {
+                    this.equityHolderAttributeMappingField = equityHolderAttributesResult.data;
                 }
+                this.mappingFields = this.sortMappingFields(mappingFieldsResult.value);
+                if (customImportLayoutResult && customImportLayoutResult.value) {
+                    this.tableRows = customImportLayoutResult.value.layoutColumns.map(x => ({
+                        selectedMappingField: this.mappingFields.find(mf => mf.id === x.columnId),
+                        selectedEquityHolderAttributeMappingField: this.equityHolderAttributeMappingField.find(ehmf => ehmf.id === x.equityHolderAttributeId),
+                        columnOrder: x.columnOrder,
+                        format: x.format,
+                        title: x.title,
+                        updateWithNull: x.updateWithNull
+                    }));
+                    this.selectedOperationType = customImportLayoutResult.value.operationType;
+                    this.ignoredLines = customImportLayoutResult.value.ignoredLines;
+                    this.connectorFileId = customImportLayoutResult.value.connectorFileId;
+                    this.hasChanges = false;
+                    this.watchForChanges();
+                    this.watchForOperationTypeChanges();
 
-                this.getMappingFields(this.fileTypeId).then((result) => {
-                    this.mappingFields = result.value;
-                    return this.getCustomImportLayoutById(this.cImpLayoutId);
-                }).then((result) => {
-                    if (result && result.value) {
-                        this.tableRows = result.value.layoutColumns.map(x => ({
-                            selectedMappingField: this.mappingFields.find(mf => mf.id === x.columnId),
-                            selectedEquityHolderAttributeMappingField: this.equityHolderAttributeMappingField.find(ehmf => ehmf.id === x.equityHolderAttributeId),
-                            columnOrder: x.columnOrder,
-                            format: x.format,
-                            title: x.title,
-                            updateWithNull: x.updateWithNull
-                        }));
-                        this.selectedOperationType = result.value.operationType;
-                        this.ignoredLines = result.value.ignoredLines;
-                        this.connectorFileId = result.value.connectorFileId;
-                        this.initialized = true;
-                        this.hasChanges = false;
-                        this.watchForChanges();
-                        this.watchForOperationTypeChanges();
-                    }
-                    else {
-                        this.showErrorMessage(result.errors.join(', '));
-                        this.$uibModalInstance.close(null);
-                    }
-                }).catch((error) => {
-                    this.showErrorMessage('Error loading custom import layout.');
-                });
-            }).catch((error) => {
+                    this.$scope.$on("cImpLayoutModifyFormValidation", (event, data) => {
+                        this.validationService.setFormDirty(this.$scope.cImpLayoutModifyForm);
+                    });
+                }
+                else {
+                    this.showErrorMessage(customImportLayoutResult.errors.join(', '));
+                    this.$uibModalInstance.close(null);
+                }
+            } catch (error) {
                 this.showErrorMessage('Error loading custom import layout.');
-            });
+                this.$uibModalInstance.close(null);
+            } finally {
+                this.initialized = true;
+                await this.$scope.$applyAsync();
+            }
         }
+
+        private sortMappingFields(mappingFields: settings.utilities.MappingField[]): settings.utilities.MappingField[] {
+            let keyMappingFields = mappingFields.filter(x => x.requirementType === settings.utilities.RequirementType.Key);
+            keyMappingFields = keyMappingFields.sort((a, b) => a.fieldName.localeCompare(b.fieldName));
+            let otherMappingFields = mappingFields.filter(x => x.requirementType !== settings.utilities.RequirementType.Key);
+            otherMappingFields = otherMappingFields.sort((a, b) => a.fieldName.localeCompare(b.fieldName));
+            const sortedMappingFields = keyMappingFields.concat(otherMappingFields);
+            return sortedMappingFields;
+        }
+
         private watchForChanges(): void {
             const unbindWatch = this.$scope.$watch(
                 () => this.tableRows,
@@ -173,16 +196,69 @@ namespace admin.status {
         }
 
         private validateLayout(): settings.utilities.ValidateResult {
-            let isValid = true;
             let errorMessages = [];
 
+            // Validate required/invalid mapping fields
+            let isValid = true;
+            this.tableRows.forEach((row, index) => {
+                if (!!row.selectedMappingField) {
+                    const hasMappingFieldError = typeof (row.selectedMappingField) !== 'object'
+                        || !this.mappingFields.some(x => x.id === row.selectedMappingField.id);
+
+                    if (hasMappingFieldError) {
+                        isValid = false;
+                        this.$scope.cImpLayoutModifyForm[`field-map-${index}`].$setValidity('invalidFormat', false);
+                    } else {
+                        this.$scope.cImpLayoutModifyForm[`field-map-${index}`].$setValidity('invalidFormat', true);
+                    }
+
+                    if (row.selectedMappingField.isEquityHolderAttribute) {
+                        const hasEquityHolderAttributeMappingFieldError =
+                            typeof (row.selectedEquityHolderAttributeMappingField) !== 'object'
+                            || !this.equityHolderAttributeMappingField.some(x => x.id === row.selectedEquityHolderAttributeMappingField.id);
+
+                        if (hasEquityHolderAttributeMappingFieldError) {
+                            isValid = false;
+                            this.$scope.cImpLayoutModifyForm[`participant-attribute-field-map-${index}`].$setValidity('invalidFormat', false);
+                        } else {
+                            this.$scope.cImpLayoutModifyForm[`participant-attribute-field-map-${index}`].$setValidity('invalidFormat', true);
+                        }
+                    }
+
+                    if (row.selectedMappingField.type === 'D') {
+                        const hasAdditionalFieldMapError = !row.format;
+
+                        if (hasAdditionalFieldMapError) {
+                            isValid = false;
+                            this.$scope.cImpLayoutModifyForm[`additional-field-map-${index}`].$setValidity('invalidFormat', false);
+                        } else {
+                            this.$scope.cImpLayoutModifyForm[`additional-field-map-${index}`].$setValidity('invalidFormat', true);
+                        }
+                    }
+
+                    const hasColumnOrderError = !row.columnOrder;
+                    if (hasColumnOrderError) {
+                        isValid = false;
+                        this.$scope.cImpLayoutModifyForm[`column-order-${index}`].$setValidity('invalidFormat', false);
+                    } else {
+                        this.$scope.cImpLayoutModifyForm[`column-order-${index}`].$setValidity('invalidFormat', true);
+                    }
+                }
+            });
+
+            if (!isValid || !this.$scope.cImpLayoutModifyForm.$valid) {
+                errorMessages.push('There are fields missing or invalid required for save. See the field(s) indicated below.');
+                this.$scope.$broadcast("cImpLayoutModifyFormValidation", true);
+            }
+
+            // Validate column orders are unique
             var columnOrderSet = new Set(this.tableRows.map(x => x.columnOrder));
             if (columnOrderSet.size !== this.tableRows.length) {
-                isValid = false;
                 errorMessages.push('Column order must be unique.');
             }
 
-            const populatedMappingFields = this.tableRows.filter(x => x.selectedMappingField && !x.selectedMappingField.isEquityHolderAttribute);
+            // Validate mapping fields are unique
+            const populatedMappingFields = this.tableRows.filter(x => !!x.selectedMappingField && typeof (x.selectedMappingField) === 'object' && !x.selectedMappingField.isEquityHolderAttribute);
             var mappingFieldSet = new Set(populatedMappingFields.map(x => x.selectedMappingField.id));
             if (mappingFieldSet.size !== populatedMappingFields.length) {
                 errorMessages.push('Mapping fields must be unique');
@@ -218,14 +294,16 @@ namespace admin.status {
             }
 
             if (missingCustomImportLayoutColumns.length) {
-                isValid = false;
                 errorMessages.push(`Missing required mapping fields: ${missingCustomImportLayoutColumns.map(x => x.fieldName).join(', ')}.`);
             }
 
-            isValid = errorMessages.length === 0;
+            const ignoredLinesPattern = /^\s*(\d+|\d+-\d+|last \d+)(,\s*(\d+|\d+-\d+|last \d+))*\s*$/i;
+            if (this.ignoredLines && !ignoredLinesPattern.test(this.ignoredLines)) {
+                errorMessages.push('Invalid format for ignoredLines lines. Expected formats: "1,2,3" or "4-5" or "last 4".');
+            }
 
             return {
-                isValid,
+                isValid: errorMessages.length === 0,
                 errorMessages: errorMessages,
             };
         }
@@ -252,42 +330,46 @@ namespace admin.status {
 
         //#endregion
         //#region Methods: Public
-        public updateLayout(): void {
+        public async updateLayout(): Promise<void> {
+            try {
+                const validationResult = this.validateLayout();
 
-            const validationResult = this.validateLayout();
+                if (!validationResult.isValid) {
+                    this.showErrorMessage(validationResult.errorMessages.join(', '));
+                    return;
+                }
 
-            if (!validationResult.isValid) {
-                this.showErrorMessage(validationResult.errorMessages.join(', '));
-                return;
-            }
+                this.initialized = false;
 
-            var layout: CustomImportLayout = {
-                fileTypeId: this.fileTypeId,
-                fileNameTemplate: this.fileNameTemplate,
-                ignoredLines: this.ignoredLines,
-                connectorCompanyFileId: this.connectorCompanyFileId,
-                layoutName: this.layoutName,
-                connectorFileId: this.connectorFileId,
-                operationType: this.selectedOperationType,
-                layoutColumns: this.tableRows.filter(x => x.selectedMappingField).map((x, index) => {
-                    return {
-                        columnId: x.selectedMappingField.id,
-                        columnOrder: x.columnOrder,
-                        format: x.format,
-                        title: x.title,
-                        updateWithNull: x.updateWithNull,
-                        equityHolderAttributeId: x.selectedEquityHolderAttributeMappingField?.id
-                    };
-                }),
-                actionType: this.cImplog.actionType
-            };
-            this.initialized = false;
-            var saveLayoutResultPromise = this.saveLayout(layout);
-            saveLayoutResultPromise.then((res) => {
-                this.$uibModalInstance.close(res);
-            }).catch((error) => {
+                var layout: CustomImportLayout = {
+                    fileTypeId: this.fileTypeId,
+                    fileNameTemplate: this.fileNameTemplate,
+                    ignoredLines: this.ignoredLines,
+                    connectorCompanyFileId: this.connectorCompanyFileId,
+                    layoutName: this.layoutName,
+                    connectorFileId: this.connectorFileId,
+                    operationType: this.selectedOperationType,
+                    layoutColumns: this.tableRows.filter(x => x.selectedMappingField).map((x, index) => {
+                        return {
+                            columnId: x.selectedMappingField.id,
+                            columnOrder: x.columnOrder,
+                            format: x.format,
+                            title: x.title,
+                            updateWithNull: x.updateWithNull,
+                            equityHolderAttributeId: x.selectedEquityHolderAttributeMappingField?.id
+                        };
+                    }),
+                    actionType: this.cImplog.actionType
+                };
+
+                const saveLayoutResult = await this.saveLayout(layout);
+                this.initialized = true;
+                this.$uibModalInstance.close(saveLayoutResult);
+            } catch (e) {
+                this.initialized = true;
+                await this.$scope.$applyAsync();
                 this.showErrorMessage('Error updating Layout.');
-            });
+            }
         }
         public close(): void {
             if (this.hasChanges) {

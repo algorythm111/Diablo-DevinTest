@@ -1,47 +1,17 @@
 ﻿module admin.transactions {
-    const clientBaseUrl = "/Administration/Transactions/Index";
-    const profile = JSON.parse(window.localStorage["ngStorage-userProfileLocal"]);
-    const enableLongShares = window.localStorage["enableLongShares"] == true;
-
-    const routeMapping = [
-        { url: 'Transactions/EquityTransactions', route: 'ADMINISTRATION.TRANSACTIONS.EQUITYTRANSACTIONS'},
-        { url: 'Transactions/LongShares', route: 'ADMINISTRATION.TRANSACTIONS.LONGSHARES', enabled: enableLongShares},
-        { url: 'Transactions/SecurityTransactions', route: 'ADMINISTRATION.TRANSACTIONS.SECURITYTRANSACTIONS'},
-        { url: 'Transactions/SeedCapital', route: 'ADMINISTRATION.TRANSACTIONS.SEEDCAPITAL'},        
-        { url: 'Transactions/Warrants', route: 'ADMINISTRATION.TRANSACTIONS.WARRANTLIST'},
-        { url: 'Transactions/Dividends', route: 'ADMINISTRATION.TRANSACTIONS.DIVIDENDSANDDEUS'},
-        { url: 'Transactions/BankingCycleEvents', route: 'ADMINISTRATION.TRANSACTIONS.BANKINGCYCLEEVENTS'},
-        { url: 'Transactions/PNQVestingEvents', route: 'ADMINISTRATION.TRANSACTIONS.PNQVESTINGEVENTS'},
-        { url: 'Transactions/CapControls', route: 'ADMINISTRATION.TRANSACTIONS.CAPCONTROLS', enabled: profile.isCapTableAnalyticsCompany},
-        { url: 'Transactions/PerformanceTrueUpEvents', route: 'ADMINISTRATION.TRANSACTIONS.PERFORMANCETRUEUPEVENTS', enabled: profile.showPIUTab},
-        { url: 'Transactions/TaLetter', route: 'ADMINISTRATION.TRANSACTIONS.TALETTERLIST'},
-        { url: 'Transactions/TransfersList', route: 'ADMINISTRATION.TRANSACTIONS.TRANSFERSLIST', enabled: profile.grantTransfersEnabled}
-    ];
-
-    class TransactionsRouteConfig {
+    const clientBaseUrl = "/Administration/Transactions/Index";  
+    class TransactionsRouteConfig {  
         constructor($stateProvider: ng.ui.IStateProvider, $urlRouterProvider: ng.ui.IUrlRouterProvider) {
-            // default route
-            if(window.location.href.indexOf(clientBaseUrl) > -1)
-            {
-                var localStorageProfile = JSON.parse(window.localStorage["ngStorage-userProfileLocal"]);        
-                let defaultRoute: string = '';
-                for (let x of routeMapping) {
-                    if (x.enabled != false && localStorageProfile && localStorageProfile.accessibleMenus.indexOf(x.route) > -1) {
-                        defaultRoute = x.url;
-                        break;  // This will exit the loop once defaultRoute is set
-                    }
-                }
-    
-                if(defaultRoute !== '') {        
-                    $urlRouterProvider.when("", defaultRoute);
-                }
+            
+            if(window.location.href.indexOf(clientBaseUrl) > -1) {           
+                $urlRouterProvider.when("", "/Transactions");
             }
-    
+
             $urlRouterProvider.when("/Transactions/Dividends", "/Transactions/Dividends/Summary");
 
             $stateProvider.state("Transactions", {
                 url: "/Transactions",
-                abstract: true,
+                abstract: false,
                 views: {
                     "": {
                         templateUrl:
@@ -50,7 +20,7 @@
                     }
                 },
                 onEnter: () =>  {
-                    currentContext.set("ADMINISTRATION.TRANSACTIONS.TRANSACTIONLIST");
+                    currentContext.set("ADMINISTRATION.TRANSACTIONS");
                 }
             })
             .state("Transactions.EquityTransactions", {

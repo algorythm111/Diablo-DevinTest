@@ -12,5 +12,7 @@ namespace EM.DTO.Awards
         public DateTime? TrancheDate { get; set; }
         public string AccountingStandard { get; set; }
         public decimal? Metric { get; set; }
+        public PerformanceCycleDTO PerformanceCycle { get; set; }
+        public PerformanceMetricDTO PerformanceMetric { get; set; }
     }
 }

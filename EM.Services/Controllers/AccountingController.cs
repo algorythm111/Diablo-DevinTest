@@ -1029,11 +1029,15 @@ namespace EM.Services.Controllers
         [Route("expectedvestfactors")]
         [ResponseType(typeof(MetaData<List<EVFPerformanceFactorDTO>>))]
         [Trace]
-        public HttpResponseMessage GetEVFPerformanceFactors()
+        public HttpResponseMessage GetEVFPerformanceFactors(int pageSize, int page, [FromUri] string filters = "", [FromUri] string sort = null)
         {
-            var perfFactors = _accountingRepository.GetEvfPerformanceFactorsList(SessionVars.CompanyID);
+            var sortDto = !string.IsNullOrWhiteSpace(sort) ? JsonConvert.DeserializeObject<SortDTO>(sort) : new SortDTO();
+            var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ?? new Dictionary<string, List<string>>();
+
+            var perfFactors = _accountingRepository.GetEvfPerformanceFactorsList(SessionVars.CompanyID, pageSize, page, deserializedFilters, sortDto?.SortColumn, sortDto?.SortDescending ?? true);
+            var count = _accountingRepository.GetEVFPerformanceFactorsListCount(SessionVars.CompanyID, deserializedFilters);
             var dtos = Mapper.Map<List<EVFPerformanceFactorDTO>>(perfFactors);
-            var response = Request.CreateResponseMessage(dtos);
+            var response = Request.CreateResponseMessage(dtos, count);
             return response;
         }
 
@@ -1156,11 +1160,15 @@ namespace EM.Services.Controllers
         [Route("expectedperformancefactors")]
         [ResponseType(typeof(MetaData<List<ExpectedPerformanceFactorDTO>>))]
         [Trace]
-        public HttpResponseMessage GetExpectedVestPerformanceFactors()
+        public HttpResponseMessage GetExpectedVestPerformanceFactors(int pageSize, int page, [FromUri] string filters = "", [FromUri] string sort = null)
         {
-            var factors = _accountingRepository.GetExpectedPerformanceFactorsList(SessionVars.CompanyID);
+            var sortDto = !string.IsNullOrWhiteSpace(sort) ? JsonConvert.DeserializeObject<SortDTO>(sort) : new SortDTO();
+            var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ?? new Dictionary<string, List<string>>();
+
+            var factors = _accountingRepository.GetExpectedPerformanceFactorsList(SessionVars.CompanyID, pageSize, page, deserializedFilters, sortDto?.SortColumn, sortDto?.SortDescending ?? true);
+            var count = _accountingRepository.GetEPFPerformanceFactorsListCount(SessionVars.CompanyID, deserializedFilters);
             var dtos = Mapper.Map<List<ExpectedPerformanceFactorDTO>>(factors);
-            var response = Request.CreateResponseMessage(dtos);
+            var response = Request.CreateResponseMessage(dtos, count);
             return response;
         }
 

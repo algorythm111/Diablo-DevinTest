@@ -3428,26 +3428,66 @@ namespace EM.Entities.Repositories
                            in_event_deus => :in_event_deus);
                 END;";
 
-            context.Database.ExecuteSqlCommand(sql, parameters);
+            context.Database.ExecuteSqlCommand(sql, parameters);          
 
             if (isPSUHAward && performanceEventType == PerformanceEventType.PerformanceBanking)
             {
-                var vestingScheduleIds = (from de in context.EMS_DIV_EQUIVALENTS
-                                          join rs in context.EMS_RS_AWARDS on de.RSAWARDID equals rs.RSAWARDID
-                                          join seg in context.BS__EMS_VESTING_SCHED_SEGMENTS on de.VESTINGSCHEDULEID equals seg.VESTINGSCHEDULEID
-                                          where de.ISINPREVIEW == "N" && de.RSAWARDID == award.Id
-                                          select seg.VESTINGSCHEDULEID).Distinct();
+                var metric = context.EMS_PERF_SEGMENT_METRICS.Where(x => x.SEGMENTMETRICID == award.SegmentMetricId).FirstOrDefault();
+
+                if (performanceFactor == null)
+                    performanceFactor = 100;
+
+                var perfCycleShares = metric?.PERCENTOFCYCLESHARES;
+                var totalPerformanceFactor = (decimal)0;
+
                 try
                 {
+                    if (metric != null)
+                    {
+                        metric.PERFFACTORCASHACCRUED = (decimal)((perfCycleShares * performanceFactor) / 100);
+                        context.SaveChanges();
+
+                        var uniqueCycleId = metric.UNIQUECYCLEID;
+
+                        var metricDetails = (from rs in context.EMS_RS_AWARDS
+                                                 join ps in context.EMS_PERF_SEGMENT_METRICS
+                                                 on rs.PERFSCHEDULEID equals ps.PERFSCHEDULEID
+                                                 where rs.RSAWARDID == award.Id && ps.UNIQUECYCLEID == uniqueCycleId
+                                                 select ps).ToList();
+
+                        foreach (var metricData in metricDetails)
+                        {
+                            if (metricData.PERFFACTORCASHACCRUED == null)
+                            {
+                                metricData.PERFFACTORCASHACCRUED = (decimal)metricData.PERCENTOFCYCLESHARES;
+                            }
+                            totalPerformanceFactor += (decimal)(metricData.PERFFACTORCASHACCRUED);
+                        }
+                        context.SaveChanges();
+                    }
+                    else                         
+                        totalPerformanceFactor = 100;
+
+                    var vestingScheduleIds = (from de in context.EMS_DIV_EQUIVALENTS
+                                              join dp in context.EMS_DIV_EQUIV_PAYMENTS
+                                              on de.DIVEQUIVPAYMENTID equals dp.DIVEQUIVPAYMENTID
+                                              join rs in context.EMS_RS_AWARDS on de.RSAWARDID equals rs.RSAWARDID
+                                              join seg in context.BS__EMS_VESTING_SCHED_SEGMENTS on de.VESTINGSCHEDULEID equals seg.VESTINGSCHEDULEID
+                                              where de.ISINPREVIEW == "N" && de.RSAWARDID == award.Id && dp.DIVEQUIV == "A"
+                                              select seg.VESTINGSCHEDULEID).Distinct();
+
                     foreach (var id in vestingScheduleIds)
                     {
                         var segment = context.BS__EMS_VESTING_SCHED_SEGMENTS.Where(x =>
                            x.BS__EMS_VESTING_SCHEDULE.VESTINGSCHEDULEID == id
                            && x.VESTDATE == award.VestDate).OrderByDescending(x => x.ASOFDATE).FirstOrDefault();
-                        segment.PERFORMANCEFACTOR = (decimal)(performanceFactor != null ? performanceFactor : 100);
-                        segment.LASTMODDATETIME = DateTime.Now;
-                        segment.LASTMODUSERID = userId;
-                        context.SaveChanges();
+                        if(segment != null)
+                        {
+                            segment.PERFORMANCEFACTOR = totalPerformanceFactor;
+                            segment.LASTMODDATETIME = DateTime.Now;
+                            segment.LASTMODUSERID = userId;
+                            context.SaveChanges();
+                        }                       
                     }
                 }
                 catch (Exception ex)

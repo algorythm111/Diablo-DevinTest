@@ -4,7 +4,9 @@ using FluentValidation;
 using Datadog.Trace.Annotations;
 using System;
 using EM.BusinessLogic.Awards.Enums;
-using EM.BusinessLogic.Features.Enums;
+using System.Linq;
+using EM.BusinessLogic.Awards.Overrides;
+using System.Collections.Generic;
 
 namespace EM.BusinessLogic.Awards.Validation
 {
@@ -22,18 +24,37 @@ namespace EM.BusinessLogic.Awards.Validation
                 .When(x => x.AwardType.IsUnitType())
                 .WithMessage("Release Date cannot be earlier than Vesting Start Date");
 
-            RuleForEach(x => x.FairValueOverrides)
-                .SetValidator((award, fvo) => new AwardFairValueOverrideValidator());
+            RuleFor(x => x.FairValueOverrides).Must(HaveUniqueFairValueOverrides).WithMessage(DuplicateOverride);
+            RuleForEach(x => x.FairValueOverrides).SetValidator(x => new AwardFairValueOverrideValidator(x.VestingSchedules.Last().VestingSegments, IsPerformanceHybridEnabled(x.CompanyId)));
         }
 
         [Trace]
         private bool ReleaseDateValidation(DateTime? releaseDate, DateTime vestingStart)
-        {
+        {   
             if (releaseDate.HasValue)
             {
                 if (releaseDate.Value < vestingStart) return false;
             }
             return true;
+        }
+
+        [Trace]
+        private bool HaveUniqueFairValueOverrides(List<AwardFairValueOverride> fairValueOverrides)
+        {
+            if (fairValueOverrides == null || !fairValueOverrides.Any())
+                return true;
+
+            bool hasDuplicateRecords = fairValueOverrides
+                .GroupBy(o => new
+                {
+                    o.AsOfDate,
+                    o.TrancheDate,
+                    PerformanceCycleId = o.PerformanceCycle?.Id,
+                    PerformanceMetricId = o.PerformanceMetric?.Id
+                })
+                .Any(g => g.Count() > 1);
+
+            return !hasDuplicateRecords;
         }
     }
 }

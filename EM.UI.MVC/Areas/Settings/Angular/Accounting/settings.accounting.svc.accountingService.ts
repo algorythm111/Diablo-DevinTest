@@ -16,7 +16,8 @@
         me.perfCycles = null;
         me.hybridMetrices = null;
 
-        accountingGatewaySvc.getHybridMetrices().then((res) => {
+        me.metricsPromise = accountingGatewaySvc.getHybridMetrices();
+        me.metricsPromise.then((res) => {
             me.hybridMetrices = res.data;
         });
 
@@ -360,8 +361,8 @@
         }
 
         // Expected Vest Factor
-        me.getExpectedVestFactorsPromise = function() {
-            var getExpectedVestFactorsPromise = accountingGatewaySvc.getExpectedVestFactorsListPromise();
+        me.getExpectedVestFactorsPromise = function (pageSize, pageNum, filters, sort) {
+            var getExpectedVestFactorsPromise = accountingGatewaySvc.getExpectedVestFactorsListPromise(pageSize, pageNum, filters, sort);
             return getExpectedVestFactorsPromise;
         }
 
@@ -381,8 +382,8 @@
         }
 
         // Expected Performance Factor
-        me.getExpectedPerformanceFactorsPromise = function() {
-            var getExpectedPerformanceFactorsPromise = accountingGatewaySvc.getExpectedPerformanceFactorsListPromise();
+        me.getExpectedPerformanceFactorsPromise = function (pageSize, pageNum, filters, sort) {
+            var getExpectedPerformanceFactorsPromise = accountingGatewaySvc.getExpectedPerformanceFactorsListPromise(pageSize, pageNum, filters, sort);
             return getExpectedPerformanceFactorsPromise;
         }
 
