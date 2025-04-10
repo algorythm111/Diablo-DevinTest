@@ -10,7 +10,7 @@
     </div>
 
 
-    <div class="modal-body">
+    <div class="modal-body" ng-form="servicePeriodOverrideForm">
         <treasure-overlay-spinner active="ctrl.isLoading">
             <div class="row">
                 <div class="col-sm-11 divmargin">
@@ -22,13 +22,11 @@
                 </div>
             </div>
             <!-- Service Period as of Date -->
-            <div class="row" ng-if="ctrl.isNew">
+            <div class="row form-group" ng-if="ctrl.isNew">
                 <div class="col-sm-5 divmargin">
-                    <div class="form form-group">
-                        <label class="control-label col-form-label" for="spoAsOfDate">
-                            AS OF DATE
-                        </label>
-                    </div>
+                    <label class="control-label col-form-label" for="spoAsOfDate">
+                        AS OF DATE
+                    </label>
                 </div>
                 <div class="col-sm-6">
                     <date-picker-input input-id="spoAsOfDate" input-name="spoAsOfDate" ng-model="ctrl.newServicePeriod.asOfDate" date-model="ctrl.newServicePeriod.asOfDate"></date-picker-input>
@@ -36,36 +34,30 @@
             </div>
 
             <!-- Service Period Begin Date-->
-            <div class="row">
+            <div class="row form-group">
                 <div class="col-sm-5 divmargin">
-                    <div class="form form-group">
-                        <label class="control-label col-form-label" for="spoBegin">SERVICE PERIOD BEGIN DATE</label>
-                    </div>
+                    <label class="control-label col-form-label" for="spoBegin">SERVICE PERIOD BEGIN DATE</label>
                 </div>
                 <div class="col-sm-6">
-                    <date-picker-input input-id="spoBegin" input-name="spoBegin" ng-model="ctrl.newServicePeriod.servicePeriodBeginDate" date-model="ctrl.newServicePeriod.servicePeriodBeginDate" 
+                    <date-picker-input input-id="spoBegin" input-name="spoBegin" ng-model="ctrl.newServicePeriod.servicePeriodBeginDate" date-model="ctrl.newServicePeriod.servicePeriodBeginDate"
                                        is-disabled="ctrl.newServicePeriod.recognizeUnamortizedExpenseStraightline" title="SERVICE PERIOD BEGIN DATE cannot be greater than SERVICE PERIOD END DATE"></date-picker-input>
                 </div>
             </div>
 
             <!-- Service Period End Date -->
-            <div class="row">
+            <div class="row form-group">
                 <div class="col-sm-5 divmargin">
-                    <div class="form form-group">
-                        <label class="control-label col-form-label" for="spoEnd">SERVICE PERIOD END DATE</label>
-                    </div>
+                    <label class="control-label col-form-label" for="spoEnd">SERVICE PERIOD END DATE</label>
                 </div>
                 <div class="col-sm-6">
-                    <date-picker-input input-id="spoEnd" input-name="spoEnd" ng-model="ctrl.newServicePeriod.servicePeriodEndDate" date-model="ctrl.newServicePeriod.servicePeriodEndDate"  title="SERVICE PERIOD BEGIN DATE cannot be greater than SERVICE PERIOD END DATE"></date-picker-input>
+                    <date-picker-input input-id="spoEnd" input-name="spoEnd" ng-model="ctrl.newServicePeriod.servicePeriodEndDate" date-model="ctrl.newServicePeriod.servicePeriodEndDate" title="SERVICE PERIOD BEGIN DATE cannot be greater than SERVICE PERIOD END DATE"></date-picker-input>
                 </div>
             </div>
 
             <!-- Vesting Date -->
-            <div class="row" ng-if="ctrl.bulkAccountingService.isPerformanceHybridEnabled && ctrl.isNew">
+            <div class="row form-group" ng-if="ctrl.bulkAccountingService.isPerformanceHybridEnabled && ctrl.isNew">
                 <div class="col-sm-5 divmargin">
-                    <div class="form form-group">
-                        <label class="control-label col-form-label" for="vestingDate">VESTING DATE</label>
-                    </div>
+                    <label class="control-label col-form-label" for="vestingDate">VESTING DATE</label>
                 </div>
                 <div class="col-sm-6">
                     <date-picker-input input-id="vestingDate" input-name="vestingDate" ng-model="ctrl.newServicePeriod.vestingDate" date-model="ctrl.newServicePeriod.vestingDate"></date-picker-input>
@@ -88,7 +80,7 @@
                     Cancel
                 </button>
 
-                <button type="button" class="btn btn-primary" ng-click="ctrl.saveAndClose()" ng-disabled="!ctrl.FormValid">
+                <button type="button" class="btn btn-primary" ng-click="ctrl.saveAndClose()" ng-disabled="!ctrl.FormValid || servicePeriodOverrideForm.$invalid">
                     Save
                 </button>
 

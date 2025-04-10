@@ -12,7 +12,7 @@
         private readonly storage: ngStorage.StorageService;
         selectedGrantIds: any[];
         private readonly pageName: string = '';
-        public newServicePeriod = this.getNewServicePeriod();
+        public newServicePeriod: IServicePeriod = this.getNewServicePeriod();
         addNewServicePeriodForm: any;
         FormValid: boolean = false;
         isLoading: boolean = false;
