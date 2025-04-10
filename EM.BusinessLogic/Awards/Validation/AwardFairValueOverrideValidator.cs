@@ -6,7 +6,6 @@ namespace EM.BusinessLogic.Awards.Validation
 {
     public class AwardFairValueOverrideValidator : AbstractValidator<AwardFairValueOverride>
     {
-        private const string AsOfDateGreaterThanVestingDate = "As of Date cannot be greater than Vesting Date.";
         private const string VestingDateRequiredForCycle = "Vesting Date is required when Performance Cycle is provided.";
         private const string VestingDateAndCycleRequiredForMetric = "Vesting Date and Performance Cycle are required when Performance Metric is provided.";
         private const string PerformanceCycleNullPerformanceHybridDisabled = "Performance Cycle must be null when Performance Hybrid is disabled.";
@@ -70,11 +69,6 @@ namespace EM.BusinessLogic.Awards.Validation
                 .NotNull()
                 .When(x => x.PerformanceMetric != null)
                 .WithMessage(VestingDateAndCycleRequiredForMetric);
-
-            RuleFor(x => x.TrancheDate)
-                .GreaterThanOrEqualTo(x => x.AsOfDate)
-                .When(x => x.TrancheDate.HasValue)
-                .WithMessage(AsOfDateGreaterThanVestingDate);
         }
     }
 }
