@@ -532,6 +532,9 @@ namespace EM.Services.Controllers
         [Trace]
         public async Task<HttpResponseMessage> GetFairValueOverridesAsync([FromBody] OverrideRequest request)
         {
+            if (request is null)
+                return CreateResponseFromResult(ResultErrorFactory.GetErrorResult(InvalidParam));
+
             var awardIds = request.AwardIds.ToArray();
             var optionIds = request.OptionIds.ToArray();
 
