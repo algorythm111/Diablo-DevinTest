@@ -9,7 +9,6 @@ namespace EM.BusinessLogic.BulkAccountingUpdate.Override.Validation
     public class ServicePeriodCreateValidator : AbstractValidator<IList<ServicePeriod>>
     {
         private const string STARTDATE_GREATER_THAN_ENDDATE_MESSEGE = "StartDate must be before EndDate.";
-        private const string ASOFDATE_GREATER_THAN_VESTINGDATE = "As Of Date cannot be greater than Vesting Date";
         public ServicePeriodCreateValidator() 
         {
             RuleForEach(s => s).ChildRules(sp =>
@@ -28,11 +27,7 @@ namespace EM.BusinessLogic.BulkAccountingUpdate.Override.Validation
                 {
                     sp.RuleFor(p => p.BeginDate).NotNull();
                 });
-                sp.When(p => p.VestingDate != null, () =>
-                {
-                    sp.RuleFor(p => p.VestingDate).GreaterThanOrEqualTo(p => p.AsOfDate).WithMessage(ASOFDATE_GREATER_THAN_VESTINGDATE);
-                });
-                });
+            });
         }
     }
 }

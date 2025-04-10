@@ -86,11 +86,11 @@
 
     /** Interface for the service period add and update*/
     export interface IServicePeriod {
-        asOfDate: Date | null;
+        asOfDate?: Date;
         recognizeUnamortizedExpenseStraightline: boolean;
-        servicePeriodBeginDate: Date | null;
-        servicePeriodEndDate: Date | null;
-        vestingDate?: Date | null;
+        servicePeriodBeginDate?: Date;
+        servicePeriodEndDate?: Date;
+        vestingDate?: Date;
     }
 
     /** Interface for the add/update forfeiture rate override */

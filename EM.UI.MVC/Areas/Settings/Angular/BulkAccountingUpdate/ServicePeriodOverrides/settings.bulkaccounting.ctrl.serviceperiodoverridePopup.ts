@@ -12,12 +12,11 @@
         private readonly storage: ngStorage.StorageService;
         selectedGrantIds: any[];
         private readonly pageName: string = '';
-        public newServicePeriod = this.getNewServicePeriod();
+        public newServicePeriod: IServicePeriod = this.getNewServicePeriod();
         addNewServicePeriodForm: any;
         FormValid: boolean = false;
         isLoading: boolean = false;
         isNew: boolean = false;
-        asOfDateGreaterThanVestingDate: string = '';
         private readonly isPerformanceEnabled: boolean = false;
         constructor(
             private readonly bulkAccountingService: BulkAccountingService,
@@ -34,7 +33,6 @@
             }, true);
             this.isPerformanceEnabled = this.bulkAccountingService.isPerformanceHybridEnabled;
             this.isNew = this.action === "New";
-            this.asOfDateGreaterThanVestingDate = this.isPerformanceEnabled ? 'AS OF DATE cannot be greater than VESTING DATE' : '';
         }
 
         private getNewServicePeriod(): IServicePeriod {
@@ -146,9 +144,7 @@
         isUpdateFormValid = function () {
             const newServicePeriod = this.newServicePeriod;
 
-            const hasAnyDate =
-                newServicePeriod.asOfDate != null || newServicePeriod.vestingDate != null ||
-                newServicePeriod.servicePeriodBeginDate != null || newServicePeriod.servicePeriodEndDate != null;
+            const hasAnyDate = newServicePeriod.servicePeriodBeginDate != null || newServicePeriod.servicePeriodEndDate != null;
 
             const isRangeValid = newServicePeriod.servicePeriodBeginDate != null && newServicePeriod.servicePeriodEndDate != null
                 ? newServicePeriod.servicePeriodBeginDate <= newServicePeriod.servicePeriodEndDate
@@ -165,10 +161,6 @@
                 : newServicePeriod.asOfDate != null && newServicePeriod.servicePeriodBeginDate != null && newServicePeriod.servicePeriodEndDate != null;
 
             if (!hasValidDates) return false;
-
-            if (newServicePeriod.vestingDate != null && newServicePeriod.asOfDate > newServicePeriod.vestingDate) {
-                return false;
-            }
 
             if (!newServicePeriod.recognizeUnamortizedExpenseStraightline &&
                 newServicePeriod.servicePeriodBeginDate > newServicePeriod.servicePeriodEndDate) {

@@ -327,11 +327,6 @@
                 this.uiAlertsService.danger("Service End Date cannot be earlier than Service Period Begin Date.");
                 this.validationService.setFormDirty(activeForm);
             }
-            else if (this.isPerformanceHybridEnabled
-                && this.newServicePeriod.asOfDate.getTime() > this.newServicePeriod.vestingDate?.getTime()) {
-                this.uiAlertsService.danger("As of Date cannot be greater than Vesting Date");
-                this.validationService.setFormDirty(activeForm);
-            }
             else if (this.isPerformanceHybridEnabled && this.grantService.grantLastVestDate
                 && (this.grantService.grantLastVestDate.getTime() < this.newServicePeriod.servicePeriodBeginDate.getTime()
                     || this.grantService.grantLastVestDate.getTime() < this.newServicePeriod.servicePeriodEndDate.getTime())) {

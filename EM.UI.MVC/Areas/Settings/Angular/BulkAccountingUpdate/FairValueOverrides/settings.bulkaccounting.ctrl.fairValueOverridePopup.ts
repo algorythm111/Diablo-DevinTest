@@ -63,9 +63,7 @@
         isFormValid = () => {
             if (this.action === "Add") {
                 this.FormValid = this.newFairValueOverride.asOfDate != null
-                    && this.newFairValueOverride.fairValue != null
-                    && (this.newFairValueOverride.vestingDate == null
-                        || this.newFairValueOverride.asOfDate <= this.newFairValueOverride.vestingDate);
+                    && this.newFairValueOverride.fairValue != null;
 
             }
             else if (this.action == "Update") {
