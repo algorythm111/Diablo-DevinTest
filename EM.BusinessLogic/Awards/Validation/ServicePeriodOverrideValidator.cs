@@ -10,7 +10,6 @@ namespace EM.BusinessLogic.Awards.Validation
     public class ServicePeriodOverrideValidator : AbstractValidator<ServicePeriodOverride>
     {
         private const string InvalidServiceDates = "Service End Date cannot be earlier than Service Period Begin Date.";
-        private const string AsOfDateGreaterThanVestingDate = "As of Date cannot be greater than Vesting Date.";
         private const string ServiceBeginDateGreaterThanLastVestDate = "Service Begin Date cannot be greater than Last Vest Date.";
         private const string ServiceEndDateGreaterThanLastVestDate = "Service End Date cannot be greater than Last Vest Date.";
         private const string VestingDateRequiredForCycle = "Vesting Date is required when Performance Cycle is provided.";
@@ -61,10 +60,6 @@ namespace EM.BusinessLogic.Awards.Validation
                 .WithMessage(VestingDateAndCycleRequiredForMetric);
 
             DateTime grantLastVestDate = GetGrantLastVestDate(vestingSegments);
-            RuleFor(x => x.VestingDate)
-                .GreaterThanOrEqualTo(x => x.AsOfDate)
-                .When(x => x.VestingDate.HasValue)
-                .WithMessage(AsOfDateGreaterThanVestingDate);
 
             RuleFor(x => x.ServicePeriodBeginDate)
                 .LessThanOrEqualTo(grantLastVestDate)
