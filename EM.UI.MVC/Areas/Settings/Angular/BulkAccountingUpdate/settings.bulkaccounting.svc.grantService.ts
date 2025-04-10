@@ -43,6 +43,7 @@
         public grant = {} as admin.grants.IGrant;
         public selectedGrantIds;
         public isPerformanceHybridEnabled: boolean = false;
+        public fasOrIrsfExpenseRewrite: boolean = false;
         categories: ICategoryDetails[];
         grantAttributeCategories: ICategoryDetails[];
         participantAttributes: IParticipantAttributes[];
@@ -60,6 +61,7 @@
                 this.awardOptions.performanceAwardTypes = ["Multiplier", "Banking"];
             }
             this.isPerformanceHybridEnabled = this.$localStorage.userProfileLocal.enabledHybridModel;
+            this.fasOrIrsfExpenseRewrite = this.$localStorage.userProfileLocal.fasOrIrsfExpenseRewrite;
 
             // entry point init
             this.createDefaultGrant();
@@ -119,6 +121,14 @@
             return this.bulkAccountingGateway.getFairValueOverrides(grantIds);
         }
 
+        public addFairValueOverrides(fairValueOverrides) {
+            return this.bulkAccountingGateway.addFairValueOverrides(fairValueOverrides);
+        }
+
+        public updateFairValueOverrides(fairValueOverrides) {
+            return this.bulkAccountingGateway.updateFairValueOverrides(fairValueOverrides);
+        }
+
         public createServicePeriodOverrides(servicePeriodOverrides) {
             return this.bulkAccountingGateway.createServicePeriodOverrides(servicePeriodOverrides);
         }
@@ -141,6 +151,10 @@
 
         public deleteFairValueOverrides(fairValueOverridesToDelete) {
             return this.bulkAccountingGateway.deleteFairValueOverrides(fairValueOverridesToDelete);
+        }
+
+        public deleteForfeitureRateOverridesPromise(forfeitureRateOverridesToDelete) {
+            return this.bulkAccountingGateway.deleteForfeitureRateOverridesPromise(forfeitureRateOverridesToDelete);
         }
 
         public getGrantInfo(grantIds) {

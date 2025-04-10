@@ -1,4 +1,11 @@
-﻿using System;
+﻿using Datadog.Trace.Annotations;
+using EM.BusinessLogic.BulkAccountingUpdate.Override.ForfeitureRateOverride;
+using EM.BusinessLogic.Features.Enums;
+using EM.BusinessLogic.Interfaces.Persistence;
+using EM.BusinessLogic.Interfaces.Results;
+using EM.Entities.Results;
+using LinqKit;
+using System;
 using System.Collections.Generic;
 using System.Data.Entity;
 using System.Linq;
@@ -12,6 +19,16 @@ using EM.BusinessLogic.Interfaces.Persistence;
 using static EM.DTO.BulkAccountingUpdate.Enum.BulkAccountingEnum;
 using EM.BusinessLogic.Features.Enums;
 using EM.BusinessLogic.Awards;
+using EM.BusinessLogic.BulkAccountingUpdate.Override;
+using EM.BusinessLogic.DomainServices;
+using EM.BusinessLogic.Interfaces.Results;
+using EM.Entities.Results;
+using EM.Entities.Awards;
+using EM.Utilities.Extensions;
+using EM.Entities.Plans;
+using EM.BusinessLogic.Awards.Overrides;
+using ForfeitureRateOverride = EM.BusinessLogic.BulkAccountingUpdate.Override.ForfeitureRateOverride.ForfeitureRateOverride;
+using EM.BusinessLogic.BulkAccountingUpdate.Override.FairValueOverride;
 
 namespace EM.Entities.Repositories
 {
@@ -20,6 +37,7 @@ namespace EM.Entities.Repositories
     /// </summary>
     public class ForfeitureRateOverrideRepository : SessionInfoRepository, IForfeitureRateOverrideRepository
     {
+        private const string INVALID_OVERRIDE = "Invalid Forfeiture Rate Overrides";
         private readonly IFeatureRepository _featureRepository;
         public ForfeitureRateOverrideRepository(IOracleContext dbContext, IFeatureRepository featureRepository)
            : base(dbContext)
@@ -46,7 +64,7 @@ namespace EM.Entities.Repositories
                     ForfeiturePercentage = forfeitureRateOverride.Override.FORFEITUREPCT,
                     VestingDate = isPerformanceHybridModel ? forfeitureRateOverride.Override.VESTINGDATE : null,
                     MetricNumber = isPerformanceHybridModel ? (short?)forfeitureRateOverride.Override.METRICNUMBER : null,
-                    AwardType = forfeitureRateOverride.Override.AWARDTYPE,
+                    AwardType = forfeitureRateOverride.Option.OPTIONTYPECODE,
                     FirstName = forfeitureRateOverride.Option.EMS_EQUITYHOLDER.FIRSTNAME,
                     MiddleName = forfeitureRateOverride.Option.EMS_EQUITYHOLDER.MIDDLENAME,
                     LastName = forfeitureRateOverride.Option.EMS_EQUITYHOLDER.LASTNAME,
@@ -74,8 +92,7 @@ namespace EM.Entities.Repositories
                     ForfeitureRateId = (long)forfeitureRateOverride.Override.FORFEITUREEXPPCTID,
                     ForfeiturePercentage = forfeitureRateOverride.Override.FORFEITUREPCT,
                     VestingDate = isPerformanceHybridModel ? forfeitureRateOverride.Override.VESTINGDATE : null,
-                    MetricNumber = isPerformanceHybridModel ? (short?)forfeitureRateOverride.Override.METRICNUMBER : null,
-                    AwardType = forfeitureRateOverride.Override.AWARDTYPE,
+                    AwardType = forfeitureRateOverride.Award.RESTRICTEDSTOCKTYPECODE,
                     FirstName = forfeitureRateOverride.Award.EMS_EQUITYHOLDER.FIRSTNAME,
                     MiddleName = forfeitureRateOverride.Award.EMS_EQUITYHOLDER.MIDDLENAME,
                     LastName = forfeitureRateOverride.Award.EMS_EQUITYHOLDER.LASTNAME,
@@ -83,13 +100,138 @@ namespace EM.Entities.Repositories
                     EquityHolderCode = forfeitureRateOverride.Award.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
                     GrantNumber = forfeitureRateOverride.Award.AWARDNUMBER,
                     AsOfDate = forfeitureRateOverride.Override.ASOFDATE,
-                    IsPerformanceHybridModel = isPerformanceHybridModel
+                    IsPerformanceHybridModel = isPerformanceHybridModel,
+                    PerformanceCycle = isPerformanceHybridModel ? forfeitureRateOverride.Override.EMS_PERF_SCHEDULE.SCHEDULENAME : null,
+                    MetricName = isPerformanceHybridModel ? forfeitureRateOverride.Override.EMS_PERF_SEGMENT_METRIC.METRICNAME : null,
+                    MetricNumber = isPerformanceHybridModel ? (short?)forfeitureRateOverride.Override.EMS_PERF_SEGMENT_METRIC.UNIQUEMETRICID : null,
                 })
                 .ToListAsync();
 
             optionEntities.AddRange(awardEntities);
 
             return optionEntities.OrderBy(x => x.GrantNumber).ThenBy(x => x.AsOfDate).ToList();
+        }
+
+        ///<inheritdoc cref="IForfeitureRateOverrideRepository.UpdateForfeitureRateOverridesAsync"/>
+        [Trace]
+        public async Task<ISaveResult> UpdateForfeitureRateOverridesAsync(IList<ForfeitureRateOverrideUpdate> forfeitureRateOverrides, long userId, long companyId)
+        {
+            if (forfeitureRateOverrides == null)
+                return ResultErrorFactory.GetErrorResult(INVALID_OVERRIDE);
+
+            var overrideIds = forfeitureRateOverrides.Select(forfeitureRateOverride => forfeitureRateOverride.ForfeitureRateId);
+
+            var ForfeitureRateEntities = await context.EMS_FORFEITURE_EXP_PERCENTAGES.Where(s => overrideIds.Contains((long)s.FORFEITUREEXPPCTID) && companyId == s.COMPANYID).ToListAsync();
+
+            foreach (var ForfeitureRate in ForfeitureRateEntities)
+            {
+                var forfeitureRateOverrideRecord = forfeitureRateOverrides.FirstOrDefault(forfeitureRateOverride => forfeitureRateOverride.ForfeitureRateId == ForfeitureRate.FORFEITUREEXPPCTID);
+                if (forfeitureRateOverrideRecord == null)
+                    continue;
+                ForfeitureRate.FORFEITUREPCT = forfeitureRateOverrideRecord.ForfeiturePercentage;
+                ForfeitureRate.LASTMODDATETIME = DateTime.Now;
+                ForfeitureRate.LASTMODUSERID = userId;
+            }
+
+            var result = new SaveResult();
+            result.RecordsChanged += await context.SaveChangesAsync();
+            return result;
+        }
+
+        ///<inheritdoc cref="IForfeitureRateOverrideRepository.CreateForfeitureRateOverridesAsync"/>
+        [Trace]
+        public async Task<ISaveResult> CreateForfeitureRateOverridesAsync(IList<ForfeitureRateOverrideCreate> forfeitureRateOverrides, long userId, long companyId)
+        {
+
+            if (forfeitureRateOverrides == null)
+                return ResultErrorFactory.GetErrorResult(INVALID_OVERRIDE);
+
+            var isPerformanceHybridModelFeatureEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.PerformanceHybridModel, companyId).Enabled;
+            var optionIds = forfeitureRateOverrides.Where(forfeitureRateOverride => forfeitureRateOverride.OptionId != null).Select(forfeitureRateOverride => forfeitureRateOverride.OptionId);
+            var awardIds = forfeitureRateOverrides.Where(forfeitureRateOverride => forfeitureRateOverride.AwardId != null).Select(forfeitureRateOverride => forfeitureRateOverride.AwardId);
+            var asOfDates = forfeitureRateOverrides.Select(forfeitureRateOverride => forfeitureRateOverride.AsOfDate);
+            var VestingDates = forfeitureRateOverrides.Select(ForfeitureRateOverride => ForfeitureRateOverride.VestingDate);
+            var grantIds = optionIds.Concat(awardIds);
+
+            var predicate = PredicateBuilder.True<EMS_FORFEITURE_EXP_PERCENTAGE>();
+            predicate = predicate.And(forfeitureRateOverride => forfeitureRateOverride.COMPANYID == companyId);
+            predicate = predicate.And(forfeitureRateOverride => grantIds.Contains((long)forfeitureRateOverride.AWARDID));
+            predicate = predicate.And(forfeitureRateOverride => asOfDates.Contains(forfeitureRateOverride.ASOFDATE));
+
+            if (isPerformanceHybridModelFeatureEnabled)
+            {
+                predicate = predicate.And(forfeitureRateOverride => VestingDates.Contains(forfeitureRateOverride.VESTINGDATE));
+            }
+
+            var existingForfeitureRateOverrides = await context.EMS_FORFEITURE_EXP_PERCENTAGES.AsExpandable().Where(predicate).ToListAsync();
+
+            foreach (var forfeitureRateOverride in forfeitureRateOverrides)
+            {
+                var grantId = (forfeitureRateOverride.AwardId ?? forfeitureRateOverride.OptionId);
+                var forfeitureRateOverriderecord = existingForfeitureRateOverrides.FirstOrDefault(s => s.AWARDID == grantId && s.AWARDTYPE == forfeitureRateOverride.AwardType);
+                await ProcessForfeitureRateOverride(grantId, forfeitureRateOverride, forfeitureRateOverriderecord, userId, companyId, isPerformanceHybridModelFeatureEnabled);
+            }
+
+            var result = new SaveResult();
+            result.RecordsChanged += await context.SaveChangesAsync();
+            return result;
+
+        }
+
+
+        /// <summary>
+        /// Helper method that Add(s) or update(s) forfeiture rate override
+        /// </summary>
+        /// <param name="grantId"></param>
+        /// <param name="forfeitureRateOverride"></param>
+        /// <param name="forfeitureRateOverrideRecord"></param>
+        /// <param name="userId"></param>
+        /// <param name="companyId"></param>
+        /// <returns></returns>
+        [Trace]
+        private async Task ProcessForfeitureRateOverride(long? grantId, ForfeitureRateOverrideCreate forfeitureRateOverride, EMS_FORFEITURE_EXP_PERCENTAGE forfeitureRateOverrideRecord, long userId, long companyId, bool isPerformanceHybridModelEnabled)
+        {
+            if (forfeitureRateOverrideRecord == null)
+            {
+                var overrideId = (await context.Database.SqlQuery<Int64>("SELECT SEQ_EMS_SVC_PERIOD_OVERRIDE.NEXTVAL FROM DUAL").FirstOrDefaultAsync()).ToInt();
+                EMS_FORFEITURE_EXP_PERCENTAGE entity = new EMS_FORFEITURE_EXP_PERCENTAGE
+                {
+                    FORFEITUREEXPPCTID = overrideId,
+                    FORFEITUREPCT = forfeitureRateOverride.ForfeiturePercentage,
+                    AWARDID = grantId,
+                    AWARDTYPE = forfeitureRateOverride.AwardType,
+                    LASTMODDATETIME = System.DateTime.Now,
+                    LASTMODUSERID = userId,
+                    ASOFDATE = forfeitureRateOverride.AsOfDate.Value,
+                    COMPANYID = companyId,
+                };
+                if (isPerformanceHybridModelEnabled)
+                    entity.VESTINGDATE = forfeitureRateOverride.VestingDate;
+
+                context.EMS_FORFEITURE_EXP_PERCENTAGES.Add(entity);
+            }
+            else
+            {
+                forfeitureRateOverrideRecord.FORFEITUREPCT = forfeitureRateOverride.ForfeiturePercentage;
+                forfeitureRateOverrideRecord.LASTMODDATETIME = System.DateTime.Now;
+                forfeitureRateOverrideRecord.LASTMODUSERID = userId;
+            }
+        }
+
+        /// <inheritdoc cref="IForfeitureRateOverrideRepository.DeleteForfeitureRateOverridesAsync"/>
+        [Trace]
+        public async Task<ISaveResult> DeleteForfeitureRateOverridesAsync(long[] overrideIds, long companyId)
+        {
+            var forfeitureRateOverridesToDelete = await context.EMS_FORFEITURE_EXP_PERCENTAGES
+                .AsExpandable()
+                .Where(forfeitureRate => overrideIds.Contains((long)forfeitureRate.FORFEITUREEXPPCTID)
+                            && forfeitureRate.COMPANYID == companyId)
+                .ToListAsync();
+
+            context.EMS_FORFEITURE_EXP_PERCENTAGES.RemoveRange(forfeitureRateOverridesToDelete);
+
+            int recordsChanged = await context.SaveChangesAsync();
+            return new SaveResult(recordsChanged);
         }
     }
 }

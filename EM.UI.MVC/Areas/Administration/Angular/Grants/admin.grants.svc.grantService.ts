@@ -100,6 +100,9 @@
 
     public processPerfAwardFilters = {};
 
+    public perfSchedulesOverrides: admin.grants.PerformanceCycle[] = [];
+    public vestDatesOverrides: Date[] = [];
+
     // for Performance NQ Vesting (1), vest with release (2), vest with deferral (3), CPSU Payout with Release 
     public vestBeginDate = new Date("1/1/1990");
     public vestEndDate = new Date();
@@ -266,6 +269,29 @@
         return this.getAvailableTaxGroups().then(x => this.taxGroupsOptionsCache = x);
     }
 
+    public getperfSchedulesOverrides(perfCycleSegments: any[]): any[] {
+        const uniquePerfScheduleIds = Array.from(new Set(perfCycleSegments.map(item => ({id: item.performanceScheduleId, vestDate: item.vestDate}))));
+
+        const customPerfSchedules = uniquePerfScheduleIds
+            .map((uniquePerfSchedule: any) => { 
+                const perfSchedule = this.awardOptions.performanceSchedules.find(schedule => schedule.id === uniquePerfSchedule.id);
+                return perfSchedule ? { ...perfSchedule, vestDate: uniquePerfSchedule.vestDate}: null;
+            })
+            .filter(schedule => schedule !== null)
+            .map((perfSchedule) => ({
+                id: perfSchedule.id,
+                cycleScheduleName: perfSchedule.cycleScheduleName,
+                vestDate: perfSchedule.vestDate,
+            }));
+
+        return customPerfSchedules;
+    }
+
+    public getvestDatesOverrides(vestingSegments: any[]): any[] {
+        const allVestingSegments = this.grant.vestingSchedules.flatMap(schedule => schedule.vestingSegments);
+        return Array.from(new Set(allVestingSegments.map(segment => segment.vestDate)));
+    }
+
     public initialize() {
 
         if (this.isInitialized.initialized === true) {
@@ -374,6 +400,7 @@
                         value.cycleEndDate = new Date(value.cycleEndDate);
                     });
                 }
+                this.perfSchedulesOverrides = this.grant.isHybridModel ? this.getperfSchedulesOverrides(this.grant.performanceCycleSegments) : null;
             }
             this.grant.accountingCreateDate = new Date(this.grant.accountingCreateDate);
             if (this.grant.piuPerformanceTrueUpProcessedDate) {
@@ -639,6 +666,8 @@
                     }
                     this.schedule.vestingSchedules.push(vestingSchedule);
                 });
+
+                this.vestDatesOverrides = this.getvestDatesOverrides(this.grant.vestingSchedules).map(dateStr => new Date(dateStr));
             }
 
             // set up data for vesting templates 

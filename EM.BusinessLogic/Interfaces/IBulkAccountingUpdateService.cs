@@ -10,6 +10,7 @@ using EM.BusinessLogic.Interfaces.Results;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using EM.DTO.BulkAccountingUpdate.Override.FairValueOverride;
 
 namespace EM.BusinessLogic.Interfaces
 {
@@ -122,13 +123,32 @@ namespace EM.BusinessLogic.Interfaces
         Task<ISaveResult> CreateServiceOverridesAsync(IList<ServicePeriod> servicePeriodOverride, int userId, int companyId);
 
         /// <summary>
-        /// Updates expense override to the grant in the database
+        /// Updates service period override to the grant in the database
         /// </summary>
         /// <param name="updateServicePeriodOverrides"></param>
         /// <param name="userId"></param>
         /// <param name="companyId"></param>
         /// <returns></returns>
         Task<ISaveResult> UpdateServicePeriodOverrideAsync(IList<ServicePeriodUpdate> updateServicePeriodOverrides, long userId, long companyId);
+
+        /// <summary>
+        /// Updates forfeiture rate override to the grant in the database
+        /// </summary>
+        /// <param name="updateForfeitureRateOverrides"></param>
+        /// <param name="userId"></param>
+        /// <param name="companyId"></param>
+        /// <returns></returns>
+        Task<ISaveResult> UpdateForfeitureRateOverrideAsync(IList<ForfeitureRateOverrideUpdate> updateForfeitureRateOverrides, long userId, long companyId);
+
+
+        /// <summary>
+        /// creates forfeiture rate override to the grant in the database
+        /// </summary>
+        /// <param name="createForfeitureRateOverrides"></param>
+        /// <param name="userId"></param>
+        /// <param name="companyId"></param>
+        /// <returns></returns>
+        Task<ISaveResult> CreateForfeitureRateOverrideAsync(IList<ForfeitureRateOverrideCreate> createForfeitureRateOverrides, long userId, long companyId);
 
         /// <summary>
         /// Get all service-period override data from repository based on company, awards, & options And return to client.
@@ -150,10 +170,10 @@ namespace EM.BusinessLogic.Interfaces
         /// <summary>
         /// Deletes the selected fair value override(s)
         /// </summary>
-        /// <param name="overrideIds"></param>
+        /// <param name="deleteFairValueOverrides"></param>
         /// <param name="companyId"></param>
         /// <returns></returns>
-        Task<ISaveResult> DeleteFairValueOverridesAsync(long[] overrideIds, long companyId);
+        Task<ISaveResult> DeleteFairValueOverridesAsync(IList<FairValueOverrideDelete> deleteFairValueOverrides, long companyId);
 
         /// <summary>
         /// Adds new expense override to the grant in the database
@@ -190,5 +210,28 @@ namespace EM.BusinessLogic.Interfaces
         /// <returns><list type="FairValueOverride"</returns>
         Task<IList<FairValueOverride>> GetFairValueOverridesAsync(long companyId, long[] awardIds, long[] optionIds);
 
+        /// <summary>
+        /// Adds new fair values override(s) for grants of a particular company.
+        /// </summary>
+        /// <param name="fairValueOverrides"></param>
+        /// <param name="companyId"></param>
+        /// <param name="userId"></param>
+        /// <returns></returns>
+        Task<ISaveResult> AddFairValueOverridesAsync(IList<FairValueOverrideAdd> fairValueOverrides, long companyId, long userId);
+        /// <summary>
+        /// Updates fair values override(s) for grants of a particular company.
+        /// </summary>
+        /// <param name="updatedFairValueOverrides"></param>
+        /// <param name="companyId"></param>
+        /// <param name="userId"></param>
+        /// <returns></returns>
+        Task<ISaveResult> UpdateFairValueOverridesAsync(IList<FairValueOverrideUpdate> updatedFairValueOverrides, long companyId, long userId);
+        /// <summary>
+        /// Delete forfeiture-rate override(s) for a company.
+        /// </summary>
+        /// <param name="overrideIds"></param>
+        /// <param name="companyId"></param>
+        /// <returns></returns>
+        Task<ISaveResult> DeleteForfeitureRateOverridesAsync(long[] overrideIds, long companyId);
     }
 }

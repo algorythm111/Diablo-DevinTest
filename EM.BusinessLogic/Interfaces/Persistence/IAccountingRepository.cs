@@ -6,6 +6,7 @@ using EM.BusinessLogic.Accounting.RechargeDetails;
 using EM.BusinessLogic.Accounting.ValuationAssumptions;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Taxes;
+using Syncfusion.DocIO.DLS;
 using System;
 using System.Collections.Generic;
 
@@ -53,17 +54,18 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         ISaveResult DeleteAnalyticsPerformanceFactor(int performanceFactorId);
 
 
-        List<EVFPerformanceFactor> GetEvfPerformanceFactorsList(int companyId);
+        List<EVFPerformanceFactor> GetEvfPerformanceFactorsList(int companyId, int pageSize, int page, Dictionary<string, List<string>> filters = null, string sortColumn = "GrantDate", bool sortDescending = false);
         EVFPerformanceFactor GetEvfPerformanceFactor(int companyId, int EVFId);
         ISaveResult SaveEVFPerformanceFactor(EVFPerformanceFactor performanceFactor, int userId = 0);
         ISaveResult DeleteEVFPerformanceFactor(int performanceFactorId);
+        int GetEVFPerformanceFactorsListCount(int companyId, Dictionary<string, List<string>> filters = null);
 
 
-        List<ExpectedPerformanceFactor> GetExpectedPerformanceFactorsList(int companyId);
+        List<ExpectedPerformanceFactor> GetExpectedPerformanceFactorsList(int companyId, int pageSize, int page, Dictionary<string, List<string>> filters = null, string sortColumn = "GrantDate", bool sortDescending = false);
         ExpectedPerformanceFactor GetExpectedPerformanceFactor(int companyId, int performanceFactorId);
         ISaveResult SaveExpectedPerformanceFactor(ExpectedPerformanceFactor expectedPerformanceFactor, int userId = 0);
         ISaveResult DeleteExpectedPerformanceFactor(int expectedPerformanceFactorId);
-
+        int GetEPFPerformanceFactorsListCount(int companyId, Dictionary<string, List<string>> filters = null);
 
         List<PerformanceFlag> GetExpectedPerformanceFlagsList(int companyId);
         PerformanceFlag GetExpectedPerformanceFlag(int companyId, int performanceFlagsId);

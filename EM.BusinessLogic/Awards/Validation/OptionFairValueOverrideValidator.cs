@@ -1,11 +1,14 @@
 ﻿using EM.BusinessLogic.Awards.Overrides;
 using FluentValidation;
+using System.Collections.Generic;
 
 namespace EM.BusinessLogic.Awards.Validation
 {
     public class OptionFairValueOverrideValidator : AbstractValidator<OptionFairValueOverride>
     {
-        public OptionFairValueOverrideValidator()
+        private const string AsOfDateGreaterThanVestingDate = "As of Date cannot be greater than Vesting Date.";
+
+        public OptionFairValueOverrideValidator(List<VestingScheduleSegment> vestingSegments, bool isPerformanceHybridEnabled = false)
         {
             Include(new BaseOverrideValidator());
 
@@ -36,6 +39,12 @@ namespace EM.BusinessLogic.Awards.Validation
             RuleFor(x => x.AccountingStandard)
                 .NotEmpty()
                 .WithMessage("Accounting Standard cannot be empty.");
+
+            RuleFor(x => x.TrancheEndDate)
+                .GreaterThanOrEqualTo(x => x.AsOfDate)
+                .When(x => x.TrancheEndDate.HasValue)
+                .WithMessage(AsOfDateGreaterThanVestingDate);
+
         }
     }
 }

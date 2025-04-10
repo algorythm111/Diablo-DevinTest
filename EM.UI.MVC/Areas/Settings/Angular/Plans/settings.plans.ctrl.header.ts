@@ -5,6 +5,28 @@
         private readonly errorInvalidFields = 'There are missing fields required for save. See the tabs and fields indicated below.';
         private readonly errorPlanCurrecnyRequired = 'Plan Currency is required when Multicurrency is enabled.';
 
+        private readonly clientBaseUrl = "/Settings/Plan/Detail";
+        private readonly needsRedirection = window.location.href.indexOf('#/') === -1 || window.location.href.indexOf('#') + 2 >= window.location.href.split('?')[0].length;
+        private readonly query = window.location.href.split('?').length == 2 ? window.location.href.split('?')[1] : '';
+        private queryParams = this.query.split('&').reduce((params, pair) => {
+            const [key, value] = pair.split('=');
+            if (key) params[key] = value || true;
+            return params;
+        }, {});        
+
+        private routeMapping = [
+            { url: 'Profile', route: 'SETTINGS.PLANS.PLANDETAILS.GENERAL', enabled:() => this.generalTabVisible},
+            { url: 'Accounting', route: 'SETTINGS.PLANS.PLANDETAILS.ACCOUNTING', enabled:() => this.accountingTabVisible},
+            { url: 'FMV', route: 'SETTINGS.PLANS.PLANDETAILS.FMV', enabled:() => this.fmvTabVisible},
+            { url: 'RetirementEligibility', route: 'SETTINGS.PLANS.PLANDETAILS.RETIREMENTELIGIBILITY', enabled:() => this.reTabVisible},
+            { url: 'Rounding', route: 'SETTINGS.PLANS.PLANDETAILS.ROUNDING', enabled:() => this.roundingTabVisible},
+            { url: 'DividendEquivalents', route: 'SETTINGS.PLANS.PLANDETAILS.DIVIDENDEQUIVALENTS', enabled:() => this.dividendEquivalentsTabVisible},
+            { url: 'Transactions', route: 'SETTINGS.PLANS.PLANDETAILS.TRANSACTIONS', enabled:() => this.transactionsTabVisible},
+            { url: 'Termination', route: 'SETTINGS.PLANS.PLANDETAILS.TERMINATION', enabled:() => this.terminationTabVisible},
+            { url: 'ProfitInterest', route: 'SETTINGS.PLANS.PLANDETAILS.PROFITINTEREST', enabled:() => this.profitInterestTabVisible},
+            { url: 'Rights', route: 'SETTINGS.PLANS.PLANDETAILS.RIGHTS', enabled:() => this.rightsTabVisible}
+        ];  
+
         shouldExitAfterOperation = false;
         isNewPlan: boolean;
         isProposed: boolean;
@@ -145,6 +167,20 @@
             }
             else if (this.planService.planId !== Number(planId)) {
                 planSvc.initializeData(Number(planId));
+            }
+
+            this.redirectToTab();
+        }
+        
+        redirectToTab(): void {
+            if(window.location.href.indexOf(this.clientBaseUrl) > -1 && this.needsRedirection)
+            {
+                for (let x of this.routeMapping) {
+                    if ((x.enabled === undefined || x.enabled()) && this.$localStorage?.userProfileLocal?.accessibleMenus?.indexOf(x.route) > -1) {
+                        this.$state.go(x.url, this.queryParams);
+                        break;  // Navigate to First Route
+                    }
+                }
             }
         }
 

@@ -33,7 +33,10 @@ declare const enum AccessRestrictionGroupComponents {
     GrantActionPerformPerformanceEvent = 1360,
     GrantActionNewPIUEvent = 1370,
     PlanAccounting = 1209,
-    ESPPPlanAccounting = 1199
+    ESPPPlanAccounting = 1199,
+    ParticipantActionNewParticipant = 2011,
+    ParticipantActionBulkEdit = 2013,
+    ParticipantActionDeleteSelected = 2015
 }
 
 declare const enum AccessRestrictionFieldComponents {

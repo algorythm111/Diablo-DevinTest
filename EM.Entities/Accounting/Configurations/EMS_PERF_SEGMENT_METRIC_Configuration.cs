@@ -63,8 +63,17 @@ namespace EM.Entities.Accounting.Configurations
                     .WithRequired(e => e.EMS_PERF_SEGMENT_METRIC)
                     .WillCascadeOnDelete(false);
 
+                    HasMany(e => e.EMS_SERVICE_PERIOD_OVERRIDES)
+                    .WithOptional(r => r.EMS_PERF_SEGMENT_METRIC)
+                    .HasForeignKey(k => k.SegmentMetricId);
 
+                    HasMany(e => e.EMS_FORFEITURE_EXP_PERCENTAGES)
+                    .WithOptional(r => r.EMS_PERF_SEGMENT_METRIC)
+                    .HasForeignKey(k => k.SegmentMetricId);
+
+                    HasMany(e => e.EMS_RS_FAIR_VALUE_DETAILS)
+                    .WithOptional(r => r.EMS_PERF_SEGMENT_METRIC)
+                    .HasForeignKey(k => k.SegmentMetricId);
+        }
     }
-
-}
 }

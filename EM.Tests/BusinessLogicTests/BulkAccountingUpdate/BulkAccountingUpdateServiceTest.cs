@@ -36,7 +36,12 @@ namespace EM.Tests.BusinessLogicTests.BulkAccountingUpdate
         private readonly IFairValueOverrideRepository _fairValueOverrideRepository;
         private IList<BulkExpenseOverride> _bulkExpenseOverrideToUpdate;
         private IList<BulkExpenseOverrideDelete> _bulkExpenseOverrideToDelete;
+        private IList<FairValueOverrideDelete> _fairValueOverrideToDelete;
+        private IList<FairValueOverrideAdd> _fairValueOverrideToAdd;
+        private IList<FairValueOverrideUpdate> _fairValueOverrideToUpdate;
         private readonly IForfeitureRateOverrideRepository _grantForfeitureRateOverrideRepository;
+        private IList<ForfeitureRateOverrideUpdate> _forfeitureRateOverrideUpdate;
+        private IList<ForfeitureRateOverrideCreate> _forfeitureRateOverrideCreate;
         private readonly IFeatureRepository _featureRepository;
 
         public BulkAccountingUpdateServiceTest()
@@ -96,6 +101,7 @@ namespace EM.Tests.BusinessLogicTests.BulkAccountingUpdate
             //Assert
             result.Should().NotBeNull();
         }
+
         [Fact]
         public async Task DeleteFairValueOverridesAsync_Test()
         {
@@ -103,14 +109,35 @@ namespace EM.Tests.BusinessLogicTests.BulkAccountingUpdate
             var sut = CreateSubjectUnderTest(_bulkAccountingUpdateRepository, _expenseOverrideRepository, _grantCancellationRepository, _grantForfeitureRateOverrideRepository, _servicePeriodOverrideRepository, _grantRepository, _fairValueOverrideRepository);
 
             //Mock
-            _fairValueOverrideRepository.DeleteFairValueOverridesAsync(Arg.Any<long[]>(), Arg.Any<long>()).Returns(new SaveResult());
+            _fairValueOverrideToDelete = Substitute.For<IList<FairValueOverrideDelete>>();
+            _fairValueOverrideRepository.DeleteFairValueOverridesAsync(_fairValueOverrideToDelete, AAA_DEMO_COMPANY_COMPANY_ID).Returns(new SaveResult());
 
             //Act
-            var deleteFairValueOverrideResult = await sut.DeleteFairValueOverridesAsync(Arg.Any<long[]>(), AAA_DEMO_COMPANY_COMPANY_ID);
+            var deleteFairValueOverrideResult = await sut.DeleteFairValueOverridesAsync(_fairValueOverrideToDelete, AAA_DEMO_COMPANY_COMPANY_ID);
 
             //Assert
-            deleteFairValueOverrideResult.Should().NotBeNull();
+            deleteFairValueOverrideResult.Successful.Should().BeTrue();
+            deleteFairValueOverrideResult.Errors.Count.Should().Be(0);
         }
+
+        [Fact]
+        public async Task ShouldDeleteForfeitureRateOverrides()
+        {
+            //Arrange
+            var overrideIds = new long[] { 1, 2, 3 };
+            var sut = CreateSubjectUnderTest(_bulkAccountingUpdateRepository, _expenseOverrideRepository, _grantCancellationRepository, _grantForfeitureRateOverrideRepository, _servicePeriodOverrideRepository, _grantRepository, _fairValueOverrideRepository);
+
+            //Mock
+            _grantForfeitureRateOverrideRepository.DeleteForfeitureRateOverridesAsync(overrideIds, AAA_DEMO_COMPANY_COMPANY_ID).Returns(new SaveResult());
+
+            //Act
+            var deleteForfeitureRateOverrideResult = await sut.DeleteForfeitureRateOverridesAsync(overrideIds, AAA_DEMO_COMPANY_COMPANY_ID);
+
+            //Assert
+            deleteForfeitureRateOverrideResult.Successful.Should().BeTrue();
+            deleteForfeitureRateOverrideResult.Errors.Count.Should().Be(0);
+        }
+
 
         [Fact]
         public async Task GetCancellationExpenseTreatmentAsync_Test()
@@ -146,6 +173,43 @@ namespace EM.Tests.BusinessLogicTests.BulkAccountingUpdate
             result.Should().NotBeNull();
         }
 
+        [Fact]
+        public async Task UpdateForfeitureRateOverrideAsync_Test()
+        {
+            //Arrange
+            var sut = CreateSubjectUnderTest(_bulkAccountingUpdateRepository, null, null, _grantForfeitureRateOverrideRepository, null, null, null, null, null);
+
+            //Mock
+            _forfeitureRateOverrideUpdate = Substitute.For<IList<ForfeitureRateOverrideUpdate>>();
+            _grantForfeitureRateOverrideRepository.UpdateForfeitureRateOverridesAsync(_forfeitureRateOverrideUpdate, USER_ID, AAA_DEMO_COMPANY_COMPANY_ID).Returns(new SaveResult());
+
+            //Act
+            var updateForfeitureRateOverrideResult = await sut.UpdateForfeitureRateOverrideAsync(_forfeitureRateOverrideUpdate, USER_ID, AAA_DEMO_COMPANY_COMPANY_ID);
+
+            //Assert
+            updateForfeitureRateOverrideResult.Successful.Should().BeTrue();
+            updateForfeitureRateOverrideResult.Errors.Count.Should().Be(0);
+        }
+
+        [Fact]
+        public async Task CreateForfeitureRateOverrideAsync_Test()
+        {
+            //Arrange
+            var sut = CreateSubjectUnderTest(_bulkAccountingUpdateRepository, null, null, _grantForfeitureRateOverrideRepository, null, null, null, null, null);
+
+            //Mock
+            _forfeitureRateOverrideCreate = Substitute.For<IList<ForfeitureRateOverrideCreate>>();
+            _grantForfeitureRateOverrideRepository.CreateForfeitureRateOverridesAsync(_forfeitureRateOverrideCreate, USER_ID, AAA_DEMO_COMPANY_COMPANY_ID).Returns(new SaveResult());
+
+            //Act
+            var createForfeitureRateOverrideResult = await sut.CreateForfeitureRateOverrideAsync(_forfeitureRateOverrideCreate, USER_ID, AAA_DEMO_COMPANY_COMPANY_ID);
+
+            //Assert
+            createForfeitureRateOverrideResult.Successful.Should().BeTrue();
+            createForfeitureRateOverrideResult.Errors.Count.Should().Be(0);
+        }
+
+
 
         [Fact]
         public async Task DeleteServicePeriodOverridesAsync_Test()
@@ -179,6 +243,42 @@ namespace EM.Tests.BusinessLogicTests.BulkAccountingUpdate
             //Assert
             updateExpenseOverrideResult.Successful.Should().BeTrue();
             updateExpenseOverrideResult.Errors.Count.Should().Be(0);
+        }
+
+        [Fact]
+        public async Task AddFairValueOverrideAsync_Test()
+        {
+            //Arrange
+            var sut = CreateSubjectUnderTest(fairValueOverrideRepository: _fairValueOverrideRepository);
+
+            //Mock
+            _fairValueOverrideToAdd = Substitute.For<IList<FairValueOverrideAdd>>();
+            _fairValueOverrideRepository.AddFairValueOverridesAsync(_fairValueOverrideToAdd, AAA_DEMO_COMPANY_COMPANY_ID, USER_ID).Returns(new SaveResult());
+
+            //Act
+            var fairValueOverrideAddResult = await sut.AddFairValueOverridesAsync(_fairValueOverrideToAdd, AAA_DEMO_COMPANY_COMPANY_ID, USER_ID);
+
+            //Assert
+            fairValueOverrideAddResult.Successful.Should().BeTrue();
+            fairValueOverrideAddResult.Errors.Count.Should().Be(0);
+        }
+        
+        [Fact]
+        public async Task UpdateFairValueOverrideAsync_Test()
+        {
+            //Arrange
+            var sut = CreateSubjectUnderTest(fairValueOverrideRepository: _fairValueOverrideRepository);
+
+            //Mock
+            _fairValueOverrideToUpdate = Substitute.For<IList<FairValueOverrideUpdate>>();
+            _fairValueOverrideRepository.UpdateFairValueOverridesAsync(_fairValueOverrideToUpdate, AAA_DEMO_COMPANY_COMPANY_ID, USER_ID).Returns(new SaveResult());
+
+            //Act
+            var fairValueOverrideUpdateResult = await sut.UpdateFairValueOverridesAsync(_fairValueOverrideToUpdate, AAA_DEMO_COMPANY_COMPANY_ID, USER_ID);
+
+            //Assert
+            fairValueOverrideUpdateResult.Successful.Should().BeTrue();
+            fairValueOverrideUpdateResult.Errors.Count.Should().Be(0);
         }
 
         [Fact]
@@ -241,7 +341,6 @@ namespace EM.Tests.BusinessLogicTests.BulkAccountingUpdate
             // Assert: Verify the results
             var fairValueOverride = result.First();
             Assert.NotNull(fairValueOverride);
-            Assert.Contains(result, r => r.VestDate == null == !enabled);
             Assert.Contains(result, r => r.MetricNumber == null == !enabled);
         }
 

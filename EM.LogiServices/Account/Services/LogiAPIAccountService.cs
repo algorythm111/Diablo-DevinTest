@@ -74,7 +74,7 @@ namespace EM.LogiServices.Account.Services
                 {
                     if (customAttribute.Value.Name == LogiConstants.CUSTOM_ATTRIBUTE_USER_ID)
                         customAttributes.Add(SetCustomAttribute(customAttribute, userId));
-                    if (customAttribute.Value.Name == LogiConstants.CUSTOM_ATTRIBUTE_COMPANY_ID)
+                    if (customAttribute.Value.Name == LogiConstants.CUSTOM_ATTRIBUTE_COMPANY_IDs)
                         customAttributes.Add(SetCustomAttribute(customAttribute, companyId));
                 }
             }
@@ -134,17 +134,17 @@ namespace EM.LogiServices.Account.Services
                 var customAtrributes = await _logiAPICallHelper.GetAsync<List<LogiCustomAttributeDTO>>(LogiConstants.LOGI_CUSTOM_ATTRIBUTE_ROUTE, adminHeader);
                 if (!customAtrributes.IsSuccess)
                     return false;
-                var companyCustomAttribute = customAtrributes.Result.FirstOrDefault(x => x.Value.Name == LogiConstants.CUSTOM_ATTRIBUTE_COMPANY_ID);
+                var companyIDsCustomAttribute = customAtrributes.Result.FirstOrDefault(x => x.Value.Name == LogiConstants.CUSTOM_ATTRIBUTE_COMPANY_IDs);
                 var showParamsOnReportsCustomAttribute = customAtrributes.Result.FirstOrDefault(x => x.Value.Name == LogiConstants.CUSTOM_ATTRIBUTE_SHOWPARAMETERSONREPORT);
                 var userIdCustomAttribute = customAtrributes.Result.FirstOrDefault(x => x.Value.Name == LogiConstants.CUSTOM_ATTRIBUTE_USER_ID);
                 var existingCustomattributeList = await _logiAPICallHelper.GetAsync<List<LogiCustomAttributeDTO>>(LogiConstants.LOGI_USER_EXISTING_CUSTOM_ATTRIBUTE + logiAccountId, adminHeader);
                 var updatedCustomAtrributeList = new List<CustomAttributeData>(){
                     new CustomAttributeData
                     {
-                        Key = companyCustomAttribute?.Key,
+                        Key = companyIDsCustomAttribute?.Key,
                         Value = new Value
                         {
-                            AttributeId = companyCustomAttribute?.Key,
+                            AttributeId = companyIDsCustomAttribute?.Key,
                             SingleValue = companyId.ToString(),
                             Values = new List<string>() { companyId.ToString() }
                         }

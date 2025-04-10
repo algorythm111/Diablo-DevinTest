@@ -115,7 +115,7 @@ namespace settings.utilities {
 
         // #region actions
 
-        private newCustomImportLayout(): void {
+        private async newCustomImportLayout(): Promise<void> {
             this.uiAlertsService.clearAlerts();
             const modalInstance = this.$uibModal.open({
                 templateUrl: '/em/Areas/Settings/Angular/Utilities/CustomImport/NewLayout/settings.util.customimport.newlayout.tmpl.html',
@@ -127,11 +127,10 @@ namespace settings.utilities {
                 }
             });
 
-            modalInstance.result.then((params) => {
-                if (params) {
-                    this.$state.go('CustomImport.Mapping', params);
-                }
-            });
+            const params = await modalInstance.result;
+            if (params) {
+                await this.$state.go('CustomImport.Mapping', params);
+            }
         }
 
         public editSelected(selectedFile): void {

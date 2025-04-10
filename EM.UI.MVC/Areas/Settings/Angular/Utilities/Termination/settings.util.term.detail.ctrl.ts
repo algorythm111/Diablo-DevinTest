@@ -35,8 +35,6 @@
 
         public options: ITerminationRuleOptions;
 
-        private prorationSettings: ProrationSettings = null; // TODO move to qualifications
-
         static readonly $inject = [
             "$timeout",
             "$scope",
@@ -172,7 +170,7 @@
             });
         };
 
-        public openProrationSettings = () => {
+        public openProrationSettings = (qualification?: Qualification) => {
             const instance: ng.ui.bootstrap.IModalInstanceService = this.$uibModal.open({
                 templateUrl: '/em/Areas/Settings/Angular/Utilities/Termination/settings.util.term.proration.modal.tmpl.html',
                 controller: 'settingsUtilTermProrationController',
@@ -180,11 +178,16 @@
                 backdrop: 'static',
                 keyboard: false,
                 size: 'proration', //'xl-auto',
-                resolve: {},
+                resolve: {
+                    prorationSettings: () => qualification ? qualification.prorationSettings : this.termRule.prorationSettings                },
             });
 
             instance.result.then((result: ProrationSettings) => {
-                this.prorationSettings = result;
+                if (qualification) {
+                    qualification.prorationSettings = result;
+                } else {
+                    this.termRule.prorationSettings = result;
+                }
             });
         };
 

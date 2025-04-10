@@ -4,6 +4,7 @@ using EM.BusinessLogic.Interfaces.Validation;
 using FluentValidation;
 using Datadog.Trace.Annotations;
 using System;
+using System.Linq;
 
 namespace EM.BusinessLogic.Awards.Validation
 {
@@ -17,7 +18,7 @@ namespace EM.BusinessLogic.Awards.Validation
             RuleFor(x => x.GrantPrice).NotEmpty().WithMessage("Grant price must be greater than zero");
             RuleFor(x => x.GrantPrice).LessThanOrEqualTo(999999);
             RuleForEach(x => x.FairValueOverrides)
-                .SetValidator((stockOpt, fvo) => new OptionFairValueOverrideValidator());
+                .SetValidator(x => new OptionFairValueOverrideValidator(x.VestingSchedules.Last().VestingSegments, IsPerformanceHybridEnabled(x.CompanyId)));
 
             When(x => HasGrantPriceInput(repo, x), () =>
             {

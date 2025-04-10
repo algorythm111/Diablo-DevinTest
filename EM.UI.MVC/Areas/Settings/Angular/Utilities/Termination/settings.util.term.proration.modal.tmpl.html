@@ -15,14 +15,14 @@
 
       <div class="form-group" ng-if="ctrl.prorationSettings.ratio === 'Constant'">
         <label class="control-label" for="constantProrationOf">Constant Proration of</label>
-        <input type="number" class="form-control" min="0" max="100" id="constantProrationOf" element-modifier="inputValModifier" required
-               ng-model="ctrl.prorationSettings.constantProrationOf" />
+        <input type="number" name="constantProrationOf" class="form-control" min="0" max="100" id="constantProrationOf" element-modifier="inputValModifier" required
+               ng-model="ctrl.prorationSettings.constantProrationOf" ng-change="ctrl.validateIntegerField('constantProrationOf')"/>
         <small class="form-text text-muted">(Enter as a percentage of the shares being prorated, 1% = 0.01)</small>
       </div>
 
       <div class="form-group" ng-if="ctrl.prorationSettings.ratio === 'Linear'">
         <div class="checkbox checkbox-primary">
-          <input type="checkbox" id="usePerformancePeriod" ng-model="ctrl.prorationSettings.usePerformancePeriod">
+          <input type="checkbox" id="usePerformancePeriod" ng-model="ctrl.prorationSettings.usePerformancePeriodFlag">
           <label class="control-label" for="usePerformancePeriod">Use Performance Period</label>
         </div>
       </div>
@@ -39,17 +39,17 @@
         <fieldset id="tranchesToProrateGroup">
           <div class="radio radio-primary">
             <input class="form-control" type="radio" name="tranchesToProrate" id="currentUnvested" required
-                   element-modifier="inputValModifier" ng-model="ctrl.prorationSettings.tranchesToProrate" value="CurrentUnvested">
+                   element-modifier="inputValModifier" ng-model="ctrl.prorationSettings.tranchesToProrate" value="Current">
             <label class="control-label" for="currentUnvested">Only prorate the current unvested tranche</label>
           </div>
           <div class="radio radio-primary">
-            <input class="form-control" type="radio" name="trancesToProrate" id="allUnvested" required
-                   element-modifier="inputValModifier" ng-model="ctrl.prorationSettings.tranchesToProrate" value="Unvested">
+            <input class="form-control" type="radio" name="tranchesToProrate" id="allUnvested" required
+                   element-modifier="inputValModifier" ng-model="ctrl.prorationSettings.tranchesToProrate" value="FutureUnvested">
             <label class="control-label" for="allUnvested">Prorate all unvested tranches</label>
           </div>
           <div class="radio radio-primary">
-            <input class="form-control" type="radio" name="trancesToProrate" id="grantLevelProration" required
-                   element-modifier="inputValModifier" ng-model="ctrl.prorationSettings.tranchesToProrate" value="Grant">
+            <input class="form-control" type="radio" name="tranchesToProrate" id="grantLevelProration" required
+                   element-modifier="inputValModifier" ng-model="ctrl.prorationSettings.tranchesToProrate" value="GrantLevelAll">
             <label class="control-label" for="grantLevelProration">Grant Level Proration: Prorate vested and unvested shares</label>
           </div>
         </fieldset>
@@ -68,8 +68,9 @@
                 <label class="checkbox-inline" for="creditForPartialMonths">Credit for month of service on Day</label>
               </div>
               <div class="form-group">
-                <input type="text" id="creditForServiceDay" name="creditForServiceDay" class="form-control"
+                <input type="number" id="creditForServiceDay" step="1" min="0" name="creditForServiceDay" class="form-control"
                        ng-model="ctrl.prorationSettings.creditForMonthOfServiceDay" 
+                       ng-change="ctrl.validateIntegerField('creditForServiceDay')"
                        element-modifier="inputValModifier" ng-required="ctrl.prorationSettings.creditForPartialMonths">
                 <label class="control-label">of the month</label>
               </div>
@@ -90,25 +91,6 @@
         </div>
 
         <div class="form-group">
-          <label class="control-label col-sm-3">Rounding Rule for prorated Shares</label>
-          <div class="col-sm-9">
-            <div class="form-inline">
-              <div class="form-group">
-                <select class="form-control" id="proratedSharesRoundingMethod"
-                        ng-model="ctrl.prorationSettings.roundingMethod"
-                        ng-options="item for item in ctrl.options.roundingChoice">
-                </select>
-                <label class="control-label">to the nearest</label>
-                <input type="number" id="roundToDecimalPlace" class="form-control" step="1"
-                       ng-min="ctrl.options.minPrecision" ng-max="ctrl.options.maxPrecision"
-                       ng-model="ctrl.prorationSettings.roundingPrecision" />
-                <label class="control-label">decimal</label>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="form-group">
           <label class="control-label col-sm-3">Minimum active period for proration</label>
           <div class="col-sm-9">
             <div class="form-inline">
@@ -117,11 +99,12 @@
                 <label class="checkbox-inline" for="useMinimumRequiredServicePeriod">Set a minimum active period requirement to be eligible for proration</label>
               </div>
               <div class="form-group">
-                <input class="form-control" type="number" step="1" min="0" id="minimumRequiredServicePeriod" element-modifier="inputValModifier"
+                <input class="form-control" type="number" step="1" min="0" id="minimumRequiredServicePeriod" name="minimumRequiredServicePeriod" element-modifier="inputValModifier"
                        ng-class="{ 'disabled': !ctrl.minimumRequiredServicePeriodEnabled }"
                        ng-disabled="!ctrl.minimumRequiredServicePeriodEnabled"
                        ng-model="ctrl.prorationSettings.minimumRequiredServicePeriod"
-                       ng-required="ctrl.minimumRequiredServicePeriodEnabled">
+                       ng-required="ctrl.minimumRequiredServicePeriodEnabled"
+                       ng-change="ctrl.validateIntegerField('minimumRequiredServicePeriod')">
                 <select class="form-control" id="minimumRequiredServicePeriodType"
                         ng-class="{ 'disabled': !ctrl.minimumRequiredServicePeriodEnabled }"
                         ng-disabled="!ctrl.minimumRequiredServicePeriodEnabled"
@@ -144,11 +127,12 @@
                         ng-model="ctrl.prorationSettings.vestingOnProratedShares"
                         ng-options="item.id as item.value for item in ctrl.options.vestingChoice">
                 </select>
-                <input type="number" class="form-control" step="1" min="0" id="terminationDatePlusMonths" element-modifier="inputValModifier"
-                       ng-class="{ 'disabled': ctrl.accerlateVestingToTermDateNotSelected }"
-                       ng-disabled="ctrl.accerlateVestingToTermDateNotSelected"
+                <input type="number" class="form-control" name="terminationDatePlusMonths" step="1" min="0" id="terminationDatePlusMonths" element-modifier="inputValModifier"
+                       ng-class="{ 'disabled': ctrl.accelerateVestingToTermDateNotSelected }"
+                       ng-disabled="ctrl.accelerateVestingToTermDateNotSelected"
                        ng-model="ctrl.prorationSettings.terminationDatePlusMonths"
-                       ng-required="!ctrl.accerlateVestingToTermDateNotSelected">
+                       ng-required="!ctrl.accelerateVestingToTermDateNotSelected"
+                       ng-change="ctrl.validateIntegerField('terminationDatePlusMonths')">
                 <label class="control-label">months</label>
               </div>
             </div>
@@ -283,7 +267,7 @@
                       ng-required="!ctrl.isMonthsConstantSelected">
                 <option value="LastVestDate">Last Vest Date</option>
                 <option value="LastDayOfYearPrior">Dec 31 of year prior to last vest date</option>
-                <option value="IndividualVest" ng-if="ctrl.prorationSettings.tranchesToProrate === 'Grant'">Individual vest dates</option>
+                <option value="IndividualVest" ng-if="ctrl.prorationSettings.tranchesToProrate === 'GrantLevelAll'">Individual Vest</option>
               </select>
             </div>
           </div>
@@ -308,7 +292,8 @@
           <div class="col-sm-2">
             <div class="form-group" ng-if="ctrl.isMonthsConstantSelected">
               <label class="control-label" for="monthsConstant">Months Constant</label>
-              <input type="number" class="form-control" min="0" step="1" element-modifier="inputValModifier" 
+              <input type="number" class="form-control" name="monthsConstant" min="0" step="1" element-modifier="inputValModifier"
+                     ng-change="ctrl.validateIntegerField('monthsConstant')"
                      ng-model="ctrl.prorationSettings.monthsConstant" required>
             </div>
           </div>

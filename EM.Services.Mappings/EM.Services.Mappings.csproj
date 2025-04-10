@@ -106,6 +106,8 @@
     <Compile Include="FromDTO\Analytics\FromScenarioAdjustmentDTOProfile.cs" />
     <Compile Include="FromDTO\Audits\FromAuditJoinInfoDTOProfile.cs" />
     <Compile Include="FromDTO\Audits\FromAuditParamDTOProfile.cs" />
+    <Compile Include="FromDTO\Awards\FromPerformanceCycleDTOProfile.cs" />
+    <Compile Include="FromDTO\Awards\FromPerformanceMetricDTOProfile.cs" />
     <Compile Include="FromDTO\Awards\FromTerminationOverrideDTOProfile.cs" />
     <Compile Include="FromDTO\Awards\FromCurrencyInputDTOProfile.cs" />
     <Compile Include="FromDTO\Awards\FromAwardFairValueOverrideDTOProfile.cs" />
@@ -171,6 +173,11 @@
     <Compile Include="FromDTO\BulkAccountingUpdate\FromBulkCancellationExpenseTreatmentUpdateDTOProfile.cs" />
     <Compile Include="FromDTO\BulkAccountingUpdate\Overrides\FromBulkExpenseOverrideDeleteDTOProfile.cs" />
     <Compile Include="FromDTO\BulkAccountingUpdate\Overrides\FromBulkExpenseOverrideDTOProfile.cs" />
+    <Compile Include="FromDTO\BulkAccountingUpdate\Overrides\FromFairValueOverrideAddDTOProfile.cs" />
+    <Compile Include="FromDTO\BulkAccountingUpdate\Overrides\FromFairValueOverrideDeleteDTOProfile.cs" />
+    <Compile Include="FromDTO\BulkAccountingUpdate\Overrides\FromFairValueOverrideUpdateDTOProfile.cs" />
+    <Compile Include="FromDTO\BulkAccountingUpdate\Overrides\FromForfeitureRateOverrideCreateDTOProfile.cs" />
+    <Compile Include="FromDTO\BulkAccountingUpdate\Overrides\FromForfeitureRateOverrideUpdateDTOProfile.cs" />
     <Compile Include="FromDTO\BulkAccountingUpdate\Overrides\FromServicePeriodDTOProfile.cs" />
     <Compile Include="FromDTO\BulkAccountingUpdate\Overrides\FromServicePeriodUpdateDTOProfile.cs" />
     <Compile Include="FromDTO\Common\FromAddressDTOProfile.cs" />
@@ -230,12 +237,15 @@
     <Compile Include="FromDTO\Dividend\FromDividendDTOProfile.cs" />
     <Compile Include="FromDTO\Dividend\FromDividendTransactionDTOProfile.cs" />
     <Compile Include="FromDTO\Dividend\ReverseDividendEnumMapping.cs" />
+    <Compile Include="FromDTO\Termination\FromProrationSettingsDTOProfile.cs" />
     <Compile Include="FromDTO\Termination\FromQualificationDTOProfile.cs" />
     <Compile Include="FromDTO\Termination\FromTerminationRuleDTOProfile.cs" />
     <Compile Include="FromDTO\Termination\FromTerminationRuleOptionsDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\Enums\ToExpenseTreatmentEnumDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\Enums\ToForfeitureMethodEnumDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\ToBulkAccountingDTOProfile.cs" />
+    <Compile Include="ToDTO\Awards\ToPerformanceCycleDTOProfile.cs" />
+    <Compile Include="ToDTO\Awards\ToPerformanceMetricDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\ToTerminationOverrideDTOProfile.cs" />
     <Compile Include="ToDTO\BulkAccountingUpdate\Override\ToBulkExpenseOverrideDTOProfile.cs" />
     <Compile Include="ToDTO\BulkAccountingUpdate\Override\ToForfeitureRateOverrideDTOProfile.cs" />
@@ -963,6 +973,7 @@
     <Compile Include="ToDTO\Taxes\ToTaxItemTransactionsDTOProfile.cs" />
     <Compile Include="ToDTO\Taxes\ToTaxPaymentConfigurationDTOProfile.cs" />
     <Compile Include="ToDTO\Taxes\ToTaxWithholdingDTOProfile.cs" />
+    <Compile Include="ToDTO\Termination\ToProrationSettingsDTOProfile.cs" />
     <Compile Include="ToDTO\Termination\ToQualificationDTOProfile.cs" />
     <Compile Include="ToDTO\Termination\ToTerminationRuleDTOProfile.cs" />
     <Compile Include="ToDTO\Termination\ToTerminationRuleOptionsDTOProfile.cs" />
