@@ -27,13 +27,33 @@
             'uiAlertsService'
         ];
 
+        //public readonly dateFormats = [
+        //    'M/d/yyyy',
+        //    'M/d/yyyy h:mm:ss tt',
+        //    'yyyyMMdd',
+        //    'MMM dd yyyy h:mm:ss tt',
+        //    'MMM dd yyyy h:mm:sstt'
+        //];
         public readonly dateFormats = [
             'M/d/yyyy',
             'M/d/yyyy h:mm:ss tt',
             'yyyyMMdd',
             'MMM dd yyyy h:mm:ss tt',
-            'MMM dd yyyy h:mm:sstt'
+            'MMM dd yyyy h:mm:sstt',
+            'dd-M-yyyy',
+            'dd-MM-yyyy',
+            'dd-MMM-yyyy',
+            'dd-MMMM-yyyy',
+            'dd/MMM/yyyy',
+            'dd/MMMM/yyyy',
+            'MM-dd-yyyy',
+            'MMM-dd-yyyy',
+            'MM/dd/yyyy',
+            'MMMM dd, yyyy',
+            'yyyy-MM-dd',
+            'yyyy-MMM-dd'
         ];
+
 
         constructor(
             private $stateParams: StateParams,
