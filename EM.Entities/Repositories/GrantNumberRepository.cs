@@ -23,7 +23,7 @@ namespace EM.Entities.Repositories
 
         #region Private Methods
 
-        private bool IsCompanyLevelGrantNumber(int companyId)
+        public bool IsCompanyLevelGrantNumber(int companyId)
         {
             return context.BS__EMS_COMPANIES.Any(company => company.COMPANYID == companyId && company.COMPLEVELGRANTNUMGENFLAG == "Y");
         }

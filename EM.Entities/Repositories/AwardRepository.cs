@@ -3137,33 +3137,58 @@ namespace EM.Entities.Repositories
         {
             decimal getNextNumber = 0;
             _mutex.WaitOne();
-            try
+            using (OracleContext contextNextNum = new OracleContext())
             {
-                using (OracleContext contextNextNum = new OracleContext())
+                try
                 {
-                    using (var transactionnextNum = contextNextNum.Database.BeginTransaction())
+                    if (_grantNumberRepository.IsCompanyLevelGrantNumber(companyId))
                     {
-
-                        var nextGrantNum = contextNextNum.BS__EMS_OPTION_GRANT_NEXT_NUMS
-                        .Where(x => x.STOCKOPTIONPLANID == planId && x.OPTIONTYPECODE.ToUpper() == "PLAN")
-                        .OrderByDescending(x => x.STOCKOPTIONPLANID)
-                        .ThenByDescending(x => x.NEXTNUMBER)
-                        .FirstOrDefault();
-                        if (nextGrantNum != null)
+                        using (var transactionnextNum = contextNextNum.Database.BeginTransaction())
                         {
-                            nextGrantNum.NEXTNUMBER = nextGrantNum.NEXTNUMBER + 1;
-                            contextNextNum.SaveChanges();
-                            transactionnextNum.Commit();
-                            getNextNumber = nextGrantNum.NEXTNUMBER;
-                        }
 
+                            var nextGrantNum = contextNextNum.BS__EMS_COMPANY_GRANT_NEXT_NUMS
+                            .Where(x => x.COMPANYID == companyId).OrderByDescending(x => x.COMPANYID)
+                            .ThenByDescending(x => x.NEXTNUMBER)
+                            .FirstOrDefault();
+                            if (nextGrantNum != null)
+                            {
+                                nextGrantNum.NEXTNUMBER = nextGrantNum.NEXTNUMBER + 1;
+                                nextGrantNum.LASTMODDATETIME = DateTime.Now;
+                                nextGrantNum.LASTMODUSERID = userId;
+                                contextNextNum.SaveChanges();
+                                transactionnextNum.Commit();                                
+                                getNextNumber = nextGrantNum.NEXTNUMBER;
+                            }
+
+                        }
+                    }
+                    else
+                    {
+                        using (var transactionnextNum = contextNextNum.Database.BeginTransaction())
+                        {
+                            var nextGrantNum = contextNextNum.BS__EMS_OPTION_GRANT_NEXT_NUMS
+                            .Where(x => x.STOCKOPTIONPLANID == planId && x.OPTIONTYPECODE.ToUpper() == "PLAN")
+                            .OrderByDescending(x => x.STOCKOPTIONPLANID)
+                            .ThenByDescending(x => x.NEXTNUMBER)
+                            .FirstOrDefault();
+                            if (nextGrantNum != null)
+                            {
+                                nextGrantNum.NEXTNUMBER = nextGrantNum.NEXTNUMBER + 1;
+                                nextGrantNum.LASTMODDATETIME = DateTime.Now;
+                                nextGrantNum.LASTMODUSERID = userId;
+                                contextNextNum.SaveChanges();
+                                transactionnextNum.Commit();                             
+                                getNextNumber = nextGrantNum.NEXTNUMBER;                                
+                            }
+
+                        }
                     }
                 }
-            }
-            finally
-            {
-                // Release the mutex so other tasks can access MethodA
-                _mutex.ReleaseMutex();
+                finally
+                {
+                    // Release the mutex so other tasks can access MethodA
+                    _mutex.ReleaseMutex();
+                }
             }
             return getNextNumber.ToString();
         }
@@ -3172,6 +3197,7 @@ namespace EM.Entities.Repositories
         public string GetNextGrantNumber(int planId, AwardType awardType, int userId, int companyId)
         {
             var nextNum = "";
+
             if (awardType.IsOptionGrant() || awardType.IsRestrictedAward())
             {
                 var trans = new AwardEnumTranslator();
