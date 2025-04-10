@@ -277,13 +277,6 @@
                     this.grantService.grant.performanceCycleSegments.push(newSegment);
                 }
             }
-
-            this.grantService.grant.performanceCycleSegments = this.grantService.grant.performanceCycleSegments.sort(function (a, b) {
-                return a.cycleEndDate.getTime() - b.cycleEndDate.getTime();
-            });
-            for (var i = 0; i < this.grantService.grant.performanceCycleSegments.length; i++) {
-                this.grantService.grant.performanceCycleSegments[i].cycleNumber = i + 1;
-            }
         }
 
         public roundShares(shares: number, roundingRule: string) {
