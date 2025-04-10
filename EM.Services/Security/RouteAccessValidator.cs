@@ -58,6 +58,7 @@ namespace EM.Services.Security
                 }
                 else if (companyId <= 0)
                 {
+                    // Field-level restrictions are only applied to users logged in to a specific company, and not to service users, such as BAMLUSERMGMTAPI
                     accessRestrictionResult = true;
                 }
 
