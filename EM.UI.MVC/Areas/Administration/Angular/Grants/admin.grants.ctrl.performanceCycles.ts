@@ -277,6 +277,9 @@
                     this.grantService.grant.performanceCycleSegments.push(newSegment);
                 }
             }
+            for (var i = 0; i < this.grantService.grant.performanceCycleSegments.length; i++) {
+                this.grantService.grant.performanceCycleSegments[i].cycleNumber = i + 1;
+            }
         }
 
         public roundShares(shares: number, roundingRule: string) {
