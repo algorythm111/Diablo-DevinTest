@@ -216,7 +216,6 @@ namespace EM.Entities.Repositories
         [Trace]
         private void UpdateExpenseOverrideAward(BulkExpenseOverride newExpenseOverride, int userId, EMS_RS_EXP_OVR existingExpenseOverrideAward)
         {
-            existingExpenseOverrideAward.ASOFDATE = (DateTime)newExpenseOverride.AsOfDate;
             existingExpenseOverrideAward.CEEXPENSETODATE = newExpenseOverride.CommonEquivalentExpenseToDate;
             existingExpenseOverrideAward.EXPENSETODATE = newExpenseOverride.ExpenseToDate;
             existingExpenseOverrideAward.LASTMODDATETIME = DateTime.Now;
@@ -243,7 +242,6 @@ namespace EM.Entities.Repositories
         [Trace]
         private void UpdateExpenseOverrideOption(BulkExpenseOverride newExpenseOverride, int userId, EMS_OPT_EXP_OVR existingExpenseOverrideOption)
         {
-            existingExpenseOverrideOption.ASOFDATE = (DateTime)newExpenseOverride.AsOfDate;
             existingExpenseOverrideOption.CEEXPENSETODATE = newExpenseOverride.CommonEquivalentExpenseToDate;
             existingExpenseOverrideOption.EXPENSETODATE = newExpenseOverride.ExpenseToDate;
             existingExpenseOverrideOption.LASTMODDATETIME = DateTime.Now;

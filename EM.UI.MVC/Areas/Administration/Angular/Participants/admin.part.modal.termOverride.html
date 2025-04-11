@@ -13,7 +13,9 @@
                excludeexport="true">
     </list-page>
 </div>
-<div class="modal-footer">
+<div class="modal-footer justify-content-between">
+    <div class="pull-left" ng-if="!ctrl.selectedRows.length">No grants selected for termination override.</div>
+    <div class="pull-left" ng-if="ctrl.selectedRows.length">Apply termination override ({{ctrl.selectedRows.length}} grants selected).</div>
     <button class="btn btn-primary" ng-disabled="termOverrideForm.$invalid" type="button" ng-click="ctrl.save()" disable-for-readonly>Continue</button>
     <button class="btn btn-secondary" type="button" ng-click="ctrl.cancel()">Cancel</button>
 </div>

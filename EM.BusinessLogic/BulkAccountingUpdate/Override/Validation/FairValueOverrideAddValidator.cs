@@ -10,7 +10,6 @@ namespace EM.BusinessLogic.BulkAccountingUpdate.Override.Validation
     public class FairValueOverrideAddValidator : AbstractValidator<IList<FairValueOverrideAdd>>
     {
         private const string InvalidAmortizationMessage = "Invalid Accounting Standard.";
-        private const string ASOFDATE_GREATER_THAN_VESTDATE_MESSEGE = "AsOfDate Cannot be Greater Than Vesting/Tranche Date";
 
         public FairValueOverrideAddValidator()
         {
@@ -18,10 +17,6 @@ namespace EM.BusinessLogic.BulkAccountingUpdate.Override.Validation
             {
                 sp.RuleFor(p => p.AsOfDate).NotEmpty();
                 sp.RuleFor(p => p.FairValue).NotEmpty();
-                sp.When(p => p.VestDate != null, () =>
-                {
-                    sp.RuleFor(p => p.VestDate).GreaterThan(p => p.AsOfDate).WithMessage(ASOFDATE_GREATER_THAN_VESTDATE_MESSEGE);
-                });
                 sp.RuleFor(x => x.AccountingStandard)
                     .IsInEnum()
                     .WithMessage(InvalidAmortizationMessage);

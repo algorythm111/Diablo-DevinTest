@@ -272,7 +272,7 @@
                         this.uiAlertsService.warning("An override already exists for that date. The existing record must be deleted to add a new record for that date.");
                         return;
                     }
-                    if (this.isDateAndAccountingStandardDuplicated(this.newFairValueForRS, this.RSFairValueGridOptions.data[i], trancheDateCheck)) {
+                    if (this.isDateAndAccountingStandardDuplicated(this.newFairValueForRS, this.RSFairValueGridOptions.data[i], trancheDateCheck && !this.isHybridAward())) {
                         this.uiAlertsService.warning("Only one Accounting standard allowed on any particular date and Vesting Date.");
                         return;
                     }
@@ -284,7 +284,7 @@
                             newOverrideKey.performanceCycleId === existingOverrideKey.performanceCycleId &&
                             newOverrideKey.performanceMetricId === existingOverrideKey.performanceMetricId
                         ) {
-                            this.uiAlertsService.warning("An override already exists for that date. The existing record must be deleted to add a new record for that date.");
+                            this.uiAlertsService.warning("An override already exists for the selected combination. The existing record must be deleted to add new record.");
                             return;
                         }
                     }
@@ -325,11 +325,6 @@
             else if (!this.newServicePeriod.recognizeUnamortizedExpenseStraightline
                 && this.newServicePeriod.servicePeriodBeginDate.getTime() > this.newServicePeriod.servicePeriodEndDate.getTime()) {
                 this.uiAlertsService.danger("Service End Date cannot be earlier than Service Period Begin Date.");
-                this.validationService.setFormDirty(activeForm);
-            }
-            else if (this.isPerformanceHybridEnabled
-                && this.newServicePeriod.asOfDate.getTime() > this.newServicePeriod.vestingDate?.getTime()) {
-                this.uiAlertsService.danger("As of Date cannot be greater than Vesting Date");
                 this.validationService.setFormDirty(activeForm);
             }
             else if (this.isPerformanceHybridEnabled && this.grantService.grantLastVestDate
