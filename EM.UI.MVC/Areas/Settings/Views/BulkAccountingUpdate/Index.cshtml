@@ -6,7 +6,7 @@
 <div id="settings.bulkAccountingUpdate">
     <div ng-controller="BulkAccountingUpdateListController as ctrl">
         <div class="container-fluid">
-            <div class="row pull-right" style="padding: 6px; padding-right: 12px;">
+            <div class="row pull-right filter-btns-container">
                 <label>Filter:</label>
                 <button type="button" id="participant-attribute" ng-click="ctrl.openPAFilterModal('edit')" class="btn" ng-class="{'btn-default': !ctrl.isPAFiltered()}">Participant Attribute</button>
                 <button type="button" id="grant-attribute" ng-click="ctrl.openGAFilterModal('edit')" class="btn" ng-class="{'btn-default': !ctrl.isGAFiltered()}">Grant Attribute</button>
