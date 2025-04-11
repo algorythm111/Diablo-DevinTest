@@ -117,6 +117,9 @@
             });
         }
 
+        public isPAFiltered = () => Object.keys(this.participantAttributeFilters).length > 0;
+        public isGAFiltered = () => Object.keys(this.grantAttributeFilters).length > 0;
+
         private updateParticipantAttributes() {
             if (!this.attributes) return;
 
@@ -362,6 +365,7 @@
                 if (pageNum === 1) {
                     this.grantsLoaded = this.awardsLoaded = 0;
                 }
+
                 filters = { ...filters, ...this.participantAttributeFilters, ...this.grantAttributeFilters };
                 filters = JSON.stringify(filters);
 
