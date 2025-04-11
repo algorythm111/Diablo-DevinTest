@@ -60,7 +60,6 @@ namespace EM.Entities.Repositories
         private const string AWARDTYPE_OPTION = "O";
         private const string AWARDTYPE_AWARD = "R";
         private readonly IGrantNumberRepository _grantNumberRepository;
-        private static Mutex _mutex = new Mutex(false, "Global\\MyUniqueMutex");
         private const string InvalidSPOMetric = "Invalid Metric entered in Service Period Overrides.";
         private const string InvalidSPOPerformanceCycle = "Invalid Performance Cycle entered in Service Period Overrides.";
         private const string InvalidFVOMetric = "Invalid Metric entered in Fair value Overrides.";
@@ -3136,58 +3135,49 @@ namespace EM.Entities.Repositories
         public string GetTransferNextGrantNumber(int planId, AwardType awardType, int userId, int companyId)
         {
             decimal getNextNumber = 0;
-            _mutex.WaitOne();
             using (OracleContext contextNextNum = new OracleContext())
             {
-                try
+                if (_grantNumberRepository.IsCompanyLevelGrantNumber(companyId))
                 {
-                    if (_grantNumberRepository.IsCompanyLevelGrantNumber(companyId))
+                    using (var transactionnextNum = contextNextNum.Database.BeginTransaction())
                     {
-                        using (var transactionnextNum = contextNextNum.Database.BeginTransaction())
+
+                        var nextGrantNum = contextNextNum.BS__EMS_COMPANY_GRANT_NEXT_NUMS
+                        .Where(x => x.COMPANYID == companyId).OrderByDescending(x => x.COMPANYID)
+                        .ThenByDescending(x => x.NEXTNUMBER)
+                        .FirstOrDefault();
+                        if (nextGrantNum != null)
                         {
-
-                            var nextGrantNum = contextNextNum.BS__EMS_COMPANY_GRANT_NEXT_NUMS
-                            .Where(x => x.COMPANYID == companyId).OrderByDescending(x => x.COMPANYID)
-                            .ThenByDescending(x => x.NEXTNUMBER)
-                            .FirstOrDefault();
-                            if (nextGrantNum != null)
-                            {
-                                nextGrantNum.NEXTNUMBER = nextGrantNum.NEXTNUMBER + 1;
-                                nextGrantNum.LASTMODDATETIME = DateTime.Now;
-                                nextGrantNum.LASTMODUSERID = userId;
-                                contextNextNum.SaveChanges();
-                                transactionnextNum.Commit();                                
-                                getNextNumber = nextGrantNum.NEXTNUMBER;
-                            }
-
+                            nextGrantNum.NEXTNUMBER = nextGrantNum.NEXTNUMBER + 1;
+                            nextGrantNum.LASTMODDATETIME = DateTime.Now;
+                            nextGrantNum.LASTMODUSERID = userId;
+                            contextNextNum.SaveChanges();
+                            transactionnextNum.Commit();                                
+                            getNextNumber = nextGrantNum.NEXTNUMBER;
                         }
-                    }
-                    else
-                    {
-                        using (var transactionnextNum = contextNextNum.Database.BeginTransaction())
-                        {
-                            var nextGrantNum = contextNextNum.BS__EMS_OPTION_GRANT_NEXT_NUMS
-                            .Where(x => x.STOCKOPTIONPLANID == planId && x.OPTIONTYPECODE.ToUpper() == "PLAN")
-                            .OrderByDescending(x => x.STOCKOPTIONPLANID)
-                            .ThenByDescending(x => x.NEXTNUMBER)
-                            .FirstOrDefault();
-                            if (nextGrantNum != null)
-                            {
-                                nextGrantNum.NEXTNUMBER = nextGrantNum.NEXTNUMBER + 1;
-                                nextGrantNum.LASTMODDATETIME = DateTime.Now;
-                                nextGrantNum.LASTMODUSERID = userId;
-                                contextNextNum.SaveChanges();
-                                transactionnextNum.Commit();                             
-                                getNextNumber = nextGrantNum.NEXTNUMBER;                                
-                            }
 
-                        }
                     }
                 }
-                finally
+                else
                 {
-                    // Release the mutex so other tasks can access MethodA
-                    _mutex.ReleaseMutex();
+                    using (var transactionnextNum = contextNextNum.Database.BeginTransaction())
+                    {
+                        var nextGrantNum = contextNextNum.BS__EMS_OPTION_GRANT_NEXT_NUMS
+                        .Where(x => x.STOCKOPTIONPLANID == planId && x.OPTIONTYPECODE.ToUpper() == "PLAN")
+                        .OrderByDescending(x => x.STOCKOPTIONPLANID)
+                        .ThenByDescending(x => x.NEXTNUMBER)
+                        .FirstOrDefault();
+                        if (nextGrantNum != null)
+                        {
+                            nextGrantNum.NEXTNUMBER = nextGrantNum.NEXTNUMBER + 1;
+                            nextGrantNum.LASTMODDATETIME = DateTime.Now;
+                            nextGrantNum.LASTMODUSERID = userId;
+                            contextNextNum.SaveChanges();
+                            transactionnextNum.Commit();                             
+                            getNextNumber = nextGrantNum.NEXTNUMBER;                                
+                        }
+
+                    }
                 }
             }
             return getNextNumber.ToString();
