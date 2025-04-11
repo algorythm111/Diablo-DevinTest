@@ -29,13 +29,6 @@ namespace admin.status {
             "validationService",
         ];
        
-        //public readonly dateFormats = [
-        //    'M/d/yyyy',
-        //    'M/d/yyyy h:mm:ss tt',
-        //    'yyyyMMdd',
-        //    'MMM dd yyyy h:mm:ss tt',
-        //    'MMM dd yyyy h:mm:sstt'
-        //];
         public readonly dateFormats = [
             'M/d/yyyy',
             'M/d/yyyy h:mm:ss tt',
