@@ -94,10 +94,7 @@
         me.awardProcessingDefaults = {};
 
         me.isAward = () => {
-            return me.grantService.grant.awardType === 'RSU' || me.grantService.grant.awardType === 'PSU'
-                || me.grantService.grant.awardType === 'CPSU' || me.grantService.grant.awardType === 'RSA'
-                || me.grantService.grant.awardType === 'PSS' || me.grantService.grant.awardType === 'RSP'
-                || me.grantService.grant.awardType === 'CRSU';
+            return me.grantService.isAward;
         }
 
         me.defaultSet_1 = {

@@ -73,6 +73,7 @@
     public piuPlanDistributionMethod = null;
     public enablePiu = null;
     public showPIU = this.$localStorage.userProfileLocal.showPIU;
+    public enhancedTerminationEnabled = this.$localStorage.userProfileLocal.enableEnhancedTermination;
     public companyCurrencySettings = this.$localStorage.userProfileLocal.companyCurrencySettings;
     public isPiuDistributionDisabled = false;
     public isPerformanceTrueupProcessed = false;
