@@ -178,6 +178,7 @@
     export interface IGrant {
         accountingCreateDate: string | Date,
         awardComment: string;
+        awardExpirationDate: string | Date,
         awardLabels: Array<any>;
         awardNumber: string,
         awardProcessingDefaults: Array<any>;

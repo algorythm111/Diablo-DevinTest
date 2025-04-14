@@ -5702,6 +5702,7 @@ namespace EM.Entities.Repositories
                 //entity.FAIRVALUEATMOD = model; // not updated in vb code
                 //entity.FORFEITURERATE = model; // always null
                 entity.GRANTACTIONACCEPTBYDATE = model.GrantActionDate?.Date;
+                entity.AWARDEXPIRATIONDATE = model.AwardExpirationDate?.Date;
                 var grantActionStatusCode = awardTranslator.TranslateGrantActionStatus(model.GrantActionStatus);
                 if (grantActionStatusCode != entity.GRANTACTIONSTATUSCODE)
                 {
@@ -7540,6 +7541,7 @@ namespace EM.Entities.Repositories
                 x.BS__EMS_STOCK_OPTION_PLAN.GRANTNBRSUFFIX,
                 StockProvisionPrefix = context.BS__EMS_STK_OPT_PLAN_PROVISIONS.Where(a => a.STOCKOPTIONPLANID == x.STOCKOPTIONPLANID && a.OPTIONTYPECODE == x.RESTRICTEDSTOCKTYPECODE).Max(a => a.GRANTNBRPREFIX),
                 StockProvisionSuffix = context.BS__EMS_STK_OPT_PLAN_PROVISIONS.Where(a => a.STOCKOPTIONPLANID == x.STOCKOPTIONPLANID && a.OPTIONTYPECODE == x.RESTRICTEDSTOCKTYPECODE).Max(a => a.GRANTNBRSUFFIX),
+                AwardExpirationDate = x.AWARDEXPIRATIONDATE,
                 ForfeitureMethod = OracleFunctions.F_WRAP_GET_FORFEITUREMETHOD(
                     (long)x.COMPANYID,
                      x.EMS_EQUITYHOLDER.EMS_EQUITYHOLDER_LOOKUP_CATEG
@@ -7587,6 +7589,7 @@ namespace EM.Entities.Repositories
                 award.ReleaseAtTermination = entity.ReleaseAtTerm == "Y";
                 award.ReleaseDateAfterDeferral = entity.ReleaseDate?.Date;
                 award.ReleaseDate = entity.ReleaseDate?.Date;
+                award.AwardExpirationDate = entity.AwardExpirationDate;
                 award.SharesGranted = entity.SharesIssues ?? 0;
                 award.ExpenseStartType = planTranslator.TranslateExpenseStartType(entity.ExpenseStartDateFlag);
                 award.AwardComment = entity.Comment ?? "";
