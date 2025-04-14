@@ -155,6 +155,7 @@
                 {
                     field: 'startDate',
                     displayName: 'Start Date',
+                    type: 'date', 
                     enableColumnMenu: false,
                     enableCellEdit: false,
                     filterCellFiltered: false,
@@ -163,6 +164,7 @@
                 {
                     field: 'endDate',
                     displayName: 'End Date',
+                    type: 'date', 
                     enableColumnMenu: false,
                     enableCellEdit: false,
                     filterCellFiltered: false,
@@ -171,6 +173,7 @@
                 {
                     field: 'runTimeStart',
                     displayName: 'Run Time Start',
+                    type: 'date', 
                     enableColumnMenu: false,
                     enableCellEdit: false,
                     filterCellFiltered: false,
@@ -179,6 +182,7 @@
                 {
                     field: 'runTimeEnd',
                     displayName: 'Run Time End',
+                    type: 'date', 
                     enableColumnMenu: false,
                     enableCellEdit: false,
                     filterCellFiltered: false,
@@ -368,10 +372,17 @@
             var promise = accountingGatewaySvc.getPeriodEndCloseListPromise();
 
             promise.then(function (result) {
+
+                // Sort the array by RunTimeStart
+                result.data.sort(function (a, b) {
+                    //return new Date(a.runTimeStart).getTime() - new Date(b.runTimeStart).getTime(); //ascending order
+                    return new Date(b.runTimeStart).getTime() - new Date(a.runTimeStart).getTime(); //Descending order
+                });
+
                 vm.prevSnapShotList = [];
                 vm.prevSnapShotList.push({ id: 0, value: "" });
                 result.data.forEach(function (item) {
-                    if (item.active == true) {
+                    if (item.active == true && item.status == "COMPLETED") {
                         vm.prevSnapShotList.push({ id: item.id, value: item.name });
                     }
                 });

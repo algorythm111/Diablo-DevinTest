@@ -55,6 +55,12 @@ namespace EM.BusinessLogic.Accounting.PeriodsEndClose
                 throw new Exception("Fiscal Period does not exist");
             }
 
+            var exist = accountingRepository.GetPeriodEndCloseList(CompanyId, false).Any(x => x.Name == Name);
+            if (exist)
+            {
+                return ResultErrorFactory.GetErrorResult($"Name '{Name}' already exist. Please select another Name.");
+            }
+
             StartDate = fiscalPeriod.StartDate;
             EndDate = fiscalPeriod.EndDate;
             FiscalPeriodId = fiscalPeriod.Id;
@@ -123,6 +129,9 @@ namespace EM.BusinessLogic.Accounting.PeriodsEndClose
         {
             if (reported == true)
             {
+                if(Status != "COMPLETED")
+                    return ResultErrorFactory.GetErrorResult("Status is not COMPLETED. You can not set Reported = Yes.");
+
                 var errorMsg = CheckDuplicatedReported(accountingRepository);
                 if (errorMsg != null)
                     return ResultErrorFactory.GetErrorResult(errorMsg);
