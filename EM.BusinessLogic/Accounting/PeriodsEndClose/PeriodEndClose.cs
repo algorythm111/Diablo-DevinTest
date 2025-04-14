@@ -58,7 +58,7 @@ namespace EM.BusinessLogic.Accounting.PeriodsEndClose
             var exist = accountingRepository.GetPeriodEndCloseList(CompanyId, false).Any(x => x.Name == Name);
             if (exist)
             {
-                return ResultErrorFactory.GetErrorResult($"Name '{Name}' already exist. Please select another Name.");
+                return ResultErrorFactory.GetErrorResult($"Name '{Name}' already exists. Please select another Name.");
             }
 
             StartDate = fiscalPeriod.StartDate;
