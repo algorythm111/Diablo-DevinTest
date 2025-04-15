@@ -388,8 +388,13 @@
             return esppResource.query().$promise;
         };
 
-        me.esppNGIntegrationScheduleExport = function (connectorCompanyFileId, asOfDate, exportType, purchaseDate, ticker, includeCorrection) {
-            var esppResource = gatewaySvc.createResourceWithParams('/em/api/connector/esppng/scheduleEsppPurchaseExport', { connectorCompanyFileId, asOfDate, exportType, purchaseDate, ticker, includeCorrection });
+        me.esppNGIntegrationScheduleExport = function (connectorCompanyFileId, asOfDate, exportType, purchaseDate, ticker) {
+            var esppResource = gatewaySvc.createResourceWithParams('/em/api/connector/esppng/scheduleEsppPurchaseExport', { connectorCompanyFileId, asOfDate, exportType, purchaseDate, ticker });
+            return esppResource.set().$promise;
+        };
+
+        me.esppNGIntegrationScheduleCorrectionExport = function (asOfDate, exportType, purchaseDate, ticker) {
+            var esppResource = gatewaySvc.createResourceWithParams('/em/api/connector/esppng/scheduleEsppPurchaseCorrectionExport', { asOfDate, exportType, purchaseDate, ticker });
             return esppResource.set().$promise;
         };
 

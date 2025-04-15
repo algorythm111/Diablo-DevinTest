@@ -154,15 +154,27 @@
                 var asOfDate = result.asOfDate;
                 var includeCorrection = result.includeCorrection;
 
-                var exportPromise = vm.gateway.esppNGIntegrationScheduleExport(selectedFileType.connectorCompanyFileId, asOfDate, exportType, purchaseDate, ticker, includeCorrection);
+                if (!includeCorrection) {
+                    var exportPromise = vm.gateway.esppNGIntegrationScheduleExport(selectedFileType.connectorCompanyFileId, asOfDate, exportType, purchaseDate, ticker);
 
-                exportPromise.then(function (result) {
-                    uiAlertsService.success('Successfully Scheduled ESPP Purchase export. Please, refresh the page to update the list.');
-                })
-                    .catch(function (err) {
-                        uiAlertsService.clearAlerts();
-                        uiAlertsService.createErrorAlert(err);
-                    });
+                    exportPromise.then(function (result) {
+                        uiAlertsService.success('Successfully Scheduled ESPP Purchase export. Please, refresh the page to update the list.');
+                    })
+                        .catch(function (err) {
+                            uiAlertsService.clearAlerts();
+                            uiAlertsService.createErrorAlert(err);
+                        });
+                }
+                else {
+                    var exportCorrectionPromise = vm.gateway.esppNGIntegrationScheduleCorrectionExport(asOfDate, exportType, purchaseDate, ticker);
+                    exportCorrectionPromise.then(function (result) {
+                        uiAlertsService.success('Successfully Scheduled ESPP Purchase Correction export. Please, refresh the page to update the list.');
+                    })
+                        .catch(function (err) {
+                            uiAlertsService.clearAlerts();
+                            uiAlertsService.createErrorAlert(err);
+                        });
+                }
                 return;
             });
         }
