@@ -21,7 +21,6 @@ namespace EM.Entities.Connectors
 
         public decimal CONNECTORFILEID { get; set; }
 
-        [Required]
         [StringLength(250)]
         public string FILENAME { get; set; }
 
