@@ -237,6 +237,7 @@ namespace EM.Entities.Awards
         public long? TAXATIONRULEUID { get; set; }
         public DateTime? RULEUIDLASTMODDATETIME { get; set; }
         public DateTime? TAXATIONRULEUIDLASTMODDATETIME { get; set; }
+        public DateTime? AWARDEXPIRATIONDATE { get; set; }
 
         [ForeignKey(nameof(TaxGroup))]
         public decimal? TAXGROUPLOOKUPID { get; set; }

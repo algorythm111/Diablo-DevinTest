@@ -93,6 +93,9 @@
 
         me.awardProcessingDefaults = {};
 
+        me.isAward = () => {
+            return me.grantService.isAward;
+        }
 
         me.defaultSet_1 = {
             taxEvents: [
