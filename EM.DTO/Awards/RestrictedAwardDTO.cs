@@ -20,6 +20,7 @@ namespace EM.DTO.Awards
         public decimal DeferredShares { get; set; }
         public decimal VestedAndDeferredShares { get; set; }
         public decimal VestedAndReleasedShares { get; set; }
+        public decimal? VestedUnreleased { get; set; }
         public List<RestrictedAwardCancellationDTO> Cancellations { get; set; }
         public List<RestrictedAwardRepurchaseDTO> Repurchases { get; set; }
         public decimal? OriginalSharesAwarded { get; set; }
