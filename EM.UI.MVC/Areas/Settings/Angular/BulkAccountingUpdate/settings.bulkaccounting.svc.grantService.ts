@@ -265,6 +265,7 @@
             this.grant.retirementEligibilityDate = null;
             this.grant.servicePeriodOverrides = [];
             this.grant.shareBalance = 0;
+            this.grant.vestedUnreleased = 0;
             this.grant.sharesCancelled = 0;
             this.grant.sharesGranted = 0;
             this.grant.sharesCancelledDueToPerformance = 0;

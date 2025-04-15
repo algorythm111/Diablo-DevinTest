@@ -269,6 +269,14 @@
                                     <label class="control-label" for="shareBalance">OUTSTANDING</label>
                                     <input type="text" class="form-control input-sm text-right" id="shareBalance" name="shareBalance" ng-model="ctrl.grantService.grant.shareBalance" readonly valuetype="shares" format-numbers />
                                 </div>
+
+                            </div>
+                            <div class="col-sm-3" ng-if="ctrl.isEnhancedTerminationEnabled &&
+                                                 ['RSA', 'RSU', 'PSU', 'CRSU', 'CPSU'].includes(ctrl.grantService.grant.awardType)">
+                                <div class="form form-group">
+                                    <label class="control-label" for="vestedUnreleased">VESTED UNRELEASED</label>
+                                    <input type="text" class="form-control input-sm text-right" id="vestedUnreleased" name="vestedUnreleased" ng-model="ctrl.grantService.grant.vestedUnreleased" readonly valuetype="vestedUnreleased" format-numbers />
+                                </div>
                             </div>
 
                             <div ng-if="ctrl.grantService.grant.awardType === 'PIU'">
@@ -1034,7 +1042,7 @@
                             </div>
                         </div>
 
-                        
+
                         <hr ng-if="ctrl.grantService.showTaxGroups()" />
 
                         <div class="row" ng-if="ctrl.grantService.showTaxGroups()">

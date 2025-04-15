@@ -7631,6 +7631,7 @@ namespace EM.Entities.Repositories
                 award.GrantActionDate = entity.GrantActionDate?.Date;
                 award.CompanyId = entity.CompanyId.ToInt();
                 award.ShareBalance = entity.ShareBalance;
+                award.VestedUnreleased = entity.SharesVested - entity.SharesReleased - entity.CancelledShares;
                 award.CancelledShares = entity.CancelledShares - entity.TransferOut;
                 award.LinkedCancelledGrantId = entity.LinkedCancelledGrantId?.ToInt();
                 award.LinkedReGrantId = entity.LinkedRegrantId?.ToInt();

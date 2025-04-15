@@ -75,12 +75,15 @@
         me.grantActionStatuses = ["None", "Pending", "Acknowledged", "Accepted", "Declined"];
         me.capTableAnalyticsEnabled = $localStorage["userProfileLocal"].capTableAnalyticsEnabled;
         me.isCurrentProfileReadOnly = $localStorage["userProfileLocal"].securityLevel === 1;
-
+        me.isEnhancedTerminationEnabled = $localStorage["userProfileLocal"].enableEnhancedTermination;
+         
         me.settingPerformanceCycleForMultiplier = function () {
             if (me.grantService.grant.performanceAwardType === 'Multiplier') {
                 me.grantService.grant.performanceScheduleId = me.grantService.grant.vestingTemplateId;
             }
         }
+
+         
 
         me.forfeitureMethods = {
             'Blank': "",
