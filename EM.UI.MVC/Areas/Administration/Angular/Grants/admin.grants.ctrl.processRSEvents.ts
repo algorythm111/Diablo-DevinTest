@@ -55,6 +55,9 @@
             'dr': "DR",
             'crsuPayout': "CRSUPayout",
             '83b': "83b",
+            'rsareDate': "RSAREDate",
+            'rsareVestWRel': "RSAREVestWRel",
+            'rsareVestWDef': "rsareVestWDef",
             'rsureDate': "RSUREDate",
             'rsureVestWRel': "RSUREVestWRel",
             'rsureVestWDef': "rsureVestWDef",
@@ -132,14 +135,14 @@
             } else if (vm.selectedEventType === '83b') {
                 vm.isUnsuspendedCheckboxDisabled = true;
                 vm.isUnsuspended = false;
-            } else if (vm.selectedEventType === 'rsureDate') {
+            } else if (vm.selectedEventType === 'rsureDate' || vm.selectedEventType === 'rsareDate') {
                 vm.isUnsuspendedCheckboxDisabled = true;
                 vm.isUnsuspended = false;
                 columns = [
                     { field: 'grantAcceptanceReleaseDate', displayName: 'GRANT ACCEPTANCE RELEASE DATE', visible: true, enableCellEdit: false, enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', type: 'date', cellClass: 'grid-align-center', filterCellFiltered: true, minWidth: 250 },
                     { field: 'retirementEligibilityDate', displayName: 'RETIREMENT ELIGIBILITY DATE', visible: true, enableCellEdit: false, enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', type: 'date', cellClass: 'grid-align-center', filterCellFiltered: true, minWidth: 250 }
                 ];
-            } else if (vm.selectedEventType === 'rsureVestWRel') {
+            } else if (vm.selectedEventType === 'rsureVestWRel' || vm.selectedEventType === 'rsareVestWRel') {
                 vm.isUnsuspendedCheckboxDisabled = true;
                 vm.isUnsuspended = false;
                 columns = [
@@ -147,7 +150,7 @@
                     { field: 'retirementEligibilityDate', displayName: 'RETIREMENT ELIGIBILITY DATE', visible: true, enableCellEdit: false, enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', type: 'date', cellClass: 'grid-align-center', filterCellFiltered: true, minWidth: 250 },
                     { field: 'vestAfterRetirementEligibilityDate', displayName: 'VEST AFTER RETIREMENT ELIGIILITY DATE', visible: true, enableCellEdit: false, enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', type: 'date', cellClass: 'grid-align-center', filterCellFiltered: true, minWidth: 250 }
                 ];
-            } else if (vm.selectedEventType === 'rsureVestWDef') {
+            } else if (vm.selectedEventType === 'rsureVestWDef' || vm.selectedEventType === 'rsareVestWDef') {
                 vm.isUnsuspendedCheckboxDisabled = true;
                 vm.isUnsuspended = false;
                 columns = [

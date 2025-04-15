@@ -9133,19 +9133,16 @@ namespace EM.Entities.Repositories
                                                      new[] { "CPSUPayout", "CRSUPayout" }.Contains(x.TRANSACTIONTYPECODE)) ||
                                                     x.TRANSACTIONTYPECODE.Equals("83bElection")))
                                             orderby
-                                                t.TRANSACTIONTYPECODE.Equals("FullRSTax")
-                                                    ? 10
-                                                    : t.TRANSACTIONTYPECODE.Equals("RSTaxAtDeferral")
-                                                        ? 20
-                                                        : t.TRANSACTIONTYPECODE.Equals("RSTaxAtRelease")
-                                                            ? 30
-                                                            : t.TRANSACTIONTYPECODE.Equals("RSUREDate")
-                                                                ? 40
-                                                                : t.TRANSACTIONTYPECODE.Equals("RSUREVestWRel")
-                                                                    ? 50
-                                                                    : t.TRANSACTIONTYPECODE.Equals("RSUREVestWDef")
-                                                                        ? 60
-                                                                        : 100
+                                                t.TRANSACTIONTYPECODE.Equals("FullRSTax") ? 10
+                                                : t.TRANSACTIONTYPECODE.Equals("RSTaxAtDeferral") ? 20
+                                                : t.TRANSACTIONTYPECODE.Equals("RSTaxAtRelease") ? 30
+                                                : t.TRANSACTIONTYPECODE.Equals("RSUREDate") ? 40
+                                                : t.TRANSACTIONTYPECODE.Equals("RSUREVestWRel") ? 50
+                                                : t.TRANSACTIONTYPECODE.Equals("RSUREVestWDef") ? 60
+                                                : t.TRANSACTIONTYPECODE.Equals("RSAREDate") ? 70
+                                                : t.TRANSACTIONTYPECODE.Equals("RSAREVestWRel") ? 80
+                                                : t.TRANSACTIONTYPECODE.Equals("RSAREVestWDef") ? 90
+                                                : 100
                                             select new
                                             {
                                                 t.TRANSACTIONTYPECODE,
