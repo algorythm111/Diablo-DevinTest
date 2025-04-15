@@ -495,6 +495,12 @@
                 templateName: "Grant Attribute Value",
                 fileName: "grantattributes.txt",
                 abstract: "Used to add/update value(s) for grant attribute label(s)."
+            },
+            {
+                type: "Transaction Attribute",
+                templateName: "Define Transaction Attribute",
+                fileName: "definetransattribute.txt",
+                abstract: "Used to define transaction attribute label(s)."
             }
         ];
 

@@ -28,7 +28,7 @@ namespace EM.DTO.Awards
 
         public decimal SharesRepurchased { get; set; }
         public bool IsHybridModel { get; set; }
-
+        public DateTime? AwardExpirationDate { get; set; }
         public RestrictedAwardDTO()
         {
             FairValueOverrides = new List<AwardFairValueOverrideDTO>();

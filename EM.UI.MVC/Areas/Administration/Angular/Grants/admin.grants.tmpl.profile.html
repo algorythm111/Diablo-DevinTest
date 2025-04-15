@@ -477,6 +477,17 @@
                                 </div>
                             </div>
 
+                            <div ng-if="ctrl.isAward() && ctrl.grantService.enhancedTerminationEnabled">
+                                <!--AWARD EXPIRATION DATE-->
+                                <div class="col-sm-3">
+                                    <div class="form form-group">
+                                        <label class="control-label" for="optExpirationDate">AWARD EXPIRATION DATE</label>
+                                        <date-picker-input input-name="awdExpirationDate" input-id="awdExpirationDate" date-model="ctrl.grantService.grant.awardExpirationDate"
+                                                          ></date-picker-input>
+                                    </div>
+                                </div>
+                            </div>
+
                             <div class="col-sm-3 pull-right">
                                 <div ng-if="ctrl.grantService.grant.awardType === 'PIU'" class="top-buffer25 checkbox checkbox-primary">
                                     <input type="checkbox" id="planProvisionOverride.participateInEarning" ng-model="ctrl.grantService.grant.piureQ100PCTVESTING">
