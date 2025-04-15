@@ -49,9 +49,6 @@ namespace EM.BusinessLogic.Awards
         public decimal? LinkedCancelledGrantId { get; set; }
         public decimal? LinkedReGrantId { get; set; }
         public decimal ShareBalance { get; set; }
-
-        public decimal? VestedUnreleased { get; set; }
-        
         public decimal CancelledShares { get; set; }
         public bool VisibleToParticipant { get; set; }
         public decimal? PerfAwardTypeCode { get; set; }

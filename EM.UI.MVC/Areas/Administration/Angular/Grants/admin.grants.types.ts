@@ -263,7 +263,6 @@
         securityTransactions: any;
         servicePeriodOverrides: Array<any>;
         shareBalance: number,
-        vestedUnreleased: number,
         sharesCancelled: number,
         sharesCancelledDueToPerformance: number,
         sharesGranted: number,

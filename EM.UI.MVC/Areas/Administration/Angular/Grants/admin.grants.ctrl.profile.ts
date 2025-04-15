@@ -83,8 +83,6 @@
             }
         }
 
-         
-
         me.forfeitureMethods = {
             'Blank': "",
             'Hyperbolic': "Hyperbolic (Grant level)",
