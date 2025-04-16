@@ -92,15 +92,8 @@
                         </div>
                     </div>
 
-                    <!-- Suspension Release Date Range -->
-                    <!--<div class="col-sm-6" ng-if="['dv', 'dr'].indexOf(ctrl.selectedEventType) > -1 || ctrl.isUnsuspended">
-        <div class="form form-group">
-            <label class="control-label">SUSPENSION RELEASE DATE RANGE</label>
-            <date-range left-text="Start" right-text="End" from-id="overrideEventDate" from-name="overrideEventDate" date-model="ctrl.grantService.processAward.overrideEventDate"></date-range>
-        </div>
-    </div>-->
                     <!-- Deferred Release Date Range -->
-                    <div class="col-sm-6" ng-if="['dv', 'dr', 'rsareVestWDef', 'rsureVestWDef', 'deuVestNotRel'].indexOf(ctrl.selectedEventType) > -1">
+                    <div class="col-sm-6" ng-if="ctrl.deferredReleaseDateRangeEnabled">
                         <div class="form form-group">
                             <label class="control-label">DEFERRED RELEASE DATE RANGE</label>
                             <date-range left-text="Start:" right-text="End:" from-id="deferredReleaseDateStart" from-name="deferredReleaseDateStart" to-id="deferredReleaseDateEnd" to-name="deferredReleaseDateEnd"
@@ -109,21 +102,13 @@
                     </div>
 
                     <!-- Retirement Eligibility Date Range -->
-                    <div class="col-sm-6" ng-if="['rsareDate', 'rsareVestWRel', 'rsareVestWDef', 'rsureDate', 'rsureVestWRel', 'rsureVestWDef'].indexOf(ctrl.selectedEventType) > -1">
+                    <div class="col-sm-6" ng-if="ctrl.retEligDateRangeEnabled">
                         <div class="form form-group">
                             <label class="control-label">RETIREMENT ELIGIBILITY DATE RANGE</label>
                             <date-range left-text="Start:" right-text="End:" from-id="retirementEligibilityDateStart" from-name="retirementEligibilityDateStart" to-id="retirementEligibilityDateEnd" to-name="retirementEligibilityDateEnd"
                                         from-date="ctrl.processEventsFilters.retirementEligibilityDateStart" to-date="ctrl.processEventsFilters.retirementEligibilityDateEnd" is-disabled="ctrl.isFilterDisabled"></date-range>
                         </div>
                     </div>
-
-                    <!-- Vest After Retirement Eligibility Date Range -->
-                    <!--<div class="col-sm-6" ng-if="['rsareVestWRel', 'rsareVestWDef', 'rsureVestWRel', 'rsureVestWDef'].indexOf(ctrl.selectedEventType) > -1">
-        <div class="form form-group">
-            <label class="control-label" for="vestAfterRetirementEligiblity">VEST AFTER RETIREMENT ELIGIBILITY DATE RANGE</label>
-            <date-range left-text="Start" right-text="End" from-id="overrideEventDate" input-name="overrideEventDate" date-model="ctrl.grantService.processAward.overrideEventDate"></date-range>
-        </div>
-    </div>-->
                 </div>
             </div>
 
