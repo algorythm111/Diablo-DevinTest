@@ -474,14 +474,9 @@ namespace EM.Services.Controllers
                     errorResult.AddError("File type is not valid");
                 }
 
-                if (String.IsNullOrEmpty(ticker))
+                if (string.IsNullOrEmpty(ticker))
                 {
                     errorResult.AddError("Ticker is required");
-                }
-
-                if (String.IsNullOrEmpty(exportType))
-                {
-                    errorResult.AddError("Export Type is required");
                 }
 
                 if (!purchaseDate.HasValue || purchaseDate == DateTime.MinValue)
@@ -546,11 +541,6 @@ namespace EM.Services.Controllers
                 if (string.IsNullOrEmpty(ticker))
                 {
                     errorResult.AddError("Ticker is required");
-                }
-
-                if (string.IsNullOrEmpty(exportType))
-                {
-                    errorResult.AddError("Export Type is required");
                 }
 
                 if (!purchaseDate.HasValue || purchaseDate == DateTime.MinValue)
