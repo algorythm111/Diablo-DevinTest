@@ -26,8 +26,8 @@
         vm.newPeriodEndClose.reported = "false";
         vm.newPeriodEndClose.futureProjection = "false";
         vm.newPeriodEndClose.numberOfFutureProjections = '';
-        vm.newPeriodEndClose.lifeToDate = "false";
-        vm.isDropdownLifeToDateDisabled = false;
+        vm.newPeriodEndClose.lifeToDate = "true";
+        vm.isDropdownLifeToDateDisabled = true;
 
         vm.gridSelectedItems = [];
         vm.gridSelectedInactiveItems = [];
@@ -609,8 +609,8 @@
             }
             else {
                 vm.loadDropDownFiscalPeriodWithAll();
-                vm.isDropdownLifeToDateDisabled = false;
-                vm.newPeriodEndClose.lifeToDate = "false";
+                vm.isDropdownLifeToDateDisabled = true;
+                vm.newPeriodEndClose.lifeToDate = "true";
             }
 
             vm.updateDropDownLockDown(vm.newPeriodEndClose.prevSnapShot.id);  
