@@ -119,7 +119,7 @@ namespace EM.Entities.Repositories
                     }
 
                      
-                    var dublicatedFileNameTemplate = await ValidateConnectorCompanyFileName(customImportLayout.FileNameTemplate, customImportLayout.ConnectorCompanyFileId, companyId);
+                    var dublicatedFileNameTemplate = await IsFileNameDuplicate(customImportLayout.FileNameTemplate, customImportLayout.ConnectorCompanyFileId, companyId);
                     if (dublicatedFileNameTemplate)
                     {
                       return ResultErrorFactory.GetErrorResult("The same file name template is already assigned to a different file type");
@@ -466,7 +466,7 @@ namespace EM.Entities.Repositories
                 }
 
                 
-                var hasDublicates = await ValidateConnectorCompanyFileName(fileNameTemplate, connectorCompanyFile.CONNECTORCOMPANYFILEID, companyId);
+                var hasDublicates = await IsFileNameDuplicate(fileNameTemplate, connectorCompanyFile.CONNECTORCOMPANYFILEID, companyId);
                 if (hasDublicates)
                 {
                     return ResultErrorFactory.GetErrorResult("The same file name template is already assigned to a different file type");
@@ -484,7 +484,7 @@ namespace EM.Entities.Repositories
             }
         }
 
-        private async Task<bool> ValidateConnectorCompanyFileName(string fileNameTemplate, decimal? connectorCompanyFileId, decimal companyId)
+        private async Task<bool> IsFileNameDuplicate(string fileNameTemplate, decimal? connectorCompanyFileId, decimal companyId)
         {
             if (!string.IsNullOrEmpty(fileNameTemplate))
             {
