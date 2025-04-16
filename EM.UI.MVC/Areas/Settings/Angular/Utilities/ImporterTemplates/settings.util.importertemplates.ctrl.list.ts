@@ -524,6 +524,16 @@
                 });
         }
 
+        if (userProfile.enabledHybridModel) {
+            vm.data.push(
+                {
+                    type: "Transactions",
+                    templateName: "Performance Hybrid",
+                    fileName: "perfhybridbanking.txt",
+                    abstract: "Used to import final payouts and DEUs associated with performance factors that have been calculated outside of the system."
+                });
+        }
+
         if (userProfile.grantTransfersEnabled) {
             vm.data.push(
                 {
