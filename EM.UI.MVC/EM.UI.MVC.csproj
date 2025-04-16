@@ -485,6 +485,8 @@
     <Content Include="Areas\Settings\Angular\BulkAccountingUpdate\ServicePeriodOverrides\settings.bulkaccounting.tmpl.serviceperiodoverridePopup.html" />
     <Content Include="Areas\Settings\Angular\Utilities\CustomImport\NewLayout\settings.util.customimport.newlayout.tmpl.html" />
     <Content Include="Areas\Settings\Angular\Utilities\Termination\settings.util.term.proration.modal.tmpl.html" />
+    <Content Include="Areas\Settings\Angular\Utilities\TransactionAttribute\settings.util.transactionattribute.tmpl.detail.html" />
+    <Content Include="Areas\Settings\Angular\Utilities\TransactionAttribute\settings.util.transactionattribute.tmpl.list.html" />
     <Content Include="Content\assets\nextgen\favicon.ico" />
     <Content Include="Content\assets\nextgen\icon-alert-copy-white.svg" />
     <Content Include="Content\assets\nextgen\icon-alert-hover.svg" />
@@ -684,6 +686,11 @@
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\GrantAttribute\settings.util.grantattribute.svc.Gateway.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\GrantAttribute\settings.util.grantattribute.svc.Service.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\GrantAttribute\settings.util.grantattribute.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\TransactionAttribute\settings.util.transactionattribute.ctrl.detail.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\TransactionAttribute\settings.util.transactionattribute.ctrl.list.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\TransactionAttribute\settings.util.transactionattribute.svc.Gateway.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\TransactionAttribute\settings.util.transactionattribute.svc.Service.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\TransactionAttribute\settings.util.transactionattribute.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\dropHandler.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\integer.ts" />
     <Content Include="Areas\Settings\Angular\Plans\settings.plans.tmpl.retirementEligibility.html" />
