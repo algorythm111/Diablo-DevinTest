@@ -41,7 +41,7 @@ namespace settings.utilities {
 
                
                 if (this.selectedFile.fileNameTemplate && !this.validateFileNameTemplate()) {
-                     this.modalAlertService.createErrorAlert('File Name Template must include a name and an extension.');
+                     this.modalAlertService.createErrorAlert('File Name Template must include a name with an extension.');
                      return;
                  }
 

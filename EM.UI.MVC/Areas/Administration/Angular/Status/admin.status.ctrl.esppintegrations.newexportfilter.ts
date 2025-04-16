@@ -32,8 +32,8 @@
                 return;
             }
 
-            if (vm.filterConfig.fileName != null && !vm.validateFileNameTemplate()) {
-                modalAlertService.addNewAlert({ type: "danger", message: "File Name must include a name and an extension." });
+            if (vm.filterConfig.fileName && !vm.validateFileNameTemplate()) {
+                modalAlertService.addNewAlert({ type: "danger", message: "File Name Template must include a name with an extension." });
                 return;
             }
 

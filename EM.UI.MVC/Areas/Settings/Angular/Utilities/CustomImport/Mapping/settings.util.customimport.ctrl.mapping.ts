@@ -293,7 +293,7 @@
 
                 // Validate File Name Template Format
                 if (this.fileNameTemplate && !this.validateFileNameTemplate()) {
-                        errorMessages.push('File Name Template must include a name and an extension');
+                        errorMessages.push('File Name Template must include a name with an extension');
                   }
             }
 
