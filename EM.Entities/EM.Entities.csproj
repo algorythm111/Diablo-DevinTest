@@ -1424,7 +1424,7 @@
     <Compile Include="Repositories\ServicePeriodOverrideRepository.cs" />
     <Compile Include="Repositories\TerminationRepository.cs" />
     <Compile Include="Repositories\TransactionAttributeRepository.cs" />
-    <Compile Include="Termination\EMS_TERM_RULE_ACT_SETTING.cs" />
+    <Compile Include="Termination\EMS_TERM_RULE_ACTION.cs" />
     <Compile Include="Termination\EMS_TERM_RULE_PRORATION.cs" />
     <Compile Include="Termination\EMS_TERM_RULE_PRORATION_LINEAR.cs" />
     <Compile Include="Termination\EMS_TERM_RULE_QLF.cs" />

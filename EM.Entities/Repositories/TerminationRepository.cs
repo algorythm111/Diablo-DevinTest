@@ -176,13 +176,14 @@ namespace EM.Entities.Repositories
                 {
                     entity = new EMS_TERM_RULE()
                     {
-                        COMPANYID = companyId
+                        COMPANYID = companyId,
+                        EMS_TERM_RULE_ACTION = new EMS_TERM_RULE_ACTION(),
                     };
                     context.EMS_TERM_RULE.Add(entity);
                 }
 
                 entity.TERMREASONLOOKUPID = termReasonId;
-                entity.TERMINATIONACTION = model.TerminationAction;
+                entity.EMS_TERM_RULE_ACTION.TERMINATIONACTION = model.TerminationAction;
                 entity.LASTMODDATETIME = DateTime.Now;
                 entity.LASTMODUSERID = userId;
 
@@ -250,7 +251,7 @@ namespace EM.Entities.Repositories
                 {
                     existingQ.SORTORDER = i;
                     existingQ.EXPRESSION = mq.Expression;
-                    existingQ.TERMINATIONACTION = mq.TerminationAction?.Substring(0, 1).ToUpper();
+                    existingQ.EMS_TERM_RULE_ACTION.TERMINATIONACTION = mq.TerminationAction?.Substring(0, 1).ToUpper();
                 }
                 else
                 {
@@ -259,7 +260,10 @@ namespace EM.Entities.Repositories
                         EMS_TERM_RULE = entity,
                         SORTORDER = i,
                         EXPRESSION = mq.Expression,
-                        TERMINATIONACTION = mq.TerminationAction?.Substring(0, 1).ToUpper()
+                        EMS_TERM_RULE_ACTION = new EMS_TERM_RULE_ACTION()
+                        {
+                            TERMINATIONACTION = mq.TerminationAction?.Substring(0, 1).ToUpper(),
+                        }
                     };
                     entity.Qualifications.Add(newQ);
                 }
@@ -367,7 +371,7 @@ namespace EM.Entities.Repositories
                 .Select(x => new TerminationRule()
                 {
                     Id = (int)x.TERMRULEID,
-                    TerminationAction = x.TERMINATIONACTION,
+                    TerminationAction = x.EMS_TERM_RULE_ACTION.TERMINATIONACTION,
                     AwardTypes = x.AwardTypes.Select(y => awardTypeSelector.Invoke(y.AWARDTYPECODE).Value).ToList(),
                     Plans = x.Plans.OrderBy(y => y.BS__EMS_STOCK_OPTION_PLAN.SEQUENCENUM).Select(y => new LookupValueDomain()
                     {
@@ -385,7 +389,7 @@ namespace EM.Entities.Repositories
                     {
                         Id = (int)y.QUALIFICATIONID,
                         Expression = y.EXPRESSION,
-                        TerminationAction = y.TERMINATIONACTION,
+                        TerminationAction = y.EMS_TERM_RULE_ACTION.TERMINATIONACTION,
                         SortOrder = y.SORTORDER,
                     }).ToList(),
                 }).OrderBy(x => x.Id);

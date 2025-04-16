@@ -32,17 +32,16 @@ class SettingsUtilTermService {
             grantCodes: [],
             countries: [],
             terminationActions: [
-                { id: '1', value: 'Accelerate Unvested within a Grace Period, Cancel Balance' },
-                { id: 'C', value: 'Cancel Outstanding (as of Effective Date)' },
+                { id: 'A', value: 'Accelerate Options and Awards' }, // A=Accelerate
+                { id: 'C', value: 'Cancel Outstanding (as of Effective Date)' }, // C=Cancel
                 { id: 'F', value: 'Cancel Unvested (as of Effective Date)' }, // F=Forfeit
-                { id: 'G', value: 'Cancel Unvested with Grace Period' },
-                { id: '5', value: 'Holding Period Date (as of Effective Date)' },
-                { id: '6', value: 'ISO/CSOP Disqualification Date (as of Effective Date)' },
+                { id: 'G', value: 'Cancel Unvested with Grace Period' }, // TODO remove: use F with a Grace Period
+                { id: '5', value: 'Holding Period Date (as of Effective Date)' }, // wont do
+                { id: '6', value: 'ISO/CSOP Disqualification Date (as of Effective Date)' }, // wont do
                 { id: '7', value: 'Prorate Unvested and Cancel Balance' },
-                { id: '8', value: 'Set Applied Status' },
-                { id: '9', value: 'Set Grant Expiry Date (Offset from Status Event Date)' },
-                { id: '0', value: 'Status Event Description' },
-                { id: 'A', value: 'Stock Options and Awards Vesting Acceleration (Effective Date)' }, // A=Accelerate
+                { id: 'L', value: 'Set Applied Status' }, // Flip termination reason
+                { id: '9', value: 'Set Grant Expiry Date (Offset from Status Event Date)' }, // TODO: remove, 2nd action always
+                { id: '0', value: 'Status Event Description' }, // wont do
                 { id: 'V', value: 'Do Nothing' }, // V=Continue Vest;
             ],
             criterias: [
