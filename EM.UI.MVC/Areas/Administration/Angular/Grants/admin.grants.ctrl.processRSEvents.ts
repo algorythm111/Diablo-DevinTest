@@ -66,6 +66,9 @@
             'deuVestNotRel': "DEUVestNotRel",
             'vR83b': "VR83b"
         }
+        let rsEventMapperReverse = Object.fromEntries(Object.entries(rsEventMapper)
+            .map(([key, value]) => [value, key])
+        );
 
         vm.actionList = [];
         vm.gridOptions = {};
@@ -78,9 +81,7 @@
             vm.isFilterDisabled = false;
             vm.processEventsFilters.vestDateStart = null;
             vm.processEventsFilters.vestDateEnd = null;
-            let rsEventMapperReverse = Object.fromEntries(Object.entries(rsEventMapper)
-                .map(([key, value]) => [value, key])
-            );
+            
             var columnDefSet1 = [
                 { field: 'name', displayName: 'NAME', visible: true, enableCellEdit: false, enableColumnMenu: false, minWidth: 150, maskColumns: 'f_FIRST NAME|f_LAST NAME' }, 
                 { field: 'equityholderCode', displayName: 'PARTICIPANT ID', visible: true, enableCellEdit: false, enableColumnMenu: false, minWidth: 150, maskColumns: 'f_PARTICIPANT ID' },
