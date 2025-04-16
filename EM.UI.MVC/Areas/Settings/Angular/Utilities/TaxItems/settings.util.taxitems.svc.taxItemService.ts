@@ -2,10 +2,13 @@
 
     public isInitialized = { intialized: false };
 
-    static readonly $inject = ["taxItemsGatewaySvc"];
+    static readonly $inject = ["taxItemsGatewaySvc", "$localStorage"];
 
-    constructor(private readonly taxItemsGatewaySvc: TaxItemsGatewaySvc) {
+    constructor(private readonly taxItemsGatewaySvc: TaxItemsGatewaySvc,
+                private readonly $localStorage: LocalStorageService) {
     }
+
+    public enableRetirementEligibilityRule = this.$localStorage.userProfileLocal.enableRetirementEligibilityRule;
 
     getTaxItems = () => {
         var getTaxItemsPromise = this.taxItemsGatewaySvc.getTaxItems();
