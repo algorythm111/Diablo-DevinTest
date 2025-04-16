@@ -32,6 +32,11 @@
                 return;
             }
 
+            if (vm.filterConfig.fileName != null && !vm.validateFileNameTemplate()) {
+                modalAlertService.addNewAlert({ type: "danger", message: "File Name must include a name and an extension." });
+                return;
+            }
+
             if (vm.filterConfig.useDateRangeLookback && (vm.filterConfig.lookBackDate == null || vm.filterConfig.lookBackTime == null)) {
                 modalAlertService.addNewAlert({ type: "danger", message: "Lookback Date & Time is required when you have 'Use Date Range Lookback' checked." });
                 return;
@@ -61,7 +66,13 @@
 
         vm.cancel = function () {
             $uibModalInstance.dismiss();
-        }
+        };
+
+        vm.validateFileNameTemplate = function () {
+            const regex = /^[^\\\/:*?"<>|]+\.[^\\\/:*?"<>|]+$/;
+            const templateWithoutPlaceholders = vm.filterConfig.fileName.replace(/%[^%]+%/g, 'placeholder');
+            return regex.test(templateWithoutPlaceholders);
+        };
 
         vm.translateFilterConfigForSave = function (saveItem) {
 
