@@ -148,7 +148,7 @@
                 "RSA, PSS, RSP 83(b) Election",
                 "RSU/ DSU -  Retirement Eligibility Date",
                 "RSU/ DSU - Vest w/Deferral after Retirement Eligibility Date",
-                "RSA -  Retirement Eligibility Date",
+                "RSA - Retirement Eligibility Date",
                 "RSA - Vest w/Deferral after Retirement Eligibility Date"
             ],
             electionMethods: ["Hold All"],  //see if "" will allow to select empty and get it changed from WHTC to blank

@@ -30,9 +30,9 @@ namespace EM.Entities.Helpers
                 if (code.Trim() == "RSUREDate") return TransactionType.RSUREDate;
                 if (code.Trim() == "RSUREVestWRel") return TransactionType.RSUREVestWRel;
                 if (code.Trim() == "RSUREVestWDef") return TransactionType.RSUREVestWDef;
-                if (code.Trim() == "RSAREDate") return TransactionType.RSAREDate;
-                if (code.Trim() == "RSAREVestWRel") return TransactionType.RSAREVestWRel;
-                if (code.Trim() == "RSAREVestWDef") return TransactionType.RSAREVestWDef;
+                if (code.Equals("RSAREDate", StringComparison.OrdinalIgnoreCase)) return TransactionType.RSAREDate;
+                if (code.Equals("RSAREVestWRel", StringComparison.OrdinalIgnoreCase)) return TransactionType.RSAREVestWRel;
+                if (code.Equals("RSAREVestWDef", StringComparison.OrdinalIgnoreCase)) return TransactionType.RSAREVestWDef;
                 if (code.Trim() == "LongSharesSale") return TransactionType.LongSharesSale;
                 if (code.Trim() == "PIU Repurchase") return TransactionType.PIURepurchase;
                 if (code.Trim() == "VR83b") return TransactionType.VR83b;
@@ -56,9 +56,9 @@ namespace EM.Entities.Helpers
                 if (code.Trim() == "RSU/ DSU -  Retirement Eligibility Date") return TransactionType.RSUREDate;
                 if (code.Trim() == "RSU/ DSU - Vest w/Release after Retirement Eligibility Date") return TransactionType.RSUREVestWRel;
                 if (code.Trim() == "RSU/ DSU - Vest w/Deferral after Retirement Eligibility Date") return TransactionType.RSUREVestWDef;
-                if (code.Trim() == "RSA -  Retirement Eligibility Date") return TransactionType.RSAREDate;
-                if (code.Trim() == "RSA - Vest w/Release after Retirement Eligibility Date") return TransactionType.RSAREVestWRel;
-                if (code.Trim() == "RSA - Vest w/Deferral after Retirement Eligibility Date") return TransactionType.RSAREVestWDef;
+                if (code.Equals("RSA - Retirement Eligibility Date", StringComparison.OrdinalIgnoreCase)) return TransactionType.RSAREDate;
+                if (code.Equals("RSA - Vest w/Release after Retirement Eligibility Date", StringComparison.OrdinalIgnoreCase)) return TransactionType.RSAREVestWRel;
+                if (code.Equals("RSA - Vest w/Deferral after Retirement Eligibility Date", StringComparison.OrdinalIgnoreCase)) return TransactionType.RSAREVestWDef;
                 if (code.Trim() == "Long Share Sales") return TransactionType.LongSharesSale;
                 if (code.Trim() == "PIU Repurchase") return TransactionType.PIURepurchase;
                 if (code.Trim() == "Vest with Release after 83b") return TransactionType.VR83b;
@@ -119,7 +119,7 @@ namespace EM.Entities.Helpers
                 if (code == TransactionType.RSUREDate) return "RSU/ DSU -  Retirement Eligibility Date";
                 if (code == TransactionType.RSUREVestWRel) return "RSU/ DSU - Vest w/Release after Retirement Eligibility Date";
                 if (code == TransactionType.RSUREVestWDef) return "RSU/ DSU - Vest w/Deferral after Retirement Eligibility Date";
-                if (code == TransactionType.RSAREDate) return "RSA -  Retirement Eligibility Date";
+                if (code == TransactionType.RSAREDate) return "RSA - Retirement Eligibility Date";
                 if (code == TransactionType.RSAREVestWRel) return "RSA - Vest w/Release after Retirement Eligibility Date";
                 if (code == TransactionType.RSAREVestWDef) return "RSA - Vest w/Deferral after Retirement Eligibility Date";
                 if (code == TransactionType.LongSharesSale) return "Long Share Sales";
