@@ -39,10 +39,11 @@ namespace settings.utilities {
             try {
                 this.initialized = false;
 
-                if (!this.validateFileNameTemplate()) {
-                    this.modalAlertService.createErrorAlert('File Name Template must include a name and an extension.');
-                    return;
-                }
+               
+                if (this.selectedFile.fileNameTemplate && !this.validateFileNameTemplate()) {
+                     this.modalAlertService.createErrorAlert('File Name Template must include a name with an extension.');
+                     return;
+                 }
 
                 const saveResult = await this.customImportGateway.updateConnectorCompanyFileName(this.selectedFile.connectorCompanyFileId, this.selectedFile.fileNameTemplate);
                 if (saveResult.successful) {

@@ -118,10 +118,11 @@ namespace EM.Entities.Repositories
                         existingLayout.ISACTIVE = "N";
                     }
 
-                    var dublicatedFileNameTemplate = await ValidateConnectorCompanyFileName(customImportLayout.FileNameTemplate, customImportLayout.ConnectorCompanyFileId, companyId);
+                     
+                    var dublicatedFileNameTemplate = await IsFileNameDuplicate(customImportLayout.FileNameTemplate, customImportLayout.ConnectorCompanyFileId, companyId);
                     if (dublicatedFileNameTemplate)
                     {
-                        return ResultErrorFactory.GetErrorResult("The same file name template is already assigned to a different file type");
+                      return ResultErrorFactory.GetErrorResult("The same file name template is already assigned to a different file type");
                     }
 
                     var layout = new EMS_CIMP_LAYOUT
@@ -464,8 +465,8 @@ namespace EM.Entities.Repositories
                     return ResultErrorFactory.GetErrorResult("File type not found");
                 }
 
-                var hasDublicates = await ValidateConnectorCompanyFileName(fileNameTemplate, connectorCompanyFile.CONNECTORCOMPANYFILEID, companyId);
-
+                
+                var hasDublicates = await IsFileNameDuplicate(fileNameTemplate, connectorCompanyFile.CONNECTORCOMPANYFILEID, companyId);
                 if (hasDublicates)
                 {
                     return ResultErrorFactory.GetErrorResult("The same file name template is already assigned to a different file type");
@@ -483,9 +484,11 @@ namespace EM.Entities.Repositories
             }
         }
 
-        private async Task<bool> ValidateConnectorCompanyFileName(string fileNameTemplate, decimal? connectorCompanyFileId, decimal companyId)
+        private async Task<bool> IsFileNameDuplicate(string fileNameTemplate, decimal? connectorCompanyFileId, decimal companyId)
         {
-            return await context.EMS_CONNECTOR_COMPANY_FILES
+            if (!string.IsNullOrEmpty(fileNameTemplate))
+            {
+                return await context.EMS_CONNECTOR_COMPANY_FILES
                 .Join(context.EMS_CIMP_FILE_TYPES,
                     ccf => ccf.EMS_CONNECTOR_FILE.CONNECTORFILEID,
                     cft => cft.CONNECTORFILEID,
@@ -495,6 +498,8 @@ namespace EM.Entities.Repositories
                                        combined.ccf.CONNECTORCOMPANYFILEID != connectorCompanyFileId) &&
                                       (combined.cft.LAYOUTTYPE == "F" ||
                                        combined.ccf.EMS_CIMP_LAYOUTS.Any(ecl => ecl.ISACTIVE == "Y")));
+            }
+            return false;
         }
 
         public async Task<List<CustomImportLayoutHistoryDTO>> GetCustomImportLayoutHistory(int connectorCompanyFileId, int companyId)

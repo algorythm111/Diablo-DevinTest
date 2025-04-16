@@ -304,9 +304,9 @@
                 }
 
                 // Validate File Name Template Format
-                if (!this.validateFileNameTemplate()) {
-                    errorMessages.push('File Name Template must include a name and an extension');
-                }
+                if (this.fileNameTemplate && !this.validateFileNameTemplate()) {
+                        errorMessages.push('File Name Template must include a name with an extension');
+                  }
             }
 
             // Validate mapping fields are unique
