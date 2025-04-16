@@ -1423,6 +1423,7 @@
     <Compile Include="Repositories\FairValueOverrideRepository.cs" />
     <Compile Include="Repositories\ServicePeriodOverrideRepository.cs" />
     <Compile Include="Repositories\TerminationRepository.cs" />
+    <Compile Include="Repositories\TransactionAttributeRepository.cs" />
     <Compile Include="Termination\EMS_TERM_RULE_ACT_SETTING.cs" />
     <Compile Include="Termination\EMS_TERM_RULE_PRORATION.cs" />
     <Compile Include="Termination\EMS_TERM_RULE_PRORATION_LINEAR.cs" />
@@ -1430,6 +1431,10 @@
     <Compile Include="Termination\EMS_TERM_RULE.cs" />
     <Compile Include="Termination\EMS_TERM_RULE_AWARDTYPE.cs" />
     <Compile Include="Termination\EMS_TERM_RULE_PLAN.cs" />
+    <Compile Include="TransactionAttribute\Configuration\EmsTransactionAttributeConfiguration.cs" />
+    <Compile Include="TransactionAttribute\Configuration\EmsTransactionAttributeDataTypeConfiguration.cs" />
+    <Compile Include="TransactionAttribute\EMS_TRANSACTION_ATTRIBUTE.cs" />
+    <Compile Include="TransactionAttribute\EMS_TRANSACTION_ATTRIBUTE_DATATYPE.cs" />
     <Compile Include="Users\Configurations\EMS_GLOBAL_CACHE_Configuration.cs" />
     <Compile Include="Reports\Logi\Configurations\LOGI_EMS_REPORT_SUBCATEGORY_Configuration.cs" />
     <Compile Include="Reports\Logi\Configurations\LOGI_EMS_REPORT_CATEGORY_Configuration.cs" />

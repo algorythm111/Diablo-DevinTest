@@ -119,6 +119,7 @@ namespace EM.Tests
         public IRestrictionRepository RestrictionRepository => _scope.ServiceProvider.GetService<IRestrictionRepository>();
         public IGrantAttributeService GrantAttributeService => _scope.ServiceProvider.GetService<IGrantAttributeService>();
         public IGrantAttributeMappingRepository GrantAttributeMappingRepository => _scope.ServiceProvider.GetService<IGrantAttributeMappingRepository>();
+        public ITransactionAttributeService TransactionAttributeService => _scope.ServiceProvider.GetService<ITransactionAttributeService>();
 
         public ICurrencyRatesProvider CurrencyRatesProvider => _scope.ServiceProvider.GetService<ICurrencyRatesProvider>();
         public ILegacyRepository LegacyRepository => _scope.ServiceProvider.GetService<ILegacyRepository>();
@@ -300,6 +301,7 @@ namespace EM.Tests
             collection.AddScoped<IReportRestrictionRepository, ReportRestrictionRepository>();
             collection.AddScoped<IRestrictionRepository, RestrictionRepository>();
             collection.AddScoped<IGrantAttributeRepository, GrantAttributeRepository>();
+            collection.AddScoped<ITransactionAttributeRepository, TransactionAttributeRepository>();
             collection.AddScoped<IMergeService, MergeService>();
             collection.AddScoped<INotificationService, NotificationService>();
             collection.AddScoped<ISessionInfoRepository, SessionInfoRepository>();
@@ -521,6 +523,7 @@ namespace EM.Tests
             collection.AddScoped<IRestrictionService, RestrictionService>();
             collection.AddScoped<IGrantAttributeService, GrantAttributeService>();
             collection.AddScoped<IGrantAttributeMappingRepository, GrantAttributeMappingRepository>();
+            collection.AddScoped<ITransactionAttributeService, TransactionAttributeService>();
 
             // Xignite
             collection.AddScoped<IXignite, Xignite>();
