@@ -35,10 +35,16 @@
             vm.utilitiesMainService.isInitialized.intialized = false;
             var getTransactionItems = taxItemsSvc.getTaxItemTransactions();
             var getTaxItemsList = taxItemsSvc.getTaxItems();
-
             $q.all([getTransactionItems, getTaxItemsList]).then(function (results) {
+                if (!taxItemsSvc.enableRetirementEligibilityRule) {
+                    const excludeTypes = ["RSAREDate", "RSAREVestWDef", "RSAREVestWRel"];
+                    vm.transactions = results[0].data.filter(x => !excludeTypes.includes(x.transactionTypeCode));
+                }   
+                else {
+                    vm.transactions = results[0].data;
+                }
                 vm.utilitiesMainService.isInitialized.intialized = true;
-                vm.transactions = results[0].data;
+                
                 vm.transactionItemsForCurrentTransaction = vm.updateCurrentCheckListModel(results[0].data[0].taxItems);
                 vm.allTaxItems = results[1].data;
                 vm.updateSelectAll();
