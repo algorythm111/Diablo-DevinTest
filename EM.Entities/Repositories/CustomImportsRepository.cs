@@ -118,10 +118,13 @@ namespace EM.Entities.Repositories
                         existingLayout.ISACTIVE = "N";
                     }
 
-                    var dublicatedFileNameTemplate = await ValidateConnectorCompanyFileName(customImportLayout.FileNameTemplate, customImportLayout.ConnectorCompanyFileId, companyId);
-                    if (dublicatedFileNameTemplate)
-                    {
-                        return ResultErrorFactory.GetErrorResult("The same file name template is already assigned to a different file type");
+                    if(customImportLayout.FileNameTemplate !=null)
+                    { 
+                        var dublicatedFileNameTemplate = await ValidateConnectorCompanyFileName(customImportLayout.FileNameTemplate, customImportLayout.ConnectorCompanyFileId, companyId);
+                        if (dublicatedFileNameTemplate)
+                        {
+                            return ResultErrorFactory.GetErrorResult("The same file name template is already assigned to a different file type");
+                        }
                     }
 
                     var layout = new EMS_CIMP_LAYOUT
@@ -464,12 +467,14 @@ namespace EM.Entities.Repositories
                     return ResultErrorFactory.GetErrorResult("File type not found");
                 }
 
-                var hasDublicates = await ValidateConnectorCompanyFileName(fileNameTemplate, connectorCompanyFile.CONNECTORCOMPANYFILEID, companyId);
-
-                if (hasDublicates)
+                if (fileNameTemplate != null)
                 {
-                    return ResultErrorFactory.GetErrorResult("The same file name template is already assigned to a different file type");
-                }
+                    var hasDublicates = await ValidateConnectorCompanyFileName(fileNameTemplate, connectorCompanyFile.CONNECTORCOMPANYFILEID, companyId);
+                    if (hasDublicates)
+                    {
+                        return ResultErrorFactory.GetErrorResult("The same file name template is already assigned to a different file type");
+                    }
+                }                
 
                 connectorCompanyFile.FILENAME = fileNameTemplate;
                 result.RecordsChanged = await context.SaveChangesAsync();
