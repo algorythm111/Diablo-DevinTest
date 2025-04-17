@@ -33,6 +33,9 @@ namespace EM.Entities.Helpers
                 if (code.Trim() == "LongSharesSale") return TransactionType.LongSharesSale;
                 if (code.Trim() == "PIU Repurchase") return TransactionType.PIURepurchase;
                 if (code.Trim() == "VR83b") return TransactionType.VR83b;
+                if (code.Trim() == "RSAREDate") return TransactionType.RSAREDate;
+                if (code.Trim() == "RSAREVestWRel") return TransactionType.RSAREVestWRel;
+                if (code.Trim() == "RSAREVestWDef") return TransactionType.RSAREVestWDef;
             }
             else
             {
@@ -56,6 +59,9 @@ namespace EM.Entities.Helpers
                 if (code.Trim() == "Long Share Sales") return TransactionType.LongSharesSale;
                 if (code.Trim() == "PIU Repurchase") return TransactionType.PIURepurchase;
                 if (code.Trim() == "Vest with Release after 83b") return TransactionType.VR83b;
+                if (code.Trim() == "RSA - Retirement Eligibility Date") return TransactionType.RSAREDate;
+                if (code.Trim() == "RSA - Vest w/Release after Retirement Eligibility Date") return TransactionType.RSAREVestWRel;
+                if (code.Trim() == "RSA - Vest w/Deferral after Retirement Eligibility Date") return TransactionType.RSAREVestWDef;
             }
 
             throw new ArgumentException("Cannot translate " + code + " to a TaxEventType enum");
