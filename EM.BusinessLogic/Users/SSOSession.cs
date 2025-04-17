@@ -165,6 +165,7 @@ namespace EM.BusinessLogic.Users
 
             // retrieve the single assertion
             SAMLAssertion samlAssertion = null;
+            XmlElement signedAssertionElement= null;
             if (samlResponse.GetEncryptedAssertions().Count == 1)
             {
                 var encryptedAssertion = samlResponse.GetEncryptedAssertions().First();
@@ -183,13 +184,14 @@ namespace EM.BusinessLogic.Users
 
                 samlAssertion = encryptedAssertion.Decrypt(x509Certificate,
                     new EncryptionMethod(EncryptedXml.XmlEncTripleDESUrl));
+                signedAssertionElement = encryptedAssertion.ToXml();
                 _userRepository.LogSsoUpdate(ssoLogId, AssertionEncrypted: true, CertificateResponse: Provider.CertificateString);
 
 
             }
             else if (samlResponse.GetSignedAssertions().Count == 1)
             {
-                var signedAssertionElement = samlResponse.GetSignedAssertions().First();
+                signedAssertionElement = samlResponse.GetSignedAssertions().First();
                 samlAssertion = new SAMLAssertion(signedAssertionElement);
             }
             else if (samlResponse.GetAssertions().Count == 1)
@@ -206,7 +208,6 @@ namespace EM.BusinessLogic.Users
             if (SAMLAssertionSignature.IsSigned(samlAssertion.ToXml()))
             {
                 _userRepository.LogSsoUpdate(ssoLogId, AssertionSigned: true);
-                var signedAssertionElement = samlAssertion.ToXml();
                 samlAssertionIssuer = samlAssertion.Issuer.NameIdentifier;
                 samlAssertionIssuerInstant = samlAssertion.IssueInstant;
 
@@ -240,23 +241,13 @@ namespace EM.BusinessLogic.Users
                     // custom code just for BAML which will verify Assertion. If the assertion verfiied does not match the signature on the
                     // saml and the certificate in the SAML then we fail the authentication and send an assertion signature failed response
                     var environment = _schemaPropertiesRepository.GetDbaEnvironment();
-                    
-                    // within BAML environment
-                    if (environment.Equals("BAML"))
-                    {
-                        //check baml provider
-                        var isBamlProvider = Provider.CompanyId ==  664627;
-                        
-                        //check only for BAML provider
-                        if (!samlAssertionVerified && isBamlProvider)
-                        {
-                            _userRepository.LogSsoUpdate(ssoLogId, AssertionVerified: false, CertificateAssertion: Provider.CertificateString);
-                            Log.Warning("Certificate Assertion: {Provider_CertificateString}. Cannot verify assertion signature for the {provider}", Provider.CertificateString, Provider.Issuer);
-                            return SSOSignInResult.ASSERTION_SIGNATURE_FAILED;
-                        }
-                    }
 
-                    Log.Warning("Assertion verification failed. Authentication allowed after assertion verification failed for the  SSO provider {provider}", Provider.Issuer);
+                    if (!samlAssertionVerified)
+                    {
+                        _userRepository.LogSsoUpdate(ssoLogId, AssertionVerified: false, CertificateAssertion: Provider.CertificateString);
+                        Log.Warning("Certificate Assertion: {Provider_CertificateString}. Cannot verify assertion signature for the {provider}", Provider.CertificateString, Provider.Issuer);
+                        return SSOSignInResult.ASSERTION_SIGNATURE_FAILED;
+                    }
                     _userRepository.LogSsoUpdate(ssoLogId,  AssertionVerified: samlAssertionVerified, CertificateAssertion: Provider.CertificateString);
 
                 }
