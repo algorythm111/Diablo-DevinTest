@@ -180,11 +180,9 @@ namespace EM.BusinessLogic.Users
                 {
                     x509Certificate.Import(privateCert.PrivateKey, privateCert.PrivateKeyPassword, X509KeyStorageFlags.DefaultKeySet);
                 }
-
-
-                samlAssertion = encryptedAssertion.Decrypt(x509Certificate,
-                    new EncryptionMethod(EncryptedXml.XmlEncTripleDESUrl));
+                
                 signedAssertionElement = encryptedAssertion.DecryptToXml(x509Certificate,new EncryptionMethod(EncryptedXml.XmlEncTripleDESUrl));
+                samlAssertion = new SAMLAssertion(signedAssertionElement);
                 _userRepository.LogSsoUpdate(ssoLogId, AssertionEncrypted: true, CertificateResponse: Provider.CertificateString);
 
 
