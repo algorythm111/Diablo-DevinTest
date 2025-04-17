@@ -98,7 +98,7 @@ namespace EM.Entities.Helpers
                 if (code == TransactionType.RSUREDate) return "RSUREDate";
                 if (code == TransactionType.RSUREVestWRel) return "RSUREVestWRel";
                 if (code == TransactionType.RSUREVestWDef) return "RSUREVestWDef";
-                if (code == TransactionType.RSAREDate) return RSAREVestWDef.Key;
+                if (code == TransactionType.RSAREDate) return RSAREDate.Key;
                 if (code == TransactionType.RSAREVestWRel) return RSAREVestWRel.Key;
                 if (code == TransactionType.RSAREVestWDef) return RSAREVestWDef.Key;
                 if (code == TransactionType.LongSharesSale) return "LongSharesSale";
