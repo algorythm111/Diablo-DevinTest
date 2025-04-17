@@ -432,7 +432,7 @@ namespace EM.Services.Controllers
         }
 
         [HttpGet]
-        [Route("esppng/transfers")]
+        [Route("espp/transfers")]
         [ResponseType(typeof(MetaData<List<TransferJobDTO>>))]
         [Trace]
         public HttpResponseMessage GetEsppNGTransfers(int pageSize, int page)
@@ -445,7 +445,7 @@ namespace EM.Services.Controllers
         }
 
         [HttpPost]
-        [Route("esppng/scheduleEsppPurchaseExport")]
+        [Route("espp/scheduleEsppPurchaseExport")]
         [ResponseType(typeof(ISaveResult))]
         [Trace]
         public async Task<HttpResponseMessage> ScheduleEsppPurchaseExport(int? connectorCompanyFileId, DateTime? asOfDate, string exportType, DateTime? purchaseDate, string ticker, CancellationToken cancellationToken)
@@ -520,7 +520,7 @@ namespace EM.Services.Controllers
 
 
         [HttpPost]
-        [Route("esppng/scheduleEsppPurchaseCorrectionExport")]
+        [Route("espp/scheduleEsppPurchaseCorrectionExport")]
         [ResponseType(typeof(ISaveResult))]
         [Trace]
         public async Task<HttpResponseMessage> ScheduleEsppPurchaseCorrectionExport(DateTime? asOfDate, string exportType, DateTime? purchaseDate, string ticker, CancellationToken cancellationToken)
@@ -554,7 +554,7 @@ namespace EM.Services.Controllers
                     return CreateResponseFromResult(errorResult);
                 }
 
-                var connectorCompanyFileID = await _connectorRepository.GetEsppNGConnectorCompanyFiles(SessionVars.CompanyID, connector.ConnectorId, "ESPPPurchaseCorrection", cancellationToken);
+                var connectorCompanyFileID = await _connectorRepository.GetConnectorCompanyFiles(SessionVars.CompanyID, connector.ConnectorId, "ESPPPurchaseCorrection", cancellationToken);
                 var result = await _connectorRepository.ScheduleEsppPurchaseExport(connectorCompanyFileID.FirstOrDefault().ConnectorCompanyFileId, connector.ConnectorId, SessionVars.CompanyID, exportCode, SessionVars.UserID, asOfDate.Value, purchaseDate.Value, ticker, cancellationToken);
 
 
@@ -570,13 +570,13 @@ namespace EM.Services.Controllers
         }
 
         [HttpGet]
-        [Route("esppng/connectorCompanyFiles")]
+        [Route("espp/connectorCompanyFiles")]
         [ResponseType(typeof(List<ConnectorCompanyFile>))]
         [Trace]
         public async Task<HttpResponseMessage> GetEsppNGConnectorCompanyFiles(CancellationToken cancellationToken)
         {
             var connector = _connectorRepository.GetConnectorCompanyProfile(SessionVars.CompanyID, ConnectorType.Broker, ConnectorInterfaceType.BDBI);
-            var companyFiles = await _connectorRepository.GetEsppNGConnectorCompanyFiles(SessionVars.CompanyID, connector.ConnectorId, "ESPPPurchase", cancellationToken);
+            var companyFiles = await _connectorRepository.GetConnectorCompanyFiles(SessionVars.CompanyID, connector.ConnectorId, "ESPPPurchase", cancellationToken);
             var dtos = Mapper.Map<List<ConnectorCompanyFileDTO>>(companyFiles);
             return Request.CreateResponseMessage(dtos);
         }

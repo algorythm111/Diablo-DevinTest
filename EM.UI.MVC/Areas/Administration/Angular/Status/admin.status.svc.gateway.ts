@@ -378,23 +378,23 @@
 
         // ESPP NextGen
 
-        me.getEsppNGConnectorCompanyFiles = function () {
-            var connectorResource = gatewaySvc.createResourceWithParams('/em/api/connector/esppng/connectorCompanyFiles');
+        me.getEsppConnectorCompanyFiles = function () {
+            var connectorResource = gatewaySvc.createResourceWithParams('/em/api/connector/espp/connectorCompanyFiles');
             return connectorResource.query().$promise;
         };
 
-        me.getEsppNGTransfers = function (pageSize, pageNum) {
-            var esppResource = gatewaySvc.createResourceWithParams('/em/api/connector/esppng/transfers', { pageSize: pageSize, page: pageNum });
+        me.getEsppTransfers = function (pageSize, pageNum) {
+            var esppResource = gatewaySvc.createResourceWithParams('/em/api/connector/espp/transfers', { pageSize: pageSize, page: pageNum });
             return esppResource.query().$promise;
         };
 
-        me.esppNGIntegrationScheduleExport = function (connectorCompanyFileId, asOfDate, exportType, purchaseDate, ticker) {
-            var esppResource = gatewaySvc.createResourceWithParams('/em/api/connector/esppng/scheduleEsppPurchaseExport', { connectorCompanyFileId, asOfDate, exportType, purchaseDate, ticker });
+        me.esppIntegrationScheduleExport = function (connectorCompanyFileId, asOfDate, exportType, purchaseDate, ticker) {
+            var esppResource = gatewaySvc.createResourceWithParams('/em/api/connector/espp/scheduleEsppPurchaseExport', { connectorCompanyFileId, asOfDate, exportType, purchaseDate, ticker });
             return esppResource.set().$promise;
         };
 
-        me.esppNGIntegrationScheduleCorrectionExport = function (asOfDate, exportType, purchaseDate, ticker) {
-            var esppResource = gatewaySvc.createResourceWithParams('/em/api/connector/esppng/scheduleEsppPurchaseCorrectionExport', { asOfDate, exportType, purchaseDate, ticker });
+        me.esppIntegrationScheduleCorrectionExport = function (asOfDate, exportType, purchaseDate, ticker) {
+            var esppResource = gatewaySvc.createResourceWithParams('/em/api/connector/espp/scheduleEsppPurchaseCorrectionExport', { asOfDate, exportType, purchaseDate, ticker });
             return esppResource.set().$promise;
         };
 

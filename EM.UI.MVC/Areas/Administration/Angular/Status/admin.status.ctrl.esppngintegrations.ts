@@ -75,7 +75,7 @@
         vm.dataPager = function (pageSize, pageNum) {
             var deferredValue = $q.defer();
             var promises = {
-                transfers: vm.gateway.getEsppNGTransfers(pageSize, pageNum)
+                transfers: vm.gateway.getEsppTransfers(pageSize, pageNum)
             };
 
             $q.all(promises).then(function (results) {
@@ -155,7 +155,7 @@
                 var includeCorrection = result.includeCorrection;
 
                 if (!includeCorrection) {
-                    var exportPromise = vm.gateway.esppNGIntegrationScheduleExport(selectedFileType.connectorCompanyFileId, asOfDate, exportType, purchaseDate, ticker);
+                    var exportPromise = vm.gateway.esppIntegrationScheduleExport(selectedFileType.connectorCompanyFileId, asOfDate, exportType, purchaseDate, ticker);
 
                     exportPromise.then(function (result) {
                         uiAlertsService.success('Successfully Scheduled ESPP Purchase export. Please, refresh the page to update the list.');
@@ -166,7 +166,7 @@
                         });
                 }
                 else {
-                    var exportCorrectionPromise = vm.gateway.esppNGIntegrationScheduleCorrectionExport(asOfDate, exportType, purchaseDate, ticker);
+                    var exportCorrectionPromise = vm.gateway.esppIntegrationScheduleCorrectionExport(asOfDate, exportType, purchaseDate, ticker);
                     exportCorrectionPromise.then(function (result) {
                         uiAlertsService.success('Successfully Scheduled ESPP Purchase Correction export. Please, refresh the page to update the list.');
                     })
