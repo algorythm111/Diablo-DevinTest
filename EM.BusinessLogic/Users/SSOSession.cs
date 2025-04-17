@@ -99,7 +99,6 @@ namespace EM.BusinessLogic.Users
                 _userRepository.LogSsoUpdate(ssoLogId, ResponseSigned: false);
                 return SSOSignInResult.NEITHER_SAML_RESPONSE_NOR_ASSERTION_SIGNED;
             }
-            _userRepository.LogSsoUpdate(ssoLogId, ResponseSigned: true);
 
             // verify we have a name identifier
             var samlResponseIssuer = samlResponse.Issuer.NameIdentifier;
@@ -117,6 +116,7 @@ namespace EM.BusinessLogic.Users
             var x509Certificate = new X509Certificate2();
             if (SAMLMessageSignature.IsSigned(samlResponseXml))
             {
+                _userRepository.LogSsoUpdate(ssoLogId, ResponseSigned: true);
 
                 // load the certificate
                 try
@@ -180,7 +180,6 @@ namespace EM.BusinessLogic.Users
                 {
                     x509Certificate.Import(privateCert.PrivateKey, privateCert.PrivateKeyPassword, X509KeyStorageFlags.DefaultKeySet);
                 }
-                
                 signedAssertionElement = encryptedAssertion.DecryptToXml(x509Certificate,new EncryptionMethod(EncryptedXml.XmlEncTripleDESUrl));
                 samlAssertion = new SAMLAssertion(signedAssertionElement);
                 _userRepository.LogSsoUpdate(ssoLogId, AssertionEncrypted: true, CertificateResponse: Provider.CertificateString);
@@ -203,7 +202,7 @@ namespace EM.BusinessLogic.Users
             // if its signed, switch over to the assertion issuer and verify it
             string samlAssertionIssuer = "";
             DateTime samlAssertionIssuerInstant = DateTime.MinValue;
-            if (SAMLAssertionSignature.IsSigned(signedAssertionElement))
+            if (signedAssertionElement!=null && SAMLAssertionSignature.IsSigned(signedAssertionElement))
             {
                 _userRepository.LogSsoUpdate(ssoLogId, AssertionSigned: true);
                 samlAssertionIssuer = samlAssertion.Issuer.NameIdentifier;
