@@ -237,10 +237,6 @@ namespace EM.BusinessLogic.Users
                 {
 
                     var samlAssertionVerified = SAMLAssertionSignature.Verify(signedAssertionElement, x509Certificate);
-                    
-                    // custom code just for BAML which will verify Assertion. If the assertion verfiied does not match the signature on the
-                    // saml and the certificate in the SAML then we fail the authentication and send an assertion signature failed response
-                    var environment = _schemaPropertiesRepository.GetDbaEnvironment();
 
                     if (!samlAssertionVerified)
                     {
