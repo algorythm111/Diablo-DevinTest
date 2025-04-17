@@ -202,7 +202,7 @@ namespace EM.Entities.Repositories
                     return ResultErrorFactory.GetErrorResult("Termination rule must be associated with a plan.");
                 }
 
-                await context.SaveChangesAsync(ct);
+                var recordsChanged = await context.SaveChangesAsync(ct);
 
                 try
                 {
@@ -213,7 +213,7 @@ namespace EM.Entities.Repositories
                         await UpdateProrationSettingsAsync(model.ProrationSettings, entity.TERMRULEID, userId, ct);
                     }
 
-                    var recordsChanged = await context.SaveChangesAsync(ct);
+                    recordsChanged += await context.SaveChangesAsync(ct);
                     tr.Commit();
 
                     return new SaveResult(recordsChanged, (int)entity.TERMRULEID);
