@@ -3,14 +3,15 @@ using EM.BusinessLogic.Interfaces.Translators;
 using EM.BusinessLogic.Transactions.Enums;
 using System;
 using Datadog.Trace.Annotations;
+using System.Collections.Generic;
 
 namespace EM.Entities.Helpers
 {
     public class TransactionEnumTranslator : ITransactionEnumTranslator
     {
-        public const string RSAREDateDesc = "RSA - Retirement Eligibility Date";
-        public const string RSAREVestWRelDesc = "RSA - Vest w/Release after Retirement Eligibility Date";
-        public const string RSAREVestWDefDesc = "RSA - Vest w/Deferral after Retirement Eligibility Date";
+        private readonly KeyValuePair<string, string> RSAREDate = new KeyValuePair<string, string>("RSAREDate", "RSA - Retirement Eligibility Date");
+        private readonly KeyValuePair<string, string> RSAREVestWRel = new KeyValuePair<string, string>("RSAREVestWRel", "RSA - Vest w/Release after Retirement Eligibility Date");
+        private readonly KeyValuePair<string, string> RSAREVestWDef = new KeyValuePair<string, string>("RSAREVestWDef", "RSA - Vest w/Deferral after Retirement Eligibility Date");
 
         [Trace]
         public TransactionType TranslateTransactionType(string code, bool useOracleCode = false)
@@ -34,12 +35,12 @@ namespace EM.Entities.Helpers
                 if (code.Trim() == "RSUREDate") return TransactionType.RSUREDate;
                 if (code.Trim() == "RSUREVestWRel") return TransactionType.RSUREVestWRel;
                 if (code.Trim() == "RSUREVestWDef") return TransactionType.RSUREVestWDef;
+                if (code.Equals(RSAREDate.Key, StringComparison.OrdinalIgnoreCase)) return TransactionType.RSAREDate;
+                if (code.Equals(RSAREVestWRel.Key, StringComparison.OrdinalIgnoreCase)) return TransactionType.RSAREVestWRel;
+                if (code.Equals(RSAREVestWDef.Key, StringComparison.OrdinalIgnoreCase)) return TransactionType.RSAREVestWDef;
                 if (code.Trim() == "LongSharesSale") return TransactionType.LongSharesSale;
                 if (code.Trim() == "PIU Repurchase") return TransactionType.PIURepurchase;
                 if (code.Trim() == "VR83b") return TransactionType.VR83b;
-                if (code.Trim() == "RSAREDate") return TransactionType.RSAREDate;
-                if (code.Trim() == "RSAREVestWRel") return TransactionType.RSAREVestWRel;
-                if (code.Trim() == "RSAREVestWDef") return TransactionType.RSAREVestWDef;
             }
             else
             {
@@ -60,12 +61,12 @@ namespace EM.Entities.Helpers
                 if (code.Trim() == "RSU/ DSU -  Retirement Eligibility Date") return TransactionType.RSUREDate;
                 if (code.Trim() == "RSU/ DSU - Vest w/Release after Retirement Eligibility Date") return TransactionType.RSUREVestWRel;
                 if (code.Trim() == "RSU/ DSU - Vest w/Deferral after Retirement Eligibility Date") return TransactionType.RSUREVestWDef;
+                if (code.Equals(RSAREDate.Value, StringComparison.OrdinalIgnoreCase)) return TransactionType.RSAREDate;
+                if (code.Equals(RSAREVestWRel.Value, StringComparison.OrdinalIgnoreCase)) return TransactionType.RSAREVestWRel;
+                if (code.Equals(RSAREVestWDef.Value, StringComparison.OrdinalIgnoreCase)) return TransactionType.RSAREVestWDef;
                 if (code.Trim() == "Long Share Sales") return TransactionType.LongSharesSale;
                 if (code.Trim() == "PIU Repurchase") return TransactionType.PIURepurchase;
                 if (code.Trim() == "Vest with Release after 83b") return TransactionType.VR83b;
-                if (code.Trim() == RSAREDateDesc) return TransactionType.RSAREDate;
-                if (code.Trim() == RSAREVestWRelDesc) return TransactionType.RSAREVestWRel;
-                if (code.Trim() == RSAREVestWDefDesc) return TransactionType.RSAREVestWDef;
             }
 
             throw new ArgumentException("Cannot translate " + code + " to a TaxEventType enum");
@@ -97,12 +98,12 @@ namespace EM.Entities.Helpers
                 if (code == TransactionType.RSUREDate) return "RSUREDate";
                 if (code == TransactionType.RSUREVestWRel) return "RSUREVestWRel";
                 if (code == TransactionType.RSUREVestWDef) return "RSUREVestWDef";
+                if (code == TransactionType.RSAREDate) return RSAREDate.Key;
+                if (code == TransactionType.RSAREVestWRel) return RSAREVestWRel.Key;
+                if (code == TransactionType.RSAREVestWDef) return RSAREVestWDef.Key;
                 if (code == TransactionType.LongSharesSale) return "LongSharesSale";
                 if (code == TransactionType.PIURepurchase) return "PIU Repurchase";
-                if (code == TransactionType.VR83b) return "VR83b"; 
-                if (code == TransactionType.RSAREDate) return "RSAREDate";
-                if (code == TransactionType.RSAREVestWRel) return "RSAREVestWRel";
-                if (code == TransactionType.RSAREVestWDef) return "RSAREVestWDef";
+                if (code == TransactionType.VR83b) return "VR83b";
             }
             else
             {
@@ -123,12 +124,12 @@ namespace EM.Entities.Helpers
                 if (code == TransactionType.RSUREDate) return "RSU/ DSU -  Retirement Eligibility Date";
                 if (code == TransactionType.RSUREVestWRel) return "RSU/ DSU - Vest w/Release after Retirement Eligibility Date";
                 if (code == TransactionType.RSUREVestWDef) return "RSU/ DSU - Vest w/Deferral after Retirement Eligibility Date";
+                if (code == TransactionType.RSAREDate) return RSAREDate.Value;
+                if (code == TransactionType.RSAREVestWRel) return RSAREVestWRel.Value;
+                if (code == TransactionType.RSAREVestWDef) return RSAREVestWDef.Value;
                 if (code == TransactionType.LongSharesSale) return "Long Share Sales";
                 if (code == TransactionType.PIURepurchase) return "PIU Repurchase";
                 if (code == TransactionType.VR83b) return "Vest with Release after 83b";
-                if (code == TransactionType.RSAREDate) return RSAREDateDesc;
-                if (code == TransactionType.RSAREVestWRel) return RSAREVestWRelDesc;
-                if (code == TransactionType.RSAREVestWDef) return RSAREVestWDefDesc;
             }
 
             throw new ArgumentException("Unsupported value for " + code);

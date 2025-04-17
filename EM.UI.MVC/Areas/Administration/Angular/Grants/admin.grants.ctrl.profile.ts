@@ -102,7 +102,8 @@
             taxEvents: [
                 "Normal Vesting w/ Release", "Deferred Release",
                 "Vest with Release after 83b",
-                "RSU/ DSU - Vest w/Release after Retirement Eligibility Date"
+                "RSU/ DSU - Vest w/Release after Retirement Eligibility Date",
+                "RSA - Vest w/Release after Retirement Eligibility Date"
             ],
             electionMethods: ["Hold All", "Sell All", "Sell to Cover", "Withhold to Cover"],
             taxPaymentMethods: [],
@@ -147,7 +148,10 @@
             taxEvents: ["Vesting w/ Deferral",
                 "RSA, PSS, RSP 83(b) Election",
                 "RSU/ DSU -  Retirement Eligibility Date",
-                "RSU/ DSU - Vest w/Deferral after Retirement Eligibility Date"],
+                "RSU/ DSU - Vest w/Deferral after Retirement Eligibility Date",
+                "RSA - Retirement Eligibility Date",
+                "RSA - Vest w/Deferral after Retirement Eligibility Date"
+            ],
             electionMethods: ["Hold All"],  //see if "" will allow to select empty and get it changed from WHTC to blank
             taxPaymentMethods: [],
             shareElections: [],

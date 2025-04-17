@@ -16,6 +16,7 @@
         vm.transactionType = "";
         vm.sharePrecision = $localStorage.userProfileLocal.sharePrecision;
         vm.isDocumentManagementEnabled = $localStorage.userProfileLocal.accessibleMenus.indexOf('ADMINISTRATION.DOCUMENTMANAGEMENT') > -1;
+        vm.enableRetirementEligibilityRule = $localStorage.userProfileLocal.enableRetirementEligibilityRule;
         vm.shareMin = Number.isInteger(vm.sharePrecision) ? Math.pow(10, vm.sharePrecision * -1) : 1;
         vm.formatShareNumber = function () {
             return 'formatNumberLocale:' + vm.sharePrecision;
