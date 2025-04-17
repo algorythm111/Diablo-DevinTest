@@ -30,6 +30,7 @@ using EM.Services.Mappings.FromDTO.Reports;
 using EM.Services.Mappings.FromDTO.Securities;
 using EM.Services.Mappings.FromDTO.Taxes;
 using EM.Services.Mappings.FromDTO.Termination;
+using EM.Services.Mappings.FromDTO.TransactionAttribute;
 using EM.Services.Mappings.FromDTO.Transactions;
 using EM.Services.Mappings.FromDTO.Users;
 using EM.Services.Mappings.FromDTO.Workflow;
@@ -86,6 +87,7 @@ using EM.Services.Mappings.ToDTO.Securities.Enums;
 using EM.Services.Mappings.ToDTO.Taxes;
 using EM.Services.Mappings.ToDTO.Taxes.Enums;
 using EM.Services.Mappings.ToDTO.Termination;
+using EM.Services.Mappings.ToDTO.TransactionAttribute;
 using EM.Services.Mappings.ToDTO.Transactions;
 using EM.Services.Mappings.ToDTO.Transasctions;
 using EM.Services.Mappings.ToDTO.Transasctions.Enums;
@@ -763,6 +765,9 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromGrantAttributeUpdateDtoProfile());
                 config.AddProfile(new FromGrantAttributeDisplayOrderUpdateDtoProfile());
 
+                // Transaction Attribute
+                config.AddProfile(new FromTransactionAttributeCreateDtoProfile());
+                config.AddProfile(new FromTransactionAttributeDisplayOrderUpdateDtoProfile());
 
 
                 // analytics
@@ -1168,6 +1173,9 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToGrantAttributeNameGetDtoProfile());
                 config.AddProfile(new ToGrantAttributeValuesGetDtoProfile());
 
+                // Transaction Attribute
+                config.AddProfile(new ToTransactionAttributeGetDtoProfile());
+                
                 // Merge
                 config.AddProfile(new ToTagGroupEnumDTOProfile());
 

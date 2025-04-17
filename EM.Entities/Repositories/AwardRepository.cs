@@ -53,7 +53,6 @@ namespace EM.Entities.Repositories
         private readonly ICompanyPlanRuleRepository _companyPlanRuleRepository;
         private readonly IGrantAttributeMappingRepository _grantAttributeMappingRepository;
         private readonly AwardEnumTranslator _awardEnumTranslator;
-        private readonly IGrantDal _grantDal;
         private readonly IFieldLevelRestrictionFilterRepository _fieldLevelRestrictionFilterRepository;
         private static readonly string truths = "Y|N|true|false";
         private Expression<Func<EMS_EQUITYHOLDER, bool>> restrictionPredicate;
@@ -67,7 +66,6 @@ namespace EM.Entities.Repositories
 
         public AwardRepository(
             IOracleContext databaseContext,
-            IGrantDal grantDal,
             IEquityHolderRepository equityHolderRepository,
             IFeatureRepository featureRepository,
             AwardEnumTranslator awardEnumTranslator,
@@ -77,7 +75,6 @@ namespace EM.Entities.Repositories
             IGrantNumberRepository grantNumberRepository) : base(databaseContext)
         {
             _equityHolderRepository = equityHolderRepository;
-            _grantDal = grantDal;
             _featureRepository = featureRepository;
             _awardEnumTranslator = awardEnumTranslator;
             _companyPlanRuleRepository = companyPlanRuleRepository;
@@ -7634,6 +7631,7 @@ namespace EM.Entities.Repositories
                 award.GrantActionDate = entity.GrantActionDate?.Date;
                 award.CompanyId = entity.CompanyId.ToInt();
                 award.ShareBalance = entity.ShareBalance;
+                award.VestedUnreleased = entity.SharesVested - entity.SharesReleased - entity.CancelledShares;
                 award.CancelledShares = entity.CancelledShares - entity.TransferOut;
                 award.LinkedCancelledGrantId = entity.LinkedCancelledGrantId?.ToInt();
                 award.LinkedReGrantId = entity.LinkedRegrantId?.ToInt();

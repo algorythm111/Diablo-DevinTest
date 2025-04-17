@@ -72,6 +72,7 @@ namespace EM.BusinessLogic.Awards
         string LinkedCancelledGrant { get; set; }
         string LinkedRegrant { get; set; }
         decimal ShareBalance { get; set; }
+        decimal? VestedUnreleased { get; set; }
         decimal? TransferIn { get; set; }
         decimal? TransferOut { get; set; }
         decimal CancelledShares { get; set; }

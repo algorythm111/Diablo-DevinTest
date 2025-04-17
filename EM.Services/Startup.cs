@@ -261,6 +261,8 @@ namespace EM.Services
             collection.AddScoped<IGrantAttributeRepository, GrantAttributeRepository>();
             collection.AddScoped<IGrantAttributeMappingRepository, GrantAttributeMappingRepository>();
 
+            collection.AddScoped<ITransactionAttributeRepository, TransactionAttributeRepository>();
+
             //Bulk Accounting Update
             collection.AddScoped<IBulkAccountingUpdateRepository, BulkAccountingUpdateRepository>();
             collection.AddScoped<IGrantCancellationRepository, GrantCancellationRepository>();
@@ -426,6 +428,7 @@ namespace EM.Services
             collection.AddScoped<IEquityHolderAttributeService, EquityHolderAttributeService>();
             collection.AddScoped<IEquityHolderAttributeMappingService, EquityHolderAttributeMappingService>();
             collection.AddScoped<IGrantAttributeService, GrantAttributeService>();
+            collection.AddScoped<ITransactionAttributeService, TransactionAttributeService>();
             collection.AddScoped<IBulkAccountingUpdateService, BulkAccountingUpdateService>();
 
             collection.AddScoped<IReportRestrictionService, ReportRestrictionService>();

@@ -50,6 +50,5 @@ namespace EM.BusinessLogic.Transactions.Enums
         RSAREVestWRel,
         [Description("RSA - Vest w/Deferral after Retirement Eligibility Date")]
         RSAREVestWDef
-
     }
 }
