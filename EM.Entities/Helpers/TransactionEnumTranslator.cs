@@ -8,6 +8,10 @@ namespace EM.Entities.Helpers
 {
     public class TransactionEnumTranslator : ITransactionEnumTranslator
     {
+        public const string RSAREDateDesc = "RSA - Retirement Eligibility Date";
+        public const string RSAREVestWRelDesc = "RSA - Vest w/Release after Retirement Eligibility Date";
+        public const string RSAREVestWDefDesc = "RSA - Vest w/Deferral after Retirement Eligibility Date";
+
         [Trace]
         public TransactionType TranslateTransactionType(string code, bool useOracleCode = false)
         {
@@ -59,9 +63,9 @@ namespace EM.Entities.Helpers
                 if (code.Trim() == "Long Share Sales") return TransactionType.LongSharesSale;
                 if (code.Trim() == "PIU Repurchase") return TransactionType.PIURepurchase;
                 if (code.Trim() == "Vest with Release after 83b") return TransactionType.VR83b;
-                if (code.Trim() == "RSA - Retirement Eligibility Date") return TransactionType.RSAREDate;
-                if (code.Trim() == "RSA - Vest w/Release after Retirement Eligibility Date") return TransactionType.RSAREVestWRel;
-                if (code.Trim() == "RSA - Vest w/Deferral after Retirement Eligibility Date") return TransactionType.RSAREVestWDef;
+                if (code.Trim() == RSAREDateDesc) return TransactionType.RSAREDate;
+                if (code.Trim() == RSAREVestWRelDesc) return TransactionType.RSAREVestWRel;
+                if (code.Trim() == RSAREVestWDefDesc) return TransactionType.RSAREVestWDef;
             }
 
             throw new ArgumentException("Cannot translate " + code + " to a TaxEventType enum");
@@ -95,7 +99,10 @@ namespace EM.Entities.Helpers
                 if (code == TransactionType.RSUREVestWDef) return "RSUREVestWDef";
                 if (code == TransactionType.LongSharesSale) return "LongSharesSale";
                 if (code == TransactionType.PIURepurchase) return "PIU Repurchase";
-                if (code == TransactionType.VR83b) return "VR83b";
+                if (code == TransactionType.VR83b) return "VR83b"; 
+                if (code == TransactionType.RSAREDate) return "RSAREDate";
+                if (code == TransactionType.RSAREVestWRel) return "RSAREVestWRel";
+                if (code == TransactionType.RSAREVestWDef) return "RSAREVestWDef";
             }
             else
             {
@@ -119,6 +126,9 @@ namespace EM.Entities.Helpers
                 if (code == TransactionType.LongSharesSale) return "Long Share Sales";
                 if (code == TransactionType.PIURepurchase) return "PIU Repurchase";
                 if (code == TransactionType.VR83b) return "Vest with Release after 83b";
+                if (code == TransactionType.RSAREDate) return RSAREDateDesc;
+                if (code == TransactionType.RSAREVestWRel) return RSAREVestWRelDesc;
+                if (code == TransactionType.RSAREVestWDef) return RSAREVestWDefDesc;
             }
 
             throw new ArgumentException("Unsupported value for " + code);
