@@ -519,7 +519,7 @@ namespace EM.Entities.Repositories
             //get options for user accounts
             var options = new ProcessAwardOptions
             {
-                EventTypes = GetEventTypes(),
+                EventTypes = GetEventTypes(companyId),
                 GrantPackageCodes = GetGrantPackageCodesForRsEvents(companyId)
             };
 
@@ -709,8 +709,9 @@ namespace EM.Entities.Repositories
         /// </summary>
         /// <returns></returns>
         [Trace]
-        private Dictionary<string, string> GetEventTypes()
+        private Dictionary<string, string> GetEventTypes(int companyId)
         {
+            bool retirementEligibilityRuleEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.EnableRetirementEligibilityRule, companyId).Enabled;
             var data = new Dictionary<string, string>
             {
                 {"NV", "Vest with Release"},
@@ -718,15 +719,20 @@ namespace EM.Entities.Repositories
                 {"DR", "Deferred Release"},
                 {"CRSUPayout", "Cash Payout Time Based"},
                 {"83b", "83b"},
-                {"RSAREDate", "RSA – Retirement Eligibility Date"},
-                {"RSAREVestWRel", "RSA – Vest with Release after Retirement Eligibility Date"},
-                {"RSAREVestWDef", "RSA – Vest with Deferral after Retirement Eligibility Date"},
                 {"RSUREDate", "RSU/DSU – Retirement Eligibility Date"},
                 {"RSUREVestWRel", "RSU/DSU – Vest with Release after Retirement Eligibility Date"},
                 {"RSUREVestWDef", "RSU/DSU – Vest with Deferral after Retirement Eligibility Date"},
                 {"DEUVestNotRel", "DEU Vested Not Released"},
                 {"VR83b", "Vest with Release after 83b"}
             };
+
+            // Add RSA retirement eligibility taxation rules if flag is enabled
+            if (retirementEligibilityRuleEnabled)
+                data.AddRange(new Dictionary<string,string> {
+                    { "RSAREDate", "RSA – Retirement Eligibility Date"},
+                    { "RSAREVestWRel", "RSA – Vest with Release after Retirement Eligibility Date"},
+                    { "RSAREVestWDef", "RSA – Vest with Deferral after Retirement Eligibility Date"}
+                });
             return data;
         }
 

@@ -7976,7 +7976,7 @@ namespace EM.Entities.Repositories
                     award.ForfeitureRateOverrides = GetForfeitureOverrides(companyId, awardId.ToInt());
                     award.ExpenseOverrides = GetRSExpenseOverrides(awardId.ToInt());
                     award.ServicePeriodOverrides = GetRSServicePeriodOverrides(awardId.ToInt(), award.IsPerformanceHybridEnabled, perfAward?.IsHybridModel ?? false);
-                    award.AwardProcessingDefaults = GetAwardProcessingDefaults(awardId.ToInt(), entity.PerfAwardTypeCode.ToInt());
+                    award.AwardProcessingDefaults = GetAwardProcessingDefaults(awardId.ToInt(), entity.PerfAwardTypeCode.ToInt(), retirementEligibilityRuleEnabled);
                     award.TerminationOverrides = GetTerminationOverridesForRsAward(companyId, awardId.Value);
                     award.PlanProvisionOverride.TerminationOverrides = GetAwardTerminationSettings(awardId.ToInt(), entity.PlanId.ToInt(), award.AwardType, companyId);
                     award.Cancellations = GetRestrictedAwardCancellationDetails(companyId, awardId.Value);
@@ -9098,7 +9098,7 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private List<AwardProcessingDefault> GetAwardProcessingDefaults(int awardId, int perfAwardType)
+        private List<AwardProcessingDefault> GetAwardProcessingDefaults(int awardId, int perfAwardType, bool retirementEligibilityRuleEnabled = false)
         {
 
             var awardTranslator = new AwardEnumTranslator();
@@ -9120,6 +9120,7 @@ namespace EM.Entities.Repositories
             }
 
             var typeCodes = new[] { "83bElection", "RSTaxAtDeferral", "RSTaxAtRelease" };
+            var retirementEligibilityRuleTypeCodes = new[] { "RSAREDate", "RSAREVestWRel", "RSAREVestWDef" };
 
             var selectDefaultTaxPayments = (from x in context.EMS_AWARDTYPE_TRNXTYPES
                                             join t in context.EMS_TRANSACTION_TYPES on x.TRANSACTIONTYPECODE equals t.TRANSACTIONTYPECODE
@@ -9151,8 +9152,8 @@ namespace EM.Entities.Repositories
                                                 t.TRANSACTIONTYPECODE,
                                                 t.DESCRIPTION,
                                                 paymentMethod
-                                            }).ToList();
-
+                                            })
+                                            .Where(x => !retirementEligibilityRuleTypeCodes.Contains(x.TRANSACTIONTYPECODE) || retirementEligibilityRuleEnabled).ToList();
 
             // get election selection
             var p1 = new OracleParameter("InAwardID", awardId);

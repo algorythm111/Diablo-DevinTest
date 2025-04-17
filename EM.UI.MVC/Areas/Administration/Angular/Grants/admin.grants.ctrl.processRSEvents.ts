@@ -66,7 +66,7 @@
             'deuVestNotRel': "DEUVestNotRel",
             'vR83b': "VR83b"
         }
-        let rsEventMapperReverse = Object.fromEntries(Object.entries(rsEventMapper)
+        const rsEventMapperReverse = Object.fromEntries(Object.entries(rsEventMapper)
             .map(([key, value]) => [value, key])
         );
 
