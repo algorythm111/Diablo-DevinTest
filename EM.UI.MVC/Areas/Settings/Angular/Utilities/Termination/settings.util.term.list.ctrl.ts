@@ -207,13 +207,27 @@
                 });
                 this.$q.all(promises).then(saveResults => {
                     this.uiAlertsService.success(`Successfully deleted ${saveResults.length} termination rule(s).`);
-                    this.refreshAfterDelDirFn();
+                    this.refreshDataSource();//hard reaload
                 }).catch(e => {
                     this.uiAlertsService.danger('Failed to delete some termination rules.');
                 }).finally(() => {
                     this.spinnerStatus.active = false;
                 });
             });
+        };
+        private refreshDataSource = () => {
+            this.spinnerStatus.active = true;
+
+            // Fetch the latest data
+            this.dataSource = this.settingsUtilTermService.getTerminationRulesList()
+                .then(this.normalizeData)
+                .catch(error => {
+                    console.error("Failed to refresh data source:", error);
+                })
+                .finally(() => {
+                    this.spinnerStatus.active = false;
+                   // this.refreshAfterDelDirFn?.(); // Optional UI logic
+                });
         };
     }
 

@@ -84,22 +84,23 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        public async Task<ISaveResult> DeleteQualificationAsync(int terminationRuleId, int qualificationId, int companyId, CancellationToken ct = default)
+        public async Task<ISaveResult> HandleQualificationDeletionAsync(int terminationRuleId, int qualificationId, int companyId, CancellationToken ct = default)
         {
-            var query = context.EMS_TERM_RULE
-                .Where(x => x.TERMRULEID == terminationRuleId && x.COMPANYID == companyId)
-                .SelectMany(x => x.Qualifications);
+            // Delete qualification and check if rule was deleted
+            var (recordsChanged, isRuleDeleted) = await DeleteQualificationAsync(
+                terminationRuleId, companyId, qualificationId, ct
+            );
 
-            if (query.Count() < 2)
+            // Only reorder if the termination rule still exists
+            if (!isRuleDeleted)
             {
-                return await DeleteTerminationRuleAsync(terminationRuleId, companyId, ct);
+                await ReorderQualificationsAsync(terminationRuleId, companyId, ct);
             }
-
-            var queryOne = query.Where(x => x.QUALIFICATIONID == qualificationId);
-            var recordsChanged = await queryOne.DeleteFromQueryAsync(ct);
-
+            var terminationRule = await QueryTerminationRules(companyId, terminationRuleId).FirstOrDefaultAsync(ct);
             return new SaveResult(recordsChanged);
+
         }
+
 
         [Trace]
         public async Task<ISaveResult> DeleteTerminationRuleAsync(int terminationRuleId, int companyId, CancellationToken ct = default)
@@ -328,6 +329,47 @@ namespace EM.Entities.Repositories
             }
 
             return result;
+        }
+
+        [Trace]
+        private async Task<(int RecordsChanged, bool IsTerminationRuleDeleted)> DeleteQualificationAsync(int terminationRuleId, int companyId, int qualificationId, CancellationToken ct)
+        {
+            var qualifications = context.EMS_TERM_RULE
+                .Where(x => x.TERMRULEID == terminationRuleId && x.COMPANYID == companyId)
+                .SelectMany(x => x.Qualifications);
+
+            // Check if pre-deletion count < 2 (original logic)
+            if (await qualifications.CountAsync(ct) < 2)
+            {
+                // Delete the entire termination rule
+                await DeleteTerminationRuleAsync(terminationRuleId, companyId, ct);
+                return (0, true); // Rule deleted; no qualifications remain
+            }
+
+            // Delete the specific qualification
+            var deletedCount = await qualifications
+                .Where(x => x.QUALIFICATIONID == qualificationId)
+                .DeleteFromQueryAsync(ct);
+
+            return (deletedCount, false); // Rule still exists
+        }
+
+        [Trace]
+        private async Task ReorderQualificationsAsync(int terminationRuleId,int companyId,CancellationToken ct)
+        {
+            var qualifications = await context.EMS_TERM_RULE
+                .Where(x => x.TERMRULEID == terminationRuleId && x.COMPANYID == companyId)
+                .SelectMany(x => x.Qualifications)
+                .OrderBy(q => q.SORTORDER)
+                .ToListAsync(ct);
+
+            // Reassign sort orders (0, 1, 2...)
+            for (int i = 0; i < qualifications.Count; i++)
+            {
+                qualifications[i].SORTORDER = i;
+            }
+
+            await context.SaveChangesAsync(ct);
         }
     }
 }
