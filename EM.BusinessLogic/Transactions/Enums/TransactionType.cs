@@ -43,7 +43,12 @@ namespace EM.BusinessLogic.Transactions.Enums
         [Description("PIU Repurchase")]
         PIURepurchase,
         [Description("Vest with Release after 83b")]
-        VR83b
-
+        VR83b,
+        [Description("RSA - Retirement Eligibility Date")]
+        RSAREDate,
+        [Description("RSA - Vest w/Release after Retirement Eligibility Date")]
+        RSAREVestWRel,
+        [Description("RSA - Vest w/Deferral after Retirement Eligibility Date")]
+        RSAREVestWDef
     }
 }
