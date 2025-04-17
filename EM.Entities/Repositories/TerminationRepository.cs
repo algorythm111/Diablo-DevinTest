@@ -524,8 +524,8 @@ namespace EM.Entities.Repositories
             var result = new ProrationSettings
             {
                 Id = (int)entity.PRORATIONID,
-                TermRuleId = entity.TERMRULEID ?? 0,
-                QualificationId = entity.QUALIFICATIONID ?? 0,
+                TermRuleId = entity.TERMRULEID,
+                QualificationId = entity.QUALIFICATIONID,
                 ConstantProrationOf = entity.CONSTANTRATIOOF,
                 UsePerformancePeriodFlag = entity.USEPERFORMANCEPERIODFLAG == "Y",
                 IncludeEndDateInProrationPeriod = entity.INCLUDEENDDATEINPRORATION == "Y",
@@ -538,13 +538,14 @@ namespace EM.Entities.Repositories
                 TranchesToProrate = entity.TRANCHESPRORATE,
                 CreditForPartialMonths = entity.CREDITFORPARTIALMONTHS == "Y",
                 CreditForMonthOfServiceDay = entity.CREDITFORMONTHOFSERVICEDAY,
-                UseHistoricalPeriods = entity.HISTORICALPERIODS == "Y"
+                UseHistoricalPeriods = entity.HISTORICALPERIODS == "Y",
+                Ratio = "Constant",
             };
 
             if (isLinear && entity.EMS_TERM_RULE_PRORATION_LINEAR != null)
             {
                 var linear = entity.EMS_TERM_RULE_PRORATION_LINEAR;
-
+                result.Ratio = "Linear";
                 result.NumeratorRounding = linear.NUMERATORROUNDING;
                 result.NumeratorStartDate = linear.NUMERATORSTARTDATE;
                 result.NumeratorStartDateType = linear.NUMERATORSTARTDATETYPE;

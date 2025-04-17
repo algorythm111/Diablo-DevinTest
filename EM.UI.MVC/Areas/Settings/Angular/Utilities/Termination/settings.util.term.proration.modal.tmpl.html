@@ -15,8 +15,11 @@
 
       <div class="form-group" ng-if="ctrl.prorationSettings.ratio === 'Constant'">
         <label class="control-label" for="constantProrationOf">Constant Proration of</label>
-        <input type="number" name="constantProrationOf" class="form-control" min="0" max="100" id="constantProrationOf" element-modifier="inputValModifier" required
-               ng-model="ctrl.prorationSettings.constantProrationOf" ng-change="ctrl.validateIntegerField('constantProrationOf')"/>
+        <div class="input-group">
+          <input type="number" name="constantProrationOf" class="form-control" min="0" max="100" id="constantProrationOf" element-modifier="inputValModifier" required
+                 ng-model="ctrl.prorationSettings.constantProrationOf" ng-change="ctrl.validateIntegerField('constantProrationOf')"/>
+          <span class="input-group-addon">%</span>
+        </div>
         <small class="form-text text-muted">(Enter as a percentage of the shares being prorated, 1% = 0.01)</small>
       </div>
 
