@@ -410,6 +410,7 @@ namespace EM.Entities.Repositories
             //                AllowedMethods = x.EMS_TAX_PAYMENT_METHOD_TYPE
             //            });
 
+            var transactionTranslator = new TransactionEnumTranslator();
             var awardTranslator = new AwardEnumTranslator();
             var taxTranslator = new TaxEnumTranslator();
             var planTranslator = new PlanEnumTranslator();
@@ -421,8 +422,10 @@ namespace EM.Entities.Repositories
                 def.PlanSecurityHasBlackout = hasBlackoutPeriods;
                 def.AwardType = awardTranslator.TranslateAwardType(entity.AwardCode);
                 def.TaxEvent = entity.TaxEvent;
-                var shareDistribution = shareDistributionListOfPlan.FirstOrDefault(x => x.RestrictedStockTypeCode == entity.AwardCode && x.TransactionTypeCode == entity.TaxEvent);
+                var shareDistribution = shareDistributionListOfPlan.FirstOrDefault(x => x.RestrictedStockTypeCode == entity.AwardCode && x.TransactionTypeCode == entity.method.TRANSACTIONTYPECODE);
                 def.SharesDistribution = (SharesDistribution?)shareDistribution?.ShareDistributionTypeId;
+                if (retirementEligibilityFeatureEnabled.Enabled && shareDistribution == null)
+                    def.SharesDistribution = SharesDistribution.LIFO;
                 try
                 {
                     if (!string.IsNullOrEmpty(entity.method.DefaultPaymentMethodCode))
