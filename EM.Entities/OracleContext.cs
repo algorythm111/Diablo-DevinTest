@@ -92,6 +92,8 @@ using EM.Entities.Taxes.Configurations;
 using EM.Entities.Termination;
 using EM.Entities.TokenStore;
 using EM.Entities.TokenStore.Configurations;
+using EM.Entities.TransactionAttribute;
+using EM.Entities.TransactionAttribute.Configuration;
 using EM.Entities.TransferAgent;
 using EM.Entities.Users;
 using EM.Entities.Users.Configurations;
@@ -250,6 +252,9 @@ namespace EM.Entities
         public DbSet<EMS_GRANT_ATTRIBUTE_RS_AWARD> EMS_GRANT_ATTRIBUTE_RS_AWARD { get; set; }
         public DbSet<EMS_GRANT_ATTRIBUTE_DATATYPE> EMS_GRANT_ATTRIBUTE_DATATYPE { get; set; }
         public DbSet<EMS_GRANT_ATTRIBUTE_LIST_VALUE> EMS_GRANT_ATTRIBUTE_LIST_VALUE { get; set; }
+
+        public DbSet<EMS_TRANSACTION_ATTRIBUTE> EMS_TRANSACTION_ATTRIBUTE { get; set; }
+        public DbSet<EMS_TRANSACTION_ATTRIBUTE_DATATYPE> EMS_TRANSACTION_ATTRIBUTE_DATATYPE { get; set; }
 
         public DbSet<EMS_FISCAL_PERIOD> EMS_FISCAL_PERIOD { get; set; }
         public DbSet<EMS_VOLATILITY_RATE> EMS_VOLATILITY_RATES { get; set; }
@@ -1023,6 +1028,9 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new EmsGrantAttributeRSAwardMappingConfiguration());
             modelBuilder.Configurations.Add(new EmsGrantAttributeDataTypeConfiguration());
             modelBuilder.Configurations.Add(new EmsGrantAttributeListValueConfiguration());
+
+            modelBuilder.Configurations.Add(new EmsTransactionAttributeConfiguration());
+            modelBuilder.Configurations.Add(new EmsTransactionAttributeDataTypeConfiguration());
 
             // Wrapper functions
             #region Wrapper functions

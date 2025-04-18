@@ -491,12 +491,6 @@ namespace EM.Services.Controllers
 
                 if (exportCode != ExportType.ToIssuer)
                 {
-                    var easternTimeNow = TimeZoneInfo.ConvertTimeBySystemTimeZoneId(dateTimeNow, "Eastern Standard Time");
-                    if (easternTimeNow.Hour >= 16)
-                    {
-                        errorResult.AddError("Cannot schedule ESPP Purchase export after 4:00 PM ET");
-                    }
-
                     // Check if there is another ESPP Purchase export scheduled for the same day
                     var isScheduledEsppPurchaseExportAlreadyExist = await _connectorRepository.IsScheduledEsppPurchaseExportToBrokerAlreadyExist(SessionVars.CompanyID, connector.ConnectorId, dateTimeNow, cancellationToken);
                     if (isScheduledEsppPurchaseExportAlreadyExist)

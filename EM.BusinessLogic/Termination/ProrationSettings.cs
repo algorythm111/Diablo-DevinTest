@@ -1,6 +1,4 @@
 ﻿using EM.BusinessLogic.Interfaces;
-using EM.BusinessLogic.Termination.Validation;
-using FluentValidation;
 
 namespace EM.BusinessLogic.Termination
 {
@@ -33,10 +31,5 @@ namespace EM.BusinessLogic.Termination
         public string DenominatorEndDateType { get; set; }
         public string DenominatorEndDate { get; set; }
         public string DenominatorRounding { get; set; }
-
-        public void Validate()
-        {
-            new ProrationSettingsValidator().ValidateAndThrow(this);
-        }
     }
 }

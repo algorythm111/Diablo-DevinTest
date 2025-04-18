@@ -20,6 +20,7 @@ namespace EM.DTO.Awards
         public decimal DeferredShares { get; set; }
         public decimal VestedAndDeferredShares { get; set; }
         public decimal VestedAndReleasedShares { get; set; }
+        public decimal? VestedUnreleased { get; set; }
         public List<RestrictedAwardCancellationDTO> Cancellations { get; set; }
         public List<RestrictedAwardRepurchaseDTO> Repurchases { get; set; }
         public decimal? OriginalSharesAwarded { get; set; }
@@ -28,7 +29,7 @@ namespace EM.DTO.Awards
 
         public decimal SharesRepurchased { get; set; }
         public bool IsHybridModel { get; set; }
-
+        public DateTime? AwardExpirationDate { get; set; }
         public RestrictedAwardDTO()
         {
             FairValueOverrides = new List<AwardFairValueOverrideDTO>();

@@ -43,10 +43,7 @@ namespace EM.BusinessLogic.Termination.Validation
             });
 
             RuleFor(x => new { x.TermRuleId, x.QualificationId })
-                .Must(ids =>
-                    (ids.TermRuleId.HasValue && !ids.QualificationId.HasValue) ||
-                    (!ids.TermRuleId.HasValue && ids.QualificationId.HasValue)
-                )
+                .Must(ids => !ids.TermRuleId.HasValue || !ids.QualificationId.HasValue)
                 .WithMessage("Either TermRuleId or QualificationId must be provided, but not both.");
         }
     }

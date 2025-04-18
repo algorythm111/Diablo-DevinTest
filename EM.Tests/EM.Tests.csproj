@@ -445,6 +445,7 @@
     <Compile Include="APIControllerTests\AwardControllerTests.cs" />
     <Compile Include="APIControllerTests\CapControlsControllerTests.cs" />
     <Compile Include="APIControllerTests\LogiReportControllerTests.cs" />
+    <Compile Include="APIControllerTests\TransactionAttributeControllerTest.cs" />
     <Compile Include="BackgroundJobsTests\TaLetterBackgroundJobsTests.cs" />
     <Compile Include="APIControllerTests\EquityHolderAttributeControllerTest.cs" />
     <Compile Include="APIControllerTests\EquityHolderAttributeMappingControllerTest.cs" />
@@ -454,6 +455,8 @@
     <Compile Include="APIControllerTests\GrantAttributeControllerTest.cs" />
     <Compile Include="BackgroundJobsTests\LongSharesBackgroundJobsTests.cs" />
     <Compile Include="BusinessLogicTests\BulkAccountingUpdate\Validation\FairValueOverrideAddValidatorTest.cs" />
+    <Compile Include="BusinessLogicTests\TransactionAttribute\TransactionAttributeServiceTest.cs" />
+    <Compile Include="BusinessLogicTests\TransactionAttribute\Validation\TransactionAttributeCreateValidatorTest.cs" />
     <Compile Include="LogiServiceTests\LogiApiProjectServiceTest.cs" />
     <Compile Include="LogiServiceTests\LogiAPIReportServiceTest.cs" />
     <Compile Include="RepositoryTests\FairValueOverrideRepositoryTests.cs" />
@@ -729,6 +732,7 @@
     <Compile Include="RepositoryTests\NotificationRepositoryTests.cs" />
     <Compile Include="RepositoryTests\TokenStoreRepositoryTests.cs" />
     <Compile Include="RepositoryTests\TaxRepositoryTests.cs" />
+    <Compile Include="RepositoryTests\TransactionAttributeRepositoryTest.cs" />
     <Compile Include="RepositoryTests\TransactionEnumTransatorTests.cs" />
     <Compile Include="RepositoryTests\TransactionRepositoryTests.cs" />
     <Compile Include="RepositoryTests\UserRepositoryTests.cs" />

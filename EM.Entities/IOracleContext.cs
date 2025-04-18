@@ -44,6 +44,7 @@ using EM.Entities.Securities;
 using EM.Entities.Taxes;
 using EM.Entities.Termination;
 using EM.Entities.TokenStore;
+using EM.Entities.TransactionAttribute;
 using EM.Entities.TransferAgent;
 using EM.Entities.Users;
 using EM.Entities.Views;
@@ -97,6 +98,8 @@ namespace EM.Entities
         DbSet<EMS_GRANT_ATTRIBUTE_DATATYPE> EMS_GRANT_ATTRIBUTE_DATATYPE { get; set; }
         DbSet<EMS_GRANT_ATTRIBUTE_LIST_VALUE> EMS_GRANT_ATTRIBUTE_LIST_VALUE { get; set; }
 
+        DbSet<EMS_TRANSACTION_ATTRIBUTE> EMS_TRANSACTION_ATTRIBUTE { get; set; }
+        DbSet<EMS_TRANSACTION_ATTRIBUTE_DATATYPE> EMS_TRANSACTION_ATTRIBUTE_DATATYPE { get; set; }
 
         #region Common
         DbSet<EMS_FISCAL_PERIOD> EMS_FISCAL_PERIOD { get; set; }

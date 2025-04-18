@@ -36,7 +36,7 @@
                 <div class="col-sm-5">
                     <div class="form-group">
                         <label class="control-label" for="elseAction">Termination Action</label>
-                        <select class="form-control input-sm" element-modifier="inputValModifier" id="elseAction"
+                        <select class="form-control input-sm" element-modifier="inputValModifier" id="elseAction" name="elseAction"
                                 ng-options="a.id as a.value for a in ctrl.options.terminationActions" ng-model="ctrl.termRule.terminationAction">
                         </select>
                         <span class="help-block">Occurs when no qualifications match.</span>
@@ -210,7 +210,7 @@
                     <div class="col-sm-5">
                         <div class="form-group">
                             <label class="control-label" for="qualificationAction_{{$parent.$index}}_{{$index}}">Termination Action</label>
-                            <select class="form-control input-sm" element-modifier="inputValModifier" id="qualificationAction_{{$parent.$index}}_{{$index}}"
+                            <select class="form-control input-sm" element-modifier="inputValModifier" id="qualificationAction_{{$parent.$index}}_{{$index}}" name="qualificationAction_{{$parent.$index}}_{{$index}}"
                                     ng-options="a.id as a.value for a in ctrl.options.terminationActions" ng-model="qualification.terminationAction">
                             </select>
                         </div>

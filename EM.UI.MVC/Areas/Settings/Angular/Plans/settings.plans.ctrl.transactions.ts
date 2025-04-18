@@ -93,7 +93,10 @@
                 }
                 case "RSU/ DSU - Vest w/Deferral after Retirement Eligibility Date":
                 case "RSU/ DSU -  Retirement Eligibility Date":
-                case "RSU/ DSU - Vest w/Release after Retirement Eligibility Date": {
+                case "RSU/ DSU - Vest w/Release after Retirement Eligibility Date":
+                case "RSA - Retirement Eligibility Date":
+                case "RSA - Vest w/Release after Retirement Eligibility Date":
+                case "RSA - Vest w/Deferral after Retirement Eligibility Date": {
                     return this.$localStorage.userProfileLocal.enableRetirementEligibilityRule ? (["Cash/Check", "From Account", "Payroll Withholding", "Loan", "Withhold to Cover"] as settings.plans.PaymentMethodTypeOptions[]).includes(paymentMethod) :
                         (["Cash/Check", "From Account", "Payroll Withholding", "Loan"] as settings.plans.PaymentMethodTypeOptions[]).includes(paymentMethod);
                 }

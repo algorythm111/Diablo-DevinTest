@@ -130,7 +130,10 @@
         DeferredRelease = "Deferred Release",
         RSUDSURetirementEligibilityDate = "RSU/ DSU -  Retirement Eligibility Date",
         RSUDSUVestWithDeferralAfterRetirementEligibilityDate = "RSU/ DSU - Vest w/Deferral after Retirement Eligibility Date",
-        RSUDSUVestWithReleaseAfterRetirementEligibilityDate = "RSU/ DSU - Vest w/Release after Retirement Eligibility Date"
+        RSUDSUVestWithReleaseAfterRetirementEligibilityDate = "RSU/ DSU - Vest w/Release after Retirement Eligibility Date",
+        RSARetirementEligibilityDate = "RSA - Retirement Eligibility Date",
+        RSAVestWithReleaseAfterRetirementEligibilityDate = "RSA - Vest w/Release after Retirement Eligibility Date",
+        RSAVestWithDeferralAfterRetirementEligibilityDate = "RSA - Vest w/Deferral after Retirement Eligibility Date"
     }
 
     export interface ITaxPaymentConfiguration {

@@ -333,6 +333,8 @@ namespace EM.Entities.Repositories
         [Trace]
         public List<TaxPaymentConfiguration> GetPlanTaxPaymentConfigurations(int planId, int companyId, bool isProposed)
         {
+            var retirementEligibilityFeatureEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.EnableRetirementEligibilityRule, companyId);
+
             if (isProposed)
             {
                 return GetProposedPlanTaxPaymentConfigurations(planId, companyId);
@@ -358,7 +360,11 @@ namespace EM.Entities.Repositories
                 PiuVestingType = a.PIUVESTINGTYPE
             });
 
-            var entities = from trn in context.EMS_AWARDTYPE_TRNXTYPES
+            IQueryable<dynamic> entities;
+
+            if (retirementEligibilityFeatureEnabled.Enabled)
+            {
+                entities = from trn in context.EMS_AWARDTYPE_TRNXTYPES
                            join trntype in context.EMS_TRANSACTION_TYPES on trn.TRANSACTIONTYPECODE equals trntype.TRANSACTIONTYPECODE
                            join m in methods on new { A = trn.AWARDTYPECODE, B = trn.TRANSACTIONTYPECODE } equals new { A = m.RESTRICTEDSTOCKTYPECODE, B = m.TRANSACTIONTYPECODE } into mm
                            from method in mm.DefaultIfEmpty()
@@ -369,6 +375,22 @@ namespace EM.Entities.Repositories
                                TaxEvent = trntype.DESCRIPTION,
                                method
                            };
+            }
+            else
+            {
+                entities = from trn in context.EMS_AWARDTYPE_TRNXTYPES
+                           join trntype in context.EMS_TRANSACTION_TYPES on trn.TRANSACTIONTYPECODE equals trntype.TRANSACTIONTYPECODE
+                           join m in methods on new { A = trn.AWARDTYPECODE, B = trn.TRANSACTIONTYPECODE } equals new { A = m.RESTRICTEDSTOCKTYPECODE, B = m.TRANSACTIONTYPECODE } into mm
+                           from method in mm.DefaultIfEmpty()
+                           where new[] { "A", "P", "U", "PSS", "PSU", "CRSU", "CPSU" }.Contains(trn.AWARDTYPECODE)
+                                 && !new[] { "RSAREDate", "RSAREVestWRel", "RSAREVestWDef" }.Contains(trn.TRANSACTIONTYPECODE)
+                           select new
+                           {
+                               AwardCode = trn.AWARDTYPECODE,
+                               TaxEvent = trntype.DESCRIPTION,
+                               method
+                           };
+            }
 
             // commented to not show invalid transaction type "CRSU-Normal Vest w/Release Plan" is not showing in transaction tab for plan "CRSU-Normal Vest w/Release Plan"
 

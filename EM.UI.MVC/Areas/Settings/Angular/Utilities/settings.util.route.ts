@@ -20,7 +20,8 @@
         { url: 'ImporterTemplates', route: 'SETTINGS.UTILITIES.IMPORTERTEMPLATES'},
         { url: 'CustomImport', route: 'SETTINGS.UTILITIES.CUSTOMIMPORT'},
         { url: 'UserGroups', route: 'SETTINGS.UTILITIES.USERGROUPS'},
-        { url: 'Termination', route: 'SETTINGS.UTILITIES.TERMINATION'}
+        { url: 'Termination', route: 'SETTINGS.UTILITIES.TERMINATION' },
+        { url: 'TransactionAttribute', route: 'SETTINGS.UTILITIES.TRANSACTIONATTRIBUTE' }
     ];
 
     routeConfig.$inject = ["$stateProvider", "$urlRouterProvider"];
@@ -406,6 +407,29 @@
                 },
                 onEnter: () => {
                     currentContext.set('SETTINGS.UTILITIES.TERMINATION.DETAILS');
+                }
+            });
+
+        $stateProvider.state('TransactionAttribute', {
+            url: '/TransactionAttribute',
+            templateUrl: '/EM/Areas/Settings/Angular/Utilities/TransactionAttribute/settings.util.TransactionAttribute.tmpl.list.html',
+            controller: 'utilTransactionAttributeListController as ctrl',
+            onEnter: function () {
+                currentContext.set('SETTINGS.UTILITIES.TRANSACTIONATTRIBUTE');
+            }
+        });
+
+        $stateProvider.state('TransactionAttribute.Details',
+            {
+                url: '/Details/:id',
+                views: {
+                    "main@TransactionAttribute": {
+                        templateUrl: '/EM/Areas/Settings/Angular/Utilities/TransactionAttribute/settings.util.TransactionAttribute.tmpl.detail.html',
+                        controller: 'settingsUtilTransactionAttributeDetailController as ctrl'
+                    }
+                },
+                onEnter: function () {
+                    currentContext.set('SETTINGS.UTILITIES.TRANSACTIONATTRIBUTE');
                 }
             });
     }
