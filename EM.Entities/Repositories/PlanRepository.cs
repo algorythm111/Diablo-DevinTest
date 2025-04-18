@@ -340,6 +340,11 @@ namespace EM.Entities.Repositories
             var hasBlackoutPeriods = context.EMS_BLACKOUT_PERIODS.Any(x => x.SECURITYID == context.BS__EMS_STOCK_OPTION_PLANS.FirstOrDefault(s => s.STOCKOPTIONPLANID == planId).BS__EMS_SECURITIES.SECURITYID);
             //var hasBlackoutPeriods1 = context.BS__EMS_STOCK_OPTION_PLANS.FirstOrDefault(x => x.STOCKOPTIONPLANID == planId)?.BS__EMS_SECURITIES.EMS_BLACKOUT_PERIOD.Count > 0;
 
+            var shareDistributionListOfPlan = context.EMS_RS_SHARE_DISTRIBUTION
+                                                .Where(shareDistribiution => shareDistribiution.StockOptionPlanId == planId
+                                                        && shareDistribiution.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.COMPANYID == companyId)
+                                                .ToList();
+
             var methods = context.EMS_RS_TAX_PMNT_METHODS.Where(a => a.STOCKOPTIONPLANID == planId).Select(a => new
             {
                 a.TRANSACTIONTYPECODE,
@@ -394,7 +399,8 @@ namespace EM.Entities.Repositories
                 def.PlanSecurityHasBlackout = hasBlackoutPeriods;
                 def.AwardType = awardTranslator.TranslateAwardType(entity.AwardCode);
                 def.TaxEvent = entity.TaxEvent;
-
+                var shareDistribution = shareDistributionListOfPlan.FirstOrDefault(x => x.RestrictedStockTypeCode == entity.AwardCode && x.TransactionTypeCode == entity.TaxEvent);
+                def.SharesDistribution = (SharesDistribution?)shareDistribution?.ShareDistributionTypeId;
                 try
                 {
                     if (!string.IsNullOrEmpty(entity.method.DefaultPaymentMethodCode))

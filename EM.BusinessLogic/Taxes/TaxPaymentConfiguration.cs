@@ -18,12 +18,11 @@ namespace EM.BusinessLogic.Taxes
         public int OpenElectionDaysBeforeTaxEvent { get; set; }
         public int CloseElectionDaysBeforeTaxEvent { get; set; }
         public PiuVestingType PiuVestingType { get; set; }
-        public SharesDistribution SharesDistribution { get; set; }
+        public SharesDistribution? SharesDistribution { get; set; }
 
         public TaxPaymentConfiguration()
         {
             TaxPaymentElectionChoices = new List<TaxPaymentMethod>();
-            SharesDistribution = SharesDistribution.LIFO;
         }
     }
 }
