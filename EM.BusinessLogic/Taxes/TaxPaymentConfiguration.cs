@@ -1,7 +1,8 @@
-﻿using System.Collections.Generic;
-using EM.BusinessLogic.Awards.Enums;
+﻿using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Plans.Enums;
 using EM.BusinessLogic.Taxes.Enums;
+using EM.DTO.Plans.Enums;
+using System.Collections.Generic;
 
 namespace EM.BusinessLogic.Taxes
 {
@@ -17,10 +18,12 @@ namespace EM.BusinessLogic.Taxes
         public int OpenElectionDaysBeforeTaxEvent { get; set; }
         public int CloseElectionDaysBeforeTaxEvent { get; set; }
         public PiuVestingType PiuVestingType { get; set; }
+        public SharesDistribution SharesDistribution { get; set; }
 
         public TaxPaymentConfiguration()
         {
             TaxPaymentElectionChoices = new List<TaxPaymentMethod>();
+            SharesDistribution = SharesDistribution.LIFO;
         }
     }
 }

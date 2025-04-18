@@ -12,4 +12,14 @@ namespace EM.DTO.Plans.Enums
         [Description("Continue to Expense")]
         ContinuetoExpense
     }
+
+    /// <summary>
+    /// Represent Share Distribution at Plan level.
+    /// </summary>
+    public enum SharesDistribution : byte
+    {
+        LIFO = 1,
+        FIFO = 2,
+        Prorated = 3
+    }
 }

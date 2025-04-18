@@ -791,7 +791,7 @@ namespace EM.Entities.Repositories
 
             try
             {
-                result = PersistPlan(plan, companyId, false);
+                result = PersistPlan(plan, companyId, false, userId);
             }
             catch (Exception ex)
             {
@@ -836,7 +836,7 @@ namespace EM.Entities.Repositories
             var result = new SavePlanResult();
             try
             {
-                result = PersistPlan(plan, companyId, true);
+                result = PersistPlan(plan, companyId, true, userId);
             }
             catch (Exception ex)
             {
@@ -996,7 +996,7 @@ namespace EM.Entities.Repositories
             plan.RoundingRuleDefinitions = planWithRoundingRules.RoundingRuleDefinitions;
             plan.FairMarketValueDefinitions = planWithRoundingRules.FairMarketValueDefinitions;
 
-            var saveResult = PersistPlan(plan, companyId, true);
+            var saveResult = PersistPlan(plan, companyId, true, userId);
 
             if (!saveResult.Successful)
             {
@@ -1019,8 +1019,11 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private SavePlanResult PersistPlan(StockIncentivePlan plan, int companyId, bool createNew)
+        private SavePlanResult PersistPlan(StockIncentivePlan plan, int companyId, bool createNew, int userId)
         {
+            var isRERuleFeatureEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.EnableRetirementEligibilityRule, companyId).Enabled;
+            var systemDate = DateTime.Now;
+
             if (plan.IsProposed)
             {
                 return PersistProposedPlan(plan, companyId, createNew);
@@ -1064,6 +1067,40 @@ namespace EM.Entities.Repositories
 
                 int planId = entity.STOCKOPTIONPLANID.ToInt();
                 var translator = new PlanEnumTranslator();
+
+                if (isRERuleFeatureEnabled)
+                {
+                    var shareDistributions = plan.TaxPaymentConfigurations
+                        .Where(c => (c.AwardType == AwardType.RSA || c.AwardType == AwardType.RSU || c.AwardType == AwardType.DSU)
+                        && c.TaxEvent.Equals("RSA - Retirement Eligibility Date", StringComparison.OrdinalIgnoreCase));
+                    foreach (var item in shareDistributions)
+                    {
+                        var awardTranslator = new AwardEnumTranslator();
+                        var optionCode = awardTranslator.TranslateAwardType(item.AwardType, "EMS_RS_SHARE_DISTRIBUTION");
+
+                        var transactionCode = context.EMS_TRANSACTION_TYPES.Where(x => x.DESCRIPTION == item.TaxEvent)
+                                .Select(x => x.TRANSACTIONTYPECODE)
+                                .FirstOrDefault();
+
+                        var shareDistribution =
+                            context.EMS_RS_SHARE_DISTRIBUTION.FirstOrDefault(
+                                x => x.StockOptionPlanId == planId && x.RestrictedStockTypeCode == optionCode && x.TransactionTypeCode == transactionCode);
+
+                        if (shareDistribution == null)
+                        {
+                            shareDistribution = new EMS_RS_SHARE_DISTRIBUTION
+                            {
+                                StockOptionPlanId = entity.STOCKOPTIONPLANID,
+                                RestrictedStockTypeCode = optionCode,
+                                TransactionTypeCode = transactionCode
+                            };
+                            entity.EMS_RS_SHARE_DISTRIBUTIONS.Add(shareDistribution);
+                        }
+                        shareDistribution.ShareDistributionTypeId = (long)item.SharesDistribution;
+                        shareDistribution.LastModDateTime = systemDate;
+                        shareDistribution.LastModUserId = userId;
+                    }
+                }
 
                 entity.SECURITYID = plan.Security.Id;
                 entity.STOCKOPTIONPLANNAME = plan.PlanName;
@@ -1183,7 +1220,7 @@ namespace EM.Entities.Repositories
                     {
                         plan.PlanLevelNextGrantNumber = 1;
                     }
-                   
+
                 }
                 UpdatePlanLevelNextNumber(plan.PlanLevelNextGrantNumber, planId);
 

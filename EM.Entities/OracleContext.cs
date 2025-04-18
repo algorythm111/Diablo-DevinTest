@@ -237,6 +237,9 @@ namespace EM.Entities
         public DbSet<TA_LETTER_TEMPLATE> TA_LETTER_TEMPLATES { get; set; }
         public DbSet<TA_LETTER_LOG> TA_LETTER_LOG { get; set; }
 
+        public DbSet<EMS_RS_SHARE_DISTRIBUTION> EMS_RS_SHARE_DISTRIBUTION { get; set; }
+        public DbSet<EMS_SHARE_DISTRIBUTION_TYPE> EMS_SHARE_DISTRIBUTION_TYPE { get; set; }
+
         public DbSet<EMS_EQUITYHOLDER_ATTRIBUTE> EMS_EQUITYHOLDER_ATTRIBUTE { get; set; }
         public DbSet<EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING> EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING { get; set; }
         public DbSet<EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_HISTORY> EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_HISTORY { get; set; }
@@ -1420,6 +1423,8 @@ namespace EM.Entities
 
             // plans
             #region plans
+            modelBuilder.Configurations.Add(new EMS_SHARE_DISTRIBUTION_TYPE_Configuration());
+            modelBuilder.Configurations.Add(new EMS_RS_SHARE_DISTRIBUTION_Configuration());
             modelBuilder.Configurations.Add(new EMS_LTEIP_PLAN_Configuration());
             modelBuilder.Configurations.Add(new EMS_LTEIP_PERF_PERIOD_Configuration());
             modelBuilder.Configurations.Add(new EMS_LTEIP_PLAN_PAYOUT_Configuration());

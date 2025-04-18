@@ -144,6 +144,7 @@
         openElectionDaysBeforeTaxEvent: number;
         closeElectionDaysBeforeTaxEvent: number;
         piuVestingType: PiuVestingType;
+        //sharesDistribution?: SharesDistribution;
     }
 
     interface IDividendEquivalentConfiguration {
@@ -363,6 +364,12 @@
     export enum CancellationExpenseTreatment {
         Accelerate = 0,
         Reverse = 1,
-        "Continue to Expense"=2
+        "Continue to Expense" = 2
+    }
+
+    export enum SharesDistribution {
+        "Last In First Out (LIFO)" = 1,
+        "First In First Out (FIFO)" = 2,
+        "Prorated" = 3
     }
 }
