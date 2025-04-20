@@ -9,6 +9,7 @@
         fields: string[];
         mappingFields: MappingField[];
         equityHolderAttributeMappingField: EquityHolderAttributeMappingField[] = [];
+        grantAttributeMappingField: GrantAttributeMappingField[] = [];
         tableRows: TableRow[];
         layoutName: string;
         ignoredLines: string;
@@ -27,6 +28,7 @@
             '$scope',
             'customImportGateway',
             'equityHolderAttributeSvc',
+            'grantAttributeSvc',
             'uiAlertsService',
             "validationService",
         ];
@@ -82,6 +84,7 @@
             private $scope: ICustomImportMappingScope,
             private customImportGateway: ISettingsUtilitiesCustomImportGateway, 
             private equityHolderAttributeSvc: utilities.EquityHolderAttributeService,
+            private grantAttributeSvc: utilities.GrantAttributeService,
             private uiAlertsService: uic.UiAlertsService,
             private validationService: ValidationService,
         ) {
@@ -222,9 +225,11 @@
                     });
                     let getMappingFieldsResponse = await this.customImportGateway.getMappingFields(this.fileType.id);
                     let equityHolderAttributes = await this.equityHolderAttributeSvc.getEquityHolderAttributes();
+                    let grantAttributes = await this.grantAttributeSvc.getGrantAttributes();
 
                     this.mappingFields = this.sortMappingFields(getMappingFieldsResponse.value);
                     this.equityHolderAttributeMappingField = equityHolderAttributes.data.sort((a, b) => a.name.localeCompare(b.name)); // Needed to override default sort by DisplayOrder to aphabeticall order only for CustomImports
+                    this.grantAttributeMappingField = grantAttributes.data.sort((a, b) => a.name.localeCompare(b.name)); // Needed to override default sort by DisplayOrder to aphabeticall order only for CustomImports
                 } catch (e) {
                     this.uiAlertsService.createErrorAlert(e);
                 } finally {
@@ -310,7 +315,7 @@
             }
 
             // Validate mapping fields are unique
-            const populatedMappingFields = this.tableRows.filter(x => !!x.selectedMappingField && typeof (x.selectedMappingField) === 'object' && !x.selectedMappingField.isEquityHolderAttribute);
+            const populatedMappingFields = this.tableRows.filter(x => !!x.selectedMappingField && typeof (x.selectedMappingField) === 'object' && !x.selectedMappingField.isEquityHolderAttribute && !x.selectedMappingField.isGrantAttribute);
             var mappingFieldSet = new Set(populatedMappingFields.map(x => x.selectedMappingField.id));
             if (mappingFieldSet.size !== populatedMappingFields.length) {
                 errorMessages.push('Mapping fields must be unique');
@@ -321,6 +326,12 @@
             var equityHolderAttributeSet = new Set(equityHolderAttributes.map(x => x.selectedEquityHolderAttributeMappingField.id));
             if (equityHolderAttributeSet.size !== equityHolderAttributes.length) {
                 errorMessages.push('Participant Attribute fields must be unique');
+            }
+            // Validate GrantAttribute  
+            const grantAttributes = this.tableRows.filter(x => x.selectedGrantAttributeMappingField);
+            var grantAttributeSet = new Set(grantAttributes.map(x => x.selectedGrantAttributeMappingField.id));
+            if (grantAttributeSet.size !== grantAttributes.length) {
+                errorMessages.push('Grant Attribute fields must be unique');
             }
 
             //Validate Missing Date Formats
@@ -377,6 +388,8 @@
                         updateWithNull: x.updateWithNull,
                         isEquityHolderAttribute: x.selectedMappingField.isEquityHolderAttribute,
                         equityHolderAttributeId: x.selectedEquityHolderAttributeMappingField?.id,
+                        isGrantAttribute: x.selectedMappingField.isGrantAttribute,
+                        grantAttributeId: x.selectedGrantAttributeMappingField?.id,
                         format: x.format
                     };
                 }),

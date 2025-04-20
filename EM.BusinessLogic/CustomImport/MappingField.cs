@@ -7,5 +7,6 @@
         public string Type { get; set; }
         public string RequirementType { get; set; }
         public bool IsEquityHolderAttribute { get; set; }
+        public bool IsGrantAttribute { get; set; }
     }
 }

@@ -80,6 +80,8 @@ namespace settings.utilities {
         requirementType: RequirementType;
         isEquityHolderAttribute?: boolean;
         selectedEquityHolderAttribute?: EquityHolderAttributeMappingField;
+        isGrantAttribute?: boolean;
+        selectedGrantAttribute?: GrantAttributeMappingField;
     }
 
     export interface EquityHolderAttributeMappingField {
@@ -89,6 +91,11 @@ namespace settings.utilities {
         isTracked: boolean;
         disable: boolean;
         displayOrder: number;
+    }
+    export interface GrantAttributeMappingField {
+        id: number;
+        name: string;
+        description: string;        
     }
     export interface ISettingsUtilitiesCustomImportGateway {
         getFileTypes: () => Promise<Primitive<FileType[]>>;
@@ -106,6 +113,7 @@ namespace settings.utilities {
         fieldName: string;
         selectedMappingField?: MappingField;
         selectedEquityHolderAttributeMappingField?: EquityHolderAttributeMappingField;
+        selectedGrantAttributeMappingField?: GrantAttributeMappingField;
         updateWithNull: boolean;
         format?: string;
     }
@@ -113,11 +121,13 @@ namespace settings.utilities {
     export interface CustomImportLayoutColumn {
         columnId: number;
         equityHolderAttributeId?: number;
+        grantAttributeId?: number;
         columnOrder: number;
         title: string;
         format: string;
         updateWithNull: boolean; 
         isEquityHolderAttribute: boolean; 
+        isGrantAttribute: boolean;
     }
 
     export interface CustomImportLayout {
