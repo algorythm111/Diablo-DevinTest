@@ -4,9 +4,10 @@
         public selectedItems = [];
         public spinnerStatus = { active: false };
         public refreshAfterDelDirFn = angular.noop;
-        public dataSource;
+        public dataSource: IPromise<DataResponse<ITerminationRule[]>>;
         public isInitialized = false;
         private options: ITerminationRuleOptions;
+        private callingDataSourcePromiseFunction: (newPromise: IPromise<any>) => void;
 
         columnDefs: uiGrid.IColumnDef[] = [
             {
@@ -88,7 +89,11 @@
 
         private async initializeAsync() {
             this.options = await this.settingsUtilTermService.getOptions();
-            this.addCriteriaColumns(); 
+            this.addCriteriaColumns();
+        }
+
+        setCallingDataSourcePromiseFunction(directiveFn: (newPromise: IPromise<any>) => void) {
+            this.callingDataSourcePromiseFunction = directiveFn;
         }
 
         setRefreshAfterDelFn = (directiveFn) => {
@@ -154,7 +159,7 @@
 
             qualification.criterias?.forEach(criteria => {
                 let columnContent = '';
-                const columnKey =  this.options.criterias.find(c => c.id === criteria.criteria.id)?.key;
+                const columnKey = this.options.criterias.find(c => c.id === criteria.criteria.id)?.key;
                 if (!qualification.criteriaColumns[columnKey]) qualification.criteriaColumns[columnKey] = [];
 
                 switch (columnKey) {
@@ -169,7 +174,7 @@
                     case 'hireDate':
                     case 'birthDate':
                     case 'performanceStartDate':
-                    case 'performanceEndDate':  
+                    case 'performanceEndDate':
                         columnContent = this.getDateRangeText(criteria);
                         break;
                     case 'customParticipantField':
@@ -193,6 +198,7 @@
             return qualification;
         }
 
+
         private deleteSelected = () => {
             if (!this.selectedItems.length) return;
 
@@ -207,7 +213,9 @@
                 });
                 this.$q.all(promises).then(saveResults => {
                     this.uiAlertsService.success(`Successfully deleted ${saveResults.length} termination rule(s).`);
-                    this.refreshAfterDelDirFn();
+                    this.callingDataSourcePromiseFunction(
+                        this.settingsUtilTermService.getTerminationRulesList().then(this.normalizeData)
+                    );
                 }).catch(e => {
                     this.uiAlertsService.danger('Failed to delete some termination rules.');
                 }).finally(() => {
@@ -217,5 +225,5 @@
         };
     }
 
-angular.module('settings.util').controller('settingsUtilTermListController', SettingsUtilTermListController);
+    angular.module('settings.util').controller('settingsUtilTermListController', SettingsUtilTermListController);
 })();

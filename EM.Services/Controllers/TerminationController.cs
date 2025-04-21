@@ -144,7 +144,7 @@ namespace EM.Services.Controllers
         [SaveResultErrorHandlerFilter]
         public async Task<HttpResponseMessage> DeleteTerminationRule(int id, int qualificationId, CancellationToken ct)
         {
-            var result = await _terminationRepository.DeleteQualificationAsync(id, qualificationId, SessionVars.CompanyID, ct);
+            var result = await _terminationRepository.HandleQualificationDeletionAsync(id, qualificationId, SessionVars.CompanyID, ct);
             return Request.CreateResponse(result);
         }
     }
