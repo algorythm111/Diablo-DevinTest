@@ -303,6 +303,10 @@
                     errorMessages.push('Layout with same name already exists');
                 }
 
+                // Validate max-length for File Name Template
+                if (this.fileNameTemplate && this.fileNameTemplate.length>100) {
+                    errorMessages.push('File name template is too long. Maximum allowed length is 100 characters');
+                }
                 // Validate File Name Template Format
                 if (this.fileNameTemplate && !this.validateFileNameTemplate()) {
                         errorMessages.push('File Name Template must include a name with an extension');
