@@ -410,22 +410,17 @@ namespace EM.Entities.Repositories
             //                AllowedMethods = x.EMS_TAX_PAYMENT_METHOD_TYPE
             //            });
 
-            var transactionTranslator = new TransactionEnumTranslator();
             var awardTranslator = new AwardEnumTranslator();
             var taxTranslator = new TaxEnumTranslator();
             var planTranslator = new PlanEnumTranslator();
             var defs = new List<TaxPaymentConfiguration>();
-
             foreach (var entity in entities.ToList())
             {
                 var def = new TaxPaymentConfiguration();
                 def.PlanSecurityHasBlackout = hasBlackoutPeriods;
                 def.AwardType = awardTranslator.TranslateAwardType(entity.AwardCode);
                 def.TaxEvent = entity.TaxEvent;
-                var shareDistribution = shareDistributionListOfPlan.FirstOrDefault(x => x.RestrictedStockTypeCode == entity.AwardCode && x.TransactionTypeCode == entity.method.TRANSACTIONTYPECODE);
-                def.SharesDistribution = (SharesDistribution?)shareDistribution?.ShareDistributionTypeId;
-                if (retirementEligibilityFeatureEnabled.Enabled && shareDistribution == null)
-                    def.SharesDistribution = SharesDistribution.LIFO;
+                def.SharesDistribution = SetShareDistributionForWithholdToCover(retirementEligibilityFeatureEnabled.Enabled, shareDistributionListOfPlan, entity);
                 try
                 {
                     if (!string.IsNullOrEmpty(entity.method.DefaultPaymentMethodCode))
@@ -1053,7 +1048,6 @@ namespace EM.Entities.Repositories
         private SavePlanResult PersistPlan(StockIncentivePlan plan, int companyId, bool createNew, int userId)
         {
             var isRERuleFeatureEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.EnableRetirementEligibilityRule, companyId).Enabled;
-            var systemDate = DateTime.Now;
 
             if (plan.IsProposed)
             {
@@ -1101,36 +1095,7 @@ namespace EM.Entities.Repositories
 
                 if (isRERuleFeatureEnabled)
                 {
-                    var shareDistributions = plan.TaxPaymentConfigurations
-                        .Where(c => (c.AwardType == AwardType.RSA || c.AwardType == AwardType.RSU || c.AwardType == AwardType.DSU)
-                        && c.TaxEvent.Equals("RSA - Retirement Eligibility Date", StringComparison.OrdinalIgnoreCase));
-                    foreach (var item in shareDistributions)
-                    {
-                        var awardTranslator = new AwardEnumTranslator();
-                        var optionCode = awardTranslator.TranslateAwardType(item.AwardType, "EMS_RS_SHARE_DISTRIBUTION");
-
-                        var transactionCode = context.EMS_TRANSACTION_TYPES.Where(x => x.DESCRIPTION == item.TaxEvent)
-                                .Select(x => x.TRANSACTIONTYPECODE)
-                                .FirstOrDefault();
-
-                        var shareDistribution =
-                            context.EMS_RS_SHARE_DISTRIBUTION.FirstOrDefault(
-                                x => x.StockOptionPlanId == planId && x.RestrictedStockTypeCode == optionCode && x.TransactionTypeCode == transactionCode);
-
-                        if (shareDistribution == null)
-                        {
-                            shareDistribution = new EMS_RS_SHARE_DISTRIBUTION
-                            {
-                                StockOptionPlanId = entity.STOCKOPTIONPLANID,
-                                RestrictedStockTypeCode = optionCode,
-                                TransactionTypeCode = transactionCode
-                            };
-                            entity.EMS_RS_SHARE_DISTRIBUTIONS.Add(shareDistribution);
-                        }
-                        shareDistribution.ShareDistributionTypeId = (long)item.SharesDistribution;
-                        shareDistribution.LastModDateTime = systemDate;
-                        shareDistribution.LastModUserId = userId;
-                    }
+                    SaveShareDistributionForWithholdToCover(plan, userId, entity);
                 }
 
                 entity.SECURITYID = plan.Security.Id;
@@ -3082,6 +3047,85 @@ namespace EM.Entities.Repositories
                 .FirstOrDefault();
 
             return doNotDrawSharesFromReservePool?.DoNotDrawSharesFromReservePool ?? false;
+        }
+
+        /// <summary>
+        /// Save share distribution type for withhold to cover.
+        /// </summary>
+        /// <param name="plan"></param>
+        /// <param name="userId"></param>
+        /// <param name="stockOptionPlan"></param>
+        [Trace]
+        private void SaveShareDistributionForWithholdToCover(StockIncentivePlan plan, int userId, BS__EMS_STOCK_OPTION_PLAN stockOptionPlan)
+        {
+            var systemDate = DateTime.Now;
+            var planId = stockOptionPlan.STOCKOPTIONPLANID;
+            var awardTranslator = new AwardEnumTranslator();
+
+            var shareDistributions = plan.TaxPaymentConfigurations
+                .Where(c => c.SharesDistribution != null
+                        && (c.AwardType == AwardType.RSA || c.AwardType == AwardType.RSU)
+                        && (c.ParticipantTaxPaymentElectionPermitted || c.DefaultTaxPaymentMethod != TaxPaymentMethod.Undefined || c.DefaultTaxPaymentMethodDuringBlackout != TaxPaymentMethod.Undefined));
+
+            var allValidTaxEvents = shareDistributions.Select(c => c.TaxEvent).Distinct();
+            var transactionCodes = context.EMS_TRANSACTION_TYPES
+                                            .Where(x => allValidTaxEvents.Contains(x.DESCRIPTION))
+                                            .Select(x => new
+                                            {
+                                                TransactionCode = x.TRANSACTIONTYPECODE,
+                                                Description = x.DESCRIPTION
+                                            });
+
+            foreach (var item in shareDistributions)
+            {
+                var optionCode = awardTranslator.TranslateAwardType(item.AwardType);
+                var transactionCode = transactionCodes.FirstOrDefault(x => x.Description.Equals(item.TaxEvent, StringComparison.OrdinalIgnoreCase))?.TransactionCode;
+
+                var shareDistribution =
+                    context.EMS_RS_SHARE_DISTRIBUTION.FirstOrDefault(
+                        x => x.StockOptionPlanId == planId && x.RestrictedStockTypeCode == optionCode && x.TransactionTypeCode == transactionCode);
+
+                if (shareDistribution == null)
+                {
+                    shareDistribution = new EMS_RS_SHARE_DISTRIBUTION
+                    {
+                        StockOptionPlanId = planId,
+                        RestrictedStockTypeCode = optionCode,
+                        TransactionTypeCode = transactionCode
+                    };
+                    stockOptionPlan.EMS_RS_SHARE_DISTRIBUTIONS.Add(shareDistribution);
+                }
+                shareDistribution.ShareDistributionTypeId = (long)item.SharesDistribution;
+                shareDistribution.LastModDateTime = systemDate;
+                shareDistribution.LastModUserId = userId;
+            }
+        }
+
+        /// <summary>
+        /// When the retirement eligibility feature is enabled,
+        /// share distribution type will be LIFO by default.
+        /// If it's not set.
+        /// </summary>
+        /// <param name="retirementEligibilityFeatureEnabled"></param>
+        /// <param name="shareDistributionListOfPlan"></param>
+        /// <param name="entity"></param>
+        /// <returns></returns>
+        [Trace]
+        private static SharesDistribution? SetShareDistributionForWithholdToCover(bool retirementEligibilityFeatureEnabled, List<EMS_RS_SHARE_DISTRIBUTION> shareDistributionListOfPlan, dynamic entity)
+        {
+            var awardCode = entity.AwardCode;
+            var transactionTypeCode = entity.method.TRANSACTIONTYPECODE;
+            var validAwardType = new[] { "A", "U" }.Any(a => a.Equals(awardCode, StringComparison.OrdinalIgnoreCase));
+            var validTransactionType = new[] { "RSAREDate", "RSAREVestWRel", "RSAREVestWDef", "RSUREDate", "RSUREVestWRel", "RSUREVestWDef" }.Any(a => a.Equals(transactionTypeCode, StringComparison.OrdinalIgnoreCase));
+            var shareDistribution = shareDistributionListOfPlan.FirstOrDefault(
+                                                x => x.RestrictedStockTypeCode == awardCode
+                                                && x.TransactionTypeCode == transactionTypeCode
+                                                && retirementEligibilityFeatureEnabled && validAwardType && validTransactionType
+                                    );
+
+            return retirementEligibilityFeatureEnabled && validAwardType && validTransactionType && shareDistribution == null
+                ? SharesDistribution.LIFO
+                : (SharesDistribution?)shareDistribution?.ShareDistributionTypeId;
         }
     }
 }

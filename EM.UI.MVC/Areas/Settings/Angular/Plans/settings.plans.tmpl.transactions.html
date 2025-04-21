@@ -170,7 +170,7 @@
                                 </div>
                             </div>
 
-                            <div class="row" ng-if="ctrl.enableRetirementEligibilityRule && (taxConfig.participantTaxPaymentElectionPermitted || taxConfig.defaultTaxPaymentMethodDuringBlackout || taxConfig.defaultTaxPaymentMethod)">
+                            <div class="row" ng-if="ctrl.enableRetirementEligibilityRule && taxConfig.sharesDistribution && (taxConfig.participantTaxPaymentElectionPermitted || taxConfig.defaultTaxPaymentMethodDuringBlackout || taxConfig.defaultTaxPaymentMethod)">
                                 <div class="well">
                                     <div class="row">
                                         <div class="col-sm-3">

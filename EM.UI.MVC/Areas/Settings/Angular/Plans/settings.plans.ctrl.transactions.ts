@@ -16,7 +16,6 @@
 
         isPlanExercisePackageListDisplayed: boolean;
         enableRetirementEligibilityRule: boolean = false;
-        withholdToCoverShareSettings: boolean = false;
         shareDistribution = Object.keys(settings.plans.SharesDistribution)
             .filter(key => !isNaN(Number(key)))
             .map(key => ({ name: settings.plans.SharesDistribution[key], id: Number(key) }));
