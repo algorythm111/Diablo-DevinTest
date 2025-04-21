@@ -35,7 +35,6 @@ class SettingsUtilTermService {
                 { id: 'A', value: 'Accelerate Options and Awards' }, // A=Accelerate
                 { id: 'C', value: 'Cancel Outstanding (as of Effective Date)' }, // C=Cancel
                 { id: 'F', value: 'Cancel Unvested (as of Effective Date)' }, // F=Forfeit
-                { id: 'G', value: 'Cancel Unvested with Grace Period' }, // TODO remove: use F with a Grace Period
                 { id: '5', value: 'Holding Period Date (as of Effective Date)' }, // wont do
                 { id: '6', value: 'ISO/CSOP Disqualification Date (as of Effective Date)' }, // wont do
                 { id: '7', value: 'Prorate Unvested and Cancel Balance' },
@@ -59,7 +58,7 @@ class SettingsUtilTermService {
                 { id: 15, key: 'performanceStartDate', value: 'Performance Start Date', type: 'dateRange' },
                 { id: 16, key: 'performanceEndDate', value: 'Performance End Date', type: 'dateRange' },
                 { id: 14, key: 'sharesGranted', value: 'Shares Granted', type: 'number' },
-            ],
+            ]
         });
     }
 

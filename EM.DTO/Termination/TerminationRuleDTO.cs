@@ -18,5 +18,9 @@ namespace EM.DTO.Termination
         public List<QualificationDTO> Qualifications { get; set; }
 
         public ProrationSettingsDTO ProrationSettings { get; set; }
+
+        public int? GracePeriod { get; set; }
+
+        public string GracePeriodUnit { get; set; }
     }
 }

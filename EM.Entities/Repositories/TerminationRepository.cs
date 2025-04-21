@@ -15,7 +15,6 @@ using EM.Entities.Enums;
 using EM.Entities.Helpers;
 using EM.Entities.Results;
 using EM.Entities.Termination;
-using EM.Utilities.Extensions;
 using LinqKit;
 using Serilog;
 
@@ -186,6 +185,10 @@ namespace EM.Entities.Repositories
                 entity.EMS_TERM_RULE_ACTION.TERMINATIONACTION = model.TerminationAction;
                 entity.LASTMODDATETIME = DateTime.Now;
                 entity.LASTMODUSERID = userId;
+                entity.EMS_TERM_RULE_ACTION.GRACEPERIOD = model.GracePeriod;
+                entity.EMS_TERM_RULE_ACTION.GRACEPERIODUNIT = model.GracePeriodUnit.HasValue
+                    ? new CommonEnumTranslator().TranslateCommonDateType(model.GracePeriodUnit.Value)
+                    : null;
 
                 // Update many-to-many relationships
                 UpdateQualifications(entity, model);
@@ -361,6 +364,7 @@ namespace EM.Entities.Repositories
         {
             var awardTypeSelector = AwardEnumTranslator.GetAwardTypeTranslator();
             var predicate = PredicateBuilder.True<EMS_TERM_RULE>().And(x => x.COMPANYID == companyId);
+            var translateCommonDateExpression = CommonEnumTranslator.GetCommonDateTranslatorForTermRule();
 
             if (terminationRuleId.HasValue)
             {
@@ -392,6 +396,8 @@ namespace EM.Entities.Repositories
                         TerminationAction = y.EMS_TERM_RULE_ACTION.TERMINATIONACTION,
                         SortOrder = y.SORTORDER,
                     }).ToList(),
+                    GracePeriod = x.EMS_TERM_RULE_ACTION.GRACEPERIOD,
+                    GracePeriodUnit =  translateCommonDateExpression.Invoke(x.EMS_TERM_RULE_ACTION.GRACEPERIODUNIT)
                 }).OrderBy(x => x.Id);
 
             return query;

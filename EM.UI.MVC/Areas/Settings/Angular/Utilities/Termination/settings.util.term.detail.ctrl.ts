@@ -118,6 +118,10 @@
             return this.termRule.qualifications?.length >= 3;
         }
 
+        public get showGracePeriodFields(): boolean {
+            return ['A', 'F'].some((value: string) => this.termRule?.terminationAction === value);
+        }
+
         public isAddCriteriaRowDisabled(qualification: Qualification) {
             return !this.isRowFilled(qualification.criterias[qualification.criterias.length - 1])
         }

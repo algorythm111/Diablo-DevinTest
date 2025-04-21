@@ -1,6 +1,7 @@
 ﻿using System;
-using EM.BusinessLogic.Common.Enums;
+using System.Linq.Expressions;
 using Datadog.Trace.Annotations;
+using EM.BusinessLogic.Common.Enums;
 
 namespace EM.Entities.Helpers
 {
@@ -24,6 +25,20 @@ namespace EM.Entities.Helpers
             if (code == CommonDateType.Quarters) return "Q";
             if (code == CommonDateType.Years) return "Y";
             throw new ArgumentException("Unsupported value for " + code);
+        }
+
+        /// <summary>
+        /// Gets an expression for translating <see cref="CommonDateType"/> enum values in LINQ store expressions.
+        /// </summary>
+        /// <returns>An expression representing the method to be invoked during query execution that will translate
+        /// the <see cref="string"/> value stored in the database to its associated <see cref="CommonDateType"/> 
+        /// value.</returns>
+        public static Expression<Func<string, CommonDateType>> GetCommonDateTranslatorForTermRule()
+        {
+            return value => value.Trim().ToUpper().Equals("D") ? CommonDateType.Days
+                : value.Trim().ToUpper().Equals("M") ? CommonDateType.Months
+                : value.Trim().ToUpper().Equals("Y") ? CommonDateType.Years
+                : CommonDateType.Quarters;
         }
     }
 }
