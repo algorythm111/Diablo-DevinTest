@@ -121,7 +121,6 @@ namespace EM.Entities.Repositories
             {
                 await ReorderQualificationsAsync(terminationRuleId, companyId, ct);
             }
-            var terminationRule = await QueryTerminationRules(companyId, terminationRuleId).FirstOrDefaultAsync(ct);
             return new SaveResult(recordsChanged);
 
         }
