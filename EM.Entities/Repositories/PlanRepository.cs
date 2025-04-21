@@ -3114,7 +3114,7 @@ namespace EM.Entities.Repositories
         private static SharesDistribution? SetShareDistributionForWithholdToCover(bool retirementEligibilityFeatureEnabled, List<EMS_RS_SHARE_DISTRIBUTION> shareDistributionListOfPlan, dynamic entity)
         {
             var awardCode = entity.AwardCode;
-            var transactionTypeCode = entity.method.TRANSACTIONTYPECODE;
+            var transactionTypeCode = entity.method?.TRANSACTIONTYPECODE;
             var validAwardType = new[] { "A", "U" }.Any(a => a.Equals(awardCode, StringComparison.OrdinalIgnoreCase));
             var validTransactionType = new[] { "RSAREDate", "RSAREVestWRel", "RSAREVestWDef", "RSUREDate", "RSUREVestWRel", "RSUREVestWDef" }.Any(a => a.Equals(transactionTypeCode, StringComparison.OrdinalIgnoreCase));
             var shareDistribution = shareDistributionListOfPlan.FirstOrDefault(

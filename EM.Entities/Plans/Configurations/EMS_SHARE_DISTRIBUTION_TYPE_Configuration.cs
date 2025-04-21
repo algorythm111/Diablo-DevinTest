@@ -56,10 +56,10 @@ namespace EM.Entities.Plans.Configurations
                 .HasForeignKey(e => e.LastModUserId)
                 .WillCascadeOnDelete(false);
 
-            //HasOptional(e => e.EMS_RS_SHARE_DISTRIBUTIONS)
-            //    .WithMany()
-            //    .HasForeignKey(v => v.ShareDistributionTypeId)
-            //    .WillCascadeOnDelete(false);
+            HasMany(e => e.EMS_RS_SHARE_DISTRIBUTIONS)
+             .WithRequired(e => e.EMS_SHARE_DISTRIBUTION_TYPE)
+             .HasForeignKey(e => e.ShareDistributionTypeId)
+             .WillCascadeOnDelete(false);
         }
     }
 }

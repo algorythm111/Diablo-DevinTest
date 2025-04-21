@@ -67,10 +67,10 @@ namespace EM.Entities.Plans.Configurations
                .HasForeignKey(e => e.StockOptionPlanId)
                .WillCascadeOnDelete(true);
 
-            //HasRequired(e => e.EMS_SHARE_DISTRIBUTION_TYPE)
-            //   .WithMany()
-            //   .HasForeignKey(e => e.ShareDistributionTypeId)
-            //   .WillCascadeOnDelete(false);
+            HasRequired(e => e.EMS_SHARE_DISTRIBUTION_TYPE)
+               .WithMany()
+               .HasForeignKey(e => e.ShareDistributionTypeId)
+               .WillCascadeOnDelete(false);
         }
     }
 }
