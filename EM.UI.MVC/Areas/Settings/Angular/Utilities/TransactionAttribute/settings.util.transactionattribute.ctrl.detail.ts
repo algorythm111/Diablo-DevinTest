@@ -64,7 +64,6 @@ namespace settings.utilities {
             this.$localStorage = this.localStorage;
             this.transactionAttributeId = this.stateParams?.id;
             utilitiesMainService.isInitialized.intialized = false;
-            uiAlertsService.clearAlerts();
             this.isCreatingNew = this.isNewItem(this.transactionAttributeId);
             this.getDataType();
             this.setScopeWatchers();
@@ -156,14 +155,15 @@ namespace settings.utilities {
                 if (result.successful) {
                     this.uiAlertsService.clearAlerts();
                     this.uiAlertsService.createSavedAlert();
-
+                    if (exitAfterSaving) {
+                        this.$state.go("TransactionAttribute", {}, { reload: true });
+                        return;
+                    }
                     if (this.isCreatingNew) {
                         this.transactionAttributeId = result.createdIds[0];
                         this.isCreatingNew = false;
-                    }
-                    this.$state.go("TransactionAttribute.Details", { id: this.transactionAttributeId });
-                    if (exitAfterSaving) {
-                        this.$state.go("TransactionAttribute", {}, { reload: true });
+                        this.$state.go("TransactionAttribute.Details", { id: this.transactionAttributeId });
+                        return;
                     }
                 }
             });
