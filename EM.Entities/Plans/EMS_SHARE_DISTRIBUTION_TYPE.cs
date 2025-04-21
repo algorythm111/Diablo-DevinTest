@@ -13,7 +13,7 @@ namespace EM.Entities.Plans
         {
             EMS_RS_SHARE_DISTRIBUTIONS = new HashSet<EMS_RS_SHARE_DISTRIBUTION>();
         }
-        public long ShareDistributionTypeId { get; set; }
+        public byte ShareDistributionTypeId { get; set; }
         public string ShareDistributionType { get; set; }
         public string Description { get; set; }
         public DateTime LastModDateTime { get; set; }

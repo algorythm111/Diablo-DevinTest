@@ -10,7 +10,7 @@ namespace EM.Entities.Plans
     {
         public long ShareDistributionId { get; set; }
         public decimal StockOptionPlanId { get; set; }
-        public long ShareDistributionTypeId { get; set; }
+        public byte ShareDistributionTypeId { get; set; }
         public string RestrictedStockTypeCode { get; set; }
         public string TransactionTypeCode { get; set; }
         public DateTime LastModDateTime { get; set; }

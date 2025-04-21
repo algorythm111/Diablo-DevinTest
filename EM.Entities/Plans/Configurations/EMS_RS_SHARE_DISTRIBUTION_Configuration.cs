@@ -28,7 +28,7 @@ namespace EM.Entities.Plans.Configurations
 
             Property(e => e.StockOptionPlanId)
                 .HasColumnName(STOCK_OPTION_PLAN_ID)
-                  .HasPrecision(38, 0)
+                .HasPrecision(38, 0)
                 .IsRequired();
 
             Property(e => e.ShareDistributionTypeId)

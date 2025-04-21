@@ -3070,19 +3070,15 @@ namespace EM.Entities.Repositories
             var allValidTaxEvents = shareDistributions.Select(c => c.TaxEvent).Distinct();
             var transactionCodes = context.EMS_TRANSACTION_TYPES
                                             .Where(x => allValidTaxEvents.Contains(x.DESCRIPTION))
-                                            .Select(x => new
-                                            {
-                                                TransactionCode = x.TRANSACTIONTYPECODE,
-                                                Description = x.DESCRIPTION
-                                            });
+                                            .ToDictionary(x => x.DESCRIPTION, x => x.TRANSACTIONTYPECODE);
 
             foreach (var item in shareDistributions)
             {
                 var optionCode = awardTranslator.TranslateAwardType(item.AwardType);
-                var transactionCode = transactionCodes.FirstOrDefault(x => x.Description.Equals(item.TaxEvent, StringComparison.OrdinalIgnoreCase))?.TransactionCode;
+                var transactionCode = transactionCodes.TryGetValue(item.TaxEvent, out var code) ? code : null;
 
                 var shareDistribution =
-                    context.EMS_RS_SHARE_DISTRIBUTION.FirstOrDefault(
+                    context.EMS_RS_SHARE_DISTRIBUTION.SingleOrDefault(
                         x => x.StockOptionPlanId == planId && x.RestrictedStockTypeCode == optionCode && x.TransactionTypeCode == transactionCode);
 
                 if (shareDistribution == null)
@@ -3095,7 +3091,7 @@ namespace EM.Entities.Repositories
                     };
                     stockOptionPlan.EMS_RS_SHARE_DISTRIBUTIONS.Add(shareDistribution);
                 }
-                shareDistribution.ShareDistributionTypeId = (long)item.SharesDistribution;
+                shareDistribution.ShareDistributionTypeId = (byte)item.SharesDistribution;
                 shareDistribution.LastModDateTime = systemDate;
                 shareDistribution.LastModUserId = userId;
             }
