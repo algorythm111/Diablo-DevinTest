@@ -153,6 +153,10 @@
             return this.bulkAccountingGateway.deleteFairValueOverrides(fairValueOverridesToDelete);
         }
 
+        public deleteForfeitureRateOverridesPromise(forfeitureRateOverridesToDelete) {
+            return this.bulkAccountingGateway.deleteForfeitureRateOverridesPromise(forfeitureRateOverridesToDelete);
+        }
+
         public getGrantInfo(grantIds) {
             const getGrantInfoPromise = this.bulkAccountingGateway.getGrantInfo(grantIds);
             return getGrantInfoPromise;

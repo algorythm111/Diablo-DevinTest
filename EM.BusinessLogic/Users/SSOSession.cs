@@ -99,7 +99,6 @@ namespace EM.BusinessLogic.Users
                 _userRepository.LogSsoUpdate(ssoLogId, ResponseSigned: false);
                 return SSOSignInResult.NEITHER_SAML_RESPONSE_NOR_ASSERTION_SIGNED;
             }
-            _userRepository.LogSsoUpdate(ssoLogId, ResponseSigned: true);
 
             // verify we have a name identifier
             var samlResponseIssuer = samlResponse.Issuer.NameIdentifier;
@@ -117,6 +116,7 @@ namespace EM.BusinessLogic.Users
             var x509Certificate = new X509Certificate2();
             if (SAMLMessageSignature.IsSigned(samlResponseXml))
             {
+                _userRepository.LogSsoUpdate(ssoLogId, ResponseSigned: true);
 
                 // load the certificate
                 try
@@ -165,6 +165,7 @@ namespace EM.BusinessLogic.Users
 
             // retrieve the single assertion
             SAMLAssertion samlAssertion = null;
+            XmlElement signedAssertionElement= null;
             if (samlResponse.GetEncryptedAssertions().Count == 1)
             {
                 var encryptedAssertion = samlResponse.GetEncryptedAssertions().First();
@@ -179,17 +180,15 @@ namespace EM.BusinessLogic.Users
                 {
                     x509Certificate.Import(privateCert.PrivateKey, privateCert.PrivateKeyPassword, X509KeyStorageFlags.DefaultKeySet);
                 }
-
-
-                samlAssertion = encryptedAssertion.Decrypt(x509Certificate,
-                    new EncryptionMethod(EncryptedXml.XmlEncTripleDESUrl));
+                signedAssertionElement = encryptedAssertion.DecryptToXml(x509Certificate,new EncryptionMethod(EncryptedXml.XmlEncTripleDESUrl));
+                samlAssertion = new SAMLAssertion(signedAssertionElement);
                 _userRepository.LogSsoUpdate(ssoLogId, AssertionEncrypted: true, CertificateResponse: Provider.CertificateString);
 
 
             }
             else if (samlResponse.GetSignedAssertions().Count == 1)
             {
-                var signedAssertionElement = samlResponse.GetSignedAssertions().First();
+                signedAssertionElement = samlResponse.GetSignedAssertions().First();
                 samlAssertion = new SAMLAssertion(signedAssertionElement);
             }
             else if (samlResponse.GetAssertions().Count == 1)
@@ -203,10 +202,9 @@ namespace EM.BusinessLogic.Users
             // if its signed, switch over to the assertion issuer and verify it
             string samlAssertionIssuer = "";
             DateTime samlAssertionIssuerInstant = DateTime.MinValue;
-            if (SAMLAssertionSignature.IsSigned(samlAssertion.ToXml()))
+            if (signedAssertionElement!=null && SAMLAssertionSignature.IsSigned(signedAssertionElement))
             {
                 _userRepository.LogSsoUpdate(ssoLogId, AssertionSigned: true);
-                var signedAssertionElement = samlAssertion.ToXml();
                 samlAssertionIssuer = samlAssertion.Issuer.NameIdentifier;
                 samlAssertionIssuerInstant = samlAssertion.IssueInstant;
 
@@ -236,27 +234,14 @@ namespace EM.BusinessLogic.Users
                 {
 
                     var samlAssertionVerified = SAMLAssertionSignature.Verify(signedAssertionElement, x509Certificate);
-                    
-                    // custom code just for BAML which will verify Assertion. If the assertion verfiied does not match the signature on the
-                    // saml and the certificate in the SAML then we fail the authentication and send an assertion signature failed response
-                    var environment = _schemaPropertiesRepository.GetDbaEnvironment();
-                    
-                    // within BAML environment
-                    if (environment.Equals("BAML"))
-                    {
-                        //check baml provider
-                        var isBamlProvider = Provider.CompanyId ==  664627;
-                        
-                        //check only for BAML provider
-                        if (!samlAssertionVerified && isBamlProvider)
-                        {
-                            _userRepository.LogSsoUpdate(ssoLogId, AssertionVerified: false, CertificateAssertion: Provider.CertificateString);
-                            Log.Warning("Certificate Assertion: {Provider_CertificateString}. Cannot verify assertion signature for the {provider}", Provider.CertificateString, Provider.Issuer);
-                            return SSOSignInResult.ASSERTION_SIGNATURE_FAILED;
-                        }
-                    }
 
-                    Log.Warning("Assertion verification failed. Authentication allowed after assertion verification failed for the  SSO provider {provider}", Provider.Issuer);
+                    if (!samlAssertionVerified)
+                    {
+                        _userRepository.LogSsoUpdate(ssoLogId, AssertionVerified: false, CertificateAssertion: Provider.CertificateString);
+                        Log.Warning("Certificate Assertion: {Provider_CertificateString}. Cannot verify assertion signature for the {provider}", Provider.CertificateString, Provider.Issuer);
+                        return SSOSignInResult.ASSERTION_SIGNATURE_FAILED;
+                    }
+                    Log.Debug("Assertion signature verified successfully");
                     _userRepository.LogSsoUpdate(ssoLogId,  AssertionVerified: samlAssertionVerified, CertificateAssertion: Provider.CertificateString);
 
                 }

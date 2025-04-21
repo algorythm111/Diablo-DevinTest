@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using System.Web.Http;
 using System.Web.Http.Description;
 using AutoMapper;
+using EM.BusinessLogic.Features.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Termination;
@@ -83,6 +84,7 @@ namespace EM.Services.Controllers
         [Route("rules")]
         [ResponseType(typeof(ISaveResult))]
         [SaveResultErrorHandlerFilter]
+        [FeatureFlagEnabledFilter(FeatureCode.EnhancedTermination)]
         public async Task<HttpResponseMessage> CreateTerminationRule(TerminationRuleDTO dto, CancellationToken ct)
         {
             var model = Mapper.Map<TerminationRule>(dto);
@@ -103,6 +105,7 @@ namespace EM.Services.Controllers
         [Route("rules/{id:int}")]
         [ResponseType(typeof(ISaveResult))]
         [SaveResultErrorHandlerFilter]
+        [FeatureFlagEnabledFilter(FeatureCode.EnhancedTermination)]
         public async Task<HttpResponseMessage> UpdateTerminationRule([FromUri] int id, TerminationRuleDTO dto, CancellationToken ct)
         {
             var model = Mapper.Map<TerminationRule>(dto);

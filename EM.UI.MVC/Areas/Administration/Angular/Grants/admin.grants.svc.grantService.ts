@@ -73,6 +73,7 @@
     public piuPlanDistributionMethod = null;
     public enablePiu = null;
     public showPIU = this.$localStorage.userProfileLocal.showPIU;
+    public enhancedTerminationEnabled = this.$localStorage.userProfileLocal.enableEnhancedTermination;
     public companyCurrencySettings = this.$localStorage.userProfileLocal.companyCurrencySettings;
     public isPiuDistributionDisabled = false;
     public isPerformanceTrueupProcessed = false;
@@ -543,6 +544,9 @@
             if (this.grant.optionExpirationDate) {
                 this.grant.optionExpirationDate = new Date(this.grant.optionExpirationDate);
             }
+            if (this.grant.awardExpirationDate) {
+                this.grant.awardExpirationDate = new Date(this.grant.awardExpirationDate);
+            }
             if (this.grant.systemEntryDate) {
                 this.grant.systemEntryDate = new Date(this.grant.systemEntryDate);
             }
@@ -1005,6 +1009,7 @@
         this.grant.maximumPerformanceFactor = 150;
         this.grant.opted83bElection = false;
         this.grant.optionExpirationDate = null;
+        this.grant.awardExpirationDate = null;
         this.grant.performanceMetricSegments = [];
         this.grant.performanceSchedule = null;
         this.grant.performanceTreatmentType = "";

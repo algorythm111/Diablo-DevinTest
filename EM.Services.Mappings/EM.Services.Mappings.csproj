@@ -237,9 +237,12 @@
     <Compile Include="FromDTO\Dividend\FromDividendDTOProfile.cs" />
     <Compile Include="FromDTO\Dividend\FromDividendTransactionDTOProfile.cs" />
     <Compile Include="FromDTO\Dividend\ReverseDividendEnumMapping.cs" />
+    <Compile Include="FromDTO\Termination\FromProrationSettingsDTOProfile.cs" />
     <Compile Include="FromDTO\Termination\FromQualificationDTOProfile.cs" />
     <Compile Include="FromDTO\Termination\FromTerminationRuleDTOProfile.cs" />
     <Compile Include="FromDTO\Termination\FromTerminationRuleOptionsDTOProfile.cs" />
+    <Compile Include="FromDTO\TransactionAttribute\FromTransactionAttributeCreateDtoProfile.cs" />
+    <Compile Include="FromDTO\TransactionAttribute\FromTransactionAttributeDisplayOrderUpdateDtoProfile.cs" />
     <Compile Include="ToDTO\Awards\Enums\ToExpenseTreatmentEnumDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\Enums\ToForfeitureMethodEnumDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\ToBulkAccountingDTOProfile.cs" />
@@ -972,11 +975,13 @@
     <Compile Include="ToDTO\Taxes\ToTaxItemTransactionsDTOProfile.cs" />
     <Compile Include="ToDTO\Taxes\ToTaxPaymentConfigurationDTOProfile.cs" />
     <Compile Include="ToDTO\Taxes\ToTaxWithholdingDTOProfile.cs" />
+    <Compile Include="ToDTO\Termination\ToProrationSettingsDTOProfile.cs" />
     <Compile Include="ToDTO\Termination\ToQualificationDTOProfile.cs" />
     <Compile Include="ToDTO\Termination\ToTerminationRuleDTOProfile.cs" />
     <Compile Include="ToDTO\Termination\ToTerminationRuleOptionsDTOProfile.cs" />
     <Compile Include="ToDTO\ToEquityHolderLongShareDTOProfile.cs" />
     <Compile Include="ToDTO\LongShares\ToLongSharesDetailPptDtoProfile.cs" />
+    <Compile Include="ToDTO\TransactionAttribute\ToTransactionAttributeGetDtoProfile.cs" />
     <Compile Include="ToDTO\Transasctions\Enums\ToCommissionBasisEnumDTOProfile.cs" />
     <Compile Include="ToDTO\Transasctions\Enums\ToExerciseCancellationReasonEnumDTOProfile.cs" />
     <Compile Include="ToDTO\Transasctions\Enums\ToExerciseStatusEnumDTOProfile.cs" />

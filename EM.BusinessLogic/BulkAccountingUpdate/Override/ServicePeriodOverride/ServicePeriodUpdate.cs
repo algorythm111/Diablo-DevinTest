@@ -14,5 +14,7 @@ namespace EM.BusinessLogic.BulkAccountingUpdate.Override
         public DateTime? VestingDate { get; set; }
         public DateTime? AsOfDate { get; set; }
         public bool IsPerformanceHybridModel { get; set; }
+        public long? OptionId { get; set; }
+        public long? AwardId { get; set; }
     }
 }

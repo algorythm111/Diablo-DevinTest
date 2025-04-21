@@ -225,8 +225,10 @@ namespace EM.BusinessLogic.Services
                 var awardType = _awardEnumTranslator.TranslateBankingToHybridAwardType(constructedAwardType,
                     fairValueOverride.IsHybridModel, isPerformanceHybridEnabled);
 
-                fairValueOverride.VestDate = isPerformanceHybridEnabled ? fairValueOverride.VestDate : null;
-                fairValueOverride.MetricNumber = isPerformanceHybridEnabled && awardType.IsPerformanceHybridGrant() ? (short?)fairValueOverride.MetricNumber : null;
+                fairValueOverride.IsPerformanceHybridModel = isPerformanceHybridEnabled;
+                fairValueOverride.PerformanceCycle = awardType.IsPerformanceHybridGrant() ? fairValueOverride.PerformanceCycle : null;
+                fairValueOverride.MetricName = awardType.IsPerformanceHybridGrant() ? fairValueOverride.MetricName : null;
+                fairValueOverride.MetricNumber = awardType.IsPerformanceHybridGrant() ? fairValueOverride.MetricNumber : null;
 
                 return fairValueOverride;
             }).ToList();
@@ -239,9 +241,16 @@ namespace EM.BusinessLogic.Services
         }
 
         ///<inheritdoc cref="IBulkAccountingUpdateService.UpdateFairValueOverridesAsync"/>
-        public async Task<ISaveResult> UpdateFairValueOverridesAsync(IList<FairValueOverrideUpdate> fairValueOverrides, long companyId, long userId)
+        public async Task<ISaveResult> UpdateFairValueOverridesAsync(IList<FairValueOverrideUpdate> updatedFairValueOverrides, long companyId, long userId)
         {
-            return await _fairValueOverrideRepository.UpdateFairValueOverridesAsync(fairValueOverrides, companyId, userId);
+            return await _fairValueOverrideRepository.UpdateFairValueOverridesAsync(updatedFairValueOverrides, companyId, userId);
+        }
+
+        /// <inheritdoc cref="IBulkAccountingUpdateService.DeleteForfeitureRateOverridesAsync"/>
+        [Trace]
+        public Task<ISaveResult> DeleteForfeitureRateOverridesAsync(long[] overrideIds, long companyId)
+        {
+            return _forfeitureRateOverrideRepository.DeleteForfeitureRateOverridesAsync(overrideIds, companyId);
         }
     }
 }

@@ -40,6 +40,8 @@ namespace EM.Tests.BusinessLogicTests.BulkAccountingUpdate
         private IList<FairValueOverrideAdd> _fairValueOverrideToAdd;
         private IList<FairValueOverrideUpdate> _fairValueOverrideToUpdate;
         private readonly IForfeitureRateOverrideRepository _grantForfeitureRateOverrideRepository;
+        private IList<ForfeitureRateOverrideUpdate> _forfeitureRateOverrideUpdate;
+        private IList<ForfeitureRateOverrideCreate> _forfeitureRateOverrideCreate;
         private readonly IFeatureRepository _featureRepository;
 
         public BulkAccountingUpdateServiceTest()
@@ -119,6 +121,25 @@ namespace EM.Tests.BusinessLogicTests.BulkAccountingUpdate
         }
 
         [Fact]
+        public async Task ShouldDeleteForfeitureRateOverrides()
+        {
+            //Arrange
+            var overrideIds = new long[] { 1, 2, 3 };
+            var sut = CreateSubjectUnderTest(_bulkAccountingUpdateRepository, _expenseOverrideRepository, _grantCancellationRepository, _grantForfeitureRateOverrideRepository, _servicePeriodOverrideRepository, _grantRepository, _fairValueOverrideRepository);
+
+            //Mock
+            _grantForfeitureRateOverrideRepository.DeleteForfeitureRateOverridesAsync(overrideIds, AAA_DEMO_COMPANY_COMPANY_ID).Returns(new SaveResult());
+
+            //Act
+            var deleteForfeitureRateOverrideResult = await sut.DeleteForfeitureRateOverridesAsync(overrideIds, AAA_DEMO_COMPANY_COMPANY_ID);
+
+            //Assert
+            deleteForfeitureRateOverrideResult.Successful.Should().BeTrue();
+            deleteForfeitureRateOverrideResult.Errors.Count.Should().Be(0);
+        }
+
+
+        [Fact]
         public async Task GetCancellationExpenseTreatmentAsync_Test()
         {
             //Arrange
@@ -151,6 +172,43 @@ namespace EM.Tests.BusinessLogicTests.BulkAccountingUpdate
             //Assert
             result.Should().NotBeNull();
         }
+
+        [Fact]
+        public async Task UpdateForfeitureRateOverrideAsync_Test()
+        {
+            //Arrange
+            var sut = CreateSubjectUnderTest(_bulkAccountingUpdateRepository, null, null, _grantForfeitureRateOverrideRepository, null, null, null, null, null);
+
+            //Mock
+            _forfeitureRateOverrideUpdate = Substitute.For<IList<ForfeitureRateOverrideUpdate>>();
+            _grantForfeitureRateOverrideRepository.UpdateForfeitureRateOverridesAsync(_forfeitureRateOverrideUpdate, USER_ID, AAA_DEMO_COMPANY_COMPANY_ID).Returns(new SaveResult());
+
+            //Act
+            var updateForfeitureRateOverrideResult = await sut.UpdateForfeitureRateOverrideAsync(_forfeitureRateOverrideUpdate, USER_ID, AAA_DEMO_COMPANY_COMPANY_ID);
+
+            //Assert
+            updateForfeitureRateOverrideResult.Successful.Should().BeTrue();
+            updateForfeitureRateOverrideResult.Errors.Count.Should().Be(0);
+        }
+
+        [Fact]
+        public async Task CreateForfeitureRateOverrideAsync_Test()
+        {
+            //Arrange
+            var sut = CreateSubjectUnderTest(_bulkAccountingUpdateRepository, null, null, _grantForfeitureRateOverrideRepository, null, null, null, null, null);
+
+            //Mock
+            _forfeitureRateOverrideCreate = Substitute.For<IList<ForfeitureRateOverrideCreate>>();
+            _grantForfeitureRateOverrideRepository.CreateForfeitureRateOverridesAsync(_forfeitureRateOverrideCreate, USER_ID, AAA_DEMO_COMPANY_COMPANY_ID).Returns(new SaveResult());
+
+            //Act
+            var createForfeitureRateOverrideResult = await sut.CreateForfeitureRateOverrideAsync(_forfeitureRateOverrideCreate, USER_ID, AAA_DEMO_COMPANY_COMPANY_ID);
+
+            //Assert
+            createForfeitureRateOverrideResult.Successful.Should().BeTrue();
+            createForfeitureRateOverrideResult.Errors.Count.Should().Be(0);
+        }
+
 
 
         [Fact]
@@ -283,7 +341,6 @@ namespace EM.Tests.BusinessLogicTests.BulkAccountingUpdate
             // Assert: Verify the results
             var fairValueOverride = result.First();
             Assert.NotNull(fairValueOverride);
-            Assert.Contains(result, r => r.VestDate == null == !enabled);
             Assert.Contains(result, r => r.MetricNumber == null == !enabled);
         }
 

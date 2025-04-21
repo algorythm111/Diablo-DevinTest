@@ -35,8 +35,6 @@
 
         public options: ITerminationRuleOptions;
 
-        private prorationSettings: ProrationSettings = null; // TODO move to qualifications
-
         static readonly $inject = [
             "$timeout",
             "$scope",
@@ -172,7 +170,8 @@
             });
         };
 
-        public openProrationSettings = () => {
+        public openProrationSettings = (qualification?: Qualification) => {
+            this.uiAlertsService.clearAlerts();
             const instance: ng.ui.bootstrap.IModalInstanceService = this.$uibModal.open({
                 templateUrl: '/em/Areas/Settings/Angular/Utilities/Termination/settings.util.term.proration.modal.tmpl.html',
                 controller: 'settingsUtilTermProrationController',
@@ -180,11 +179,21 @@
                 backdrop: 'static',
                 keyboard: false,
                 size: 'proration', //'xl-auto',
-                resolve: {},
+                resolve: {
+                    prorationSettings: () => qualification ? qualification.prorationSettings : this.termRule.prorationSettings
+                },
             });
 
             instance.result.then((result: ProrationSettings) => {
-                this.prorationSettings = result;
+                if (qualification) {
+                    qualification.prorationSettings = result;
+                    const idx = this.termRule.qualifications.indexOf(qualification);
+                    this.termRuleDetailsForm[`qualificationAction__${idx}`].$setValidity("prorationSettings", true);
+                } else {
+                    this.termRule.prorationSettings = result;
+                    this.termRuleDetailsForm['elseAction'].$setValidity("prorationSettings", true);
+                }
+                this.termRuleDetailsForm.$setDirty();
             });
         };
 
@@ -217,6 +226,15 @@
         private saveChanges = (exitAfterSave = false) => {
             this.uiAlertsService.clearAlerts();
 
+            this.termRuleDetailsForm['elseAction'].$setValidity("prorationSettings",
+                !!this.termRule.prorationSettings || this.termRule.terminationAction !== '7');
+
+            for (let i = 0; i < this.termRule.qualifications.length; i++) {
+                const q = this.termRule.qualifications[i];
+                this.termRuleDetailsForm[`qualificationAction__${i}`].$setValidity("prorationSettings",
+                    !!q.prorationSettings || q.terminationAction !== '7');
+            }
+
             if (this.termRuleDetailsForm.$invalid) {
                 this.validationService.setFormDirty(this.termRuleDetailsForm);
                 this.uiAlertsService.danger('There are invalid values or missing fields required for save. See the fields indicated below.');
@@ -229,9 +247,15 @@
                 return;
             }
 
+            // Clear out the proration settings if the termination action is not '7' (Prorate)
+            if (this.termRule.terminationAction !== '7') this.termRule.prorationSettings = null;
+
             this.termRule.qualifications.forEach((q, i) => {
                 // TODO storing criterias in JSON format is a temporary solution
                 q.expression = angular.toJson(q.criterias);
+
+                // Clear out the proration settings if the qualification action is not '7' (Prorate)
+                if (q.terminationAction !== '7') q.prorationSettings = null;
             });
 
             this.uiAlertsService.createSavingAlert();
@@ -290,6 +314,11 @@
         };
     }
 
-    angular.module("settings.util").controller("settingsUtilTermDetailController", SettingsUtilTermDetailController);
+    angular.module("settings.util").controller("settingsUtilTermDetailController", SettingsUtilTermDetailController)
+        .run(['defaultErrorMessageResolver', defaultErrorMessageResolver => {
+            defaultErrorMessageResolver.getErrorMessages().then(errorMessages => {
+                errorMessages['prorationSettings'] = 'Proration settings required. Click the Proration Settings button to configure.';
+            });
+        }]);
 
 })();

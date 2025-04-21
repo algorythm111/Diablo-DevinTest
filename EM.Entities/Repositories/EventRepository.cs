@@ -519,7 +519,7 @@ namespace EM.Entities.Repositories
             //get options for user accounts
             var options = new ProcessAwardOptions
             {
-                EventTypes = GetEventTypes(),
+                EventTypes = GetEventTypes(companyId),
                 GrantPackageCodes = GetGrantPackageCodesForRsEvents(companyId)
             };
 
@@ -709,8 +709,9 @@ namespace EM.Entities.Repositories
         /// </summary>
         /// <returns></returns>
         [Trace]
-        private Dictionary<string, string> GetEventTypes()
+        private Dictionary<string, string> GetEventTypes(int companyId)
         {
+            bool retirementEligibilityRuleEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.EnableRetirementEligibilityRule, companyId).Enabled;
             var data = new Dictionary<string, string>
             {
                 {"NV", "Vest with Release"},
@@ -724,6 +725,14 @@ namespace EM.Entities.Repositories
                 {"DEUVestNotRel", "DEU Vested Not Released"},
                 {"VR83b", "Vest with Release after 83b"}
             };
+
+            // Add RSA retirement eligibility taxation rules if flag is enabled
+            if (retirementEligibilityRuleEnabled)
+                data.AddRange(new Dictionary<string,string> {
+                    { "RSAREDate", "RSA – Retirement Eligibility Date"},
+                    { "RSAREVestWRel", "RSA – Vest with Release after Retirement Eligibility Date"},
+                    { "RSAREVestWDef", "RSA – Vest with Deferral after Retirement Eligibility Date"}
+                });
             return data;
         }
 
@@ -3428,7 +3437,7 @@ namespace EM.Entities.Repositories
                            in_event_deus => :in_event_deus);
                 END;";
 
-            context.Database.ExecuteSqlCommand(sql, parameters);
+            context.Database.ExecuteSqlCommand(sql, parameters);          
 
             if (isPSUHAward && performanceEventType == PerformanceEventType.PerformanceBanking)
             {
@@ -3449,27 +3458,31 @@ namespace EM.Entities.Repositories
 
                         var uniqueCycleId = metric.UNIQUECYCLEID;
 
-                        var metricPerfFactors = (from rs in context.EMS_RS_AWARDS
+                        var metricDetails = (from rs in context.EMS_RS_AWARDS
                                                  join ps in context.EMS_PERF_SEGMENT_METRICS
                                                  on rs.PERFSCHEDULEID equals ps.PERFSCHEDULEID
                                                  where rs.RSAWARDID == award.Id && ps.UNIQUECYCLEID == uniqueCycleId
-                                                 select new
-                                                 {
-                                                     ps.PERFFACTORCASHACCRUED
-                                                 }).ToList();
+                                                 select ps).ToList();
 
-                        foreach (var metricPerfFactor in metricPerfFactors)
+                        foreach (var metricData in metricDetails)
                         {
-                            totalPerformanceFactor += (decimal)(metricPerfFactor.PERFFACTORCASHACCRUED);
+                            if (metricData.PERFFACTORCASHACCRUED == null)
+                            {
+                                metricData.PERFFACTORCASHACCRUED = (decimal)metricData.PERCENTOFCYCLESHARES;
+                            }
+                            totalPerformanceFactor += (decimal)(metricData.PERFFACTORCASHACCRUED);
                         }
+                        context.SaveChanges();
                     }
                     else                         
                         totalPerformanceFactor = 100;
 
                     var vestingScheduleIds = (from de in context.EMS_DIV_EQUIVALENTS
+                                              join dp in context.EMS_DIV_EQUIV_PAYMENTS
+                                              on de.DIVEQUIVPAYMENTID equals dp.DIVEQUIVPAYMENTID
                                               join rs in context.EMS_RS_AWARDS on de.RSAWARDID equals rs.RSAWARDID
                                               join seg in context.BS__EMS_VESTING_SCHED_SEGMENTS on de.VESTINGSCHEDULEID equals seg.VESTINGSCHEDULEID
-                                              where de.ISINPREVIEW == "N" && de.RSAWARDID == award.Id
+                                              where de.ISINPREVIEW == "N" && de.RSAWARDID == award.Id && dp.DIVEQUIV == "A"
                                               select seg.VESTINGSCHEDULEID).Distinct();
 
                     foreach (var id in vestingScheduleIds)
@@ -3477,10 +3490,13 @@ namespace EM.Entities.Repositories
                         var segment = context.BS__EMS_VESTING_SCHED_SEGMENTS.Where(x =>
                            x.BS__EMS_VESTING_SCHEDULE.VESTINGSCHEDULEID == id
                            && x.VESTDATE == award.VestDate).OrderByDescending(x => x.ASOFDATE).FirstOrDefault();
-                        segment.PERFORMANCEFACTOR = totalPerformanceFactor;
-                        segment.LASTMODDATETIME = DateTime.Now;
-                        segment.LASTMODUSERID = userId;
-                        context.SaveChanges();
+                        if(segment != null)
+                        {
+                            segment.PERFORMANCEFACTOR = totalPerformanceFactor;
+                            segment.LASTMODDATETIME = DateTime.Now;
+                            segment.LASTMODUSERID = userId;
+                            context.SaveChanges();
+                        }                       
                     }
                 }
                 catch (Exception ex)

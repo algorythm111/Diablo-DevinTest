@@ -8,12 +8,7 @@ namespace EM.BusinessLogic.BulkAccountingUpdate.Override.ForfeitureRateOverride
     public class ForfeitureRateOverrideUpdate
     {
         public long? ForfeitureRateId { get; set; }
-        public DateTime? AsOfDate { get; set; }
         public decimal? ForfeiturePercentage { get; set; }
-        public DateTime? VestingDate { get; set; }
-        public long? OptionId { get; set; }
-        public long? AwardId { get; set; }
-        public bool IsPerformanceHybridModel { get; set; }
 
     }
 }

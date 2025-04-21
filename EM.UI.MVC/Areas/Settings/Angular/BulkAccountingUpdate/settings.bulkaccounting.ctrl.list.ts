@@ -42,6 +42,7 @@
         private selectedGrants;
         private IsGrantListLoading: boolean;
         private readonly isHybridModelEnabled: boolean;
+        private readonly filterMessage = "Filters applied successfully.";
 
         constructor(
             private readonly $q: ng.IQService,
@@ -115,6 +116,9 @@
                 this.updateGrantAttributes();
             });
         }
+
+        public isPAFiltered = () => Object.keys(this.participantAttributeFilters).length > 0;
+        public isGAFiltered = () => Object.keys(this.grantAttributeFilters).length > 0;
 
         private updateParticipantAttributes() {
             if (!this.attributes) return;
@@ -274,7 +278,7 @@
             this.$uibModal.open({
                 templateUrl: this.confirmUploadModal,
                 controller: 'settingsUtilParticpantAttributeControllerDir',
-                size: 'md',
+                size: 'lg',
                 controllerAs: 'ctrl',
                 resolve:
                 {
@@ -292,7 +296,7 @@
                     participantAttributeKey[`participantAttributeId_${participantAttributeValue.participantAttributeId}`] = participantAttributeValue.participantAttributeValues
                         .filter(value => !value.disabled)
                         .map(value => value.equityHolderAttributeValue);
-                         this.uiAlertService.success("Filters applied Successfully.");
+                    this.uiAlertService.success(this.filterMessage);
                     return participantAttributeKey;
                 }, {});
                 this.participantAttributeFilters = participantAttributeFilters;
@@ -303,7 +307,7 @@
             this.$uibModal.open({
                 templateUrl: this.confirmUploadModal,
                 controller: 'settingsUtilParticpantAttributeControllerDir',
-                size: 'md',
+                size: 'lg',
                 controllerAs: 'ctrl',
                 resolve:
                 {
@@ -321,7 +325,7 @@
                     grantAttributeKey[`grantAttributeId_${grantAttributeValue.participantAttributeId}`] = grantAttributeValue.participantAttributeValues
                         .filter(value => !value.disabled)
                         .map(value => value.equityHolderAttributeValue);
-                    this.uiAlertService.success("Filters applied Successfully.");
+                    this.uiAlertService.success(this.filterMessage);
                     return grantAttributeKey;
                 }, {});
                 this.grantAttributeFilters = grantAttributeFilters;
@@ -361,6 +365,7 @@
                 if (pageNum === 1) {
                     this.grantsLoaded = this.awardsLoaded = 0;
                 }
+
                 filters = { ...filters, ...this.participantAttributeFilters, ...this.grantAttributeFilters };
                 filters = JSON.stringify(filters);
 

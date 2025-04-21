@@ -40,6 +40,10 @@
             vm.hideMenus = true;
         }
 
+        vm.isActionMasked = (groupId) => {
+            return participantSvc.accessRestrictionConfigurations.maskedGroups.includes(groupId);
+        }
+
         //check to see if we should show or hide participant id for espp roles
         vm.eqhCodeVisible = vm.listpageSvc.EqhCodeVisible();
 
@@ -327,19 +331,21 @@
             {
                 displayName: 'New Participant',
                 action: vm.newParticipant,
-                safeForReadOnly: false
+                safeForReadOnly: false,
+                hide: vm.isActionMasked(AccessRestrictionGroupComponents.ParticipantActionNewParticipant)
             },
             {
                 displayName: 'Bulk Edit',
                 action: vm.bulkEdit,
                 disabled: () => !$scope.selectedParticipants?.length,
-                safeForReadOnly: false
+                safeForReadOnly: false,
+                hide: vm.isActionMasked(AccessRestrictionGroupComponents.ParticipantActionBulkEdit)
             },
             {
                 displayName: "New Grant",
                 action: vm.newGrant,
                 safeForReadOnly: false,
-                hide: vm.hideMenus
+                hide: vm.hideMenus || vm.isActionMasked(AccessRestrictionGroupComponents.GrantActionNewGrant)
             },
             {
                 displayName: "View Transactions",
@@ -350,7 +356,8 @@
                 displayName: "Delete Selected",
                 action: vm.deleteSelected,
                 safeForReadOnly: false,
-                disabled: () => !$scope.selectedParticipants?.length
+                disabled: () => !$scope.selectedParticipants?.length,
+                hide: vm.isActionMasked(AccessRestrictionGroupComponents.ParticipantActionDeleteSelected)
             },
             {
                 displayName: "View Grants",

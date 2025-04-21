@@ -333,6 +333,8 @@ namespace EM.Entities.Repositories
         [Trace]
         public List<TaxPaymentConfiguration> GetPlanTaxPaymentConfigurations(int planId, int companyId, bool isProposed)
         {
+            var retirementEligibilityFeatureEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.EnableRetirementEligibilityRule, companyId);
+
             if (isProposed)
             {
                 return GetProposedPlanTaxPaymentConfigurations(planId, companyId);
@@ -353,17 +355,30 @@ namespace EM.Entities.Repositories
                 PiuVestingType = a.PIUVESTINGTYPE
             });
 
-            var entities = from trn in context.EMS_AWARDTYPE_TRNXTYPES
-                           join trntype in context.EMS_TRANSACTION_TYPES on trn.TRANSACTIONTYPECODE equals trntype.TRANSACTIONTYPECODE
-                           join m in methods on new { A = trn.AWARDTYPECODE, B = trn.TRANSACTIONTYPECODE } equals new { A = m.RESTRICTEDSTOCKTYPECODE, B = m.TRANSACTIONTYPECODE } into mm
-                           from method in mm.DefaultIfEmpty()
-                           where new[] { "A", "P", "U", "PSS", "PSU", "CRSU", "CPSU" }.Contains(trn.AWARDTYPECODE)
-                           select new
-                           {
-                               AwardCode = trn.AWARDTYPECODE,
-                               TaxEvent = trntype.DESCRIPTION,
-                               method
-                           };
+            var entities = retirementEligibilityFeatureEnabled.Enabled
+                ? from trn in context.EMS_AWARDTYPE_TRNXTYPES
+                  join trntype in context.EMS_TRANSACTION_TYPES on trn.TRANSACTIONTYPECODE equals trntype.TRANSACTIONTYPECODE
+                  join m in methods on new { A = trn.AWARDTYPECODE, B = trn.TRANSACTIONTYPECODE } equals new { A = m.RESTRICTEDSTOCKTYPECODE, B = m.TRANSACTIONTYPECODE } into mm
+                  from method in mm.DefaultIfEmpty()
+                  where new[] { "A", "P", "U", "PSS", "PSU", "CRSU", "CPSU" }.Contains(trn.AWARDTYPECODE)
+                  select new
+                  {
+                      AwardCode = trn.AWARDTYPECODE,
+                      TaxEvent = trntype.DESCRIPTION,
+                      method
+                  }
+                : from trn in context.EMS_AWARDTYPE_TRNXTYPES
+                  join trntype in context.EMS_TRANSACTION_TYPES on trn.TRANSACTIONTYPECODE equals trntype.TRANSACTIONTYPECODE
+                  join m in methods on new { A = trn.AWARDTYPECODE, B = trn.TRANSACTIONTYPECODE } equals new { A = m.RESTRICTEDSTOCKTYPECODE, B = m.TRANSACTIONTYPECODE } into mm
+                  from method in mm.DefaultIfEmpty()
+                  where new[] { "A", "P", "U", "PSS", "PSU", "CRSU", "CPSU" }.Contains(trn.AWARDTYPECODE)
+                        && !new[] { "RSAREDate", "RSAREVestWRel", "RSAREVestWDef" }.Contains(trn.TRANSACTIONTYPECODE)
+                  select new
+                  {
+                      AwardCode = trn.AWARDTYPECODE,
+                      TaxEvent = trntype.DESCRIPTION,
+                      method
+                  };
 
             // commented to not show invalid transaction type "CRSU-Normal Vest w/Release Plan" is not showing in transaction tab for plan "CRSU-Normal Vest w/Release Plan"
 
@@ -1176,6 +1191,15 @@ namespace EM.Entities.Repositories
                 context.SaveChanges();
 
                 // plan level grant numbers & pre/suffix live in a separate spot
+                var company = _companyRepo.GetBasicCompanyById(companyId);
+                if (company.CompLevelGrantNumGenFlag)
+                {
+                    if (plan.PlanLevelNextGrantNumber == 0)
+                    {
+                        plan.PlanLevelNextGrantNumber = 1;
+                    }
+                   
+                }
                 UpdatePlanLevelNextNumber(plan.PlanLevelNextGrantNumber, planId);
 
                 // plan provisions & terms must be updated at the same time since they touch the same entity

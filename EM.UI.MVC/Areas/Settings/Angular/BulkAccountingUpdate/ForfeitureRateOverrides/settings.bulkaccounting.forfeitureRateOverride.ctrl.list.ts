@@ -1,7 +1,7 @@
 namespace settings.bulkAccountingUpdate {
     class ForfeitureRateOverrideController {
 
-        public static readonly $inject = ["bulkAccountingService", "$scope", "$localStorage", "$sessionStorage", "$uibModal", "uiAlertsService"];
+        public static readonly $inject = ["bulkAccountingService", "$scope", "$localStorage", "$sessionStorage", "$uibModal", "uiAlertsService", "$confirm"];
 
         private callingDataSourcePromiseFunction: Function | null;
         private readonly selectedRows: any;
@@ -14,9 +14,9 @@ namespace settings.bulkAccountingUpdate {
             private readonly $localStorage: LocalStorageService,
             private readonly $sessionStorage: ngStorage.StorageService,
             private readonly $uibModal: ng.ui.bootstrap.IModalService,
-            private readonly uiAlertsService: uic.UiAlertsService
+            private readonly uiAlertsService: uic.UiAlertsService,
+            private readonly $confirm: IConfirmFactory
         ) {
-            this.watchActionList();
             this.datasourcepromise = this.bulkAccountingService.getForfeitureRateOverride(this.$sessionStorage.grantIds);
         }
 
@@ -70,10 +70,22 @@ namespace settings.bulkAccountingUpdate {
                 removeFromAvailable: !this.isPerformanceHybridEnabled
             },
             {
-                field: "metricNumber",
-                displayName: "METRIC NUMBER",
-                filterCellFiltered: true,
-                type: "number",
+                field: 'performanceCycle',
+                displayName: 'PERFORMANCE CYCLE',
+                enableColumnMenu: false,
+                enableCellEdit: false,
+                filter: { type: 'select' },
+                minWidth: 180,
+                visible: this.isPerformanceHybridEnabled,
+                removeFromAvailable: !this.isPerformanceHybridEnabled
+            },
+            {
+                field: 'metric',
+                displayName: 'METRIC',
+                enableColumnMenu: false,
+                enableCellEdit: false,
+                filter: { type: 'select' },
+                minWidth: 180,
                 visible: this.isPerformanceHybridEnabled,
                 removeFromAvailable: !this.isPerformanceHybridEnabled
             },
@@ -91,35 +103,21 @@ namespace settings.bulkAccountingUpdate {
                 displayName: 'Update',
                 action: () => this.openUpdateModal(),
                 safeForReadOnly: true,
-                disabled: true
+                disabled: () => !this.selectedRows.some(row => row.forfeitureRateId)
             },
             {
                 displayName: 'Add New Override',
                 action: () => this.openAddNewModal(),
                 safeForReadOnly: true,
-                disabled: true
+                disabled: () => this.selectedRows.length === 0
             },
             {
                 displayName: 'Delete',
-                action: () => null,
+                action: () => this.deleteForfeitureRateOverride(),
                 safeForReadOnly: true,
-                disabled: true
+                disabled: () => !this.selectedRows.some(row => row.forfeitureRateId)
             }
         ];
-
-        private watchActionList() {
-            this.$scope.$watch(
-                () => this.selectedRows,
-                (newVal) => {
-                    this.actionList.forEach((item) => {
-                        if (item.displayName === "UPDATE" || item.displayName === "ADD NEW OVERRIDE" || item.displayName === "DELETE") {
-                            item.disabled = !newVal || newVal.length === 0;
-                        }
-                    });
-                },
-                true
-            );
-        }
 
         private openUpdateModal(): void {
             this.$uibModal.open({
@@ -144,7 +142,7 @@ namespace settings.bulkAccountingUpdate {
                 this.uiAlertsService.clearAlerts();
                 if (result === 'saved') {
                     this.callingDataSourcePromiseFunction(this.bulkAccountingService.getForfeitureRateOverride(this.$sessionStorage.grantIds));
-                    this.uiAlertsService.success("Forfeiture Rate Overrides updated successfully");
+                    this.uiAlertsService.success("Forfeiture Rate Overrides has been updated successfully");
                 }
                 else {
                     for (let warn of result.split('|')) {
@@ -172,13 +170,29 @@ namespace settings.bulkAccountingUpdate {
             }).result.then((result) => {
                 if (result === 'saved') {
                     this.callingDataSourcePromiseFunction(this.bulkAccountingService.getForfeitureRateOverride(this.$sessionStorage.grantIds));
-                    this.uiAlertsService.success("Forfeiture Rate Overrides added successfully");
+                    this.uiAlertsService.success("Forfeiture Rate Overrides has been added successfully");
                 }
                 else {
                     for (let warn of result.split('|')) {
                         this.uiAlertsService.warning(warn);
                     }
                 }
+            });
+        }
+
+        private deleteForfeitureRateOverride(): void {
+            const overrideIdsToDelete = this.selectedRows.filter(row => row.forfeitureRateId).map(row => row.forfeitureRateId);
+
+            this.$confirm({ text: "Do you want to proceed with Delete?", title: `Confirm Delete` }, { size: 'sm' }).then(() => {
+                const deleteForfeitureRateOverridesPromise = this.bulkAccountingService.deleteForfeitureRateOverridesPromise(overrideIdsToDelete);
+                deleteForfeitureRateOverridesPromise.then((deleteForfeitureRateResult) => {
+                    if (deleteForfeitureRateResult.successful) {
+                        this.uiAlertsService.success("Forfeiture Rate Overrides has been deleted successfully.");
+                        this.callingDataSourcePromiseFunction(this.bulkAccountingService.getForfeitureRateOverride(this.$sessionStorage.grantIds));
+                    }
+                }).catch((deleteForfeitureRateError) => {
+                    this.uiAlertsService.danger(deleteForfeitureRateError);
+                });
             });
         }
     }

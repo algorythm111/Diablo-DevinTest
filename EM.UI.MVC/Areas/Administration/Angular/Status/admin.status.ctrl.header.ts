@@ -3,8 +3,8 @@
 
     angular.module("admin.status").controller("statusHeaderController", headerControlFunction);
 
-    headerControlFunction.$inject = ["$scope", "$localStorage", "statusGateway", "$q"];
-    function headerControlFunction($scope, $localStorage, statusGateway,  $q) {
+    headerControlFunction.$inject = ["$scope", "$localStorage", "statusGateway", "$q", "$state"];
+    function headerControlFunction($scope, $localStorage, statusGateway,  $q, $state) {
         var me = this;
         var promises = {
             brokerPromise: statusGateway.getBrokerProfile()
@@ -37,13 +37,45 @@
             }
         }
 
+        me.clientBaseUrl = "/Administration/Status/Index";
+        me.needsRedirection = window.location.href.indexOf('#/') === -1 || window.location.href.indexOf('#') + 2 >= window.location.href.split('?')[0].length;
+        me.routeMapping = [
+            { url: 'ExerciseApprovals', route: 'ADMINISTRATION.STATUS.EXERCISEAPPROVALS'},
+            { url: 'UploadStatus', route: 'ADMINISTRATION.STATUS.UPLOADSTATUS'},
+            { url: 'Section16EventLog', route: 'ADMINISTRATION.STATUS.SECTION16EVENTLOG'},
+            { url: 'BrokerInterface', route: 'ADMINISTRATION.STATUS.BROKERINTERFACE', enabled:() => me.connectorTypes.indexOf('Broker') > -1 },
+            { url: 'ESPPIntegrations', route: 'ADMINISTRATION.STATUS.ESPPINTEGRATIONS', enabled:() => me.connectorTypes.indexOf('Broker') > -1 && me.connectorInterfaceType?.indexOf('Boomi') > -1 },
+            { url: 'EsppNGIntegrations', route: 'ADMINISTRATION.STATUS.ESPPNGINTEGRATIONS', enabled:() => me.enableEsppNGIntegrationsPage && me.connectorTypes.indexOf('Broker') > -1 },
+            { url: 'Integrations', route: 'ADMINISTRATION.STATUS.INTEGRATIONS', enabled:() => me.connectorTypes.indexOf('Issuer') > -1 },
+            { url: 'HRPCIntegrations', route: 'ADMINISTRATION.STATUS.HRPCINTEGRATIONS', enabled:() => me.legacyHRPC == true },
+            { url: 'Orders', route: 'ADMINISTRATION.STATUS.ORDERS'},
+            { url: 'PreclearanceRequests', route: 'ADMINISTRATION.STATUS.PRECLEARANCEREQUESTS'},
+            { url: 'BatchStatus', route: 'ADMINISTRATION.STATUS.BATCHSTATUS'},
+            { url: 'ImportStatus', route: 'ADMINISTRATION.STATUS.IMPORTSTATUS'}
+        ];
+        
+        me.redirectToTab = function() {
+            if(window.location.href.indexOf(me.clientBaseUrl) > -1 && me.needsRedirection)
+            {
+                for (let x of me.routeMapping) {
+                    if ((x.enabled === undefined || x.enabled()) && $localStorage?.userProfileLocal?.accessibleMenus?.indexOf(x.route) > -1) {
+                        $state.go(x.url);
+                        break;  // Navigate to First Route
+                    }
+                }
+            }
+        }
+
         if (connectorCheck === true && esppCheck === true) {
             promises.brokerPromise = statusGateway.getBrokerProfile();
             $q.all(promises).then(function (results) {
                 me.connectorInterfaceType = results.brokerPromise.connectorInterfaceType;
                 me.enableEsppNGIntegrationsPage = results.brokerPromise.enableEsppNGIntegrationsPage;
+                me.redirectToTab();
             });
         }
+        else {
+            me.redirectToTab();
+        }
     }
-
 })();

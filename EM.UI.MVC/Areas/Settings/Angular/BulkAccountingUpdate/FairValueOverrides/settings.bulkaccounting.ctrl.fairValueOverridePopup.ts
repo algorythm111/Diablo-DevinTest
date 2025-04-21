@@ -9,7 +9,7 @@
             "action"
         ];
         private readonly pageName: string = '';
-        public newFairValueOverride: IFairValueOverride; 
+        public newFairValueOverride: IFairValueOverride;
         public isLoading: boolean = false;
         public FormValid: boolean = false;
         public isNew: boolean = false;
@@ -38,6 +38,14 @@
         }
 
         private getNewFairValueOverride(): IFairValueOverride {
+            let accountingStandard = null;
+
+            if (this.fasOrIrsfExpenseRewrite) {
+                if (this.action === "Add") {
+                    accountingStandard = AccountingStandard.FAS;
+                }
+            }
+
             return {
                 asOfDate: null,
                 fairValue: null,
@@ -48,17 +56,18 @@
                 expectedTerm: null,
                 riskFreeInterestRate: null,
                 dividendYield: null,
-                ...(this.fasOrIrsfExpenseRewrite && { accountingStandard: AccountingStandard.FAS }),
+                accountingStandard: accountingStandard,
             };
         }
 
         isFormValid = () => {
             if (this.action === "Add") {
-                this.FormValid = this.newFairValueOverride.asOfDate != null && this.newFairValueOverride.fairValue != null;
+                this.FormValid = this.newFairValueOverride.asOfDate != null
+                    && this.newFairValueOverride.fairValue != null;
+
             }
             else if (this.action == "Update") {
                 this.FormValid = [
-                    this.newFairValueOverride.asOfDate,
                     this.newFairValueOverride.fairValue,
                     ...(this.fasOrIrsfExpenseRewrite ? [this.newFairValueOverride.accountingStandard] : []),
                     this.newFairValueOverride.dividendYield,
@@ -66,7 +75,6 @@
                     this.newFairValueOverride.purchasePrice,
                     this.newFairValueOverride.volatilityRate,
                     this.newFairValueOverride.expectedTerm,
-                    this.newFairValueOverride.vestingDate,
                     this.newFairValueOverride.riskFreeInterestRate
                 ].some(value => value != null);
             }
@@ -113,9 +121,7 @@
                 optionId: g.optionId,
                 awardId: g.awardId,
                 overrideId: g.overrideId,
-                asOfDate: this.newFairValueOverride.asOfDate ?? g.asOfDate,
                 fairValue: this.newFairValueOverride.fairValue ?? g.fairValue,
-                vestDate: this.newFairValueOverride.vestingDate ?? g.vestingDate,
                 purchasePrice: this.newFairValueOverride.purchasePrice ?? g.purchasePrice,
                 marketPrice: this.newFairValueOverride.marketPrice ?? g.marketPrice,
                 volatilityRate: this.newFairValueOverride.volatilityRate ?? g.volatilityRate,
@@ -123,43 +129,22 @@
                 dividendYield: this.newFairValueOverride.dividendYield ?? g.dividendYield,
                 riskFreeInterestRate: this.newFairValueOverride.riskFreeInterestRate ?? g.riskFreeInterestRate,
                 ...(this.fasOrIrsfExpenseRewrite && { accountingStandard: this.newFairValueOverride.accountingStandard ?? g.accountingStandard }),
-            }));
+            })).filter(x => x.overrideId != null);
         }
 
         addFairValueOverrides = (fairValueOverrides) => {
             this.bulkAccountingService.addFairValueOverrides(fairValueOverrides)
-                .then(this.handleSuccess)
+                .then(createFairValueOverrideResult => this.handleSuccess(createFairValueOverrideResult, "added"))
                 .catch(this.handleError)
                 .finally(() => this.isLoading = false);
         }
 
         processFairValueOverrideUpdate = () => {
-            let shouldAddOverride = this.shouldAddOverride();
-            if (shouldAddOverride) {
-                let fairValueOverridesToAdd = this.getUniqueOverrides(this.newFairValueOverrides());
-                this.addFairValueOverrides(fairValueOverridesToAdd);
-            }
-            else {
-                let fairValueOverridesToUpdate = this.updateFairValueOverrides();
-                this.bulkAccountingService.updateFairValueOverrides(fairValueOverridesToUpdate)
-                    .then(this.handleSuccess)
-                    .catch(this.handleError)
-                    .finally(() => this.isLoading = false);
-            }
-        }
-
-        shouldAddOverride = () => {
-            return this.selectedRows.some(fairValueOverride => !fairValueOverride.overrideId || (fairValueOverride.asOfDate !== this.newFairValueOverride.asOfDate))
-                && this.newFairValueOverride.asOfDate != null &&
-                this.newFairValueOverride.fairValue != null &&
-                this.newFairValueOverride.vestingDate != null &&
-                this.newFairValueOverride.purchasePrice != null &&
-                this.newFairValueOverride.marketPrice != null &&
-                this.newFairValueOverride.volatilityRate != null &&
-                this.newFairValueOverride.expectedTerm != null &&
-                this.newFairValueOverride.dividendYield != null &&
-                this.newFairValueOverride.riskFreeInterestRate != null &&
-                (this.fasOrIrsfExpenseRewrite ?? this.newFairValueOverride.accountingStandard != null);
+            let fairValueOverridesToUpdate = this.updateFairValueOverrides();
+            this.bulkAccountingService.updateFairValueOverrides(fairValueOverridesToUpdate)
+                .then(updateFairValueOverrideResult => this.handleSuccess(updateFairValueOverrideResult, "updated"))
+                .catch(this.handleError)
+                .finally(() => this.isLoading = false);
         }
 
         getUniqueOverrides = (overrides) => {
@@ -172,17 +157,18 @@
             });
         }
 
-        handleSuccess = (res) => {
+        handleSuccess = (res, message) => {
+
             if (res.successful) {
                 this.newFairValueOverride = this.getNewFairValueOverride();
-                this.$uibModalInstance.close('saved');
+                this.$uibModalInstance.close(message);
             }
         }
 
         handleError = (ex) => {
             const errors = ex.data.errors.filter((item, index) => ex.data.errors.indexOf(item) === index).join('|');
             this.$uibModalInstance.close(errors);
-        } 
+        }
 
     }
     angular.module("settings.bulkAccountingUpdate")

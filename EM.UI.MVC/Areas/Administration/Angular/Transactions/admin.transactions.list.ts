@@ -61,6 +61,11 @@
             fixedAwardTypes.push("PIU");
             fixedEventTypes.push('PIU Repurchase');
         }
+        if (vm.transactionSvc.enableRetirementEligibilityRule) {
+            fixedEventTypes.push('RSA - Retirement Eligibility Date');
+            fixedEventTypes.push('RSA - Vest w/Release after Retirement Eligibility Date');
+            fixedEventTypes.push('RSA - Vest w/Deferral after Retirement Eligibility Date');
+        }
         var fixedExerciseStatus = ["Modeled", "Elected", "Transacted", "Settled", "Final", "Cancelled", "Pending"];
 
         var defer = $q.defer();

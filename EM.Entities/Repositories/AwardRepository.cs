@@ -53,14 +53,12 @@ namespace EM.Entities.Repositories
         private readonly ICompanyPlanRuleRepository _companyPlanRuleRepository;
         private readonly IGrantAttributeMappingRepository _grantAttributeMappingRepository;
         private readonly AwardEnumTranslator _awardEnumTranslator;
-        private readonly IGrantDal _grantDal;
         private readonly IFieldLevelRestrictionFilterRepository _fieldLevelRestrictionFilterRepository;
         private static readonly string truths = "Y|N|true|false";
         private Expression<Func<EMS_EQUITYHOLDER, bool>> restrictionPredicate;
         private const string AWARDTYPE_OPTION = "O";
         private const string AWARDTYPE_AWARD = "R";
         private readonly IGrantNumberRepository _grantNumberRepository;
-        private static Mutex _mutex = new Mutex(false, "Global\\MyUniqueMutex");
         private const string InvalidSPOMetric = "Invalid Metric entered in Service Period Overrides.";
         private const string InvalidSPOPerformanceCycle = "Invalid Performance Cycle entered in Service Period Overrides.";
         private const string InvalidFVOMetric = "Invalid Metric entered in Fair value Overrides.";
@@ -68,7 +66,6 @@ namespace EM.Entities.Repositories
 
         public AwardRepository(
             IOracleContext databaseContext,
-            IGrantDal grantDal,
             IEquityHolderRepository equityHolderRepository,
             IFeatureRepository featureRepository,
             AwardEnumTranslator awardEnumTranslator,
@@ -78,7 +75,6 @@ namespace EM.Entities.Repositories
             IGrantNumberRepository grantNumberRepository) : base(databaseContext)
         {
             _equityHolderRepository = equityHolderRepository;
-            _grantDal = grantDal;
             _featureRepository = featureRepository;
             _awardEnumTranslator = awardEnumTranslator;
             _companyPlanRuleRepository = companyPlanRuleRepository;
@@ -2361,7 +2357,7 @@ namespace EM.Entities.Repositories
             var p17 = new OracleParameter("OutUpdateCnt", OracleDbType.Int32, 1);
 
             var parameters = new object[] { p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14, p15, p16, p17 };
-            p16.Direction = ParameterDirection.Output;
+            p17.Direction = ParameterDirection.Output;
             if (forfOverride.Id > 0) p1.Value = forfOverride.Id;
 
             int lookupCatId = (int)LookupCategory.ExperienceGroup;
@@ -3072,7 +3068,7 @@ namespace EM.Entities.Repositories
                 && divEquivalents.DIVEQUIVPAYMENTID == divEquivalentPayment.DIVEQUIVPAYMENTID
                 && divEquivalents.EMS_RS_AWARD.COMPANYID == companyId
                 && divEquivalents.RSAWARDID == awardId
-                && divEquivalentPayment.DIVEQUIV != "S"
+                && divEquivalentPayment.DIVEQUIV == "A"
                 && divEquivalents.ISINPREVIEW == "N"
                 select new
                 {
@@ -3136,14 +3132,33 @@ namespace EM.Entities.Repositories
         public string GetTransferNextGrantNumber(int planId, AwardType awardType, int userId, int companyId)
         {
             decimal getNextNumber = 0;
-            _mutex.WaitOne();
-            try
-            {                
-                using (OracleContext contextNextNum = new OracleContext())
+            using (OracleContext contextNextNum = new OracleContext())
+            {
+                if (_grantNumberRepository.IsCompanyLevelGrantNumber(companyId))
                 {
                     using (var transactionnextNum = contextNextNum.Database.BeginTransaction())
                     {
 
+                        var nextGrantNum = contextNextNum.BS__EMS_COMPANY_GRANT_NEXT_NUMS
+                        .Where(x => x.COMPANYID == companyId).OrderByDescending(x => x.COMPANYID)
+                        .ThenByDescending(x => x.NEXTNUMBER)
+                        .FirstOrDefault();
+                        if (nextGrantNum != null)
+                        {
+                            nextGrantNum.NEXTNUMBER = nextGrantNum.NEXTNUMBER + 1;
+                            nextGrantNum.LASTMODDATETIME = DateTime.Now;
+                            nextGrantNum.LASTMODUSERID = userId;
+                            contextNextNum.SaveChanges();
+                            transactionnextNum.Commit();                                
+                            getNextNumber = nextGrantNum.NEXTNUMBER;
+                        }
+
+                    }
+                }
+                else
+                {
+                    using (var transactionnextNum = contextNextNum.Database.BeginTransaction())
+                    {
                         var nextGrantNum = contextNextNum.BS__EMS_OPTION_GRANT_NEXT_NUMS
                         .Where(x => x.STOCKOPTIONPLANID == planId && x.OPTIONTYPECODE.ToUpper() == "PLAN")
                         .OrderByDescending(x => x.STOCKOPTIONPLANID)
@@ -3152,18 +3167,15 @@ namespace EM.Entities.Repositories
                         if (nextGrantNum != null)
                         {
                             nextGrantNum.NEXTNUMBER = nextGrantNum.NEXTNUMBER + 1;
+                            nextGrantNum.LASTMODDATETIME = DateTime.Now;
+                            nextGrantNum.LASTMODUSERID = userId;
                             contextNextNum.SaveChanges();
-                            transactionnextNum.Commit();
-                            getNextNumber = nextGrantNum.NEXTNUMBER;
+                            transactionnextNum.Commit();                             
+                            getNextNumber = nextGrantNum.NEXTNUMBER;                                
                         }
 
                     }
                 }
-            }
-            finally
-            {
-                // Release the mutex so other tasks can access MethodA
-                _mutex.ReleaseMutex();
             }
             return getNextNumber.ToString();
         }
@@ -3172,6 +3184,7 @@ namespace EM.Entities.Repositories
         public string GetNextGrantNumber(int planId, AwardType awardType, int userId, int companyId)
         {
             var nextNum = "";
+
             if (awardType.IsOptionGrant() || awardType.IsRestrictedAward())
             {
                 var trans = new AwardEnumTranslator();
@@ -5607,7 +5620,7 @@ namespace EM.Entities.Repositories
                     entity.PERFTREATMENTTYPEID = 0;
                     entity.SYSENTRYDATE = DateTime.Now;
                     entity.PERFAWARDTYPEID = 0;
-                    entity.ORIGINALMARKETPRICEATAWARD = model.MarketPriceAtAward;                   
+                    entity.ORIGINALMARKETPRICEATAWARD = model.MarketPriceAtAward;
                     entity.ORIGINALSHARESAWARDED = model.TransferData != null ? 0 : model.SharesGranted;
                     entity.ORIGINALRSTYPECODE = awardCode;
                     entity.CURRENTTAXELECTION = "C"; // default to cash. can be changed in participant portal.
@@ -5686,6 +5699,7 @@ namespace EM.Entities.Repositories
                 //entity.FAIRVALUEATMOD = model; // not updated in vb code
                 //entity.FORFEITURERATE = model; // always null
                 entity.GRANTACTIONACCEPTBYDATE = model.GrantActionDate?.Date;
+                entity.AWARDEXPIRATIONDATE = model.AwardExpirationDate?.Date;
                 var grantActionStatusCode = awardTranslator.TranslateGrantActionStatus(model.GrantActionStatus);
                 if (grantActionStatusCode != entity.GRANTACTIONSTATUSCODE)
                 {
@@ -6218,7 +6232,7 @@ namespace EM.Entities.Repositories
                 if (decimal.TryParse(model.AwardNumber, out number))
                 {
                     var gnnEntity = context.BS__EMS_OPTION_GRANT_NEXT_NUMS.First(x => x.STOCKOPTIONPLANID == model.PlanId && x.OPTIONTYPECODE == "Plan");
-                    if (number >= gnnEntity.NEXTNUMBER)
+                    if (gnnEntity != null && number >= gnnEntity.NEXTNUMBER)
                         gnnEntity.NEXTNUMBER = number + 1;
                 }
 
@@ -7524,6 +7538,7 @@ namespace EM.Entities.Repositories
                 x.BS__EMS_STOCK_OPTION_PLAN.GRANTNBRSUFFIX,
                 StockProvisionPrefix = context.BS__EMS_STK_OPT_PLAN_PROVISIONS.Where(a => a.STOCKOPTIONPLANID == x.STOCKOPTIONPLANID && a.OPTIONTYPECODE == x.RESTRICTEDSTOCKTYPECODE).Max(a => a.GRANTNBRPREFIX),
                 StockProvisionSuffix = context.BS__EMS_STK_OPT_PLAN_PROVISIONS.Where(a => a.STOCKOPTIONPLANID == x.STOCKOPTIONPLANID && a.OPTIONTYPECODE == x.RESTRICTEDSTOCKTYPECODE).Max(a => a.GRANTNBRSUFFIX),
+                AwardExpirationDate = x.AWARDEXPIRATIONDATE,
                 ForfeitureMethod = OracleFunctions.F_WRAP_GET_FORFEITUREMETHOD(
                     (long)x.COMPANYID,
                      x.EMS_EQUITYHOLDER.EMS_EQUITYHOLDER_LOOKUP_CATEG
@@ -7571,6 +7586,7 @@ namespace EM.Entities.Repositories
                 award.ReleaseAtTermination = entity.ReleaseAtTerm == "Y";
                 award.ReleaseDateAfterDeferral = entity.ReleaseDate?.Date;
                 award.ReleaseDate = entity.ReleaseDate?.Date;
+                award.AwardExpirationDate = entity.AwardExpirationDate;
                 award.SharesGranted = entity.SharesIssues ?? 0;
                 award.ExpenseStartType = planTranslator.TranslateExpenseStartType(entity.ExpenseStartDateFlag);
                 award.AwardComment = entity.Comment ?? "";
@@ -7615,6 +7631,7 @@ namespace EM.Entities.Repositories
                 award.GrantActionDate = entity.GrantActionDate?.Date;
                 award.CompanyId = entity.CompanyId.ToInt();
                 award.ShareBalance = entity.ShareBalance;
+                award.VestedUnreleased = entity.SharesVested - entity.SharesReleased;
                 award.CancelledShares = entity.CancelledShares - entity.TransferOut;
                 award.LinkedCancelledGrantId = entity.LinkedCancelledGrantId?.ToInt();
                 award.LinkedReGrantId = entity.LinkedRegrantId?.ToInt();
@@ -7953,11 +7970,11 @@ namespace EM.Entities.Repositories
                     award.LinkedRegrant = modificationLinks["RegrantAwardNumber"];
                     award.AwardLabels = GetAwardLabels(entity.Id.ToInt(), "R");
 
-                    award.FairValueOverrides = GetRSFairValueOverrides(awardId.ToInt());
+                    award.FairValueOverrides = GetRSFairValueOverrides(awardId.ToInt(), award.IsPerformanceHybridEnabled, perfAward?.IsHybridModel ?? false);
                     award.ForfeitureRateOverrides = GetForfeitureOverrides(companyId, awardId.ToInt());
                     award.ExpenseOverrides = GetRSExpenseOverrides(awardId.ToInt());
                     award.ServicePeriodOverrides = GetRSServicePeriodOverrides(awardId.ToInt(), award.IsPerformanceHybridEnabled, perfAward?.IsHybridModel ?? false);
-                    award.AwardProcessingDefaults = GetAwardProcessingDefaults(awardId.ToInt(), entity.PerfAwardTypeCode.ToInt());
+                    award.AwardProcessingDefaults = GetAwardProcessingDefaults(awardId.ToInt(), entity.PerfAwardTypeCode.ToInt(), retirementEligibilityRuleEnabled);
                     award.TerminationOverrides = GetTerminationOverridesForRsAward(companyId, awardId.Value);
                     award.PlanProvisionOverride.TerminationOverrides = GetAwardTerminationSettings(awardId.ToInt(), entity.PlanId.ToInt(), award.AwardType, companyId);
                     award.Cancellations = GetRestrictedAwardCancellationDetails(companyId, awardId.Value);
@@ -9004,7 +9021,7 @@ namespace EM.Entities.Repositories
                 {
                     MetricNumber = (int)m.UNIQUEMETRICID,
                     MetricName = m.METRICNAME,
-                    Id = (int)m.SEGMENTMETRICID,
+                    Id = (int)m.UNIQUEMETRICID,
                     PerformanceScheduleId = m.PERFSCHEDULEID
                 })
                 .ToList();
@@ -9079,7 +9096,7 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private List<AwardProcessingDefault> GetAwardProcessingDefaults(int awardId, int perfAwardType)
+        private List<AwardProcessingDefault> GetAwardProcessingDefaults(int awardId, int perfAwardType, bool retirementEligibilityRuleEnabled = false)
         {
 
             var awardTranslator = new AwardEnumTranslator();
@@ -9101,6 +9118,7 @@ namespace EM.Entities.Repositories
             }
 
             var typeCodes = new[] { "83bElection", "RSTaxAtDeferral", "RSTaxAtRelease" };
+            var retirementEligibilityRuleTypeCodes = new[] { "RSAREDate", "RSAREVestWRel", "RSAREVestWDef" };
 
             var selectDefaultTaxPayments = (from x in context.EMS_AWARDTYPE_TRNXTYPES
                                             join t in context.EMS_TRANSACTION_TYPES on x.TRANSACTIONTYPECODE equals t.TRANSACTIONTYPECODE
@@ -9117,26 +9135,23 @@ namespace EM.Entities.Repositories
                                                      new[] { "CPSUPayout", "CRSUPayout" }.Contains(x.TRANSACTIONTYPECODE)) ||
                                                     x.TRANSACTIONTYPECODE.Equals("83bElection")))
                                             orderby
-                                                t.TRANSACTIONTYPECODE.Equals("FullRSTax")
-                                                    ? 10
-                                                    : t.TRANSACTIONTYPECODE.Equals("RSTaxAtDeferral")
-                                                        ? 20
-                                                        : t.TRANSACTIONTYPECODE.Equals("RSTaxAtRelease")
-                                                            ? 30
-                                                            : t.TRANSACTIONTYPECODE.Equals("RSUREDate")
-                                                                ? 40
-                                                                : t.TRANSACTIONTYPECODE.Equals("RSUREVestWRel")
-                                                                    ? 50
-                                                                    : t.TRANSACTIONTYPECODE.Equals("RSUREVestWDef")
-                                                                        ? 60
-                                                                        : 100
+                                                t.TRANSACTIONTYPECODE.Equals("FullRSTax") ? 10
+                                                : t.TRANSACTIONTYPECODE.Equals("RSTaxAtDeferral") ? 20
+                                                : t.TRANSACTIONTYPECODE.Equals("RSTaxAtRelease") ? 30
+                                                : t.TRANSACTIONTYPECODE.Equals("RSUREDate") ? 40
+                                                : t.TRANSACTIONTYPECODE.Equals("RSUREVestWRel") ? 50
+                                                : t.TRANSACTIONTYPECODE.Equals("RSUREVestWDef") ? 60
+                                                : t.TRANSACTIONTYPECODE.Equals("RSAREDate") ? 70
+                                                : t.TRANSACTIONTYPECODE.Equals("RSAREVestWRel") ? 80
+                                                : t.TRANSACTIONTYPECODE.Equals("RSAREVestWDef") ? 90
+                                                : 100
                                             select new
                                             {
                                                 t.TRANSACTIONTYPECODE,
                                                 t.DESCRIPTION,
                                                 paymentMethod
-                                            }).ToList();
-
+                                            })
+                                            .Where(x => !retirementEligibilityRuleTypeCodes.Contains(x.TRANSACTIONTYPECODE) || retirementEligibilityRuleEnabled).ToList();
 
             // get election selection
             var p1 = new OracleParameter("InAwardID", awardId);
@@ -9226,7 +9241,6 @@ namespace EM.Entities.Repositories
             var overrides = new List<AwardFairValueOverride>();
             var entities = context.EMS_RS_FAIR_VALUE_DETAILS.Where(x => x.AWARDID == awardId)
                                                             .OrderBy(x => x.ASOFDATE)
-                                                            .Include(x => x.EMS_PERF_SEGMENT_METRIC)
                                                             .ToList();
             foreach (var entity in entities)
             {
@@ -9241,7 +9255,7 @@ namespace EM.Entities.Repositories
                 if (isPerformanceHybridEnabled && entity.TRANCHEDATE != null) item.TrancheDate = entity.TRANCHEDATE.Value;
                 if (isPerformanceHybridEnabled && isHybridAward)
                 {
-                    if (entity.PerfScheduleId != null && entity.EMS_PERF_SCHEDULE != null)
+                    if (entity.EMS_PERF_SCHEDULE != null)
                     {
                         item.PerformanceCycle = new PerformanceCycle
                         {
@@ -9249,7 +9263,7 @@ namespace EM.Entities.Repositories
                             CycleScheduleName = entity.EMS_PERF_SCHEDULE.SCHEDULENAME
                         };
                     }
-                    if (entity.SegmentMetricId != null && entity.EMS_PERF_SEGMENT_METRIC != null)
+                    if (entity.EMS_PERF_SEGMENT_METRIC != null)
                     {
                         item.PerformanceMetric = new PerformanceMetric
                         {
@@ -9492,14 +9506,16 @@ namespace EM.Entities.Repositories
                 if (isPerformanceHybridEnabled && entity.VestingDate != null) item.VestingDate = entity.VestingDate.Value;
                 if (isPerformanceHybridEnabled && isHybridAward)
                 {
-                    if (entity.PerfScheduleId != null && entity.EMS_PERF_SCHEDULE != null) {
+                    if (entity.PerfScheduleId != null && entity.EMS_PERF_SCHEDULE != null)
+                    {
                         item.PerformanceCycle = new PerformanceCycle
                         {
                             Id = entity.EMS_PERF_SCHEDULE.PERFSCHEDULEID.ToInt(),
                             CycleScheduleName = entity.EMS_PERF_SCHEDULE.SCHEDULENAME
                         };
                     }
-                    if (entity.SegmentMetricId != null && entity.EMS_PERF_SEGMENT_METRIC != null) {
+                    if (entity.SegmentMetricId != null && entity.EMS_PERF_SEGMENT_METRIC != null)
+                    {
                         item.PerformanceMetric = new PerformanceMetric
                         {
                             Id = entity.EMS_PERF_SEGMENT_METRIC.SEGMENTMETRICID.ToInt(),
@@ -11134,7 +11150,7 @@ namespace EM.Entities.Repositories
                                                                         in_userid => :in_userid);
                         end;";
 
-            context.Database.ExecuteSqlCommand(sql, parameters);
+            context.Database.ExecuteSqlCommand(sql, parameters);            
 
             if (awardType == AwardType.PSUH && isPerformanceHybridEnabled)
             {
@@ -11150,29 +11166,31 @@ namespace EM.Entities.Repositories
 
                         var uniqueCycleId = metric.UNIQUECYCLEID;
 
-                        var metricPerfFactors = (from rs in context.EMS_RS_AWARDS
+                        var metricDetails = (from rs in context.EMS_RS_AWARDS
                                                  join ps in context.EMS_PERF_SEGMENT_METRICS
                                                  on rs.PERFSCHEDULEID equals ps.PERFSCHEDULEID
                                                  where rs.RSAWARDID == award.RSAWARDID && ps.UNIQUECYCLEID == uniqueCycleId
-                                                 select new
-                                                 {
-                                                     ps.PERFFACTORCASHACCRUED
-                                                 }).ToList();
+                                                 select ps).ToList();
 
-                        foreach (var metricPerfFactor in metricPerfFactors)
+                        foreach (var metricData in metricDetails)
                         {
-                            totalPerformanceFactor += (decimal)(metricPerfFactor.PERFFACTORCASHACCRUED);
+                            if (metricData.PERFFACTORCASHACCRUED == null)
+                            {
+                                metricData.PERFFACTORCASHACCRUED = (decimal)metricData.PERCENTOFCYCLESHARES;
+                            }
+                            totalPerformanceFactor += (decimal)(metricData.PERFFACTORCASHACCRUED);
                         }
                     }
                     else
                         totalPerformanceFactor = 100;
 
                     var vestingScheduleIds = (from de in context.EMS_DIV_EQUIVALENTS
+                                              join dp in context.EMS_DIV_EQUIV_PAYMENTS
+                                              on de.DIVEQUIVPAYMENTID equals dp.DIVEQUIVPAYMENTID
                                               join rs in context.EMS_RS_AWARDS on de.RSAWARDID equals rs.RSAWARDID
                                               join seg in context.BS__EMS_VESTING_SCHED_SEGMENTS on de.VESTINGSCHEDULEID equals seg.VESTINGSCHEDULEID
-                                              where de.ISINPREVIEW == "N" && de.RSAWARDID == award.RSAWARDID
+                                              where de.ISINPREVIEW == "N" && de.RSAWARDID == award.RSAWARDID && dp.DIVEQUIV == "A"
                                               select seg.VESTINGSCHEDULEID).Distinct();
-
 
                     foreach (var id in vestingScheduleIds)
                     {

@@ -9,9 +9,9 @@
         </div>
     </div>
 
-    <div class="modal-body">
+    <div class="modal-body" ng-form="expenseOverrideForm">
         <treasure-overlay-spinner active="ctrl.isLoading">
-            <div class="row">
+            <div class="row" ng-if="ctrl.action === 'Add'">
                 <div class="col-sm-11 divmargin">
                     <div class="form form-group">
                         <label class="control-label col-form-label">
@@ -20,11 +20,9 @@
                     </div>
                 </div>
             </div>
-            <div class="row">
+            <div class="row form-group" ng-if="ctrl.action === 'Add'">
                 <div class="col-sm-4 divmargin">
-                    <div class="form form-group">
-                        <label class="control-label col-form-label" for="expenseAsOfDate">AS OF DATE</label>
-                    </div>
+                    <label class="control-label col-form-label" for="expenseAsOfDate">AS OF DATE</label>
                 </div>
                 <div class="col-sm-6">
                     <date-picker-input input-name="expenseAsOfDate" input-id="expenseAsOfDate" ng-model="ctrl.newExpenseOverride.asOfDate" date-model="ctrl.newExpenseOverride.asOfDate" ng-change="ctrl.isFormValid()"></date-picker-input>
@@ -32,13 +30,11 @@
             </div>
 
             <!-- Expense to date -->
-            <div class="row">
+            <div class="row form-group">
                 <div class="col-sm-4 divmargin">
-                    <div class="form form-group">
-                        <label class="control-labe col-form-label" for="expenseToDate">
-                            EXPENSE TO DATE
-                        </label>
-                    </div>
+                    <label class="control-labe col-form-label" for="expenseToDate">
+                        EXPENSE TO DATE
+                    </label>
                 </div>
                 <div class="col-sm-6">
                     <input type="number"
@@ -53,13 +49,11 @@
             </div>
 
             <!-- CE Expense to date -->
-            <div class="row">
+            <div class="row form-group">
                 <div class="col-sm-4 divmargin">
-                    <div class="form form-group">
-                        <label class="control-label col-form-label" for="ceExpenseToDate">
-                            CE EXPENSE TO DATE
-                        </label>
-                    </div>
+                    <label class="control-label col-form-label" for="ceExpenseToDate">
+                        CE EXPENSE TO DATE
+                    </label>
                 </div>
                 <div class="col-sm-6">
                     <input type="number"
@@ -74,13 +68,11 @@
             </div>
 
             <!-- Vested expense -->
-            <div class="row">
+            <div class="row form-group">
                 <div class="col-sm-4 divmargin">
-                    <div class="form form-group">
-                        <label class="control-label col-form-label" for="vestedExpense">
-                            VESTED EXPENSE
-                        </label>
-                    </div>
+                    <label class="control-label col-form-label" for="vestedExpense">
+                        VESTED EXPENSE
+                    </label>
                 </div>
                 <div class="col-sm-6">
                     <input type="number"
@@ -99,7 +91,7 @@
                     Cancel
                 </button>
 
-                <button disable-for-readonly type="button" class="btn btn-primary" ng-click="ctrl.saveAndClose()" ng-disabled="!ctrl.FormValid">
+                <button disable-for-readonly type="button" class="btn btn-primary" ng-click="ctrl.saveAndClose()" ng-disabled="!ctrl.FormValid || expenseOverrideForm.$invalid">
                     Save
                 </button>
 

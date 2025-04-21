@@ -100,8 +100,9 @@ namespace EM.BusinessLogic.Awards
         public abstract ValidationResult Validate(IAwardValidationRepository repo);
         [NotMapped]
         public bool IsPerformanceHybridEnabled { get; set; }
-        public ForfeitureMethod ForfeitureMethod { get; set; }        
-        
+        public ForfeitureMethod ForfeitureMethod { get; set; }
+        public decimal? VestedUnreleased { get; set; }
+
         protected BaseAward()
         {
             EquityHolder = new EquityHolder();

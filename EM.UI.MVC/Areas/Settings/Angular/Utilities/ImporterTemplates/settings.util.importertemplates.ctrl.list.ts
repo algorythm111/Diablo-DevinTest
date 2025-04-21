@@ -495,6 +495,12 @@
                 templateName: "Grant Attribute Value",
                 fileName: "grantattributes.txt",
                 abstract: "Used to add/update value(s) for grant attribute label(s)."
+            },
+            {
+                type: "Transaction Attribute",
+                templateName: "Define Transaction Attribute",
+                fileName: "definetransattribute.txt",
+                abstract: "Used to define transaction attribute label(s)."
             }
         ];
 
@@ -505,6 +511,26 @@
                     templateName: "Tax Groups",
                     fileName: "taxgroups.txt",
                     abstract: "Used to add tax groups to the system and assign/update tax items to tax groups."
+                });
+        }
+
+        if (userProfile.enhancedAccountingEnabled) {
+            vm.data.push(
+                {
+                    type: "Other",
+                    templateName: "Grant Override",
+                    fileName: "grantoverride.txt",
+                    abstract: "Add or update grant overrides"
+                });
+        }
+
+        if (userProfile.enabledHybridModel) {
+            vm.data.push(
+                {
+                    type: "Transactions",
+                    templateName: "Performance Hybrid",
+                    fileName: "perfhybridbanking.txt",
+                    abstract: "Used to import final payouts and DEUs associated with performance factors that have been calculated outside of the system."
                 });
         }
 
@@ -556,8 +582,21 @@
                 });
             vm.gridOptions.data = vm.esppdata;
         }
+        else if (userProfile.roleId === 1000) {
+            vm.gridOptions.data = [
+                {
+                    type: "Restrictions",
+                    templateName: "Assign Restrictions to Users",
+                    fileName: "applyrestrictions.txt",
+                    abstract: "Used to add/update restriction(s) assigned to Users."
+                }
+            ];
+
+        }
         else {
             vm.gridOptions.data = vm.data;
         }
+
+        
     }
 })();

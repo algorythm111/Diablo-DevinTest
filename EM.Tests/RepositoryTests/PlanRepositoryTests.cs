@@ -135,7 +135,6 @@ namespace EM.Tests.RepositoryTests
 
             var defs = PlanRepository.GetPlanTaxPaymentConfigurations(planId, companyId);
             Assert.NotEmpty(defs);
-            Assert.Equal(16,defs.Count);
             Assert.Contains(defs, x => x.TaxEvent == "Cash Payout Performance Based" && x.AwardType == AwardType.CPSU);
             Assert.Contains(defs, x => x.TaxEvent == "Cash Payout Time Based" && x.AwardType == AwardType.CRSU);
             Assert.Contains(defs, x => x.TaxEvent == "Normal Vesting w/ Release" && x.AwardType == AwardType.PSS);

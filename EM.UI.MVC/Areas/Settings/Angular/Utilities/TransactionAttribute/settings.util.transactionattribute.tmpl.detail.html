@@ -1,0 +1,59 @@
+﻿<div class="card card-section" ng-form="transactionAttributeDetailForm">
+    <div class="card-header">
+        <div class="row">
+            <div class="col-sm-5 top-buffer10">
+                <a ui-sref="TransactionAttribute" ui-sref-opts="{ reload: true }" class="disabled-gray">TRANSACTION ATTRIBUTE</a> <i class="fa fa-angle-right disabled-gray"></i>
+                {{ctrl.isCreatingNew ? "CREATE TRANSACTION ATTRIBUTE" : ctrl.transactionAttribute.name}}
+            </div>
+            <div class="col-sm-7 pull-right">
+                <actions-dropdown action-list="ctrl.actionList" action-menu-name="ACTIONS" btn-sz-class="btn-lg"></actions-dropdown>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="card-body">
+        <div class="row">
+            <div class="col-sm-4">
+                <div class="form-group">
+                    <label class="form-label text-uppercase">Data Type</label>
+                    <select class="form-control input-sm" ng-model="ctrl.transactionAttribute.dataTypeId" id="datatypelist" ng-change="ctrl.changeDatatype()" element-modifier="inputValModifier"
+                            ng-options="data.id as data.name for data in ctrl.lstDataType">
+                    </select>
+                </div>
+            </div>
+
+            <div class="col-sm-4">
+                <div class="form-group">
+                    <label class="form-label text-uppercase">
+                        Name
+                    </label>
+                    <input type="text" id="transactionAttribute.name" name="transactionAttribute.name" class="input-sm form-control" maxlength="50" ng-model="ctrl.transactionAttribute.name" required="required" title="{{ctrl.transactionAttribute.name}}" ng-readonly="ctrl.isAttributeUsedInLogi" element-modifier="inputValModifier" autocomplete="off" />
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-sm-4">
+                <div class="form-group">
+                    <label class="form-label text-uppercase">
+                        Description
+                    </label>
+                    <input type="text" id="transactionAttribute.description" name="transactionAttribute.description" class="input-sm form-control" ng-model="ctrl.transactionAttribute.description" maxlength="100" title="{{ctrl.transactionAttribute.description}}" element-modifier="inputValModifier" autocomplete="off" />
+                </div>
+            </div>
+            <div class="form-group col-sm-1 margin-top15">
+                <div class="checkbox checkbox-primary">
+                    <input type="checkbox" id="disable" ng-model="ctrl.transactionAttribute.disable" ng-disabled="ctrl.isAttributeUsedInLogi" />
+                    <label for="disable" class="form-label text-uppercase">Disable</label>
+                </div>
+            </div>
+        </div>
+        <div class="row" ng-show="ctrl.isAttributeUsedInLogi">
+            <div class="col-sm-12">
+                <label><span class="text-warning"><b>Note:</b></span> This attribute is being used in reports. You will not be able to rename or disable or delete it.</label>
+            </div>
+        </div>
+    </div>
+
+</div>
+

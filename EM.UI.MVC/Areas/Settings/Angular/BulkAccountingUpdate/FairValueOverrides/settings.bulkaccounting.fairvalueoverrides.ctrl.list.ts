@@ -36,7 +36,7 @@ namespace settings.bulkAccountingUpdate {
                 displayName: 'Update',
                 action: () => this.openModal("Update"),
                 safeForReadOnly: true,
-                disabled: () => this.selectedRows.length === 0
+                disabled: () => !this.selectedRows.some(row => row.overrideId)
             },
             {
                 displayName: 'Add New Override',
@@ -67,7 +67,8 @@ namespace settings.bulkAccountingUpdate {
                 { field: 'dividendYield', displayName: 'DIVIDEND YIELD', visible: true },
                 { field: 'accountingStandard', displayName: 'ACCOUNTING STANDARD', visible: this.fasOrIrsfExpenseRewrite, filter: { type: 'select' }, filterCellFiltered: true, removeFromAvailable: !this.fasOrIrsfExpenseRewrite },
                 { field: 'vestDate', displayName: this.vestingDateOrTrancheDate, visible: true, cellFilter: "companyDate", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
-                { field: 'metricNumber', displayName: 'METRIC NUMBER', visible: this.isPerformanceHybridEnabled, removeFromAvailable: !this.isPerformanceHybridEnabled },
+                { field: 'performanceCycle', displayName: 'PERFORMANCE CYCLE', enableColumnMenu: false, enableCellEdit: false, filter: { type: 'select' }, minWidth: 180, visible: this.isPerformanceHybridEnabled, removeFromAvailable: !this.isPerformanceHybridEnabled },
+                { field: 'metric', displayName: 'METRIC', enableColumnMenu: false, enableCellEdit: false, filter: { type: 'select' }, minWidth: 180, visible: this.isPerformanceHybridEnabled, removeFromAvailable: !this.isPerformanceHybridEnabled },
             ];
         }
 
@@ -91,7 +92,7 @@ namespace settings.bulkAccountingUpdate {
                 const deleteFairValueOverrides = this.bulkAccountingService.deleteFairValueOverrides(overrideIdsToDelete);
                 deleteFairValueOverrides.then((deleteFairValueResult) => {
                     if (deleteFairValueResult.successful) {
-                        this.uiAlertsService.success("Fair Value Overrides deleted successfully");
+                        this.uiAlertsService.success("Fair Value Overrides has been deleted successfully");
                         this.callingDataSourcePromiseFunction(this.bulkAccountingService.getFairValueOverrides(this.$sessionStorage.grantIds));
                     }
                 }).catch((deleteFairValueError) => {
@@ -104,7 +105,7 @@ namespace settings.bulkAccountingUpdate {
             this.$uibModal.open({
                 controller: "fairValueOverrideUpdateController",
                 controllerAs: "ctrl",
-                size: "md",
+                size: "lg",
                 templateUrl: "/em/Areas/Settings/Angular/BulkAccountingUpdate/FairValueOverrides/settings.bulkaccounting.tmpl.fairValueOverridePopup.html",
                 resolve: {
                     action: () => action,
@@ -126,9 +127,9 @@ namespace settings.bulkAccountingUpdate {
                         }))
                 }
             }).result.then((result) => {
-                if (result == 'saved') {
+                if (result === 'added' || result === 'updated') {
                     this.callingDataSourcePromiseFunction(this.bulkAccountingService.getFairValueOverrides(this.$sessionStorage.grantIds));
-                    this.uiAlertsService.success("Bulk Update Successful.")
+                    this.uiAlertsService.success(`Fair Value Overrides has been ${result} successfully`);
                 } else {
                     for (let warn of result.split('|')) {
                         this.uiAlertsService.addWarning(warn);
