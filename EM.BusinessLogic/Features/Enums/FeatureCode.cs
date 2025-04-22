@@ -28,6 +28,7 @@
         PerformanceHybridModel,
         EnableTaxGroup,
         EnhancedAccounting,
+        FungibleSharePoolActivityTracking,
         EnhancedTermination = 220,
     }
 }

@@ -19,6 +19,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         EnableTransferGrantAccessibleMenus = 13,
         EnhancedAccountingAccessibleMenus = 14,
         EnhancedTerminationAccessibleMenus = 15,
+        FungibleSharePoolActivityTrackingAccessibleMenus = 16,
     }
 
     public interface IFeatureFilterRepository
