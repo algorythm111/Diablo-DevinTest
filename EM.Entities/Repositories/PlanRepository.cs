@@ -4,11 +4,13 @@ using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Features.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
+using EM.BusinessLogic.Interfaces.Translators;
 using EM.BusinessLogic.Plans;
 using EM.BusinessLogic.Plans.Enums;
 using EM.BusinessLogic.Securities;
 using EM.BusinessLogic.Taxes;
 using EM.BusinessLogic.Taxes.Enums;
+using EM.BusinessLogic.Transactions.Enums;
 using EM.DTO.Documents.Enums;
 using EM.DTO.Plans.Enums;
 using EM.Entities.Awards;
@@ -36,14 +38,19 @@ namespace EM.Entities.Repositories
         private readonly IDocumentManagementRepository _documentManagementRepository;
         private readonly ICompanyRepository _companyRepo;
         private readonly IFeatureRepository _featureRepository;
-
+        private readonly IAwardEnumTranslator _awardEnumTranslator;
+        private readonly ITransactionEnumTranslator _transactionEnumTranslator;
+        private readonly static string[] _reAwardCode = new[] { "A", "U" };
+        private readonly static string[] _reTransactionTypeCode = new[] { "RSAREDate", "RSAREVestWRel", "RSAREVestWDef", "RSUREDate", "RSUREVestWRel", "RSUREVestWDef" };
         public PlanRepository(
             IOracleContext databaseContext,
             ISecuritiesRepository securitiesRepository,
             IAwardRepository awardRepository,
             IDocumentManagementRepository documentManagementRepository,
             ICompanyRepository companyRepository,
-            IFeatureRepository featureRepository
+            IFeatureRepository featureRepository,
+            IAwardEnumTranslator awardEnumTranslator,
+            ITransactionEnumTranslator transactionEnumTranslator
             ) : base(databaseContext)
         {
             _securitiesRepository = securitiesRepository;
@@ -51,6 +58,8 @@ namespace EM.Entities.Repositories
             _documentManagementRepository = documentManagementRepository;
             _companyRepo = companyRepository;
             _featureRepository = featureRepository;
+            _awardEnumTranslator = awardEnumTranslator;
+            _transactionEnumTranslator = transactionEnumTranslator;
         }
 
         [Trace]
@@ -413,7 +422,10 @@ namespace EM.Entities.Repositories
                 def.PlanSecurityHasBlackout = hasBlackoutPeriods;
                 def.AwardType = awardTranslator.TranslateAwardType(entity.AwardCode);
                 def.TaxEvent = entity.TaxEvent;
-                def.SharesDistribution = SetShareDistributionForWithholdToCover(retirementEligibilityFeatureEnabled.Enabled, shareDistributionListOfPlan, entity);
+                if (retirementEligibilityFeatureEnabled.Enabled)
+                {
+                    def.SharesDistribution = SetShareDistributionForWithholdToCover(shareDistributionListOfPlan, entity);
+                }
                 try
                 {
                     if (!string.IsNullOrEmpty(entity.method.DefaultPaymentMethodCode))
@@ -3053,38 +3065,36 @@ namespace EM.Entities.Repositories
         {
             var systemDate = DateTime.Now;
             var planId = stockOptionPlan.STOCKOPTIONPLANID;
-            var awardTranslator = new AwardEnumTranslator();
+            var reTaxPaymentConfigurations = plan.TaxPaymentConfigurations
+                                                .Where(c => c.SharesDistribution != null)
+                                                .ToList();
 
-            var shareDistributions = plan.TaxPaymentConfigurations
-                .Where(c => c.SharesDistribution != null
-                        && (c.AwardType == AwardType.RSA || c.AwardType == AwardType.RSU)
-                        && (c.ParticipantTaxPaymentElectionPermitted || c.DefaultTaxPaymentMethod != TaxPaymentMethod.Undefined || c.DefaultTaxPaymentMethodDuringBlackout != TaxPaymentMethod.Undefined));
-
-            var allValidTaxEvents = shareDistributions.Select(c => c.TaxEvent).Distinct();
-            var transactionCodes = context.EMS_TRANSACTION_TYPES
-                                            .Where(x => allValidTaxEvents.Contains(x.DESCRIPTION))
-                                            .ToDictionary(x => x.DESCRIPTION, x => x.TRANSACTIONTYPECODE);
-
-            foreach (var item in shareDistributions)
+            foreach (var paymentConfiguration in reTaxPaymentConfigurations)
             {
-                var optionCode = awardTranslator.TranslateAwardType(item.AwardType);
-                var transactionCode = transactionCodes.TryGetValue(item.TaxEvent, out var code) ? code : null;
+                var awardCode = _awardEnumTranslator.TranslateAwardType(paymentConfiguration.AwardType);
+                var transactionCode = _transactionEnumTranslator.TranslateTransactionType((TransactionType)_transactionEnumTranslator.TranslateTransactionType(paymentConfiguration.TaxEvent), true);
+                var validAwardType = _reAwardCode.Any(a => a.Equals(awardCode, StringComparison.OrdinalIgnoreCase));
+                var validTransactionType = _reTransactionTypeCode.Any(a => a.Equals(transactionCode, StringComparison.OrdinalIgnoreCase));
+
+                if (!validAwardType || !validTransactionType) continue;
 
                 var shareDistribution =
                     context.EMS_RS_SHARE_DISTRIBUTION.SingleOrDefault(
-                        x => x.StockOptionPlanId == planId && x.RestrictedStockTypeCode == optionCode && x.TransactionTypeCode == transactionCode);
+                        x => x.StockOptionPlanId == planId
+                        && x.RestrictedStockTypeCode == awardCode
+                        && x.TransactionTypeCode == transactionCode);
 
                 if (shareDistribution == null)
                 {
                     shareDistribution = new EMS_RS_SHARE_DISTRIBUTION
                     {
                         StockOptionPlanId = planId,
-                        RestrictedStockTypeCode = optionCode,
+                        RestrictedStockTypeCode = awardCode,
                         TransactionTypeCode = transactionCode
                     };
                     stockOptionPlan.EMS_RS_SHARE_DISTRIBUTIONS.Add(shareDistribution);
                 }
-                shareDistribution.ShareDistributionTypeId = (byte)item.SharesDistribution;
+                shareDistribution.ShareDistributionTypeId = (byte)paymentConfiguration.SharesDistribution;
                 shareDistribution.LastModDateTime = systemDate;
                 shareDistribution.LastModUserId = userId;
             }
@@ -3100,19 +3110,17 @@ namespace EM.Entities.Repositories
         /// <param name="entity"></param>
         /// <returns></returns>
         [Trace]
-        private static SharesDistribution? SetShareDistributionForWithholdToCover(bool retirementEligibilityFeatureEnabled, List<EMS_RS_SHARE_DISTRIBUTION> shareDistributionListOfPlan, dynamic entity)
+        private SharesDistribution? SetShareDistributionForWithholdToCover(List<EMS_RS_SHARE_DISTRIBUTION> shareDistributionListOfPlan, dynamic entity)
         {
             var awardCode = entity.AwardCode;
-            var transactionTypeCode = entity.method?.TRANSACTIONTYPECODE;
-            var validAwardType = new[] { "A", "U" }.Any(a => a.Equals(awardCode, StringComparison.OrdinalIgnoreCase));
-            var validTransactionType = new[] { "RSAREDate", "RSAREVestWRel", "RSAREVestWDef", "RSUREDate", "RSUREVestWRel", "RSUREVestWDef" }.Any(a => a.Equals(transactionTypeCode, StringComparison.OrdinalIgnoreCase));
-            var shareDistribution = shareDistributionListOfPlan.FirstOrDefault(
-                                                x => x.RestrictedStockTypeCode == awardCode
-                                                && x.TransactionTypeCode == transactionTypeCode
-                                                && retirementEligibilityFeatureEnabled && validAwardType && validTransactionType
-                                    );
+            var transactionTypeCode = _transactionEnumTranslator.TranslateTransactionType((TransactionType)_transactionEnumTranslator.TranslateTransactionType(entity.TaxEvent), true);
+            var validAwardType = _reAwardCode.Any(a => a.Equals(awardCode, StringComparison.OrdinalIgnoreCase));
+            var validTransactionType = _reTransactionTypeCode.Any(a => a.Equals(transactionTypeCode, StringComparison.OrdinalIgnoreCase));
+            var shareDistribution = shareDistributionListOfPlan.FirstOrDefault(first => first.RestrictedStockTypeCode == awardCode
+                                                                                    && first.TransactionTypeCode == transactionTypeCode
+                                                                                    && validAwardType && validTransactionType);
 
-            return retirementEligibilityFeatureEnabled && validAwardType && validTransactionType && shareDistribution == null
+            return validAwardType && validTransactionType && shareDistribution == null
                 ? SharesDistribution.LIFO
                 : (SharesDistribution?)shareDistribution?.ShareDistributionTypeId;
         }

@@ -14,7 +14,7 @@ namespace EM.Entities.Plans
         public string RestrictedStockTypeCode { get; set; }
         public string TransactionTypeCode { get; set; }
         public DateTime LastModDateTime { get; set; }
-        public decimal LastModUserId { get; set; }
+        public decimal? LastModUserId { get; set; }
 
         public virtual BS__EMS_USER BS__EMS_USER { get; set; }
         public virtual BS__EMS_STOCK_OPTION_PLAN BS__EMS_STOCK_OPTION_PLAN { get; set; }

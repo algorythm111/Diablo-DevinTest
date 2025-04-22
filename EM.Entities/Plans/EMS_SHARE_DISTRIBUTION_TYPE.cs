@@ -17,7 +17,7 @@ namespace EM.Entities.Plans
         public string ShareDistributionType { get; set; }
         public string Description { get; set; }
         public DateTime LastModDateTime { get; set; }
-        public decimal LastModUserId { get; set; }
+        public decimal? LastModUserId { get; set; }
 
         public virtual BS__EMS_USER BS__EMS_USER { get; set; }
         public virtual ICollection<EMS_RS_SHARE_DISTRIBUTION> EMS_RS_SHARE_DISTRIBUTIONS { get; set; }
