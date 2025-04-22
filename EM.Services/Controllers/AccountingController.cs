@@ -1480,6 +1480,35 @@ namespace EM.Services.Controllers
 #endregion
 
 #region Tax Entity Setup
+
+        /// <summary>
+        /// Get TaxRateDriver and List.
+        /// </summary>
+        /// <returns>TaxRateDriverDTO</returns>
+        [HttpGet]
+        [Route("taxentities/taxratedriver")]
+        [ResponseType(typeof(TaxRateDriverDTO))]
+        [Trace]
+        public HttpResponseMessage GetTaxRateDriver()
+        {
+            var driver = _accountingRepository.GetTaxRateDriver(SessionVars.CompanyID);
+            return Request.CreateResponseMessage(driver);
+        }
+
+        /// <summary>
+        /// Set TaxRateDriver.
+        /// </summary>
+        /// <returns>TaxRateDriverDTO</returns>
+        [HttpPost]
+        [Route("taxentities/taxratedriver/{id}")]
+        [ResponseType(typeof(ISaveResult))]
+        [Trace]
+        public HttpResponseMessage SetTaxRateDriver(int id)
+        {
+            var result = _accountingRepository.SetTaxRateDriver(id, SessionVars.CompanyID, SessionVars.UserID);
+            return Request.CreateResponseMessage(result);
+        }
+
         /// <summary>
         /// Get a list of fiscal periods for a company.
         /// </summary>

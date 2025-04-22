@@ -15,6 +15,9 @@
         }
 
         vm.selectedRows = [];
+        vm.taxRateDriver;
+        vm.newTaxRateDriver;
+        vm.availableDriver = [];
         vm.gridOptions = {
             columnDefs: [
                 { field: 'taxEntityCode', displayName: 'Tax Entity Code', enableColumnMenu: false, enableCellEdit: !vm.isTabReadOnly() },
@@ -159,6 +162,54 @@
               );
         }
 
+        vm.showConfirmationTaxRateDriver = function () {
+            if(vm.newTaxRateDriver == vm.taxRateDriver || vm.newTaxRateDriver == undefined)
+            {
+                return;
+            }
+            
+            $confirm({ text: 'Do you want to proceed updating Tax Rate driver? Tax Entities will be modified.'}, { size: 'sm' }).then(
+                function () {
+                    vm.taxRateDriver = vm.newTaxRateDriver;
+                    vm.saveTaxRateDriver();
+                }).catch(function(){
+                    vm.newTaxRateDriver = vm.taxRateDriver;
+                });
+        }
+
+        vm.saveTaxRateDriver = function() {
+            var savePromise = accountingSvc.saveTaxRateDriver(vm.taxRateDriver);
+                var alert = {
+                    type: "info",
+                    message: "Saving Tax Rate Driver..."
+                }
+                uiAlertsService.addNewAlert(alert);
+                savePromise.then(function (result) {
+                    if (result.successful) {
+                        uiAlertsService.clearAlerts();
+                        var alert = {
+                            type: "success",
+                            message: "Saved."
+                        }
+                        uiAlertsService.addNewAlert(alert);
+                        vm.taxEntity.id = result.createdIds[0];
+                        vm.gridOptions.data.push(vm.taxEntity);
+                        vm.taxEntity = {};
+                    } else {
+                        result.externalErrors.forEach();
+                    }
+                });
+                savePromise.catch(function (err) {
+                    uiAlertsService.clearAlerts();
+                    uiAlertsService.createErrorAlert(err);
+                    accountingSvc.isInitialized.initialized = true;
+                });
+                savePromise.finally(function () {
+                    uiAlertsService.clearAlerts();
+                    vm.reloadData();
+                });
+        }
+
         vm.reloadData = function() {
             var dataPromise = accountingSvc.getTaxEntities();
             dataPromise.then(function (data) {
@@ -170,16 +221,25 @@
             });
         }
 
-        // Load data
-        var dataPromise = accountingSvc.getTaxEntities();
-        dataPromise.then(function (data) {
-            vm.gridOptions.data = data;
-        });
-
-        dataPromise.finally(function () {
+        $q.all([
+            accountingSvc.getTaxEntities(),
+            accountingSvc.getTaxRateDriver()
+        ]).then(function (results) {
+            vm.gridOptions.data = results[0];
+            vm.taxRateDriver = results[1].data.taxRateDriver;
+            vm.newTaxRateDriver = vm.taxRateDriver;
+            if(results[1].data.availableTaxRateDriver)
+            {
+                vm.availableDriver = Object.keys(results[1].data.availableTaxRateDriver).map(function(key) {
+                    return {
+                        id: Number(key),
+                        name: results[1].data.availableTaxRateDriver[key]
+                    };
+                });
+            }
+        }).finally(function () {
             accountingSvc.isInitialized.initialized = true;
         });
-
     }
 
 })();
