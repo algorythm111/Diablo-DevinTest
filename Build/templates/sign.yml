@@ -1,0 +1,60 @@
+parameters:
+  - name: ApiKey
+    type: string
+  - name: Password
+    type: string
+  - name: Alias
+    type: string
+  - name: Certificate
+    type: string
+  - name: files
+    type: object
+
+steps:
+# The client tools set up task installs and configures all of the DigiCert® Software Trust Manager
+# client tools, including: Signing Manager Controller (SMCTL), PKCS11 library, and the KSP library.
+# The task also automatically writes the PKCS11 config file into the task variable, which you can
+# access using <SSMClientToolsSetup.PKCS11_CONFIG>.
+- task: SSMClientToolsSetup@1
+
+# The signing tools setup task is a supplementary task mostly for use in Azure-hosted systems. This
+# task does not install signing tools. The task searches your system for common signing tools already
+# installed, such as jarsigner, apksigner, and signtool. The task then configures these tools so you
+# can use them with the DigiCert® Software Trust Manager.
+- task: SSMSigningToolsSetup@1
+
+# Download secure file from your Azure DevOps library to make available for later steps.
+# Ensure this pipeline has access to the file or this step will fail
+- task: DownloadSecureFile@1
+  displayName: Download .P12 File
+  name: SM_CLIENT_CERT_FILE
+  inputs:
+    secureFile: '${{parameters.Certificate}}'
+
+# Download certificate by its keypair alias; the certificate will be saved as a .PEM file in the
+# specified directory. Note that the filepath of the .P12 file downloaded in the DownloadSecureFile
+# step must be added to the SM_CLIENT_CERT_FILE environment variable.
+- task: CmdLine@2
+  displayName: Download Certificate
+  inputs:
+    script: 'smctl certificate download --keypair-alias=${{parameters.Alias}} --name=KeyCert.pem --out=$(Agent.TempDirectory)'
+  env:
+    SM_HOST: 'https://clientauth.one.digicert.com'
+    SM_API_KEY: '${{parameters.ApiKey}}'
+    SM_CLIENT_CERT_PASSWORD: '${{parameters.Password}}'
+    SM_CLIENT_CERT_FILE: '$(SM_CLIENT_CERT_FILE.secureFilePath)'
+    SM_TLS_SKIP_VERIFY: false
+
+# Sign the file(s) using the certificate downloaded above, using either smctl or signtool
+- ${{ each file in parameters.files }}:
+  - task: CmdLine@2
+    displayName: Sign ${{ split(format('.\{0}', file),'\')[length(split(file,'\'))] }}
+    inputs:
+      #script: 'smctl sign --keypair-alias=${{parameters.Alias}} --certificate=$(Agent.TempDirectory)\KeyCert.pem --config-file $(SSMClientToolsSetup.PKCS11_CONFIG) --input ${{file}}'
+      script: 'signtool sign /tr http://timestamp.digicert.com /td SHA256 /fd SHA256 /csp "DigiCert Signing Manager KSP" /kc "${{parameters.Alias}}" /f $(Agent.TempDirectory)\KeyCert.pem ${{file}}'
+    env:
+      SM_HOST: 'https://clientauth.one.digicert.com'
+      SM_API_KEY: '${{parameters.ApiKey}}'
+      SM_CLIENT_CERT_PASSWORD: '${{parameters.Password}}'
+      SM_CLIENT_CERT_FILE: '$(SM_CLIENT_CERT_FILE.secureFilePath)'
+      SM_TLS_SKIP_VERIFY: false
