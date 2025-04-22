@@ -35,7 +35,9 @@
             deferredReleaseDateStart: null,
             deferredReleaseDateEnd: null,
             retirementEligibilityDateStart: null,
-            retirementEligibilityDateEnd: null
+            retirementEligibilityDateEnd: null,
+            taxationRetirementEligibilityDateStart: null,
+            taxationRetirementEligibilityDateEnd: null
         }
 
         // grid options
@@ -309,6 +311,10 @@
             vm.isUnsuspended = false;
             vm.isUnsuspendedCheckboxDisabled = true;
             validationService.setFormPristine($scope.RSViewProcessEventForm);
+        }
+
+        vm.isRERuleEnabled = function () {
+            return this.grantService.enableRetirementEligibilityRule;
         }
 
         //filter changed

@@ -102,11 +102,20 @@
                     </div>
 
                     <!-- Retirement Eligibility Date Range -->
-                    <div class="col-sm-6" ng-if="ctrl.retEligDateRangeEnabled">
+                    <div class="col-sm-6" ng-if="ctrl.retEligDateRangeEnabled && !ctrl.isRERuleEnabled()">
                         <div class="form form-group">
                             <label class="control-label">RETIREMENT ELIGIBILITY DATE RANGE</label>
                             <date-range left-text="Start:" right-text="End:" from-id="retirementEligibilityDateStart" from-name="retirementEligibilityDateStart" to-id="retirementEligibilityDateEnd" to-name="retirementEligibilityDateEnd"
                                         from-date="ctrl.processEventsFilters.retirementEligibilityDateStart" to-date="ctrl.processEventsFilters.retirementEligibilityDateEnd" is-disabled="ctrl.isFilterDisabled"></date-range>
+                        </div>
+                    </div>
+
+                    <!-- Taxation Retirement Eligibility Date Range -->
+                    <div class="col-sm-6" ng-if="ctrl.retEligDateRangeEnabled && ctrl.isRERuleEnabled()">
+                        <div class="form form-group">
+                            <label class="control-label">TAXATION RETIREMENT ELIGIBILITY DATE RANGE</label>
+                            <date-range left-text="Start:" right-text="End:" from-id="taxationRetirementEligibilityDateStart" from-name="taxationRetirementEligibilityDateStart" to-id="taxationRetirementEligibilityDateEnd" to-name="taxationRetirementEligibilityDateEnd"
+                                        from-date="ctrl.processEventsFilters.taxationRetirementEligibilityDateStart" to-date="ctrl.processEventsFilters.taxationRetirementEligibilityDateEnd" is-disabled="ctrl.isFilterDisabled"></date-range>
                         </div>
                     </div>
                 </div>

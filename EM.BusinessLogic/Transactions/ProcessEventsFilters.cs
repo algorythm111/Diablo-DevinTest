@@ -15,6 +15,8 @@ namespace EM.BusinessLogic.Transactions
         public DateTime? DeferredReleaseDateEnd { get; set; }
         public DateTime? RetirementEligibilityDateStart { get; set; }
         public DateTime? RetirementEligibilityDateEnd { get; set; }
+        public DateTime? TaxationRetirementEligibilityDateStart { get; set; }
+        public DateTime? TaxationRetirementEligibilityDateEnd { get; set; }
         public DateTime? RepurchaseDate { get; set; }
     }
 }
