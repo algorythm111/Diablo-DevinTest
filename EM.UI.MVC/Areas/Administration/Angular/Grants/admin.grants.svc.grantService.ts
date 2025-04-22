@@ -120,6 +120,7 @@
 
     public enableRetirementEligibilityRule = this.$localStorage.userProfileLocal.enableRetirementEligibilityRule;
     public isHybridModelEnabled = this.$localStorage.userProfileLocal.enabledHybridModel;
+  //  public enableCustomExpensingDate = this.$localStorage.userProfileLocal.enableCustomExpensingDate;
     public enableResidualCarryForward = this.$localStorage.userProfileLocal.enableResidualCarryForward;
 
     public enableDividendProcessingNextgen = this.$localStorage.userProfileLocal.dividendProcessingNextgenEnabled;
@@ -1037,6 +1038,7 @@
         this.grant.systemEntryDate = new Date();
         this.grant.targetSharesGranted = 0;
         this.grant.treatmentOfUnvestedSharesOnTerm = {};
+        this.grant.useCustomExpensingDate = false;
         this.grant.vestingScheduleId = 0;
         this.grant.vestingStartDate = null;
         this.grant.vestingTemplateId = 0;

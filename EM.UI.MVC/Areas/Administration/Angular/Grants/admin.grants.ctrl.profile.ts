@@ -76,7 +76,11 @@
         me.capTableAnalyticsEnabled = $localStorage["userProfileLocal"].capTableAnalyticsEnabled;
         me.isCurrentProfileReadOnly = $localStorage["userProfileLocal"].securityLevel === 1;
         me.isEnhancedTerminationEnabled = $localStorage["userProfileLocal"].enableEnhancedTermination;
-         
+
+        me.isCustomExpensingDateEnabled = function () {
+            return $localStorage["userProfileLocal"].enableCustomExpensingDate || me.grantService.grant.useCustomExpensingDate;
+        }
+
         me.settingPerformanceCycleForMultiplier = function () {
             if (me.grantService.grant.performanceAwardType === 'Multiplier') {
                 me.grantService.grant.performanceScheduleId = me.grantService.grant.vestingTemplateId;

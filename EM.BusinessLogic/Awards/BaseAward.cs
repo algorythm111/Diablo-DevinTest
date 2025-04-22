@@ -93,6 +93,7 @@ namespace EM.BusinessLogic.Awards
         public IList<GrantAttributeMappingResult> GrantAttributes { get; set; }
         public string TaxGroup { get; set; }
         public CancellationExpenseTreatment? CancellationExpenseTreatment { get; set; }
+        public string CustomExpensingDateFlag { get; set; }
 
         public abstract void Forfeit();
         public abstract void Transfer();
@@ -102,6 +103,7 @@ namespace EM.BusinessLogic.Awards
         public bool IsPerformanceHybridEnabled { get; set; }
         public ForfeitureMethod ForfeitureMethod { get; set; }
         public decimal? VestedUnreleased { get; set; }
+        public bool UseCustomExpensingDate { get; set; }
 
         protected BaseAward()
         {

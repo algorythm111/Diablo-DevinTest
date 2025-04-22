@@ -278,6 +278,7 @@
         taxableEvents: Array<any>;
         taxationREDate: string | Date,
         treatmentOfUnvestedSharesOnTerm: any;
+        useCustomExpensingDate: boolean;
         validationMessage: string;
         vestingScheduleId: number,
         vestingSchedules: Array<any>;
@@ -294,6 +295,7 @@
         transferData?: GrantTransferDetail;
         taxGroup?: string;
         cancellationExpenseTreatment?: CancellationExpenseTreatment;
+        customExpensingDateFlag: string;
     }
 
     export interface GrantOverrideExtention {
