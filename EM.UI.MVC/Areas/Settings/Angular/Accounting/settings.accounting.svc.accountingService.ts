@@ -227,6 +227,16 @@
             var taxEntitiesPromise = accountingGatewaySvc.getTaxEntitiesListPromise();
             return taxEntitiesPromise;
         }
+        
+        me.getTaxRateDriver = function() {
+            var taxRateDriverPromise = accountingGatewaySvc.getTaxRateDriverPromise();
+            return taxRateDriverPromise;
+        }
+        
+        me.saveTaxRateDriver = function(id) {
+            var saveTaxRateDriverPromise = accountingGatewaySvc.saveTaxRateDriver(id);
+            return saveTaxRateDriverPromise;
+        }
 
         me.createTaxEntity = function (taxEntity) {
             var createPromise = accountingGatewaySvc.createTaxEntity(taxEntity);

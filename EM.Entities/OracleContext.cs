@@ -31,6 +31,7 @@ using EM.Entities.Documents;
 using EM.Entities.Documents.Configurations;
 using EM.Entities.EquityHolderAttribute;
 using EM.Entities.EquityHolderAttribute.Configurations;
+using EM.Entities.EquityHolderAttributeMapping;
 using EM.Entities.Equityholders;
 using EM.Entities.Equityholders.Configurations;
 using EM.Entities.ESPP;
@@ -240,6 +241,7 @@ namespace EM.Entities
         public DbSet<TA_LETTER_LOG> TA_LETTER_LOG { get; set; }
 
         public DbSet<EMS_EQUITYHOLDER_ATTRIBUTE> EMS_EQUITYHOLDER_ATTRIBUTE { get; set; }
+        public DbSet<EMS_EQUITYHOLDER_ATTRIBUTE_MAPPING> EMS_EQUITYHOLDER_ATTRIBUTE_MAPPING { get; set; }
         public DbSet<EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING> EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING { get; set; }
         public DbSet<EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_HISTORY> EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_HISTORY { get; set; }
         public DbSet<EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA> EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA { get; set; }
