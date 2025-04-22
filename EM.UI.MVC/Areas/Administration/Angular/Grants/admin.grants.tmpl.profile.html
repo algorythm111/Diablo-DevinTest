@@ -226,6 +226,17 @@
                                 </div>
                             </div>
 
+                            <!--CUSTOM EXPENSING DATE-->
+                            <div class="col-sm-3" ng-if="ctrl.isCustomExpensingDateEnabled()">
+                                <div class="form form-group">
+                                    <label></label>
+                                    <div class="class=" checkbox checkbox-primary"">
+                                        <input type="checkbox" id="customExpensingDate" ng-model="ctrl.grantService.grant.useCustomExpensingDate">
+                                        <label class="control-label" for="customExpensingDate">USE CUSTOM EXPENSING DATES</label>
+                                    </div>
+                                </div>
+                            </div>
+
                             <!--GRANT STATUS-->
                             <div class="col-sm-3">
                                 <div class="form form-group">

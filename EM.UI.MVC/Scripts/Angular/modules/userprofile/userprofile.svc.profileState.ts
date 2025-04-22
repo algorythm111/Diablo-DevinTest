@@ -91,6 +91,7 @@
     public walkMeUuid = '';
     public compLevelGrantNumGenFlag = false;
     public enableEnhancedTermination = false;
+    public enableCustomExpensingDate = false;
 
     private userSession = {} as UserSession;
 
@@ -203,6 +204,7 @@
         this.walkMeUuid = '';
         this.compLevelGrantNumGenFlag = false;
         this.enableEnhancedTermination = false;
+        this.enableCustomExpensingDate = false;
     }
 
     public reload(forceReload: boolean) {
@@ -327,6 +329,7 @@
                 this.walkMeUuid = this.getHashCode(result.userId.toString());
                 this.compLevelGrantNumGenFlag = result.company.compLevelGrantNumGenFlag;
                 this.enableEnhancedTermination = result.enableEnhancedTermination;
+                this.enableCustomExpensingDate = result.enableCustomExpensingDate;
 
                 this.saveToCache();
                 this.initializing = false;
@@ -418,6 +421,7 @@
         this.walkMeUuid = this.storage["walkMeUuid"];
         this.compLevelGrantNumGenFlag = this.storage["compLevelGrantNumGenFlag"];
         this.enableEnhancedTermination = this.storage["enableEnhancedTermination"];
+        this.enableCustomExpensingDate = this.storage["enableCustomExpensingDate"];
     }
 
     public saveToCache() {
@@ -504,6 +508,7 @@
         this.storage["walkMeUuid"] = this.walkMeUuid;
         this.storage["compLevelGrantNumGenFlag"] = this.compLevelGrantNumGenFlag;
         this.storage["enableEnhancedTermination"] = this.enableEnhancedTermination;
+        this.storage["enableCustomExpensingDate"] = this.enableCustomExpensingDate;
     }
 
     public getUserSession() {

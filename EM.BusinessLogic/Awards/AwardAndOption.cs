@@ -102,6 +102,7 @@ namespace EM.BusinessLogic.Awards
         public decimal? ISO422ID { get; set; }
         public TransferData TransferData { get; set; }
         public bool IsPerformanceHybridEnabled { get; set; }
+        public bool UseCustomExpensingDate { get; set; }
         public AwardAndOption()
         {
             EquityHolder = new EquityHolder();

@@ -5226,6 +5226,7 @@ namespace EM.Entities.Repositories
                 entity.LASTMODCOMPANYFIRMID = 0;
                 entity.LASTMODDATETIME = DateTime.Now;
                 entity.FORFEITUREMETHOD = accountingTranslator.TranslateForfeitureMethod(model.ForfeitureMethod) == "Y" ? "" : accountingTranslator.TranslateForfeitureMethod(model.ForfeitureMethod);
+                entity.CUSTOMEXPENSINGDATEFLAG = model.UseCustomExpensingDate ? "Y" : "N";
 
                 // Map TaxGroup to TAXGROUPLOOKUPID
                 entity.TAXGROUPLOOKUPID = context.BS__LOOKUP_VALUES
@@ -5747,6 +5748,7 @@ namespace EM.Entities.Repositories
                     entity.STATUS = awardTranslator.TranslateAwardStatus(model.GrantStatus);
                 }
 
+                entity.CUSTOMEXPENSINGDATEFLAG = model.UseCustomExpensingDate ? "Y" : "N";
                 entity.STOCKOPTIONPLANID = model.PlanId;
                 //entity.STRAIGHTLINEMETHOD = null; // not set in VB code for award creation
                 entity.SUSPENDEFFECTDATE = model.SuspenseEffectiveDate?.Date;
@@ -6431,6 +6433,7 @@ namespace EM.Entities.Repositories
                 MaxSegmentPerfFactor =
                 x.EMS_RS_AWARD_BANKING.Any() ? x.EMS_RS_AWARD_BANKING.Max(y => (decimal?)y.MAXPERFFACTOR) : 0,
                 TaxAsNQSO = x.ISOEXERCISETAXEDASNQSOFLAG,
+                UseCustomExpensingDate = x.CUSTOMEXPENSINGDATEFLAG == "Y",
                 x.SHOWPENDINGONPARTICIPANTPORTAL,
                 x.BS__EMS_STOCK_OPTION_PLAN.GRANTNBRPREFIXLOCATION,
                 x.BS__EMS_STOCK_OPTION_PLAN.GRANTNBRSUFFIXLOCATION,
@@ -6590,6 +6593,7 @@ namespace EM.Entities.Repositories
                 award.EquityHolder.EquityHolderCompanyInfo.Status = translator.TranslateEquityHolderStatus(entity.EquityHolder.StatusCode ?? "A");
                 award.IsPerformanceHybridEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.PerformanceHybridModel, companyId).Enabled;
                 award.ForfeitureMethod = accountingTranslator.TranslateForfeitureMethodFromDescription(entity.ForfeitureMethod);
+                award.UseCustomExpensingDate = entity.UseCustomExpensingDate;
 
                 // commenting out the Tax ID as this is not being used in the UI
                 //string taxid = context.Database.SqlQuery<string>("SELECT DECRYPT(TAXID) FROM EMS_EQUITYHOLDER WHERE EQUITYHOLDERID = :EQUITYHOLDERID", award.EquityHolder.Id).FirstOrDefault();
@@ -7455,6 +7459,7 @@ namespace EM.Entities.Repositories
                 ParticipateInEarnings = x.PARTICIPATEINEARNINGS,
                 TaxationRetirementEligible = x.TAXATIONRETIREMENTELIGIBLE,
                 TaxGroup = x.TaxGroup,
+                UseCustomExpensingDate = x.CUSTOMEXPENSINGDATEFLAG=="Y",
                 DeferRounding = x.ROUNDINGRULETODEFER,
                 DeferPercent = x.PERCENTTODEFER,
                 OriginalSharesAwarded = x.ORIGINALSHARESAWARDED,
@@ -7591,6 +7596,7 @@ namespace EM.Entities.Repositories
                 award.ExpenseStartType = planTranslator.TranslateExpenseStartType(entity.ExpenseStartDateFlag);
                 award.AwardComment = entity.Comment ?? "";
                 award.AwardNumber = entity.AwardNumber;
+                award.UseCustomExpensingDate = entity.UseCustomExpensingDate;
                 award.AwardSuspensionType =
                     awardTranslator.TranslateAwardSuspensionType(entity.SuspensionTypeFlag.ToInt());
                 award.EmployeeAwardAccountingMethod =
@@ -8506,6 +8512,7 @@ namespace EM.Entities.Repositories
                     OriginalSharesGranted = x.ORIGINALSHARESGRANTED,
                     PiuDistributionMethod = null,
                     PiuSharesRespurchased = null,
+                    UseCustomExpensingDate = x.CUSTOMEXPENSINGDATEFLAG == "Y",
                     HasLongSharesLots = (
                         from soe in x.BS__EMS_STOCK_OPTION_EXERCISE
                         join lot in context.EMS_LONG_SHARES_LOTS on soe.EXERCISEID equals lot.EXERCISEID
@@ -8634,6 +8641,7 @@ namespace EM.Entities.Repositories
                 OriginalSharesGranted = null,
                 PiuDistributionMethod = x.PIUDISTRIBUTIONMETHOD,
                 PiuSharesRespurchased = x.RESTRICTEDSTOCKTYPECODE == "PIU" ? OracleFunctions.F_EMS_PIU_SHARES_REPURCHASED(x.RSAWARDID, asOfDate) : (decimal?)null,
+                UseCustomExpensingDate = x.CUSTOMEXPENSINGDATEFLAG == "Y",
                 HasLongSharesLots = (
                     from award in context.EMS_RS_AWARDS.AsExpandable().Where(predicate)
                     join taxableEvent in context.EMS_RS_TAXABLE_EVENTS on award.RSAWARDID equals taxableEvent.RSAWARDID
