@@ -147,7 +147,6 @@
         openElectionDaysBeforeTaxEvent: number;
         closeElectionDaysBeforeTaxEvent: number;
         piuVestingType: PiuVestingType;
-        //sharesDistribution?: SharesDistribution;
     }
 
     interface IDividendEquivalentConfiguration {
