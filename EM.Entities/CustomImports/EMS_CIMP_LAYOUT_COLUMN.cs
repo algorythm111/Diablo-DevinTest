@@ -39,6 +39,8 @@ namespace EM.Entities.CustomImports
 
         public decimal? EQUITYHOLDERATTRIBUTEID { get; set; }
 
+        public decimal? GRANTATTRIBUTEID { get; set; }
+
         [ForeignKey("CimpFileTypeId")]
         public virtual EMS_CIMP_FILE_TYPE EMS_CIMP_FILE_TYPE { get; set; }
 

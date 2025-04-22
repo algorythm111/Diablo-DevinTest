@@ -16,6 +16,7 @@ namespace admin.status {
         hasChanges: boolean = false;
         mappingFields: settings.utilities.MappingField[] = [];
         equityHolderAttributeMappingField: settings.utilities.EquityHolderAttributeMappingField[] = [];
+        grantAttributeMappingField: settings.utilities.GrantAttributeMappingField[] = [];
         customImportOperations: settings.utilities.CustomImportOperationType[] = [];
         selectedOperationType: settings.utilities.CustomImportOperation;
         connectorFileId: number;
@@ -71,18 +72,23 @@ namespace admin.status {
                 this.connectorCompanyFileId = this.cImplog.fileType.connectorCompanyFileId;
                 this.setCustomImportOperations();
 
+                const grantAttributesPromise = this.getGrantAttributes()
                 const equityHolderAttributesPromise = this.getEquityHolderAttributes();
                 const mappingFieldsPromise = this.getMappingFields(this.fileTypeId);
                 const customImportLayoutPromise = this.getCustomImportLayoutById(this.cImpLayoutId);
-                const [equityHolderAttributesResult, mappingFieldsResult, customImportLayoutResult] = await Promise.all([equityHolderAttributesPromise, mappingFieldsPromise, customImportLayoutPromise]);
+                const [grantAttributesResult, equityHolderAttributesResult, mappingFieldsResult, customImportLayoutResult] = await Promise.all([grantAttributesPromise,equityHolderAttributesPromise, mappingFieldsPromise, customImportLayoutPromise]);
                 if (equityHolderAttributesResult && equityHolderAttributesResult.data) {
                     this.equityHolderAttributeMappingField = equityHolderAttributesResult.data;
+                }
+                if (grantAttributesResult && grantAttributesResult.data) {
+                    this.grantAttributeMappingField = grantAttributesResult.data;
                 }
                 this.mappingFields = this.sortMappingFields(mappingFieldsResult.value);
                 if (customImportLayoutResult && customImportLayoutResult.value) {
                     this.tableRows = customImportLayoutResult.value.layoutColumns.map(x => ({
                         selectedMappingField: this.mappingFields.find(mf => mf.id === x.columnId),
                         selectedEquityHolderAttributeMappingField: this.equityHolderAttributeMappingField.find(ehmf => ehmf.id === x.equityHolderAttributeId),
+                        selectedGrantAttributeMappingField: this.grantAttributeMappingField.find(gamf => gamf.id === x.grantAttributeId),
                         columnOrder: x.columnOrder,
                         format: x.format,
                         title: x.title,
@@ -217,6 +223,17 @@ namespace admin.status {
                             this.$scope.cImpLayoutModifyForm[`participant-attribute-field-map-${index}`].$setValidity('invalidFormat', true);
                         }
                     }
+                    if (row.selectedMappingField.isGrantAttribute) {
+                        const hasGrantAttributeMappingFieldError =
+                            typeof (row.selectedGrantAttributeMappingField) !== 'object'
+                            || !this.grantAttributeMappingField.some(x => x.id === row.selectedGrantAttributeMappingField.id);
+                        if (hasGrantAttributeMappingFieldError) {
+                            isValid = false;
+                            this.$scope.cImpLayoutModifyForm[`grant-attribute-field-map-${index}`].$setValidity('invalidFormat', false);
+                        } else {
+                            this.$scope.cImpLayoutModifyForm[`grant-attribute-field-map-${index}`].$setValidity('invalidFormat', true);
+                        }
+                    }
 
                     if (row.selectedMappingField.type === 'D') {
                         const hasAdditionalFieldMapError = !row.format;
@@ -251,7 +268,7 @@ namespace admin.status {
             }
 
             // Validate mapping fields are unique
-            const populatedMappingFields = this.tableRows.filter(x => !!x.selectedMappingField && typeof (x.selectedMappingField) === 'object' && !x.selectedMappingField.isEquityHolderAttribute);
+            const populatedMappingFields = this.tableRows.filter(x => !!x.selectedMappingField && typeof (x.selectedMappingField) === 'object' && !x.selectedMappingField.isEquityHolderAttribute && !x.selectedMappingField.isGrantAttribute);
             var mappingFieldSet = new Set(populatedMappingFields.map(x => x.selectedMappingField.id));
             if (mappingFieldSet.size !== populatedMappingFields.length) {
                 errorMessages.push('Mapping fields must be unique');
@@ -262,6 +279,12 @@ namespace admin.status {
             var equityHolderAttributeSet = new Set(equityHolderAttributes.map(x => x.selectedEquityHolderAttributeMappingField.id));
             if (equityHolderAttributeSet.size !== equityHolderAttributes.length) {
                 errorMessages.push('Participant Attribute fields must be unique');
+            }
+            // Validate GrantAttribute
+            const grantAttributes = this.tableRows.filter(x => x.selectedGrantAttributeMappingField);
+            var grantAttributeSet = new Set(grantAttributes.map(x => x.selectedGrantAttributeMappingField.id));
+            if (grantAttributeSet.size !== grantAttributes.length) {
+                errorMessages.push('Grant Attribute fields must be unique');
             }
 
             //Validate Missing Date Formats
@@ -310,7 +333,11 @@ namespace admin.status {
             var resource = this.gatewaySvc.createResourceWithParams('/em/api/equityholderattribute');
             return resource.query().$promise;
         }
-    
+
+        private getGrantAttributes() {  
+            var resource = this.gatewaySvc.createResourceWithParams('/em/api/grantattribute');
+            return resource.query().$promise;
+        }
         private getMappingFields(fileTypeId) {
             var mappingFieldsListResource = this.gatewaySvc.createResourceWithParams('/em/api/customimport/mappingFields/:fileTypeId', { fileTypeId: fileTypeId });
             return mappingFieldsListResource.query().$promise;
@@ -349,7 +376,8 @@ namespace admin.status {
                             format: x.format,
                             title: x.title,
                             updateWithNull: x.updateWithNull,
-                            equityHolderAttributeId: x.selectedEquityHolderAttributeMappingField?.id
+                            equityHolderAttributeId: x.selectedEquityHolderAttributeMappingField?.id,
+                            grantAttributeId: x.selectedGrantAttributeMappingField?.id,
                         };
                     }),
                     actionType: this.cImplog.actionType
