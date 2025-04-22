@@ -12,8 +12,12 @@ namespace EM.Services.Mappings.FromDTO.Termination
         protected override void Configure()
         {
             Mapper.CreateMap<TerminationRuleDTO, TerminationRule>()
-                .ForMember(tr => tr.GracePeriodUnit, 
-                    src => src.ResolveUsing(dto => new CommonEnumTranslator().TranslateCommonDateType(dto.GracePeriodUnit)));
+                .ForMember(tr => tr.GracePeriodUnit,
+                    options =>
+                    {
+                        options.Condition(dto => dto.GracePeriodUnit != null);
+                        options.ResolveUsing(dto => CommonEnumTranslator.MapCommonDateType(dto.GracePeriodUnit));
+                    });
         }
     }
 }

@@ -262,6 +262,11 @@
                 if (q.terminationAction !== '7') q.prorationSettings = null;
             });
 
+            // Remove the GracePeriodUnit value if GracePeriod is null/empty
+            if (this.termRule.gracePeriod == null) {
+                this.termRule.gracePeriodUnit = null;
+            }
+
             this.uiAlertsService.createSavingAlert();
             this.utilitiesMainSvc.isInitialized.intialized = false;
             this.settingsUtilTermService.persistTerminationRule(this.termRule).then(r => {
