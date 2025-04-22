@@ -272,7 +272,7 @@
 
                             </div>
                             <div class="col-sm-3" ng-if="ctrl.isEnhancedTerminationEnabled &&
-                                                 ['RSA', 'RSU', 'PSU', 'CRSU', 'CPSU'].includes(ctrl.grantService.grant.awardType)">
+                                                 ['RSA', 'RSU', 'CRSU',  'PSUM', 'PSUB', 'CPSUM', 'CPSUB'].includes(ctrl.grantService.grant.awardType)">
                                 <div class="form form-group">
                                     <label class="control-label" for="vestedUnreleased">VESTED UNRELEASED</label>
                                     <input type="text" class="form-control input-sm text-right" id="vestedUnreleased" name="vestedUnreleased" ng-model="ctrl.grantService.grant.vestedUnreleased" readonly valuetype="vestedUnreleased" format-numbers />

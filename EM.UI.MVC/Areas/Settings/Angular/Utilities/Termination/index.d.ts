@@ -6,6 +6,8 @@ interface ITerminationRule {
     awardTypes: string[];
     terminationAction: string;
     prorationSettings?: ProrationSettings;
+    gracePeriodUnit?: 'D' | 'M' | 'Y';
+    gracePeriod?: number;
 }
 
 interface ITerminationListItem extends Omit<ITerminationRule, 'id' | 'qualifications'> {

@@ -47,6 +47,24 @@
                         {{ ctrl.termRule.prorationSettings ? 'Update Proration Settings' : 'Proration Settings' }}
                     </button>
                 </div>
+                <div class="col-sm-1" ng-if="ctrl.showGracePeriodFields">
+                    <div class="form-group">
+                        <label class="control-label" for="gracePeriod">Grace Period</label>
+                        <input class="form-control input-sm" element-modifier="inputValModifier" id="gracePeriod" type="number" min="0" step="1"
+                               ng-model="ctrl.termRule.gracePeriod" integer />
+                    </div>
+                </div>
+                <div class="col-sm-2" ng-if="ctrl.showGracePeriodFields">
+                    <div class="form-group">
+                        <label class="control-label" for="gracePeriodUnit">Grace Period Type</label>
+                        <select class="form-control input-sm" id="gracePeriodUnit" element-modifier="inputValModifier"
+                                ng-model="ctrl.termRule.gracePeriodUnit" ng-required="ctrl.termRule.gracePeriod != null">
+                            <option value="D">Days</option>
+                            <option value="M">Months</option>
+                            <option value="Y">Years</option>
+                        </select>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
