@@ -71,6 +71,7 @@
             '$confirm',
             'uiAlertsService',
             'settingsUtilTermService',
+            'suffixFilter',
         ];
 
         constructor(
@@ -80,6 +81,7 @@
             private readonly $confirm: IConfirmFactory,
             private readonly uiAlertsService: uic.UiAlertsService,
             private readonly settingsUtilTermService: SettingsUtilTermService,
+            private readonly suffixFilter: IFilterSuffix,
         ) {
             this.dataSource = this.settingsUtilTermService.getTerminationRulesList().then(this.normalizeData);
             this.utilitiesMainSvc.isInitialized.intialized = true;
@@ -124,7 +126,7 @@
             );
 
             data.forEach(r => {
-                r.terminationReasonText = `${r.terminationReason.value} - ${r.terminationReason.description}`;
+                r.terminationReasonText = this.suffixFilter(r.terminationReason.value, r.terminationReason.description, ' - ');
                 r.qualification = this.normalizeQualification(r);
                 r.terminationAction = this.normalizeAction(r);
                 r.id = `${r.id}/${r.qualification?.id || 0}`;
