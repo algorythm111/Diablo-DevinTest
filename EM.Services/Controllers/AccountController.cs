@@ -53,6 +53,8 @@ namespace EM.Services.Controllers
     [RoutePrefix("account")]
     public class AccountController : BaseController
     {
+        private const string SECURITY_ADMIN_ROLE_NAME = "Security Admin - Restrictions";
+        private const string SECURITY_ADMIN_FLAG_CODE = "SecurityAdminRestriction";
         private readonly IUserRepository _userRepo;
         private readonly ICompanyRepository _companyRepo;
         private readonly ILegacyRepository _legacyRepository;
@@ -438,13 +440,34 @@ namespace EM.Services.Controllers
         [Trace]
         public HttpResponseMessage GetRoles()
         {
+            var featureFlagName = _userRepo.GetFeatureFlagByName("SecurityAdminRestriction");
+            var securityAdminRoleId = _userRepo.GetRoleIdByName("Security Admin - Restrictions");
             var roles = _userRepo.GetAvailableRolesForSignIn(SessionVars.UserID);
             var cleanRoles = roles.Where(role => role.Validate().IsValid).ToList();
 
-            var dtos = Mapper.Map<List<RoleDTO>>(cleanRoles);
+            var filteredRoles = new List<Role>();
+            foreach (var role in cleanRoles)
+            {
+                if (role.Id == securityAdminRoleId)
+                {
+                    var companies = _userRepo.GetAvailableCompanies(SessionVars.UserID, role.Id);
+
+                    bool showRole = companies.Any(c =>
+                        _userRepo.IsFeatureFlagEnabledForCompany(featureFlagName, c.Id) &&
+                        _userRepo.UserHasRoleInCompany(SessionVars.UserID, role.Id, c.Id));
+
+                    if (showRole)
+                        filteredRoles.Add(role);
+                }
+                else
+                {
+                    filteredRoles.Add(role);
+                }
+            }
+
+            var dtos = Mapper.Map<List<RoleDTO>>(filteredRoles);
             var response = Request.CreateResponseMessage(dtos);
             return response;
-
         }
 
         /// <summary>
@@ -484,16 +507,22 @@ namespace EM.Services.Controllers
         [Trace]
         public HttpResponseMessage GetCompanies(int roleID = 0)
         {
-            int theRoleID = roleID;
-            if (roleID.Equals(0))
-            {
-                theRoleID = SessionVars.RoleID;
-            }
+            int theRoleID = roleID == 0 ? SessionVars.RoleID : roleID;
 
             try
             {
                 var companies = _userRepo.GetAvailableCompanies(SessionVars.UserID, theRoleID);
-                var projectedCompanies = companies.ToDictionary(company => company.Id, company => company.CompanyName);
+
+                // handling for 'Security Admin - Restrictions'
+                if (_userRepo.IsSecurityAdminRestrictionsRole(theRoleID))
+                {
+                    companies = companies
+                        .Where(c => _userRepo.IsFeatureFlagEnabledForCompany("Enable Security Admin Restriction", c.Id) &&
+                                    _userRepo.UserHasRoleInCompany(SessionVars.UserID, theRoleID, c.Id))
+                        .ToList();
+                }
+
+                var projectedCompanies = companies.ToDictionary(c => c.Id, c => c.CompanyName);
                 var response = Request.CreateResponseMessage(projectedCompanies);
                 return response;
             }
@@ -502,8 +531,8 @@ namespace EM.Services.Controllers
                 _logger.LogError(ex, "Failed to retrieve available companies for role ID of {roleId}", roleID);
                 return Request.CreateResponseMessage(new Dictionary<decimal, string>());
             }
-
         }
+
 
         /// <summary>
         /// Returns a list of companies available to your logged in user ID and chosen role. This requires you choose a role first
