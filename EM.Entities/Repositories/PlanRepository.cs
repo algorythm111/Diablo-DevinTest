@@ -3068,6 +3068,8 @@ namespace EM.Entities.Repositories
             var reTaxPaymentConfigurations = plan.TaxPaymentConfigurations
                                                 .Where(c => c.SharesDistribution != null)
                                                 .ToList();
+            var shareDistributionsOfPlan = context.EMS_RS_SHARE_DISTRIBUTION.Where(x => x.StockOptionPlanId == planId)
+                                                    .ToDictionary(x => (x.TransactionTypeCode, x.RestrictedStockTypeCode));
 
             foreach (var paymentConfiguration in reTaxPaymentConfigurations)
             {
@@ -3078,13 +3080,7 @@ namespace EM.Entities.Repositories
 
                 if (!validAwardType || !validTransactionType) continue;
 
-                var shareDistribution =
-                    context.EMS_RS_SHARE_DISTRIBUTION.SingleOrDefault(
-                        x => x.StockOptionPlanId == planId
-                        && x.RestrictedStockTypeCode == awardCode
-                        && x.TransactionTypeCode == transactionCode);
-
-                if (shareDistribution == null)
+                if (!shareDistributionsOfPlan.TryGetValue((transactionCode, awardCode), out var shareDistribution))
                 {
                     shareDistribution = new EMS_RS_SHARE_DISTRIBUTION
                     {
