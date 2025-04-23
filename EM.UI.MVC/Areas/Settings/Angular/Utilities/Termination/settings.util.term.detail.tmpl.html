@@ -101,9 +101,8 @@
                                     <label for="operator_{{$parent.$index}}_{{$index}}" class="form-label">Operator</label>
                                     <select id="operator_{{$parent.$index}}_{{$index}}" ng-model="row.operator" class="form-control input-sm"
                                             required element-modifier="inputValModifier">
-                                        <option value="<">Less Than</option>
-                                        <option value="=">Equal To</option>
-                                        <option value=">">Greater Than</option>
+                                        <option value="<">At Most</option> <!-- CHANGED -->
+                                        <option value=">">At Least</option> <!-- CHANGED -->
                                     </select>
                                 </div>
                                 <div class="col-md-4 form-group">
@@ -202,9 +201,8 @@
                                     <label for="operator_{{$parent.$index}}_{{$index}}" class="form-label">Operator</label>
                                     <select id="operator_{{$parent.$index}}_{{$index}}" ng-model="row.operator" class="form-control input-sm"
                                             required element-modifier="inputValModifier">
-                                        <option value="<">Less Than</option>
-                                        <option value="=">Equal To</option>
-                                        <option value=">">Greater Than</option>
+                                        <option value="<">At Most</option> <!-- CHANGED -->
+                                        <option value=">">At Least</option> <!-- CHANGED -->
                                     </select>
                                 </div>
                                 <div class="col-md-6 form-group">

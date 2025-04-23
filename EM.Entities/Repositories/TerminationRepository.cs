@@ -50,8 +50,8 @@ namespace EM.Entities.Repositories
                 .Select(x => lookupValSelector.Invoke(x))
                 .ToListAsync(ct);
 
-            var userCodes = await GetWebsiteObjectCodesAsync(companyId, "ems_optionee_user_codes", 12, "USER", ct);
-            var grantCodes = await GetWebsiteObjectCodesAsync(companyId, "ems_award_grant_codes", 10, "GRANT", ct);
+            var userCodes = await GetparticipantsAttributeAsync(companyId, ct);
+            var grantCodes = await GetGrantAttributeAsync(companyId, ct);
 
             var countries = await context.BS__LOOKUP_VALUES.AsExpandable()
                 .Where(x => x.COMPANYID == companyId && x.LOOKUPCATEGORYID == (int)LookupCategory.Country)
@@ -620,5 +620,45 @@ namespace EM.Entities.Repositories
 
             return MapProrationSettingsFromEntity(entity);
         }
+
+        [Trace]
+        private async Task<List<LookupValueDomain>> GetparticipantsAttributeAsync(int companyId, CancellationToken ct)
+        {
+            var result = new List<LookupValueDomain>();
+            var records = await context.EMS_EQUITYHOLDER_ATTRIBUTE
+                .Where(a => a.COMPANYID == companyId)
+                .OrderBy(a => a.ID)
+                .ToListAsync(ct);
+
+            foreach (var record in records)
+            {
+                result.Add(new LookupValueDomain
+                {
+                    Value = record.ID.ToString(),
+                    Description = record?.ATTRIBUTENAME,
+                });
+            }
+            return result;
+        }
+        [Trace]
+        private async Task<List<LookupValueDomain>> GetGrantAttributeAsync(int companyId, CancellationToken ct)
+        {
+            var result = new List<LookupValueDomain>();
+            var records = await context.EMS_GRANT_ATTRIBUTE
+                .Where(a => a.CompanyId == companyId)
+                .OrderBy(a => a.Id)
+                .ToListAsync(ct);
+
+            foreach (var record in records)
+            {
+                result.Add(new LookupValueDomain
+                {
+                    Value = record.Id.ToString(),
+                    Description = record?.AttributeName,
+                });
+            }
+            return result;
+        }
+
     }
 }
