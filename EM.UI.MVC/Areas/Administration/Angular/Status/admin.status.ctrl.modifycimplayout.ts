@@ -81,7 +81,8 @@ namespace admin.status {
                     this.equityHolderAttributeMappingField = equityHolderAttributesResult.data;
                 }
                 if (grantAttributesResult && grantAttributesResult.data) {
-                    this.grantAttributeMappingField = grantAttributesResult.data;
+
+                    this.grantAttributeMappingField = grantAttributesResult.data.filter(attr => !attr.disable).sort((a, b) => a.name.localeCompare(b.name));
                 }
                 this.mappingFields = this.sortMappingFields(mappingFieldsResult.value);
                 if (customImportLayoutResult && customImportLayoutResult.value) {
