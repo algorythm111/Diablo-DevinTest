@@ -269,7 +269,7 @@ namespace EM.Entities.Plans.Configurations
             Property(e => e.ENABLEPIU)
                 .IsFixedLength()
                 .IsUnicode(false);
-         
+
             HasMany(e => e.BS__EMS_OPTION_GRANT)
             .WithOptional(e => e.BS__EMS_STOCK_OPTION_PLAN)
             .WillCascadeOnDelete();
@@ -284,6 +284,11 @@ namespace EM.Entities.Plans.Configurations
             HasMany(e => e.EMS_PLAN_RESERVE_FACTOR)
             .WithOptional(e => e.BS__EMS_STOCK_OPTION_PLAN)
             .WillCascadeOnDelete();
+
+            HasMany(e => e.EMS_RS_SHARE_DISTRIBUTIONS)
+               .WithRequired(e => e.BS__EMS_STOCK_OPTION_PLAN)
+               .HasForeignKey(e => e.StockOptionPlanId)
+               .WillCascadeOnDelete(true);
         }
     }
 }

@@ -15,6 +15,10 @@
         rsPortalSettings = { open: true };
 
         isPlanExercisePackageListDisplayed: boolean;
+        enableRetirementEligibilityRule: boolean = false;
+        shareDistribution = Object.keys(settings.plans.SharesDistribution)
+            .filter(key => !isNaN(Number(key)))
+            .map(key => ({ name: settings.plans.SharesDistribution[key], id: Number(key) }));
 
         rowOnePaymentItems = [
             'Cash/Check',
@@ -43,6 +47,7 @@
             private readonly valSvc: ValidationService,
             private readonly $localStorage: LocalStorageService,
         ) {
+            this.enableRetirementEligibilityRule = this.$localStorage.userProfileLocal.enableRetirementEligibilityRule;
             this.planService.validationContext.activeForm = 'Transactions';
             this.isPlanExercisePackageListDisplayed = userProfile.enabledFeatures.indexOf("PlanExercisePackageForTransaction") < 0;
 

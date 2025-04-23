@@ -1,11 +1,11 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
-using System.ComponentModel.DataAnnotations.Schema;
-using EM.Entities.Awards;
+﻿using EM.Entities.Awards;
 using EM.Entities.BatchStatus;
 using EM.Entities.Securities;
 using EM.Entities.Termination;
+using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace EM.Entities.Plans
 {
@@ -31,6 +31,7 @@ namespace EM.Entities.Plans
             EMS_PLAN_RESERVE_FACTOR = new HashSet<EMS_PLAN_RESERVE_FACTOR>();
             EMS_DIV_EQUIV_PAYMENT = new HashSet<EMS_DIV_EQUIV_PAYMENT>();
             EMS_PLAN_DIV_EQUIV = new HashSet<EMS_PLAN_DIV_EQUIV>();
+            EMS_RS_SHARE_DISTRIBUTIONS = new HashSet<EMS_RS_SHARE_DISTRIBUTION>();
         }
 
         [Key]
@@ -228,6 +229,7 @@ namespace EM.Entities.Plans
         public string PLANCURRENCY { get; set; }
         public int? CANCELLATIONEXPENSETREATMENT { get; set; }
 
+        public virtual ICollection<EMS_RS_SHARE_DISTRIBUTION> EMS_RS_SHARE_DISTRIBUTIONS { get; set; }
         public virtual ICollection<BS__EMS_OPTION_GRANT> BS__EMS_OPTION_GRANT { get; set; }
 
         public virtual ICollection<BS__EMS_OPTION_GRANT_NEXT_NUM> BS__EMS_OPTION_GRANT_NEXT_NUM { get; set; }

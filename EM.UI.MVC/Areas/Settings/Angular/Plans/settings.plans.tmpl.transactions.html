@@ -146,7 +146,7 @@
                                 </div>
 
                                 <div class="col-sm-2">
-                                    <select class="form-control input-sm" id="{{taxConfig.awardType}}{{taxConfig.taxEvent}}TaxEvent" 
+                                    <select class="form-control input-sm" id="{{taxConfig.awardType}}{{taxConfig.taxEvent}}TaxEvent"
                                             ng-model="taxConfig.defaultTaxPaymentMethod"
                                             ng-options="option for option in ctrl.getTaxOptions(taxConfig)">
                                     </select>
@@ -166,6 +166,22 @@
                                         <label class="control-label" for="{{taxConfig.taxEvent}}{{taxConfig.awardType}}ParticipantCanChooseTaxPayment">
                                             Participant Can Choose Tax Payment
                                         </label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row" ng-if="ctrl.enableRetirementEligibilityRule && taxConfig.sharesDistribution">
+                                <div class="well" ng-class="{ 'no-margin-bottom': taxConfig.participantTaxPaymentElectionPermitted }">
+                                    <div class="row">
+                                        <div class="col-sm-3">
+                                            <label class="control-label col-form-label" for="shareDistribution">WHTC Shares Distribution</label>
+                                            <select class="form-control input-sm"
+                                                    id="shareDistribution"
+                                                    name="shareDistribution"
+                                                    ng-model="taxConfig.sharesDistribution"
+                                                    ng-options="data.id as data.name for data in ctrl.shareDistribution">
+                                            </select>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -210,7 +226,7 @@
                                             <div class="form form-group">
                                                 <input type="number" id="electionperiodOpensDays" class="form-control input-sm" element-modifier="inputValModifier"
                                                        ng-model="taxConfig.openElectionDaysBeforeTaxEvent" min="0" ng-required="taxConfig.participantTaxPaymentElectionPermitted"
-                                                       name="electionperiodOpensDays-{{paymentitem}}{{taxConfig.taxEvent}}{{taxConfig.awardType}}"/>
+                                                       name="electionperiodOpensDays-{{paymentitem}}{{taxConfig.taxEvent}}{{taxConfig.awardType}}" />
                                             </div>
                                         </div>
                                         <div class="col-sm-2">
@@ -219,8 +235,8 @@
                                         <div class="col-sm-1">
                                             <div class="form form-group">
                                                 <input type="number" id="electionperiodClosesDays" class="form-control input-sm" element-modifier="inputValModifier"
-                                                       ng-model="taxConfig.closeElectionDaysBeforeTaxEvent" min="0"  ng-required="taxConfig.participantTaxPaymentElectionPermitted"
-                                                       name="electionperiodClosesDays-{{paymentitem}}{{taxConfig.taxEvent}}{{taxConfig.awardType}}"/>
+                                                       ng-model="taxConfig.closeElectionDaysBeforeTaxEvent" min="0" ng-required="taxConfig.participantTaxPaymentElectionPermitted"
+                                                       name="electionperiodClosesDays-{{paymentitem}}{{taxConfig.taxEvent}}{{taxConfig.awardType}}" />
                                             </div>
                                         </div>
                                         <div class="col-sm-2">
@@ -716,7 +732,7 @@
                                 <textarea rows="6" class="form-control" ng-model="ctrl.planService.planDetail.taxElectionText.initialTaxElectionText" ng-maxlength="1000"></textarea>
                             </div>
                         </div>
-                        <hr/>
+                        <hr />
                         <div class="row bottom-buffer">
                             <div class="col-sm-12">
                                 <p>Change Tax Election confirmation text. Text to present to employee when there is an opportunity to change the current RS Tax Election:</p>
@@ -735,7 +751,7 @@
                 </uib-accordion-group>
 
 
-            <!-- Restricted Stock Deferrals -->
+                <!-- Restricted Stock Deferrals -->
                 <uib-accordion-group class="card card-default" is-open="ctrl.rsDeferral.open">
                     <uib-accordion-heading>
                         <span class="card-heading  no-border">Restricted Stock Deferrals</span>
@@ -762,9 +778,9 @@
                             <div class="radio radio-primary form-inline form-group">
                                 <input type="radio" name="optionReleaseTermSelection" ng-model="ctrl.planService.planDetail.releaseTerm.releaseTermType" id="terminationInYears" value="Years">
                                 <label>
-                                        In <input type="number" id="releaseTermYears" ng-model="ctrl.planService.planDetail.releaseTerm.releaseYears" element-modifier="inputValModifier"
-                                                  name="releaseTermYears" 
-                                              class="form-control input-sm"/> years
+                                    In <input type="number" id="releaseTermYears" ng-model="ctrl.planService.planDetail.releaseTerm.releaseYears" element-modifier="inputValModifier"
+                                              name="releaseTermYears"
+                                              class="form-control input-sm" /> years
                                 </label>
                             </div>
 
