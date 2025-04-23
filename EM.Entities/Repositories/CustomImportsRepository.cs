@@ -48,7 +48,8 @@ namespace EM.Entities.Repositories
                         FieldName = x.DISPLAYNAME,
                         Type = x.DATATYPE,
                         RequirementType = x.REQUIREMENTTYPE,
-                        IsEquityHolderAttribute = x.CODE == CustomImportSpecificColumnTypeCode.EquityHolderAttribute
+                        IsEquityHolderAttribute = x.CODE == CustomImportSpecificColumnTypeCode.EquityHolderAttribute,
+                        IsGrantAttribute = x.CODE == CustomImportSpecificColumnTypeCode.GrantAttribute
                     }).OrderBy(x => x.FieldName);
                 var featureFlagColumns = context.EMS_CIMP_COLUMN_FEATURE_RELATIONS.Select(x => x.CIMPCOLUMNID);
                 var featureFlagColumnsWithCompany = context.EMS_CIMP_COLUMN_FEATURE_RELATIONS.Join(context.EMS_FEATURE_COMPANIES, cfr => cfr.COMPANYFEATUREID, fc => fc.FEATUREID, (cfr, fc) => new { cfr, fc });
@@ -148,7 +149,8 @@ namespace EM.Entities.Repositories
                             UPDATEWITHNULL = x.UpdateWithNull ? "Y" : "N",
                             LASTMODDATETIME = DateTime.Now,
                             LASTMODUSERID = userId,
-                            EQUITYHOLDERATTRIBUTEID = x.EquityHolderAttributeId
+                            EQUITYHOLDERATTRIBUTEID = x.EquityHolderAttributeId,
+                            GRANTATTRIBUTEID = x.GrantAttributeId
 
                         }).ToList()
                     };
@@ -342,7 +344,8 @@ namespace EM.Entities.Repositories
                             Title = y.TITLE,
                             Format = y.FORMAT,
                             UpdateWithNull = y.UPDATEWITHNULL == "Y",
-                            EquityHolderAttributeId = y.EQUITYHOLDERATTRIBUTEID
+                            EquityHolderAttributeId = y.EQUITYHOLDERATTRIBUTEID,
+                            GrantAttributeId = y.GRANTATTRIBUTEID
                         }).ToList()
                     };
                 }

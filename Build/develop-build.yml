@@ -23,4 +23,6 @@ jobs:
     fetchDepth: 1
     fetchTags: false
   - template: templates/build.yml
+    parameters:
+      SignBinaries: true
 ...

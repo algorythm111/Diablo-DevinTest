@@ -41,7 +41,7 @@
 
                         <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('ADMINISTRATION.GRANTS.GRANTDETAILS.VESTINGSCHEDULES') > -1">
                             <a href="#" role="tab" ui-sref="VestingSchedules" ui-sref-active="tab-title-active">Vesting Schedule</a>
-                        </li>                       
+                        </li>
 
                         <li ng-if="headerCtrl.isHybridModel() && headerCtrl.isPerformanceType && headerCtrl.accessibleMenus.indexOf('ADMINISTRATION.GRANTS.GRANTDETAILS.HYBRIDPERFORMANCE') > -1" role="presentation" ng-class="headerCtrl.valService.validationContext.performanceForm || !headerCtrl.valService.validationContext.persistTabErrors ? '' : 'tab-title-error'">
                             <a href="#" role="tab" ui-sref="HybridPerformance" ui-sref-active="tab-title-active">Hybrid Performance</a>
@@ -52,7 +52,13 @@
                         </li>
 
                         <li role="presentation"
-                            ng-if="headerCtrl.accessibleMenus.indexOf('ADMINISTRATION.GRANTS.GRANTDETAILS.OVERRIDES') > 0"
+                            ng-if="headerCtrl.isCustomExpensingDateEnabled() && headerCtrl.accessibleMenus.indexOf('ADMINISTRATION.GRANTS.GRANTDETAILS.CUSTOMEXPENSINGDATE') > 0"
+                            ng-class="headerCtrl.valService.validationContext.customExpensingDateForm || !headerCtrl.valService.validationContext.persistTabErrors ? '' : 'tab-title-error'">
+                            <a href="#" role="tab" ui-sref="CustomExpensingDate" ui-sref-active="tab-title-active">Custom Expensing Date</a>
+                        </li>
+
+                        <li role="presentation"
+                            ng-if="!headerCtrl.isCustomExpensingDateEnabled() && headerCtrl.accessibleMenus.indexOf('ADMINISTRATION.GRANTS.GRANTDETAILS.OVERRIDES') > 0"
                             ng-class="headerCtrl.valService.validationContext.overridesForm || !headerCtrl.valService.validationContext.persistTabErrors ? '' : 'tab-title-error'">
                             <a href="#" role="tab" ui-sref="Overrides" ui-sref-active="tab-title-active">Overrides</a>
                         </li>

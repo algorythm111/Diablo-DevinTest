@@ -19,9 +19,11 @@ using EM.BusinessLogic.Securities;
 using EM.BusinessLogic.Taxes;
 using EM.BusinessLogic.Users;
 using EM.DTO.Companies;
+using EM.DTO.Taxes;
 using EM.Entities.Accounting;
 using EM.Entities.Companies;
 using EM.Entities.Enums;
+using EM.Entities.EquityHolderAttributeMapping;
 using EM.Entities.Helpers;
 using EM.Entities.Plans;
 using EM.Entities.Results;
@@ -169,6 +171,104 @@ namespace EM.Entities.Repositories
         public FiscalPeriod GetFiscalPeriod(int companyId, int fiscalPeriodId)
         {
             return QueryFiscalPeriod(companyId, fiscalPeriodId).FirstOrDefault();
+        }
+
+        [Trace]
+        public TaxRateDriverDTO GetTaxRateDriver(int companyId)
+        {
+            var TaxRateDriver = context.EMS_EQUITYHOLDER_ATTRIBUTE_MAPPING
+                    .Where(x => x.COMPANYID == companyId && x.ENTITYID == 1)
+                    .FirstOrDefault()?
+                    .ATTRIBUTEID;
+            var AvailableTaxRateDriver = context.EMS_EQUITYHOLDER_ATTRIBUTE
+                    .Where(x => x.COMPANYID == companyId && x.ISTRACKED.ToUpper().Equals("Y") && x.DISABLE.ToUpper().Equals("N"))
+                    .ToDictionary(x => x.ID, x => x.ATTRIBUTENAME);
+
+            return new TaxRateDriverDTO()
+            {
+                TaxRateDriver = context.EMS_EQUITYHOLDER_ATTRIBUTE_MAPPING
+                    .Where(x => x.COMPANYID == companyId && x.ENTITYID == 1)
+                    .FirstOrDefault()?
+                    .ATTRIBUTEID,
+                AvailableTaxRateDriver = context.EMS_EQUITYHOLDER_ATTRIBUTE
+                    .Where(x => x.COMPANYID == companyId && x.ISTRACKED.ToUpper().Equals("Y") && x.DISABLE.ToUpper().Equals("N"))
+                    .ToDictionary(x => x.ID, x => x.ATTRIBUTENAME)
+            };
+        }
+
+        [Trace]
+        public ISaveResult SetTaxRateDriver(int attributeId, int companyId, int userId)
+        {
+            var saveResult = new SaveResult();
+
+            try
+            {
+                var attributeExists = context.EMS_EQUITYHOLDER_ATTRIBUTE
+                    .Any(x => x.ID == attributeId && x.COMPANYID == companyId && x.ISTRACKED.ToUpper().Equals("Y") && x.DISABLE.ToUpper().Equals("N"));
+
+                var existingDriver = context.EMS_EQUITYHOLDER_ATTRIBUTE_MAPPING
+                    .Where(x => x.COMPANYID == companyId)
+                    .FirstOrDefault();
+
+                var existingTaxEntityCode = QueryTaxEntity(companyId, null);
+
+                if (!attributeExists)
+                {
+                    saveResult.Errors.Add("Selected Attribute is Invalid.");
+                    return saveResult;
+                }
+                else
+                {
+                    var attributeValues = context.EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING
+                        .Where(x => x.EQUITYHOLDERATTRIBUTEID == attributeId && x.COMPANYID == companyId)
+                        .Select(x => x.EQUITYHOLDERATTRIBUTEVALUE);
+
+                    foreach (var value in attributeValues)
+                    {
+                        if (!existingTaxEntityCode.Any(x => x.TaxEntityCode == value))
+                        {
+                            var taxEntityToAdd = new TaxEntity()
+                            {
+                                TaxEntityCode = value,
+                                TaxEntityDescription = value,
+                                CorporateDefault = false,
+                                companyId = companyId,
+                                LastModUserId = userId
+                            };
+
+                            SaveTaxEntity(taxEntityToAdd, companyId, true);
+                        }
+                    }
+                }
+
+
+                if (existingDriver == null)
+                {
+                    context.EMS_EQUITYHOLDER_ATTRIBUTE_MAPPING.Add(new EMS_EQUITYHOLDER_ATTRIBUTE_MAPPING()
+                    {
+                        ENTITYID = 1,
+                        ATTRIBUTEID = attributeId,
+                        COMPANYID = companyId,
+                        LASTMODUSERID = userId,
+                        LASTMODDATETIME = DateTime.Now
+                    });
+                }
+                else
+                {
+                    existingDriver.ATTRIBUTEID = attributeId;
+                    existingDriver.LASTMODUSERID = userId;
+                    existingDriver.LASTMODDATETIME = DateTime.Now;
+                }
+
+                context.SaveChanges();
+            }
+            catch (Exception ex)
+            {
+                saveResult.Errors.Add("Problem updating tax rate driver");
+                Log.Error(ex, "Problem updating tax rate driver.");
+            }
+
+            return saveResult;
         }
 
         [Trace]

@@ -118,6 +118,10 @@
             return this.termRule.qualifications?.length >= 3;
         }
 
+        public get showGracePeriodFields(): boolean {
+            return ['A', 'F'].some((value: string) => this.termRule?.terminationAction === value);
+        }
+
         public isAddCriteriaRowDisabled(qualification: Qualification) {
             return !this.isRowFilled(qualification.criterias[qualification.criterias.length - 1])
         }
@@ -257,6 +261,11 @@
                 // Clear out the proration settings if the qualification action is not '7' (Prorate)
                 if (q.terminationAction !== '7') q.prorationSettings = null;
             });
+
+            // Remove the GracePeriodUnit value if GracePeriod is null/empty
+            if (this.termRule.gracePeriod == null) {
+                this.termRule.gracePeriodUnit = null;
+            }
 
             this.uiAlertsService.createSavingAlert();
             this.utilitiesMainSvc.isInitialized.intialized = false;

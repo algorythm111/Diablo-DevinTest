@@ -1,0 +1,132 @@
+﻿<div ng-form="detailForm.customExpensingDateForm">
+    <div class="row">
+        <div class="bottom-buffer col-sm-1 pull-right">
+            <button class="btn btn-secondary pull-right" ng-click="ctrl.toggleAll()">{{ctrl.toggleAllText}}</button>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-sm-12">
+            <uib-accordion close-others="false">
+
+                <!-- Grant Detail -->
+                <uib-accordion-group class="card card-default" is-open="ctrl.grantDetailSection.open">
+                    <uib-accordion-heading>
+                        <span class="card-heading  no-border no-border">Original Grant Detail</span>
+                        <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.expSection.open, 'glyphicon-chevron-right': !ctrl.expSection.open}"></i>
+                    </uib-accordion-heading>
+                    <div class="card-body">
+                        <div class="row">
+
+                            <!-- PARTICIPANT -->
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <label class="control-label" for="participant">NAME</label>
+                                    <input type="text" class="form-control input-sm" name="participant" id="participant"
+                                           ng-model="ctrl.grantService.grant.equityHolder.displayName" readonly
+                                           ng-class="{'blur-field': ctrl.grantService.isComponentMasked('f_OWNER NAME') ||
+                                                                    ctrl.grantService.isComponentMasked('f_FIRST NAME') ||
+                                                                    ctrl.grantService.isComponentMasked('f_MIDDLE NAME') ||
+                                                                    ctrl.grantService.isComponentMasked('f_LAST NAME')}" />
+                                </div>
+                            </div>
+
+                            <!-- PARTICIPANT ID -->
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <label class="control-label" for="equityHolderCode">PARTICIPANT ID</label>
+                                    <input type="text" class="form-control input-sm" name="equityHolderCode" id="equityHolderCode"
+                                           ng-model="ctrl.grantService.grant.equityHolder.equityHolderCode" readonly
+                                           ng-class="{'blur-field': ctrl.grantService.isComponentMasked('f_PARTICIPANT ID')}" />
+                                </div>
+                            </div>
+
+                            <!--GRANT NUMBER-->
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <label class="control-label" for="grantNumber">GRANT NUMBER</label>
+                                    <input type="text" class="form-control input-sm" name="grantNumber" id="grantNumber"
+                                           ng-model="ctrl.grantService.grant.grantNumberWithPrefixAndSuffix" readonly />
+                                </div>
+                            </div>
+
+                            <!--GRANT DATE-->
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <label class="control-label" for="grantDate">GRANT DATE</label>
+                                    <date-picker-input input-id="grantDate" input-name="grantDate" date-model="ctrl.grantService.grant.grantDate" is-readonly="true"></date-picker-input>
+                                </div>
+                            </div>
+
+                            <!--SHARES GRANTED-->
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <label class="control-label" for="sharesGranted">SHARES GRANTED</label>
+                                    <input type="text" class="form-control input-sm" name="sharesGranted" id="sharesGranteds" ng-model="ctrl.grantService.grant.sharesGranted" valuetype="shares" format-numbers readonly />
+                                </div>
+                            </div>
+
+                            <!--VESTING START DATE-->
+                            <!-- commenting out rather than deleting as this grant detail section might need to pulled out into a separate component-->
+                            <!--<div class="col-sm-3">
+                                <div class="form form-group">
+                                    <label class="control-label" for="vestingStartDate">VESTING START DATE</label>
+                                    <date-picker-input input-id="vestingStartDate" input-name="vestingStartDate" date-model="ctrl.grantService.grant.vestingStartDate" is-readonly="true"></date-picker-input>
+                                </div>
+                            </div>-->
+
+                            <!--LAST VEST DATE-->
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <label class="control-label" for="lastVestDate">LAST VEST DATE</label>
+                                    <date-picker-input input-id="lastVestDate" input-name="lastVestDate" date-model="ctrl.grantService.grantLastVestDate" is-readonly="true"></date-picker-input>
+                                </div>
+                            </div>
+                 
+                            <!-- TERMINATION OVERRIDE -->
+                            <div class="col-sm-3" ng-if="ctrl.grantService.grant.terminationOverrides && ctrl.grantService.grant.terminationOverrides.length > 0">
+                                <div class="form form-group">
+                                    <label class="control-label" for="overrideIndicator">TERMINATION OVERRIDE</label>
+                                    <div class="checkbox checkbox-primary">
+                                        <input type="checkbox"
+                                               id="overrideIndicator"
+                                               name="overrideIndicator"
+                                               ng-checked="ctrl.grantService.grant.terminationOverrides && ctrl.grantService.grant.terminationOverrides.length > 0"
+                                               ng-disabled="true" />
+                                        <label for="overrideIndicator"></label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </uib-accordion-group>
+
+
+                <!-- Custom Expensing Date -->
+                <uib-accordion-group class="card card-default" is-open="true">
+                    <uib-accordion-heading>
+                        <span class="card-heading  no-border no-border">Custom Expensing Date</span>
+                        <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.fvoSection.open, 'glyphicon-chevron-right': !ctrl.fvoSection.open}"></i>
+                    </uib-accordion-heading>
+                    <!--<div class="card-body">
+                 
+                    </div>
+
+                    <hr />
+                    <div class="row" ng-if="ctrl.safeForReadOnly">-->
+                        <!-- DEL btn -->
+                        <!--<div class="col-sm-2 col-sm-offset-10">
+                            <div class="form form-group">
+                                <label></label>
+                                <button type="button" class="form-control input-sm btn btn-destructive" ng-click="ctrl.deleteRSFairValue()" ng-disabled="ctrl.selectedRSFairValues.length === 0">DELETE SELECTED</button>
+                            </div>
+                        </div>
+                    </div>-->
+                    <!-- fair value override grid list for RS -->
+                    <!--<grant-list options="ctrl.RSFairValueGridOptions" selectionrowheaderwidth="80" enablerowselection="true"
+                                enableselectall="true" selectedrows="ctrl.selectedRSFairValues"></grant-list>-->
+
+                </uib-accordion-group>
+            </uib-accordion>
+        </div>
+    </div>
+</div>

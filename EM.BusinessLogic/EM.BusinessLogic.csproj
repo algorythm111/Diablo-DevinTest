@@ -426,6 +426,7 @@
     <Compile Include="Features\EnhancedAccountingFeature.cs" />
     <Compile Include="Features\EnableGrantTransferFeature.cs" />
     <Compile Include="Features\EnableRetirementEligibilityRuleFeature.cs" />
+    <Compile Include="Features\FungibleSharePoolActivityTracking.cs" />
     <Compile Include="Features\LogiFeature.cs" />
     <Compile Include="Features\CustomImportFeature.cs" />
     <Compile Include="FieldLevelRestriction\AccessRestrictionConfiguration.cs" />

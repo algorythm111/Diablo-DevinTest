@@ -409,11 +409,30 @@ namespace EM.Entities.Repositories
                 });
             }
 
-
+            if (processEventsFilters.TaxationRetirementEligibilityDateStart.HasValue || processEventsFilters.TaxationRetirementEligibilityDateEnd.HasValue)
+            {
+                filterGraph.Filters.Add(new ReportFilter
+                {
+                    FilterName = "TAXATIONREDATE",
+                    FilterType = FilterType.DateRange,
+                    ReportFilterItems = new List<ReportFilterItem>
+                    {
+                        new ReportFilterItem
+                        {
+                            Id = string.Empty,
+                            Value = processEventsFilters.TaxationRetirementEligibilityDateStart.HasValue ? processEventsFilters.TaxationRetirementEligibilityDateStart.GetValueOrDefault().ToString("d") : new DateTime(1900, 1, 1).ToString("d")
+                        },
+                        new ReportFilterItem
+                        {
+                            Id = string.Empty,
+                            Value = processEventsFilters.TaxationRetirementEligibilityDateEnd.HasValue ? processEventsFilters.TaxationRetirementEligibilityDateEnd.GetValueOrDefault().ToString("d") : new DateTime(2100, 1, 1).ToString("d")
+                        }
+                    }
+                });
+            }
 
             SaveReportParameters(filterGraph);
             PreviewTaxableEvents(companyId, processEventsFilters.TaxEventTypeCode, processEventsFilters.IsUnsuspended ? "Unsuspended" : "Standard");
-
         }
 
         /// <summary>
@@ -617,7 +636,7 @@ namespace EM.Entities.Repositories
                      and equityholder.equityholderid = branch.equityholderid (+)
                      and award.rsawardid = te.rsawardid
                      and te.securityissueid = si.securityissueid (+)
-                     and lower(te.rstaxeventtypecode) in ('nv', 'dv', 'dr', '83b', 'crsupayout', 'rsuredate', 'rsurevestwrel', 'rsurevestwdef', 'piu', 'deuvestnotrel', 'vr83b')
+                     and lower(te.rstaxeventtypecode) in ('nv', 'dv', 'dr', '83b', 'crsupayout', 'rsuredate', 'rsurevestwrel', 'rsurevestwdef', 'piu', 'deuvestnotrel', 'vr83b', 'rsaredate', 'rsarevestwrel', 'rsarevestwdef')
                    union all
                   select award.rsawardid, award.awardnumber, award.equityholderid, f_ems_equityholder_name(award.equityholderid,'F') name, 'Deferral' AS eventtype, DEFERREDDATE AS eventdate, equityholder.equityholdercode,
                          case

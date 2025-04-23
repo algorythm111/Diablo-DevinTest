@@ -8,5 +8,6 @@
         public string Format { get; set; }
         public bool UpdateWithNull { get; set; }
         public decimal? EquityHolderAttributeId { get; set; }
+        public decimal? GrantAttributeId { get; set; }
     }
 }

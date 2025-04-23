@@ -22,7 +22,7 @@
         me.grantService = grantService;
         me.grantGateway = grantGateway;
         me.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;
-        var readonlyMenus = me.localStorage["readOnlyMenusPerRole"];
+        var readonlyMenus = me.localStorage["readOnlyMenusPerRole"];        
         me.readonlyMenu = false;
         if (angular.isDefined(readonlyMenus) &&
             readonlyMenus.length > 0 &&
@@ -67,6 +67,7 @@
             { url: 'VestingSchedules', route: 'ADMINISTRATION.GRANTS.GRANTDETAILS.VESTINGSCHEDULES'},
             { url: 'HybridPerformance', route: 'ADMINISTRATION.GRANTS.GRANTDETAILS.HYBRIDPERFORMANCE', enabled:() => { return me.isHybridModel() && me.isPerformanceType} },
             { url: 'PerformanceEarning', route: 'ADMINISTRATION.GRANTS.GRANTDETAILS.PERFORMANCE', enabled:() => me.isPerformanceType },
+            { url: 'CustomExpensingDate', route: 'ADMINISTRATION.GRANTS.GRANTDETAILS.CUSTOMEXPENSINGDATE', enabled:() => { return me.isCustomExpensingDateEnabled() } },
             { url: 'Overrides', route: 'ADMINISTRATION.GRANTS.GRANTDETAILS.OVERRIDES'},
             { url: 'Transactions', route: 'ADMINISTRATION.GRANTS.GRANTDETAILS.TRANSACTIONS'},
             { url: 'Cancellations', route: 'ADMINISTRATION.GRANTS.GRANTDETAILS.CANCELLATIONS'},
@@ -252,7 +253,7 @@
                 $q.all(initPromises)
                     .then(function () {
                         me.grantHeading = me.grantService.grant.grantNumberWithPrefixAndSuffix;
-
+                        
                         if (angular.isUndefined(me.grantService.grant.marketPriceAtAward)) {
                             var getMarketPricePromise = me.grantService
                                 .getMarketPrice(me.grantService.grant.grantDate, me.grantService.grant.planId);
@@ -1355,6 +1356,11 @@
 
         me.isHybridModel = function () {
             return $localStorage.userProfileLocal.enabledHybridModel && me.grantService.grant.isHybridModel;
+        }
+
+        me.isCustomExpensingDateEnabled = function () {
+            return me.grantService.grant.useCustomExpensingDate;
+            //return $localStorage.userProfileLocal.enableCustomExpensingDate || me.grantService.grant.useCustomExpensingDate;
         }
 
         function validateGrantAttributes(originalGrantAttributes : admin.grants.GrantAttribute[], modifiedGrantAttributes : admin.grants.GrantAttribute[]){

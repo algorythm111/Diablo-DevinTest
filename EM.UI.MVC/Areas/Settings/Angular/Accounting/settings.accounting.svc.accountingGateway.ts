@@ -65,6 +65,15 @@
             });
             return deferredValue.promise;
         }
+        
+        me.getTaxRateDriverPromise = function () {
+            var taxRateDriverResource = gatewaySvc.createResource('/EM/api/accounting/taxentities/taxratedriver');
+            return taxRateDriverResource.query().$promise;
+        }
+        me.saveTaxRateDriver = function (id) {
+            var taxRateDriverPromise = gatewaySvc.createResource('/EM/api/accounting/taxentities/taxratedriver/' + id);
+            return taxRateDriverPromise.set(id).$promise;
+        }
         me.createTaxEntity = function (taxEntity) {
             var createTaxEntityPromise = gatewaySvc.createResource('/EM/api/accounting/taxentities');
             return createTaxEntityPromise.set(taxEntity).$promise;

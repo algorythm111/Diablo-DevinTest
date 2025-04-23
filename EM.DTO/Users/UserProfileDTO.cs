@@ -61,6 +61,7 @@ namespace EM.DTO.Users
         public bool SetFMVWithDBJob { get; set; }
         public bool EnabledHybridModel { get; set; }
         public bool ENABLE_PERIOD_END_CLOSE { get; set; }
+        public bool EnableCustomExpensingDate { get; set; }
         public bool EnabledTaxGroup { get; set; }
         public bool EnableRetirementEligibilityRule { get; set; }
         public bool EnableEnhancedTermination { get; set; }

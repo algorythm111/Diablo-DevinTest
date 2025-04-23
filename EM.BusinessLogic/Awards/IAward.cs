@@ -104,5 +104,6 @@ namespace EM.BusinessLogic.Awards
         CancellationExpenseTreatment? CancellationExpenseTreatment { get; set; }
         bool IsPerformanceHybridEnabled { get; set; }
         ForfeitureMethod ForfeitureMethod { get; set; }
+        bool UseCustomExpensingDate { get; set; }
     }
 }

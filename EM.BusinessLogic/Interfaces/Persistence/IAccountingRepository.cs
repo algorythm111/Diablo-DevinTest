@@ -6,6 +6,7 @@ using EM.BusinessLogic.Accounting.RechargeDetails;
 using EM.BusinessLogic.Accounting.ValuationAssumptions;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Taxes;
+using EM.DTO.Taxes;
 using Syncfusion.DocIO.DLS;
 using System;
 using System.Collections.Generic;
@@ -91,6 +92,8 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         ISaveResult CreateTaxEntityRate(TaxEntityRate taxEntityRate);
         ISaveResult SaveTaxEntityRate(TaxEntityRate taxEntityRate);
         ISaveResult DeleteTaxEntityRate(int taxEntityId, DateTime asOfDate);
+        TaxRateDriverDTO GetTaxRateDriver(int companyId);
+        ISaveResult SetTaxRateDriver(int attributeId, int companyId, int userId);
 
         AccountingOptions GetAccountingOptions(int companyId);
 

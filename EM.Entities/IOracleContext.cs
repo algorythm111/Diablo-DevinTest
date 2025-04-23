@@ -14,6 +14,7 @@ using EM.Entities.Datacube;
 using EM.Entities.Datasource;
 using EM.Entities.Documents;
 using EM.Entities.EquityHolderAttribute;
+using EM.Entities.EquityHolderAttributeMapping;
 using EM.Entities.Equityholders;
 using EM.Entities.ESPP;
 using EM.Entities.Exercises;
@@ -73,6 +74,7 @@ namespace EM.Entities
         DbSet<EMS_SHARE_DISTRIBUTION_TYPE> EMS_SHARE_DISTRIBUTION_TYPE { get; set; }
 
         DbSet<EMS_EQUITYHOLDER_ATTRIBUTE> EMS_EQUITYHOLDER_ATTRIBUTE { get; set; }
+        DbSet<EMS_EQUITYHOLDER_ATTRIBUTE_MAPPING> EMS_EQUITYHOLDER_ATTRIBUTE_MAPPING { get; set; }
         DbSet<EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING> EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING { get; set; }
         DbSet<EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_HISTORY> EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_HISTORY { get; set; }
         DbSet<EMS_EQUITYHOLDER_MASK_GROUP> EMS_EQUITYHOLDER_MASK_GROUP { get; set; }

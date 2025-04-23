@@ -37,6 +37,16 @@
                 }
             });
 
+        $stateProvider.state("CustomExpensingDate",
+            {
+                url: "/CustomExpensingDate",
+                templateUrl: "/EM/Areas/Administration/Angular/Grants/admin.grants.tmpl.customExpensingDate.html",
+                controller: "adminGrantsCustomExpensingDateController as ctrl",
+                onEnter: () => {
+                    currentContext.set("ADMINISTRATION.GRANTS.GRANTDETAILS.CUSTOMEXPENSINGDATE");
+                }
+            });
+
         $stateProvider.state("Overrides",
             {
                 url: "/Overrides",
