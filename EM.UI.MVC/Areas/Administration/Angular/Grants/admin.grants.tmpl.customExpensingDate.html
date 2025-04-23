@@ -11,7 +11,7 @@
                 <!-- Grant Detail -->
                 <uib-accordion-group class="card card-default" is-open="ctrl.grantDetailSection.open">
                     <uib-accordion-heading>
-                        <span class="card-heading  no-border no-border">Grant Detail</span>
+                        <span class="card-heading  no-border no-border">Original Grant Detail</span>
                         <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.expSection.open, 'glyphicon-chevron-right': !ctrl.expSection.open}"></i>
                     </uib-accordion-heading>
                     <div class="card-body">
@@ -66,13 +66,22 @@
                             </div>
 
                             <!--VESTING START DATE-->
-                            <div class="col-sm-3">
+                            <!-- commenting out rather than deleting as this grant detail section might need to pulled out into a separate component-->
+                            <!--<div class="col-sm-3">
                                 <div class="form form-group">
                                     <label class="control-label" for="vestingStartDate">VESTING START DATE</label>
                                     <date-picker-input input-id="vestingStartDate" input-name="vestingStartDate" date-model="ctrl.grantService.grant.vestingStartDate" is-readonly="true"></date-picker-input>
                                 </div>
-                            </div>
+                            </div>-->
 
+                            <!--LAST VEST DATE-->
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <label class="control-label" for="lastVestDate">LAST VEST DATE</label>
+                                    <date-picker-input input-id="lastVestDate" input-name="lastVestDate" date-model="ctrl.grantService.grantLastVestDate" is-readonly="true"></date-picker-input>
+                                </div>
+                            </div>
+                 
                             <!-- TERMINATION OVERRIDE -->
                             <div class="col-sm-3" ng-if="ctrl.grantService.grant.terminationOverrides && ctrl.grantService.grant.terminationOverrides.length > 0">
                                 <div class="form form-group">
