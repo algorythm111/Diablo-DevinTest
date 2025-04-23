@@ -110,7 +110,7 @@ namespace EM.Entities.Repositories
                     //{
                     if (parameters.IncludeOfferingPeriods)
                     {
-                        data.OfferingPeriods = parameters.EsppOfferingPeriodsRepository.GetEsppOfferingPeriodsListByEquityHolderIdShallow(parameters.CompanyId, equityHolder.Id);
+                        data.OfferingPeriods = parameters.EsppOfferingPeriodsRepository.GetEsppOfferingPeriodsListByEquityHolderIdShallow(parameters.CompanyId, equityHolder.Id, parameters.IncludeResetOfferingPeriods);
 #if DEBUG
                         recordCount += data.OfferingPeriods.Count;
 #endif
@@ -185,7 +185,7 @@ namespace EM.Entities.Repositories
                 //{
                 if (parameters.IncludeOfferingPeriods)
                 {
-                    data.OfferingPeriods = parameters.EsppOfferingPeriodsRepository.GetEsppOfferingPeriodsListByEquityHolderCode(parameters.CompanyId, parameters.EquityHolderCode);
+                    data.OfferingPeriods = parameters.EsppOfferingPeriodsRepository.GetEsppOfferingPeriodsListByEquityHolderCode(parameters.CompanyId, parameters.EquityHolderCode, parameters.IncludeResetOfferingPeriods);
 #if DEBUG
                     recordCount += data.OfferingPeriods.Count;
 #endif
