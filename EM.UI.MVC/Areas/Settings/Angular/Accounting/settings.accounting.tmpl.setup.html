@@ -229,7 +229,7 @@
                 <div class="col-sm-2">
                     <div class="form form-group">
                         <label class="control-label" for="ForfeitureMethod">FORFEITURE METHOD</label>
-                        <select name="forfeitureMethod" id="forfeitureMethod" class="input-sm form-control" element-modifier="inputValModifier"                                
+                        <select name="forfeitureMethod" id="forfeitureMethod" class="input-sm form-control" element-modifier="inputValModifier"
                                 ng-model="ctrl.setup.forfeitureMethod"
                                 ng-options="key as value for (key, value) in ctrl.forfeitureMethod"></select>
                     </div>
@@ -289,6 +289,19 @@
                             ASU 2018-07 ADOPTION DATE
                         </label>
                         <date-picker-input input-id="asu201807Date" input-name="asu201807Date" date-model="ctrl.setup.asu201807Date"></date-picker-input>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-sm-2">
+                    <div class="form form-group">
+                        <label class="form-label">
+                            Participant Attributes for Financial Reporting Calculations
+                        </label>
+                        <select name="participantAttributesFRCalculation" id="participantAttributesFRCalculation" class="input-sm form-control" element-modifier="inputValModifier"
+                                ng-model="ctrl.setup.participantAttributesFRCalculation"
+                                ng-options="name for name in ctrl.participantAttributesFRCalculation"></select>
                     </div>
                 </div>
             </div>
