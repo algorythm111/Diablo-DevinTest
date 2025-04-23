@@ -138,7 +138,6 @@
                         methods = [];
                         shareElections = [];
                 }
-
                 this.taxPaymentMethods = methods;
                 this.shareElections = shareElections;
             }
@@ -147,10 +146,6 @@
         me.defaultSet_2 = {
             taxEvents: ["Vesting w/ Deferral",
                 "RSA, PSS, RSP 83(b) Election",
-                "RSU/ DSU -  Retirement Eligibility Date",
-                "RSU/ DSU - Vest w/Deferral after Retirement Eligibility Date",
-                "RSA - Retirement Eligibility Date",
-                "RSA - Vest w/Deferral after Retirement Eligibility Date"
             ],
             electionMethods: ["Hold All"],  //see if "" will allow to select empty and get it changed from WHTC to blank
             taxPaymentMethods: [],
@@ -173,7 +168,6 @@
                         methods = [];
                         shareElections = [];
                 }
-
                 this.taxPaymentMethods = methods;
                 this.shareElections = shareElections;
             }
@@ -185,6 +179,42 @@
             electionMethods: [],
             taxPaymentMethods: ["Cash/Check", "From Account", "Payroll Withholding", "Loan"],
             shareElections: []
+        }
+
+        me.defaultSet_4 = {
+            taxEvents: [
+                "RSU/ DSU -  Retirement Eligibility Date",
+                "RSU/ DSU - Vest w/Deferral after Retirement Eligibility Date",
+                "RSA - Retirement Eligibility Date",
+                "RSA - Vest w/Deferral after Retirement Eligibility Date"
+            ],
+            electionMethods: ["Hold All", "Withhold to Cover"],
+            taxPaymentMethods: [],
+            shareElections: [],
+            setOptions: function (election) {
+                var methods = [];
+                var shareElections = [];
+                if (!election) {
+                    this.taxPaymentMethods = methods;
+                    this.shareElections = shareElections;
+                    return;
+                }
+                switch (election) {
+                    case "Hold All":
+                        methods = ["Cash/Check", "From Account", "Payroll Withholding", "Loan"];
+                        shareElections = ["Hold All"];
+                        break;
+                    case "Withhold to Cover":
+                        methods = ["Withhold to Cover"];
+                        shareElections = ["Hold Remaining", "Sell Remaining"];
+                        break;
+                    default:
+                        methods = [];
+                        shareElections = [];
+                }
+                this.taxPaymentMethods = methods;
+                this.shareElections = shareElections;
+            }
         }
 
         me.initTaxEventData = function (apDefault) {
@@ -201,6 +231,11 @@
 
             if (me.defaultSet_3.taxEvents.indexOf(apDefault.taxEvent) > -1) {
                 apDefault.awardProcessingDefaults = me.defaultSet_3;
+            }
+
+            if (me.defaultSet_4.taxEvents.indexOf(apDefault.taxEvent) > -1) {
+                me.defaultSet_4.setOptions(apDefault.electionMethod);
+                apDefault.awardProcessingDefaults = me.defaultSet_4;
             }
 
             if (apDefault.electionMethod) {
