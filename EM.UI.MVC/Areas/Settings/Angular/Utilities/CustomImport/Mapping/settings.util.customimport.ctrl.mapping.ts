@@ -229,7 +229,7 @@
 
                     this.mappingFields = this.sortMappingFields(getMappingFieldsResponse.value);
                     this.equityHolderAttributeMappingField = equityHolderAttributes.data.sort((a, b) => a.name.localeCompare(b.name)); // Needed to override default sort by DisplayOrder to aphabeticall order only for CustomImports
-                    this.grantAttributeMappingField = grantAttributes.data.sort((a, b) => a.name.localeCompare(b.name)); // Needed to override default sort by DisplayOrder to aphabeticall order only for CustomImports
+                    this.grantAttributeMappingField = grantAttributes.data.filter(attr => !attr.disable).sort((a, b) => a.name.localeCompare(b.name)); // Needed to override default sort by DisplayOrder to aphabeticall order only for CustomImports
                 } catch (e) {
                     this.uiAlertsService.createErrorAlert(e);
                 } finally {
