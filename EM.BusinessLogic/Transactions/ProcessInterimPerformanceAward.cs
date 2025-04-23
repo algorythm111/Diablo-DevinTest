@@ -30,10 +30,10 @@ namespace EM.BusinessLogic.Transactions
         public ISavePerformanceEventsProcessingResult ProcessPerformanceEvents(
             IEventRepository eventRepository, int companyId, int userId,
             PerformanceEventType performanceEventType, PerformanceAwardType? performanceAwardType,
-            decimal? performanceFactor)
+            decimal? performanceFactor, DateTime? cancellationDate )
         {
             return eventRepository.ProcessPerformanceEvents(this, performanceEventType, performanceAwardType,
-                companyId, userId, performanceFactor);
+                companyId, userId, performanceFactor, cancellationDate);
         }
 
         [Trace]

@@ -691,8 +691,8 @@
             if (!validData) {
                 return;
             }
-
-            const savePromise = me.grantService.processPerfEvents(me.grantService.processPerformanceAward, me.grantService.selectedEventType, me.grantService.selectedModel, me.grantService.performanceFactor);
+           
+            const savePromise = me.grantService.processPerfEvents(me.grantService.processPerformanceAward, me.grantService.selectedEventType, me.grantService.selectedModel, me.grantService.performanceFactor, me.grantService.overridecancellationDate);
             savePromise.then(function (result) {
                 if (result.successful) {
                     alert.type = 'success';

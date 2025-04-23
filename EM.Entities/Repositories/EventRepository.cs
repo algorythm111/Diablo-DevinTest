@@ -3204,7 +3204,7 @@ namespace EM.Entities.Repositories
         [Trace]
         public ISavePerformanceEventsProcessingResult ProcessPerformanceEvents(ProcessInterimPerformanceAward processAward,
             PerformanceEventType performanceEventType, PerformanceAwardType? performanceAwardType, int companyId,
-            int userId, decimal? performanceFactor = 100)
+            int userId, decimal? performanceFactor = 100, DateTime? cancellationDate = null)
         {
             var result = new SavePerformanceEventsProcessingResult();
 
@@ -3221,7 +3221,7 @@ namespace EM.Entities.Repositories
                 switch (performanceEventType)
                 {
                     case PerformanceEventType.PerformanceBanking:
-                        result = ProcessPerformanceBankingEventOption(processAward, performanceFactor, companyId, userId);
+                        result = ProcessPerformanceBankingEventOption(processAward, performanceFactor, companyId, userId, cancellationDate);
                         break;
                     case PerformanceEventType.PIUPerfTrueUp:
                         result = ProcessPIUPerformanceTrueUpBankingEventOption(processAward, companyId, userId);
@@ -3351,7 +3351,7 @@ namespace EM.Entities.Repositories
         /// <returns></returns>
         [Trace]
         private SavePerformanceEventsProcessingResult ProcessPerformanceBankingEventOption(
-            ProcessInterimPerformanceAward processAward, decimal? performanceFactor, int companyId, int userId)
+            ProcessInterimPerformanceAward processAward, decimal? performanceFactor, int companyId, int userId, DateTime? cancellationDate)
         {
             var result = new SavePerformanceEventsProcessingResult();
 
@@ -3365,10 +3365,10 @@ namespace EM.Entities.Repositories
                         case "PSS":
                         case "CPSU":
                         case "PIU":
-                            ProcessPerformanceAwardBankingEvent(a, PerformanceEventType.PerformanceBanking, performanceFactor, companyId, userId);
+                            ProcessPerformanceAwardBankingEvent(a, PerformanceEventType.PerformanceBanking, performanceFactor, companyId, userId, cancellationDate);
                             break;
                         case "PNQ":
-                            ProcessPerformanceOptionBankingEvent(a, performanceFactor, companyId, userId);
+                            ProcessPerformanceOptionBankingEvent(a, performanceFactor, companyId, userId, cancellationDate);
                             break;
                     }
 
@@ -3413,7 +3413,7 @@ namespace EM.Entities.Repositories
         /// <param name="companyId"></param>
         /// <param name="userId"></param>
         [Trace]
-        private void ProcessPerformanceAwardBankingEvent(InterimPerformanceAward award, PerformanceEventType performanceEventType, decimal? performanceFactor, int companyId, int userId)
+        private void ProcessPerformanceAwardBankingEvent(InterimPerformanceAward award, PerformanceEventType performanceEventType, decimal? performanceFactor, int companyId, int userId, DateTime? cancellationDate=null)
         {
             var isPSUBAward = false;
             var isPSUHAward = false;
@@ -3439,8 +3439,9 @@ namespace EM.Entities.Repositories
             var p8 = new OracleParameter("in_deu_adjustment", performanceEventType == PerformanceEventType.PerformanceBanking && !isPSUBAward ? null : award.DeuIncrementalShares - award.DeuCancelledShares);
             var p9 = new OracleParameter("in_event_shares", performanceEventType == PerformanceEventType.DEUVestedNotReleased ? 0 : award.EventTargetShares);
             var p10 = new OracleParameter("in_event_deus", award.EventDeuShares);
+            var p11 = new OracleParameter("in_cancellation_date", cancellationDate);
 
-            var parameters = new object[] { p1, p2, p3, p4, p5, p6, p7, p8, p9, p10 };
+            var parameters = new object[] { p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11 };
 
             var sql = @"BEGIN 
                     PKG_EMS_RS_TAXABLE_EVENT.PROCESS_PERF_BANKING(
@@ -3453,7 +3454,8 @@ namespace EM.Entities.Repositories
                            in_vestdate => :in_vestdate,
                            in_deu_adjustment => :in_deu_adjustment,
                            in_event_shares => :in_event_shares,
-                           in_event_deus => :in_event_deus);
+                           in_event_deus => :in_event_deus,
+                           in_cancellation_date => :in_cancellation_date);
                 END;";
 
             context.Database.ExecuteSqlCommand(sql, parameters);          
@@ -3534,7 +3536,7 @@ namespace EM.Entities.Repositories
         /// <param name="userId"></param>
         [Trace]
         private void ProcessPerformanceOptionBankingEvent(InterimPerformanceAward award, decimal? performanceFactor, int companyId,
-            int userId)
+            int userId, DateTime? cancellationDate)
         {
             var p1 = new OracleParameter("in_companyid", companyId);
             var p2 = new OracleParameter("in_awardid", award.Id);
@@ -3545,8 +3547,10 @@ namespace EM.Entities.Repositories
             var p7 = new OracleParameter("in_vestdate", null);
             var p8 = new OracleParameter("in_event_shares", award.EventTargetShares);
             var p9 = new OracleParameter("in_event_deus", award.DeuEventShares);
+            var p10 = new OracleParameter("in_cancellation_date", cancellationDate);
 
-            var parameters = new object[] { p1, p2, p3, p4, p5, p6, p7, p8, p9 };
+
+            var parameters = new object[] { p1, p2, p3, p4, p5, p6, p7, p8, p9, p10 };
 
             var sql = @"BEGIN 
                             PKG_EMS_PERF_OPTIONS.process_perf_banking(
@@ -3558,7 +3562,8 @@ namespace EM.Entities.Repositories
                                    in_userid => :in_userid,
                                    in_vestdate => :in_vestdate,
                                    in_event_shares => :in_event_shares,
-                                   in_event_deus => :in_event_deus);
+                                   in_event_deus => :in_event_deus,
+                                   in_cancellation_date => :in_cancellation_date);
                         END;";
 
             context.Database.ExecuteSqlCommand(sql, parameters);

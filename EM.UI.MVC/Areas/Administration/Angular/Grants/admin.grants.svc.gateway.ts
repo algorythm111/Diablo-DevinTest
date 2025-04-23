@@ -664,12 +664,13 @@
         return getPromise;
     }
 
-    public processPerfEvents(processPerformanceAward, performanceEventType, performanceAwardType, performanceFactor) {
+    public processPerfEvents(processPerformanceAward, performanceEventType, performanceAwardType, performanceFactor, overridecancellationDate) {
         const apiResource = this.gatewaySvc.createResourceWithParams('/em/api/transaction/perfevents/awards/process',
             {
                 performanceEventType: performanceEventType,
                 performanceAwardType: performanceAwardType,
-                performanceFactor: performanceFactor
+                performanceFactor: performanceFactor,
+                cancellationDate: overridecancellationDate
             });
         const savePromise = apiResource.set(processPerformanceAward).$promise;
         return savePromise;
