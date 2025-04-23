@@ -3,9 +3,9 @@
 
     angular.module('settings.accounting').controller('settingsAcctSetupController', controllerFn);
 
-    controllerFn.$inject = ["accountingSvc", "uiAlertsService", "$scope", "validationService", "$localStorage", "$state", "roleEnum"];
+    controllerFn.$inject = ["accountingSvc", "uiAlertsService", "$scope", "validationService", "$localStorage", "$state", "roleEnum", "equityHolderAttributeSvc"];
 
-    function controllerFn(accountingSvc, uiAlertsService, $scope, validationService, $localStorage, $state, roleEnum) {
+    function controllerFn(accountingSvc, uiAlertsService, $scope, validationService, $localStorage, $state, roleEnum, equityHolderAttributeSvc) {
         var vm = this;
         uiAlertsService.clearAlerts();
 
@@ -27,6 +27,7 @@
             'Actual': "Actual"
         };
 
+        vm.participantAttributesFRCalculation =[];
         accountingSvc.isInitialized.initialized = false;
         vm.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;
 
@@ -48,6 +49,13 @@
             }
                         
             vm.setup.forfeitureMethod = vm.setup.forfeitureMethod != null ? vm.setup.forfeitureMethod : "";
+        });
+
+        var getEquityHolderAttributesPromise = equityHolderAttributeSvc.getEquityHolderAttributes();
+        getEquityHolderAttributesPromise.then(({ data }) => {
+            vm.participantAttributesFRCalculation = data
+                ?.filter(attr => attr.isTracked)
+                .map(attr => attr.name) || [];
         });
 
         vm.isSaveChangesRestricted = () => {
