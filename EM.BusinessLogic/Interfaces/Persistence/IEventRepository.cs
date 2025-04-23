@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Interfaces.Results;
@@ -20,7 +21,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
 
         ISavePerformanceEventsProcessingResult ProcessPerformanceEvents(ProcessInterimPerformanceAward processAward,
             PerformanceEventType performanceEventType, PerformanceAwardType? performanceAwardType, int companyId,
-            int userId, decimal? performanceFactor = 100);
+            int userId, decimal? performanceFactor = 100, DateTime? cancellationDate=null);
 
         ProcessPerformanceAwardOptions GetPerformanceAwardOptions(int companyId);
         ProcessPerformanceAwardOptions GetPiuAwardOptions(int companyId);

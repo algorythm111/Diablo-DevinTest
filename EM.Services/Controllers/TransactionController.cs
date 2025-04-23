@@ -1069,7 +1069,7 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(SavePerformanceEventsProcessingResult))]
         [Trace]
         public HttpResponseMessage ProcessPerformanceEvents(ProcessInterimPerformanceAwardDTO dto, int performanceEventType,
-            int? performanceAwardType = null, decimal? performanceFactor = null)
+            int? performanceAwardType = null, decimal? performanceFactor = null, DateTime? cancellationDate = null)
         {
             ProcessInterimPerformanceAward processAward;
             try
@@ -1087,7 +1087,7 @@ namespace EM.Services.Controllers
 
             var result = processAward.ProcessPerformanceEvents(_eventRepository, SessionVars.CompanyID,
                 SessionVars.UserID, (PerformanceEventType)performanceEventType,
-                (PerformanceAwardType?)performanceAwardType, performanceFactor);
+                (PerformanceAwardType?)performanceAwardType, performanceFactor, cancellationDate);
 
             var response = Request.CreateResponse(result);
             return response;

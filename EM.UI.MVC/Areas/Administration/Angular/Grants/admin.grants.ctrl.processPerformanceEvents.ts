@@ -209,6 +209,7 @@
             vm.grantService.vestEndDate = new Date();
             vm.grantService.beginDate = new Date("1/1/1990");
             vm.grantService.endDate = new Date();
+            vm.grantService.overridecancellationDate = "";
             vm.totalRecords = 0;
             vm.filteredRows = 0;
 
@@ -360,6 +361,7 @@
             vm.grantService.processPerfAwardFilters.vestBeginDate = vm.grantService.vestBeginDate;
             vm.grantService.processPerfAwardFilters.vestEndDate = vm.grantService.vestEndDate;
             vm.grantService.processPerfAwardFilters.beginDate = vm.grantService.beginDate;
+            vm.grantService.processPerfAwardFilters.overridecancellationDate = vm.grantService.cancellationDate;
             vm.grantService.processPerfAwardFilters.endDate = vm.grantService.endDate;
             vm.grantService.processPerfAwardFilters.perfGrantNumber = vm.grantService.perfGrantNumber;
 

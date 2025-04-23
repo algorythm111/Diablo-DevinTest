@@ -114,7 +114,8 @@
     // for Performance Banking
     public beginDate = new Date("1/1/1990");
     public endDate = new Date();
-
+    //for Performance OverrideCancellation Date 
+    public overridecancellationDate = "";
     // for performance view records
     public perfGrantNumber = null;
 
@@ -1419,11 +1420,12 @@
     public processPerfEvents(processPerformanceAward,
         performanceEventType,
         performanceAwardType,
-        performanceFactor) {
+        performanceFactor, overridecancellationDate) {
         const getPromise = this.grantGateway.processPerfEvents(processPerformanceAward,
             performanceEventType,
             performanceAwardType,
-            performanceFactor);
+            performanceFactor,
+            overridecancellationDate);
         return getPromise;
     }
 
