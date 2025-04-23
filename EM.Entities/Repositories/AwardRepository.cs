@@ -9118,7 +9118,7 @@ namespace EM.Entities.Repositories
             }
 
             var typeCodes = new[] { "83bElection", "RSTaxAtDeferral", "RSTaxAtRelease" };
-            var retirementEligibilityRuleTypeCodes = new[] { "RSAREDate", "RSAREVestWRel", "RSAREVestWDef", "RSUREDate", "RSUREVestWRel", "RSUREVestWDef" };
+            var retirementEligibilityRuleTypeCodes = new[] { "RSAREDate", "RSAREVestWRel", "RSAREVestWDef"};
 
             var selectDefaultTaxPayments = (from x in context.EMS_AWARDTYPE_TRNXTYPES
                                             join t in context.EMS_TRANSACTION_TYPES on x.TRANSACTIONTYPECODE equals t.TRANSACTIONTYPECODE

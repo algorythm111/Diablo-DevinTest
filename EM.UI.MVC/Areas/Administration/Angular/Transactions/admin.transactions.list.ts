@@ -52,6 +52,9 @@
             'Cash Payout Performance Based',
             'Dividend Payout - DIVI',
             'Dividend Payout - OI',
+            'RSU/ DSU -  Retirement Eligibility Date',
+            'RSU/ DSU - Vest w/Release after Retirement Eligibility Date',
+            'RSU/ DSU - Vest w/Deferral after Retirement Eligibility Date',
             'Vest with Release after 83b'
         ];
         if (vm.showPIU) {
@@ -62,9 +65,6 @@
             fixedEventTypes.push('RSA - Retirement Eligibility Date');
             fixedEventTypes.push('RSA - Vest w/Release after Retirement Eligibility Date');
             fixedEventTypes.push('RSA - Vest w/Deferral after Retirement Eligibility Date');
-            fixedEventTypes.push('RSU/ DSU -  Retirement Eligibility Date');
-            fixedEventTypes.push('RSU/ DSU - Vest w/Release after Retirement Eligibility Date');
-            fixedEventTypes.push('RSU/ DSU - Vest w/Deferral after Retirement Eligibility Date');
         }
         var fixedExerciseStatus = ["Modeled", "Elected", "Transacted", "Settled", "Final", "Cancelled", "Pending"];
 
