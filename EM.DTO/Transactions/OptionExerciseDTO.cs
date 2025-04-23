@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using EM.DTO.Awards;
 using EM.DTO.Equityholders;
 using EM.DTO.Taxes;
+using EM.DTO.TransactionAttribute;
 
 namespace EM.DTO.Transactions
 {
@@ -126,11 +127,13 @@ namespace EM.DTO.Transactions
         public bool HasLongSharesLots { get; set; }
         public bool HasCreatedLongSharesLots { get; set; }
         public bool RoleAllowedToCreateLots { get; set; }
+        public List<TransactionAttributeMappingDto> TransactionAttributes { get; set; }
 
         public OptionExerciseDTO()
         {
             TaxItems = new List<ExerciseTaxItemDTO>();
             SecurityTransactions = new List<SecurityTransactionDTO>();
+            TransactionAttributes = new List<TransactionAttributeMappingDto>();
         }
     }
 }

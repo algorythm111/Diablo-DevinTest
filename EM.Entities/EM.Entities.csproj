@@ -1429,6 +1429,7 @@
     <Compile Include="Repositories\FairValueOverrideRepository.cs" />
     <Compile Include="Repositories\ServicePeriodOverrideRepository.cs" />
     <Compile Include="Repositories\TerminationRepository.cs" />
+    <Compile Include="Repositories\TransactionAttributeMappingRepository.cs" />
     <Compile Include="Repositories\TransactionAttributeRepository.cs" />
     <Compile Include="Termination\EMS_TERM_RULE_ACTION.cs" />
     <Compile Include="Termination\EMS_TERM_RULE_PRORATION.cs" />
@@ -1439,8 +1440,14 @@
     <Compile Include="Termination\EMS_TERM_RULE_PLAN.cs" />
     <Compile Include="TransactionAttribute\Configuration\EmsTransactionAttributeConfiguration.cs" />
     <Compile Include="TransactionAttribute\Configuration\EmsTransactionAttributeDataTypeConfiguration.cs" />
+    <Compile Include="TransactionAttribute\Configuration\EmsTransactionAttributeOptionExerciseConfiguration.cs" />
+    <Compile Include="TransactionAttribute\Configuration\EmsTransactionAttributeRsEventConfiguration.cs" />
+    <Compile Include="TransactionAttribute\Configuration\EmsTransactionAttributeStockRepurchaseConfiguration.cs" />
     <Compile Include="TransactionAttribute\EMS_TRANSACTION_ATTRIBUTE.cs" />
     <Compile Include="TransactionAttribute\EMS_TRANSACTION_ATTRIBUTE_DATATYPE.cs" />
+    <Compile Include="TransactionAttribute\EMS_TRANSACTION_ATTRIBUTE_OPTION_EXERCISE.cs" />
+    <Compile Include="TransactionAttribute\EMS_TRANSACTION_ATTRIBUTE_RS_EVENT.cs" />
+    <Compile Include="TransactionAttribute\EMS_TRANSACTION_ATTRIBUTE_STOCK_REPURCHASE.cs" />
     <Compile Include="Users\Configurations\EMS_GLOBAL_CACHE_Configuration.cs" />
     <Compile Include="Reports\Logi\Configurations\LOGI_EMS_REPORT_SUBCATEGORY_Configuration.cs" />
     <Compile Include="Reports\Logi\Configurations\LOGI_EMS_REPORT_CATEGORY_Configuration.cs" />

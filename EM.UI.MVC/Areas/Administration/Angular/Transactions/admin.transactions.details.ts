@@ -46,6 +46,7 @@
         vm.exerciseSettlementDetails = { open: true };
         vm.securityIssuances = { open: true };
         vm.rsEventDetailSection = { open: true };
+        vm.transactionAttributes = { open: true };
         vm.toggleAllText = "Collapse All";
         vm.toggleAll = function () {
             if (vm.toggleAllText === "Collapse All") {

@@ -358,6 +358,12 @@
                 vm.exercise.transaction.totalDueCompany = vm.exercise.transaction.transactionCost = vm.exercise.transaction.netParticipant = null;
                 vm.exercise.transaction.transactionCost = vm.exercise.transaction.totalExerciseCost + vm.exercise.transaction.feesAndCommissions;
 
+                for (let ta of vm.exercise.transaction.transactionAttributes) {
+                    if (ta.dataTypeId == 1) { //Date
+                        ta.value = new Date(ta.value);
+                    }
+                }
+
                 var promises = [];
                 var equityholderPromise = vm.getEquityholderDetails(result.data.equityHolderId);
                 var grantDetailsPromise = vm.getGrantDetails(result.data.awardId);
@@ -658,6 +664,12 @@
                     grantDetailsPromise = vm.getPerfAward(result.awardId);
                 }
 
+                for (let ta of vm.rsEvent.transactionAttributes) {
+                    if (ta.dataTypeId == 1) { //Date
+                        ta.value = new Date(ta.value);
+                    }
+                }
+
                 var promises = [];
                 var equityholderPromise = vm.getEquityholderDetails(result.equityholderId);
                 promises.push(grantDetailsPromise);
@@ -811,6 +823,10 @@
             }
             return type;
         };
+
+        vm.makeDirty = (transactionAttribute) => {
+            transactionAttribute.isDirty = true;
+        }
 
         this.updatePiuRepurchaseEvent = () => {
             const updatePromise = transactionsGatewaySvc.updatePiuRepurchaseEvent(this.piuRepurchaseEvent.id, this.piuRepurchaseEvent);

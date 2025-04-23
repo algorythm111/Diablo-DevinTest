@@ -39,6 +39,7 @@
         vm.rsEventDetailSection = { open: true };
         vm.rsTaxes = { open: true };
         vm.rsEventSettlement = { open: true };
+        vm.transactionAttributes = { open: true };
         vm.toggleAllText = "Collapse All";
         vm.toggleAll = function () {
             if (vm.toggleAllText === "Collapse All") {

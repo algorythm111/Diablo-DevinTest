@@ -6,6 +6,7 @@ using EM.Entities.Accounting;
 using EM.Entities.Analytics;
 using EM.Entities.Companies;
 using EM.Entities.Equityholders;
+using EM.Entities.TransactionAttribute;
 using EM.Entities.Workflow;
 
 namespace EM.Entities.Users
@@ -33,6 +34,8 @@ namespace EM.Entities.Users
             LOGI_EMS_USER_MAPPING = new HashSet<LOGI_EMS_USER_MAPPING>();
             LOCKDOWN_MASTERS = new HashSet<LOCKDOWN_MASTER>();
             PEC_MASTERS = new HashSet<PEC_MASTER>();
+            EMS_TRANSACTION_ATTRIBUTE_OPTION_EXERCISE = new HashSet<EMS_TRANSACTION_ATTRIBUTE_OPTION_EXERCISE>();
+            EMS_TRANSACTION_ATTRIBUTE_RS_EVENT = new HashSet<EMS_TRANSACTION_ATTRIBUTE_RS_EVENT>();
         }
 
         [Key]
@@ -138,6 +141,9 @@ namespace EM.Entities.Users
 
         public virtual ICollection<LOCKDOWN_MASTER> LOCKDOWN_MASTERS { get; set; } // Navigation property to collection of LockdownMasters
         public virtual ICollection<PEC_MASTER> PEC_MASTERS { get; set; } // Navigation property to collection of PEC_MASTER
+
+        public virtual ICollection<EMS_TRANSACTION_ATTRIBUTE_OPTION_EXERCISE> EMS_TRANSACTION_ATTRIBUTE_OPTION_EXERCISE { get; set; }
+        public virtual ICollection<EMS_TRANSACTION_ATTRIBUTE_RS_EVENT> EMS_TRANSACTION_ATTRIBUTE_RS_EVENT { get; set; }
 
     }
 }

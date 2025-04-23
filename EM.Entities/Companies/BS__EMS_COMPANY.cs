@@ -23,6 +23,7 @@ using EM.Entities.Section16;
 using EM.Entities.Securities;
 using EM.Entities.Taxes;
 using EM.Entities.Termination;
+using EM.Entities.TransactionAttribute;
 using EM.Entities.Users;
 using EM.Entities.Workflow;
 
@@ -124,6 +125,8 @@ namespace EM.Entities.Companies
             //EMS_SECURITY_SPLIT_CHECKLIST = new HashSet<EMS_SECURITY_SPLIT_CHECKLIST>();
             EMS_SSO_PROVIDER1 = new HashSet<EMS_SSO_PROVIDER>();
             EMS_CARVE_OUT = new HashSet<EMS_CARVE_OUT>();
+            EMS_TRANSACTION_ATTRIBUTE_OPTION_EXERCISE = new HashSet<EMS_TRANSACTION_ATTRIBUTE_OPTION_EXERCISE>();
+            EMS_TRANSACTION_ATTRIBUTE_RS_EVENT = new HashSet<EMS_TRANSACTION_ATTRIBUTE_RS_EVENT>();
         }
 
         [Key]
@@ -714,5 +717,7 @@ namespace EM.Entities.Companies
 
         [InverseProperty(nameof(EMS_TERM_RULE.BS__EMS_COMPANY))]
         public virtual ICollection<EMS_TERM_RULE> TerminationRules { get; set; } = new HashSet<EMS_TERM_RULE>();
+        public virtual ICollection<EMS_TRANSACTION_ATTRIBUTE_OPTION_EXERCISE> EMS_TRANSACTION_ATTRIBUTE_OPTION_EXERCISE { get; set; }
+        public virtual ICollection<EMS_TRANSACTION_ATTRIBUTE_RS_EVENT> EMS_TRANSACTION_ATTRIBUTE_RS_EVENT { get; set; }
     }
 }

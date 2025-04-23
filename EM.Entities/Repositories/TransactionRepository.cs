@@ -9,6 +9,7 @@ using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.Helpers;
+using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.LongShares.Enums;
@@ -71,6 +72,7 @@ namespace EM.Entities.Repositories
         private readonly IOracleFunctions _oracleFunctions;
         private readonly IDistributedLockProvider _synchronizationProvider;
         private readonly IFieldLevelRestrictionFilterRepository _fieldLevelRestrictionFilterRepository;
+        private readonly ITransactionAttributeMappingRepository _transactionAttributeMappingRepository;
         private Expression<Func<EMS_EQUITYHOLDER, bool>> restrictionPredicate;
 
         public TransactionRepository(
@@ -88,7 +90,8 @@ namespace EM.Entities.Repositories
             IDocumentManagementRepository documentManagementRepository,
             IOracleFunctions oracleFunctions,
             IDistributedLockProvider synchronizationProvider,
-            IFieldLevelRestrictionFilterRepository fieldLevelRestrictionFilterRepository
+            IFieldLevelRestrictionFilterRepository fieldLevelRestrictionFilterRepository,
+            ITransactionAttributeMappingRepository transactionAttributeMappingRepository
             ) : base(databaseContext)
         {
             _awardRepo = awardRepo;
@@ -105,6 +108,7 @@ namespace EM.Entities.Repositories
             _oracleFunctions = oracleFunctions;
             _synchronizationProvider = synchronizationProvider;
             _fieldLevelRestrictionFilterRepository = fieldLevelRestrictionFilterRepository;
+            _transactionAttributeMappingRepository = transactionAttributeMappingRepository;
         }
 
         /// <summary>
@@ -764,6 +768,7 @@ namespace EM.Entities.Repositories
             {
                 exercise.Order = GetOrder(companyId, orderId.ToInt());
             }
+            exercise.TransactionAttributes = _transactionAttributeMappingRepository.GetOptionExerciseTransactionAttributeMappings(exerciseId, companyId);
             return exercise;
         }
 
@@ -1751,7 +1756,9 @@ namespace EM.Entities.Repositories
             predicate = predicate.And(x => x.EMS_RS_AWARD.COMPANYID == companyId);
             predicate = predicate.And(x => x.RSTAXABLEEVENTID == eventId);
             var ev = QueryRSEvents(companyId, 1, 1, predicate);
-            return ev.FirstOrDefault();
+            var rsevent = ev.FirstOrDefault();
+            rsevent.TransactionAttributes = _transactionAttributeMappingRepository.GetRsEventTransactionAttributeMappings(eventId, companyId);
+            return rsevent;
         }
 
         [Trace]
@@ -1959,7 +1966,7 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        public ISaveResult UpdateRestrictedStockEvent(int companyId, RestrictedStockEvent restrictedStockEvent)
+        public ISaveResult UpdateRestrictedStockEvent(int companyId, int userId, RestrictedStockEvent restrictedStockEvent)
         {
             var result = new SaveResult();
             var entity = context.EMS_RS_TAXABLE_EVENTS.FirstOrDefault(x => x.RSTAXABLEEVENTID == restrictedStockEvent.Id);
@@ -1981,6 +1988,7 @@ namespace EM.Entities.Repositories
             {
                 result.RecordsChanged = context.SaveChanges();
                 UpdateTaxItems(companyId, restrictedStockEvent);
+                _transactionAttributeMappingRepository.SaveTransactionAttributeRsEventMappings(restrictedStockEvent.TransactionAttributes, companyId, userId);
             }
             catch (Exception ex)
             {
@@ -2427,6 +2435,7 @@ namespace EM.Entities.Repositories
             {
                 // check for required approvals. this is new code as approvals seem borked in legacy.
                 ProcessApprovalNotications(id, userId, roleId);
+                _transactionAttributeMappingRepository.SaveTransactionAttributeOptionExerciseMappings(exer.TransactionAttributes, companyId, userId);
             }
 
             return result;

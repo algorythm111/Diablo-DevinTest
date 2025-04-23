@@ -768,6 +768,7 @@ namespace EM.Services.Mappings
                 // Transaction Attribute
                 config.AddProfile(new FromTransactionAttributeCreateDtoProfile());
                 config.AddProfile(new FromTransactionAttributeDisplayOrderUpdateDtoProfile());
+                config.AddProfile(new FromTransactionAttributeMappingDtoProfile());
 
 
                 // analytics
@@ -1175,6 +1176,7 @@ namespace EM.Services.Mappings
 
                 // Transaction Attribute
                 config.AddProfile(new ToTransactionAttributeGetDtoProfile());
+                config.AddProfile(new ToTransactionAttributeMappingDtoProfile());
                 
                 // Merge
                 config.AddProfile(new ToTagGroupEnumDTOProfile());

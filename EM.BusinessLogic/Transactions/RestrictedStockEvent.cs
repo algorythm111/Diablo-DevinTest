@@ -14,6 +14,7 @@ using EM.BusinessLogic.Transactions.Enums;
 using EM.BusinessLogic.Transactions.Validation;
 using FluentValidation.Results;
 using Datadog.Trace.Annotations;
+using EM.BusinessLogic.TransactionAttribute;
 
 namespace EM.BusinessLogic.Transactions
 {
@@ -42,12 +43,14 @@ namespace EM.BusinessLogic.Transactions
         public List<ExerciseTaxItem> TaxItems { get; set; }
         public EquityHolder EquityHolder { get; set; }
         public IRestrictedAward RestrictedAward { get; set; }
+        public List<TransactionAttributeMapping> TransactionAttributes { get; set; }
 
         public RestrictedStockEvent()
         {
             TaxItems = new List<ExerciseTaxItem>();
             EquityHolder = new EquityHolder();
             RestrictedAward = new RSA();
+            TransactionAttributes = new List<TransactionAttributeMapping>();
         }
 
         [Trace]
@@ -60,18 +63,18 @@ namespace EM.BusinessLogic.Transactions
         }
 
         [Trace]
-        public ISaveResult Update(ITransactionRepository repo, ITransactionValidationRepository valRepo, int companyId)
+        public ISaveResult Update(ITransactionRepository repo, ITransactionValidationRepository valRepo, int companyId, int userId)
         {
             var errFac = new ResultErrorFactory();
             if (IsValid)
             {
-                return repo.UpdateRestrictedStockEvent(companyId, this);
+                return repo.UpdateRestrictedStockEvent(companyId, userId, this);
             }
 
             var result = Validate(valRepo);
             if (result.IsValid)
             {
-                var saveResult = Update(repo, valRepo, companyId);
+                var saveResult = Update(repo, valRepo, companyId, userId);
                 return saveResult;
             }
             return errFac.GetErrorResult(result);
