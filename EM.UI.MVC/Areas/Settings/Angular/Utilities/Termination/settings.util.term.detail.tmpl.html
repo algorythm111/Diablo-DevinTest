@@ -50,7 +50,7 @@
                 <div class="col-sm-1" ng-if="ctrl.showGracePeriodFields">
                     <div class="form-group">
                         <label class="control-label" for="gracePeriod">Grace Period</label>
-                        <input class="form-control input-sm" element-modifier="inputValModifier" id="gracePeriod" type="number" min="0" step="1"
+                        <input class="form-control input-sm" element-modifier="inputValModifier" id="gracePeriod" type="number" min="0" ng-max="999999999" step="1"
                                ng-model="ctrl.termRule.gracePeriod" integer />
                     </div>
                 </div>
