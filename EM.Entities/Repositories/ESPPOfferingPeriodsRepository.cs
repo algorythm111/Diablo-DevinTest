@@ -137,7 +137,7 @@ namespace EM.Entities.Repositories
                 new object[] {
                     new OracleParameter("COMPANYID", companyId),
                     new OracleParameter("EQUITYHOLDERID", equityHolderId),
-                    new OracleParameter("INCLUDERESETOFFERINGPERIODS", includeResetOfferingPeriods),
+                    new OracleParameter("INCLUDERESETOFFERINGPERIODS", OracleDbType.Char).Value = includeResetOfferingPeriods ? "Y" : "N",
                     new OracleParameter("RECORDSET", OracleDbType.RefCursor, ParameterDirection.Output) }).ToList();
             var offeringPeriods = MapRawToBusinessObject(offeringPeriodsRaw);
             Log.Debug("Method: {MethodName}, Execution Time: {TotalMilliseconds} Milliseconds, Record Count: {OfferingPeriodCount}", System.Reflection.MethodBase.GetCurrentMethod().Name, (DateTime.Now - begin).TotalMilliseconds, offeringPeriods.Count);

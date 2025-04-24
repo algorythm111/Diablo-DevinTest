@@ -2717,6 +2717,7 @@ namespace EM.Services.Controllers
         /// <param name="includePlans"></param>
         /// <param name="includePurchasePeriods"></param>
         /// <param name="includePurchases"></param>
+        /// <param name="includeResetOfferingPeriods"></param>
         /// <returns></returns>
         [HttpGet]
         [Route("equityHolder/esppData")]
