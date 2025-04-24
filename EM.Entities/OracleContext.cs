@@ -554,7 +554,7 @@ namespace EM.Entities
         public DbSet<BS__EMS_STOCK_OPTION_EXERCISE> BS__EMS_STOCK_OPTION_EXERCISES { get; set; }
         public DbSet<BS__EMS_SAR_EXERCISE> BS__EMS_SAR_EXERCISES { get; set; }
         public DbSet<EMS_LOAN_EXERCISE> EMS_LOAN_EXERCISES { get; set; }
-        public DbSet<EMS_CUSTOM_EXPENSING_DATES> EMS_TRANSACTIONS { get; set; }
+        public DbSet<EMS_TRANSACTION> EMS_TRANSACTIONS { get; set; }
         public DbSet<BS__EMS_STOCK_OPT_EXER_NXT_NUM> BS__EMS_STOCK_OPT_EXER_NXT_NUM { get; set; }
         public DbSet<EMS_ORDER> EMS_ORDERS { get; set; }
         public DbSet<EMS_ORDER_NEXT_NUM> EMS_ORDER_NEXT_NUM { get; set; }
@@ -1006,7 +1006,6 @@ namespace EM.Entities
 
         public DbSet<LOCKDOWN_MASTER> LOCKDOWN_MASTERS { get; set; }
         public DbSet<PEC_MASTER> PEC_MASTERS { get; set; }
-
         public DbSet<EMS_CUSTOM_EXPENSING_DATES> EMS_CUSTOM_EXPENSING_DATES { get; set; }
 
         /// <summary>

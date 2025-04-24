@@ -12,9 +12,6 @@ namespace EM.Entities.Awards.Configurations
             Property(e => e.AWARDID)
                 .HasPrecision(38, 0);
 
-            Property(e => e.GRANTID)
-                .HasPrecision(38, 0);
-
             Property(e => e.COMPANYID)
                 .HasPrecision(38, 0);
             
