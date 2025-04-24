@@ -20,24 +20,28 @@ namespace EM.Entities.Repositories
         {
 
         }   
-        public List<TransactionAttributeMapping> GetOptionExerciseTransactionAttributeMappings(decimal transactionId, int companyId)
+    public List<TransactionAttributeMapping> GetOptionExerciseTransactionAttributeMappings(decimal transactionId, int companyId)
         {
             var result = context.EMS_TRANSACTION_ATTRIBUTE
                 .AsNoTracking()
                 .AsExpandable()
                 .Where(ta => ta.Disable == "N" && ta.CompanyId == companyId)
-                .Select(
-                    (x) => new TransactionAttributeMapping
-                    {
-                        Id = x.Id,
-                        Name = x.AttributeName,
-                        Description = x.Description,
-                        DisplayOrder = x.DisplayOrder,
-                        DataTypeId = (TransactionAttributeDataType)x.TransactionAttributeDataTypeId,
-                        TransactionId = x.EMS_TRANSACTION_ATTRIBUTE_OPTION_EXERCISES.Where(mapping => mapping.ExerciseId == transactionId).FirstOrDefault().ExerciseId,
-                        Value = x.EMS_TRANSACTION_ATTRIBUTE_OPTION_EXERCISES.Where(mapping => mapping.ExerciseId == transactionId).FirstOrDefault().TransactionAttributeValue
-                    }
-                )
+                .Select(x => new TransactionAttributeMapping
+                {
+                    Id = x.Id,
+                    Name = x.AttributeName,
+                    Description = x.Description,
+                    DisplayOrder = x.DisplayOrder,
+                    DataTypeId = (TransactionAttributeDataType)x.TransactionAttributeDataTypeId,
+                    TransactionId = x.EMS_TRANSACTION_ATTRIBUTE_OPTION_EXERCISES
+                        .Where(mapping => mapping.ExerciseId == transactionId)
+                        .Select(mapping => mapping.ExerciseId)
+                        .FirstOrDefault(),
+                    Value = x.EMS_TRANSACTION_ATTRIBUTE_OPTION_EXERCISES
+                        .Where(mapping => mapping.ExerciseId == transactionId)
+                        .Select(mapping => mapping.TransactionAttributeValue)
+                        .FirstOrDefault()
+                })
                 .OrderBy(mapping => mapping.DisplayOrder)
                 .ToList();
 
@@ -50,18 +54,22 @@ namespace EM.Entities.Repositories
                 .AsNoTracking()
                 .AsExpandable()
                 .Where(ta => ta.Disable == "N" && ta.CompanyId == companyId)
-                .Select(
-                    (x) => new TransactionAttributeMapping
-                    {
-                        Id = x.Id,
-                        Name = x.AttributeName,
-                        Description = x.Description,
-                        DisplayOrder = x.DisplayOrder,
-                        DataTypeId = (TransactionAttributeDataType)x.TransactionAttributeDataTypeId,
-                        TransactionId = (long)x.EMS_TRANSACTION_ATTRIBUTE_RS_EVENTS.Where(mapping => mapping.RsTaxableEventId == transactionId).FirstOrDefault().RsTaxableEventId,
-                        Value = x.EMS_TRANSACTION_ATTRIBUTE_RS_EVENTS.Where(mapping => mapping.RsTaxableEventId == transactionId).FirstOrDefault().TransactionAttributeValue
-                    }
-                )
+                .Select(x => new TransactionAttributeMapping
+                {
+                    Id = x.Id,
+                    Name = x.AttributeName,
+                    Description = x.Description,
+                    DisplayOrder = x.DisplayOrder,
+                    DataTypeId = (TransactionAttributeDataType)x.TransactionAttributeDataTypeId,
+                    TransactionId = (long)x.EMS_TRANSACTION_ATTRIBUTE_RS_EVENTS
+                        .Where(mapping => mapping.RsTaxableEventId == transactionId)
+                        .Select(mapping => mapping.RsTaxableEventId)
+                        .FirstOrDefault(),
+                    Value = x.EMS_TRANSACTION_ATTRIBUTE_RS_EVENTS
+                        .Where(mapping => mapping.RsTaxableEventId == transactionId)
+                        .Select(mapping => mapping.TransactionAttributeValue)
+                        .FirstOrDefault()
+                })
                 .OrderBy(mapping => mapping.DisplayOrder)
                 .ToList();
 
