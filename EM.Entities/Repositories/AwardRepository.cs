@@ -8013,6 +8013,7 @@ namespace EM.Entities.Repositories
                     award.PlanProvisionOverride.TerminationOverrides = GetAwardTerminationSettings(awardId.ToInt(), entity.PlanId.ToInt(), award.AwardType, companyId);
                     award.Cancellations = GetRestrictedAwardCancellationDetails(companyId, awardId.Value);
                     award.Repurchases = GetRestrictedAwardRepurchases(companyId, awardId.Value);
+                    award.CustomExpensingDates = GetCustomExpensingDates(awardId.ToInt());
                     //adding DEU cancelled to the total shares cancelled if the cancellation date <= asofdate.
                     for (int ii = 0; ii < award.Cancellations.Count; ii++)
                     {
@@ -12207,6 +12208,29 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
+        private List<CustomExpensingDates> GetCustomExpensingDates(int awardId)
+        {
+            var customExpensingDates = new List<CustomExpensingDates>();
+            var entities = context.EMS_CUSTOM_EXPENSING_DATES.Where(x => x.AWARDID == awardId)
+                                                             .OrderBy(x => x.AMORTIZATIONSTARTDATE)
+                                                             .ToList();
+            foreach (var entity in entities)
+            {
+                var item = new CustomExpensingDates();
+                item.CedId = entity.CEDID.ToInt();
+                item.AwardId = entity.AWARDID.ToInt();
+                item.AmortizationStartDate = entity.AMORTIZATIONSTARTDATE;
+                item.AmortizationEndDate = entity.AMORTIZATIONENDDATE;
+                item.FairValuePerShare = entity.FAIRVALUEPERSHARE;
+                item.SharesToExpense = entity.SHARESTOEXPENSE;
+                item.Evf = entity.EVF;
+                
+                customExpensingDates.Add(item);
+            }
+            return customExpensingDates;
+        }
+
+        [Trace]
         private List<string> ValidateCustomExpensingDates(int companyId, List<CustomExpensingDates> ced)
         {
             var result = new List<string>();
@@ -12261,7 +12285,7 @@ namespace EM.Entities.Repositories
             entity.AWARDID = awardId;
             entity.COMPANYID = companyId;
             entity.AMORTIZATIONSTARTDATE = customExpensingDates.AmortizationStartDate;
-            entity.AMORTIZATIONENDTDATE = customExpensingDates.AmortizationEndDate;
+            entity.AMORTIZATIONENDDATE = customExpensingDates.AmortizationEndDate;
             entity.FAIRVALUEPERSHARE = customExpensingDates.FairValuePerShare;
             entity.SHARESTOEXPENSE = customExpensingDates.SharesToExpense;
             entity.EVF = customExpensingDates.Evf;

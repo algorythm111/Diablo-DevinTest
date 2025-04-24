@@ -148,7 +148,7 @@
                 },
                 {
                     field: "evf",
-                    displayName: "evf Factor",
+                    displayName: "Evf Factor",
                     enableColumnMenu: false,
                     enableCellEdit: false,
                     type: "number",

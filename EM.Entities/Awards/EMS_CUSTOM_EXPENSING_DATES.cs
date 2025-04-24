@@ -17,7 +17,7 @@ namespace EM.Entities.Awards
 
         public DateTime? AMORTIZATIONSTARTDATE { get; set; }
 
-        public DateTime? AMORTIZATIONENDTDATE { get; set; }
+        public DateTime? AMORTIZATIONENDDATE { get; set; }
 
         public decimal? SHARESTOEXPENSE { get; set; }
 
