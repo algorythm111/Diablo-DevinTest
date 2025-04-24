@@ -227,8 +227,58 @@ namespace EM.Entities.Repositories
                 .Select(x => x.ROLEID).Distinct();
 
             var roleIds = userRolesWithCompany.Concat(userRolesWithoutCompany).Distinct().ToList();
-
+            // Fetch roles by IDs
             return GetRolesByIds(roleIds);
+        }
+
+        public int GetRoleIdByName(string roleName)
+        {
+            var roleIdDecimal = context.BS__EMS_ROLES
+                                       .Where(r => r.ROLENAME == roleName)
+                                       .Select(r => r.ROLEID)
+                                       .FirstOrDefault();
+
+            return (int)roleIdDecimal;
+        }
+
+        //Get Feature Flag By Name (fetches feature code from EMS_FEATURES table)
+        public string GetFeatureFlagByName(string featureCode)
+        {
+            return context.EMS_FEATURES
+                          .Where(f => f.FEATURECODE == featureCode)
+                          .Select(f => f.FEATURECODE)
+                          .FirstOrDefault();
+        }
+
+        //Is Feature Flag Enabled for Company (checks EMS_FEATURE_COMPANIES table)
+        public bool IsFeatureFlagEnabledForCompany(string flagCode, int companyId)
+        {
+            const int SECURITY_ADMIN_RESTRICTION_FEATURE_ID = 151;
+            var feature = context.EMS_FEATURES.FirstOrDefault(f => f.FEATURECODE == flagCode);
+            if (feature == null) return false;
+
+            return context.EMS_FEATURE_COMPANIES.Any(fc =>
+                fc.FEATUREID == SECURITY_ADMIN_RESTRICTION_FEATURE_ID &&
+                fc.COMPANYID == companyId &&
+                fc.ENABLED == "Y");
+        }
+
+        //User Has Role In Company (checks if the user has a specific role assigned to a company)
+        public bool UserHasRoleInCompany(int userId, int roleId, int companyId)
+        {
+            return context.BS__EMS_COMPANY_ROLE_USERS.Any(ur =>
+                ur.USERID == userId &&
+                ur.ROLEID == roleId &&
+                ur.BS__EMS_COMPANY_ROLE.COMPANYID == companyId);
+        }
+
+        //Is Security Admin Restrictions Role (checks if the user has the Security Admin Restrictions role)
+        public bool IsSecurityAdminRestrictionsRole(int userId)
+        {
+            int securityAdminRoleId = 1000; // constant for "Security Admin - Restrictions
+            return context.BS__EMS_COMPANY_ROLE_USERS.Any(ur =>
+                ur.USERID == userId &&
+                ur.ROLEID == securityAdminRoleId);
         }
 
         [Trace]
