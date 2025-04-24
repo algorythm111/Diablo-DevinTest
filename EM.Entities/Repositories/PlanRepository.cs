@@ -41,7 +41,7 @@ namespace EM.Entities.Repositories
         private readonly IAwardEnumTranslator _awardEnumTranslator;
         private readonly ITransactionEnumTranslator _transactionEnumTranslator;
         private readonly static string[] _reAwardCode = new[] { "A", "U" };
-        private readonly static string[] _reTransactionTypeCode = new[] { "RSAREDate", "RSAREVestWRel", "RSAREVestWDef", "RSUREDate", "RSUREVestWRel", "RSUREVestWDef" };
+        private readonly static string[] _reTransactionTypeCode = new[] { "RSAREDate", "RSAREVestWRel", "RSUREDate", "RSUREVestWRel", "RSUREVestWDef" };
         public PlanRepository(
             IOracleContext databaseContext,
             ISecuritiesRepository securitiesRepository,
@@ -386,7 +386,7 @@ namespace EM.Entities.Repositories
                   join m in methods on new { A = trn.AWARDTYPECODE, B = trn.TRANSACTIONTYPECODE } equals new { A = m.RESTRICTEDSTOCKTYPECODE, B = m.TRANSACTIONTYPECODE } into mm
                   from method in mm.DefaultIfEmpty()
                   where new[] { "A", "P", "U", "PSS", "PSU", "CRSU", "CPSU" }.Contains(trn.AWARDTYPECODE)
-                        && !new[] { "RSAREDate", "RSAREVestWRel", "RSAREVestWDef" }.Contains(trn.TRANSACTIONTYPECODE)
+                        && !new[] { "RSAREDate", "RSAREVestWRel" }.Contains(trn.TRANSACTIONTYPECODE)
                   select new
                   {
                       AwardCode = trn.AWARDTYPECODE,
