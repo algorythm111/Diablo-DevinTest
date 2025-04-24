@@ -149,6 +149,7 @@ namespace EM.Tests
         public IIntegrationRepository IntegrationRepository => _scope.ServiceProvider.GetService<IIntegrationRepository>();
         public ILookupValidationRepository LookupValidationRepository => _scope.ServiceProvider.GetService<ILookupValidationRepository>();
         public IXignite Xiginite => _scope.ServiceProvider.GetService<IXignite>();
+        public ITransactionAttributeMappingRepository TransactionAttributeMappingRepository => _scope.ServiceProvider.GetService<ITransactionAttributeMappingRepository>();
         public ITransactionValidationRepository TransactionValidationRepository => _scope.ServiceProvider.GetService<ITransactionValidationRepository>();
         public IDividendRepository DividendRepository => _scope.ServiceProvider.GetService<DividendRepository>();
         public ISearchRepository SearchRepository => _scope.ServiceProvider.GetService<ISearchRepository>();
@@ -302,6 +303,7 @@ namespace EM.Tests
             collection.AddScoped<IRestrictionRepository, RestrictionRepository>();
             collection.AddScoped<IGrantAttributeRepository, GrantAttributeRepository>();
             collection.AddScoped<ITransactionAttributeRepository, TransactionAttributeRepository>();
+            collection.AddScoped<ITransactionAttributeMappingRepository, TransactionAttributeMappingRepository>();
             collection.AddScoped<IMergeService, MergeService>();
             collection.AddScoped<INotificationService, NotificationService>();
             collection.AddScoped<ISessionInfoRepository, SessionInfoRepository>();
