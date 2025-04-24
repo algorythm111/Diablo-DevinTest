@@ -444,7 +444,6 @@ namespace EM.Services.Controllers
             var securityAdminRoleId = _userRepo.GetRoleIdByName("Security Admin - Restrictions");
             var roles = _userRepo.GetAvailableRolesForSignIn(SessionVars.UserID);
             var cleanRoles = roles.Where(role => role.Validate().IsValid).ToList();
-
             var filteredRoles = new List<Role>();
             foreach (var role in cleanRoles)
             {
@@ -518,7 +517,7 @@ namespace EM.Services.Controllers
                 {
                     companies = companies
                         .Where(c => _userRepo.IsFeatureFlagEnabledForCompany("Enable Security Admin Restriction", c.Id) &&
-                                    _userRepo.UserHasRoleInCompany(SessionVars.UserID, theRoleID, c.Id))
+                                    _userRepo.UserHasRoleInCompany(SessionVars.UserID,theRoleID,c.Id))
                         .ToList();
                 }
 
@@ -532,7 +531,6 @@ namespace EM.Services.Controllers
                 return Request.CreateResponseMessage(new Dictionary<decimal, string>());
             }
         }
-
 
         /// <summary>
         /// Returns a list of companies available to your logged in user ID and chosen role. This requires you choose a role first

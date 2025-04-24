@@ -254,11 +254,12 @@ namespace EM.Entities.Repositories
         //Is Feature Flag Enabled for Company (checks EMS_FEATURE_COMPANIES table)
         public bool IsFeatureFlagEnabledForCompany(string flagCode, int companyId)
         {
+            const int SECURITY_ADMIN_RESTRICTION_FEATURE_ID = 151;
             var feature = context.EMS_FEATURES.FirstOrDefault(f => f.FEATURECODE == flagCode);
             if (feature == null) return false;
 
             return context.EMS_FEATURE_COMPANIES.Any(fc =>
-                fc.FEATUREID == feature.FEATUREID &&
+                fc.FEATUREID == SECURITY_ADMIN_RESTRICTION_FEATURE_ID &&
                 fc.COMPANYID == companyId &&
                 fc.ENABLED == "Y");
         }
@@ -275,8 +276,7 @@ namespace EM.Entities.Repositories
         //Is Security Admin Restrictions Role (checks if the user has the Security Admin Restrictions role)
         public bool IsSecurityAdminRestrictionsRole(int userId)
         {
-            int securityAdminRoleId = 1000; // constant for "Security Admin - Restrictions"
-
+            int securityAdminRoleId = 1000; // constant for "Security Admin - Restrictions
             return context.BS__EMS_COMPANY_ROLE_USERS.Any(ur =>
                 ur.USERID == userId &&
                 ur.ROLEID == securityAdminRoleId);
