@@ -869,6 +869,7 @@ namespace EM.Entities.Repositories
                         case "CRSUPayout":
                         case "RSUREDate":
                         case "RSUREVestWRel":
+                        case "RSAREDate":
                         case "PIU":
                         case "VR83b":
                             sql.Append(

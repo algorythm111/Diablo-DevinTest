@@ -26,6 +26,12 @@ namespace EM.BusinessLogic.Taxes.Enums
         [Description("DEU Vested Not Released")]
         DEUVestedNotReleased,
         [Description("Vest with Release after 83b")]
-        VR83b
+        VR83b,
+        [Description("RSA Retirement Eligibility Date")]
+        RSARetirementEligibilityDate,
+        [Description("RSA Vest w/Release after Retirement Eligibility Date")]
+        RSAVestWithReleaseAfterRetirementEligibility,
+        [Description("RSA Vest w/Deferral after Retirement Eligibility Date")]
+        RSAVestWithDeferralAfterRetirementEligibility,
     }
 }
