@@ -33,42 +33,47 @@ namespace EM.Entities.Repositories
         [Trace]
         public async Task<TerminationRuleOptions> GetTerminationRuleOptionsAsync(int companyId, CancellationToken ct = default)
         {
-            var plans = await context.BS__EMS_STOCK_OPTION_PLANS
+            // Define all queries without executing them
+            var plansQuery = context.BS__EMS_STOCK_OPTION_PLANS
                 .Where(x => x.BS__EMS_SECURITIES.COMPANYID == companyId)
                 .OrderBy(x => x.SEQUENCENUM)
                 .Select(x => new LookupValueDomain()
                 {
                     Id = (int)x.STOCKOPTIONPLANID,
                     Value = x.STOCKOPTIONPLANNAME,
-                })
-                .ToListAsync(ct);
+                });
 
             var lookupValSelector = _lookupDal.GetLookupValueSelector();
-            var termReasons = await context.BS__LOOKUP_VALUES.AsExpandable()
+            var termReasonsQuery = context.BS__LOOKUP_VALUES.AsExpandable()
                 .Where(x => x.COMPANYID == companyId && x.LOOKUPCATEGORYID == (int)LookupCategory.TerminationReason)
                 .OrderBy(x => x.VALUE.ToUpper())
-                .Select(x => lookupValSelector.Invoke(x))
-                .ToListAsync(ct);
+                .Select(x => lookupValSelector.Invoke(x));
 
-            var userCodes = await GetparticipantsAttributeAsync(companyId, ct);
-            var grantCodes = await GetGrantAttributeAsync(companyId, ct);
+            var userCodesQuery = GetparticipantsAttributeQuery(companyId); // returns IQueryable
+            var grantCodesQuery = GetGrantAttributeQuery(companyId);       // returns IQueryable
 
-            var countries = await context.BS__LOOKUP_VALUES.AsExpandable()
+            var countriesQuery = context.BS__LOOKUP_VALUES.AsExpandable()
                 .Where(x => x.COMPANYID == companyId && x.LOOKUPCATEGORYID == (int)LookupCategory.Country)
                 .OrderBy(x => x.VALUE.ToUpper())
-                .Select(x => lookupValSelector.Invoke(x))
-                .ToListAsync(ct);
+                .Select(x => lookupValSelector.Invoke(x));
 
-            var options = new TerminationRuleOptions()
+            // Execute all queries in parallel to minimize time
+            var plansTask = plansQuery.ToListAsync(ct);
+            var termReasonsTask = termReasonsQuery.ToListAsync(ct);
+            var userCodesTask = userCodesQuery.ToListAsync(ct);
+            var grantCodesTask = grantCodesQuery.ToListAsync(ct);
+            var countriesTask = countriesQuery.ToListAsync(ct);
+
+            await Task.WhenAll(plansTask, termReasonsTask, userCodesTask, grantCodesTask, countriesTask);
+
+            return new TerminationRuleOptions()
             {
-                Plans = plans,
-                TerminationReasons = termReasons,
-                UserCodes = userCodes,
-                GrantCodes = grantCodes,
-                Countries = countries,
+                Plans =  plansTask.Result,
+                TerminationReasons =  termReasonsTask.Result,
+                UserCodes =  userCodesTask.Result,
+                GrantCodes =  grantCodesTask.Result,
+                Countries =  countriesTask.Result,
             };
-
-            return options;
         }
 
         [Trace]
@@ -622,42 +627,29 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private async Task<List<LookupValueDomain>> GetparticipantsAttributeAsync(int companyId, CancellationToken ct)
+        private IQueryable<LookupValueDomain> GetparticipantsAttributeQuery(int companyId)
         {
-            var result = new List<LookupValueDomain>();
-            var records = await context.EMS_EQUITYHOLDER_ATTRIBUTE
+            return context.EMS_EQUITYHOLDER_ATTRIBUTE
                 .Where(a => a.COMPANYID == companyId)
                 .OrderBy(a => a.ID)
-                .ToListAsync(ct);
-
-            foreach (var record in records)
-            {
-                result.Add(new LookupValueDomain
+                .Select(a => new LookupValueDomain
                 {
-                    Value = record.ID.ToString(),
-                    Description = record?.ATTRIBUTENAME,
+                    Value = a.ID.ToString(),
+                    Description = a.ATTRIBUTENAME,
                 });
-            }
-            return result;
         }
+
         [Trace]
-        private async Task<List<LookupValueDomain>> GetGrantAttributeAsync(int companyId, CancellationToken ct)
+        private IQueryable<LookupValueDomain> GetGrantAttributeQuery(int companyId)
         {
-            var result = new List<LookupValueDomain>();
-            var records = await context.EMS_GRANT_ATTRIBUTE
+            return context.EMS_GRANT_ATTRIBUTE
                 .Where(a => a.CompanyId == companyId)
                 .OrderBy(a => a.Id)
-                .ToListAsync(ct);
-
-            foreach (var record in records)
-            {
-                result.Add(new LookupValueDomain
+                .Select(a => new LookupValueDomain
                 {
-                    Value = record.Id.ToString(),
-                    Description = record?.AttributeName,
+                    Value = a.Id.ToString(),
+                    Description = a.AttributeName,
                 });
-            }
-            return result;
         }
 
     }
