@@ -26,6 +26,12 @@ namespace settings.utilities {
             {
                 displayName: "Exit Without Saving",
                 action: () => this.exitWithoutSaving()
+            },
+            {
+                displayName: "Delete",
+                action: () => this.deleteTransactionAttribute(),
+                safeForReadOnly: false,      
+                hide: () => this.isCreatingNew
             }
         ];
         transactionAttributeUpdate: ITransactionAttributeUpdate;
@@ -133,8 +139,25 @@ namespace settings.utilities {
         private isValid = () => {
             return this.validationContext.transactionAttributeDetailForm
         };
-
-
+        private delete() {
+            this.$confirm({ text: `Delete Transaction Attribute : ${this.transactionAttribute.name} ?`, ok: 'Yes', cancel: 'No' }, { size: 'sm' }).then(() => {
+                this.uiAlertsService.clearAlerts();
+                this.uiAlertsService.createSavingAlert();
+                const deletePromise = this.transactionAttributeSvc.deleteTransactionAttribute(this.transactionAttributeId);
+                deletePromise.then((result) => {
+                    if (result.successful) {
+                        this.uiAlertsService.success(`Transaction Attribute deleted: ${this.transactionAttribute.name}`);
+                        this.$state.go("TransactionAttribute", {}, { reload: true });
+                    }
+                }).catch((err) => {
+                    this.uiAlertsService.clearAlerts();
+                    this.uiAlertsService.createErrorAlert(err);
+                });
+            });
+        }
+        deleteTransactionAttribute = () => {
+            this.delete();
+        }
         changeDatatype = () => {
             this.previousDataTypeId = this.transactionAttribute.dataTypeId;
         }
@@ -189,7 +212,7 @@ namespace settings.utilities {
                     name: this.transactionAttribute.name,
                     dataTypeId: this.transactionAttribute.dataTypeId,
                 };
-                //savePromise = this.transactionAttributeSvc.updateTransactionAttribute(this.transactionAttributeUpdate);
+                savePromise = this.transactionAttributeSvc.updateransactionAttribute(this.transactionAttributeUpdate);
             }
             return savePromise;
         }

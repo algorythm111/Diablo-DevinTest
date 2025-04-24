@@ -25,6 +25,12 @@ namespace settings.utilities {
         public isAttributeUsedInLogi(attributeName) {
             return this.transactionAttributeGatewaySvc.isAttributeUsedInLogi(attributeName);
         }
+        public updateransactionAttribute(transactionAttribute) {
+            return this.transactionAttributeGatewaySvc.updateTransactionAttribute(transactionAttribute);
+        }
+        public deleteTransactionAttribute(transactionAttributeId) {
+            return this.transactionAttributeGatewaySvc.deleteTransactionAttribute(transactionAttributeId);
+        }
     }
 
     angular.module('settings.util').service('transactionAttributeSvc', TransactionAttributeService);

@@ -1,4 +1,5 @@
 ﻿using Datadog.Trace.Annotations;
+using EM.BusinessLogic.GrantAttribute;
 using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.TransactionAttribute;
@@ -49,6 +50,18 @@ namespace EM.BusinessLogic.Services
         {
             var result = await _transactionAttributeRepo.UpdateAttributeDisplayOrderAsync(newTransactionAttributeDisplayOrders, companyId, userId, ct);
             return result;
+        }
+
+        [Trace]
+        public async Task<ISaveResult> UpdateGrantAttributeAsync(TransactionAttributeToUpdate grantAttributeToUpdate, long companyId, long userId)
+        {
+            var result = await _transactionAttributeRepo.UpdateTransactionAttributeAsync(grantAttributeToUpdate, userId, companyId);
+            return result;
+        }
+        [Trace]
+        public async Task<ISaveResult> DeleteTransactionAttributeAsync(decimal Id, int companyId)
+        {
+            return await _transactionAttributeRepo.DeleteTransactionAttributeAsync(Id, companyId);
         }
     }
 }

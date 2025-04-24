@@ -1,10 +1,14 @@
 ﻿using AutoMapper;
 using Datadog.Trace.Annotations;
 using EM.BusinessLogic.DomainServices;
+using EM.BusinessLogic.GrantAttribute.Validation;
+using EM.BusinessLogic.GrantAttribute;
 using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Results;
+using EM.BusinessLogic.Services;
 using EM.BusinessLogic.TransactionAttribute;
 using EM.BusinessLogic.TransactionAttribute.Validation;
+using EM.DTO.GrantAttribute;
 using EM.DTO.TransactionAttribute;
 using EM.Services.Helpers;
 using FluentValidation;
@@ -110,6 +114,36 @@ namespace EM.Services.Controllers
         {
             var newTransactionAttributeAttributeOrders = Mapper.Map<IList<TransactionAttributeDisplayOrderToUpdate>>(updateOrderDto);
             var result = await _transactionAttributeService.UpdateAttributeDisplayOrderAsync(newTransactionAttributeAttributeOrders, SessionVars.CompanyID, SessionVars.UserID, ct);
+            return CreateResponseFromResult(result);
+        }
+
+        /// <summary>
+        /// Updates a transaction attribute
+        /// </summary>
+        /// <param name="updateDto"></param>
+        /// <returns></returns>
+        [HttpPut]
+        [Route("")]
+        [ResponseType(typeof(ISaveResult))]
+        [Trace]
+        public async Task<HttpResponseMessage> UpdateTRansactionAttributeAsync(TransactionAttributeUpdateDto updateDto)
+        {
+            if (updateDto is null)
+            {
+                return CreateResponseFromResult(ResultErrorFactory.GetErrorResult(InvalidCreateParam));
+            }
+            var updateGrantAttribute = Mapper.Map<TransactionAttributeToUpdate>(updateDto);
+            await new TransactionAttributeCreateValidator().ValidateAndThrowAsync(updateGrantAttribute);
+            var result = await _transactionAttributeService.UpdateGrantAttributeAsync(updateGrantAttribute, SessionVars.CompanyID, SessionVars.UserID);
+            return CreateResponseFromResult(result);
+        }
+        [HttpDelete]
+        [Route("")]
+        [ResponseType(typeof(ISaveResult))]
+        [Trace]
+        public async Task<HttpResponseMessage> DeleteTransactionAttributesAsync(decimal Id)
+        {
+            var result = await _transactionAttributeService.DeleteTransactionAttributeAsync(Id, SessionVars.CompanyID);
             return CreateResponseFromResult(result);
         }
     }
