@@ -587,6 +587,7 @@ class TransferService {
         grant.systemEntryDate = new Date();
         grant.targetSharesGranted = 0;
         grant.treatmentOfUnvestedSharesOnTerm = {};
+        grant.customExpensingDates = newGrant.customExpensingDates;
 
         grant.vestingStartDate = newGrant.vestingStartDate;
         grant.vestingTemplateId = newGrant.vestingTemplateId;

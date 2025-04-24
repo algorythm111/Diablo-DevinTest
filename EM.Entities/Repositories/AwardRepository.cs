@@ -6224,15 +6224,15 @@ namespace EM.Entities.Repositories
                             return result;
                         }
 
-                        //get fair value overrides for delete
+                        //get custom expensing dates for delete
                         var existingEmsCustomExpensingDatesIds = GetCustomExpensingDatesIdsForDelete(model.Id,
                             model.CustomExpensingDates.Where(a => a.CedId > 0).Select(a => (decimal)a.CedId).ToList());
-                        //deleting - fair value overrides
+                        //deleting - custom expensing dates
                         foreach (var id in existingEmsCustomExpensingDatesIds)
                         {
                             DeleteCustomExpensingDates(id, companyId);
                         }
-                        //add - fair value overrides
+                        //add - custom expensing dates
                         foreach (var ced in model.CustomExpensingDates)
                         {                            
                             UpdateCustomExpensingDates(companyId, model.Id, ced);
@@ -12236,16 +12236,16 @@ namespace EM.Entities.Repositories
             var result = new List<string>();
 
             var customExpensingDatesIds = ced
-                .Where(o => o.CedId != null)
-                .Select(o => (decimal)o.CedId)
+                .Where(o => o.AwardId != null)
+                .Select(o => (decimal)o.AwardId)
                 .Distinct()
                 .ToList();
 
             if (customExpensingDatesIds.Any())
             {
                 var validCustomExpensingDatesIds = context.EMS_CUSTOM_EXPENSING_DATES
-                    .Where(x => x.COMPANYID == companyId && customExpensingDatesIds.Contains(x.CEDID))
-                    .Select(x => x.CEDID)
+                    .Where(x => x.COMPANYID == companyId && customExpensingDatesIds.Contains(x.AWARDID ?? 0))
+                    .Select(x => x.AWARDID)
                     .ToList();
 
                 var areCustomExpensingDatesValid = validCustomExpensingDatesIds.Count == customExpensingDatesIds.Count;
@@ -12281,7 +12281,9 @@ namespace EM.Entities.Repositories
         public void UpdateCustomExpensingDates(int companyId, int awardId, CustomExpensingDates customExpensingDates)
         {
             var entity = new EMS_CUSTOM_EXPENSING_DATES();
+            var key = context.Database.SqlQuery<long>("SELECT SEQ_EMS_PERF_SCHEDULE.nextval from dual").FirstOrDefault();
 
+            entity.CEDID = key;
             entity.AWARDID = awardId;
             entity.COMPANYID = companyId;
             entity.AMORTIZATIONSTARTDATE = customExpensingDates.AmortizationStartDate;

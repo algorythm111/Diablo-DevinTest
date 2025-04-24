@@ -28,7 +28,6 @@
 
         public selectedCustomExpensingDateValues = [];
         public customExpensingDateGrid = { columnDefs: [], data: [] };
-
         public newCustomExpensingDate = this.getnewCustomExpensingDate();
 
         private getnewCustomExpensingDate() {
@@ -41,7 +40,7 @@
             };
         }
 
-        // forfeiture rate add functions
+        // custom expensing date add functions
         public addCustomExpensingDate() {
             const activeForm = this.$scope.detailForm.customExpensingDateForm.addCustomExpensingDateForm as IFormController;
             if (activeForm.$invalid) {
@@ -65,19 +64,19 @@
             }
 
             this.customExpensingDateGrid.data.push(angular.copy(this.newCustomExpensingDate));
-            this.grantService.grant.forfeitureRateOverrides = this.customExpensingDateGrid.data;
+            this.grantService.grant.customExpensingDates = this.customExpensingDateGrid.data;
 
             // reset fields and form
             this.newCustomExpensingDate = this.getnewCustomExpensingDate();
             activeForm.$setPristine();
         }
 
-        // forfeiture rate delete functions
+        // custom expensing date delete functions
         public deleteCustomExpensingDate() {
             this.selectedCustomExpensingDateValues.forEach((forfeitureRate) => {
                 this.customExpensingDateGrid.data.splice(this.customExpensingDateGrid.data.indexOf(forfeitureRate), 1);
             });
-            this.grantService.grant.forfeitureRateOverrides = this.customExpensingDateGrid.data;
+            this.grantService.grant.customExpensingDates = this.customExpensingDateGrid.data;
             this.selectedCustomExpensingDateValues = [];
         }
 
@@ -102,10 +101,10 @@
         private setupCustomExpensingDate() {
             this.customExpensingDateGrid.columnDefs = this.getCustomExpensingDateGridColumnDefs();
 
-            this.customExpensingDateGrid.data = this.grantService.grant.forfeitureRateOverrides;
+            this.customExpensingDateGrid.data = this.grantService.grant.customExpensingDates;
         }
 
-        // Custom Expensing Date grid option
+        // custom expensing date grid option
         private getCustomExpensingDateGridColumnDefs() {
             return [
                 {

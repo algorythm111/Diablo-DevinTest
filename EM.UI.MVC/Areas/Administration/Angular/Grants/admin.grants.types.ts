@@ -296,6 +296,7 @@
         taxGroup?: string;
         cancellationExpenseTreatment?: CancellationExpenseTreatment;
         customExpensingDateFlag: string;
+        customExpensingDates: Array<any>;
     }
 
     export interface GrantOverrideExtention {

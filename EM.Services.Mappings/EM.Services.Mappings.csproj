@@ -106,7 +106,7 @@
     <Compile Include="FromDTO\Analytics\FromScenarioAdjustmentDTOProfile.cs" />
     <Compile Include="FromDTO\Audits\FromAuditJoinInfoDTOProfile.cs" />
     <Compile Include="FromDTO\Audits\FromAuditParamDTOProfile.cs" />
-    <Compile Include="FromDTO\Awards\FromForfeitureRateOverrideDTOProfile - Copy.cs" />
+    <Compile Include="FromDTO\Awards\FromCustomExpensingDateDTOProfile.cs" />
     <Compile Include="FromDTO\Awards\FromPerformanceCycleDTOProfile.cs" />
     <Compile Include="FromDTO\Awards\FromPerformanceMetricDTOProfile.cs" />
     <Compile Include="FromDTO\Awards\FromTerminationOverrideDTOProfile.cs" />

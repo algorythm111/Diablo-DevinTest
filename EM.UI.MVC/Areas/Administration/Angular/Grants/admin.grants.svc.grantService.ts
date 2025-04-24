@@ -1054,6 +1054,7 @@
         this.grant.ruleUid = null;
         this.grant.taxationRuleUid = null;
         this.grant.taxGroup = "";
+        this.grant.customExpensingDates = [];
     }
 
     public showTaxGroups = () => {
