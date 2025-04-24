@@ -227,7 +227,6 @@ namespace EM.Entities.Repositories
                 .Select(x => x.ROLEID).Distinct();
 
             var roleIds = userRolesWithCompany.Concat(userRolesWithoutCompany).Distinct().ToList();
-
             // Fetch roles by IDs
             return GetRolesByIds(roleIds);
         }
