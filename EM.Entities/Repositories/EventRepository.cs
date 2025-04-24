@@ -749,8 +749,7 @@ namespace EM.Entities.Repositories
             if (retirementEligibilityRuleEnabled)
                 data.AddRange(new Dictionary<string,string> {
                     { "RSAREDate", "RSA – Retirement Eligibility Date"},
-                    { "RSAREVestWRel", "RSA – Vest with Release after Retirement Eligibility Date"},
-                    { "RSAREVestWDef", "RSA – Vest with Deferral after Retirement Eligibility Date"}
+                    { "RSAREVestWRel", "RSA – Vest with Release after Retirement Eligibility Date"}
                 });
             return data;
         }
