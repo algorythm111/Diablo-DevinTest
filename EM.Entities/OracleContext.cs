@@ -257,6 +257,9 @@ namespace EM.Entities
 
         public DbSet<EMS_TRANSACTION_ATTRIBUTE> EMS_TRANSACTION_ATTRIBUTE { get; set; }
         public DbSet<EMS_TRANSACTION_ATTRIBUTE_DATATYPE> EMS_TRANSACTION_ATTRIBUTE_DATATYPE { get; set; }
+        public DbSet<EMS_TRANSACTION_ATTRIBUTE_OPTION_EXERCISE> EMS_TRANSACTION_ATTRIBUTE_OPTION_EXERCISES { get; set; }
+        public DbSet<EMS_TRANSACTION_ATTRIBUTE_RS_EVENT> EMS_TRANSACTION_ATTRIBUTE_RS_EVENTS { get; set; }
+        //public DbSet<EMS_TRANSACTION_ATTRIBUTE_STOCK_REPURCHASE> EMS_TRANSACTION_ATTRIBUTE_STOCK_REPURCHASES { get; set; }
 
         public DbSet<EMS_FISCAL_PERIOD> EMS_FISCAL_PERIOD { get; set; }
         public DbSet<EMS_VOLATILITY_RATE> EMS_VOLATILITY_RATES { get; set; }
@@ -1033,6 +1036,9 @@ namespace EM.Entities
 
             modelBuilder.Configurations.Add(new EmsTransactionAttributeConfiguration());
             modelBuilder.Configurations.Add(new EmsTransactionAttributeDataTypeConfiguration());
+            modelBuilder.Configurations.Add(new EmsTransactionAttributeOptionExerciseConfiguration());
+            modelBuilder.Configurations.Add(new EmsTransactionAttributeRsEventConfiguration());
+            //modelBuilder.Configurations.Add(new EmsTransactionAttributeStockRepurchaseConfiguration());
 
             // Wrapper functions
             #region Wrapper functions

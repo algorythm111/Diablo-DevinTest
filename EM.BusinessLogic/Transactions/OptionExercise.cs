@@ -15,6 +15,7 @@ using EM.BusinessLogic.Transactions.Enums;
 using EM.BusinessLogic.Transactions.Validation;
 using FluentValidation.Results;
 using Datadog.Trace.Annotations;
+using EM.BusinessLogic.TransactionAttribute;
 
 namespace EM.BusinessLogic.Transactions
 {
@@ -180,11 +181,13 @@ namespace EM.BusinessLogic.Transactions
         public bool HasLongSharesLots { get; set; }
         public bool HasCreatedLongSharesLots { get; set; }
         public bool RoleAllowedToCreateLots { get; set; }
+        public List<TransactionAttributeMapping> TransactionAttributes { get; set; }
 
         public OptionExercise()
         {
             SecurityTransactions = new List<SecurityTransaction>();
             TaxItems = new List<ExerciseTaxItem>();
+            TransactionAttributes = new List<TransactionAttributeMapping>();
         }
 
         [Trace]

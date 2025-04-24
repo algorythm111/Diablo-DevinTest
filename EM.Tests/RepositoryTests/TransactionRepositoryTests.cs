@@ -715,6 +715,7 @@ namespace EM.Tests.RepositoryTests
         {
             var companyId = 106371; //ABCC company
             var eventId = 2469213;
+            var userId = SessionScaffolder.GetUserId("ENGR");
 
             try
             {
@@ -723,7 +724,7 @@ namespace EM.Tests.RepositoryTests
                 existingEvent.EventDate = new DateTime(2012, 1, 1);
                 existingEvent.SharesSold = 999;
                 existingEvent.CashDistributed = 1000000;
-                var result = existingEvent.Update(TransactionRepository, TransactionValidationRepository, companyId);
+                var result = existingEvent.Update(TransactionRepository, TransactionValidationRepository, companyId, userId);
                 Assert.True(result.Successful);
 
                 var reload = TransactionRepository.GetRestrictedStockEvent(companyId, existingEvent.Id);

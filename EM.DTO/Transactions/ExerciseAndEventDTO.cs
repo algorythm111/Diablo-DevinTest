@@ -1,5 +1,8 @@
 ﻿using System;
+using System.Collections;
+using System.Collections.Generic;
 using EM.DTO.Equityholders;
+using EM.DTO.TransactionAttribute;
 
 namespace EM.DTO.Transactions
 {

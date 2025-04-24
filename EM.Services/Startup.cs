@@ -262,6 +262,7 @@ namespace EM.Services
             collection.AddScoped<IGrantAttributeMappingRepository, GrantAttributeMappingRepository>();
 
             collection.AddScoped<ITransactionAttributeRepository, TransactionAttributeRepository>();
+            collection.AddScoped<ITransactionAttributeMappingRepository, TransactionAttributeMappingRepository>();
 
             //Bulk Accounting Update
             collection.AddScoped<IBulkAccountingUpdateRepository, BulkAccountingUpdateRepository>();

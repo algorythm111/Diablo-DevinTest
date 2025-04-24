@@ -54,7 +54,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         RestrictedStockEvent GetRestrictedStockEvent(int companyId, int eventId);
         List<RestrictedStockEvent> GetRestrictedStockEvents(int companyId, int pageSize, int page, Dictionary<string, List<string>> filters = null, string sortColumn = "Id", bool sortDescending = false);
         int GetRestrictedStockEventCount(int companyId, Dictionary<string, List<string>> filters = null);
-        ISaveResult UpdateRestrictedStockEvent(int companyId, RestrictedStockEvent restrictedStockEvent);
+        ISaveResult UpdateRestrictedStockEvent(int companyId, int userId, RestrictedStockEvent restrictedStockEvent);
         ISaveResult DeleteRestrictedStockEvent(int companyId, int eventId, int userId);
         DateTime GetTransactionDate(int transactionId);
 

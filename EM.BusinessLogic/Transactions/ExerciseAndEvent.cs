@@ -4,6 +4,8 @@ using EM.BusinessLogic.Taxes.Enums;
 using EM.BusinessLogic.Transactions.Enums;
 using EM.BusinessLogic.Awards;
 using System;
+using EM.DTO.TransactionAttribute;
+using System.Collections.Generic;
 
 namespace EM.BusinessLogic.Transactions
 {

@@ -243,6 +243,7 @@
     <Compile Include="FromDTO\Termination\FromTerminationRuleOptionsDTOProfile.cs" />
     <Compile Include="FromDTO\TransactionAttribute\FromTransactionAttributeCreateDtoProfile.cs" />
     <Compile Include="FromDTO\TransactionAttribute\FromTransactionAttributeDisplayOrderUpdateDtoProfile.cs" />
+    <Compile Include="FromDTO\TransactionAttribute\FromTransactionAttributeMappingDtoProfile.cs" />
     <Compile Include="ToDTO\Awards\Enums\ToExpenseTreatmentEnumDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\Enums\ToForfeitureMethodEnumDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\ToBulkAccountingDTOProfile.cs" />
@@ -982,6 +983,7 @@
     <Compile Include="ToDTO\ToEquityHolderLongShareDTOProfile.cs" />
     <Compile Include="ToDTO\LongShares\ToLongSharesDetailPptDtoProfile.cs" />
     <Compile Include="ToDTO\TransactionAttribute\ToTransactionAttributeGetDtoProfile.cs" />
+    <Compile Include="ToDTO\TransactionAttribute\ToTransactionAttributeMappingDtoProfile.cs" />
     <Compile Include="ToDTO\Transasctions\Enums\ToCommissionBasisEnumDTOProfile.cs" />
     <Compile Include="ToDTO\Transasctions\Enums\ToExerciseCancellationReasonEnumDTOProfile.cs" />
     <Compile Include="ToDTO\Transasctions\Enums\ToExerciseStatusEnumDTOProfile.cs" />

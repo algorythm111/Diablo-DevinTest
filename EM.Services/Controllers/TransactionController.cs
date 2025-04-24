@@ -845,7 +845,7 @@ namespace EM.Services.Controllers
         public HttpResponseMessage UpdateRestrictedAwardEvent(int id, RestrictedStockEventDTO dto)
         {
             var bo = Mapper.Map<RestrictedStockEvent>(dto);
-            var result = bo.Update(_transactionRepository, _transValRepository, SessionVars.CompanyID);
+            var result = bo.Update(_transactionRepository, _transValRepository, SessionVars.CompanyID, SessionVars.UserID);
             if (!result.Successful)
             {
                 return Request.CreateResponse(HttpStatusCode.BadRequest, result);

@@ -889,6 +889,44 @@
                 </div>
             </uib-accordion-group>
 
+            <uib-accordion-group class="card card-default" is-open="ctrl.transactionAttributes.open">
+                <uib-accordion-heading>
+                    <span class="card-heading no-border">Transaction Attributes</span>
+                    <i class="pull-right glyphicon"
+                       ng-class="{'glyphicon-chevron-down': ctrl.transactionAttributes.open, 'glyphicon-chevron-right': !ctrl.transactionAttributes.open}"></i>
+                </uib-accordion-heading>
+                <div class="card-body" ng-form="transactionAttributeForm">
+                    <div class="row">
+                        <div ng-repeat="transactionAttribute in ctrl.transactionSvc.exercise.transaction.transactionAttributes track by $index">
+                            <div class="clearfix" ng-if="$index % 2 == 0"></div>
+                            <div class="col-sm-6">
+                                <div class="col-sm-6 form form-group">
+                                    <label class="form-label" for="transactionAttributeValue" title={{transactionAttribute.description}}>
+                                        {{transactionAttribute.name}}
+                                    </label>
+                                    <date-picker-input input-id="transactionAttributeValue" input-name="transactionAttributeValue" ng-if="transactionAttribute.dataTypeId == 1"
+                                                       date-model="transactionAttribute.value" date-change="ctrl.transactionSvc.makeDirty(transactionAttribute)"></date-picker-input>
+
+                                    <input type="text" ng-pattern="/^-?\d+(\.\d+)?$/" pattern-err-type="numericOnly"
+                                           ng-if="transactionAttribute.dataTypeId == 2" input-id="transactionAttributeValue"
+                                           input-name="transactionAttributeValue"
+                                           class="form-control input-sm"
+                                           ng-maxlength="100"
+                                           ng-model="transactionAttribute.value"
+                                           element-modifier="inputValModifier"
+                                           ng-change="ctrl.transactionSvc.makeDirty(transactionAttribute)" />
+
+                                    <input type="text" ng-if="transactionAttribute.dataTypeId == 3" input-id="transactionAttributeValue" input-name="transactionAttributeValue"
+                                           class="form-control input-sm" ng-maxlength="100"
+                                           ng-model="transactionAttribute.value" element-modifier="inputValModifier"
+                                           ng-change="ctrl.transactionSvc.makeDirty(transactionAttribute)" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </uib-accordion-group>
+
         </uib-accordion>
     </div>
 </div>

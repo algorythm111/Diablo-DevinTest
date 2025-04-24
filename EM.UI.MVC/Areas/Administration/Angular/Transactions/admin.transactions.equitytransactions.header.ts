@@ -589,8 +589,15 @@
                     //this can now be removed, as we have the hacky time zone converter to remove the time.
                     // if you see this, and it is after Summit 2017, please remove
                     //if (angular.isDate(vm.transactionSvc.rsEvent.eventDate)) {
-                    //    vm.transactionSvc.rsEvent.eventDate = vm.transactionSvc.rsEvent.eventDate.toLocaleDateString();                        
+                    //    vm.transactionSvc.rsEvent.eventDate = vm.transactionSvc.rsEvent.eventDate.toLocaleDateString();
                     //}
+                    vm.transactionSvc.rsEvent.transactionAttributes = vm.transactionSvc.rsEvent.transactionAttributes.filter(t => t.isDirty).map(t => {
+                        if (t.dataTypeId == 1) {
+                            t.value = new Date(t.value).toLocaleDateString('en-US');
+                        }
+                        t.transactionId = vm.transactionSvc.rsEvent.id;
+                        return t;
+                    }); 
                     savePromise = vm.transactionSvc.updateRestrictedAwardEvent();
                 }
 
@@ -605,6 +612,13 @@
                     return null;
                 }
                 vm.transactionSvc.sourceEvent = "OptionExercise";
+                vm.transactionSvc.exercise.transaction.transactionAttributes = vm.transactionSvc.exercise.transaction.transactionAttributes.filter(t => t.isDirty).map(t => {
+                    if (t.dataTypeId == 1) {
+                        t.value = new Date(t.value).toLocaleDateString('en-US');
+                    }
+                    t.transactionId = vm.transactionSvc.exercise.transaction.id;
+                    return t;
+                }); 
                 savePromise = vm.transactionSvc.updateExercise();
             }
             savePromise.then(() => {

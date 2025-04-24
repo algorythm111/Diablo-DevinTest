@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using EM.DTO.Awards;
 using EM.DTO.Equityholders;
 using EM.DTO.Taxes;
+using EM.DTO.TransactionAttribute;
 
 namespace EM.DTO.Transactions
 {
@@ -32,12 +33,14 @@ namespace EM.DTO.Transactions
         public List<ExerciseTaxItemDTO> TaxItems { get; set; }
         public EquityHolderDTO EquityHolder { get; set; }
         public RestrictedAwardDTO RestrictedAward { get; set; }
+        public List<TransactionAttributeMappingDto> TransactionAttributes { get; set; }
 
         public RestrictedStockEventDTO()
         {
             TaxItems = new List<ExerciseTaxItemDTO>();
             EquityHolder = new EquityHolderDTO();
             RestrictedAward = new RestrictedAwardDTO();
+            TransactionAttributes = new List<TransactionAttributeMappingDto>();
         }
     }
 }

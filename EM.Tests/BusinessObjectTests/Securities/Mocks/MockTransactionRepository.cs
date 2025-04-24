@@ -349,7 +349,7 @@ namespace EM.Tests.BusinessObjectTests.Securities.Mocks
             throw new NotImplementedException();
         }
 
-        public ISaveResult UpdateRestrictedStockEvent(int companyId, RestrictedStockEvent restrictedStockEvent)
+        public ISaveResult UpdateRestrictedStockEvent(int companyId, int userId, RestrictedStockEvent restrictedStockEvent)
         {
             throw new NotImplementedException();
         }
