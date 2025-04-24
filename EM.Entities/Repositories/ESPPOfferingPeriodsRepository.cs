@@ -161,7 +161,7 @@ namespace EM.Entities.Repositories
                 new object[] {
                     new OracleParameter("COMPANYID", companyId),
                     new OracleParameter("EQUITYHOLDERCODE", equityHolderCode),
-                    new OracleParameter("INCLUDERESETOFFERINGPERIODS", includeResetOfferingPeriods),
+                    new OracleParameter("INCLUDERESETOFFERINGPERIODS", OracleDbType.Char).Value = includeResetOfferingPeriods ? "Y" : "N",
                     new OracleParameter("RECORDSET", OracleDbType.RefCursor, ParameterDirection.Output) }).ToList();
             var offeringPeriods = MapRawToBusinessObject(offeringPeriodsRaw);
             #region without EF translation
