@@ -137,7 +137,7 @@ namespace EM.Entities.Repositories
                 new object[] {
                     new OracleParameter("COMPANYID", companyId),
                     new OracleParameter("EQUITYHOLDERID", equityHolderId),
-                    new OracleParameter("INCLUDERESETOFFERINGPERIODS", OracleDbType.Char).Value = includeResetOfferingPeriods ? "Y" : "N",
+                    new OracleParameter("INCLUDERESETOFFERINGPERIODS", includeResetOfferingPeriods ? 'Y' : 'N'),
                     new OracleParameter("RECORDSET", OracleDbType.RefCursor, ParameterDirection.Output) }).ToList();
             var offeringPeriods = MapRawToBusinessObject(offeringPeriodsRaw);
             Log.Debug("Method: {MethodName}, Execution Time: {TotalMilliseconds} Milliseconds, Record Count: {OfferingPeriodCount}", System.Reflection.MethodBase.GetCurrentMethod().Name, (DateTime.Now - begin).TotalMilliseconds, offeringPeriods.Count);
@@ -156,12 +156,13 @@ namespace EM.Entities.Repositories
             {
                 throw new ArgumentException("Argument is null or white space.", nameof(equityHolderCode));
             }
+
             var offeringPeriodsRaw = context.Database.SqlQuery<ESPPOfferingPeriodRaw>(
                 @"begin pkg_espp_offeringperiods.sp_get_by_equityholder(in_companyid => :COMPANYID, in_equityholdercode => :EQUITYHOLDERCODE, in_includeResetOfferingPeriods => :INCLUDERESETOFFERINGPERIODS, out_recordset => :RECORDSET); end;",
                 new object[] {
                     new OracleParameter("COMPANYID", companyId),
                     new OracleParameter("EQUITYHOLDERCODE", equityHolderCode),
-                    new OracleParameter("INCLUDERESETOFFERINGPERIODS", OracleDbType.Char).Value = includeResetOfferingPeriods ? "Y" : "N",
+                    new OracleParameter("INCLUDERESETOFFERINGPERIODS", includeResetOfferingPeriods ? 'Y' : 'N'),
                     new OracleParameter("RECORDSET", OracleDbType.RefCursor, ParameterDirection.Output) }).ToList();
             var offeringPeriods = MapRawToBusinessObject(offeringPeriodsRaw);
             #region without EF translation
