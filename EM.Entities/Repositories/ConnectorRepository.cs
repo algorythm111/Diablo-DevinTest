@@ -2768,7 +2768,7 @@ namespace EM.Entities.Repositories
                 return null;
         }
 
-        public async Task<List<ConnectorCompanyFile>> GetEsppNGConnectorCompanyFiles(int companyId, int connectorId,string connectorCompanyCode, CancellationToken cancellationToken = default)
+        public async Task<List<ConnectorCompanyFile>> GetConnectorCompanyFiles(int companyId, int connectorId,string connectorCompanyCode, CancellationToken cancellationToken = default)
         {
             var connectorCompanyFiles = new List<ConnectorCompanyFile>();
             try

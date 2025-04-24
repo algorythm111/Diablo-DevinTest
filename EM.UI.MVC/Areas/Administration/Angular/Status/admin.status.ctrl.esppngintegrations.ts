@@ -75,7 +75,7 @@
         vm.dataPager = function (pageSize, pageNum) {
             var deferredValue = $q.defer();
             var promises = {
-                transfers: vm.gateway.getEsppNGTransfers(pageSize, pageNum)
+                transfers: vm.gateway.getEsppTransfers(pageSize, pageNum)
             };
 
             $q.all(promises).then(function (results) {
@@ -154,15 +154,27 @@
                 var asOfDate = result.asOfDate;
                 var includeCorrection = result.includeCorrection;
 
-                var exportPromise = vm.gateway.esppNGIntegrationScheduleExport(selectedFileType.connectorCompanyFileId, asOfDate, exportType, purchaseDate, ticker, includeCorrection);
+                if (!includeCorrection) {
+                    var exportPromise = vm.gateway.esppIntegrationScheduleExport(selectedFileType.connectorCompanyFileId, asOfDate, exportType, purchaseDate, ticker);
 
-                exportPromise.then(function (result) {
-                    uiAlertsService.success('Successfully Scheduled ESPP Purchase export. Please, refresh the page to update the list.');
-                })
-                    .catch(function (err) {
-                        uiAlertsService.clearAlerts();
-                        uiAlertsService.createErrorAlert(err);
-                    });
+                    exportPromise.then(function (result) {
+                        uiAlertsService.success('Successfully Scheduled ESPP Purchase export. Please, refresh the page to update the list.');
+                    })
+                        .catch(function (err) {
+                            uiAlertsService.clearAlerts();
+                            uiAlertsService.createErrorAlert(err);
+                        });
+                }
+                else {
+                    var exportCorrectionPromise = vm.gateway.esppIntegrationScheduleCorrectionExport(asOfDate, exportType, purchaseDate, ticker);
+                    exportCorrectionPromise.then(function (result) {
+                        uiAlertsService.success('Successfully Scheduled ESPP Purchase Correction export. Please, refresh the page to update the list.');
+                    })
+                        .catch(function (err) {
+                            uiAlertsService.clearAlerts();
+                            uiAlertsService.createErrorAlert(err);
+                        });
+                }
                 return;
             });
         }

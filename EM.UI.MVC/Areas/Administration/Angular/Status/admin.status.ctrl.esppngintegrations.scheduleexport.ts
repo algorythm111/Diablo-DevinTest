@@ -44,7 +44,7 @@
 
         private async init(): Promise<void> {
             try {
-                const getConnectorCompanyFilesPromise = this.statusGateway.getEsppNGConnectorCompanyFiles(this.profile.connectorId);
+                const getConnectorCompanyFilesPromise = this.statusGateway.getEsppConnectorCompanyFiles(this.profile.connectorId);
                 const tickersPromise = this.statusGateway.getTickers();
                 const [getConnectorCompanyFilesResult, tickers] = await this.$q.all([getConnectorCompanyFilesPromise, tickersPromise]);
                 this.connectorCompanyFiles = getConnectorCompanyFilesResult.data;

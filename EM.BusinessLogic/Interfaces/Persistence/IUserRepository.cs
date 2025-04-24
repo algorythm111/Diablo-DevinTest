@@ -132,5 +132,11 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         bool IsCapTableAnalyticsEnabled(int userId);
         Task<UserProfileDTO> GetUserProfileInfoAsync(int userId, int roleId, int companyId, string suid, CancellationToken token = default);
         Task<bool> CheckForMultipleCompanyAccess(int userId, int roleId);
+        int GetRoleIdByName(string roleName);
+        string GetFeatureFlagByName(string displayName);
+        bool IsFeatureFlagEnabledForCompany(string flagName, int companyId); 
+        bool UserHasRoleInCompany(int userId, int roleId, int companyId); 
+        bool IsSecurityAdminRestrictionsRole(int userId); 
+
     }
 }
