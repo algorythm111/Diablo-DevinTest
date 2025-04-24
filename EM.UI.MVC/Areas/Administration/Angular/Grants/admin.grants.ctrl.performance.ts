@@ -44,7 +44,7 @@
         vm.metricGridOptionsWithoutDEU = {};
         vm.metricGridOptionsWithoutDEUHybrid = {};
         vm.cycleGridOptionsPostPerf = {}; 
-        
+        vm.cycleSharesTitle = ($localStorage.userProfileLocal.configCompanyName?.toLowerCase() === "nextgen") ? "Performance Accrual Shares" : "Banked Shares For Cycle";
         // for cycle
         vm.cycleGridOptionsWithDEU.columnDefs = [
             {
@@ -81,7 +81,7 @@
                 field: "cycleIncrementalShares", displayName: "Cycle Incremental Shares", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 100, cellFilter: vm.grantService.formatShareNumber()
             },
             {
-                field: "bankedSharesForCycle", displayName: "Banked Shares For Cycle", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 100, cellFilter: vm.grantService.formatShareNumber()
+                field: "bankedSharesForCycle", displayName: vm.cycleSharesTitle, enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 100, cellFilter: vm.grantService.formatShareNumber()
             },
             {
                 field: "deuCycleTargetShares", displayName: "Cycle Target DEUs", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 100, cellFilter: formatNumber()
@@ -294,7 +294,7 @@
                 field: "metricNumber", displayName: "Metric Number", enableColumnMenu: false, enableCellEdit: false, type: "number", minWidth: 100
             },
             {
-                field: "metricName", displayName: "Metric Name", enableColumnMenu: false, enableCellEdit: false, type: "text", minWidth: 150
+                field: "metricName", displayName: "Metric Name", enableColumnMenu: false, enableCellEdit: false, type: "text", minWidth: 200
             },
             {
                 field: "percentOfCycleSegmentShares", displayName: "% of Cycles Segment Shares", enableColumnMenu: false, enableCellEdit: false, type: "number", minWidth: 100
@@ -352,7 +352,7 @@
                 field: "metricNumber", displayName: "Metric Number", enableColumnMenu: false, enableCellEdit: false, type: "number", minWidth: 100
             },
             {
-                field: "metricName", displayName: "Metric Name", enableColumnMenu: false, enableCellEdit: false, type: "text", minWidth: 150
+                field: "metricName", displayName: "Metric Name", enableColumnMenu: false, enableCellEdit: false, type: "text", minWidth: 200
             },
             {
                 field: "percentOfCycleSegmentShares", displayName: "% of Cycles Segment Shares", enableColumnMenu: false, enableCellEdit: false, type: "number", minWidth: 100
@@ -412,7 +412,7 @@
                 field: "metricNumber", displayName: "Metric Number", enableColumnMenu: false, enableCellEdit: false, type: "number", minWidth: 100
             },
             {
-                field: "metricName", displayName: "Metric Name", enableColumnMenu: false, enableCellEdit: false, type: "text", minWidth: 150
+                field: "metricName", displayName: "Metric Name", enableColumnMenu: false, enableCellEdit: false, type: "text", minWidth: 200
             },
             {
                 field: "percentOfCycleSegmentShares", displayName: "% of Cycles Segment Shares", enableColumnMenu: false, enableCellEdit: false, type: "number", minWidth: 100
@@ -454,7 +454,7 @@
                 field: "metricNumber", displayName: "Metric Number", enableColumnMenu: false, enableCellEdit: false, type: "number", minWidth: 100
             },
             {
-                field: "metricName", displayName: "Metric Name", enableColumnMenu: false, enableCellEdit: false, type: "text", minWidth: 150
+                field: "metricName", displayName: "Metric Name", enableColumnMenu: false, enableCellEdit: false, type: "text", minWidth: 200
             },
             {
                 field: "percentOfCycleSegmentShares", displayName: "% of Cycles Segment Shares", enableColumnMenu: false, enableCellEdit: false, type: "number", minWidth: 100

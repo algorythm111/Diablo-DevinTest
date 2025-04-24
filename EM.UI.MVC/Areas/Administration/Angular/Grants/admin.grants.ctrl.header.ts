@@ -73,7 +73,7 @@
             { url: 'Cancellations', route: 'ADMINISTRATION.GRANTS.GRANTDETAILS.CANCELLATIONS'},
             { url: 'Documents', route: 'ADMINISTRATION.GRANTS.GRANTDETAILS.DOCUMENTS'}
         ];
-
+        me.bankingTitle = ($localStorage.userProfileLocal.configCompanyName?.toLowerCase() === "nextgen") ? "" : "Banking";
         me.isLongSharesEnabled = function () {
             return typeof $localStorage.userProfileLocal.enableLongShares === "boolean" &&
                 $localStorage.userProfileLocal.enableLongShares;
@@ -721,7 +721,7 @@
                     processedType = 'Tax';
                 } else if (result.bankingEventsProcessed) {
                     eventsProcessedNum = result.bankingEventsProcessed;
-                    processedType = 'Banking';
+                    processedType = me.bankingTitle;
                     showingExtraInfo = false;
                 } else {
                     eventsProcessedNum = result.performanceNqVestingEventProcessed;
@@ -906,7 +906,7 @@
                         processedType = 'Tax';
                     } else if (result.bankingEventsProcessed) {
                         eventsProcessedNum = result.bankingEventsProcessed;
-                        processedType = 'Banking';
+                        processedType = me.bankingTitle;
                         showingExtraInfo = false;
                     } else if (result.piuPerformanceTrueUpEventProcessed) {
                         eventsProcessedNum = result.piuPerformanceTrueUpEventProcessed;
