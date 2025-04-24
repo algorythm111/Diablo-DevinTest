@@ -9149,10 +9149,10 @@ namespace EM.Entities.Repositories
                                                 : t.TRANSACTIONTYPECODE.Equals("RSUREDate") ? 40
                                                 : t.TRANSACTIONTYPECODE.Equals("RSUREVestWRel") ? 50
                                                 : t.TRANSACTIONTYPECODE.Equals("RSUREVestWDef") ? 60
-                                                : t.TRANSACTIONTYPECODE.Equals("RSAREDate") ? 70
-                                                : t.TRANSACTIONTYPECODE.Equals("RSAREVestWRel") ? 80
-                                                : t.TRANSACTIONTYPECODE.Equals("RSAREVestWDef") ? 90
-                                                : 100
+                                                : t.TRANSACTIONTYPECODE.Equals("RSAREDate") ? 80
+                                                : t.TRANSACTIONTYPECODE.Equals("RSAREVestWRel") ? 90
+                                                : t.TRANSACTIONTYPECODE.Equals("RSAREVestWDef") ? 100
+                                                : 70
                                             select new
                                             {
                                                 t.TRANSACTIONTYPECODE,
