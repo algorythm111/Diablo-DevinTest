@@ -15,6 +15,12 @@
             $localStorage.userProfileLocal.roleId === roleEnum.ESPP_ACCOUNTING_ADMIN) {
             vm.esppRole = true;
         }
+
+        // if current role is Financial Reporting, disable/enable some fields in accounting setup page
+        if ($localStorage.userProfileLocal.roleId === roleEnum.Stock_Option_Admin ||
+            $localStorage.userProfileLocal.roleId === roleEnum.ESPP_Plan_Admin) {
+            vm.financialReportingRole = true;
+        }
                 
         vm.setup = {};
 
