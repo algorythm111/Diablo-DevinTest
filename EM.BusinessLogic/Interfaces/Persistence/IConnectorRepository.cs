@@ -49,7 +49,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         List<ESPPTransferFile> GetConnectorCompanyTransferFiles(ConnectorType connectorType, ConnectorInterfaceType connectorInterfaceType, int? companyId, DateTime? fromDate, DateTime? toDate);
         List<ESPPTransferStatusEvent> GetConnectorCompanyTransferStatus(ConnectorType connectorType, ConnectorInterfaceType connectorInterfaceType, int? companyId, int? fileId, DateTime? fromDate, DateTime? toDate);
         Document DownloadFile(int companyID, int transferQueueId);
-        Task<List<ConnectorCompanyFile>> GetEsppNGConnectorCompanyFiles(int companyId, int connectorId, string connectorCompanyCode, CancellationToken cancellationToken = default);
+        Task<List<ConnectorCompanyFile>> GetConnectorCompanyFiles(int companyId, int connectorId, string connectorCompanyCode, CancellationToken cancellationToken = default);
         Task<bool> IsScheduledEsppPurchaseExportToBrokerAlreadyExist(int companyId, int connectorId, DateTime scheduleDate, CancellationToken cancellationToken = default);
         Task<ISaveResult> ScheduleEsppPurchaseExport(int connectorCompanyFileId, int connectorId, int companyId, ExportType exportCode, int userId, DateTime asOfDate, DateTime purchaseDate, string ticker, CancellationToken cancellationToken = default);
         void UpdateQueuedEsppPurchaseRecordsToPendingState();
