@@ -359,7 +359,7 @@
                 vm.exercise.transaction.transactionCost = vm.exercise.transaction.totalExerciseCost + vm.exercise.transaction.feesAndCommissions;
 
                 for (let ta of vm.exercise.transaction.transactionAttributes) {
-                    if (ta.dataTypeId == 1) { //Date
+                    if (ta.dataTypeId == 1 && ta.value) { //Date
                         ta.value = new Date(ta.value);
                     }
                 }
@@ -665,7 +665,7 @@
                 }
 
                 for (let ta of vm.rsEvent.transactionAttributes) {
-                    if (ta.dataTypeId == 1) { //Date
+                    if (ta.dataTypeId == 1 && ta.value) { //Date
                         ta.value = new Date(ta.value);
                     }
                 }
