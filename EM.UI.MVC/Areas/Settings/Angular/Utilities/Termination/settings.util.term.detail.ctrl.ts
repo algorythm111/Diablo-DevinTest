@@ -74,6 +74,10 @@
 
         $onInit = () => {
             this.uiAlertsService.clearAlerts();
+            if (this.$stateParams.showSavedAlert) {
+                this.uiAlertsService.createSavedAlert();
+            }
+
             if (this.$localStorage.userProfileLocal.showPIU) {
                 this.options.awardTypes.push("PIU");
             }
@@ -262,6 +266,11 @@
                 if (q.terminationAction !== '7') q.prorationSettings = null;
             });
 
+            if (!this.showGracePeriodFields) {
+                this.termRule.gracePeriod = null;
+                this.termRule.gracePeriodUnit = null;
+            }
+
             // Remove the GracePeriodUnit value if GracePeriod is null/empty
             if (this.termRule.gracePeriod == null) {
                 this.termRule.gracePeriodUnit = null;
@@ -277,7 +286,7 @@
                     if (exitAfterSave) {
                         this.exit();
                     } else {
-                        this.$state.go("Termination.Details", { id: r.createdIds[0] });
+                        this.$state.go("Termination.Details", { id: r.createdIds[0], showSavedAlert: true });
                     }
                 } else {
                     throw r;

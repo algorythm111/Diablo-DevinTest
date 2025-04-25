@@ -25,7 +25,7 @@
     ];
 
     routeConfig.$inject = ["$stateProvider", "$urlRouterProvider"];
-    function routeConfig($stateProvider, $urlRouterProvider) {
+    function routeConfig($stateProvider: ng.ui.IStateProvider, $urlRouterProvider: ng.ui.IUrlRouterProvider) {
         
         // default route
         if(window.location.href.indexOf(clientBaseUrl) > -1)
@@ -399,6 +399,7 @@
         $stateProvider.state('Termination.Details',
             {
                 url: '/:id',
+                params: { showSavedAlert: false },
                 views: {
                     "main@Termination": {
                         templateUrl: '/EM/Areas/Settings/Angular/Utilities/Termination/settings.util.term.detail.tmpl.html',
