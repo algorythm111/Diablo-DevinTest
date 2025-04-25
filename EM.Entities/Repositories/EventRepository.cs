@@ -869,7 +869,8 @@ namespace EM.Entities.Repositories
                         case "RSUREDate":
                         case "RSUREVestWRel":
                         case "RSAREDate":
-                        case "PIU":
+                        case "RSAREVestWRel":
+                        case "PIU": 
                         case "VR83b":
                             sql.Append(
                                 "SP_EMS_PROCESS_RS_VEST_W_REL(in_companyid => :in_companyid, InRSTaxEventTypeCode => :InRsTaxEventTypeCode, in_userid => :in_userid);");
@@ -936,7 +937,7 @@ namespace EM.Entities.Repositories
             awards.ForEach(award =>
             {
                 unionSql.AppendLine($"select {award.Id} Id, to_date('{award.EventDate:d}', 'mm/dd/yyyy') eventDate from dual");
-                index++;
+                    index++;
                 if (awards.Count != index) unionSql.AppendLine("union all");
             });
 
