@@ -130,7 +130,7 @@
                     minWidth: 150,
                 },
                 {
-                    field: "customSharesExpense",
+                    field: "sharesToExpense",
                     displayName: "Custom Shares Expense",
                     enableColumnMenu: false,
                     enableCellEdit: false,

@@ -1,4 +1,5 @@
-﻿using System.Data.Entity.ModelConfiguration;
+﻿using System.ComponentModel.DataAnnotations.Schema;
+using System.Data.Entity.ModelConfiguration;
 
 namespace EM.Entities.Awards.Configurations
 {
@@ -7,8 +8,9 @@ namespace EM.Entities.Awards.Configurations
         public EMS_CUSTOM_EXPENSING_DATES_Configuration()
         {            
             Property(e => e.CEDID)
-                .HasPrecision(38, 0);
-            
+                .IsRequired()
+                .HasDatabaseGeneratedOption(DatabaseGeneratedOption.Identity); // Identity auto-generated
+
             Property(e => e.AWARDID)
                 .HasPrecision(38, 0);
 
