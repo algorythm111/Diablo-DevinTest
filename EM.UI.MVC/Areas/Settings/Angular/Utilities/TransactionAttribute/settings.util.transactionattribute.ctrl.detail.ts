@@ -11,7 +11,7 @@ namespace settings.utilities {
         isCreatingNew: boolean = false;
         lstDataType: ITransactionAttributeDataType[] = [];
         validationContext: any = {};
-        isAttributeUsedInLogi: boolean = false;
+        isAttributeValueExists: boolean = false;
         actionList: Readonly<uic.types.ICallbackAction[]> = [
             {
                 displayName: "Save",
@@ -31,7 +31,8 @@ namespace settings.utilities {
                 displayName: "Delete",
                 action: () => this.deleteTransactionAttribute(),
                 safeForReadOnly: false,      
-                hide: () => this.isCreatingNew
+                hide: () => this.isCreatingNew,
+                disabled: () => this.isAttributeValueExists                
             }
         ];
         transactionAttributeUpdate: ITransactionAttributeUpdate;
@@ -109,17 +110,9 @@ namespace settings.utilities {
             getTransactionAttributePromise.then(result => {
                 this.transactionAttribute = result;
                 this.previousDataTypeId = result.dataTypeId;
-
+                this.isAttributeValueExists = result.attributeValueExist;
                 //verify if the attribute is used in the logi
-                if (!this.transactionAttribute.disable) {
-                    this.transactionAttributeSvc.isAttributeUsedInLogi(this.transactionAttribute.name)
-                        .then((resource: any) => {
-                            if (resource)
-                                this.isAttributeUsedInLogi = resource.isAttributeInLogi;
-                        });
-                } else {
-                    this.isAttributeUsedInLogi = false;
-                }
+              
             });
             getTransactionAttributePromise.catch((err) => {
                 this.uiAlertsService.danger(err);

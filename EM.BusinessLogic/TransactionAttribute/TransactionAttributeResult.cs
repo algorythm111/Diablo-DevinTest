@@ -9,5 +9,6 @@ namespace EM.BusinessLogic.TransactionAttribute
         public long CompanyId { get; set; }
         public int DisplayOrder { get; set; }
         public DateTime LastModDateTime { get; set; }
+        public bool? AttributeValueExist { get; set; }
     }
 }

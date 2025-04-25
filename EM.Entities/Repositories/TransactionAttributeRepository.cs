@@ -31,6 +31,7 @@ namespace EM.Entities.Repositories
         private const int TransactionAttributeLimitReached = 15;
         private const string TranAttributesExistInMapping = "The Grant Attribute cannot be deleted as it contains grant data: {0}";
         private const string TranAttributeDataTypeCantUpdate = "Can not change Data type as values exists.";
+        private const string TranAttributeDataTypeCantDelete = "Can not delete Data type as values exists.";
         private const string TranAttributeDataTypeCantUpdateClearList = "Can not change Data type. Please clear list of values to change Data type.";
 
         public TransactionAttributeRepository(IOracleContext dbContext) : base(dbContext)
@@ -110,7 +111,6 @@ namespace EM.Entities.Repositories
         {
             var transactionAttribute = await context.EMS_TRANSACTION_ATTRIBUTE
                 .AsNoTracking()
-                .AsExpandable()
                 .Where(a => a.Id == Id && a.CompanyId == companyId)
                 .Select(x => new TransactionAttributeResult
                 {
@@ -121,6 +121,7 @@ namespace EM.Entities.Repositories
                     DataTypeId = (TransactionAttributeDataType)x.TransactionAttributeDataTypeId,
                     DisplayOrder = x.DisplayOrder,
                     Disable = x.Disable.ToUpper().Equals("Y"),
+                    AttributeValueExist = x.EMS_TRANSACTION_ATTRIBUTE_OPTION_EXERCISES.Any() || x.EMS_TRANSACTION_ATTRIBUTE_RS_EVENTS.Any(),
                     LastModDateTime = x.LastModDateTime
                 })
                 .FirstOrDefaultAsync();
@@ -177,7 +178,7 @@ namespace EM.Entities.Repositories
         /// <inheritdoc cref="IGrantAttributeRepository.UpdateGrantAttributeAsync"/>
         [Trace]
         public async Task<ISaveResult> UpdateTransactionAttributeAsync(TransactionAttributeToUpdate tranAttributeToUpdate, long userId, long companyId)
-        
+
         {
             using (var transaction = context.BeginTransaction())
             {
@@ -203,58 +204,22 @@ namespace EM.Entities.Repositories
                 oldTransactionAttribute.Disable = tranAttributeToUpdate.Disable.ToDbString().ToUpper();
                 oldTransactionAttribute.LastModDateTime = DateTime.Now;
                 oldTransactionAttribute.LastModUserId = userId;
-                
 
-                //if (oldTransactionAttribute.TransactionAttributeDataTypeId != (byte)grantAttributeToUpdate.DataTypeId)
-                //{
-                //    var grantAttributeAwardMapping = oldTransactionAttribute.EMS_TRANSACTION_ATTRIBUTE_RS_AWARD.
-                //    Any(x => x.EMS_TRANSACTION_ATTRIBUTE.Disable.ToUpper().Equals("N"));
 
-                //    var grantAttributeOptionMapping = oldTransactionAttribute.EMS_TRANSACTION_ATTRIBUTE_OPTION_GRANT.
-                //        Any(x => x.EMS_TRANSACTION_ATTRIBUTE.Disable.ToUpper().Equals("N"));
+                if (oldTransactionAttribute.TransactionAttributeDataTypeId != (byte)tranAttributeToUpdate.DataTypeId)
+                {
+                    var tranAttributeExcerciseMapping = oldTransactionAttribute.EMS_TRANSACTION_ATTRIBUTE_OPTION_EXERCISES.
+                    Any(x => x.EMS_TRANSACTION_ATTRIBUTE.Disable.ToUpper().Equals("N"));
 
-                //    var grantAttributeListValuesMapping = oldTransactionAttribute.EMS_TRANSACTION_ATTRIBUTE_LIST_VALUE.
-                //    Any(x => x.EMS_TRANSACTION_ATTRIBUTE.Disable.ToUpper().Equals("N"));
+                    var tranAttributeRSEventnMapping = oldTransactionAttribute.EMS_TRANSACTION_ATTRIBUTE_RS_EVENTS.
+                        Any(x => x.EMS_TRANSACTION_ATTRIBUTE.Disable.ToUpper().Equals("N"));                  
 
-                //    if (grantAttributeAwardMapping || grantAttributeOptionMapping)
-                //        return ResultErrorFactory.GetErrorResult(TranAttributeDataTypeCantUpdate);
+                    if (tranAttributeExcerciseMapping || tranAttributeRSEventnMapping)
+                        return ResultErrorFactory.GetErrorResult(TranAttributeDataTypeCantUpdate);                   
 
-                //    if (grantAttributeListValuesMapping)
-                //        return ResultErrorFactory.GetErrorResult(TranAttributeDataTypeCantUpdateClearList);
+                    oldTransactionAttribute.TransactionAttributeDataTypeId = (byte)tranAttributeToUpdate.DataTypeId;
+                }
 
-                //    oldTransactionAttribute.GrantAttributeDataTypeId = (byte)grantAttributeToUpdate.DataTypeId;
-                //}
-
-                //foreach (var val in grantAttributeToUpdate.ListOfValues)
-                //{
-                //    if (val.Id == 0)
-                //    {
-                //        oldTransactionAttribute.EMS_TRANSACTION_ATTRIBUTE_LIST_VALUE.Add(new EMS_TRANSACTION_ATTRIBUTE_LIST_VALUE
-                //        { Value = val.Value, GrantAttributeId = oldTransactionAttribute.Id, LastModDateTime = DateTime.Now, LastModUserId = userId });
-                //    }
-                //    else
-                //    {
-                //        var updatedValue = oldTransactionAttribute.EMS_TRANSACTION_ATTRIBUTE_LIST_VALUE
-                //            .FirstOrDefault(y => y.Id == val.Id);
-
-                //        if (updatedValue != null)
-                //        {
-                //            updatedValue.Value = val.Value;
-                //            updatedValue.LastModDateTime = DateTime.Now;
-                //            updatedValue.LastModUserId = userId;
-                //        }
-                //    }
-                //}
-
-                //foreach (var val in grantAttributeToUpdate.DeletedListOfValues)
-                //{
-                //    context.EMS_TRANSACTION_ATTRIBUTE_LIST_VALUE.Remove(oldTransactionAttribute.EMS_TRANSACTION_ATTRIBUTE_LIST_VALUE.FirstOrDefault(x => x.Id == val.Id));
-                //}
-
-                //if (oldTransactionAttribute.EMS_TRANSACTION_ATTRIBUTE_LIST_VALUE.Count > TransactionAttributeLimitReached)
-                //{
-                //    return ResultErrorFactory.GetErrorResult(LimitReachedMessage);
-                //}
                 int recordsChanged = await context.SaveChangesAsync();
                 transaction.Commit();
 
@@ -272,35 +237,17 @@ namespace EM.Entities.Repositories
 
             if (data == null) return result;
 
-            //var grantAttributeAwardMappingIds = data.EMS_TRANSACTION_ATTRIBUTE_RS_AWARD
-            //                                    .Where(x => x.EMS_TRANSACTION_ATTRIBUTE.Disable.ToUpper().Equals("N"))
-            //                                    .Select(x => x.EMS_RS_AWARD.AWARDNUMBER).ToList();
+            var tranAttributeExecrciseMappingIds = data.EMS_TRANSACTION_ATTRIBUTE_OPTION_EXERCISES
+                                                .Where(x => x.EMS_TRANSACTION_ATTRIBUTE.Disable.ToUpper().Equals("N"))
+                                                .Select(x => x.Id).ToList();
 
-            //var grantAttributeOptionMappingIds = data.EMS_TRANSACTION_ATTRIBUTE_OPTION_GRANT
-            //                                     .Where(x => x.EMS_TRANSACTION_ATTRIBUTE.Disable.ToUpper().Equals("N"))
-            //                                     .Select(x => x.BS__EMS_OPTION_GRANT.GRANTNUMBER).ToList();
+            var tranAttributeRSEVentMappingIds = data.EMS_TRANSACTION_ATTRIBUTE_RS_EVENTS
+                                                 .Where(x => x.EMS_TRANSACTION_ATTRIBUTE.Disable.ToUpper().Equals("N"))
+                                                 .Select(x => x.Id).ToList();
 
-            var grantIdsArr = new List<string>();
-
-            //grantIdsArr.AddRange(grantAttributeAwardMappingIds);
-            //grantIdsArr.AddRange(grantAttributeOptionMappingIds);
-
-            string errorMessage = "";
-
-#pragma warning disable S2583 // Conditionally executed code should be reachable
-            //if (grantIdsArr.Count > 0)
-            //{
-            //    string idsPart = grantIdsArr.Count > 3
-            //        ? $"{grantIdsArr[0]}, {grantIdsArr[1]}, {grantIdsArr[2]}, ..."
-            //        : string.Join(", ", grantIdsArr);
-
-            //    errorMessage = string.Format(TranAttributesExistInMapping, idsPart);
-            //    return ResultErrorFactory.GetErrorResult(errorMessage);
-            //}
-#pragma warning restore S2583 // Conditionally executed code should be reachable
-
-            //update the display orders of the Grant Attributes listed after the attribute which is deleted,
-            //to keep the display orders consistent, as the display order is used in dragging functionality                        
+            if (tranAttributeExecrciseMappingIds.Count>0 || tranAttributeRSEVentMappingIds.Count>0)
+                return ResultErrorFactory.GetErrorResult(TranAttributeDataTypeCantDelete);
+                   
             await UpdateDisplayOrderOnDelete(companyId, data.DisplayOrder);
 
             context.EMS_TRANSACTION_ATTRIBUTE.Remove(data);
