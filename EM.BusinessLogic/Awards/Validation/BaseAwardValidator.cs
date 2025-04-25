@@ -44,6 +44,7 @@ namespace EM.BusinessLogic.Awards.Validation
             RuleFor(x => x.PlanProvisionOverride).SetValidator(new PlanProvisionOverrideValidator());
             RuleFor(x => x.ServicePeriodOverrides).Must(HaveUniqueServicePeriodOverrides).WithMessage(DuplicateOverride);
             RuleForEach(x => x.ServicePeriodOverrides).SetValidator(x => new ServicePeriodOverrideValidator(x.VestingSchedules.Last().VestingSegments, IsPerformanceHybridEnabled(x.CompanyId)));
+            RuleForEach(x => x.CustomExpensingDates).SetValidator(x => new CustomExpensingDatesValidator(x.VestingSchedules.Last().VestingSegments, x.SharesVested));
         }
 
         [Trace]

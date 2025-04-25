@@ -6223,7 +6223,7 @@ namespace EM.Entities.Repositories
                             DeleteCustomExpensingDates(id, companyId);
                         }
                         //add - custom expensing dates
-                        foreach (var ced in model.CustomExpensingDates)
+                        foreach (var ced in model.CustomExpensingDates.Where(c => c.CedId == 0))
                         {                            
                             CreateCustomExpensingDates(companyId, model.Id, ced);
                         }
@@ -12222,34 +12222,6 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private List<string> ValidateCustomExpensingDates(int companyId, List<CustomExpensingDates> ced)
-        {
-            var result = new List<string>();
-
-            var customExpensingDatesIds = ced
-                .Where(o => o.AwardId != null)
-                .Select(o => (decimal)o.AwardId)
-                .Distinct()
-                .ToList();
-
-            if (customExpensingDatesIds.Any())
-            {
-                var validCustomExpensingDatesIds = context.EMS_CUSTOM_EXPENSING_DATES
-                    .Where(x => x.COMPANYID == companyId && customExpensingDatesIds.Contains(x.AWARDID ?? 0))
-                    .Select(x => x.AWARDID)
-                    .ToList();
-
-                var areCustomExpensingDatesValid = validCustomExpensingDatesIds.Count == customExpensingDatesIds.Count;
-
-                // Add errors for each invalid PerformanceCycle ID
-                if (!areCustomExpensingDatesValid)
-                    result.Add(InvalidCustomExpensingDates);
-            }
-
-            return result;
-        }
-
-        [Trace]
         private List<int> GetCustomExpensingDatesIdsForDelete(int awardId, List<decimal> customExpensingDatesIds)
         {
             var customExpensingDatesIdsForDelete = context.EMS_CUSTOM_EXPENSING_DATES
@@ -12270,22 +12242,19 @@ namespace EM.Entities.Repositories
 
         [Trace]
         public void CreateCustomExpensingDates(int companyId, int awardId, CustomExpensingDates customExpensingDates)
-        {
-            if (customExpensingDates.CedId == 0)
-            {
-                var entity = new EMS_CUSTOM_EXPENSING_DATES();
+        {            
+            var entity = new EMS_CUSTOM_EXPENSING_DATES();
 
-                entity.AWARDID = awardId;
-                entity.COMPANYID = companyId;
-                entity.AMORTIZATIONSTARTDATE = customExpensingDates.AmortizationStartDate;
-                entity.AMORTIZATIONENDDATE = customExpensingDates.AmortizationEndDate;
-                entity.FAIRVALUEPERSHARE = customExpensingDates.FairValuePerShare;
-                entity.SHARESTOEXPENSE = customExpensingDates.SharesToExpense;
-                entity.EVF = customExpensingDates.Evf;
+            entity.AWARDID = awardId;
+            entity.COMPANYID = companyId;
+            entity.AMORTIZATIONSTARTDATE = customExpensingDates.AmortizationStartDate;
+            entity.AMORTIZATIONENDDATE = customExpensingDates.AmortizationEndDate;
+            entity.FAIRVALUEPERSHARE = customExpensingDates.FairValuePerShare;
+            entity.SHARESTOEXPENSE = customExpensingDates.SharesToExpense;
+            entity.EVF = customExpensingDates.Evf;
 
-                context.EMS_CUSTOM_EXPENSING_DATES.Add(entity);
-                context.SaveChanges();
-            }
+            context.EMS_CUSTOM_EXPENSING_DATES.Add(entity);
+            context.SaveChanges();
         }
     }
 }
