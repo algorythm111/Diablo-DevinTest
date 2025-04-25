@@ -205,6 +205,12 @@
             });
         };
 
+        public onGracePeriodUnitChange(): void {
+            if (!this.termRule?.gracePeriodUnit) {
+                this.termRule.gracePeriod = null;
+            }
+        }
+
         private isRowFilled = (row) => {
             if (!row.criteria) {
                 return false;

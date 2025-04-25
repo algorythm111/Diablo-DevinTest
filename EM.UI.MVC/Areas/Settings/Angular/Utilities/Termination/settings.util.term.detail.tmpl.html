@@ -50,15 +50,18 @@
                 <div class="col-sm-1" ng-if="ctrl.showGracePeriodFields">
                     <div class="form-group">
                         <label class="control-label" for="gracePeriod">Grace Period</label>
-                        <input class="form-control input-sm" element-modifier="inputValModifier" id="gracePeriod" type="number" min="0" ng-max="999999999" step="1"
-                               ng-model="ctrl.termRule.gracePeriod" integer />
+                        <input class="form-control input-sm" element-modifier="inputValModifier" id="gracePeriod" type="number" min="1" ng-max="999999999" step="1"
+                               ng-disabled="!ctrl.termRule.gracePeriodUnit" ng-model="ctrl.termRule.gracePeriod" integer />
                     </div>
                 </div>
                 <div class="col-sm-2" ng-if="ctrl.showGracePeriodFields">
                     <div class="form-group">
                         <label class="control-label" for="gracePeriodUnit">Grace Period Type</label>
                         <select class="form-control input-sm" id="gracePeriodUnit" element-modifier="inputValModifier"
-                                ng-model="ctrl.termRule.gracePeriodUnit" ng-required="ctrl.termRule.gracePeriod != null">
+                                ng-change="ctrl.onGracePeriodUnitChange()"
+                                ng-model="ctrl.termRule.gracePeriodUnit"
+                                ng-required="!!ctrl.termRule.gracePeriod">
+                            <option value="">No Grace</option>
                             <option value="D">Days</option>
                             <option value="M">Months</option>
                             <option value="Y">Years</option>

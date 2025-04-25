@@ -4,6 +4,7 @@ using EM.BusinessLogic.Common.Enums;
 using EM.BusinessLogic.Lookup;
 using EM.BusinessLogic.Termination;
 using EM.BusinessLogic.Termination.Validation;
+using FluentValidation;
 using Xunit;
 
 namespace EM.Tests.BusinessObjectTests.Terminations
@@ -12,34 +13,34 @@ namespace EM.Tests.BusinessObjectTests.Terminations
     {
         [Theory]
         [Trait("TestCategory", "UnitTest")]
+        [InlineData("A", 0, CommonDateType.Days)]
+        [InlineData("A", 0, CommonDateType.Months)]
+        [InlineData("A", 0, CommonDateType.Years)]
+        [InlineData("F", 0, CommonDateType.Days)]
+        [InlineData("F", 0, CommonDateType.Months)]
+        [InlineData("F", 0, CommonDateType.Years)]
         [InlineData("A", -1, CommonDateType.Days)]
         [InlineData("A", -1, CommonDateType.Months)]
         [InlineData("A", -1, CommonDateType.Years)]
         [InlineData("F", -1, CommonDateType.Days)]
         [InlineData("F", -1, CommonDateType.Months)]
         [InlineData("F", -1, CommonDateType.Years)]
-        [InlineData("A", null, CommonDateType.Days)]
-        [InlineData("A", null, CommonDateType.Months)]
-        [InlineData("A", null, CommonDateType.Years)]
-        [InlineData("F", null, CommonDateType.Days)]
-        [InlineData("F", null, CommonDateType.Months)]
-        [InlineData("F", null, CommonDateType.Years)]
         [InlineData("A", 1, CommonDateType.Quarters)]
         [InlineData("F", 1, CommonDateType.Quarters)]
-        [InlineData("D", null, CommonDateType.Days)]
-        [InlineData("X", 1, CommonDateType.Days)]
-        [InlineData("Y", 1, CommonDateType.Months)]
-        [InlineData("Z", 1, CommonDateType.Years)]
-        [InlineData("X", 1, null)]
-        [InlineData("Y", 1, null)]
-        [InlineData("Z", 1, null)]
-        [InlineData("7", null, null)]
+        [InlineData("C", null, CommonDateType.Days)]
+        [InlineData("5", null, CommonDateType.Days)]
+        [InlineData("6", null, CommonDateType.Days)]
+        [InlineData("7", null, CommonDateType.Days)]
+        [InlineData("L", null, CommonDateType.Days)]
+        [InlineData("9", null, CommonDateType.Days)]
+        [InlineData("0", null, CommonDateType.Days)]
+        [InlineData("V", null, CommonDateType.Days)]
         public void TerminationRuleValidatorShouldNotValidateInvalidObject(string termAction, 
             int? gracePeriod, CommonDateType? gracePeriodUnit)
         {
             // Arrange
             var validator = new TerminationRuleValidator();
-            var termRule = CreateTermRule(termAction, gracePeriod, gracePeriodUnit);
+            var termRule = CreateTermRule(termAction, gracePeriod, gracePeriodUnit, termAction.Equals("7"));
             
             // Act
             var result = validator.Validate(termRule);
@@ -51,28 +52,34 @@ namespace EM.Tests.BusinessObjectTests.Terminations
 
         [Theory]
         [Trait("TestCategory", "UnitTest")]
-        [InlineData("A", null, null)]
-        [InlineData("C", null, null)]
         [InlineData("F", null, null)]
-        [InlineData("5", null, null)]
-        [InlineData("F", 0, CommonDateType.Days)]
-        [InlineData("F", 0, CommonDateType.Months)]
-        [InlineData("F", 0, CommonDateType.Years)]
+        [InlineData("A", null, null)]
+        [InlineData("F", null, CommonDateType.Days)]
+        [InlineData("F", null, CommonDateType.Months)]
+        [InlineData("F", null, CommonDateType.Years)]
+        [InlineData("A", null, CommonDateType.Days)]
+        [InlineData("A", null, CommonDateType.Months)]
+        [InlineData("A", null, CommonDateType.Years)]
         [InlineData("F", 1, CommonDateType.Days)]
         [InlineData("F", 1, CommonDateType.Months)]
         [InlineData("F", 1, CommonDateType.Years)]
-        [InlineData("A", 0, CommonDateType.Days)]
-        [InlineData("A", 0, CommonDateType.Months)]
-        [InlineData("A", 0, CommonDateType.Years)]
         [InlineData("A", 1, CommonDateType.Days)]
         [InlineData("A", 1, CommonDateType.Months)]
         [InlineData("A", 1, CommonDateType.Years)]
+        [InlineData("C", null, null)]
+        [InlineData("5", null, null)]
+        [InlineData("6", null, null)]
+        [InlineData("7", null, null)]
+        [InlineData("L", null, null)]
+        [InlineData("9", null, null)]
+        [InlineData("0", null, null)]
+        [InlineData("V", null, null)]
         public void TerminationRuleValidatorShouldValidateValidObject(string termAction, 
             int? gracePeriod, CommonDateType? gracePeriodUnit)
         {
             // Arrange
             var validator = new TerminationRuleValidator();
-            var termRule = CreateTermRule(termAction, gracePeriod, gracePeriodUnit);
+            var termRule = CreateTermRule(termAction, gracePeriod, gracePeriodUnit, termAction.Equals("7"));
 
             // Act
             var result = validator.Validate(termRule);
@@ -83,8 +90,10 @@ namespace EM.Tests.BusinessObjectTests.Terminations
         }
 
         private TerminationRule CreateTermRule(string termAction, int? gracePeriod,
-            CommonDateType? gracePeriodUnit)
+            CommonDateType? gracePeriodUnit, bool includeValidProrationSettings = false)
         {
+            var prorationSettings = CreateProrationSettings(includeValidProrationSettings);
+
             var planParent = new LookupValueDomain
             {
                 Description = "test plan parent",
@@ -116,7 +125,7 @@ namespace EM.Tests.BusinessObjectTests.Terminations
                 Expression = "test-expression",
                 Id = 99,
                 IsValid = true,
-                ProrationSettings = null,
+                ProrationSettings = includeValidProrationSettings ? prorationSettings : null,
                 SortOrder = 1,
                 TerminationAction = termAction
             };
@@ -128,11 +137,45 @@ namespace EM.Tests.BusinessObjectTests.Terminations
                 GracePeriodUnit = gracePeriodUnit,
                 Id = 1,
                 Plans = new List<LookupValueDomain>(new [] { plan }),
-                ProrationSettings = null,
+                ProrationSettings = includeValidProrationSettings ? prorationSettings : null,
                 Qualifications = new List<Qualification>(new [] { qualification }),
                 TerminationAction = termAction,
                 TerminationReason = termReason
             };
         }
+
+        private ProrationSettings CreateProrationSettings(bool createAsValid = true)
+        {
+            var result = new ProrationSettings
+            {
+                ConstantProrationOf = 1.1m,
+                CreditForMonthOfServiceDay = 1,
+                CreditForPartialMonths = true,
+                DenominatorEndDate = null,
+                DenominatorEndDateType = null,
+                DenominatorRounding = null,
+                DenominatorStartDate = null,
+                DenominatorStartDateType = null,
+                Id = 999,
+                IncludeEndDateInProrationPeriod = false,
+                IsValid = createAsValid,
+                NumeratorEndDateType = null,
+                NumeratorStartDate = null,
+                NumeratorStartDateType = null,
+                Ratio = createAsValid ? "Constant" : string.Empty,
+                TermRuleId = 99,
+                TranchesToProrate = "test TranchesToProrate",
+                UseMinimumRequiredServicePeriod = false,
+                VestingOnProratedShares = "test VestingOnProratedShares"
+            };
+
+            if (createAsValid)
+            {
+                new ProrationSettingsValidator().ValidateAndThrow(result);
+            }
+
+            return result;
+        }
+
     }
 }
