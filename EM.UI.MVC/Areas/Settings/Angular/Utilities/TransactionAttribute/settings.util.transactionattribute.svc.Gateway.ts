@@ -31,6 +31,15 @@ namespace settings.utilities {
             const isAttributeUsedInLogiPromise = this.gatewaySvc.createResourceWithParams(this.LogiReportUrl + "/checkAttributeExist", { attributeName: attributeName });
             return isAttributeUsedInLogiPromise.query().$promise;
         }
+
+        updateTransactionAttribute(transactionAttribute) {
+            const updateTranAttributePromise = this.gatewaySvc.createResourceWithParams(this.transactionAttributeUrl + "/:id");
+            return updateTranAttributePromise.update(transactionAttribute).$promise;
+        }
+        deleteTransactionAttribute = function (transactionAttributeId) {
+            const deleteTranAttributePromise = this.gatewaySvc.createResourceWithParams(this.transactionAttributeUrl, { id: transactionAttributeId });
+            return deleteTranAttributePromise.delete().$promise;
+        }
     }
     angular.module('settings.util')
         .service('transactionAttributeGatewaySvc', TransactionAttributeGatewayService);

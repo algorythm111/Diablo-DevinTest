@@ -11,7 +11,7 @@ namespace settings.utilities {
         isCreatingNew: boolean = false;
         lstDataType: ITransactionAttributeDataType[] = [];
         validationContext: any = {};
-        isAttributeUsedInLogi: boolean = false;
+        isAttributeValueExists: boolean = false;
         actionList: Readonly<uic.types.ICallbackAction[]> = [
             {
                 displayName: "Save",
@@ -26,6 +26,13 @@ namespace settings.utilities {
             {
                 displayName: "Exit Without Saving",
                 action: () => this.exitWithoutSaving()
+            },
+            {
+                displayName: "Delete",
+                action: () => this.deleteTransactionAttribute(),
+                safeForReadOnly: false,      
+                hide: () => this.isCreatingNew,
+                disabled: () => this.isAttributeValueExists                
             }
         ];
         transactionAttributeUpdate: ITransactionAttributeUpdate;
@@ -103,17 +110,9 @@ namespace settings.utilities {
             getTransactionAttributePromise.then(result => {
                 this.transactionAttribute = result;
                 this.previousDataTypeId = result.dataTypeId;
-
+                this.isAttributeValueExists = result.attributeValueExist;
                 //verify if the attribute is used in the logi
-                if (!this.transactionAttribute.disable) {
-                    this.transactionAttributeSvc.isAttributeUsedInLogi(this.transactionAttribute.name)
-                        .then((resource: any) => {
-                            if (resource)
-                                this.isAttributeUsedInLogi = resource.isAttributeInLogi;
-                        });
-                } else {
-                    this.isAttributeUsedInLogi = false;
-                }
+              
             });
             getTransactionAttributePromise.catch((err) => {
                 this.uiAlertsService.danger(err);
@@ -133,8 +132,25 @@ namespace settings.utilities {
         private isValid = () => {
             return this.validationContext.transactionAttributeDetailForm
         };
-
-
+        private delete() {
+            this.$confirm({ text: `Delete Transaction Attribute : ${this.transactionAttribute.name} ?`, ok: 'Yes', cancel: 'No' }, { size: 'sm' }).then(() => {
+                this.uiAlertsService.clearAlerts();
+                this.uiAlertsService.createSavingAlert();
+                const deletePromise = this.transactionAttributeSvc.deleteTransactionAttribute(this.transactionAttributeId);
+                deletePromise.then((result) => {
+                    if (result.successful) {
+                        this.uiAlertsService.success(`Transaction Attribute deleted: ${this.transactionAttribute.name}`);
+                        this.$state.go("TransactionAttribute", {}, { reload: true });
+                    }
+                }).catch((err) => {
+                    this.uiAlertsService.clearAlerts();
+                    this.uiAlertsService.createErrorAlert(err);
+                });
+            });
+        }
+        deleteTransactionAttribute = () => {
+            this.delete();
+        }
         changeDatatype = () => {
             this.previousDataTypeId = this.transactionAttribute.dataTypeId;
         }
@@ -189,7 +205,7 @@ namespace settings.utilities {
                     name: this.transactionAttribute.name,
                     dataTypeId: this.transactionAttribute.dataTypeId,
                 };
-                //savePromise = this.transactionAttributeSvc.updateTransactionAttribute(this.transactionAttributeUpdate);
+                savePromise = this.transactionAttributeSvc.updateransactionAttribute(this.transactionAttributeUpdate);
             }
             return savePromise;
         }

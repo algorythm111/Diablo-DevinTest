@@ -1,9 +1,11 @@
 ﻿using Datadog.Trace.Annotations;
 using EM.BusinessLogic.DomainServices;
+using EM.BusinessLogic.GrantAttribute;
 using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.TransactionAttribute;
 using EM.DTO.TransactionAttribute.Enums;
+using EM.Entities.GrantAttribute;
 using EM.Entities.Results;
 using EM.Entities.TransactionAttribute;
 using EM.Utilities.Extensions;
@@ -27,6 +29,10 @@ namespace EM.Entities.Repositories
         private const string NameAlreadyExists = "Transaction Attribute name already exists.";
         private const string LimitReachedMessage = "Only 15 transaction attributes can be defined.";
         private const int TransactionAttributeLimitReached = 15;
+        private const string TranAttributesExistInMapping = "The Grant Attribute cannot be deleted as it contains grant data: {0}";
+        private const string TranAttributeDataTypeCantUpdate = "Can not change Data type as values exists.";
+        private const string TranAttributeDataTypeCantDelete = "Can not delete Data type as values exists.";
+        private const string TranAttributeDataTypeCantUpdateClearList = "Can not change Data type. Please clear list of values to change Data type.";
 
         public TransactionAttributeRepository(IOracleContext dbContext) : base(dbContext)
         {
@@ -105,7 +111,6 @@ namespace EM.Entities.Repositories
         {
             var transactionAttribute = await context.EMS_TRANSACTION_ATTRIBUTE
                 .AsNoTracking()
-                .AsExpandable()
                 .Where(a => a.Id == Id && a.CompanyId == companyId)
                 .Select(x => new TransactionAttributeResult
                 {
@@ -116,6 +121,7 @@ namespace EM.Entities.Repositories
                     DataTypeId = (TransactionAttributeDataType)x.TransactionAttributeDataTypeId,
                     DisplayOrder = x.DisplayOrder,
                     Disable = x.Disable.ToUpper().Equals("Y"),
+                    AttributeValueExist = x.EMS_TRANSACTION_ATTRIBUTE_OPTION_EXERCISES.Any() || x.EMS_TRANSACTION_ATTRIBUTE_RS_EVENTS.Any(),
                     LastModDateTime = x.LastModDateTime
                 })
                 .FirstOrDefaultAsync();
@@ -166,6 +172,87 @@ namespace EM.Entities.Repositories
                 transactionAttributeOrder.LastModUserId = userId;
             }
             int recordsChanged = await context.SaveChangesAsync(ct);
+            return new SaveResult(recordsChanged);
+        }
+
+        /// <inheritdoc cref="IGrantAttributeRepository.UpdateGrantAttributeAsync"/>
+        [Trace]
+        public async Task<ISaveResult> UpdateTransactionAttributeAsync(TransactionAttributeToUpdate tranAttributeToUpdate, long userId, long companyId)
+
+        {
+            using (var transaction = context.BeginTransaction())
+            {
+                var oldTransactionAttribute = await context.EMS_TRANSACTION_ATTRIBUTE
+               .FirstOrDefaultAsync(a => a.Id == tranAttributeToUpdate.Id && a.CompanyId == companyId);
+
+                if (oldTransactionAttribute is null)
+                    return ResultErrorFactory.GetErrorResult(InvalidTransactionAttributeDefinition);
+
+                //Validating if grant attribute name already exists.
+                oldTransactionAttribute.AttributeName = oldTransactionAttribute.AttributeName.Trim();//Trimming name to maintain uniqueness.
+                var isAttributeExists = await GetTransactionAttributesByCompanyId(companyId).AsExpandable()
+                    .AnyAsync(a => a.Id != tranAttributeToUpdate.Id
+                        && a.AttributeName.ToUpper().Equals(tranAttributeToUpdate.Name.ToUpper()));
+
+                if (isAttributeExists)
+                    return ResultErrorFactory.GetErrorResult(NameAlreadyExists);
+
+                var result = new SaveResult();
+
+                oldTransactionAttribute.AttributeName = tranAttributeToUpdate.Name;
+                oldTransactionAttribute.Description = tranAttributeToUpdate.Description;
+                oldTransactionAttribute.Disable = tranAttributeToUpdate.Disable.ToDbString().ToUpper();
+                oldTransactionAttribute.LastModDateTime = DateTime.Now;
+                oldTransactionAttribute.LastModUserId = userId;
+
+
+                if (oldTransactionAttribute.TransactionAttributeDataTypeId != (byte)tranAttributeToUpdate.DataTypeId)
+                {
+                    var tranAttributeExcerciseMapping = oldTransactionAttribute.EMS_TRANSACTION_ATTRIBUTE_OPTION_EXERCISES.
+                    Any(x => x.EMS_TRANSACTION_ATTRIBUTE.Disable.ToUpper().Equals("N"));
+
+                    var tranAttributeRSEventnMapping = oldTransactionAttribute.EMS_TRANSACTION_ATTRIBUTE_RS_EVENTS.
+                        Any(x => x.EMS_TRANSACTION_ATTRIBUTE.Disable.ToUpper().Equals("N"));                  
+
+                    if (tranAttributeExcerciseMapping || tranAttributeRSEventnMapping)
+                        return ResultErrorFactory.GetErrorResult(TranAttributeDataTypeCantUpdate);                   
+
+                    oldTransactionAttribute.TransactionAttributeDataTypeId = (byte)tranAttributeToUpdate.DataTypeId;
+                }
+
+                int recordsChanged = await context.SaveChangesAsync();
+                transaction.Commit();
+
+                return new SaveResult(recordsChanged);
+            }
+        }
+        /// <inheritdoc cref="IGrantAttributeRepository.DeleteGrantAttributeAsync"/>
+        [Trace]
+        public async Task<ISaveResult> DeleteTransactionAttributeAsync(decimal Id, long companyId)
+        {
+            var result = new SaveResult();
+
+            var data = await context.EMS_TRANSACTION_ATTRIBUTE.AsExpandable()
+                   .FirstOrDefaultAsync(x => x.Id == Id && x.CompanyId == companyId);
+
+            if (data == null) return result;
+
+            var tranAttributeExecrciseMappingIds = data.EMS_TRANSACTION_ATTRIBUTE_OPTION_EXERCISES
+                                                .Where(x => x.EMS_TRANSACTION_ATTRIBUTE.Disable.ToUpper().Equals("N"))
+                                                .Select(x => x.Id).ToList();
+
+            var tranAttributeRSEVentMappingIds = data.EMS_TRANSACTION_ATTRIBUTE_RS_EVENTS
+                                                 .Where(x => x.EMS_TRANSACTION_ATTRIBUTE.Disable.ToUpper().Equals("N"))
+                                                 .Select(x => x.Id).ToList();
+
+            if (tranAttributeExecrciseMappingIds.Count>0 || tranAttributeRSEVentMappingIds.Count>0)
+                return ResultErrorFactory.GetErrorResult(TranAttributeDataTypeCantDelete);
+                   
+            await UpdateDisplayOrderOnDelete(companyId, data.DisplayOrder);
+
+            context.EMS_TRANSACTION_ATTRIBUTE.Remove(data);
+            int recordsChanged = await context.SaveChangesAsync();
+
             return new SaveResult(recordsChanged);
         }
     }

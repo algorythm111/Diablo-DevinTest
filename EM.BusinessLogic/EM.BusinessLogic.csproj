@@ -578,6 +578,7 @@
     <Compile Include="TransactionAttribute\TransactionAttributeMapping.cs" />
     <Compile Include="TransactionAttribute\TransactionAttributeResult.cs" />
     <Compile Include="TransactionAttribute\TransactionAttributeToCreate.cs" />
+    <Compile Include="TransactionAttribute\TransactionAttributeToUpdate.cs" />
     <Compile Include="TransactionAttribute\Validation\TransactionAttributeCreateValidator.cs" />
     <Compile Include="TransactionAttribute\Validation\TransactionAttributeValidator.cs" />
     <Compile Include="Transactions\ChildTransferDetails.cs" />

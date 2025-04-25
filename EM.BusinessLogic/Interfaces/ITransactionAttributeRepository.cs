@@ -1,4 +1,5 @@
-﻿using EM.BusinessLogic.Interfaces.Results;
+﻿using EM.BusinessLogic.GrantAttribute;
+using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.TransactionAttribute;
 using System.Collections.Generic;
 using System.Threading;
@@ -44,5 +45,9 @@ namespace EM.BusinessLogic.Interfaces
         /// <param name="ct"></param>
         /// <returns></returns>
         Task<ISaveResult> UpdateAttributeDisplayOrderAsync(IList<TransactionAttributeDisplayOrderToUpdate> newTransactionAttributeDisplayOrders, long companyId, long userId, CancellationToken ct);
+
+        Task<ISaveResult> UpdateTransactionAttributeAsync(TransactionAttributeToUpdate grantAttributeToUpdate, long userId, long companyId);
+
+        Task<ISaveResult> DeleteTransactionAttributeAsync(decimal Id, long companyId);
     }
 }

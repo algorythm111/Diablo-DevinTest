@@ -45,5 +45,25 @@ namespace EM.BusinessLogic.Interfaces
         /// <returns></returns>
         Task<ISaveResult> UpdateAttributeDisplayOrderAsync(IList<TransactionAttributeDisplayOrderToUpdate> newTransactionAttributeDisplayOrders, long companyId, long userId, CancellationToken ct);
 
+        /// <summary>
+        /// Update Transaction Attribute
+        /// </summary>
+        /// <param name="newTransactionAttributeDisplayOrders"></param>
+        /// <param name="companyId"></param>
+        /// <param name="userId"></param>
+        /// <param name="ct"></param>
+        /// <returns></returns>
+        Task<ISaveResult> UpdateGrantAttributeAsync(TransactionAttributeToUpdate updateTransactionAttribute, long companyId, long userId);
+
+             /// <summary>
+             /// Update Transaction Attribute
+             /// </summary>
+             /// <param name="newTransactionAttributeDisplayOrders"></param>
+             /// <param name="companyId"></param>
+             /// <param name="userId"></param>
+             /// <param name="ct"></param>
+             /// <returns></returns
+        Task<ISaveResult> DeleteTransactionAttributeAsync(decimal Id, int companyId);
+
     }
 }

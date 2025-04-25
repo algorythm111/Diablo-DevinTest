@@ -769,6 +769,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromTransactionAttributeCreateDtoProfile());
                 config.AddProfile(new FromTransactionAttributeDisplayOrderUpdateDtoProfile());
                 config.AddProfile(new FromTransactionAttributeMappingDtoProfile());
+                config.AddProfile(new FromTransactionAttributeUpdateDtoProfile());
 
 
                 // analytics
