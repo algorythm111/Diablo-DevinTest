@@ -20,6 +20,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         EnhancedAccountingAccessibleMenus = 14,
         EnhancedTerminationAccessibleMenus = 15,
         FungibleSharePoolActivityTrackingAccessibleMenus = 16,
+        EnhancedTerminationLookupTable = 17,
     }
 
     public interface IFeatureFilterRepository
