@@ -83,7 +83,14 @@ namespace EM.Entities.Repositories
                 var entity = context.EMS_TRANSACTION_ATTRIBUTE_OPTION_EXERCISES
                     .Where(x => x.ExerciseId == ta.TransactionId && x.TransactionAttributeId == ta.Id)
                     .FirstOrDefault();
-                if (entity == null)
+
+                if (entity != null && string.IsNullOrWhiteSpace(ta.Value))
+                {                     
+                    context.EMS_TRANSACTION_ATTRIBUTE_OPTION_EXERCISES.Remove(entity);
+                    continue;
+                }
+
+                if (entity == null && !string.IsNullOrWhiteSpace(ta.Value))
                 {
                     entity = new EMS_TRANSACTION_ATTRIBUTE_OPTION_EXERCISE
                     {
@@ -94,10 +101,13 @@ namespace EM.Entities.Repositories
                     context.EMS_TRANSACTION_ATTRIBUTE_OPTION_EXERCISES.Add(entity);
                 }
 
-                entity.Source = "USER";
-                entity.TransactionAttributeValue = ta.Value;
-                entity.LastModDateTime = DateTime.Now;
-                entity.LastModUserId = userId;
+                if (entity != null)
+                {
+                    entity.Source = "USER";
+                    entity.TransactionAttributeValue = ta.Value;
+                    entity.LastModDateTime = DateTime.Now;
+                    entity.LastModUserId = userId;
+                }
            }
 
            context.SaveChanges();
@@ -110,7 +120,14 @@ namespace EM.Entities.Repositories
                 var entity = context.EMS_TRANSACTION_ATTRIBUTE_RS_EVENTS
                     .Where(x => x.RsTaxableEventId == ta.TransactionId && x.TransactionAttributeId == ta.Id)
                     .FirstOrDefault();
-                if (entity == null)
+                
+                if(entity != null && string.IsNullOrWhiteSpace(ta.Value))
+                {
+                    context.EMS_TRANSACTION_ATTRIBUTE_RS_EVENTS.Remove(entity);
+                    continue;
+                }
+
+                if (entity == null && !string.IsNullOrWhiteSpace(ta.Value))
                 {
                     entity = new EMS_TRANSACTION_ATTRIBUTE_RS_EVENT
                     {
@@ -121,10 +138,13 @@ namespace EM.Entities.Repositories
                     context.EMS_TRANSACTION_ATTRIBUTE_RS_EVENTS.Add(entity);
                 }
 
-                entity.Source = "USER";
-                entity.TransactionAttributeValue = ta.Value;
-                entity.LastModDateTime = DateTime.Now;
-                entity.LastModUserId = userId;
+                if (entity != null)
+                {
+                    entity.Source = "USER";
+                    entity.TransactionAttributeValue = ta.Value;
+                    entity.LastModDateTime = DateTime.Now;
+                    entity.LastModUserId = userId;
+                }
             }
 
             context.SaveChanges();
