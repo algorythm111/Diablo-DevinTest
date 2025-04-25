@@ -37,7 +37,6 @@
 
         static readonly $inject = [
             "$timeout",
-            "$scope",
             "$confirm",
             "$localStorage",
             "$state",
@@ -51,8 +50,7 @@
         ];
 
         constructor(
-            private readonly $timeout,
-            private readonly $scope,
+            private readonly $timeout: ng.ITimeoutService,
             private readonly $confirm: IConfirmFactory,
             private readonly $localStorage: LocalStorageService,
             private readonly $state: ng.ui.IStateService,
@@ -173,7 +171,7 @@
                 }
 
                 const valid = row.fromDate <= row.toDate;
-                const field = this.$scope.ctrl.termRuleDetailsForm[`toDate_${i}_${j}`];
+                const field = this.termRuleDetailsForm[`toDate_${i}_${j}`];
                 field.$setValidity("invalidRangeDate", valid);
             });
         };
@@ -203,6 +201,14 @@
                 }
                 this.termRuleDetailsForm.$setDirty();
             });
+        };
+
+        public onTerminationActionChange = (qualification?: Qualification) => {
+            if (!qualification && this.termRule.terminationAction !== '7') {
+                this.validateProrationSettings();
+            } else if (qualification && qualification.terminationAction !== '7') {
+                this.validateProrationSettings(qualification);
+            }
         };
 
         public onGracePeriodUnitChange(): void {
@@ -240,14 +246,8 @@
         private saveChanges = (exitAfterSave = false) => {
             this.uiAlertsService.clearAlerts();
 
-            this.termRuleDetailsForm['elseAction'].$setValidity("prorationSettings",
-                !!this.termRule.prorationSettings || this.termRule.terminationAction !== '7');
-
-            for (let i = 0; i < this.termRule.qualifications.length; i++) {
-                const q = this.termRule.qualifications[i];
-                this.termRuleDetailsForm[`qualificationAction__${i}`].$setValidity("prorationSettings",
-                    !!q.prorationSettings || q.terminationAction !== '7');
-            }
+            this.validateProrationSettings();
+            this.termRule.qualifications.forEach(q => this.validateProrationSettings(q));
 
             if (this.termRuleDetailsForm.$invalid) {
                 this.validationService.setFormDirty(this.termRuleDetailsForm);
@@ -335,6 +335,17 @@
         private exit = () => {
             this.uiAlertsService.clearAlerts();
             this.$state.go("Termination", {}, { reload: true });
+        };
+
+        public validateProrationSettings = (qualification?: Qualification) => {
+            if (qualification) {
+                const i = this.termRule.qualifications.indexOf(qualification);
+                this.termRuleDetailsForm[`qualificationAction__${i}`].$setValidity("prorationSettings",
+                    !!qualification.prorationSettings || qualification.terminationAction !== '7');
+            } else {
+                this.termRuleDetailsForm['elseAction'].$setValidity("prorationSettings",
+                    !!this.termRule.prorationSettings || this.termRule.terminationAction !== '7');
+            }
         };
     }
 
