@@ -591,8 +591,16 @@
                     //if (angular.isDate(vm.transactionSvc.rsEvent.eventDate)) {
                     //    vm.transactionSvc.rsEvent.eventDate = vm.transactionSvc.rsEvent.eventDate.toLocaleDateString();
                     //}
+                    if (vm.transactionSvc.rseventTransactionAttributeForm.$invalid) {
+                        uiAlertsService.clearAlerts();
+                        alert.type = "danger";
+                        alert.message = "There are invalid fields required for save. See the tabs and fields indicated below.";
+                        uiAlertsService.addNewAlert(alert);
+                        vm.transactionSvc.isInitialized.initialized = true;
+                        return null;
+                    }
                     vm.transactionSvc.rsEvent.transactionAttributes = vm.transactionSvc.rsEvent.transactionAttributes.filter(t => t.isDirty).map(t => {
-                        if (t.dataTypeId == 1) {
+                        if (t.dataTypeId == 1 && t.value) {
                             t.value = new Date(t.value).toLocaleDateString('en-US');
                         }
                         t.transactionId = vm.transactionSvc.rsEvent.id;
@@ -612,8 +620,16 @@
                     return null;
                 }
                 vm.transactionSvc.sourceEvent = "OptionExercise";
+                if (vm.transactionSvc.exerciseTransactionAttributeForm.$invalid) {
+                    uiAlertsService.clearAlerts();
+                    alert.type = "danger";
+                    alert.message = "There are invalid fields required for save. See the tabs and fields indicated below.";
+                    uiAlertsService.addNewAlert(alert);
+                    vm.transactionSvc.isInitialized.initialized = true;
+                    return null;
+                }
                 vm.transactionSvc.exercise.transaction.transactionAttributes = vm.transactionSvc.exercise.transaction.transactionAttributes.filter(t => t.isDirty).map(t => {
-                    if (t.dataTypeId == 1) {
+                    if (t.dataTypeId == 1 && t.value) {
                         t.value = new Date(t.value).toLocaleDateString('en-US');
                     }
                     t.transactionId = vm.transactionSvc.exercise.transaction.id;
