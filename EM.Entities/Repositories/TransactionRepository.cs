@@ -3633,6 +3633,7 @@ namespace EM.Entities.Repositories
                 x.RESIDUALCASHPAID,
                 x.RSAWARDID,
                 x.SHARESWITHHELDFORTAXES,
+                x.SHARESWITHHELDFORTAXESAPPLIED,
                 x.SHARESWHFMV,
                 eqhId = x.EMS_RS_AWARD.EQUITYHOLDERID,
                 Equityholder = new
@@ -3693,6 +3694,7 @@ namespace EM.Entities.Repositories
                 evt.FeesAndCommissions = entity.BROKERFEES ?? 0;
                 evt.CashDistributed = entity.RESIDUALCASHPAID ?? 0;
                 evt.SharesWithheldForTaxes = entity.SHARESWITHHELDFORTAXES ?? 0;
+                evt.SharesWithheldForTaxesApplied = entity.SHARESWITHHELDFORTAXESAPPLIED ?? entity.SHARESWITHHELDFORTAXES ?? 0;
                 evt.SharesWithheldFmvOverride = entity.SHARESWHFMV ?? 0;
                 evt.CashDEUDistributions = GetCashDEUDistributions(evt.AwardId, evt.EventDate);
                 evt.EquityHolder.Id = evt.EquityholderId;
