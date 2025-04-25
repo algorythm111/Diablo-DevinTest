@@ -1,7 +1,10 @@
-﻿using EM.DTO.Logi;
+﻿using EM.BusinessLogic.Interfaces.Logi;
+using EM.BusinessLogic.Services.Logi;
+using EM.DTO.Logi;
 using EM.DTO.Logi.Datasource;
 using EM.DTO.Logi.Enums;
 using EM.LogiServices.Datasource.Interfaces;
+using EM.LogiServices.Project.Interfaces;
 using EM.Tests.Fixtures;
 using NSubstitute;
 using System;
@@ -17,10 +20,12 @@ namespace EM.Tests.LogiServiceTests
     {
         private const string sourceId = "66c5c6b4f65ed107d1202b79";
         private readonly ILogiApiDatasourceService _logiAPIDatasourceService;
+        private readonly ILogiApiFileService _logiAPIFileService;
         public LogiDatasourceServiceTest()
         {
             AutomapperFixture.Initialize();
             _logiAPIDatasourceService = Substitute.For<ILogiApiDatasourceService>();
+            _logiAPIFileService = Substitute.For<ILogiApiFileService>();
         }
 
         [Fact]
@@ -171,7 +176,7 @@ namespace EM.Tests.LogiServiceTests
             var grpId = Guid.NewGuid().ToString();
             var dto = new LogiColumnFilterDto
             {
-                
+
                 Name = "Test1",
                 Sids = new List<Sid>
                 {
@@ -261,5 +266,117 @@ namespace EM.Tests.LogiServiceTests
             Assert.NotNull(result.Result);
             Assert.Equal(grpId, result.Result.Id);
         }
+
+        [Fact]
+        public async Task RefreshAttributeCubeAndSource_ShouldReturnSuccessResponse()
+        {
+            // Arrange
+            var attributeName = "TestAttribute";
+            var isAdded = true;
+            var isParticipantAttribute = true;
+
+            var logiAPIDatasourceService = Substitute.For<ILogiApiDatasourceService>();
+
+            var logiAccountService = Substitute.For<ILogiAccountService>();
+
+            var logiDatasourceService = new LogiDatasourceService(logiAPIDatasourceService, _logiAPIFileService, logiAccountService);
+            var logiAccountServiceResponse = new LogiProjectDataDto
+
+            {
+                Id = Guid.NewGuid(),
+                Name = "Test Project"
+            };
+            logiAccountService.GetDefaultProject().Returns(logiAccountServiceResponse);
+
+            var getAllDataCubesResponse = new LogiAPIResponseDTO<List<LogiDataCubeInfoDataDTO>>
+            {
+                IsSuccess = true,
+                Result = new List<LogiDataCubeInfoDataDTO>
+            {
+                new LogiDataCubeInfoDataDTO
+                {
+                    Id = Guid.NewGuid(),
+                    Name = "Participant Attribute",
+
+                }
+            }
+            };
+            logiAPIDatasourceService.GetAllDataCubes(Arg.Any<Guid>()).Returns(getAllDataCubesResponse);
+
+            var getAllDataSourcesResponse = new LogiAPIResponseDTO<LogiInventoryResponseDTO>
+            {
+                IsSuccess = true,
+                Result = new LogiInventoryResponseDTO
+                {
+                    Content = new List<Content>
+                {
+                    new Content
+                    {
+                        Name= "Participant Attributes",
+                    }
+                }
+                }
+            };
+            logiAPIDatasourceService.GetAllDataSources().Returns(getAllDataSourcesResponse);
+
+            var getDataCubeResponse = new LogiAPIResponseDTO<LogiDataCubeDataDTO>
+            {
+                IsSuccess = true,
+                Result = new LogiDataCubeDataDTO
+                {
+                    Id = Guid.NewGuid(),
+                    Name = "Participant Attribute",
+                    Process = new LogiDataCubeProcessDTO
+                    {
+                        Transforms = new List<LogiDataCubeTransformDTO>
+                    {
+                        new LogiDataCubeTransformDTO
+                        {
+                            ComponentName = "Stored Procedure",
+                            Id = Guid.NewGuid()
+                        }
+                    }
+                    }
+                }
+            };
+            logiAPIDatasourceService.GetDataCube(Arg.Any<Guid>()).Returns(getDataCubeResponse);
+            var checkoutResponse = new LogiAPIResponseDTO<LogiCheckOutResultDataDTO>
+            {
+                IsSuccess = true,
+                Result = new LogiCheckOutResultDataDTO() { Details = new List<CheckOutFailureDetailData>(), Success = true },
+            };
+            _logiAPIFileService.CheckOutFile(Arg.Any<Guid>()).Returns(checkoutResponse);
+            var checkInResponse = new LogiAPIResponseDTO<LogiCheckOutResultDataDTO>
+            {
+                IsSuccess = true,
+                Result = new LogiCheckOutResultDataDTO() { Details = new List<CheckOutFailureDetailData>(), Success = true },
+            };
+            _logiAPIFileService.CheckInFile(Arg.Any<Guid>()).Returns(checkoutResponse);
+
+            var refreshTransformResponse = new LogiAPIResponseDTO<LogiCheckOutResultDataDTO>
+            {
+                IsSuccess = true,
+                Result = new LogiCheckOutResultDataDTO() { Details = new List<CheckOutFailureDetailData>(), Success = true },
+            };
+            logiAPIDatasourceService.RefreshTransform(Arg.Any<Guid>(), Arg.Any<Guid>()).Returns(refreshTransformResponse);
+
+            var getDataSourceResponse = new LogiAPIResponseDTO<LogiDatasourceResponseDTO>
+            {
+                IsSuccess = true,
+                Result = new LogiDatasourceResponseDTO() { Id = "123", Name = "Participant Attributes", Storage = new LogiDatasourceResponseStorageDTO() { DataEntities = new List<LogiDatasourceResponseDataEntityDTO>() { new LogiDatasourceResponseDataEntityDTO() { Id = "123", Name = "xyz", NativeFields = new List<LogiDatasourceResponseNativeFieldDTO>() { new LogiDatasourceResponseNativeFieldDTO { FieldName = "abc", OriginalFieldName = "ABC" } } } } } }
+            };
+            logiAPIDatasourceService.GetDataSource(Arg.Any<string>()).Returns(getDataSourceResponse);
+
+            logiAPIDatasourceService.UpdateDataSource(Arg.Any<LogiDatasourceResponseDTO>(), Arg.Any<string>()).Returns(getDataSourceResponse);
+
+            // Act
+            var result = await logiDatasourceService.RefreshAttributeCubeAndSource(attributeName, isAdded, isParticipantAttribute);
+
+            // Assert
+            Assert.NotNull(result);
+            Assert.True(result.IsSuccess);
+            Assert.True(result.Result);
+        }
+
     }
 }

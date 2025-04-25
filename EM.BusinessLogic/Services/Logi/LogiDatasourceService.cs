@@ -3,17 +3,25 @@ using EM.DTO.Logi;
 using EM.DTO.Logi.Datasource;
 using EM.DTO.Logi.Enums;
 using EM.LogiServices.Datasource.Interfaces;
+using EM.LogiServices.Project.Interfaces;
+using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.Services.Logi
 {
     public class LogiDatasourceService : ILogiDatasourceService
     {
+        private static readonly Serilog.ILogger log = Serilog.Log.ForContext<LogiAccountService>();
         private readonly ILogiApiDatasourceService _logiAPIDatasourceService;
+        private readonly ILogiApiFileService _logiAPIFileService;
+        private readonly ILogiAccountService _logiAccountService;
 
-        public LogiDatasourceService(ILogiApiDatasourceService logiAPIDatasourceService)
+        public LogiDatasourceService(ILogiApiDatasourceService logiAPIDatasourceService, ILogiApiFileService logiAPIFileService, ILogiAccountService logiAccountService)
         {
-            this._logiAPIDatasourceService = logiAPIDatasourceService;  
+            this._logiAPIDatasourceService = logiAPIDatasourceService;
+            this._logiAPIFileService = logiAPIFileService;
+            _logiAccountService = logiAccountService;
         }
 
         /// <summary>
@@ -76,6 +84,140 @@ namespace EM.BusinessLogic.Services.Logi
         public async Task<LogiAPIResponseDTO<LogiColumnFilterDto>> SaveDatasourceSecurityColumnFilters(string sourceId, LogiColumnFilterDto request)
         {
             return await _logiAPIDatasourceService.SaveDatasourceSecurityColumnFilters(sourceId, request);
+        }
+
+        /// <summary>
+        /// Refresh Grant/Participant Attribute Data Cube
+        /// </summary>
+        /// <param name="attributeName"></param>
+        /// <param name="isAdded"></param>
+        /// <param name="isParticipantAttribute"></param>
+        /// <returns></returns>
+        public async Task<LogiAPIResponseDTO<bool>> RefreshAttributeCubeAndSource(string attributeName, bool isAdded, bool isParticipantAttribute)
+        {
+            //For Managed 
+            var managedResponse = await RefreshManagedCube(isParticipantAttribute);
+            //For VDD
+            var vddResponse = await RefreshVDDCube(attributeName, isAdded, isParticipantAttribute);
+            return new LogiAPIResponseDTO<bool>
+            {
+                IsSuccess = managedResponse.IsSuccess && vddResponse.IsSuccess,
+                Result = managedResponse.Result && vddResponse.Result
+            };
+        }
+
+        private async Task<LogiAPIResponseDTO<bool>> RefreshVDDCube(string attributeName, bool isAdded, bool isParticipantAttribute)
+        {
+            // Get All Datasources
+            var datasources = await _logiAPIDatasourceService.GetAllDataSources();
+            if (!datasources.IsSuccess)
+            {
+                return CreateErrorMessage("Data sources not found.");
+            }
+            var attributeNameWithSpaceRemove = attributeName.Replace(" ", "_");// + "_" + companyId;
+            var attributeOriginalName = attributeName;
+
+            // Find Participant Attributes and Grant Attributes Ids by Name
+            var attributeDatasource = datasources.Result.Content.FirstOrDefault(x => x.Name == (isParticipantAttribute ? "Participant Attributes" : "Grant Attributes"));
+            if (attributeDatasource == null)
+            {
+                return CreateErrorMessage("Participant/Grant Attribute Datasource not found.");
+            }
+            // Get Grant/Participant Attribute Source information
+            var attributeDatasourceInfo = await _logiAPIDatasourceService.GetDataSource(attributeDatasource.InventoryItemId);
+            if (!attributeDatasourceInfo.IsSuccess)
+            {
+                return CreateErrorMessage("Error Fetching Grant/Participant Attribute Datasource Details");
+            }
+            var nativeField = new LogiDatasourceResponseNativeFieldDTO
+            {
+                FieldName = attributeNameWithSpaceRemove.ToLower(),
+                OriginalFieldName = attributeOriginalName
+            };
+            var isFieldExist = attributeDatasourceInfo.Result.Storage.DataEntities[0].NativeFields.Any(x => x.FieldName == nativeField.FieldName);
+            if (!isFieldExist && isAdded)
+            {
+                attributeDatasourceInfo.Result.Storage.DataEntities[0].NativeFields.Add(nativeField);
+                // Update to add added attribute
+                var updateDatasourceResponse = await _logiAPIDatasourceService.UpdateDataSource(attributeDatasourceInfo.Result, attributeDatasource.InventoryItemId);
+                if (!updateDatasourceResponse.IsSuccess)
+                {
+                    return CreateErrorMessage("Error Updating Grant/Participant Attribute Datasource");
+                }
+            }
+            else if (isFieldExist && !isAdded)
+            {
+                attributeDatasourceInfo.Result.Storage.DataEntities[0].NativeFields.RemoveAll(x => x.FieldName == nativeField.FieldName);
+                var updateDatasourceResponse = await _logiAPIDatasourceService.UpdateDataSource(attributeDatasourceInfo.Result, attributeDatasource.InventoryItemId);
+                if (!updateDatasourceResponse.IsSuccess)
+                {
+                    return CreateErrorMessage("Error Updating Grant/Participant Attribute Datasource");
+                }
+            }
+            return new LogiAPIResponseDTO<bool>
+            {
+                IsSuccess = true,
+                Result = true
+            };
+        }
+
+        private async Task<LogiAPIResponseDTO<bool>> RefreshManagedCube(bool isParticipantAttribute)
+        {
+            var getDefaultProject = await _logiAccountService.GetDefaultProject();
+            var datacubes = await _logiAPIDatasourceService.GetAllDataCubes(getDefaultProject.Id);
+            if (!datacubes.IsSuccess)
+            {
+                return CreateErrorMessage("Data cubes not found.");
+            }
+
+            var attributeDataCube = datacubes.Result.Find(x => x.Name == (isParticipantAttribute ? "Participant Attribute" : "Grant Attribute"));
+            if (attributeDataCube == null)
+            {
+                return CreateErrorMessage("Participant/Grant Attribute Cube not found.");
+            }
+
+            var datacube = await _logiAPIDatasourceService.GetDataCube(attributeDataCube.Id);
+            if (!datacube.IsSuccess)
+            {
+                return CreateErrorMessage("Error Fetching Grant/Participant Attribute Details");
+            }
+
+            var transform = datacube.Result.Process.Transforms.Find(x => x.ComponentName == "Stored Procedure");
+
+            var checkoutResponse = await _logiAPIFileService.CheckOutFile(attributeDataCube.Id);
+            if (!checkoutResponse.IsSuccess)
+            {
+                return CreateErrorMessage("Error Checking Out Grant/Participant Attribute Cube");
+            }
+
+            var refreshResponse = await _logiAPIDatasourceService.RefreshTransform(attributeDataCube.Id, transform.Id);
+            if (!refreshResponse.IsSuccess)
+            {
+                return CreateErrorMessage("Error Refreshing Grant/Participant Attribute Cube");
+            }
+
+            var checkinResponse = await _logiAPIFileService.CheckInFile(attributeDataCube.Id);
+            if (!checkinResponse.IsSuccess)
+            {
+                return CreateErrorMessage("Error Checking In Grant/Participant Attribute Cube");
+            }
+
+            return new LogiAPIResponseDTO<bool>
+            {
+                IsSuccess = true,
+                Result = true
+            };
+        }
+
+        private LogiAPIResponseDTO<bool> CreateErrorMessage(string errorMessage)
+        {
+            log.Error(errorMessage);
+            return new LogiAPIResponseDTO<bool>
+            {
+                IsSuccess = false,
+                Result = false,
+                Errors = new List<LogiAPIErrorResponseDto> { new LogiAPIErrorResponseDto { Errors = new[] { errorMessage } } }
+            };
         }
     }
 }

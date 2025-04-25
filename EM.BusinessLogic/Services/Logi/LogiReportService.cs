@@ -69,18 +69,17 @@ namespace EM.BusinessLogic.Services.Logi
         /// <param name="project"></param>
         /// <param name="attributeName"></param>
         /// <returns></returns>
-        public async Task<LogiCheckAttributeDto> CheckAttributeExist(LogiGetProjectItemsOptions project, string attributeName, int companyId)
+        public async Task<LogiCheckAttributeDto> CheckAttributeExist(LogiGetProjectItemsOptions project, string attributeName)
         {
             //Custom attribute has name with company id on logi. Please change this logic if it is change in future.
-            var attributeNameWithCompanyId = $"{attributeName}_{companyId}";
-            var inManagedExist = await CheckAttributeExistInManaged(project, attributeNameWithCompanyId);
+           var inManagedExist = await CheckAttributeExistInManaged(project, attributeName);
             if (inManagedExist.IsAttributeInLogi)
                 return inManagedExist;
             //Check VDD flag is on in config
             var checkAttributeInVDD = bool.Parse(ConfigurationManager.AppSettings[LogiConstants.LOGI_DEFAULT_CHECK_ATTRIBUTE_IN_VDD]);
             if (checkAttributeInVDD)
             {
-                var inComposerExist = await CheckAttributeExistInDiscovery(attributeNameWithCompanyId);
+                var inComposerExist = await CheckAttributeExistInDiscovery(attributeName);
                 return inComposerExist;
             }
             return inManagedExist;

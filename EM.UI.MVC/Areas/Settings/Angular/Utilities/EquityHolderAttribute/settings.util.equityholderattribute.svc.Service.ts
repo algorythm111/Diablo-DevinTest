@@ -41,6 +41,10 @@
         public isAttributeUsedInLogi(attributeName) {
             return this.equityHolderAttributeGatewaySvc.isAttributeUsedInLogi(attributeName);
         }
+
+        public refreshCubeAndSource(attributeName, isAdded) {
+            return this.equityHolderAttributeGatewaySvc.refreshCubeAndSource(attributeName, isAdded);
+        }
     }
 
     angular.module('settings.util').service('equityHolderAttributeSvc', EquityHolderAttributeService);

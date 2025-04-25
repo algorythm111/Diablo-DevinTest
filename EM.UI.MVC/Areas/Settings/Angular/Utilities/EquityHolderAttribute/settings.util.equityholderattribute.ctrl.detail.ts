@@ -1,11 +1,11 @@
 ﻿namespace settings.utilities {
     class EquityHolderAttributeDetailController {
-
         equityHolderAttribute: IEquityHolderAttributeCreate;
         equityHolderAttributeId: number;
         isCreatingNew: boolean = false;
         isAttributeUsedInLogi: boolean = false;
         validationContext: any = {};
+        $localStorage: LocalStorageService;
         actionList: Readonly<uic.types.ICallbackAction[]> = [
             {
                 displayName: "Save",
@@ -42,7 +42,8 @@
             "$stateParams",
             "uiAlertsService",
             "$state",
-            "$confirm"
+            "$confirm",
+            "$localStorage"
         ];
         constructor(
             private $scope: ng.IScope,
@@ -52,11 +53,12 @@
             private stateParams: IStateParams,
             private uiAlertsService: uic.UiAlertsService,
             private $state: ng.ui.IStateService,
-            private $confirm: IConfirmFactory
+            private $confirm: IConfirmFactory,
+            private localStorage: LocalStorageService
         ) {
             this.equityHolderAttributeId = stateParams?.id;
             this.isCreatingNew = this.isNewItem(this.equityHolderAttributeId);
-
+            this.$localStorage = this.localStorage;
             this.setScopeWatchers();
 
             if (!this.isNewItem(this.equityHolderAttributeId)) {
@@ -81,16 +83,18 @@
 
             getequityHolderAttributePromise.then(result => {
                 this.equityHolderAttribute = result;
-
-                //verify if the attribute is used in the logi
-                if (!this.equityHolderAttribute.disable) {
-                    this.equityHolderAttributeSvc.isAttributeUsedInLogi(this.equityHolderAttribute.name)
-                        .then((resource: any) => {
-                            if (resource)
-                                this.isAttributeUsedInLogi = resource.isAttributeInLogi;
-                        });
-                } else {
-                    this.isAttributeUsedInLogi = false;
+                //only run if have access to Logi Reporting
+                if (this.$localStorage.userProfileLocal.accessibleMenus.indexOf("REPORTS.REPORTINGSTUDIO") > 0) {
+                    //verify if the attribute is used in the logi
+                    if (!this.equityHolderAttribute.disable) {
+                        this.equityHolderAttributeSvc.isAttributeUsedInLogi(this.equityHolderAttribute.name)
+                            .then((resource: any) => {
+                                if (resource)
+                                    this.isAttributeUsedInLogi = resource.isAttributeInLogi;
+                            });
+                    } else {
+                        this.isAttributeUsedInLogi = false;
+                    }
                 }
             });
             getequityHolderAttributePromise.finally(() => {
@@ -119,14 +123,30 @@
                     if (result.successful) {
                         this.uiAlertsService.clearAlerts();
                         this.uiAlertsService.createSavedAlert();
+                        //Refresh the cube and source
+                        if (this.isCreatingNew) {
+                            //only run if have access to Logi Reporting
+                            if (this.$localStorage.userProfileLocal.accessibleMenus.indexOf("REPORTS.REPORTINGSTUDIO") > 0) {
+                                this.equityHolderAttributeSvc.refreshCubeAndSource(this.equityHolderAttribute.name, true)
+                                    .then(() => {
+                                        this.equityHolderAttributeId = result.createdIds[0];
+                                        this.isCreatingNew = false;
+                                        this.$state.go("ParticipantAttribute.Details", { id: result.createdIds[0] });
+                                        return;
+                                    })
+                                    .catch((err) => {
+                                        this.uiAlertsService.createErrorAlert(err);
+                                    });
+                            }
+                            else {
+                                this.equityHolderAttributeId = result.createdIds[0];
+                                this.isCreatingNew = false;
+                                this.$state.go("ParticipantAttribute.Details", { id: result.createdIds[0] });
+                                return;
+                            }
+                        }
                         if (exitAfterSaving) {
                             this.$state.go("ParticipantAttribute", {}, { reload: true });
-                            return;
-                        }
-                        if (this.isCreatingNew) {
-                            this.equityHolderAttributeId = result.createdIds[0];
-                            this.isCreatingNew = false;
-                            this.$state.go("ParticipantAttribute.Details", { id: result.createdIds[0] });
                             return;
                         }
                     }
@@ -177,6 +197,10 @@
                 const deletePromise = this.equityHolderAttributeSvc.deleteEquityHolderAttribute(this.equityHolderAttributeId);
                 deletePromise.then((result) => {
                     if (result.successful) {
+                        this.equityHolderAttributeSvc.refreshCubeAndSource(this.equityHolderAttribute.name, false)
+                            .catch((err) => {
+                                this.uiAlertsService.createErrorAlert(err);
+                            });
                         this.uiAlertsService.success(`Participant Attribute deleted: ${this.equityHolderAttribute.name}`);
                         this.$state.go("ParticipantAttribute", {}, { reload: true });
                     }

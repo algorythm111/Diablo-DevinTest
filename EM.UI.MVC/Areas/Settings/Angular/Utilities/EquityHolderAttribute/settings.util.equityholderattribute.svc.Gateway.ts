@@ -3,6 +3,7 @@
 
         private EquityHolderAttributeUrl: string = '/em/api/equityholderattribute';
         private readonly LogiReportUrl: string = '/em/api/reports/logi';
+        private readonly LogiSourceUrl: string = '/em/api/logi/Datasource';
 
         public static readonly $inject = ['gatewaySvc'];
 
@@ -40,6 +41,10 @@
         isAttributeUsedInLogi = function (attributeName) {
             const isAttributeUsedInLogiPromise = this.gatewaySvc.createResourceWithParams(this.LogiReportUrl + "/checkAttributeExist", { attributeName: attributeName });
             return isAttributeUsedInLogiPromise.query().$promise;
+        }
+        refreshCubeAndSource = function (attributeName, isAdded) {
+            const refreshCubeAndSourcePromise = this.gatewaySvc.createResourceWithParams(this.LogiSourceUrl + "/:attributeName/refreshCube/:isAdded/:isParticipantAttribute", { attributeName: attributeName, isAdded: isAdded, isParticipantAttribute: true });
+            return refreshCubeAndSourcePromise.set().$promise;
         }
 
     }

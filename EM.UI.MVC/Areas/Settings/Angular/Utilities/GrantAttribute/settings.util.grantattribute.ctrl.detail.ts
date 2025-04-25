@@ -126,16 +126,18 @@ namespace settings.utilities {
                 this.gridOptions.data = this.grantAttribute.listOfValues;
                 if (result.dataTypeId === GrantAttributeDataTypeEnum.Number)
                     this.gridOptions.data = this.grantAttribute.listOfValues.sort((a, b) => parseFloat(a.value) - parseFloat(b.value));
-
-                //verify if the attribute is used in the logi
-                if (!this.grantAttribute.disable) {
-                    this.grantAttributeSvc.isAttributeUsedInLogi(this.grantAttribute.name)
-                        .then((resource: any) => {
-                            if (resource)
-                                this.isAttributeUsedInLogi = resource.isAttributeInLogi;
-                        });
-                } else {
-                    this.isAttributeUsedInLogi = false;
+                //only run if have access to Logi Reporting
+                if (this.$localStorage.userProfileLocal.accessibleMenus.indexOf("REPORTS.REPORTINGSTUDIO") > 0) {
+                    //verify if the attribute is used in the logi
+                    if (!this.grantAttribute.disable) {
+                        this.grantAttributeSvc.isAttributeUsedInLogi(this.grantAttribute.name)
+                            .then((resource: any) => {
+                                if (resource)
+                                    this.isAttributeUsedInLogi = resource.isAttributeInLogi;
+                            });
+                    } else {
+                        this.isAttributeUsedInLogi = false;
+                    }
                 }
             });
             getGrantAttributePromise.catch((err) => {
@@ -187,17 +189,31 @@ namespace settings.utilities {
                 if (result.successful) {
                     this.uiAlertsService.clearAlerts();
                     this.uiAlertsService.createSavedAlert();
-
                     if (this.isCreatingNew) {
                         this.grantAttributeId = result.createdIds[0];
-                        this.isCreatingNew = false;
                         this.grantAttribute.listOfValues = [];
+                        //only run if have access to Logi Reporting
+                        if (this.$localStorage.userProfileLocal.accessibleMenus.indexOf("REPORTS.REPORTINGSTUDIO") > 0) {
+                            this.grantAttributeSvc.refreshCubeAndSource(this.grantAttribute.name, true)
+                                .then(() => {
+                                    this.isCreatingNew = false;
+                                    this.$state.go("GrantAttribute.Details", { id: result.createdIds[0] });
+                                })
+                                .catch((err) => {
+                                    this.uiAlertsService.createErrorAlert(err);
+                                });
+                        }
+                        else {
+                            this.isCreatingNew = false;
+                            this.$state.go("GrantAttribute.Details", { id: result.createdIds[0] });
+                        }
                     }
                     // Clear all list of values
-                    
+
                     this.modifiedListOfValues = [];
                     this.deleteListOfValues = [];
-                    this.$state.go("GrantAttribute.Details", { id: this.grantAttributeId });
+                    if (!this.isCreatingNew)
+                        this.$state.go("GrantAttribute.Details", { id: this.grantAttributeId });
                     if (exitAfterSaving) {
                         this.$state.go("GrantAttribute", {}, { reload: true });
                     }
@@ -249,6 +265,10 @@ namespace settings.utilities {
                 const deletePromise = this.grantAttributeSvc.deleteGrantAttribute(this.grantAttributeId);
                 deletePromise.then((result) => {
                     if (result.successful) {
+                        this.grantAttributeSvc.refreshCubeAndSource(this.grantAttribute.name, false)
+                            .catch((err) => {
+                                this.uiAlertsService.createErrorAlert(err);
+                            });
                         this.uiAlertsService.success(`Grant Attribute deleted: ${this.grantAttribute.name}`);
                         this.$state.go("GrantAttribute", {}, { reload: true });
                     }
@@ -304,7 +324,7 @@ namespace settings.utilities {
             if (item.isValueUsed) {
                 this.$confirm({
                     text: "The grant attribute list value contains grant data. Do you still want to update it? <br><br>" +
-                    "[Existing Grant Attribute Data will persist, but updated list value won't be available for future selection]", ok: 'Yes', cancel: 'No'
+                        "[Existing Grant Attribute Data will persist, but updated list value won't be available for future selection]", ok: 'Yes', cancel: 'No'
                 }, { size: 'sm', template: this.customModalTemplateProvider.template }).then(() => {
                     this.updateListOfValue(item, data);
                 });
@@ -344,8 +364,8 @@ namespace settings.utilities {
 
             if (isValueUsed) {
                 this.$confirm({
-                    text: "The grant attribute list value contains grant data. Do you still want to delete it? <br><br>"+
-                           "[Existing Grant Attribute Data will persist, but deleted list value won't be available for future selection]", ok: 'Yes', cancel: 'No'
+                    text: "The grant attribute list value contains grant data. Do you still want to delete it? <br><br>" +
+                        "[Existing Grant Attribute Data will persist, but deleted list value won't be available for future selection]", ok: 'Yes', cancel: 'No'
                 }, { size: 'sm', template: this.customModalTemplateProvider.template }).then(() => {
                     this.deleteListOfValue(index, data);
                 });

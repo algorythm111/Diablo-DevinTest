@@ -2,6 +2,8 @@
 using EM.BusinessLogic.Interfaces.Logi;
 using EM.DTO.Logi.Datasource;
 using EM.DTO.Logi.Enums;
+using EM.Services.Attributes;
+using System.Net;
 using System.Net.Http;
 using System.Threading.Tasks;
 using System.Web.Http;
@@ -108,6 +110,25 @@ namespace EM.Services.Controllers.LogiApiControllers
         {
             var result = await _logiDatasourceService.SaveDatasourceSecurityColumnFilters(sourceId, request);
             return Request.CreateResponse(result.StatusCode, result);
+        }
+
+        /// <summary>
+        /// Refresh Grant/Participant Attribute Data Cube
+        /// </summary>
+        /// <param name="attributeName"></param>
+        /// <param name="isAdded"></param>
+        /// <param name="isParticipantAttribute"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("{attributeName}/refreshCube/{isAdded}/{isParticipantAttribute}")]
+        [ResponseType(typeof(bool))]
+        [Trace]
+        [SkipURLCheck]
+        public async Task<HttpResponseMessage> RefreshAttributeCubeAndSource(string attributeName,bool isAdded, bool isParticipantAttribute)
+        {
+            var result = await _logiDatasourceService.RefreshAttributeCubeAndSource(attributeName, isAdded, isParticipantAttribute);
+            if (result.IsSuccess) return Request.CreateResponse(result);
+            return Request.CreateErrorResponse(HttpStatusCode.BadRequest, string.Join("|", result.Errors));
         }
     }
 }
