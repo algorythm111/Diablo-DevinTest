@@ -450,11 +450,11 @@ namespace EM.Services.Controllers
                 if (role.Id == securityAdminRoleId)
                 {
                     var companies = _userRepo.GetAvailableCompanies(SessionVars.UserID, role.Id);
-
                     bool showRole = companies.Any(c =>
                         _userRepo.IsFeatureFlagEnabledForCompany(featureFlagName, c.Id) &&
                         _userRepo.UserHasRoleInCompany(SessionVars.UserID, role.Id, c.Id));
 
+                    // Add role if conditions are met
                     if (showRole)
                         filteredRoles.Add(role);
                 }
@@ -511,13 +511,15 @@ namespace EM.Services.Controllers
             try
             {
                 var companies = _userRepo.GetAvailableCompanies(SessionVars.UserID, theRoleID);
+                var featureFlagName = _userRepo.GetFeatureFlagByName("SecurityAdminRestriction");
+                var securityAdminRoleId = _userRepo.GetRoleIdByName("Security Admin - Restrictions");
 
-                // handling for 'Security Admin - Restrictions'
-                if (_userRepo.IsSecurityAdminRestrictionsRole(theRoleID))
+                // Handling for 'Security Admin - Restrictions' role
+                if (theRoleID == securityAdminRoleId)
                 {
                     companies = companies
-                        .Where(c => _userRepo.IsFeatureFlagEnabledForCompany("Enable Security Admin Restriction", c.Id) &&
-                                    _userRepo.UserHasRoleInCompany(SessionVars.UserID,theRoleID,c.Id))
+                        .Where(c => _userRepo.IsFeatureFlagEnabledForCompany(featureFlagName, c.Id) &&
+                                    _userRepo.UserHasRoleInCompany(SessionVars.UserID, theRoleID, c.Id))
                         .ToList();
                 }
 
