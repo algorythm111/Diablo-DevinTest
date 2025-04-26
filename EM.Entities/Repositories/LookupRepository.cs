@@ -1071,6 +1071,7 @@ namespace EM.Entities.Repositories
             //Check if user has permissions to SOA role
             var userHasSOA = context.BS__EMS_COMPANY_ROLE_USERS.Where(x => x.USERID == userId && x.COMPANYID == companyId && x.ROLEID == (int)RoleEnum.Stock_Option_Admin).FirstOrDefault();
             bool isEnableTaxGroup = _featureRepository.IsFeatureEnabled(FeatureCode.EnableTaxGroup, companyId).Enabled;
+            bool isEnhancedTerminationEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.EnhancedTermination, companyId).Enabled;
             //Check if current role is ESPP the company has SOA role.
 
             var predicateLookupCategory = PredicateBuilder.True<BS__LOOKUP_CATEGORY>()
@@ -1079,6 +1080,11 @@ namespace EM.Entities.Repositories
             if (!isEnableTaxGroup)
             {
                 predicateLookupCategory = predicateLookupCategory.And(x => x.LOOKUPCATEGORYID != (int)LookupCategory.TaxGroup);
+            }
+
+            if (!isEnhancedTerminationEnabled)
+            {
+                predicateLookupCategory = predicateLookupCategory.And(x => x.LOOKUPCATEGORYID != (int)LookupCategory.TerminationReason);
             }
 
             if (roleId == (int)RoleEnum.ESPP_Plan_Admin)
