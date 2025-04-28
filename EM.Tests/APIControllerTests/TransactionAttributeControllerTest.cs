@@ -1,9 +1,6 @@
 ﻿using EM.BusinessLogic.Interfaces;
-using EM.BusinessLogic.Services;
 using EM.BusinessLogic.TransactionAttribute;
 using EM.DTO;
-using EM.DTO.GrantAttribute.Enums;
-using EM.DTO.GrantAttribute;
 using EM.DTO.TransactionAttribute;
 using EM.DTO.TransactionAttribute.Enums;
 using EM.Entities.Results;
@@ -410,17 +407,107 @@ namespace EM.Tests.APIControllerTests
             var response = await sut.UpdateTransactionAttributeAsync(updateDto);
 
             // Assert.
-            var updatedGrantAttribute = JsonConvert.DeserializeObject<SaveResult>(await response.Content.ReadAsStringAsync());
+            var updatedTransactionAttribute = JsonConvert.DeserializeObject<SaveResult>(await response.Content.ReadAsStringAsync());
 
-            updatedGrantAttribute
+            updatedTransactionAttribute
                 .Should()
                 .NotBeNull();
 
-            updatedGrantAttribute.Successful
+            updatedTransactionAttribute.Successful
                 .Should()
                 .BeTrue();
 
-            updatedGrantAttribute.Errors.Count
+            updatedTransactionAttribute.Errors.Count
+                .Should()
+                .Be(0);
+        }
+        [Trait("TestCategory", "UnitTest")]
+        [Fact]
+        public async Task UpdateGrantAttributeAsync_Invalid_Test()
+        {
+            // Arrange.
+            var sut = GenerateTransactionAttributeController(_transactionAttributeService);
+
+            //Act.
+            var response = await sut.UpdateTransactionAttributeAsync(default);
+
+            // Assert.
+            response
+                .Should()
+                .BeAssignableTo<HttpResponseMessage>();
+
+            response.StatusCode
+                .Should()
+                .Be(HttpStatusCode.BadRequest);
+
+            var gaCreated = JsonConvert.DeserializeObject<SaveResult>(await response.Content.ReadAsStringAsync());
+
+            gaCreated
+                .Should()
+                .NotBeNull();
+
+            gaCreated.Successful
+                .Should()
+                .BeFalse();
+
+            gaCreated.Errors.Count
+                .Should()
+                .Be(1);
+
+            gaCreated.Errors[0]
+                .Should()
+                .Be(InvalidCreateParam);
+        }
+
+        [Trait("TestCategory", "UnitTest")]
+        [Fact]
+        public async Task DeleteTransactionAttributeAsync_Test()
+        {
+            // Arrange.
+            var sut = GenerateTransactionAttributeController(_transactionAttributeService);
+            decimal id = 1;
+
+            //Act.
+            var response = await sut.DeleteTransactionAttributesAsync(id);
+
+            // Assert.
+            var updatedTransactionAttribute = JsonConvert.DeserializeObject<SaveResult>(await response.Content.ReadAsStringAsync());
+
+            updatedTransactionAttribute
+                .Should()
+                .NotBeNull();
+
+            updatedTransactionAttribute.Successful
+                .Should()
+                .BeTrue();
+
+            updatedTransactionAttribute.Errors.Count
+                .Should()
+                .Be(0);
+        }
+
+        [Trait("TestCategory", "UnitTest")]
+        [Fact]
+        public async Task DeleteTransactionAttributeAsync_Invalid_Test()
+        {
+            // Arrange.
+            var sut = GenerateTransactionAttributeController(_transactionAttributeService);
+
+            //Act.
+            var response = await sut.DeleteTransactionAttributesAsync(0);
+
+            // Assert.
+            var updatedTRansactionAttribute = JsonConvert.DeserializeObject<SaveResult>(await response.Content.ReadAsStringAsync());
+
+            updatedTRansactionAttribute
+                .Should()
+                .NotBeNull();
+
+            updatedTRansactionAttribute.Successful
+                .Should()
+                .BeTrue();
+
+            updatedTRansactionAttribute.Errors.Count
                 .Should()
                 .Be(0);
         }
