@@ -88,6 +88,7 @@ namespace EM.DTO.Awards
         public bool IsPerformanceHybridEnabled { get; set; }
         public string ForfeitureMethod { get; set; }
         public bool UseCustomExpensingDate { get; set; }
+        public bool DoNotExpense { get; set; }
 
         public BaseAwardDTO()
         {

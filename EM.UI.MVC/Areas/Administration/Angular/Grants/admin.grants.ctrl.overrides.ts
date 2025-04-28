@@ -42,6 +42,7 @@
 
         public fasOrIrsfExpenseRewrite = false;
         public isPerformanceHybridEnabled = false;
+        public isPeriodEndCloseEnabled = false;
 
         public vestingDateLabel: string = "Tranche Date";
         static readonly $inject = [
@@ -62,6 +63,7 @@
             private readonly $localStorage: LocalStorageService,
         ) {
             this.fasOrIrsfExpenseRewrite = $localStorage.userProfileLocal.fasOrIrsfExpenseRewrite;
+            this.isPeriodEndCloseEnabled = $localStorage.userProfileLocal.enablE_PERIOD_END_CLOSE
             this.isPerformanceHybridEnabled = $localStorage.userProfileLocal.enabledHybridModel;
             this.vestingDateLabel = this.isPerformanceHybridEnabled ? "Vesting Date" : "Tranche Date";
             this.setupDataForOverrides();

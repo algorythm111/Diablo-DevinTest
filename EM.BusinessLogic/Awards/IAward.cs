@@ -105,5 +105,7 @@ namespace EM.BusinessLogic.Awards
         bool IsPerformanceHybridEnabled { get; set; }
         ForfeitureMethod ForfeitureMethod { get; set; }
         bool UseCustomExpensingDate { get; set; }
+
+        public bool DoNotExpense { get; set; }
     }
 }

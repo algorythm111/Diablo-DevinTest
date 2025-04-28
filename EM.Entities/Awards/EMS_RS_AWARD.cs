@@ -248,6 +248,9 @@ namespace EM.Entities.Awards
         [StringLength(1)]
         public string FORFEITUREMETHOD { get; set; }
 
+        [StringLength(1)]
+        public string DONOTEXPENSE { get; set; }
+
         public virtual BS__EMS_COMPANY BS__EMS_COMPANY { get; set; }
 
         public virtual ICollection<BS__EMS_SECURITY_ISSUE> BS__EMS_SECURITY_ISSUE { get; set; }

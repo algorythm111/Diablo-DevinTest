@@ -105,6 +105,8 @@ namespace EM.BusinessLogic.Awards
         public decimal? VestedUnreleased { get; set; }
         public bool UseCustomExpensingDate { get; set; }
 
+        public bool DoNotExpense { get; set; }
+
         protected BaseAward()
         {
             EquityHolder = new EquityHolder();
