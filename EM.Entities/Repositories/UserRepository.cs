@@ -272,15 +272,6 @@ namespace EM.Entities.Repositories
                 ur.BS__EMS_COMPANY_ROLE.COMPANYID == companyId);
         }
 
-        //Is Security Admin Restrictions Role (checks if the user has the Security Admin Restrictions role)
-        public bool IsSecurityAdminRestrictionsRole(int userId)
-        {
-            int securityAdminRoleId = 1000; // constant for "Security Admin - Restrictions
-            return context.BS__EMS_COMPANY_ROLE_USERS.Any(ur =>
-                ur.USERID == userId &&
-                ur.ROLEID == securityAdminRoleId);
-        }
-
         [Trace]
         public ICollection<Role> GetAvailableRolesByLogin(string loginId)
         {
