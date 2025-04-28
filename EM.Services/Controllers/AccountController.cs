@@ -1033,6 +1033,7 @@ namespace EM.Services.Controllers
             dto.EnabledHybridModel = features.Contains(FeatureCode.PerformanceHybridModel);
             dto.ENABLE_PERIOD_END_CLOSE = features.Contains(FeatureCode.ENABLE_PERIOD_END_CLOSE);
             dto.EnabledTaxGroup = features.Contains(FeatureCode.EnableTaxGroup);
+            dto.EnabledTaxRateDriver = features.Contains(FeatureCode.EnableTaxRateDriver);
             dto.EnableEnhancedTermination = features.Contains(FeatureCode.EnhancedTermination);
             dto.EnableCustomExpensingDate = features.Contains(FeatureCode.EnableCustomExpensingDate);
 
