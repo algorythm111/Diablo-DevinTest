@@ -135,6 +135,7 @@ namespace EM.LogiServices.Account.Services
                 if (!customAtrributes.IsSuccess)
                     return false;
                 var companyIDsCustomAttribute = customAtrributes.Result.FirstOrDefault(x => x.Value.Name == LogiConstants.CUSTOM_ATTRIBUTE_COMPANY_IDs);
+                var commaSeperatedCompanyIDsCustomAttr = customAtrributes.Result.FirstOrDefault(x => x.Value.Name == LogiConstants.CUSTOM_ATTRIBUTE_COMPANY_IDs_STRING);
                 var showParamsOnReportsCustomAttribute = customAtrributes.Result.FirstOrDefault(x => x.Value.Name == LogiConstants.CUSTOM_ATTRIBUTE_SHOWPARAMETERSONREPORT);
                 var userIdCustomAttribute = customAtrributes.Result.FirstOrDefault(x => x.Value.Name == LogiConstants.CUSTOM_ATTRIBUTE_USER_ID);
                 var existingCustomattributeList = await _logiAPICallHelper.GetAsync<List<LogiCustomAttributeDTO>>(LogiConstants.LOGI_USER_EXISTING_CUSTOM_ATTRIBUTE + logiAccountId, adminHeader);
@@ -145,6 +146,16 @@ namespace EM.LogiServices.Account.Services
                         Value = new Value
                         {
                             AttributeId = companyIDsCustomAttribute?.Key,
+                            SingleValue = companyId.ToString(),
+                            Values = new List<string>() { companyId.ToString() }
+                        }
+                    },
+                     new CustomAttributeData
+                    {
+                        Key = commaSeperatedCompanyIDsCustomAttr?.Key,
+                        Value = new Value
+                        {
+                            AttributeId = commaSeperatedCompanyIDsCustomAttr?.Key,
                             SingleValue = companyId.ToString(),
                             Values = new List<string>() { companyId.ToString() }
                         }
