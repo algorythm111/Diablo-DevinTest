@@ -38,6 +38,7 @@ namespace EM.BusinessLogic.Transactions
         public decimal FeesAndCommissions { get; set; }
         public decimal CashDistributed { get; set; }
         public decimal SharesWithheldForTaxes { get; set; }
+        public decimal SharesWithheldForTaxesApplied { get; set; }
         public decimal SharesWithheldFmvOverride { get; set; }
         public decimal CashDEUDistributions { get; set; }
         public List<ExerciseTaxItem> TaxItems { get; set; }

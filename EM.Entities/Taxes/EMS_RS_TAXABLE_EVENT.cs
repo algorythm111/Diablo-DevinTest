@@ -35,6 +35,8 @@ namespace EM.Entities.Taxes
 
         public decimal? SHARESWITHHELDFORTAXES { get; set; }
 
+        public decimal? SHARESWITHHELDFORTAXESAPPLIED { get; set; }
+
         [StringLength(2)]
         public string SHAREELECTION { get; set; }
 
@@ -73,6 +75,7 @@ namespace EM.Entities.Taxes
         public decimal? TRANSACTIONREFERENCEID { get; set; }
 
         public decimal? DIVEQUIVALENTSID { get; set; }
+        public decimal? RETIREMENTELIGIBLESHARES { get; set; }
 
         public virtual EMS_RS_AWARD EMS_RS_AWARD { get; set; }
 

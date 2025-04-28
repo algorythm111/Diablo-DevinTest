@@ -37,8 +37,11 @@ namespace EM.Entities.Taxes.Configurations
             
                 Property(e => e.SHARESWITHHELDFORTAXES)
                 .HasPrecision(38, 0);
-
             
+                Property(e => e.SHARESWITHHELDFORTAXESAPPLIED)
+                .HasPrecision(38, 0);
+
+
                 Property(e => e.SHAREELECTION)
                 .IsFixedLength()
                 .IsUnicode(false);
@@ -93,6 +96,9 @@ namespace EM.Entities.Taxes.Configurations
                 .HasPrecision(38, 0);
 
                 Property(e => e.DIVEQUIVALENTSID)
+                .HasPrecision(38, 0);
+
+                Property(e => e.RETIREMENTELIGIBLESHARES)
                 .HasPrecision(38, 0);
 
             //HasMany(e => e.CDI_EXPORT_INDICATOR)

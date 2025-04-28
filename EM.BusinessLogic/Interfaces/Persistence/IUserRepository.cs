@@ -136,7 +136,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         string GetFeatureFlagByName(string displayName);
         bool IsFeatureFlagEnabledForCompany(string flagName, int companyId); 
         bool UserHasRoleInCompany(int userId, int roleId, int companyId); 
-        bool IsSecurityAdminRestrictionsRole(int userId); 
+     
 
     }
 }
