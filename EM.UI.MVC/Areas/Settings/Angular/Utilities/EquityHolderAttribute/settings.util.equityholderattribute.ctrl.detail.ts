@@ -197,10 +197,13 @@
                 const deletePromise = this.equityHolderAttributeSvc.deleteEquityHolderAttribute(this.equityHolderAttributeId);
                 deletePromise.then((result) => {
                     if (result.successful) {
-                        this.equityHolderAttributeSvc.refreshCubeAndSource(this.equityHolderAttribute.name, false)
-                            .catch((err) => {
-                                this.uiAlertsService.createErrorAlert(err);
-                            });
+                        //only run if have access to Logi Reporting
+                        if (this.$localStorage.userProfileLocal.accessibleMenus.indexOf("REPORTS.REPORTINGSTUDIO") > 0) {
+                            this.equityHolderAttributeSvc.refreshCubeAndSource(this.equityHolderAttribute.name, false)
+                                .catch((err) => {
+                                    this.uiAlertsService.createErrorAlert(err);
+                                });
+                        }
                         this.uiAlertsService.success(`Participant Attribute deleted: ${this.equityHolderAttribute.name}`);
                         this.$state.go("ParticipantAttribute", {}, { reload: true });
                     }

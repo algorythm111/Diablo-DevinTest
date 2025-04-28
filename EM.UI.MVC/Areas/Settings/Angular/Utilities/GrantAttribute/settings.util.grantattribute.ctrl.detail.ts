@@ -265,10 +265,13 @@ namespace settings.utilities {
                 const deletePromise = this.grantAttributeSvc.deleteGrantAttribute(this.grantAttributeId);
                 deletePromise.then((result) => {
                     if (result.successful) {
-                        this.grantAttributeSvc.refreshCubeAndSource(this.grantAttribute.name, false)
-                            .catch((err) => {
-                                this.uiAlertsService.createErrorAlert(err);
-                            });
+                        //only run if have access to Logi Reporting
+                        if (this.$localStorage.userProfileLocal.accessibleMenus.indexOf("REPORTS.REPORTINGSTUDIO") > 0) {
+                            this.grantAttributeSvc.refreshCubeAndSource(this.grantAttribute.name, false)
+                                .catch((err) => {
+                                    this.uiAlertsService.createErrorAlert(err);
+                                });
+                        }
                         this.uiAlertsService.success(`Grant Attribute deleted: ${this.grantAttribute.name}`);
                         this.$state.go("GrantAttribute", {}, { reload: true });
                     }
