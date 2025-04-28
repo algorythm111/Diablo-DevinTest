@@ -278,7 +278,7 @@
             <label class="control-label" for="taxEntityID">TAX ENTITY CODE</label>
             <select name="taxEntityID" id="taxEntityID" class="form-control input-sm" element-modifier="inputValModifier"
                     ng-model="ctrl.participantService.equityHolder.equityHolderCompanyInfo.taxEntityID" ng-change="ctrl.ctSvc.register('taxEntityCode')"
-                    ng-disabled="ctrl.particiantInfoDisabled"
+                    ng-disabled="ctrl.particiantInfoDisabled || ctrl.taxRateDriverEnabled"
                     ng-options="item.id * 1 as item.value for item in ctrl.participantService.options.taxEntities | orderBy: 'value'"></select>
         </div>
     </div>
@@ -287,7 +287,7 @@
             <label class="control-label" for="taxEntityIDAsOf">SAVE AS OF</label>
             <span class="pull-right icon-btn fa fa-calendar-check-o fa-md" id="taxEntityCodeHistory" ng-click="ctrl.taxEntityCodeHistory()" title="View History"></span>
             <date-picker-input input-id="taxEntityIDAsOf" input-name="taxEntityIDAsOf" is-required="ctrl.ctSvc.taxEntityCodeChanged"
-                               is-disabled="ctrl.particiantInfoDisabled"
+                               is-disabled="ctrl.particiantInfoDisabled || ctrl.taxRateDriverEnabled"
                                date-model="ctrl.participantService.equityHolder.equityHolderCompanyInfo.taxEntityIDAsOf"></date-picker-input>
         </div>
     </div>

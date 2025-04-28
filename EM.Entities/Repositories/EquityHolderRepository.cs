@@ -4392,7 +4392,7 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private void UpdateTaxEntity(int equityHolderId, DateTime asOfDate, int taxEntityID, int userId)
+        public void UpdateTaxEntity(int equityHolderId, DateTime asOfDate, int taxEntityID, int userId)
         {
             if (taxEntityID != 0)
             {

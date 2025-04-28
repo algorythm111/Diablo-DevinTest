@@ -59,6 +59,7 @@ namespace EM.Services.Controllers
         private readonly ILongSharesRepository _lsRepo;
         private readonly IEquityHolderAttributeMappingRepository _equityHolderAttributeMappingRepo;
         private readonly MaskingHelper _maskingHelper;
+        private readonly IAccountingRepository _accountingRepository;
 
         /// <summary>
         /// Default ctor with DI 
@@ -77,7 +78,7 @@ namespace EM.Services.Controllers
         public EquityHolderController(IEquityHolderRepository equityHolderRepository, IAwardRepository awardRepository, ITaxRepository taxRespository,
             IEquityHolderValidationRepository eqhValidationRepository, IPartnerIntegrationRepository partnerIntegrationRepository, IUserRepository userRepository,
             IEquityHolderGroupRepository equityHolderGroupRepository, IFeatureRepository featureRepository, ILogger<EquityHolderController> logger,
-            ILongSharesRepository lsRepo, IEquityHolderAttributeMappingRepository equityHolderAttributeMappingRepo, MaskingHelper maskingHelper)
+            ILongSharesRepository lsRepo, IEquityHolderAttributeMappingRepository equityHolderAttributeMappingRepo, MaskingHelper maskingHelper, IAccountingRepository accountingRepository)
         {
             _equityHolderRepository = equityHolderRepository;
             _awardRepository = awardRepository;
@@ -91,6 +92,7 @@ namespace EM.Services.Controllers
             _lsRepo = lsRepo;
             _equityHolderAttributeMappingRepo = equityHolderAttributeMappingRepo;
             _maskingHelper = maskingHelper;
+            _accountingRepository = accountingRepository;
         }
 
 
@@ -587,7 +589,7 @@ namespace EM.Services.Controllers
                 bo.BusinessAddress.AddressType = AddressType.Work;
                 bo.BusinessAddress.AsOfDate = bo.EquityHolderCompanyInfo.HireDateAsOf;
             }
-            var result = bo.Save(_equityHolderRepository, _awardRepository, _eqhValidationRepository, SessionVars.UserID, SessionVars.CompanyID); // id of 0 will trigger a create
+            var result = bo.Save(_equityHolderRepository, _awardRepository, _eqhValidationRepository, _accountingRepository, _featureRepository, SessionVars.UserID, SessionVars.CompanyID); // id of 0 will trigger a create
             var response = Request.CreateResponse(result);
             return response;
 
@@ -632,7 +634,7 @@ namespace EM.Services.Controllers
             }
             var childEquityHolders = _equityHolderRepository.GetTransferChildEquityHolders(model.Id, SessionVars.CompanyID.ToInt());
 
-            var result = bo.Save(_equityHolderRepository, _awardRepository, _eqhValidationRepository, SessionVars.UserID, SessionVars.CompanyID, applyRetirementDatetoAllGrants, applyTaxRetirementDatetoAllGrants);
+            var result = bo.Save(_equityHolderRepository, _awardRepository, _eqhValidationRepository, _accountingRepository, _featureRepository, SessionVars.UserID, SessionVars.CompanyID, applyRetirementDatetoAllGrants, applyTaxRetirementDatetoAllGrants);
             if (result.Successful && bo.EquityHolderCompanyInfo.Status == EquityHolderStatus.Terminated)
             {
                 foreach (var equityHolder in childEquityHolders)
@@ -641,7 +643,7 @@ namespace EM.Services.Controllers
                     equityHolder.EquityHolderCompanyInfo.StatusAsOf = bo.EquityHolderCompanyInfo.StatusAsOf;
                     equityHolder.EquityHolderCompanyInfo.TerminationTypeId = bo.EquityHolderCompanyInfo.TerminationTypeId;
                 
-                    var childUpdateResult = equityHolder.Save(_equityHolderRepository, _awardRepository, _eqhValidationRepository, SessionVars.UserID, SessionVars.CompanyID, applyRetirementDatetoAllGrants, applyTaxRetirementDatetoAllGrants);
+                    var childUpdateResult = equityHolder.Save(_equityHolderRepository, _awardRepository, _eqhValidationRepository, _accountingRepository, _featureRepository, SessionVars.UserID, SessionVars.CompanyID, applyRetirementDatetoAllGrants, applyTaxRetirementDatetoAllGrants);
                     if (!childUpdateResult.Successful)
                     {
                         result.Errors.Add(childUpdateResult.Errors.Any() ? childUpdateResult.Errors[0] : "");
