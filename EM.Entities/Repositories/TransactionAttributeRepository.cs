@@ -212,10 +212,10 @@ namespace EM.Entities.Repositories
                     Any(x => x.EMS_TRANSACTION_ATTRIBUTE.Disable.ToUpper().Equals("N"));
 
                     var tranAttributeRSEventnMapping = oldTransactionAttribute.EMS_TRANSACTION_ATTRIBUTE_RS_EVENTS.
-                        Any(x => x.EMS_TRANSACTION_ATTRIBUTE.Disable.ToUpper().Equals("N"));                  
+                        Any(x => x.EMS_TRANSACTION_ATTRIBUTE.Disable.ToUpper().Equals("N"));
 
                     if (tranAttributeExcerciseMapping || tranAttributeRSEventnMapping)
-                        return ResultErrorFactory.GetErrorResult(TranAttributeDataTypeCantUpdate);                   
+                        return ResultErrorFactory.GetErrorResult(TranAttributeDataTypeCantUpdate);
 
                     oldTransactionAttribute.TransactionAttributeDataTypeId = (byte)tranAttributeToUpdate.DataTypeId;
                 }
@@ -245,9 +245,9 @@ namespace EM.Entities.Repositories
                                                  .Where(x => x.EMS_TRANSACTION_ATTRIBUTE.Disable.ToUpper().Equals("N"))
                                                  .Select(x => x.Id).ToList();
 
-            if (tranAttributeExecrciseMappingIds.Count>0 || tranAttributeRSEVentMappingIds.Count>0)
+            if (tranAttributeExecrciseMappingIds.Count > 0 || tranAttributeRSEVentMappingIds.Count > 0)
                 return ResultErrorFactory.GetErrorResult(TranAttributeDataTypeCantDelete);
-                   
+
             await UpdateDisplayOrderOnDelete(companyId, data.DisplayOrder);
 
             context.EMS_TRANSACTION_ATTRIBUTE.Remove(data);

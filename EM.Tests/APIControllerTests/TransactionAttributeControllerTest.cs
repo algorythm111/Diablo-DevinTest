@@ -386,5 +386,130 @@ namespace EM.Tests.APIControllerTests
 
             return controller;
         }
+
+        [Trait("TestCategory", "UnitTest")]
+        [Fact]
+        public async Task UpdateTransactionAttributeAsync_Test()
+        {
+            // Arrange.
+            var sut = GenerateTransactionAttributeController(_transactionAttributeService);
+            var updateDto = new TransactionAttributeUpdateDto
+            {
+                Id = 1,
+                Name = "Name",
+                Description = "Description",
+                Disable = false,               
+                DataTypeId = TransactionAttributeDataType.Date            
+             
+            };
+
+            //Act.
+            var response = await sut.UpdateTransactionAttributeAsync(updateDto);
+
+            // Assert.
+            var updatedTransactionAttribute = JsonConvert.DeserializeObject<SaveResult>(await response.Content.ReadAsStringAsync());
+
+            updatedTransactionAttribute
+                .Should()
+                .NotBeNull();
+
+            updatedTransactionAttribute.Successful
+                .Should()
+                .BeTrue();
+
+            updatedTransactionAttribute.Errors.Count
+                .Should()
+                .Be(0);
+        }
+        [Trait("TestCategory", "UnitTest")]
+        [Fact]
+        public async Task UpdateTransactionAttributeAsync_Invalid_Test()
+        {
+            // Arrange.
+            var sut = GenerateTransactionAttributeController(_transactionAttributeService);
+
+            //Act.
+            var response = await sut.UpdateTransactionAttributeAsync(default);
+
+            // Assert.
+            response
+                .Should()
+                .BeAssignableTo<HttpResponseMessage>();
+
+            response.StatusCode
+                .Should()
+                .Be(HttpStatusCode.BadRequest);
+
+            var gaCreated = JsonConvert.DeserializeObject<SaveResult>(await response.Content.ReadAsStringAsync());
+
+            gaCreated
+                .Should()
+                .NotBeNull();
+
+            gaCreated.Successful
+                .Should()
+                .BeFalse();
+
+            gaCreated.Errors.Count
+                .Should()
+                .Be(1);
+
+            gaCreated.Errors[0]
+                .Should()
+                .Be(InvalidCreateParam);
+        }
+
+        [Trait("TestCategory", "UnitTest")]
+        [Fact]
+        public async Task DeleteTransactionAttributeAsync_Test()
+        {
+            // Arrange.
+            var sut = GenerateTransactionAttributeController(_transactionAttributeService);
+            decimal id = 1;
+
+            //Act.
+            var response = await sut.DeleteTransactionAttributesAsync(id);
+
+            // Assert.
+            var updatedTransactionAttribute = JsonConvert.DeserializeObject<SaveResult>(await response.Content.ReadAsStringAsync());
+
+            updatedTransactionAttribute
+                .Should()
+                .NotBeNull();
+
+            updatedTransactionAttribute.Successful
+                .Should()
+                .BeTrue();
+
+            updatedTransactionAttribute.Errors.Count
+                .Should()
+                .Be(0);
+        }
+
+        [Trait("TestCategory", "UnitTest")]
+        [Fact]
+        public async Task DeleteTransactionAttributeAsync_Invalid_Test()
+        {
+            // Arrange.
+            var sut = GenerateTransactionAttributeController(_transactionAttributeService);
+
+            //Act.
+            var response = await sut.DeleteTransactionAttributesAsync(0);
+
+            // Assert.
+            var updatedTRansactionAttribute = JsonConvert.DeserializeObject<SaveResult>(await response.Content.ReadAsStringAsync());
+
+            updatedTRansactionAttribute
+                .Should()
+                .NotBeNull();
+
+            updatedTRansactionAttribute.Successful
+                .Should()
+                .BeTrue();
+
+            updatedTRansactionAttribute.Errors.Count
+                .Should()
+                .Be(0);
+        }
     }
 }

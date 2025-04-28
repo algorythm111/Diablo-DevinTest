@@ -39,15 +39,29 @@ namespace EM.BusinessLogic.Interfaces
         /// <summary>
         /// Update display order of Transaction Attribute
         /// </summary>
-        /// <param name="newTransactionAttributeDisplayOrders"></param>
+        /// <param name="UpdateAttributeDisplayOrderAsync"></param>
         /// <param name="companyId"></param>
-        /// <param name="userId"></param>
-        /// <param name="ct"></param>
+        /// <param name="userId"></param>       
         /// <returns></returns>
         Task<ISaveResult> UpdateAttributeDisplayOrderAsync(IList<TransactionAttributeDisplayOrderToUpdate> newTransactionAttributeDisplayOrders, long companyId, long userId, CancellationToken ct);
 
-        Task<ISaveResult> UpdateTransactionAttributeAsync(TransactionAttributeToUpdate grantAttributeToUpdate, long userId, long companyId);
+        /// <summary>
+        /// Update Transaction Attribute
+        /// </summary>
+        /// <param name="UpdateTransactionAttributeAsync"></param>
+        /// <param name="tranAttributeToUpdate"></param>
+        /// <param name="companyId"></param>
+        /// <param name="userId"></param>    
+        /// <returns></returns>
+        Task<ISaveResult> UpdateTransactionAttributeAsync(TransactionAttributeToUpdate tranAttributeToUpdate, long userId, long companyId);
 
+        /// <summary>
+        /// delete Transaction Attribute
+        /// </summary>
+        /// <param name="DeleteTransactionAttributeAsync"></param>      
+        /// <param name="companyId"></param>
+        /// <param name="Id"></param>    
+        /// <returns></returns>
         Task<ISaveResult> DeleteTransactionAttributeAsync(decimal Id, long companyId);
     }
 }
