@@ -53,13 +53,13 @@ namespace EM.BusinessLogic.Services
         }
 
         [Trace]
-        public async Task<ISaveResult> UpdateGrantAttributeAsync(TransactionAttributeToUpdate grantAttributeToUpdate, long companyId, long userId)
+        public async Task<ISaveResult> UpdateTransactionAttributeAsync(TransactionAttributeToUpdate tranAttributeToUpdate, long companyId, long userId)
         {
-            var result = await _transactionAttributeRepo.UpdateTransactionAttributeAsync(grantAttributeToUpdate, userId, companyId);
+            var result = await _transactionAttributeRepo.UpdateTransactionAttributeAsync(tranAttributeToUpdate, userId, companyId);
             return result;
         }
         [Trace]
-        public async Task<ISaveResult> DeleteTransactionAttributeAsync(decimal Id, int companyId)
+        public async Task<ISaveResult> DeleteTransactionAttributeAsync(decimal Id, long companyId)
         {
             return await _transactionAttributeRepo.DeleteTransactionAttributeAsync(Id, companyId);
         }

@@ -205,7 +205,7 @@ namespace settings.utilities {
                     name: this.transactionAttribute.name,
                     dataTypeId: this.transactionAttribute.dataTypeId,
                 };
-                savePromise = this.transactionAttributeSvc.updateransactionAttribute(this.transactionAttributeUpdate);
+                savePromise = this.transactionAttributeSvc.updateTransactionAttribute(this.transactionAttributeUpdate);
             }
             return savePromise;
         }

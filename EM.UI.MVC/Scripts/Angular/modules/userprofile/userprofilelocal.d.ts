@@ -87,6 +87,7 @@ interface UserProfileDTO {
     enabledHybridModel: boolean;
     enablE_PERIOD_END_CLOSE: boolean;
     enabledTaxGroup: boolean;
+    enabledTaxRateDriver: boolean;
     enhancedAccountingEnabled: boolean;
     maskingRestrictions: string[];
     accessRestrictionConfigurations: any;

@@ -25,7 +25,7 @@ namespace settings.utilities {
         public isAttributeUsedInLogi(attributeName) {
             return this.transactionAttributeGatewaySvc.isAttributeUsedInLogi(attributeName);
         }
-        public updateransactionAttribute(transactionAttribute) {
+        public updateTransactionAttribute(transactionAttribute) {
             return this.transactionAttributeGatewaySvc.updateTransactionAttribute(transactionAttribute);
         }
         public deleteTransactionAttribute(transactionAttributeId) {

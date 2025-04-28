@@ -23,6 +23,7 @@ namespace EM.BusinessLogic.Interfaces
         /// <summary>
         /// Returns all the transaction attributes of a specified company.
         /// </summary>
+        /// <param name="GetTransactionAttributesAsync"></param>
         /// <param name="companyId"></param>
         /// <param name="ct"></param>
         Task<IList<TransactionAttributeResult>> GetTransactionAttributesAsync(long companyId, CancellationToken ct);
@@ -48,22 +49,20 @@ namespace EM.BusinessLogic.Interfaces
         /// <summary>
         /// Update Transaction Attribute
         /// </summary>
-        /// <param name="newTransactionAttributeDisplayOrders"></param>
+        /// <param name="UpdateTransactionAttributeAsync"></param>
         /// <param name="companyId"></param>
-        /// <param name="userId"></param>
-        /// <param name="ct"></param>
+        /// <param name="userId"></param>    
         /// <returns></returns>
-        Task<ISaveResult> UpdateGrantAttributeAsync(TransactionAttributeToUpdate updateTransactionAttribute, long companyId, long userId);
+        Task<ISaveResult> UpdateTransactionAttributeAsync(TransactionAttributeToUpdate tranAttributeToUpdate, long companyId, long userId);
 
-             /// <summary>
-             /// Update Transaction Attribute
-             /// </summary>
-             /// <param name="newTransactionAttributeDisplayOrders"></param>
-             /// <param name="companyId"></param>
-             /// <param name="userId"></param>
-             /// <param name="ct"></param>
-             /// <returns></returns
-        Task<ISaveResult> DeleteTransactionAttributeAsync(decimal Id, int companyId);
+        /// <summary>
+        /// delete Transaction Attribute
+        /// </summary>
+        /// <param name="DeleteTransactionAttributeAsync"></param>
+        /// <param name="companyId"></param>
+        /// <param name="Id"></param>            
+        /// <returns></returns
+        Task<ISaveResult> DeleteTransactionAttributeAsync(decimal Id, long companyId);
 
     }
 }

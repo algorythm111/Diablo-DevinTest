@@ -27,6 +27,7 @@
         EnableDividendProcessingNextgen,
         PerformanceHybridModel,
         EnableTaxGroup,
+        EnableTaxRateDriver = 153,
         EnhancedAccounting,
         FungibleSharePoolActivityTracking,
         EnhancedTermination = 220,

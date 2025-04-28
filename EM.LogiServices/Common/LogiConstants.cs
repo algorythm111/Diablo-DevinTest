@@ -22,6 +22,8 @@ namespace EM.LogiServices.Common
         public const string DEFAULT_ACCOUNT_TYPE = "LocalUser";
         public const string CUSTOM_ATTRIBUTE_USER_ID = "UserId";
         public const string CUSTOM_ATTRIBUTE_COMPANY_IDs = "CompanyIDs";
+        public const string CUSTOM_ATTRIBUTE_COMPANY_IDs_STRING = "CompanyIDs_String";
+
         public const string EXPECTED_EXCEPTION_NOT_FOUND = "Dundas.BI.NotFoundException";
         public const string EXPECTED_ACCOUNT_CREATION_ERROR = "Account Creation Failed.";
         public const string EXPECTED_GROUP_DATASOURCE_PERMISSION_ERROR = "Datasource permission Failed.";

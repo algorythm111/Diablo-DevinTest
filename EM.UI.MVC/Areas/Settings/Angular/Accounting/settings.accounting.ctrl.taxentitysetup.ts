@@ -8,7 +8,8 @@
     function controllerFn(accountingSvc, uiAlertsService, $uibModal, $q, $scope, validationService, uiGridConstants, deleteService, $localStorage, $confirm) {
         var vm = this;
         accountingSvc.isInitialized.initialized = false;
-        vm.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;
+        vm.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;        
+        vm.enabledTaxRateDriver = $localStorage.userProfileLocal.enabledTaxRateDriver;
 
         vm.isTabReadOnly = () => {
             return accountingSvc.accessRestrictionConfigurations.readonlyGroups.includes(AccessRestrictionGroupComponents.CorporateTaxEntities);
@@ -163,7 +164,7 @@
         }
 
         vm.showConfirmationTaxRateDriver = function () {
-            if(vm.newTaxRateDriver == vm.taxRateDriver || vm.newTaxRateDriver == undefined)
+            if(vm.newTaxRateDriver == undefined)
             {
                 return;
             }
