@@ -28,9 +28,7 @@ namespace EM.BusinessLogic.Awards.Validation
 
             DateTime grantLastVestDate = GetGrantLastVestDate(vestingSegments);
 
-            RuleFor(x => x.AmortizationEndDate)
-                .NotEmpty()
-                .WithMessage("Amortization End Date cannot be empty.")                
+            RuleFor(x => x.AmortizationEndDate)                
                 .LessThanOrEqualTo(grantLastVestDate)
                 .WithMessage(InvalidAmortizationEndDateLastVestingdate);
         }
