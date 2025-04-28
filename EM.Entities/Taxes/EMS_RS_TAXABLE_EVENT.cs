@@ -35,6 +35,8 @@ namespace EM.Entities.Taxes
 
         public decimal? SHARESWITHHELDFORTAXES { get; set; }
 
+        public decimal? SHARESWITHHELDFORTAXESAPPLIED { get; set; }
+
         [StringLength(2)]
         public string SHAREELECTION { get; set; }
 

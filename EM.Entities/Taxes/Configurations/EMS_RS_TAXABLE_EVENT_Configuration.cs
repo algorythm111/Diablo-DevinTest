@@ -37,8 +37,11 @@ namespace EM.Entities.Taxes.Configurations
             
                 Property(e => e.SHARESWITHHELDFORTAXES)
                 .HasPrecision(38, 0);
-
             
+                Property(e => e.SHARESWITHHELDFORTAXESAPPLIED)
+                .HasPrecision(38, 0);
+
+
                 Property(e => e.SHAREELECTION)
                 .IsFixedLength()
                 .IsUnicode(false);
