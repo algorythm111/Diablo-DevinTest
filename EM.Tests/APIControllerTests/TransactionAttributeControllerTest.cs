@@ -1,6 +1,9 @@
 ﻿using EM.BusinessLogic.Interfaces;
+using EM.BusinessLogic.Services;
 using EM.BusinessLogic.TransactionAttribute;
 using EM.DTO;
+using EM.DTO.GrantAttribute.Enums;
+using EM.DTO.GrantAttribute;
 using EM.DTO.TransactionAttribute;
 using EM.DTO.TransactionAttribute.Enums;
 using EM.Entities.Results;
@@ -385,6 +388,41 @@ namespace EM.Tests.APIControllerTests
                 };
 
             return controller;
+        }
+
+        [Trait("TestCategory", "UnitTest")]
+        [Fact]
+        public async Task UpdateTransactiontAttributeAsync_Test()
+        {
+            // Arrange.
+            var sut = GenerateTransactionAttributeController(_transactionAttributeService);
+            var updateDto = new TransactionAttributeUpdateDto
+            {
+                Id = 1,
+                Name = "Name",
+                Description = "Description",
+                Disable = false,               
+                DataTypeId = TransactionAttributeDataType.Date            
+             
+            };
+
+            //Act.
+            var response = await sut.UpdateTransactionAttributeAsync(updateDto);
+
+            // Assert.
+            var updatedGrantAttribute = JsonConvert.DeserializeObject<SaveResult>(await response.Content.ReadAsStringAsync());
+
+            updatedGrantAttribute
+                .Should()
+                .NotBeNull();
+
+            updatedGrantAttribute.Successful
+                .Should()
+                .BeTrue();
+
+            updatedGrantAttribute.Errors.Count
+                .Should()
+                .Be(0);
         }
     }
 }

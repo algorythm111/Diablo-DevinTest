@@ -13,8 +13,5 @@ namespace EM.BusinessLogic.TransactionAttribute
     {
         public long Id { get; set; }
 
-        public List<TransactionAttributeListValueDto> ListOfValues { get; set; }
-        public List<TransactionAttributeListValueDto> DeletedListOfValues { get; set; }
-
     }
 }

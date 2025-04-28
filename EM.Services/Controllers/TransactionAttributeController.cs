@@ -1,14 +1,10 @@
 ﻿using AutoMapper;
 using Datadog.Trace.Annotations;
 using EM.BusinessLogic.DomainServices;
-using EM.BusinessLogic.GrantAttribute.Validation;
-using EM.BusinessLogic.GrantAttribute;
 using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Results;
-using EM.BusinessLogic.Services;
 using EM.BusinessLogic.TransactionAttribute;
 using EM.BusinessLogic.TransactionAttribute.Validation;
-using EM.DTO.GrantAttribute;
 using EM.DTO.TransactionAttribute;
 using EM.Services.Helpers;
 using FluentValidation;
@@ -126,15 +122,15 @@ namespace EM.Services.Controllers
         [Route("")]
         [ResponseType(typeof(ISaveResult))]
         [Trace]
-        public async Task<HttpResponseMessage> UpdateTRansactionAttributeAsync(TransactionAttributeUpdateDto updateDto)
+        public async Task<HttpResponseMessage> UpdateTransactionAttributeAsync(TransactionAttributeUpdateDto updateDto)
         {
             if (updateDto is null)
             {
                 return CreateResponseFromResult(ResultErrorFactory.GetErrorResult(InvalidCreateParam));
             }
-            var updateGrantAttribute = Mapper.Map<TransactionAttributeToUpdate>(updateDto);
-            await new TransactionAttributeCreateValidator().ValidateAndThrowAsync(updateGrantAttribute);
-            var result = await _transactionAttributeService.UpdateGrantAttributeAsync(updateGrantAttribute, SessionVars.CompanyID, SessionVars.UserID);
+            var tranAttributeToUpdate = Mapper.Map<TransactionAttributeToUpdate>(updateDto);
+            await new TransactionAttributeCreateValidator().ValidateAndThrowAsync(tranAttributeToUpdate);
+            var result = await _transactionAttributeService.UpdateTransactionAttributeAsync(tranAttributeToUpdate, SessionVars.CompanyID, SessionVars.UserID);
             return CreateResponseFromResult(result);
         }
         [HttpDelete]

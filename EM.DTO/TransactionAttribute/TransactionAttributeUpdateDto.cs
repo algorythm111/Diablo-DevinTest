@@ -13,7 +13,6 @@ namespace EM.DTO.TransactionAttribute
         public bool Disable { get; set; }
         public TransactionAttributeDataType DataTypeId { get; set; }
         public bool ListValue { get; set; }
-        public List<TransactionAttributeListValueDto> ListOfValues { get; set; }
-        public List<TransactionAttributeListValueDto> DeletedListOfValues { get; set; }
+     
     }
 }
