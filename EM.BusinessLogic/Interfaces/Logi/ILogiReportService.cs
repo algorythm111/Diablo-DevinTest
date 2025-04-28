@@ -29,7 +29,7 @@ namespace EM.BusinessLogic.Interfaces.Logi
         Task<LogiAPIResponseDTO<string>> GetAllReportsFromManagedDashboard(LogiProjectDTO data, string sessionId, int UserId, int CompanyId, int RoleId);
 
         /// <summary>
-        /// Check Attribute Exist on Dashboard and Report
+        /// Check Attribute Exist on Dashboard and Report on Managed/VDD
         /// </summary>
         /// <param name="project"></param>
         /// <param name="attributeName"></param>

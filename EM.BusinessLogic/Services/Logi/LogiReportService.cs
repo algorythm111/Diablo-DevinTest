@@ -64,7 +64,7 @@ namespace EM.BusinessLogic.Services.Logi
         }
 
         /// <summary>
-        /// Check Attribute Exist or not on Dashboards and Reports
+        /// Check Attribute Exist or not on Dashboards and Reports on Managed/VDD
         /// </summary>
         /// <param name="project"></param>
         /// <param name="attributeName"></param>

@@ -100,7 +100,7 @@ namespace EM.BusinessLogic.Services.Logi
         }
 
         /// <summary>
-        /// Refresh Grant/Participant Attribute Data Cube
+        /// Refresh Grant/Participant Attribute Data Cube / Data Source
         /// </summary>
         /// <param name="attributeName"></param>
         /// <param name="isAdded"></param>
