@@ -84,6 +84,7 @@
     public enabledHybridModel = false;
     public enablePeriodEndClose = false;
     public enabledTaxGroup = false;
+    public enabledTaxRateDriver = false;
     public maskingRestrictions = [];
     public accessRestrictionConfigurations = null;
     public enableResidualCarryForward = false;
@@ -197,6 +198,7 @@
         this.enabledHybridModel = false;
         this.enablePeriodEndClose = false;
         this.enabledTaxGroup = false;
+        this.enabledTaxRateDriver = false;
         this.maskingRestrictions = [];
         this.accessRestrictionConfigurations = null;
         this.enableResidualCarryForward = false;
@@ -323,6 +325,7 @@
                 this.enabledHybridModel = result.enabledHybridModel;
                 this.enablePeriodEndClose = result.enablE_PERIOD_END_CLOSE;
                 this.enabledTaxGroup = result.enabledTaxGroup;
+                this.enabledTaxRateDriver = result.enabledTaxRateDriver;
                 this.enableResidualCarryForward = result.company.enableResidualCarryForward;
                 this.esppReleaseDateLabelFlag = result.company.esppReleaseDateLabelFlag;
                 // TODO Temporary solution for a value to uniquely identify the current logged in user without exposing PII
@@ -416,6 +419,7 @@
         this.enabledHybridModel = this.storage["enabledHybridModel"];
         this.enablePeriodEndClose = this.storage["enablePeriodEndClose"];
         this.enabledTaxGroup = this.storage["enabledTaxGroup"];
+        this.enabledTaxRateDriver = this.storage["enabledTaxRateDriver"];
         this.enableResidualCarryForward = this.storage["enableResidualCarryForward"];
         this.esppReleaseDateLabelFlag = this.storage["esppReleaseDateLabelFlag"];
         this.walkMeUuid = this.storage["walkMeUuid"];
@@ -503,6 +507,7 @@
         this.storage["enabledHybridModel"] = this.enabledHybridModel;
         this.storage["enablePeriodEndClose"] = this.enablePeriodEndClose;
         this.storage["enabledTaxGroup"] = this.enabledTaxGroup;
+        this.storage["enabledTaxRateDriver"] = this.enabledTaxRateDriver;
         this.storage["enableResidualCarryForward"] = this.enableResidualCarryForward;
         this.storage["esppReleaseDateLabelFlag"] = this.esppReleaseDateLabelFlag;
         this.storage["walkMeUuid"] = this.walkMeUuid;
