@@ -12231,7 +12231,7 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        public void DeleteCustomExpensingDates(int overrideId, int companyId)
+        private void DeleteCustomExpensingDates(int overrideId, int companyId)
         {
             var entity =
                 context.EMS_CUSTOM_EXPENSING_DATES.FirstOrDefault(
@@ -12241,7 +12241,7 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        public void CreateCustomExpensingDates(int companyId, int awardId, CustomExpensingDates customExpensingDates)
+        private void CreateCustomExpensingDates(int companyId, int awardId, CustomExpensingDates customExpensingDates)
         {            
             var entity = new EMS_CUSTOM_EXPENSING_DATES();
 
