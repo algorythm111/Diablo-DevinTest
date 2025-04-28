@@ -270,7 +270,7 @@
 
                         <!-- Shares withheld for taxes -->
                         <div class="form-group col-sm-3"
-                             ng-if="ctrl.transactionSvc.transactionType !== 'Performance Event' && !ctrl.transactionSvc.isPerformancePiu">
+                             ng-if="ctrl.transactionSvc.enableRetirementEligibilityRule && ctrl.transactionSvc.transactionType !== 'Performance Event' && !ctrl.transactionSvc.isPerformancePiu">
                             <label for="sharesWithheldForTaxesApplied" class="form-label">SHARES WITHHELD FOR TAXES <i class="ri-error-warning-fill" title="FICA Taxes"></i></label>
                             <input type="text" name="sharesWithheldForTaxesApplied" id="sharesWithheldForTaxesApplied"
                                    class="form-control input-sm text-right" readonly
