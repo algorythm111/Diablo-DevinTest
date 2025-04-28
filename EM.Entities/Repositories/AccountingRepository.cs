@@ -284,6 +284,36 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
+        public TaxEntity GetTaxEntityByCode(int companyId, string taxEntityCode)
+        {
+            var taxEntities = new List<TaxEntity>();
+            var predicate = PredicateBuilder.True<EMS_TAX_ENTITY>();
+            predicate = predicate.And(x => x.COMPANYID == companyId);
+            predicate = predicate.And(x => x.TAXENTITYCODE == taxEntityCode);
+            
+            var enities = context.EMS_TAX_ENTITIES.Where(predicate).AsExpandable().Select(
+                x => new
+                {
+                    Id = x.TAXENTITYID,
+                    Code = x.TAXENTITYCODE,
+                    Description = x.TAXENTITYDESCRIPTION,
+                    CorporateDefault = x.DEFAULTFLAG
+                }
+                );
+            foreach (var entity in enities)
+            {
+                var taxEntity = new TaxEntity();
+                taxEntity.Id = entity.Id.ToInt();
+                taxEntity.TaxEntityCode = entity.Code;
+                taxEntity.TaxEntityDescription = entity.Description;
+                taxEntity.CorporateDefault = entity.CorporateDefault == "Y";
+                taxEntities.Add(taxEntity);
+            }
+
+            return taxEntities.FirstOrDefault();
+        }
+
+        [Trace]
         public List<TaxEntityRate> GetTaxEntityRates(int taxEntityId)
         {
             return QueryTaxEntityRates(taxEntityId);

@@ -73,10 +73,10 @@ namespace EM.Tests.BusinessObjectTests.Equityholders
             try
             {
 
-                var result = originalModel.Save(EquityHolderRepository, AwardRepository, EquityHolderValidationRepository, userId, companyId);
+                var result = originalModel.Save(EquityHolderRepository, AwardRepository, EquityHolderValidationRepository, AccountingRepository, FeatureRepository, userId, companyId);
                 int newId = result.CreatedIds.First();
                 newModel.Id = newId;
-                result = newModel.Save(EquityHolderRepository, AwardRepository, EquityHolderValidationRepository, userId, companyId);
+                result = newModel.Save(EquityHolderRepository, AwardRepository, EquityHolderValidationRepository, AccountingRepository, FeatureRepository, userId, companyId);
                 equityHolderId = result.CreatedIds.First();
                 Assert.Equal(newId, equityHolderId);
                 Assert.True(result.Successful);
@@ -119,16 +119,16 @@ namespace EM.Tests.BusinessObjectTests.Equityholders
             try
             {
                 // create the new person
-                var result = originalModel.Save(EquityHolderRepository, AwardRepository, EquityHolderValidationRepository, userId, companyId);
+                var result = originalModel.Save(EquityHolderRepository, AwardRepository, EquityHolderValidationRepository, AccountingRepository, FeatureRepository,  userId, companyId);
                 Assert.True(result.Successful);
                 equityHolderId = result.CreatedIds.First();
                 termModel.Id = equityHolderId;
                 // term them
-                result = termModel.Save(EquityHolderRepository, AwardRepository, EquityHolderValidationRepository, userId, companyId);
+                result = termModel.Save(EquityHolderRepository, AwardRepository, EquityHolderValidationRepository, AccountingRepository, FeatureRepository, userId, companyId);
                 Assert.True(result.Successful);
                 rehiredModel.Id = equityHolderId;
                 // rehire them
-                result = rehiredModel.Save(EquityHolderRepository, AwardRepository, EquityHolderValidationRepository, userId, companyId);
+                result = rehiredModel.Save(EquityHolderRepository, AwardRepository, EquityHolderValidationRepository, AccountingRepository, FeatureRepository, userId, companyId);
                 Assert.True(result.Successful);
 
                 // reload the entity to make sure all is well
@@ -178,7 +178,7 @@ namespace EM.Tests.BusinessObjectTests.Equityholders
             try
             {
                 // create the new person
-                var result = originalModel.Save(EquityHolderRepository, AwardRepository, EquityHolderValidationRepository, userId, companyId);
+                var result = originalModel.Save(EquityHolderRepository, AwardRepository, EquityHolderValidationRepository, AccountingRepository, FeatureRepository, userId, companyId);
                 Assert.True(result.Successful);
                 equityHolderId = result.CreatedIds.First();
                 termModel.Id = equityHolderId;
@@ -187,16 +187,16 @@ namespace EM.Tests.BusinessObjectTests.Equityholders
                 raisedFromTheDeadModel.Id = equityHolderId;
 
                 // term them
-                result = termModel.Save(EquityHolderRepository, AwardRepository, EquityHolderValidationRepository, userId, companyId);
+                result = termModel.Save(EquityHolderRepository, AwardRepository, EquityHolderValidationRepository, AccountingRepository, FeatureRepository, userId, companyId);
                 Assert.True(result.Successful);
                 // rehire them
-                result = rehiredModel.Save(EquityHolderRepository, AwardRepository, EquityHolderValidationRepository, userId, companyId);
+                result = rehiredModel.Save(EquityHolderRepository, AwardRepository, EquityHolderValidationRepository, AccountingRepository, FeatureRepository, userId, companyId);
                 Assert.True(result.Successful);
                 // term them again!
-                result = termedAgainModel.Save(EquityHolderRepository, AwardRepository, EquityHolderValidationRepository, userId, companyId);
+                result = termedAgainModel.Save(EquityHolderRepository, AwardRepository, EquityHolderValidationRepository, AccountingRepository, FeatureRepository, userId, companyId);
                 Assert.True(result.Successful);
                 // bring them back again!
-                result = raisedFromTheDeadModel.Save(EquityHolderRepository, AwardRepository, EquityHolderValidationRepository, userId, companyId);
+                result = raisedFromTheDeadModel.Save(EquityHolderRepository, AwardRepository, EquityHolderValidationRepository, AccountingRepository, FeatureRepository, userId, companyId);
                 Assert.True(result.Successful);
 
                 // reload the entity to make sure all is well

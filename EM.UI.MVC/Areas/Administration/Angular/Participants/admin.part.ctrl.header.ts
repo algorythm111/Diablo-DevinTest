@@ -287,7 +287,8 @@
                         uiAlertsService.closeAlert(i);
                     }
                 };
-                vm.participantService.isInitialized.initialized = true;
+                //vm.participantService.isInitialized.initialized = true;
+                vm.participantService.reloadAndReinitializeData();
             });
         }
 

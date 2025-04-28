@@ -22,6 +22,8 @@
         if ($localStorage.userProfileLocal.roleId === roleEnum.NewAdvisor) {
             me.particiantInfoDisabled = true;
         }
+
+        me.taxRateDriverEnabled = $localStorage.userProfileLocal.enabledTaxRateDriver;
         
         me.isBlackoutInsiderHistory = function () {
             var modalInstance = $uibModal.open({                
@@ -552,7 +554,7 @@
                     controlType: function () {
                         return 'dropdown';
                     },
-                    forceReadOnly: false,
+                    forceReadOnly: me.taxRateDriverEnabled,
                     hireDate: function () {
                         return null;
                     }
