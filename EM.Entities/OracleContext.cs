@@ -111,7 +111,6 @@ using System.Data.Common;
 using System.Data.Entity;
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
-using EMS_CUSTOM_EXPENSING_DATES_Configuration = EM.Entities.Awards.Configurations.EMS_CUSTOM_EXPENSING_DATES_Configuration;
 
 [assembly: InternalsVisibleTo("EM.Tests")]
 [assembly: InternalsVisibleTo("Newtonsoft.Json")]
