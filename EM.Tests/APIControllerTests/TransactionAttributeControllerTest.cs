@@ -389,7 +389,7 @@ namespace EM.Tests.APIControllerTests
 
         [Trait("TestCategory", "UnitTest")]
         [Fact]
-        public async Task UpdateTransactiontAttributeAsync_Test()
+        public async Task UpdateTransactionAttributeAsync_Test()
         {
             // Arrange.
             var sut = GenerateTransactionAttributeController(_transactionAttributeService);
@@ -423,7 +423,7 @@ namespace EM.Tests.APIControllerTests
         }
         [Trait("TestCategory", "UnitTest")]
         [Fact]
-        public async Task UpdateGrantAttributeAsync_Invalid_Test()
+        public async Task UpdateTransactionAttributeAsync_Invalid_Test()
         {
             // Arrange.
             var sut = GenerateTransactionAttributeController(_transactionAttributeService);
