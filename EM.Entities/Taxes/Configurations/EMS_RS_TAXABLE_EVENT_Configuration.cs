@@ -95,6 +95,9 @@ namespace EM.Entities.Taxes.Configurations
                 Property(e => e.DIVEQUIVALENTSID)
                 .HasPrecision(38, 0);
 
+                Property(e => e.RETIREMENTELIGIBLESHARES)
+                .HasPrecision(38, 0);
+
             //HasMany(e => e.CDI_EXPORT_INDICATOR)
             //.WithOptional(e => e.EMS_RS_TAXABLE_EVENT)
             //.WillCascadeOnDelete();
