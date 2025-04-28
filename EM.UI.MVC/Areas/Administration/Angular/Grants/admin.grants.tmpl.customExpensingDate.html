@@ -102,29 +102,81 @@
 
 
                 <!-- Custom Expensing Date -->
-                <uib-accordion-group class="card card-default" is-open="true">
+                <uib-accordion-group class="card card-default" is-open="ctrl.grantDetailSection.open">
                     <uib-accordion-heading>
                         <span class="card-heading  no-border no-border">Custom Expensing Date</span>
                         <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.fvoSection.open, 'glyphicon-chevron-right': !ctrl.fvoSection.open}"></i>
                     </uib-accordion-heading>
-                    <!--<div class="card-body">
-                 
-                    </div>
+                    <div class="card-body">
+                        <div ng-form="addCustomExpensingDateForm">
 
-                    <hr />
-                    <div class="row" ng-if="ctrl.safeForReadOnly">-->
-                        <!-- DEL btn -->
-                        <!--<div class="col-sm-2 col-sm-offset-10">
-                            <div class="form form-group">
-                                <label></label>
-                                <button type="button" class="form-control input-sm btn btn-destructive" ng-click="ctrl.deleteRSFairValue()" ng-disabled="ctrl.selectedRSFairValues.length === 0">DELETE SELECTED</button>
+                            <!--AMORTIZATION START DATE-->
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <label class="control-label" for="amortizationStartDate">AMORTIZATION START DATE</label>
+                                    <date-picker-input input-id="amortizationStartDate" input-name="amortizationStartDate" ng-required="true" date-model="ctrl.newCustomExpensingDate.amortizationStartDate" is-readonly="false"></date-picker-input>
+                                </div>
+                            </div>
+
+                            <!--AMORTIZATION END DATE-->
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <label class="control-label" for="amortizationEndDate">AMORTIZATION END DATE</label>
+                                    <date-picker-input input-id="amortizationEndDate" input-name="amortizationEndDate" ng-required="true" date-model="ctrl.newCustomExpensingDate.amortizationEndDate" is-readonly="false"></date-picker-input>
+                                </div>
+                            </div>
+
+                            <!--CUSTOM SHARES TO EXPENSE-->
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <label class="control-label" for="customSharesExpense">CUSTOM SHARES TO EXPENSE</label>
+                                    <input type="text" class="form-control input-sm" name="customSharesExpense" id="customSharesExpense" ng-required="true" ng-model="ctrl.newCustomExpensingDate.sharesToExpense" valuetype="shares" format-numbers />
+                                </div>
+                            </div>
+
+                            <!--FAIR VALUE PER SHARE-->
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <label class="control-label" for="fairValuePerShare">FAIR VALUE PER SHARE</label>
+                                    <input type="text" class="form-control input-sm" name="fairValuePerShare" id="fairValuePerShare" ng-required="true" ng-model="ctrl.newCustomExpensingDate.fairValuePerShare" valuetype="shares" format-numbers />
+                                </div>
+                            </div>
+
+                            <!--EVF FACTOR-->
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <label class="control-label" for="evfFactor">EVF FACTOR</label>
+                                    <input type="text" class="form-control input-sm" name="evfFactor" id="evfFactor" ng-required="true" ng-model="ctrl.newCustomExpensingDate.evf" valuetype="shares" format-numbers />
+                                </div>
+                            </div>
+
+                            <!-- ADD BUTTON -->
+                            <div class="row">
+                                <div class="col-sm-1">
+                                    <div class="form form-group">
+                                        <label></label>
+                                        <button type="button" class="form-control input-sm btn btn-primary" id="addCustomExpensingDate" ng-click="ctrl.addCustomExpensingDate()">
+                                            ADD
+                                        </button>
+                                    </div>
+                                </div>
                             </div>
                         </div>
-                    </div>-->
-                    <!-- fair value override grid list for RS -->
-                    <!--<grant-list options="ctrl.RSFairValueGridOptions" selectionrowheaderwidth="80" enablerowselection="true"
-                                enableselectall="true" selectedrows="ctrl.selectedRSFairValues"></grant-list>-->
+                        <hr />
+                        <div class="row">
+                            <!-- DEL btn -->
+                            <div class="col-sm-2">
+                                <div class="form form-group">
+                                    <label></label>
+                                    <button type="button" class="form-control input-sm btn btn-destructive" ng-click="ctrl.deleteCustomExpensingDate()" ng-disabled="ctrl.selectedCustomExpensingDateValues.length === 0">DELETE SELECTED</button>
+                                </div>
+                            </div>
+                        </div>
 
+                        <!-- Custom Expensing Date grid list -->
+                        <grant-list options="ctrl.customExpensingDateGrid" selectionrowheaderwidth="80" enablerowselection="true"
+                                    enableselectall="true" selectedrows="ctrl.selectedCustomExpensingDateValues"></grant-list>
+                    </div>
                 </uib-accordion-group>
             </uib-accordion>
         </div>
