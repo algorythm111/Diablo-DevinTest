@@ -16,6 +16,19 @@ namespace EM.BusinessLogic.Services.Logi
         private readonly ILogiApiDatasourceService _logiAPIDatasourceService;
         private readonly ILogiApiFileService _logiAPIFileService;
         private readonly ILogiAccountService _logiAccountService;
+        private const string DATACUBES_NOT_FOUND = "Data cubes not found.";
+        private const string DATACUBE_NOT_FOUND = "Participant/Grant Attribute Cube not found.";
+        private const string DATACUBE_ERROR_MESSAGE = "Error Fetching Grant/Participant Attribute Details";
+        private const string DATACUBE_CHECKOUT_ERROR_MESSAGE = "Error Checking Out Grant/Participant Attribute Cube";
+        private const string DATACUBE_CHECKIN_ERROR_MESSAGE = "Error Checking In Grant/Participant Attribute Cube";
+        private const string DATACUBE_REFRESH_ERROR_MESSAGE = "Error Refreshing Grant/Participant Attribute Cube";
+        private const string DATASOURCES_NOT_FOUND = "Data sources not found.";
+        private const string DATASOURCE_NOT_FOUND = "Participant/Grant Attribute Datasource not found.";
+        private const string DATASOURCE_ERROR_MESSAGE = "Error Fetching Grant/Participant Attribute Datasource Details";
+        private const string DATASOURCE_UPDATE_ERROR_MESSAGE = "Error Updating Grant/Participant Attribute Datasource";
+        private const string PARTICIPANT_ATTRIBUTE = "Participant Attribute";
+        private const string GRANT_ATTRIBUTE = "Grant Attribute";
+        private const string STORED_PROCEDURE = "Stored Procedure";
 
         public LogiDatasourceService(ILogiApiDatasourceService logiAPIDatasourceService, ILogiApiFileService logiAPIFileService, ILogiAccountService logiAccountService)
         {
@@ -112,22 +125,22 @@ namespace EM.BusinessLogic.Services.Logi
             var datasources = await _logiAPIDatasourceService.GetAllDataSources();
             if (!datasources.IsSuccess)
             {
-                return CreateErrorMessage("Data sources not found.");
+                return CreateErrorMessage(DATASOURCES_NOT_FOUND);
             }
-            var attributeNameWithSpaceRemove = attributeName.Replace(" ", "_");// + "_" + companyId;
+            var attributeNameWithSpaceRemove = attributeName.Replace(" ", "_");
             var attributeOriginalName = attributeName;
 
             // Find Participant Attributes and Grant Attributes Ids by Name
-            var attributeDatasource = datasources.Result.Content.FirstOrDefault(x => x.Name == (isParticipantAttribute ? "Participant Attributes" : "Grant Attributes"));
+            var attributeDatasource = datasources.Result.Content.FirstOrDefault(x => x.Name == (isParticipantAttribute ? PARTICIPANT_ATTRIBUTE+"s" : GRANT_ATTRIBUTE+"s"));
             if (attributeDatasource == null)
             {
-                return CreateErrorMessage("Participant/Grant Attribute Datasource not found.");
+                return CreateErrorMessage(DATASOURCE_NOT_FOUND);
             }
             // Get Grant/Participant Attribute Source information
             var attributeDatasourceInfo = await _logiAPIDatasourceService.GetDataSource(attributeDatasource.InventoryItemId);
             if (!attributeDatasourceInfo.IsSuccess)
             {
-                return CreateErrorMessage("Error Fetching Grant/Participant Attribute Datasource Details");
+                return CreateErrorMessage(DATASOURCE_ERROR_MESSAGE);
             }
             var nativeField = new LogiDatasourceResponseNativeFieldDTO
             {
@@ -142,7 +155,7 @@ namespace EM.BusinessLogic.Services.Logi
                 var updateDatasourceResponse = await _logiAPIDatasourceService.UpdateDataSource(attributeDatasourceInfo.Result, attributeDatasource.InventoryItemId);
                 if (!updateDatasourceResponse.IsSuccess)
                 {
-                    return CreateErrorMessage("Error Updating Grant/Participant Attribute Datasource");
+                    return CreateErrorMessage(DATASOURCE_UPDATE_ERROR_MESSAGE);
                 }
             }
             else if (isFieldExist && !isAdded)
@@ -151,7 +164,7 @@ namespace EM.BusinessLogic.Services.Logi
                 var updateDatasourceResponse = await _logiAPIDatasourceService.UpdateDataSource(attributeDatasourceInfo.Result, attributeDatasource.InventoryItemId);
                 if (!updateDatasourceResponse.IsSuccess)
                 {
-                    return CreateErrorMessage("Error Updating Grant/Participant Attribute Datasource");
+                    return CreateErrorMessage(DATASOURCE_UPDATE_ERROR_MESSAGE);
                 }
             }
             return new LogiAPIResponseDTO<bool>
@@ -167,39 +180,39 @@ namespace EM.BusinessLogic.Services.Logi
             var datacubes = await _logiAPIDatasourceService.GetAllDataCubes(getDefaultProject.Id);
             if (!datacubes.IsSuccess)
             {
-                return CreateErrorMessage("Data cubes not found.");
+                return CreateErrorMessage(DATACUBES_NOT_FOUND);
             }
 
-            var attributeDataCube = datacubes.Result.Find(x => x.Name == (isParticipantAttribute ? "Participant Attribute" : "Grant Attribute"));
+            var attributeDataCube = datacubes.Result.Find(x => x.Name == (isParticipantAttribute ? PARTICIPANT_ATTRIBUTE : GRANT_ATTRIBUTE));
             if (attributeDataCube == null)
             {
-                return CreateErrorMessage("Participant/Grant Attribute Cube not found.");
+                return CreateErrorMessage(DATACUBE_NOT_FOUND);
             }
 
             var datacube = await _logiAPIDatasourceService.GetDataCube(attributeDataCube.Id);
             if (!datacube.IsSuccess)
             {
-                return CreateErrorMessage("Error Fetching Grant/Participant Attribute Details");
+                return CreateErrorMessage(DATACUBE_ERROR_MESSAGE);
             }
 
-            var transform = datacube.Result.Process.Transforms.Find(x => x.ComponentName == "Stored Procedure");
+            var transform = datacube.Result.Process.Transforms.Find(x => x.ComponentName == STORED_PROCEDURE);
 
             var checkoutResponse = await _logiAPIFileService.CheckOutFile(attributeDataCube.Id);
             if (!checkoutResponse.IsSuccess)
             {
-                return CreateErrorMessage("Error Checking Out Grant/Participant Attribute Cube");
+                return CreateErrorMessage(DATACUBE_CHECKOUT_ERROR_MESSAGE);
             }
 
             var refreshResponse = await _logiAPIDatasourceService.RefreshTransform(attributeDataCube.Id, transform.Id);
             if (!refreshResponse.IsSuccess)
             {
-                return CreateErrorMessage("Error Refreshing Grant/Participant Attribute Cube");
+                return CreateErrorMessage(DATACUBE_REFRESH_ERROR_MESSAGE);
             }
 
             var checkinResponse = await _logiAPIFileService.CheckInFile(attributeDataCube.Id);
             if (!checkinResponse.IsSuccess)
             {
-                return CreateErrorMessage("Error Checking In Grant/Participant Attribute Cube");
+                return CreateErrorMessage(DATACUBE_CHECKIN_ERROR_MESSAGE);
             }
 
             return new LogiAPIResponseDTO<bool>
