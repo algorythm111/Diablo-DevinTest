@@ -106,5 +106,7 @@ namespace EM.BusinessLogic.Awards
         ForfeitureMethod ForfeitureMethod { get; set; }
         bool UseCustomExpensingDate { get; set; }
         List<CustomExpensingDates> CustomExpensingDates { get; set; }
+
+        bool DoNotExpense { get; set; }
     }
 }

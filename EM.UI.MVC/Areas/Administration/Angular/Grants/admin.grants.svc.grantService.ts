@@ -555,6 +555,9 @@
             if (this.grant.vestingStartDate) {
                 this.grant.vestingStartDate = new Date(this.grant.vestingStartDate);
             }
+            if (this.grant.doNotExpense) {
+                this.grant.doNotExpense = this.grant.doNotExpense;
+            }
             if (this.grant.filingDate83b) {
                 this.grant.filingDate83b = new Date(this.grant.filingDate83b);
             }
@@ -1040,6 +1043,7 @@
         this.grant.targetSharesGranted = 0;
         this.grant.treatmentOfUnvestedSharesOnTerm = {};
         this.grant.useCustomExpensingDate = false;
+        this.grant.doNotExpense = false;
         this.grant.vestingScheduleId = 0;
         this.grant.vestingStartDate = null;
         this.grant.vestingTemplateId = 0;

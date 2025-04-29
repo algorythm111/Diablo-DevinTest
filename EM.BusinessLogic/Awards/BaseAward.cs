@@ -106,6 +106,8 @@ namespace EM.BusinessLogic.Awards
         public bool UseCustomExpensingDate { get; set; }
         public List<CustomExpensingDates> CustomExpensingDates { get; set; }
 
+        public bool DoNotExpense { get; set; }
+
         protected BaseAward()
         {
             EquityHolder = new EquityHolder();

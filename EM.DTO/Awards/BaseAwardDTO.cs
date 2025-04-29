@@ -89,6 +89,7 @@ namespace EM.DTO.Awards
         public string ForfeitureMethod { get; set; }
         public bool UseCustomExpensingDate { get; set; }
         public List<CustomExpensingDateDTO> CustomExpensingDates { get; set; }
+        public bool DoNotExpense { get; set; }
 
         public BaseAwardDTO()
         {

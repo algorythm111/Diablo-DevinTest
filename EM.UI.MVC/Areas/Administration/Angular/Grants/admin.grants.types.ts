@@ -279,6 +279,7 @@
         taxationREDate: string | Date,
         treatmentOfUnvestedSharesOnTerm: any;
         useCustomExpensingDate: boolean;
+        doNotExpense: boolean;
         validationMessage: string;
         vestingScheduleId: number,
         vestingSchedules: Array<any>;
