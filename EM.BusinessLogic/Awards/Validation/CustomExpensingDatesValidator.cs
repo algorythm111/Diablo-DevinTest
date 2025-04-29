@@ -12,25 +12,28 @@ namespace EM.BusinessLogic.Awards.Validation
         private const string InvalidAmortizationEndDate = "Amortization End Date cannot be before the Amortization Start Date.";
         private const string InvalidAmortizationEndDateLastVestingdate = "Amortization End Date cannot be past the original last vesting date.";
 
-        public CustomExpensingDatesValidator(List<VestingScheduleSegment> vestingSegments, decimal? sharesVested)
+        public CustomExpensingDatesValidator(List<VestingScheduleSegment> vestingSegments, decimal? sharesVested, bool isCustomSharesExpenseEnabled)
         {
-            RuleFor(x => x.AmortizationStartDate)
-                .NotEmpty()
-                .WithMessage("Amortization Start Date cannot be empty.")
-                .LessThanOrEqualTo(x => x.AmortizationEndDate)
-                .WithMessage(InvalidAmortizationStartDate);            
+            if (isCustomSharesExpenseEnabled)
+            {
+                RuleFor(x => x.AmortizationStartDate)
+                    .NotEmpty()
+                    .WithMessage("Amortization Start Date cannot be empty.")
+                    .LessThanOrEqualTo(x => x.AmortizationEndDate)
+                    .WithMessage(InvalidAmortizationStartDate);
 
-            RuleFor(x => x.AmortizationEndDate)
-                .NotEmpty()
-                .WithMessage("Amortization End Date cannot be empty.")
-                .GreaterThanOrEqualTo(x => x.AmortizationStartDate)                
-                .WithMessage(InvalidAmortizationEndDate);
+                RuleFor(x => x.AmortizationEndDate)
+                    .NotEmpty()
+                    .WithMessage("Amortization End Date cannot be empty.")
+                    .GreaterThanOrEqualTo(x => x.AmortizationStartDate)
+                    .WithMessage(InvalidAmortizationEndDate);
 
-            DateTime grantLastVestDate = GetGrantLastVestDate(vestingSegments);
+                DateTime grantLastVestDate = GetGrantLastVestDate(vestingSegments);
 
-            RuleFor(x => x.AmortizationEndDate)                
-                .LessThanOrEqualTo(grantLastVestDate)
-                .WithMessage(InvalidAmortizationEndDateLastVestingdate);
+                RuleFor(x => x.AmortizationEndDate)
+                    .LessThanOrEqualTo(grantLastVestDate)
+                    .WithMessage(InvalidAmortizationEndDateLastVestingdate);
+            }
         }
 
         /// <summary>
