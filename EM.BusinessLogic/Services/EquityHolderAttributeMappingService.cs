@@ -41,7 +41,7 @@ namespace EM.BusinessLogic.Services
         public async Task<ISaveResult> UpdateEquityHolderAttributeMappingHistoricalDataAsync(int companyId, int userId, EquityHolderAttributeHistoryToUpdate historyToUpdate)
         {
             var result = await _equityHolderAttributeMappingRepo.UpdateEquityHolderAttributeMappingHistoricalDataAsync(userId, historyToUpdate, companyId);
-            if (result.Successful)
+            if (result.Successful && historyToUpdate.Histories.Count() > 0)
             {
                 SetEntityCode(historyToUpdate.Histories.FirstOrDefault().MappingId, companyId, userId);
             }
@@ -78,6 +78,9 @@ namespace EM.BusinessLogic.Services
         [Trace]
         private void SetEntityCode(decimal mappingId, int companyId, int userId)
         {
+
+            if(_accountingRepository == null || _equityHolderRepository == null) return;
+
             var taxRateDriverAttributeId = _accountingRepository.GetTaxRateDriver(companyId)?.TaxRateDriver;
             if (!taxRateDriverAttributeId.HasValue) return;
 
