@@ -2717,6 +2717,7 @@ namespace EM.Services.Controllers
         /// <param name="includePlans"></param>
         /// <param name="includePurchasePeriods"></param>
         /// <param name="includePurchases"></param>
+        /// <param name="includeResetOfferingPeriods"></param>
         /// <returns></returns>
         [HttpGet]
         [Route("equityHolder/esppData")]
@@ -2726,7 +2727,7 @@ namespace EM.Services.Controllers
             [FromUri] bool includeDeletedPayrollElections = false, [FromUri] bool includeDispositions = false, [FromUri] bool includeEligibilities = false, [FromUri] bool includeEmployeeEnrollments = false,
             [FromUri] bool includeEmployeeTransactions = false, [FromUri] bool includeEnrollmentPeriods = false, [FromUri] bool includeEquityHolderData = false,
             [FromUri] bool includeEquityHolderPayrollData = false, [FromUri] bool includeOfferingPeriods = false, [FromUri] bool includePayrollElections = false,
-            [FromUri] bool includePlans = false, [FromUri] bool includePurchasePeriods = false, [FromUri] bool includePurchases = false)
+            [FromUri] bool includePlans = false, [FromUri] bool includePurchasePeriods = false, [FromUri] bool includePurchases = false, [FromUri] bool includeResetOfferingPeriods = false)
         {
             var begin = DateTime.Now;
             var dto = Mapper.Map<ESPPDataDTO>(_esppRepository.GetEsppData(new ESPPDataParameters(SessionVars.CompanyID, equityHolderCode, _companyRepository, _equityHolderRepository,
@@ -2734,7 +2735,7 @@ namespace EM.Services.Controllers
                 _esppEquityholderPayrollDataRepository, _esppOfferingPeriodsRepository, _esppPlansRepository, _esppPayrollElectionRepository, _esppPurchasePeriodRepository,
                 _esppPurchaseRepository, byId, includeCompanyExtended, includeDeletedPayrollElections, includeDispositions, includeEligibilities, includeEmployeeEnrollments, includeEmployeeTransactions,
                 includeEnrollmentPeriods, includeEquityHolderData, includeEquityHolderPayrollData, includeOfferingPeriods, includePayrollElections, includePlans,
-                includePurchasePeriods, includePurchases)));
+                includePurchasePeriods, includePurchases, includeResetOfferingPeriods)));
             var response = Request.CreateResponseMessage(dto);
             log.Debug("Method: {MethodName}, Execution Time: {TotalMilliseconds} Milliseconds", System.Reflection.MethodBase.GetCurrentMethod().Name, (DateTime.Now - begin).TotalMilliseconds);
             return response;

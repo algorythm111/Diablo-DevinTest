@@ -35,6 +35,7 @@ namespace EM.BusinessLogic.ESPP
         public bool IncludePlans { get; private set; }
         public bool IncludePurchasePeriods { get; private set; }
         public bool IncludePurchases { get; private set; }
+        public bool IncludeResetOfferingPeriods { get; private set; }
         public ESPPDataParameters(int companyId, string equityHolderCode, ICompanyRepository companyRepository, IEquityHolderRepository equityHolderRepository,
             IESPPDispositionsRepository esppDispositionsRepository, IESPPEligibilityRepository esppEligibilityRepository, IESPPEmployeeTransactionRepository esppEmployeeTransactionRepository,
             IESPPEnrollmentRepository esppEnrollmentRepository, IESPPEnrollmentPeriodRepository esppEnrollmentPeriodRepository,
@@ -42,7 +43,7 @@ namespace EM.BusinessLogic.ESPP
             IESPPPlansRepository esppPlansRepository, IESPPPayrollElectionRepository esppPayrollElectionRepository, IESPPPurchasePeriodRepository esppPurchasePeriodRepository,
             IESPPPurchaseRepository esppPurchaseRepository, bool byId, bool includedCompanyExtended, bool includeDeletedPayrollElections, bool includeDispositions, bool includeEligibilities,
             bool includeEmployeeEnrollments, bool includeEmployeeTransactions, bool includeEnrollmentPeriods, bool includeEquityHolderData, bool includeEquityHolderPayrollData,
-            bool includeOfferingPeriods, bool includePayrollElections, bool includePlans, bool includePurchasePeriods, bool includePurchases)
+            bool includeOfferingPeriods, bool includePayrollElections, bool includePlans, bool includePurchasePeriods, bool includePurchases, bool includeResetOfferingPeriods)
         {
             if (companyId <= 0)
             {
@@ -130,6 +131,7 @@ namespace EM.BusinessLogic.ESPP
             IncludePlans = includePlans;
             IncludePurchasePeriods = includePurchasePeriods;
             IncludePurchases = includePurchases;
+            IncludeResetOfferingPeriods = includeResetOfferingPeriods;
         }
     }
 }

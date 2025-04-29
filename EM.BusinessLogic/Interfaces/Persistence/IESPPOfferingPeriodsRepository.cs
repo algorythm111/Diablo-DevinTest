@@ -12,8 +12,8 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         List<ESPPOfferingPeriod> GetEsppOfferingPeriodsList(int companyId);
         List<ESPPOfferingPeriod> GetEsppOfferingPeriodsListbyPlanId(int companyId,int planId);
         List<ESPPOfferingPeriod> GetEsppOfferingPeriodsListByEquityHolderId(int companyId, int equityHolderId);
-        List<ESPPOfferingPeriodShallow> GetEsppOfferingPeriodsListByEquityHolderIdShallow(int companyId, int equityHolderId);
-        List<ESPPOfferingPeriodShallow> GetEsppOfferingPeriodsListByEquityHolderCode(int companyId, string equityHolderCode);
+        List<ESPPOfferingPeriodShallow> GetEsppOfferingPeriodsListByEquityHolderIdShallow(int companyId, int equityHolderId, bool includeResetOfferingPeriods);
+        List<ESPPOfferingPeriodShallow> GetEsppOfferingPeriodsListByEquityHolderCode(int companyId, string equityHolderCode, bool includeResetOfferingPeriods);
         ESPPOfferingPeriod GetEsppOfferingPeriod(int companyId, int offeringPeriodId);
         ESPPOfferingPeriod GetEsppOfferingPeriod(int companyId, string offeringPeriodNumber);
 
