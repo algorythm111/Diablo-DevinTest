@@ -4435,6 +4435,14 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
+        public void DeleteTaxEntities(int equityHolderId)
+        {
+            var entities = context.EMS_EQUITYHOLDER_TAX_ENTITIES.Where(e => e.EQUITYHOLDERID == equityHolderId);
+            context.EMS_EQUITYHOLDER_TAX_ENTITIES.RemoveRange(entities);
+            context.SaveChanges();
+        }
+
+        [Trace]
         public Address GetAddress(int equityHolderID, int companyId, DateTime asOfDate, AddressType addressType)
         {
             string addressCode = "";
@@ -8600,6 +8608,13 @@ namespace EM.Entities.Repositories
             }
 
             return result;
+        }
+
+        [Trace]
+        public IList<EquityHolderAttributeHistoryResult> GetTaxDriverEquityHolderAttributeValues(int companyId, decimal equityHolderId, decimal attributeId)
+        {
+            var attributeMappings = _paMappingRepo.GetAllEquityHolderAttributeMappingForHistoryAsync(companyId, equityHolderId, attributeId).GetAwaiter().GetResult();
+            return attributeMappings;
         }
     }
 }

@@ -332,33 +332,51 @@ namespace EM.BusinessLogic.Equityholders
         {
             var taxRateDriverAttributeId = accountingRepository.GetTaxRateDriver(companyId)?.TaxRateDriver;
             if (!taxRateDriverAttributeId.HasValue) return;
-            
-            var taxRateDriverValue = EquityHolderAttributes.Where(x => x.AttributeId == taxRateDriverAttributeId.Value).FirstOrDefault();
-            if (taxRateDriverValue == null || string.IsNullOrWhiteSpace(taxRateDriverValue.Value)) return;
-            
-            var taxEntity = accountingRepository.GetTaxEntityByCode(companyId, taxRateDriverValue.Value);
-            var taxEntityId = -1;
-            if (taxEntity == null)
-            {
-                var taxEntityToAdd = new TaxEntity()
-                {
-                    TaxEntityCode = taxRateDriverValue.Value,
-                    TaxEntityDescription = taxRateDriverValue.Value,
-                    CorporateDefault = false,
-                    companyId = companyId,
-                    LastModUserId = userId
-                };
 
-                taxEntityId = accountingRepository.SaveTaxEntity(taxEntityToAdd, companyId, true).CreatedIds.FirstOrDefault();
-            }
-            else
+            var taxRateDriverValue = EquityHolderAttributes.Where(x => x.AttributeId == taxRateDriverAttributeId.Value).FirstOrDefault();
+            if (taxRateDriverValue == null) return;
+
+            // Delete Existing Entities
+            equityHolderRepository.DeleteTaxEntities(Id);
+
+            // Get all Tax Driver EquityHolder attributes
+            var taxRateDriverAttributeValues = equityHolderRepository.GetTaxDriverEquityHolderAttributeValues(companyId, Id, taxRateDriverAttributeId.Value);
+            taxRateDriverAttributeValues.Add(new EquityHolderAttributeHistoryResult
             {
-                taxEntityId = taxEntity.Id;
-            }
-            
-            if(taxEntityId > 0)
+                AsOfDate = taxRateDriverValue.AsOfDate,
+                Value = taxRateDriverValue.Value
+            });
+
+            // Create Tax entities if not present
+            foreach (var attr in taxRateDriverAttributeValues)
             {
-                equityHolderRepository.UpdateTaxEntity(Id, (DateTime)taxRateDriverValue.AsOfDate, taxEntityId, userId);
+
+                if(string.IsNullOrWhiteSpace(attr.Value)) continue;
+
+                var taxEntity = accountingRepository.GetTaxEntityByCode(companyId, attr.Value);
+                var taxEntityId = -1;
+                if (taxEntity == null)
+                {
+                    var taxEntityToAdd = new TaxEntity()
+                    {
+                        TaxEntityCode = attr.Value,
+                        TaxEntityDescription = attr.Value,
+                        CorporateDefault = false,
+                        companyId = companyId,
+                        LastModUserId = userId
+                    };
+
+                    taxEntityId = accountingRepository.SaveTaxEntity(taxEntityToAdd, companyId, true).CreatedIds.FirstOrDefault();
+                }
+                else
+                {
+                    taxEntityId = taxEntity.Id;
+                }
+
+                if (taxEntityId > 0)
+                {
+                    equityHolderRepository.UpdateTaxEntity(Id, (DateTime)attr.AsOfDate, taxEntityId, userId);
+                }
             }
 
         }

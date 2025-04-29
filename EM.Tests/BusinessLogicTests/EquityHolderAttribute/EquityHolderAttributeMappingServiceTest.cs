@@ -131,9 +131,9 @@ namespace EM.Tests.BusinessLogicTests.EquityHolderAttribute
                 .BeTrue();
         }
 
-        private static EquityHolderAttributeMappingService CreateSubjectUnderTest(IEquityHolderAttributeMappingRepository participantAttributeMappingRepo = null)
+        private static EquityHolderAttributeMappingService CreateSubjectUnderTest(IEquityHolderAttributeMappingRepository participantAttributeMappingRepo = null, IAccountingRepository accountingRepository = null, IEquityHolderRepository equityHolderRepository = null)
         {
-            return new EquityHolderAttributeMappingService(participantAttributeMappingRepo);
+            return new EquityHolderAttributeMappingService(participantAttributeMappingRepo, accountingRepository, equityHolderRepository);
         }
     }
 }

@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using EM.BusinessLogic.Common;
 using EM.BusinessLogic.Enums;
+using EM.BusinessLogic.EquityHolderAttribute;
 using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.Equityholders.Enums;
 using EM.BusinessLogic.Interfaces.Results;
@@ -29,6 +30,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         EquityHolderOptions GetEquityHolderOptionsWithFuture(int companyId);
         ISaveEquityHolderResult CreateEquityHolder(EquityHolder equityHolder, int companyId, int userId);
         ISaveEquityHolderResult UpdateEquityHolder(EquityHolder equityHolder, int companyId, int userId, bool applyRetirementDatetoAllGrants = false, bool applyTaxRetirementDatetoAllGrants = false);
+        void DeleteTaxEntities(int equityHolderId);
         ISaveResult DeleteEquityHolder(int id, int companyId);
         ISaveResult[] DeleteEquityHolders(int companyId, params int[] id);
         ISaveResult BulkUpdate(int companyID, int userId, int roleID, EquityHolderBulkUpdate bo, IEquityHolderValidationRepository equityHolderValidationRepo);
@@ -141,5 +143,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         List<EquityHolder> GetTransferChildEquityHolders(int parentId, int companyId);
         ISaveResult IsChildEquityHolder(int id, int companyId);
         void UpdateTaxEntity(int equityHolderId, DateTime asOfDate, int taxEntityID, int userId);
+        IList<EquityHolderAttributeHistoryResult> GetTaxDriverEquityHolderAttributeValues(int companyId, decimal equityHolderId, decimal attributeId);
     }
 }

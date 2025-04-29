@@ -6,6 +6,9 @@ using EM.DTO.EquityHolderAttribute;
 using Datadog.Trace.Annotations;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using EM.BusinessLogic.Taxes;
+using System;
+using System.Linq;
 
 namespace EM.BusinessLogic.Services
 {
@@ -15,10 +18,14 @@ namespace EM.BusinessLogic.Services
     public class EquityHolderAttributeMappingService : IEquityHolderAttributeMappingService
     {
         private readonly IEquityHolderAttributeMappingRepository _equityHolderAttributeMappingRepo;
+        private readonly IAccountingRepository _accountingRepository;
+        private readonly IEquityHolderRepository _equityHolderRepository;
 
-        public EquityHolderAttributeMappingService(IEquityHolderAttributeMappingRepository equityHolderAttributeMappingRepo)
+        public EquityHolderAttributeMappingService(IEquityHolderAttributeMappingRepository equityHolderAttributeMappingRepo, IAccountingRepository accountingRepository, IEquityHolderRepository equityHolderRepository)
         {
             _equityHolderAttributeMappingRepo = equityHolderAttributeMappingRepo;
+            _accountingRepository = accountingRepository;
+            _equityHolderRepository = equityHolderRepository;
         }
 
         /// <inheritdoc cref="IEquityHolderAttributeMappingService.GetAllEquityHolderAttributeMappingForHistoryAsync"/>
@@ -34,6 +41,10 @@ namespace EM.BusinessLogic.Services
         public async Task<ISaveResult> UpdateEquityHolderAttributeMappingHistoricalDataAsync(int companyId, int userId, EquityHolderAttributeHistoryToUpdate historyToUpdate)
         {
             var result = await _equityHolderAttributeMappingRepo.UpdateEquityHolderAttributeMappingHistoricalDataAsync(userId, historyToUpdate, companyId);
+            if (result.Successful)
+            {
+                SetEntityCode(historyToUpdate.Histories.FirstOrDefault().MappingId, companyId, userId);
+            }
             return result;
         }
 
@@ -42,6 +53,10 @@ namespace EM.BusinessLogic.Services
         public async Task<ISaveResult> DeleteEquityHolderAttributeMappingHistoryAsync(decimal mappingId, IList<EquityHolderAttributeValueType> historyIds, int userId, int companyId)
         {
             var result = await _equityHolderAttributeMappingRepo.DeleteEquityHolderAttributeMappingHistoryAsync(mappingId, historyIds, userId, companyId);
+            if (result.Successful)
+            {
+                SetEntityCode(mappingId, companyId, userId);
+            }
             return result;
         }
 
@@ -58,6 +73,54 @@ namespace EM.BusinessLogic.Services
         {
             var attributes = await _equityHolderAttributeMappingRepo.GetEquityHolderAttributeValuesByIdAsync(equityholderAttributeId, companyId);
             return attributes;
+        }
+
+        [Trace]
+        private void SetEntityCode(decimal mappingId, int companyId, int userId)
+        {
+            var taxRateDriverAttributeId = _accountingRepository.GetTaxRateDriver(companyId)?.TaxRateDriver;
+            if (!taxRateDriverAttributeId.HasValue) return;
+
+            decimal equityHolderId = _equityHolderAttributeMappingRepo.GetEquityHolderIdFromMappingId(mappingId);
+
+            // Delete Existing Entities
+            _equityHolderRepository.DeleteTaxEntities((int)equityHolderId);
+
+            // Get all Tax Driver EquityHolder attributes
+            var taxRateDriverAttributeValues = _equityHolderRepository.GetTaxDriverEquityHolderAttributeValues(companyId, equityHolderId, taxRateDriverAttributeId.Value);
+
+            // Create Tax entities if not present
+            foreach (var attr in taxRateDriverAttributeValues)
+            {
+
+                if (string.IsNullOrWhiteSpace(attr.Value)) continue;
+
+                var taxEntity = _accountingRepository.GetTaxEntityByCode(companyId, attr.Value);
+                var taxEntityId = -1;
+                if (taxEntity == null)
+                {
+                    var taxEntityToAdd = new TaxEntity()
+                    {
+                        TaxEntityCode = attr.Value,
+                        TaxEntityDescription = attr.Value,
+                        CorporateDefault = false,
+                        companyId = companyId,
+                        LastModUserId = userId
+                    };
+
+                    taxEntityId = _accountingRepository.SaveTaxEntity(taxEntityToAdd, companyId, true).CreatedIds.FirstOrDefault();
+                }
+                else
+                {
+                    taxEntityId = taxEntity.Id;
+                }
+
+                if (taxEntityId > 0)
+                {
+                   _equityHolderRepository.UpdateTaxEntity((int)equityHolderId, (DateTime)attr.AsOfDate, taxEntityId, userId);
+                }
+            }
+
         }
     }
 }
