@@ -111,7 +111,7 @@ namespace EM.BusinessLogic.Services.Logi
             //For Managed 
             var managedResponse = await RefreshManagedCube(isParticipantAttribute);
             //For VDD
-            var vddResponse = await RefreshVDDCube(attributeName, isAdded, isParticipantAttribute);
+            var vddResponse = await RefreshVDDSource(attributeName, isAdded, isParticipantAttribute);
             return new LogiAPIResponseDTO<bool>
             {
                 IsSuccess = managedResponse.IsSuccess && vddResponse.IsSuccess,
@@ -119,7 +119,7 @@ namespace EM.BusinessLogic.Services.Logi
             };
         }
 
-        private async Task<LogiAPIResponseDTO<bool>> RefreshVDDCube(string attributeName, bool isAdded, bool isParticipantAttribute)
+        private async Task<LogiAPIResponseDTO<bool>> RefreshVDDSource(string attributeName, bool isAdded, bool isParticipantAttribute)
         {
             // Get All Datasources
             var datasources = await _logiAPIDatasourceService.GetAllDataSources();
