@@ -33,7 +33,7 @@ class SettingsUtilTermService {
             countries: [],
             terminationActions: [
                 { id: 'A', value: 'Accelerate Options and Awards' }, // A=Accelerate
-                { id: 'C', value: 'Cancel Outstanding (as of Effective Date)' }, // C=Cancel
+                { id: 'C', value: 'Cancel Unvested and Vested Unreleased (as of Effective Date)' }, // C=Cancel
                 { id: 'F', value: 'Cancel Unvested (as of Effective Date)' }, // F=Forfeit
                 { id: '5', value: 'Holding Period Date (as of Effective Date)' }, // wont do
                 { id: '6', value: 'ISO/CSOP Disqualification Date (as of Effective Date)' }, // wont do
