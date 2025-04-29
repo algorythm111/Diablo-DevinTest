@@ -526,14 +526,6 @@
                 rowEntity.metricId = null;
             }
 
-            if (colDef.field == VESTING_DATE_FIELDNAME && rowEntity.perfCycle && !rowEntity.vestingDate) {
-                uiAlertsService.clearAlerts();
-                rowEntity.vestingDate = oldValue;
-                uiAlertsService.createErrorAlert("Vesting Date is required, if Performance Cycle is selected");
-                vm.isInitialized = true;
-                return;
-            }
-
             var savePromise = accountingSvc.updateExpectedVestFactorPromise(rowEntity);
             savePromise.then(function (result) {
                 if (result.successful) {
