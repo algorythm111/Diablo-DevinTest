@@ -63,7 +63,7 @@
             private readonly $localStorage: LocalStorageService,
         ) {
             this.fasOrIrsfExpenseRewrite = $localStorage.userProfileLocal.fasOrIrsfExpenseRewrite;
-            this.isPeriodEndCloseEnabled = $localStorage.userProfileLocal.enablE_PERIOD_END_CLOSE;
+            this.isPeriodEndCloseEnabled = $localStorage.userProfileLocal.enablePeriodEndClose;
             this.isPerformanceHybridEnabled = $localStorage.userProfileLocal.enabledHybridModel;
             this.vestingDateLabel = this.isPerformanceHybridEnabled ? "Vesting Date" : "Tranche Date";
             this.setupDataForOverrides();
