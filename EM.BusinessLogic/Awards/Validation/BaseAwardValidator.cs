@@ -45,7 +45,7 @@ namespace EM.BusinessLogic.Awards.Validation
             RuleFor(x => x.ServicePeriodOverrides).Must(HaveUniqueServicePeriodOverrides).WithMessage(DuplicateOverride);
             RuleForEach(x => x.ServicePeriodOverrides).SetValidator(x => new ServicePeriodOverrideValidator(x.VestingSchedules.Last().VestingSegments, IsPerformanceHybridEnabled(x.CompanyId)));
             RuleFor(x => x).Must(SumCustomSharesExpense).WithMessage("Custom Shares to Expense does not equal to the original shares granted.");
-            RuleForEach(x => x.CustomExpensingDates).SetValidator(x => new CustomExpensingDatesValidator(x.VestingSchedules.Last().VestingSegments, x.VestingSchedules.Last().Shares));
+            RuleForEach(x => x.CustomExpensingDates).SetValidator(x => new CustomExpensingDatesValidator(x.VestingSchedules.Last().VestingSegments, x.VestingSchedules.Last().Shares, x.UseCustomExpensingDate));
         }
 
         [Trace]
@@ -155,7 +155,10 @@ namespace EM.BusinessLogic.Awards.Validation
 
         [Trace]
         private bool SumCustomSharesExpense(BaseAward baseAward)
-        {            
+        {
+            if (!baseAward.UseCustomExpensingDate)
+                return true;
+
             var sumCustomSharesExpense = baseAward.CustomExpensingDates.Sum(x => x.SharesToExpense);
 
             return sumCustomSharesExpense == baseAward.VestingSchedules.Last().Shares;
