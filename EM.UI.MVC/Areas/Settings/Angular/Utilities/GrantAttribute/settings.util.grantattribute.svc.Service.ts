@@ -30,8 +30,13 @@ namespace settings.utilities {
         public getGrantAttributeById(participantAttributeId) {
             return this.grantAttributeGatewaySvc.getGrantAttributeById(participantAttributeId);
         }
+
         public isAttributeUsedInLogi(attributeName) {
             return this.grantAttributeGatewaySvc.isAttributeUsedInLogi(attributeName);
+        }
+
+        public refreshCubeAndSource(attributeName, isAdded) {
+            return this.grantAttributeGatewaySvc.refreshCubeAndSource(attributeName, isAdded);
         }
     }
 

@@ -259,7 +259,7 @@ namespace EM.Services.Controllers
         {
             //Getting Default Project (EquityManagement) Id.
             LogiProjectDataDto projectData = await _logiAccountService.GetDefaultProject();
-            var result = await _logiReportService.CheckAttributeExist(new LogiGetProjectItemsOptions() { ProjectId = projectData.ProjectId }, attributeName, SessionVars.CompanyID);
+            var result = await _logiReportService.CheckAttributeExist(new LogiGetProjectItemsOptions() { ProjectId = projectData.ProjectId }, attributeName);
             return Request.CreateResponse(result);
         }
     }

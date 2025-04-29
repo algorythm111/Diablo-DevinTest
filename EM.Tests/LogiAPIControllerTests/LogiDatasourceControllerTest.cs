@@ -4,6 +4,7 @@ using EM.DTO.Logi.Datasource;
 using EM.DTO.Logi.Enums;
 using EM.Services.Controllers.LogiApiControllers;
 using EM.Tests.Helpers;
+using NSubstitute;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using System.Web.Http;
@@ -89,7 +90,7 @@ namespace EM.Tests.LogiAPIControllerTests
                     {
                         Path = "active",
                         Operation = "IN",
-                        Value = new List<string>{ 
+                        Value = new List<string>{
                             "Y",
                             "N"
                         },
@@ -151,6 +152,24 @@ namespace EM.Tests.LogiAPIControllerTests
 
         }
 
+        [Fact(Skip = "Used for testing api only.")]
+        [Trait("TestCategory", "UnitTest")]
+        public async Task RefreshAttributeCubeAndSource_Success()
+        {
+            // Arrange
+            var logiDatasourceService = Substitute.For<ILogiDatasourceService>();
+            var ctrl = GenerateLogiDatasourceController(logiDatasourceService);
+            var attributeName = "attributeName";
+            var isAdded = true;
+            var isParticipantAttribute = true;
+
+            // Act
+            var response = await ctrl.RefreshAttributeCubeAndSource(attributeName, isAdded, isParticipantAttribute);
+
+            // Assert
+            Assert.NotNull(response);
+        }
+
         private LogiDatasourceController GenerateLogiDatasourceController(
           ILogiDatasourceService logiDatasourceService = null)
         {
@@ -162,7 +181,7 @@ namespace EM.Tests.LogiAPIControllerTests
                 : controllerContextGenerator.GenerateControllerContext(sUId);
 
             var controller =
-                new LogiDatasourceController(logiDatasourceService ?? LogiDatasourceService)
+                new LogiDatasourceController(logiDatasourceService ?? Substitute.For<ILogiDatasourceService>())
                 {
                     Request = new System.Net.Http.HttpRequestMessage(),
                     Configuration = new HttpConfiguration()
