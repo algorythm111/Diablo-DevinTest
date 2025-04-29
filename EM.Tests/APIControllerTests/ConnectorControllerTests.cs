@@ -16,6 +16,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Web.Http;
 using Xunit;
@@ -356,6 +357,157 @@ namespace EM.Tests.APIControllerTests
             Assert.False(result.IsSuccessStatusCode);
             Assert.Equal(HttpStatusCode.BadRequest, result.StatusCode);
         }
+
+
+        [Fact]
+        [Trait("TestCategory", "UnitTest")]
+        public async Task ScheduleEsppPurchaseCorrectionExport_SuccessfulResponse()
+        {
+            // ARRANGE  
+            var asOfDate = _fixture.Create<DateTime?>();
+            var connectorCompanyProfile = _fixture.Create<ConnectorCompanyProfile>();
+            var exportType = "K";
+            var purchaseDate = _fixture.Create<DateTime?>();
+            var ticker = _fixture.Create<string>();
+            var connectorCompanyFile = _fixture.Build<ConnectorCompanyFile>()
+                .With(x => x.ConnectorCompanyFileId, _fixture.Create<int>())
+                .Create();
+            var saveResult = new SaveResult() { RecordsChanged = _fixture.Create<int>() };
+
+            _connectorRepository.GetConnectorCompanyProfile(0, ConnectorType.Broker).Returns(connectorCompanyProfile);
+
+            _connectorRepository.GetConnectorCompanyFiles(Arg.Any<int>(), Arg.Any<int>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
+                .Returns(new List<ConnectorCompanyFile> { connectorCompanyFile });
+
+            _connectorRepository.ScheduleEsppPurchaseExport(
+                Arg.Any<int>(),
+                Arg.Any<int>(),
+                Arg.Any<int>(),
+                ExportType.ToBroker,
+                Arg.Any<int>(),
+                Arg.Any<DateTime>(),
+                Arg.Any<DateTime>(),
+                Arg.Any<string>(),
+                Arg.Any<CancellationToken>()
+            ).Returns(saveResult);
+
+            var sut = GenerateConnectorController(false);
+
+            // ACT  
+            var result = await sut.ScheduleEsppPurchaseCorrectionExport(asOfDate, exportType, purchaseDate, ticker, CancellationToken.None);
+
+            // ASSERT  
+            Assert.NotNull(result);
+            var actual = await result.Content.ReadAsAsync<ISaveResult>();
+            Assert.Equal(HttpStatusCode.OK, result.StatusCode);
+            Assert.Equal(saveResult.RecordsChanged, actual.RecordsChanged);
+            Assert.Empty(actual.Errors);
+        }
+
+      
+        [Fact]
+        [Trait("TestCategory", "UnitTest")]
+        public async Task ScheduleEsppPurchaseCorrectionExport_MissingTicker()
+        {
+            // ARRANGE  
+            var asOfDate = _fixture.Create<DateTime?>();
+            var exportType = "K";
+            var purchaseDate = _fixture.Create<DateTime?>();
+            string ticker = null;
+            var sut = GenerateConnectorController(false);
+
+            // ACT  
+            var result = await sut.ScheduleEsppPurchaseCorrectionExport(asOfDate, exportType, purchaseDate, ticker, CancellationToken.None);
+
+            // ASSERT  
+            var actual = await result.Content.ReadAsAsync<ISaveResult>();
+            Assert.Equal(HttpStatusCode.BadRequest, result.StatusCode);
+            Assert.Equal("Ticker is required", actual.Errors[0]);
+        }
+
+        [Fact]
+        [Trait("TestCategory", "UnitTest")]
+        public async Task ScheduleEsppPurchaseCorrectionExport_MissingPurchaseDate()
+        {
+            // ARRANGE  
+            var asOfDate = _fixture.Create<DateTime?>();
+            var exportType = "K";
+            DateTime? purchaseDate = null;
+            var ticker = _fixture.Create<string>();
+            var sut = GenerateConnectorController(false);
+
+            // ACT  
+            var result = await sut.ScheduleEsppPurchaseCorrectionExport(asOfDate, exportType, purchaseDate, ticker, CancellationToken.None);
+
+            // ASSERT  
+            var actual = await result.Content.ReadAsAsync<ISaveResult>();
+            Assert.Equal(HttpStatusCode.BadRequest, result.StatusCode);
+            Assert.Equal("Purchase Date is required", actual.Errors[0]);
+        }
+
+        [Fact]
+        [Trait("TestCategory", "UnitTest")]
+        public async Task ScheduleEsppPurchaseExport_SuccessfulResponse()
+        {
+            // ARRANGE  
+            var connectorCompanyFileId = _fixture.Create<int?>();
+            var asOfDate = _fixture.Create<DateTime?>();
+            var exportType = "K";
+            var purchaseDate = _fixture.Create<DateTime?>();
+            var ticker = _fixture.Create<string>();
+            var saveResult = new SaveResult() { RecordsChanged = _fixture.Create<int>() };
+            var connectorCompanyProfile = _fixture.Create<ConnectorCompanyProfile>();
+
+            _connectorRepository.GetConnectorCompanyProfile(0, ConnectorType.Broker).Returns(connectorCompanyProfile);
+            _connectorRepository.IsConnectorCompanyFileIdExist(Arg.Any<int>(), Arg.Any<int>(), Arg.Any<int>()).Returns(true);
+            _connectorRepository.IsScheduledEsppPurchaseExportToBrokerAlreadyExist(Arg.Any<int>(), Arg.Any<int>(), Arg.Any<DateTime>(), Arg.Any<CancellationToken>()).Returns(false);
+            _connectorRepository.ScheduleEsppPurchaseExport(Arg.Any<int>(), Arg.Any<int>(), Arg.Any<int>(), Arg.Any<ExportType>(), Arg.Any<int>(), asOfDate.Value, purchaseDate.Value, ticker, Arg.Any<CancellationToken>()).Returns(saveResult);
+
+            var sut = GenerateConnectorController(false);
+
+            // ACT  
+            var result = await sut.ScheduleEsppPurchaseExport(connectorCompanyFileId, asOfDate, exportType, purchaseDate, ticker, CancellationToken.None);
+
+            // ASSERT  
+            var actual = await result.Content.ReadAsAsync<ISaveResult>();
+            Assert.Equal(saveResult, actual);
+            Assert.True(result.IsSuccessStatusCode);
+            Assert.Equal(HttpStatusCode.OK, result.StatusCode);
+            await _connectorRepository.Received(1).IsConnectorCompanyFileIdExist(Arg.Any<int>(), Arg.Any<int>(), Arg.Any<int>());
+            await _connectorRepository.Received(1).ScheduleEsppPurchaseExport(Arg.Any<int>(), Arg.Any<int>(), Arg.Any<int>(), Arg.Any<ExportType>(), Arg.Any<int>(), asOfDate.Value, purchaseDate.Value, ticker, Arg.Any<CancellationToken>());
+        }
+
+        [Fact]
+        [Trait("TestCategory", "UnitTest")]
+        public async Task ScheduleEsppPurchaseExport_AlreadyScheduledForToday()
+        {
+            // ARRANGE  
+            var connectorCompanyFileId = _fixture.Create<int?>();
+            var asOfDate = _fixture.Create<DateTime?>();
+            var exportType = "K";
+            var purchaseDate = _fixture.Create<DateTime?>();
+            var ticker = _fixture.Create<string>();
+            var saveResult = new SaveResult() { RecordsChanged = _fixture.Create<int>() };
+            var connectorCompanyProfile = _fixture.Create<ConnectorCompanyProfile>();
+
+            _connectorRepository.GetConnectorCompanyProfile(0, ConnectorType.Broker).Returns(connectorCompanyProfile);
+            _connectorRepository.IsConnectorCompanyFileIdExist(Arg.Any<int>(), Arg.Any<int>(), Arg.Any<int>()).Returns(true);
+            _connectorRepository.IsScheduledEsppPurchaseExportToBrokerAlreadyExist(Arg.Any<int>(), Arg.Any<int>(), Arg.Any<DateTime>(), Arg.Any<CancellationToken>()).Returns(true);
+            _connectorRepository.ScheduleEsppPurchaseExport(Arg.Any<int>(), Arg.Any<int>(), Arg.Any<int>(), Arg.Any<ExportType>(), Arg.Any<int>(), asOfDate.Value, purchaseDate.Value, ticker, Arg.Any<CancellationToken>()).Returns(saveResult);
+
+            var sut = GenerateConnectorController(false);
+
+            // ACT  
+            var result = await sut.ScheduleEsppPurchaseExport(connectorCompanyFileId, asOfDate, exportType, purchaseDate, ticker, CancellationToken.None);
+            
+            // ASSERT  
+            var actual = await result.Content.ReadAsAsync<ISaveResult>();
+            Assert.False(result.IsSuccessStatusCode);
+            Assert.Equal(HttpStatusCode.BadRequest, result.StatusCode);
+            Assert.Equal("Another ESPP Purchase export is already scheduled for today", actual.Errors[0]);
+
+        }
+
 
         private ConnectorController GenerateConnectorController(bool integrationTest)
         {
