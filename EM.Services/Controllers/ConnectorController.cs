@@ -548,8 +548,9 @@ namespace EM.Services.Controllers
                     return CreateResponseFromResult(errorResult);
                 }
 
-                var connectorCompanyFileID = await _connectorRepository.GetConnectorCompanyFiles(SessionVars.CompanyID, connector.ConnectorId, "ESPPPurchaseCorrection", cancellationToken);
-                var result = await _connectorRepository.ScheduleEsppPurchaseExport(connectorCompanyFileID.FirstOrDefault().ConnectorCompanyFileId, connector.ConnectorId, SessionVars.CompanyID, exportCode, SessionVars.UserID, asOfDate.Value, purchaseDate.Value, ticker, cancellationToken);
+                var connectorCompanyFiles = await _connectorRepository.GetConnectorCompanyFiles(SessionVars.CompanyID, connector.ConnectorId, "ESPPPurchaseCorrection", cancellationToken);
+                var connectorCompanyFileId = connectorCompanyFiles.FirstOrDefault()?.ConnectorCompanyFileId ?? throw new InvalidOperationException("No ConnectorCompanyFile found.");
+                var result = await _connectorRepository.ScheduleEsppPurchaseExport(connectorCompanyFileId, connector.ConnectorId, SessionVars.CompanyID, exportCode, SessionVars.UserID, asOfDate.Value, purchaseDate.Value, ticker, cancellationToken);
 
 
                 return CreateResponseFromResult(result);
