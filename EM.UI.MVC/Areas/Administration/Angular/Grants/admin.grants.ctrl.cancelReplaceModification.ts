@@ -986,6 +986,7 @@
             grant.targetSharesGranted = 0;
             grant.treatmentOfUnvestedSharesOnTerm = {};
             grant.useCustomExpensingDate = false;
+            grant.doNotExpense = false;
             grant.vestingScheduleId = 0;
             grant.vestingStartDate = null;
             grant.vestingTemplateId = ""; // this needs to set empty to trigger select validation

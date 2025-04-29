@@ -87,6 +87,20 @@
                                     </div>
                                 </div>
                             </div>
+
+                            <!-- DO NOT EXPENSE -->
+                            <div class="col-sm-3" ng-show="ctrl.isPeriodEndCloseEnabled">
+                                <div class="form form-group">
+                                    <label class="control-label" for="doNotExpense">DO NOT EXPENSE</label>
+                                    <div class="checkbox checkbox-primary">
+                                        <input type="checkbox"
+                                               id="doNotExpense"
+                                               ng-model="ctrl.grantService.grant.doNotExpense"
+                                               ng-checked="ctrl.grantService.grant.doNotExpense" />
+                                        <label for="doNotExpense"></label>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </uib-accordion-group>

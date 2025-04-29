@@ -16,6 +16,8 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using EM.BusinessLogic.Awards.Overrides;
+using EM.DTO.Logi;
+using EM.BusinessLogic.Features.Enums;
 
 namespace EM.BusinessLogic.Equityholders
 {
@@ -105,7 +107,7 @@ namespace EM.BusinessLogic.Equityholders
 
 
         [Trace]
-        public ISaveResult Save(IEquityHolderRepository equityHolderRepo, IAwardRepository awardRepo, IEquityHolderValidationRepository valRepo, int userId, int companyId, bool applyRetirementDatetoAllGrants = false, bool applyTaxRetirementDatetoAllGrants = false)
+        public ISaveResult Save(IEquityHolderRepository equityHolderRepo, IAwardRepository awardRepo, IEquityHolderValidationRepository valRepo, IAccountingRepository accountingRepository, IFeatureRepository featureRepository, int userId, int companyId, bool applyRetirementDatetoAllGrants = false, bool applyTaxRetirementDatetoAllGrants = false)
         {
             var phoneNumberUtil = new PhoneNumberUtilProxy();
             foreach (var beneficiary in Beneficiaries)
@@ -142,6 +144,8 @@ namespace EM.BusinessLogic.Equityholders
                 var updateResult = equityHolderRepo.UpdateEquityHolder(this, companyId, userId, applyRetirementDatetoAllGrants, applyTaxRetirementDatetoAllGrants);
 
                 ProcessNonEmployeeStatus(awardRepo, equityHolderRepo, userId);
+                // if participant attributes are saved
+                if(updateResult.Successful && featureRepository.IsFeatureEnabled(FeatureCode.EnableTaxRateDriver, companyId).Enabled) SetEntityCode(accountingRepository, equityHolderRepo, companyId, userId);
 
                 // was this user terminated?
                 if (EquityHolderCompanyInfo.TerminationDate.HasValue || EquityHolderCompanyInfo.TerminationType?.Length > 0 || EquityHolderCompanyInfo.Status == EquityHolderStatus.Terminated)
@@ -171,7 +175,7 @@ namespace EM.BusinessLogic.Equityholders
             var result = Validate(valRepo, neverBeenTerminated);
             if (result.IsValid)
             {
-                var saveResult = Save(equityHolderRepo, awardRepo, valRepo, userId, companyId, applyRetirementDatetoAllGrants, applyTaxRetirementDatetoAllGrants);
+                var saveResult = Save(equityHolderRepo, awardRepo, valRepo, accountingRepository, featureRepository, userId, companyId, applyRetirementDatetoAllGrants, applyTaxRetirementDatetoAllGrants);
                 return saveResult;
             }
             var errFac = new ResultErrorFactory();
@@ -321,6 +325,42 @@ namespace EM.BusinessLogic.Equityholders
             // seems like dead code?
             //awardRepo.ForfeitOptions(Id, EquityHolderCompanyInfo.TerminationDate.Value, userId);
             //awardRepo.ForfeitAwards(CompanyId, Id, EquityHolderCompanyInfo.TerminationDate.Value);
+        }
+
+        [Trace]
+        private void SetEntityCode(IAccountingRepository accountingRepository, IEquityHolderRepository equityHolderRepository, int companyId, int userId)
+        {
+            var taxRateDriverAttributeId = accountingRepository.GetTaxRateDriver(companyId)?.TaxRateDriver;
+            if (!taxRateDriverAttributeId.HasValue) return;
+            
+            var taxRateDriverValue = EquityHolderAttributes.Where(x => x.AttributeId == taxRateDriverAttributeId.Value).FirstOrDefault();
+            if (taxRateDriverValue == null || string.IsNullOrWhiteSpace(taxRateDriverValue.Value)) return;
+            
+            var taxEntity = accountingRepository.GetTaxEntityByCode(companyId, taxRateDriverValue.Value);
+            var taxEntityId = -1;
+            if (taxEntity == null)
+            {
+                var taxEntityToAdd = new TaxEntity()
+                {
+                    TaxEntityCode = taxRateDriverValue.Value,
+                    TaxEntityDescription = taxRateDriverValue.Value,
+                    CorporateDefault = false,
+                    companyId = companyId,
+                    LastModUserId = userId
+                };
+
+                taxEntityId = accountingRepository.SaveTaxEntity(taxEntityToAdd, companyId, true).CreatedIds.FirstOrDefault();
+            }
+            else
+            {
+                taxEntityId = taxEntity.Id;
+            }
+            
+            if(taxEntityId > 0)
+            {
+                equityHolderRepository.UpdateTaxEntity(Id, (DateTime)taxRateDriverValue.AsOfDate, taxEntityId, userId);
+            }
+
         }
 
         [Trace]

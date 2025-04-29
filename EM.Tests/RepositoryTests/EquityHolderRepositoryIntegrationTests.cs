@@ -2574,7 +2574,7 @@ namespace EM.Tests.RepositoryTests
             // fab up an equityholder
             var generator = new EquityholderDataGenerator();
             var eqh = generator.GenerateEquityHolder("foo", new DateTime(2000, 1, 1));
-            var saveResult = eqh.Save(EquityHolderRepository, AwardRepository, EquityHolderValidationRepository, userId, companyId);
+            var saveResult = eqh.Save(EquityHolderRepository, AwardRepository, EquityHolderValidationRepository, AccountingRepository, FeatureRepository, userId, companyId);
             int eqhId = saveResult.CreatedIds.First();
 
             var dto = new EquityHolderBulkUpdate();

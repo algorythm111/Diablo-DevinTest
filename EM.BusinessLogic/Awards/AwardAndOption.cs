@@ -103,6 +103,8 @@ namespace EM.BusinessLogic.Awards
         public TransferData TransferData { get; set; }
         public bool IsPerformanceHybridEnabled { get; set; }
         public bool UseCustomExpensingDate { get; set; }
+        public bool DoNotExpense { get; set; }
+
         public AwardAndOption()
         {
             EquityHolder = new EquityHolder();

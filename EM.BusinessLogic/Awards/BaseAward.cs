@@ -104,6 +104,9 @@ namespace EM.BusinessLogic.Awards
         public ForfeitureMethod ForfeitureMethod { get; set; }
         public decimal? VestedUnreleased { get; set; }
         public bool UseCustomExpensingDate { get; set; }
+        public List<CustomExpensingDates> CustomExpensingDates { get; set; }
+
+        public bool DoNotExpense { get; set; }
 
         protected BaseAward()
         {
@@ -115,6 +118,7 @@ namespace EM.BusinessLogic.Awards
             ServicePeriodOverrides = new List<ServicePeriodOverride>();
             VestingSchedules = new List<VestingSchedule>();
             GrantAttributes = new List<GrantAttributeMappingResult>();
+            CustomExpensingDates = new List<CustomExpensingDates>();
         }
 
 

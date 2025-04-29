@@ -1011,6 +1011,7 @@ namespace EM.Entities
 
         public DbSet<LOCKDOWN_MASTER> LOCKDOWN_MASTERS { get; set; }
         public DbSet<PEC_MASTER> PEC_MASTERS { get; set; }
+        public DbSet<EMS_CUSTOM_EXPENSING_DATES> EMS_CUSTOM_EXPENSING_DATES { get; set; }
 
         /// <summary>
         /// All entity wiring happens here. Convention will be to create a separate configuration file that contains the entity
@@ -1394,6 +1395,7 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new EMS_RS_AWARD_BROKER_CODES_Configuration());
             modelBuilder.Configurations.Add(new EMS_GRANT_TRANSFER_Configuration());
             modelBuilder.Configurations.Add(new EMS_TRANSFER_VESTING_SEGMENTS_Configuration());
+            modelBuilder.Configurations.Add(new EMS_CUSTOM_EXPENSING_DATES_Configuration());
             #endregion
 
             // securities

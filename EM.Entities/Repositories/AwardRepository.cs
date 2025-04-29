@@ -63,6 +63,8 @@ namespace EM.Entities.Repositories
         private const string InvalidSPOPerformanceCycle = "Invalid Performance Cycle entered in Service Period Overrides.";
         private const string InvalidFVOMetric = "Invalid Metric entered in Fair value Overrides.";
         private const string InvalidFVOPerformanceCycle = "Invalid Performance Cycle entered in Fair value Overrides.";
+        private const string InvalidCustomExpensingDates = "Invalid Custom Expensing Dates.";
+        
 
         public AwardRepository(
             IOracleContext databaseContext,
@@ -5227,6 +5229,7 @@ namespace EM.Entities.Repositories
                 entity.LASTMODDATETIME = DateTime.Now;
                 entity.FORFEITUREMETHOD = accountingTranslator.TranslateForfeitureMethod(model.ForfeitureMethod) == "Y" ? "" : accountingTranslator.TranslateForfeitureMethod(model.ForfeitureMethod);
                 entity.CUSTOMEXPENSINGDATEFLAG = model.UseCustomExpensingDate ? "Y" : "N";
+                entity.DONOTEXPENSE = model.DoNotExpense ? "Y" : "N";
 
                 // Map TaxGroup to TAXGROUPLOOKUPID
                 entity.TAXGROUPLOOKUPID = context.BS__LOOKUP_VALUES
@@ -5749,6 +5752,7 @@ namespace EM.Entities.Repositories
                 }
 
                 entity.CUSTOMEXPENSINGDATEFLAG = model.UseCustomExpensingDate ? "Y" : "N";
+                entity.DONOTEXPENSE = model.DoNotExpense ? "Y" : "N";
                 entity.STOCKOPTIONPLANID = model.PlanId;
                 //entity.STRAIGHTLINEMETHOD = null; // not set in VB code for award creation
                 entity.SUSPENDEFFECTDATE = model.SuspenseEffectiveDate?.Date;
@@ -6210,6 +6214,22 @@ namespace EM.Entities.Repositories
                             UpdateRSServicePeriodOverride(companyId, userId, model.Id, spo, createNew && model.TransferData != null);
                         }
                         #endregion service period override
+
+                        #region Ems Custom Expensing Dates
+                        //get custom expensing dates for delete
+                        var existingEmsCustomExpensingDatesIds = GetCustomExpensingDatesIdsForDelete(model.Id,
+                            model.CustomExpensingDates.Where(a => a.CedId > 0).Select(a => (decimal)a.CedId).ToList());
+                        //deleting - custom expensing dates
+                        foreach (var id in existingEmsCustomExpensingDatesIds)
+                        {
+                            DeleteCustomExpensingDates(id, companyId);
+                        }
+                        //add - custom expensing dates
+                        foreach (var ced in model.CustomExpensingDates.Where(c => c.CedId == 0))
+                        {                            
+                            CreateCustomExpensingDates(companyId, model.Id, ced);
+                        }
+                        #endregion Ems Custom Expensing Dates
                     }
 
                     catch (Exception ex)
@@ -6434,6 +6454,7 @@ namespace EM.Entities.Repositories
                 x.EMS_RS_AWARD_BANKING.Any() ? x.EMS_RS_AWARD_BANKING.Max(y => (decimal?)y.MAXPERFFACTOR) : 0,
                 TaxAsNQSO = x.ISOEXERCISETAXEDASNQSOFLAG,
                 UseCustomExpensingDate = x.CUSTOMEXPENSINGDATEFLAG == "Y",
+                DoNotExpense = x.DONOTEXPENSE == "Y",
                 x.SHOWPENDINGONPARTICIPANTPORTAL,
                 x.BS__EMS_STOCK_OPTION_PLAN.GRANTNBRPREFIXLOCATION,
                 x.BS__EMS_STOCK_OPTION_PLAN.GRANTNBRSUFFIXLOCATION,
@@ -6594,6 +6615,7 @@ namespace EM.Entities.Repositories
                 award.IsPerformanceHybridEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.PerformanceHybridModel, companyId).Enabled;
                 award.ForfeitureMethod = accountingTranslator.TranslateForfeitureMethodFromDescription(entity.ForfeitureMethod);
                 award.UseCustomExpensingDate = entity.UseCustomExpensingDate;
+                award.DoNotExpense = entity.DoNotExpense;
 
                 // commenting out the Tax ID as this is not being used in the UI
                 //string taxid = context.Database.SqlQuery<string>("SELECT DECRYPT(TAXID) FROM EMS_EQUITYHOLDER WHERE EQUITYHOLDERID = :EQUITYHOLDERID", award.EquityHolder.Id).FirstOrDefault();
@@ -7460,6 +7482,7 @@ namespace EM.Entities.Repositories
                 TaxationRetirementEligible = x.TAXATIONRETIREMENTELIGIBLE,
                 TaxGroup = x.TaxGroup,
                 UseCustomExpensingDate = x.CUSTOMEXPENSINGDATEFLAG=="Y",
+                DoNotExpense = x.DONOTEXPENSE == "Y",
                 DeferRounding = x.ROUNDINGRULETODEFER,
                 DeferPercent = x.PERCENTTODEFER,
                 OriginalSharesAwarded = x.ORIGINALSHARESAWARDED,
@@ -7597,6 +7620,7 @@ namespace EM.Entities.Repositories
                 award.AwardComment = entity.Comment ?? "";
                 award.AwardNumber = entity.AwardNumber;
                 award.UseCustomExpensingDate = entity.UseCustomExpensingDate;
+                award.DoNotExpense = entity.DoNotExpense;
                 award.AwardSuspensionType =
                     awardTranslator.TranslateAwardSuspensionType(entity.SuspensionTypeFlag.ToInt());
                 award.EmployeeAwardAccountingMethod =
@@ -7985,6 +8009,7 @@ namespace EM.Entities.Repositories
                     award.PlanProvisionOverride.TerminationOverrides = GetAwardTerminationSettings(awardId.ToInt(), entity.PlanId.ToInt(), award.AwardType, companyId);
                     award.Cancellations = GetRestrictedAwardCancellationDetails(companyId, awardId.Value);
                     award.Repurchases = GetRestrictedAwardRepurchases(companyId, awardId.Value);
+                    award.CustomExpensingDates = GetCustomExpensingDates(companyId, awardId.ToInt());
                     //adding DEU cancelled to the total shares cancelled if the cancellation date <= asofdate.
                     for (int ii = 0; ii < award.Cancellations.Count; ii++)
                     {
@@ -8513,6 +8538,7 @@ namespace EM.Entities.Repositories
                     PiuDistributionMethod = null,
                     PiuSharesRespurchased = null,
                     UseCustomExpensingDate = x.CUSTOMEXPENSINGDATEFLAG == "Y",
+                    DoNotExpense = x.DONOTEXPENSE == "Y",
                     HasLongSharesLots = (
                         from soe in x.BS__EMS_STOCK_OPTION_EXERCISE
                         join lot in context.EMS_LONG_SHARES_LOTS on soe.EXERCISEID equals lot.EXERCISEID
@@ -8642,6 +8668,7 @@ namespace EM.Entities.Repositories
                 PiuDistributionMethod = x.PIUDISTRIBUTIONMETHOD,
                 PiuSharesRespurchased = x.RESTRICTEDSTOCKTYPECODE == "PIU" ? OracleFunctions.F_EMS_PIU_SHARES_REPURCHASED(x.RSAWARDID, asOfDate) : (decimal?)null,
                 UseCustomExpensingDate = x.CUSTOMEXPENSINGDATEFLAG == "Y",
+                DoNotExpense = x.DONOTEXPENSE == "Y",
                 HasLongSharesLots = (
                     from award in context.EMS_RS_AWARDS.AsExpandable().Where(predicate)
                     join taxableEvent in context.EMS_RS_TAXABLE_EVENTS on award.RSAWARDID equals taxableEvent.RSAWARDID
@@ -12176,6 +12203,66 @@ namespace EM.Entities.Repositories
             };
 
             return transferData;
+        }
+
+        [Trace]
+        private List<CustomExpensingDates> GetCustomExpensingDates(int companyId, int awardId)
+        {
+            var customExpensingDates = new List<CustomExpensingDates>();
+            var entities = context.EMS_CUSTOM_EXPENSING_DATES.Where(x => x.AWARDID == awardId && x.COMPANYID == companyId)
+                                                             .OrderBy(x => x.AMORTIZATIONSTARTDATE)
+                                                             .ToList();
+            foreach (var entity in entities)
+            {
+                var item = new CustomExpensingDates();
+                item.CedId = entity.CEDID.ToInt();
+                item.AwardId = entity.AWARDID.ToInt();
+                item.CompanyId = entity.COMPANYID.ToInt();
+                item.AmortizationStartDate = entity.AMORTIZATIONSTARTDATE;
+                item.AmortizationEndDate = entity.AMORTIZATIONENDDATE;
+                item.FairValuePerShare = entity.FAIRVALUEPERSHARE;
+                item.SharesToExpense = entity.SHARESTOEXPENSE;
+                item.Evf = entity.EVF;
+                
+                customExpensingDates.Add(item);
+            }
+            return customExpensingDates;
+        }
+
+        [Trace]
+        private List<int> GetCustomExpensingDatesIdsForDelete(int awardId, List<decimal> customExpensingDatesIds)
+        {
+            var customExpensingDatesIdsForDelete = context.EMS_CUSTOM_EXPENSING_DATES
+                .Where(x => x.AWARDID == awardId && !customExpensingDatesIds.Contains(x.CEDID)).Select(x => (int)x.CEDID)
+                .ToList();
+            return customExpensingDatesIdsForDelete;
+        }
+
+        [Trace]
+        private void DeleteCustomExpensingDates(int overrideId, int companyId)
+        {
+            var entity =
+                context.EMS_CUSTOM_EXPENSING_DATES.FirstOrDefault(
+                    x => x.CEDID == overrideId && x.COMPANYID == companyId);
+            context.EMS_CUSTOM_EXPENSING_DATES.Remove(entity);
+            context.SaveChanges();
+        }
+
+        [Trace]
+        private void CreateCustomExpensingDates(int companyId, int awardId, CustomExpensingDates customExpensingDates)
+        {            
+            var entity = new EMS_CUSTOM_EXPENSING_DATES();
+
+            entity.AWARDID = awardId;
+            entity.COMPANYID = companyId;
+            entity.AMORTIZATIONSTARTDATE = customExpensingDates.AmortizationStartDate;
+            entity.AMORTIZATIONENDDATE = customExpensingDates.AmortizationEndDate;
+            entity.FAIRVALUEPERSHARE = customExpensingDates.FairValuePerShare;
+            entity.SHARESTOEXPENSE = customExpensingDates.SharesToExpense;
+            entity.EVF = customExpensingDates.Evf;
+
+            context.EMS_CUSTOM_EXPENSING_DATES.Add(entity);
+            context.SaveChanges();
         }
     }
 }

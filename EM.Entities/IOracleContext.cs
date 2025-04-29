@@ -711,6 +711,8 @@ namespace EM.Entities
         DbSet<LOCKDOWN_MASTER> LOCKDOWN_MASTERS { get; set; }
         DbSet<PEC_MASTER> PEC_MASTERS { get; set; }
 
+        DbSet<EMS_CUSTOM_EXPENSING_DATES> EMS_CUSTOM_EXPENSING_DATES { get; set; }
+
         // brought over from IdentityDbContext
         int SaveChanges();
         Task<int> SaveChangesAsync();

@@ -271,6 +271,11 @@ namespace EM.Entities.Awards.Configurations
                 .IsFixedLength()
                 .IsUnicode(false);
 
+            Property(v => v.DONOTEXPENSE)
+                .HasMaxLength(1)
+                .IsFixedLength()
+                .IsUnicode(false);
+
             HasMany(e => e.BS__EMS_SECURITY_ISSUE)
                 .WithOptional(e => e.EMS_RS_AWARD)
                 .WillCascadeOnDelete();

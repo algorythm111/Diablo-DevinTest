@@ -88,6 +88,8 @@ namespace EM.DTO.Awards
         public bool IsPerformanceHybridEnabled { get; set; }
         public string ForfeitureMethod { get; set; }
         public bool UseCustomExpensingDate { get; set; }
+        public List<CustomExpensingDateDTO> CustomExpensingDates { get; set; }
+        public bool DoNotExpense { get; set; }
 
         public BaseAwardDTO()
         {
@@ -98,6 +100,7 @@ namespace EM.DTO.Awards
             ServicePeriodOverrides = new List<ServicePeriodOverrideDTO>();
             VestingSchedules = new List<VestingScheduleDTO>();
             GrantAttributes = new List<GrantAttributeMappingDto>();
+            CustomExpensingDates = new List<CustomExpensingDateDTO>();
         }
     }
 }

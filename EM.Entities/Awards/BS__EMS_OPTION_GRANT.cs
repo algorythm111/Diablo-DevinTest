@@ -262,6 +262,9 @@ namespace EM.Entities.Awards
         [StringLength(1)]
         public string CUSTOMEXPENSINGDATEFLAG { get; set; }
 
+        [StringLength(1)]
+        public string DONOTEXPENSE { get; set; }
+
         public virtual BS__EMS_COMPANY BS__EMS_COMPANY { get; set; }
 
         public virtual ICollection<EMS_OPTION_FAIR_VALUE_DETAILS> EMS_OPTION_FAIR_VALUE_DETAILS { get; set; }

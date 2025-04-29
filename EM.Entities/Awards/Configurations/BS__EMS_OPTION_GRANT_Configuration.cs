@@ -318,6 +318,11 @@ namespace EM.Entities.Awards.Configurations
               .IsFixedLength()
               .IsUnicode(false);
 
+            Property(v => v.DONOTEXPENSE)
+                .HasMaxLength(1)
+                .IsFixedLength()
+                .IsUnicode(false);
+
             HasMany(e => e.EMS_TRANCHE_ACCELERATION)
                 .WithOptional(e => e.BS__EMS_OPTION_GRANT)
                 .WillCascadeOnDelete();

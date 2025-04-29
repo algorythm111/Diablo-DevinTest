@@ -1988,7 +1988,7 @@ namespace EM.Entities.Repositories
             {
                 result.RecordsChanged = context.SaveChanges();
                 UpdateTaxItems(companyId, restrictedStockEvent);
-                _transactionAttributeMappingRepository.SaveTransactionAttributeRsEventMappings(restrictedStockEvent.TransactionAttributes, companyId, userId);
+                if (restrictedStockEvent != null && restrictedStockEvent.TransactionAttributes != null && restrictedStockEvent.TransactionAttributes.Count > 0) _transactionAttributeMappingRepository.SaveTransactionAttributeRsEventMappings(restrictedStockEvent.TransactionAttributes, companyId, userId);
             }
             catch (Exception ex)
             {
@@ -2435,7 +2435,7 @@ namespace EM.Entities.Repositories
             {
                 // check for required approvals. this is new code as approvals seem borked in legacy.
                 ProcessApprovalNotications(id, userId, roleId);
-                _transactionAttributeMappingRepository.SaveTransactionAttributeOptionExerciseMappings(exer.TransactionAttributes, companyId, userId);
+                if (exer != null && exer.TransactionAttributes != null && exer.TransactionAttributes.Count > 0) _transactionAttributeMappingRepository.SaveTransactionAttributeOptionExerciseMappings(exer.TransactionAttributes, companyId, userId);
             }
 
             return result;

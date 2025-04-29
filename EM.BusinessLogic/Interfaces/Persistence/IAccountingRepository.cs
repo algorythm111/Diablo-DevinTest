@@ -84,6 +84,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
 
         List<TaxEntity> GetTaxEntities(int companyId);
         TaxEntity GetTaxEntity(int companyId, int taxEntityId);
+        TaxEntity GetTaxEntityByCode(int companyId, string taxEntityCode);
         ISaveResult SaveTaxEntity(TaxEntity taxEntity, int companyId, bool createNew);
         ISaveResult DeleteTaxEntity(int taxEntityId);
 

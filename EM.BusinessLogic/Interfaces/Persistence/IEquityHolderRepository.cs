@@ -140,5 +140,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         int PersistEquityHolderBeneficiary(EquityHolderBeneficiary beneficiary, int equityholderid, int userId, int companyId);
         List<EquityHolder> GetTransferChildEquityHolders(int parentId, int companyId);
         ISaveResult IsChildEquityHolder(int id, int companyId);
+        void UpdateTaxEntity(int equityHolderId, DateTime asOfDate, int taxEntityID, int userId);
     }
 }
