@@ -12,9 +12,9 @@ namespace EM.BusinessLogic.Awards.Validation
         private const string InvalidAmortizationEndDate = "Amortization End Date cannot be before the Amortization Start Date.";
         private const string InvalidAmortizationEndDateLastVestingdate = "Amortization End Date cannot be past the original last vesting date.";
 
-        public CustomExpensingDatesValidator(List<VestingScheduleSegment> vestingSegments, decimal? sharesVested, bool isCustomSharesExpenseEnabled)
+        public CustomExpensingDatesValidator(List<VestingScheduleSegment> vestingSegments, decimal? sharesVested, bool useCustomSharesExpenseEnabled)
         {
-            if (isCustomSharesExpenseEnabled)
+            if (useCustomSharesExpenseEnabled)
             {
                 RuleFor(x => x.AmortizationStartDate)
                     .NotEmpty()
