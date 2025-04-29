@@ -519,6 +519,7 @@ namespace EM.Entities.Repositories
                 linear.DENOMINATORSTARTDATETYPE = model.DenominatorStartDateType;
                 linear.DENOMINATORENDDATE = model.DenominatorEndDate;
                 linear.DENOMINATORENDDATETYPE = model.DenominatorEndDateType;
+                linear.MONTHSCONSTANT = model.MonthsConstant;
 
                 await context.SaveChangesAsync(ct);
             }
@@ -567,6 +568,7 @@ namespace EM.Entities.Repositories
                 result.DenominatorStartDateType = linear.DENOMINATORSTARTDATETYPE;
                 result.DenominatorEndDate = linear.DENOMINATORENDDATE;
                 result.DenominatorEndDateType = linear.DENOMINATORENDDATETYPE;
+                result.MonthsConstant = linear.MONTHSCONSTANT;
             }
 
             return result;

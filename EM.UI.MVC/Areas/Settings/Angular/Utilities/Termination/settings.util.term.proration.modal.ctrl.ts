@@ -17,6 +17,7 @@
                 startDate: null,
                 startDateType: null
             },
+            monthsConstant: null,
             ratio: "Constant",
             tranchesToProrate: null,
             useEstimatedPerformanceRule: false,
@@ -179,6 +180,7 @@
                 ...settings,
                 tranchesToProrate: this.trancheMapping[settings.tranchesToProrate],
                 minimumRequiredServicePeriodType: this.unitMapping[settings.minimumRequiredServicePeriodType],
+                monthsConstant: settings.monthsConstant ?? null,
                 numerator: {
                     rounding: settings.numerator.rounding ?? null,
                     startDate: this.eventMapping[settings.numerator.startDate],
@@ -205,6 +207,7 @@
 
             return {
                 ...apiData,
+                monthsConstant: apiData.monthsConstant ?? null,
                 tranchesToProrate: reverseTrancheMapping[apiData.tranchesToProrate] || null,
                 minimumRequiredServicePeriodType: this.reverseUnitMapping[apiData.minimumRequiredServicePeriodType] || null,
                 ratio: apiData.constantProrationOf != null ? 'Constant' : 'Linear',
