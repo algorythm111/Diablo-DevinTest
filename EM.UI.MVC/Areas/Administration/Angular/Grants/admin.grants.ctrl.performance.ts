@@ -45,7 +45,7 @@
         vm.metricGridOptionsWithoutDEUHybrid = {};
         vm.cycleGridOptionsPostPerf = {}; 
         vm.cycleSharesTitle = ($localStorage.userProfileLocal.configCompanyName?.toLowerCase() === "nextgen") ? "Performance Accrual Shares" : "Banked Shares For Cycle";
-        vm.deuForCycleTitle = ($localStorage.userProfileLocal.configCompanyName?.toLowerCase() === "nextgen") ? "Hybrid DEUs for Cycle" : "Banked DEUs for Cycle";
+        vm.deuForCycleTitle = ($localStorage.userProfileLocal.configCompanyName?.toLowerCase() === "nextgen") ? "DEUs for Cycle" : "Banked DEUs for Cycle";
         // for cycle
         vm.cycleGridOptionsWithDEU.columnDefs = [
             {
