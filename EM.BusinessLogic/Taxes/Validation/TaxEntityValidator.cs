@@ -8,8 +8,8 @@ namespace EM.BusinessLogic.Taxes.Validation
         {
             RuleFor(x => x.TaxEntityCode).NotEmpty();
             RuleFor(x => x.TaxEntityDescription).NotEmpty();
-            RuleFor(x => x.TaxEntityCode.Length).GreaterThan(0).LessThanOrEqualTo(10);
-            RuleFor(x => x.TaxEntityDescription.Length).GreaterThan(0).LessThanOrEqualTo(35);
+            RuleFor(x => x.TaxEntityCode.Length).GreaterThan(0).LessThanOrEqualTo(100);
+            RuleFor(x => x.TaxEntityDescription.Length).GreaterThan(0).LessThanOrEqualTo(100);
         }
     }
 }

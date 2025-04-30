@@ -230,7 +230,7 @@ namespace EM.Entities.Repositories
                             var taxEntityToAdd = new TaxEntity()
                             {
                                 TaxEntityCode = value,
-                                TaxEntityDescription = value,
+                                TaxEntityDescription = string.Empty,
                                 CorporateDefault = false,
                                 companyId = companyId,
                                 LastModUserId = userId
