@@ -21,6 +21,7 @@ namespace EM.BusinessLogic.Transactions
         public DateTime? DeferredDate { get; set; }
         public DateTime? ReleaseDate { get; set; }
         public DateTime? RetirementEligibilityDate { get; set; }
+        public DateTime? TaxationRetirementEligibilityDate { get; set; }
         public string StockOptionPlanName { get; set; }
         public string Relationship { get; set; }
         public string EquityholderStatus { get; set; }

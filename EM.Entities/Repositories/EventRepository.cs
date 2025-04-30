@@ -556,7 +556,7 @@ namespace EM.Entities.Repositories
 
             var sql = @"
               select rsawardid id, awardnumber, equityholderid, name, eventtype, eventdate, equityholdercode, awardtype, restrictedstocktypecode, awarddate, sharesgranted,
-                     vestdate, suspensionreleasedate, grantacceptancereleasedate, retirementeligibilitydate, stockoptionplanname,
+                     vestdate, suspensionreleasedate, grantacceptancereleasedate, retirementeligibilitydate, taxationretirementeligibilitydate, stockoptionplanname,
                      relationship, equityholderstatus, releasedate, country, subsidiary, branch, labels, grantpackagecode, numberofeventshares, deusharesawarded, marketpricedate, divequivalentsid
                 from (
                   select award.rsawardid, award.awardnumber, award.equityholderid, f_ems_equityholder_name(award.equityholderid,'F') name, DECODE(LOWER(TE.RSTAXEVENTTYPECODE), '83b', '83b Election', 'dr', 'Releases', 'Vesting')  AS eventtype, eventdate, equityholder.equityholdercode,
@@ -570,7 +570,7 @@ namespace EM.Entities.Repositories
                          end awardtype,
                          award.restrictedstocktypecode, award.awarddate, award.sharesorunitsissued sharesgranted, trunc(te.eventdate) vestdate,
                          trunc(award.suspendreleasedate) suspensionreleasedate, trunc(award.grantactionchangedatetime) grantacceptancereleasedate,
-                         equityholder.reteligibilitydate retirementeligibilitydate,  plan.stockoptionplanname, ed.relationship, ed.equityholderstatus, null releasedate,
+                         award.reteligibilitydate retirementeligibilitydate, award.taxationredate taxationretirementeligibilitydate,  plan.stockoptionplanname, ed.relationship, ed.equityholderstatus, null releasedate,
                          nvl(ed.country, '') country, nvl(subsidiary.subsidiary, '') subsidiary, nvl(branch.branch, '') branch, (
                               select listagg(l.value, ', ') within group (order by l.value) 
                                 from bs__lookup_value l, ems_award_label lb 
@@ -649,7 +649,7 @@ namespace EM.Entities.Repositories
                          end awardtype,
                          award.restrictedstocktypecode, award.awarddate, award.sharesorunitsissued sharesgranted, trunc(te.eventdate) vestdate,
                          trunc(award.suspendreleasedate) suspensionreleasedate, trunc(award.grantactionchangedatetime) grantacceptancereleasedate,
-                         equityholder.reteligibilitydate retirementeligibilitydate,  plan.stockoptionplanname, ed.relationship, ed.equityholderstatus, award.releasedate,
+                         award.reteligibilitydate retirementeligibilitydate, award.taxationredate taxationretirementeligibilitydate, plan.stockoptionplanname, ed.relationship, ed.equityholderstatus, award.releasedate,
                          nvl(ed.country, '') country, nvl(subsidiary.subsidiary, '') subsidiary, nvl(branch.branch, '') branch, (
                               select listagg(l.value, ', ') within group (order by l.value) 
                                 from bs__lookup_value l, ems_award_label lb 

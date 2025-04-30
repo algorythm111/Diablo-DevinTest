@@ -143,14 +143,21 @@
             } else if (vm.selectedEventType === '83b') {
                 vm.isUnsuspendedCheckboxDisabled = true;
                 vm.isUnsuspended = false;
-            } else if (vm.selectedEventType === 'rsureDate' || vm.selectedEventType === rsEventMapperReverse.RSAREDate) {
+            } else if (vm.selectedEventType === 'rsureDate') {
                 vm.isUnsuspendedCheckboxDisabled = true;
                 vm.isUnsuspended = false;
                 columns = [
                     { field: 'grantAcceptanceReleaseDate', displayName: 'GRANT ACCEPTANCE RELEASE DATE', visible: true, enableCellEdit: false, enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', type: 'date', cellClass: 'grid-align-center', filterCellFiltered: true, minWidth: 250 },
                     { field: 'retirementEligibilityDate', displayName: 'RETIREMENT ELIGIBILITY DATE', visible: true, enableCellEdit: false, enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', type: 'date', cellClass: 'grid-align-center', filterCellFiltered: true, minWidth: 250 }
                 ];
-            } else if (vm.selectedEventType === 'rsureVestWRel' || vm.selectedEventType === rsEventMapperReverse.RSAREVestWRel) {
+            }else if (vm.selectedEventType === rsEventMapperReverse.RSAREDate) {
+                vm.isUnsuspendedCheckboxDisabled = true;
+                vm.isUnsuspended = false;
+                columns = [
+                    { field: 'grantAcceptanceReleaseDate', displayName: 'GRANT ACCEPTANCE RELEASE DATE', visible: true, enableCellEdit: false, enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', type: 'date', cellClass: 'grid-align-center', filterCellFiltered: true, minWidth: 250 },
+                    { field: 'taxationRetirementEligibilityDate', displayName: 'TAXATION RETIREMENT ELIGIBILITY DATE', visible: true, enableCellEdit: false, enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', type: 'date', cellClass: 'grid-align-center', filterCellFiltered: true, minWidth: 250 }
+                ];
+            } else if (vm.selectedEventType === 'rsureVestWRel') {
                 vm.isUnsuspendedCheckboxDisabled = true;
                 vm.isUnsuspended = false;
                 columns = [
@@ -158,7 +165,16 @@
                     { field: 'retirementEligibilityDate', displayName: 'RETIREMENT ELIGIBILITY DATE', visible: true, enableCellEdit: false, enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', type: 'date', cellClass: 'grid-align-center', filterCellFiltered: true, minWidth: 250 },
                     { field: 'vestAfterRetirementEligibilityDate', displayName: 'VEST AFTER RETIREMENT ELIGIILITY DATE', visible: true, enableCellEdit: false, enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', type: 'date', cellClass: 'grid-align-center', filterCellFiltered: true, minWidth: 250 }
                 ];
-            } else if (vm.selectedEventType === 'rsureVestWDef' || vm.selectedEventType === rsEventMapperReverse.rsareVestWDef) {
+            } else if (vm.selectedEventType === rsEventMapperReverse.RSAREVestWRel) {
+                vm.isUnsuspendedCheckboxDisabled = true;
+                vm.isUnsuspended = false;
+                columns = [
+                    { field: 'grantAcceptanceReleaseDate', displayName: 'GRANT ACCEPTANCE RELEASE DATE', visible: true, enableCellEdit: false, enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', type: 'date', cellClass: 'grid-align-center', filterCellFiltered: true, minWidth: 250 },
+                    { field: 'taxationRetirementEligibilityDate', displayName: 'TAXATION RETIREMENT ELIGIBILITY DATE', visible: true, enableCellEdit: false, enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', type: 'date', cellClass: 'grid-align-center', filterCellFiltered: true, minWidth: 250 },
+                    { field: 'vestAfterRetirementEligibilityDate', displayName: 'VEST AFTER RETIREMENT ELIGIILITY DATE', visible: true, enableCellEdit: false, enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', type: 'date', cellClass: 'grid-align-center', filterCellFiltered: true, minWidth: 250 }
+                ];
+            }
+            else if (vm.selectedEventType === 'rsureVestWDef' || vm.selectedEventType === rsEventMapperReverse.rsareVestWDef) {
                 vm.isUnsuspendedCheckboxDisabled = true;
                 vm.isUnsuspended = false;
                 columns = [
@@ -357,6 +373,10 @@
                 }
             }
         };
+
+        vm.onColClick = function (data1, data2) {
+            debugger;
+        }
 
         //get array for market price notification
         function getDatesFromArrary(array) {
