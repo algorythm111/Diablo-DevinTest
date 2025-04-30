@@ -36,7 +36,7 @@ namespace EM.BusinessLogic.Termination.Validation
                 RuleFor(x => x.NumeratorStartDateType).NotEmpty();
                 RuleFor(x => x.NumeratorEndDateType).NotEmpty();
 
-                When(x => x.DenominatorRounding != "G", () =>
+                When(x => x.DenominatorRounding != "H", () =>
                 {
                     RuleFor(x => x.DenominatorStartDate).NotEmpty();
                     RuleFor(x => x.DenominatorStartDateType).NotEmpty();
@@ -44,7 +44,7 @@ namespace EM.BusinessLogic.Termination.Validation
                     RuleFor(x => x.DenominatorEndDateType).NotEmpty();
                 });
 
-                When(x => x.DenominatorRounding == "G", () =>
+                When(x => x.DenominatorRounding == "H", () =>
                 {
                     RuleFor(x => x.MonthsConstant)
                         .NotNull()
