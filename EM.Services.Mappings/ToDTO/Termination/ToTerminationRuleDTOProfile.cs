@@ -11,13 +11,7 @@ namespace EM.Services.Mappings.ToDTO.Termination
         [Trace]
         protected override void Configure()
         {
-            Mapper.CreateMap<TerminationRule, TerminationRuleDTO>()
-                .ForMember(tr => tr.GracePeriodUnit,
-                    options =>
-                    {
-                        options.Condition(tr => tr.GracePeriodUnit.HasValue);
-                        options.ResolveUsing(tr => CommonEnumTranslator.MapCommonDateType(tr.GracePeriodUnit));
-                    });
+            Mapper.CreateMap<TerminationRule, TerminationRuleDTO>();
         }
     }
 }

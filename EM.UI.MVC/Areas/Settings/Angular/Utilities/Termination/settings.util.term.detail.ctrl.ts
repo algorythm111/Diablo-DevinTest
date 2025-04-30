@@ -5,6 +5,7 @@
 
         public termRule = {
             qualifications: [],
+            action: {},
         } as ITerminationRule;
 
         public actionList: Readonly<uic.types.ICallbackAction[]> = [
@@ -106,7 +107,7 @@
                     });
                 } else {
                     // new term rule
-                    this.termRule.terminationAction = 'V'; // Do Nothing
+                    this.termRule.action.terminationAction = 'V'; // Do Nothing
                 }
             }).catch(err => {
                 this.uiAlertsService.clearAlerts();
@@ -121,7 +122,7 @@
         }
 
         public get showGracePeriodFields(): boolean {
-            return ['A', 'F'].some((value: string) => this.termRule?.terminationAction === value);
+            return ['A', 'F'].some((value: string) => this.termRule?.action?.terminationAction === value);
         }
 
         public isAddCriteriaRowDisabled(qualification: Qualification) {
@@ -154,7 +155,7 @@
             if (!Array.isArray(this.termRule.qualifications)) {
                 this.termRule.qualifications = [];
             }
-            this.termRule.qualifications.push({ criterias: [{}], terminationAction: 'V' });
+            this.termRule.qualifications.push({ criterias: [{}], terminationAction: 'V', action: { terminationAction: 'V' } });
         };
 
         public deleteQualification = (index: number) => {
@@ -204,7 +205,7 @@
         };
 
         public onTerminationActionChange = (qualification?: Qualification) => {
-            if (!qualification && this.termRule.terminationAction !== '7') {
+            if (!qualification && this.termRule.action.terminationAction !== '7') {
                 this.validateProrationSettings();
             } else if (qualification && qualification.terminationAction !== '7') {
                 this.validateProrationSettings(qualification);
@@ -212,8 +213,8 @@
         };
 
         public onGracePeriodUnitChange(): void {
-            if (!this.termRule?.gracePeriodUnit) {
-                this.termRule.gracePeriod = null;
+            if (!this.termRule?.action.gracePeriodUnit) {
+                this.termRule.action.gracePeriod = null;
             }
         }
 
@@ -262,7 +263,7 @@
             }
 
             // Clear out the proration settings if the termination action is not '7' (Prorate)
-            if (this.termRule.terminationAction !== '7') this.termRule.prorationSettings = null;
+            if (this.termRule.action.terminationAction !== '7') this.termRule.prorationSettings = null;
 
             this.termRule.qualifications.forEach((q, i) => {
                 // TODO storing criterias in JSON format is a temporary solution
@@ -273,13 +274,13 @@
             });
 
             if (!this.showGracePeriodFields) {
-                this.termRule.gracePeriod = null;
-                this.termRule.gracePeriodUnit = null;
+                this.termRule.action.gracePeriod = null;
+                this.termRule.action.gracePeriodUnit = null;
             }
 
             // Remove the GracePeriodUnit value if GracePeriod is null/empty
-            if (this.termRule.gracePeriod == null) {
-                this.termRule.gracePeriodUnit = null;
+            if (this.termRule.action.gracePeriod == null) {
+                this.termRule.action.gracePeriodUnit = null;
             }
 
             this.uiAlertsService.createSavingAlert();
@@ -344,7 +345,7 @@
                     !!qualification.prorationSettings || qualification.terminationAction !== '7');
             } else {
                 this.termRuleDetailsForm['elseAction'].$setValidity("prorationSettings",
-                    !!this.termRule.prorationSettings || this.termRule.terminationAction !== '7');
+                    !!this.termRule.prorationSettings || this.termRule.action.terminationAction !== '7');
             }
         };
     }

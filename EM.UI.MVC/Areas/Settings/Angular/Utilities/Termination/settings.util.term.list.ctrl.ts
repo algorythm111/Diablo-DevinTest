@@ -128,7 +128,7 @@
             data.forEach(r => {
                 r.terminationReasonText = this.suffixFilter(r.terminationReason.value, r.terminationReason.description, ' - ');
                 r.qualification = this.normalizeQualification(r);
-                r.terminationAction = this.normalizeAction(r);
+                r.action.terminationAction = this.normalizeAction(r);
                 r.id = `${r.id}/${r.qualification?.id || 0}`;
             });
 
@@ -143,7 +143,7 @@
         }
 
         private normalizeAction = (termRule: ITerminationListItem): string => {
-            const actionId = termRule.qualification?.terminationAction || termRule.terminationAction;
+            const actionId = termRule.qualification?.terminationAction || termRule.action.terminationAction;
             return this.options.terminationActions.find(t => t.id === actionId)?.value;
         }
 

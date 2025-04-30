@@ -4,10 +4,21 @@ interface ITerminationRule {
     qualifications: Qualification[];
     terminationReason: LookupValue;
     awardTypes: string[];
-    terminationAction: string;
+    action: ITerminationRuleAction;
+
+    /**
+     * @deprecated obsolete, use action.prorationSettings instead
+     */
     prorationSettings?: ProrationSettings;
-    gracePeriodUnit?: 'D' | 'M' | 'Y';
+}
+
+interface ITerminationRuleAction {
+    terminationAction: string;
     gracePeriod?: number;
+    gracePeriodUnit?: 'D' | 'M' | 'Y';
+    optionExpiration?: number;
+    optionExpirationUnit?: 'D' | 'M' | 'Y';
+    prorationSettings?: ProrationSettings;
 }
 
 interface ITerminationListItem extends Omit<ITerminationRule, 'id' | 'qualifications'> {
@@ -79,9 +90,18 @@ interface Qualification {
     id?: number;
     criteriaColumns?: CriteriaColumns;
     criterias?: Criteria[];
+    action: ITerminationRuleAction;
+
+    /**
+     * @deprecated obsolete, use `action` property instead
+     */
     terminationAction: string;
     expression?: string;
     sortOrder?: number;
+
+    /**
+     * @deprecated obsolete, use action.prorationSettings instead
+     */
     prorationSettings?: ProrationSettings;
 }
 

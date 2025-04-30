@@ -570,10 +570,12 @@
     <Compile Include="Services\TransactionAttributeService.cs" />
     <Compile Include="Termination\ProrationSettings.cs" />
     <Compile Include="Termination\Qualification.cs" />
+    <Compile Include="Termination\TerminationRuleAction.cs" />
     <Compile Include="Termination\TerminationRuleOptions.cs" />
     <Compile Include="Termination\TerminationRule.cs" />
     <Compile Include="Termination\Validation\ProrationSettingsValidator.cs" />
     <Compile Include="Termination\Validation\QualificationValidator.cs" />
+    <Compile Include="Termination\Validation\TerminationRuleActionValidator.cs" />
     <Compile Include="Termination\Validation\TerminationRuleValidator.cs" />
     <Compile Include="TransactionAttribute\TransactionAttributeBase.cs" />
     <Compile Include="TransactionAttribute\TransactionAttributeDisplayOrderToUpdate.cs" />

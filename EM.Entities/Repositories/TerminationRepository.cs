@@ -68,11 +68,11 @@ namespace EM.Entities.Repositories
 
             return new TerminationRuleOptions()
             {
-                Plans =  plansTask.Result,
-                TerminationReasons =  termReasonsTask.Result,
-                UserCodes =  userCodesTask.Result,
-                GrantCodes =  grantCodesTask.Result,
-                Countries =  countriesTask.Result,
+                Plans = plansTask.Result,
+                TerminationReasons = termReasonsTask.Result,
+                UserCodes = userCodesTask.Result,
+                GrantCodes = grantCodesTask.Result,
+                Countries = countriesTask.Result,
             };
         }
 
@@ -160,7 +160,10 @@ namespace EM.Entities.Repositories
                     return ResultErrorFactory.GetErrorResult("Termination rule with the same award type, plan, and termination reason already exists.");
                 }
 
-                if (!await context.BS__LOOKUP_VALUES.AnyAsync(x => x.COMPANYID == companyId && x.LOOKUPID == termReasonId && x.LOOKUPCATEGORYID == (int)LookupCategory.TerminationReason))
+                if (!await context.BS__LOOKUP_VALUES.AnyAsync(
+                        x => x.COMPANYID == companyId
+                          && x.LOOKUPID == termReasonId
+                          && x.LOOKUPCATEGORYID == (int)LookupCategory.TerminationReason, ct))
                 {
                     return ResultErrorFactory.GetErrorResult("The termination reason you selected is invalid.");
                 }
@@ -187,12 +190,16 @@ namespace EM.Entities.Repositories
                 }
 
                 entity.TERMREASONLOOKUPID = termReasonId;
-                entity.EMS_TERM_RULE_ACTION.TERMINATIONACTION = model.TerminationAction;
                 entity.LASTMODDATETIME = DateTime.Now;
                 entity.LASTMODUSERID = userId;
-                entity.EMS_TERM_RULE_ACTION.GRACEPERIOD = model.GracePeriod;
-                entity.EMS_TERM_RULE_ACTION.GRACEPERIODUNIT = model.GracePeriodUnit.HasValue
-                    ? new CommonEnumTranslator().TranslateCommonDateType(model.GracePeriodUnit.Value)
+                entity.EMS_TERM_RULE_ACTION.TERMINATIONACTION = model.Action.TerminationAction;
+                entity.EMS_TERM_RULE_ACTION.GRACEPERIOD = model.Action.GracePeriod;
+                entity.EMS_TERM_RULE_ACTION.GRACEPERIODUNIT = model.Action.GracePeriodUnit.HasValue
+                    ? new CommonEnumTranslator().TranslateCommonDateType(model.Action.GracePeriodUnit.Value)
+                    : null;
+                entity.EMS_TERM_RULE_ACTION.OPTIONEXPIRATION = model.Action.OptionExpiration;
+                entity.EMS_TERM_RULE_ACTION.OPTIONEXPIRATIONUNIT = model.Action.OptionExpirationUnit.HasValue
+                    ? new CommonEnumTranslator().TranslateCommonDateType(model.Action.OptionExpirationUnit.Value)
                     : null;
 
                 // Update many-to-many relationships
@@ -380,8 +387,15 @@ namespace EM.Entities.Repositories
                 .Select(x => new TerminationRule()
                 {
                     Id = (int)x.TERMRULEID,
-                    TerminationAction = x.EMS_TERM_RULE_ACTION.TERMINATIONACTION,
                     AwardTypes = x.AwardTypes.Select(y => awardTypeSelector.Invoke(y.AWARDTYPECODE).Value).ToList(),
+                    Action = new TerminationRuleAction()
+                    {
+                        TerminationAction = x.EMS_TERM_RULE_ACTION.TERMINATIONACTION,
+                        GracePeriod = x.EMS_TERM_RULE_ACTION.GRACEPERIOD,
+                        GracePeriodUnit = translateCommonDateExpression.Invoke(x.EMS_TERM_RULE_ACTION.GRACEPERIODUNIT),
+                        OptionExpiration = x.EMS_TERM_RULE_ACTION.OPTIONEXPIRATION,
+                        OptionExpirationUnit = translateCommonDateExpression.Invoke(x.EMS_TERM_RULE_ACTION.OPTIONEXPIRATIONUNIT),
+                    },
                     Plans = x.Plans.OrderBy(y => y.BS__EMS_STOCK_OPTION_PLAN.SEQUENCENUM).Select(y => new LookupValueDomain()
                     {
                         Id = (int)y.STOCKOPTIONPLANID,
@@ -401,35 +415,9 @@ namespace EM.Entities.Repositories
                         TerminationAction = y.EMS_TERM_RULE_ACTION.TERMINATIONACTION,
                         SortOrder = y.SORTORDER,
                     }).ToList(),
-                    GracePeriod = x.EMS_TERM_RULE_ACTION.GRACEPERIOD,
-                    GracePeriodUnit =  translateCommonDateExpression.Invoke(x.EMS_TERM_RULE_ACTION.GRACEPERIODUNIT)
                 }).OrderBy(x => x.Id);
 
             return query;
-        }
-
-        [Trace]
-        private async Task<List<LookupValueDomain>> GetWebsiteObjectCodesAsync(int companyId, string objectGroup, int qtt, string type, CancellationToken ct)
-        {
-            var result = new List<LookupValueDomain>();
-            var records = await context.EMS_WEB_SITE_OBJECTS
-                .Where(a => a.COMPANYID == companyId && a.OBJECTTYPE == "F" && a.OBJECTGROUP == objectGroup)
-                .OrderBy(a => a.OBJECTID)
-                .ToListAsync(ct);
-
-            for (int i = 1; i <= qtt; i++)
-            {
-                string codeValue = $"{type}CODE{i}";
-                var existingRecord = records.FirstOrDefault(r => r.OBJECTKEY == codeValue);
-
-                result.Add(new LookupValueDomain
-                {
-                    Value = codeValue,
-                    Description = existingRecord != null ? existingRecord.OBJECTVALUE : $"{type} FIELD {i}",
-                });
-            }
-
-            return result;
         }
 
         [Trace]
@@ -598,7 +586,7 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private async Task ReorderQualificationsAsync(int terminationRuleId,int companyId,CancellationToken ct)
+        private async Task ReorderQualificationsAsync(int terminationRuleId, int companyId, CancellationToken ct)
         {
             var qualifications = await context.EMS_TERM_RULE
                 .Where(x => x.TERMRULEID == terminationRuleId && x.COMPANYID == companyId)

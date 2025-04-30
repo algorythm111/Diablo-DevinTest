@@ -35,6 +35,12 @@ namespace EM.Tests.BusinessObjectTests.Terminations
         [InlineData("9", null, CommonDateType.Days)]
         [InlineData("0", null, CommonDateType.Days)]
         [InlineData("V", null, CommonDateType.Days)]
+        [InlineData("F", null, CommonDateType.Days)]
+        [InlineData("F", null, CommonDateType.Months)]
+        [InlineData("F", null, CommonDateType.Years)]
+        [InlineData("A", null, CommonDateType.Days)]
+        [InlineData("A", null, CommonDateType.Months)]
+        [InlineData("A", null, CommonDateType.Years)]
         public void TerminationRuleValidatorShouldNotValidateInvalidObject(string termAction, 
             int? gracePeriod, CommonDateType? gracePeriodUnit)
         {
@@ -53,13 +59,6 @@ namespace EM.Tests.BusinessObjectTests.Terminations
         [Theory]
         [Trait("TestCategory", "UnitTest")]
         [InlineData("F", null, null)]
-        [InlineData("A", null, null)]
-        [InlineData("F", null, CommonDateType.Days)]
-        [InlineData("F", null, CommonDateType.Months)]
-        [InlineData("F", null, CommonDateType.Years)]
-        [InlineData("A", null, CommonDateType.Days)]
-        [InlineData("A", null, CommonDateType.Months)]
-        [InlineData("A", null, CommonDateType.Years)]
         [InlineData("F", 1, CommonDateType.Days)]
         [InlineData("F", 1, CommonDateType.Months)]
         [InlineData("F", 1, CommonDateType.Years)]
@@ -74,6 +73,7 @@ namespace EM.Tests.BusinessObjectTests.Terminations
         [InlineData("9", null, null)]
         [InlineData("0", null, null)]
         [InlineData("V", null, null)]
+        [InlineData("A", null, null)]
         public void TerminationRuleValidatorShouldValidateValidObject(string termAction, 
             int? gracePeriod, CommonDateType? gracePeriodUnit)
         {
@@ -133,13 +133,16 @@ namespace EM.Tests.BusinessObjectTests.Terminations
             return new TerminationRule
             {
                 AwardTypes = new List<AwardType>(new [] { AwardType.ISO, AwardType.RSU }),
-                GracePeriod = gracePeriod,
-                GracePeriodUnit = gracePeriodUnit,
+                Action = new TerminationRuleAction()
+                {
+                    TerminationAction = termAction,
+                    GracePeriod = gracePeriod,
+                    GracePeriodUnit = gracePeriodUnit,
+                },
                 Id = 1,
                 Plans = new List<LookupValueDomain>(new [] { plan }),
                 ProrationSettings = includeValidProrationSettings ? prorationSettings : null,
                 Qualifications = new List<Qualification>(new [] { qualification }),
-                TerminationAction = termAction,
                 TerminationReason = termReason
             };
         }

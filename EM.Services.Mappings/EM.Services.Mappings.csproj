@@ -240,6 +240,7 @@
     <Compile Include="FromDTO\Dividend\ReverseDividendEnumMapping.cs" />
     <Compile Include="FromDTO\Termination\FromProrationSettingsDTOProfile.cs" />
     <Compile Include="FromDTO\Termination\FromQualificationDTOProfile.cs" />
+    <Compile Include="FromDTO\Termination\FromTerminationRuleActionDTOProfile.cs" />
     <Compile Include="FromDTO\Termination\FromTerminationRuleDTOProfile.cs" />
     <Compile Include="FromDTO\Termination\FromTerminationRuleOptionsDTOProfile.cs" />
     <Compile Include="FromDTO\TransactionAttribute\FromTransactionAttributeCreateDtoProfile.cs" />
@@ -981,6 +982,7 @@
     <Compile Include="ToDTO\Taxes\ToTaxWithholdingDTOProfile.cs" />
     <Compile Include="ToDTO\Termination\ToProrationSettingsDTOProfile.cs" />
     <Compile Include="ToDTO\Termination\ToQualificationDTOProfile.cs" />
+    <Compile Include="ToDTO\Termination\ToTerminationRuleActionDTOProfile.cs" />
     <Compile Include="ToDTO\Termination\ToTerminationRuleDTOProfile.cs" />
     <Compile Include="ToDTO\Termination\ToTerminationRuleOptionsDTOProfile.cs" />
     <Compile Include="ToDTO\ToEquityHolderLongShareDTOProfile.cs" />

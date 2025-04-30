@@ -13,7 +13,7 @@ namespace EM.DTO.Termination
 
         public LookupValueDTO TerminationReason { get; set; }
 
-        public string TerminationAction { get; set; }
+        public TerminationRuleActionDTO Action { get; set; }
 
         public List<QualificationDTO> Qualifications { get; set; }
 
