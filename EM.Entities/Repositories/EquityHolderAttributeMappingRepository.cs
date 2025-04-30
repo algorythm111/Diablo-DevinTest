@@ -575,6 +575,17 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
+        public decimal GetEquityHolderIdFromMappingId(decimal mappingId)
+        {
+            return context.EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING
+                .AsNoTracking()
+                .AsExpandable()
+                .Where(x => x.ID == mappingId)
+                .Select(x => x.EQUITYHOLDERID)
+                .FirstOrDefault();
+        }
+
+        [Trace]
         private void CheckRetirementEligibilityWarnings(decimal companyId, SaveResult result, EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING mappingDataToUpdate)
         {
             if (mappingDataToUpdate is null) return;

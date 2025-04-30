@@ -78,6 +78,14 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         /// <param name="companyId"></param>
         /// <returns></returns>
         Task<IList<EquityHolderAttributeEquityHolderMappingResult>> GetEquityHolderAttributeValuesByIdAsync(decimal equityholderAttributeId, decimal companyId);
+
+        /// <summary>
+        /// Get equityholderid from mappingId.
+        /// </summary>
+        /// <param name="mappingId"></param>
+        /// <returns></returns>
+        decimal GetEquityHolderIdFromMappingId(decimal mappingId);
+
         /// <summary>
         /// Get calculated Retirement eligibility date bases on partcipant attribute update
         /// </summary>
