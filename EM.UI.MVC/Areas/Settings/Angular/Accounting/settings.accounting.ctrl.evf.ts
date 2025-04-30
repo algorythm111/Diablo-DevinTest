@@ -27,6 +27,7 @@
         const AWARDTYPE_CPSUH = 'CPSUH';
         const PERF_CYCLE_FIELDNAME = 'perfCycleName';
         const VESTING_DATE_FIELDNAME = 'vestingDate';
+        const METRIC_FIELDNAME = 'metricName';
 
         var vm = this;
         vm.selectedExpectedVestFactors = [];
@@ -524,6 +525,13 @@
 
             if (colDef.field == PERF_CYCLE_FIELDNAME) {
                 rowEntity.metricId = null;
+            }
+            if (colDef.field == METRIC_FIELDNAME && rowEntity.perfCycle && !rowEntity.metricId) {
+                uiAlertsService.clearAlerts();
+                rowEntity.metricName = oldValue;
+                uiAlertsService.createErrorAlert("Metric is required, if Performance Cycle is selected");
+                vm.isInitialized = true;
+                return;
             }
 
             var savePromise = accountingSvc.updateExpectedVestFactorPromise(rowEntity);
