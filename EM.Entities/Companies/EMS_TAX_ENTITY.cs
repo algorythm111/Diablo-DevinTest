@@ -20,10 +20,10 @@ namespace EM.Entities.Companies
 
         public decimal? COMPANYID { get; set; }
 
-        [StringLength(10)]
+        [StringLength(100)]
         public string TAXENTITYCODE { get; set; }
 
-        [StringLength(35)]
+        [StringLength(100)]
         public string TAXENTITYDESCRIPTION { get; set; }
 
         public DateTime? LASTMODDATETIME { get; set; }
