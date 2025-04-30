@@ -37,6 +37,8 @@ namespace EM.Entities.Termination
         [StringLength(1)]
         public string DENOMINATORENDDATETYPE { get; set; }
 
+        public int? MONTHSCONSTANT { get; set; }
+
         public virtual EMS_TERM_RULE_PRORATION EMS_TERM_RULE_PRORATION { get; set; }
     }
 }

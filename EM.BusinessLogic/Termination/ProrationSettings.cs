@@ -31,5 +31,6 @@ namespace EM.BusinessLogic.Termination
         public string DenominatorEndDateType { get; set; }
         public string DenominatorEndDate { get; set; }
         public string DenominatorRounding { get; set; }
+        public int? MonthsConstant { get; set; }
     }
 }

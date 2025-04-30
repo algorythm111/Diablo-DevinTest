@@ -36,10 +36,21 @@ namespace EM.BusinessLogic.Termination.Validation
                 RuleFor(x => x.NumeratorStartDateType).NotEmpty();
                 RuleFor(x => x.NumeratorEndDateType).NotEmpty();
 
-                RuleFor(x => x.DenominatorStartDate).NotEmpty();
-                RuleFor(x => x.DenominatorStartDateType).NotEmpty();
-                RuleFor(x => x.DenominatorEndDate).NotEmpty();
-                RuleFor(x => x.DenominatorEndDateType).NotEmpty();
+                When(x => x.DenominatorRounding != "H", () =>
+                {
+                    RuleFor(x => x.DenominatorStartDate).NotEmpty();
+                    RuleFor(x => x.DenominatorStartDateType).NotEmpty();
+                    RuleFor(x => x.DenominatorEndDate).NotEmpty();
+                    RuleFor(x => x.DenominatorEndDateType).NotEmpty();
+                });
+
+                When(x => x.DenominatorRounding == "H", () =>
+                {
+                    RuleFor(x => x.MonthsConstant)
+                        .NotNull()
+                        .GreaterThanOrEqualTo(0)
+                        .WithMessage("Months Constant must be a non-negative number.");
+                });
             });
 
             RuleFor(x => new { x.TermRuleId, x.QualificationId })

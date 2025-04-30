@@ -21,6 +21,7 @@ namespace EM.DTO.Termination
         public bool CreditForPartialMonths { get; set; }
         public int? CreditForMonthOfServiceDay { get; set; }
         public bool UseHistoricalPeriods { get; set; }
+        public int? MonthsConstant { get; set; }
         public bool UsePerformancePeriodFlag { get; set; }
 
         public ProrationNumeratorDTO Numerator { get; set; }
