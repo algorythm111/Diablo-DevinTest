@@ -460,3 +460,7 @@
         margin-right: 8px;
         font-size: 150%;
     }
+
+    .ui-grid-filter-container .multiselect .ng-binding {
+        text-transform: none !important;
+    }
