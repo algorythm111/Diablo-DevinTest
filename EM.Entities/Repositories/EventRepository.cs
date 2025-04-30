@@ -2238,7 +2238,7 @@ namespace EM.Entities.Repositories
                     StockOptionPlanName = a.StockOptionPlanName,
                     Relationship = string.IsNullOrEmpty(a.Relationship) || a.Relationship.ToUpper().Equals("E") ? "Employee" : a.Relationship.ToUpper().Equals("N") ? "Non Employee" : a.Relationship.ToUpper(),
                     EquityholderStatus = string.IsNullOrEmpty(a.EquityholderStatus) || a.EquityholderStatus.ToUpper().Equals("A") ? "Active" : a.EquityholderStatus.ToUpper().Equals("T") ? "Terminated" : a.EquityholderStatus.ToUpper(),
-                    EventTargetShares = a.EventTargetShares - ManualOrTerminationCancels,
+                    EventTargetShares = a.EventTargetShares - ManualOrTerminationCancels - a.CancelledShares,
                     EventDate = a.EventDate,
                     Labels = labels.Where(label => label.Id == a.Id).Max(label => label.Labels),
                     GrantPackageCode = a.GrantPackageCode,
