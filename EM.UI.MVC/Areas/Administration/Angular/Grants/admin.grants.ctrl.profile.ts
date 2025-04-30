@@ -192,10 +192,19 @@
                 "RSA - Retirement Eligibility Date",
                 "RSA - Vest w/Deferral after Retirement Eligibility Date"
             ],
-            electionMethods: ["Hold All"],
+            electionMethods:[],
             taxPaymentMethods: [],
             shareElections: [],
             setOptions: function (election) {
+                if (
+                    me.grantService.enableRetirementEligibilityRule &&
+                    (me.grantService.grant.awardType === 'RSU' ||
+                        me.grantService.grant.awardType === 'RSA')
+                ) {
+                    this.electionMethods = ["Hold All", "Withhold to Cover"];
+                } else {
+                    this.electionMethods = ["Hold All"];
+                }
                 var methods = [];
                 var shareElections = [];
                 if (!election) {
@@ -217,10 +226,6 @@
                     default:
                         methods = [];
                         shareElections = [];
-                }
-                if ((me.grantService.enableRetirementEligibilityRule) && (me.grantService.grant.awardType == 'RSU') || (me.grantService.grant.awardType == 'RSA'))
-                {
-                    this.electionMethods = ["Hold All", "Withhold to Cover"];  
                 }
                 this.taxPaymentMethods = methods;
                 this.shareElections = shareElections;
