@@ -263,7 +263,7 @@
                             </select>
                         </div>
                     </div>
-                    <div class="col-sm-2 text-right" ng-class="{'col-lg-offset-2': ctrl.showGracePeriodFields(qualification.action), 'col-lg-offset-5': !ctrl.showGracePeriodFields(qualification.action) && !qualification.action.terminationAction === '7'}">
+                    <div class="col-sm-2 text-right" ng-class="{'col-lg-offset-2': ctrl.showGracePeriodFields(qualification.action), 'col-lg-offset-5': !ctrl.showGracePeriodFields(qualification.action) && qualification.action.terminationAction !== '7'}">
                         <button ng-click="ctrl.addCriteriaRow(qualification)" ng-disabled="ctrl.isAddCriteriaRowDisabled(qualification)" class="btn btn-lg btn-default top-buffer25">Add Row</button>
                     </div>
                 </div>

@@ -19,8 +19,8 @@ interface ITerminationRuleAction {
 interface ITerminationListItem extends Omit<ITerminationRule, 'id' | 'qualifications'> {
     id: number | string;
     qualification?: Qualification;
-    terminationReasonText: string;
-    terminationActionText: string;
+    terminationReasonText?: string;
+    terminationActionText?: string;
 }
 
 interface ITerminationRuleDetailsOptions {

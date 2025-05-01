@@ -4,7 +4,7 @@
         public selectedItems = [];
         public spinnerStatus = { active: false };
         public refreshAfterDelDirFn = angular.noop;
-        public dataSource: IPromise<DataResponse<ITerminationRule[]>>;
+        public dataSource: IPromise<DataResponse<ITerminationListItem[]>>;
         public isInitialized = false;
         private options: ITerminationRuleOptions;
         private callingDataSourcePromiseFunction: (newPromise: IPromise<any>) => void;
@@ -39,6 +39,7 @@
                 visible: true,
                 filterCellFiltered: true,
                 cellTooltip: true,
+                width: 140,
             },
             {
                 field: 'terminationActionText',
@@ -70,6 +71,7 @@
             'uiAlertsService',
             'settingsUtilTermService',
             'suffixFilter',
+            'companyDateFilter',
         ];
 
         constructor(
@@ -80,6 +82,7 @@
             private readonly uiAlertsService: uic.UiAlertsService,
             private readonly settingsUtilTermService: SettingsUtilTermService,
             private readonly suffixFilter: IFilterSuffix,
+            private readonly companyDateFilter: IFilterCompanyDate,
         ) {
             this.dataSource = this.settingsUtilTermService.getTerminationRulesList().then(this.normalizeData);
             this.utilitiesMainSvc.isInitialized.intialized = true;
@@ -118,7 +121,7 @@
         }
 
         // Show use one qualification per line, if not qualifications, show only the term rule
-        private normalizeData = (res): IPromise<DataResponse<ITerminationRule[]>> => {
+        private normalizeData = (res: DataResponse<ITerminationRule[]>) => {
             const data: ITerminationListItem[] = res.data.flatMap(({ qualifications, ...rest }) =>
                 qualifications.length ? qualifications.map(q => ({ ...rest, qualification: q })) : [{ ...rest }]
             );
@@ -136,7 +139,7 @@
         private getDateRangeText = (criteria: Criteria) => {
             return [criteria.fromDate, criteria.toDate]
                 .filter(Boolean)
-                .map(date => moment.utc(new Date(date)).format('MM/DD/YYYY'))
+                .map(this.companyDateFilter)
                 .join(' - ');
         }
 
@@ -154,7 +157,7 @@
                 ...termRule.qualification,
                 criteriaColumns: {},
                 sortOrder: (termRule.qualification.sortOrder || 0) + 1,
-                criterias: JSON.parse(termRule.qualification.expression),
+                criterias: angular.fromJson(termRule.qualification.expression),
             };
 
             qualification.criterias?.forEach(criteria => {
@@ -184,11 +187,11 @@
                     case 'countryOfResidence':
                         columnContent = `${criteria.selectedItem?.description || ''}`;
                         break;
-                    case 'awardsGranted':
-                        columnContent = `${criteria.valueText}`;
+                    case 'sharesGranted':
+                        columnContent = `${criteria.valueNumber}`;
                         break;
                     default:
-                        console.warn(`invalid criteria id: ${criteria.criteria.id}.`);
+                        console.warn(`invalid columnKey: ${columnKey}, criteria id: ${criteria.criteria.id}.`);
                         break;
                 }
 

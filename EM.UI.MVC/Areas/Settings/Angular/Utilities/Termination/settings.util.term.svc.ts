@@ -32,16 +32,16 @@ class SettingsUtilTermService {
             grantCodes: [],
             countries: [],
             terminationActions: [
-                { id: 'A', value: 'Accelerate Options and Awards' }, // A=Accelerate
-                { id: 'C', value: 'Cancel Unvested and Vested Unreleased (as of Effective Date)' }, // C=Cancel
-                { id: 'F', value: 'Cancel Unvested (as of Effective Date)' }, // F=Forfeit
-                { id: '5', value: 'Holding Period Date (as of Effective Date)' }, // wont do
-                { id: '6', value: 'ISO/CSOP Disqualification Date (as of Effective Date)' }, // wont do
-                { id: '7', value: 'Prorate Unvested and Cancel Balance' },
-                { id: 'L', value: 'Set Applied Status' }, // Flip termination reason
-                { id: '9', value: 'Set Grant Expiry Date (Offset from Status Event Date)' }, // TODO: remove, 2nd action always
-                { id: '0', value: 'Status Event Description' }, // wont do
-                { id: 'V', value: 'Do Nothing' }, // V=Continue Vest;
+                { id: 'A', value: 'Accelerate Options and Awards' }, // A: Accelerate.
+                { id: 'C', value: 'Cancel Unvested and Vested Unreleased (as of Effective Date)' }, // C: Cancel.
+                { id: 'F', value: 'Cancel Unvested (as of Effective Date)' }, // F: Forfeit.
+                { id: '5', value: 'Holding Period Date (as of Effective Date)' }, // won't do.
+                { id: '6', value: 'ISO/CSOP Disqualification Date (as of Effective Date)' }, // won't do.
+                { id: '7', value: 'Prorate Unvested and Cancel Balance' }, // 7: Prorate. (Distinguish from P: Prorate with Continue Vest)
+                { id: 'L', value: 'Set Applied Status' }, // Flip termination reason, won't do per Sam.
+                { id: '9', value: 'Set Grant Expiry Date (Offset from Status Event Date)' }, // TODO: remove, 2nd action always.
+                { id: '0', value: 'Status Event Description' }, // won't do.
+                { id: 'V', value: 'Do Nothing' }, // V: Continue Vest.
             ],
             criterias: [
                 { id: 1, key: 'participantsAge', value: 'Participant Age', type: 'qttRange', qttOptions: [{ id: 'years', value: 'Years' }] },
