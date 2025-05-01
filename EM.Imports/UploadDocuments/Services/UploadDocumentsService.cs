@@ -146,7 +146,7 @@ namespace EM.Imports.UploadDocuments.Services
             if (minRowNumber < 0) return;
             foreach (var document in _uploadDocumentsDal.GetUnassociatedAttachments(runLogId))
             {
-                _validateService.InsertErrorLog(runLogId, --minRowNumber, ImportErrorType.CustomErrorMessage, (int)UploadDocumentsErrorCode.FileNotFoundOnTemplate, keyValue: document.Name ?? "null");
+                _validateService.InsertErrorLog(runLogId, --minRowNumber, ImportErrorType.CustomErrorMessage, (int)UploadDocumentsErrorCode.FileNotFoundOnTemplate, keyValue: TruncateFileName(document.Name) ?? "null");
             }
         }
 
@@ -232,7 +232,7 @@ namespace EM.Imports.UploadDocuments.Services
             }
             if (!record.AttachmentNumber.HasValue)
             {
-                _validateService.InsertErrorLog(record.RunLogid, record.FileRecNum, ImportErrorType.CustomErrorMessage, (int)UploadDocumentsErrorCode.FileNotFoundInZip, keyValue: record.FileName);
+                _validateService.InsertErrorLog(record.RunLogid, record.FileRecNum, ImportErrorType.CustomErrorMessage, (int)UploadDocumentsErrorCode.FileNotFoundInZip, keyValue: TruncateFileName(record.FileName));
                 valid = false;
             }
             return valid;
@@ -308,6 +308,19 @@ namespace EM.Imports.UploadDocuments.Services
                 return _validateService.EquityHolderIdHasValue(record.RunLogid, record.FileRecNum, (int)UploadDocumentsErrorCode.LinkedParticipantId, record.EquityHolderId, record.LinkedParticipantId);
             }
             return false;
+        }
+
+
+        private string TruncateFileName(string fileName)
+        {
+            if (string.IsNullOrWhiteSpace(fileName)) return fileName;
+
+            if (fileName.Length > 50)
+            {
+                return fileName.Substring(0, 50);
+            }
+
+            return fileName;
         }
     }
 }
