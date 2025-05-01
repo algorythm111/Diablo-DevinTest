@@ -49,7 +49,7 @@ namespace EM.Entities.Repositories
                 .OrderBy(x => x.VALUE.ToUpper())
                 .Select(x => lookupValSelector.Invoke(x));
 
-            var userCodesQuery = GetparticipantsAttributeQuery(companyId); // returns IQueryable
+            var userCodesQuery = GetParticipantsAttributeQuery(companyId); // returns IQueryable
             var grantCodesQuery = GetGrantAttributeQuery(companyId);       // returns IQueryable
 
             var countriesQuery = context.BS__LOOKUP_VALUES.AsExpandable()
@@ -89,7 +89,7 @@ namespace EM.Entities.Repositories
 
             if (rule != null)
             {
-                rule.ProrationSettings = await GetProrationSettingsAsync(companyId, terminationRuleId, ct);
+                rule.Action.ProrationSettings = await GetProrationSettingsAsync(companyId, terminationRuleId, ct);
 
                 // Load proration settings for qualifications
                 var qualificationProrations = await context.EMS_TERM_RULE_PRORATION
@@ -104,7 +104,7 @@ namespace EM.Entities.Repositories
                 {
                     if (prorationMap.TryGetValue(q.Id, out var prorationEntity))
                     {
-                        q.ProrationSettings = MapProrationSettingsFromEntity(prorationEntity);
+                        q.Action.ProrationSettings = MapProrationSettingsFromEntity(prorationEntity);
                     }
                 }
             }
@@ -194,13 +194,9 @@ namespace EM.Entities.Repositories
                 entity.LASTMODUSERID = userId;
                 entity.EMS_TERM_RULE_ACTION.TERMINATIONACTION = model.Action.TerminationAction;
                 entity.EMS_TERM_RULE_ACTION.GRACEPERIOD = model.Action.GracePeriod;
-                entity.EMS_TERM_RULE_ACTION.GRACEPERIODUNIT = model.Action.GracePeriodUnit.HasValue
-                    ? new CommonEnumTranslator().TranslateCommonDateType(model.Action.GracePeriodUnit.Value)
-                    : null;
+                entity.EMS_TERM_RULE_ACTION.GRACEPERIODUNIT = CommonEnumTranslator.MapCommonDateType(model.Action.GracePeriodUnit);
                 entity.EMS_TERM_RULE_ACTION.OPTIONEXPIRATION = model.Action.OptionExpiration;
-                entity.EMS_TERM_RULE_ACTION.OPTIONEXPIRATIONUNIT = model.Action.OptionExpirationUnit.HasValue
-                    ? new CommonEnumTranslator().TranslateCommonDateType(model.Action.OptionExpirationUnit.Value)
-                    : null;
+                entity.EMS_TERM_RULE_ACTION.OPTIONEXPIRATIONUNIT = CommonEnumTranslator.MapCommonDateType(model.Action.OptionExpirationUnit);
 
                 // Update many-to-many relationships
                 UpdateQualifications(entity, model);
@@ -223,9 +219,9 @@ namespace EM.Entities.Repositories
                 {
                     await UpdateQualificationProrationSettingsAsync(entity, model, userId, ct);
 
-                    if (model.ProrationSettings != null)
+                    if (model.Action.ProrationSettings != null)
                     {
-                        await UpdateProrationSettingsAsync(model.ProrationSettings, entity.TERMRULEID, userId, ct);
+                        await UpdateProrationSettingsAsync(model.Action.ProrationSettings, entity.TERMRULEID, userId, ct);
                     }
 
                     recordsChanged += await context.SaveChangesAsync(ct);
@@ -266,7 +262,11 @@ namespace EM.Entities.Repositories
                 {
                     existingQ.SORTORDER = i;
                     existingQ.EXPRESSION = mq.Expression;
-                    existingQ.EMS_TERM_RULE_ACTION.TERMINATIONACTION = mq.TerminationAction?.Substring(0, 1).ToUpper();
+                    existingQ.EMS_TERM_RULE_ACTION.TERMINATIONACTION = mq.Action.TerminationAction?.Substring(0, 1).ToUpper();
+                    existingQ.EMS_TERM_RULE_ACTION.GRACEPERIOD = mq.Action.GracePeriod;
+                    existingQ.EMS_TERM_RULE_ACTION.GRACEPERIODUNIT = CommonEnumTranslator.MapCommonDateType(mq.Action.GracePeriodUnit);
+                    existingQ.EMS_TERM_RULE_ACTION.OPTIONEXPIRATION = mq.Action.OptionExpiration;
+                    existingQ.EMS_TERM_RULE_ACTION.OPTIONEXPIRATIONUNIT = CommonEnumTranslator.MapCommonDateType(mq.Action.OptionExpirationUnit);
                 }
                 else
                 {
@@ -277,7 +277,11 @@ namespace EM.Entities.Repositories
                         EXPRESSION = mq.Expression,
                         EMS_TERM_RULE_ACTION = new EMS_TERM_RULE_ACTION()
                         {
-                            TERMINATIONACTION = mq.TerminationAction?.Substring(0, 1).ToUpper(),
+                            TERMINATIONACTION = mq.Action.TerminationAction?.Substring(0, 1).ToUpper(),
+                            GRACEPERIOD = mq.Action.GracePeriod,
+                            GRACEPERIODUNIT = CommonEnumTranslator.MapCommonDateType(mq.Action.GracePeriodUnit),
+                            OPTIONEXPIRATION = mq.Action.OptionExpiration,
+                            OPTIONEXPIRATIONUNIT = CommonEnumTranslator.MapCommonDateType(mq.Action.OptionExpirationUnit),
                         }
                     };
                     entity.Qualifications.Add(newQ);
@@ -300,11 +304,11 @@ namespace EM.Entities.Repositories
                 var qModel = model.Qualifications[i];
                 var qEntity = qualificationMap[i];
 
-                if (qModel.ProrationSettings != null)
+                if (qModel.Action.ProrationSettings != null)
                 {
-                    qModel.ProrationSettings.QualificationId = qEntity.QUALIFICATIONID;
+                    qModel.Action.ProrationSettings.QualificationId = qEntity.QUALIFICATIONID;
 
-                    await UpdateProrationSettingsAsync(qModel.ProrationSettings, entity.TERMRULEID, userId, ct);
+                    await UpdateProrationSettingsAsync(qModel.Action.ProrationSettings, entity.TERMRULEID, userId, ct);
                 }
             }
         }
@@ -412,8 +416,15 @@ namespace EM.Entities.Repositories
                     {
                         Id = (int)y.QUALIFICATIONID,
                         Expression = y.EXPRESSION,
-                        TerminationAction = y.EMS_TERM_RULE_ACTION.TERMINATIONACTION,
                         SortOrder = y.SORTORDER,
+                        Action = new TerminationRuleAction()
+                        {
+                            TerminationAction = y.EMS_TERM_RULE_ACTION.TERMINATIONACTION,
+                            GracePeriod = y.EMS_TERM_RULE_ACTION.GRACEPERIOD,
+                            GracePeriodUnit = translateCommonDateExpression.Invoke(y.EMS_TERM_RULE_ACTION.GRACEPERIODUNIT),
+                            OptionExpiration = y.EMS_TERM_RULE_ACTION.OPTIONEXPIRATION,
+                            OptionExpirationUnit = translateCommonDateExpression.Invoke(y.EMS_TERM_RULE_ACTION.OPTIONEXPIRATIONUNIT),
+                        }
                     }).ToList(),
                 }).OrderBy(x => x.Id);
 
@@ -617,7 +628,7 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private IQueryable<LookupValueDomain> GetparticipantsAttributeQuery(int companyId)
+        private IQueryable<LookupValueDomain> GetParticipantsAttributeQuery(int companyId)
         {
             return context.EMS_EQUITYHOLDER_ATTRIBUTE
                 .Where(a => a.COMPANYID == companyId)

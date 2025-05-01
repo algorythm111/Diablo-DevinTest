@@ -6,10 +6,8 @@
 
         public string Expression { get; set; }
 
-        public string TerminationAction { get; set; }
+        public TerminationRuleActionDTO Action { get; set; }
 
         public int SortOrder { get; set; }
-
-        public ProrationSettingsDTO ProrationSettings { get; set; }
     }
 }

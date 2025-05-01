@@ -30,7 +30,7 @@ namespace EM.BusinessLogic.Termination.Validation
                 .Null().When(x => !x.OptionExpiration.HasValue, ApplyConditionTo.CurrentValidator);
 
             RuleFor(x => x.ProrationSettings).Null().When(x => x.TerminationAction != "7");
-            // RuleFor(x => x.ProrationSettings).NotNull().SetValidator(new ProrationSettingsValidator()).When(x => x.TerminationAction == "7");
+            RuleFor(x => x.ProrationSettings).NotNull().SetValidator(new ProrationSettingsValidator()).When(x => x.TerminationAction == "7");
         }
     }
 }

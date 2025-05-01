@@ -11,5 +11,7 @@
         public int? OptionExpiration { get; set; }
 
         public string OptionExpirationUnit { get; set; }
+
+        public ProrationSettingsDTO ProrationSettings { get; set; }
     }
 }

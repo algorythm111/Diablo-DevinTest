@@ -1,5 +1,4 @@
-﻿using System;
-using EM.BusinessLogic.Interfaces;
+﻿using EM.BusinessLogic.Interfaces;
 
 namespace EM.BusinessLogic.Termination
 {
@@ -7,14 +6,8 @@ namespace EM.BusinessLogic.Termination
     {
         public string Expression { get; set; }
 
-        [Obsolete("This property is obsolete. Use the Action property instead.")]
-        public string TerminationAction { get; set; }
-
-        public TerminationRuleAction Action { get; set; }
+        public TerminationRuleAction Action { get; set; } = new TerminationRuleAction();
 
         public int SortOrder { get; set; }
-
-        [Obsolete("This property is obsolete. Use the Action.ProrationSettings property instead.")]
-        public ProrationSettings ProrationSettings { get; set; }
     }
 }

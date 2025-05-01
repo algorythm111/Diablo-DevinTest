@@ -29,7 +29,7 @@
                 field: 'awardTypes',
                 displayName: 'Grant Types',
                 visible: true,
-                cellFilter: "join", // ui-grid does not like double quotes here
+                cellFilter: "join",
                 filterCellFiltered: true,
                 cellTooltip: true,
             },
@@ -37,15 +37,13 @@
                 field: 'qualification.sortOrder',
                 displayName: 'Qualification #',
                 visible: true,
-                cellFilter: "join", // ui-grid does not like double quotes here
                 filterCellFiltered: true,
                 cellTooltip: true,
             },
             {
-                field: 'terminationAction',
+                field: 'terminationActionText',
                 displayName: 'Action',
                 visible: true,
-                cellFilter: "join", // ui-grid does not like double quotes here
                 filterCellFiltered: true,
                 cellTooltip: true,
             }
@@ -103,7 +101,7 @@
         };
 
         public onClickRow = (row) => {
-            var targetId = row.id.split('/')[0];
+            const targetId = row.id.split('/')[0];
             window.location.href = '/em/Settings/Utilities/Index#/Termination/' + targetId;
         }
 
@@ -128,7 +126,7 @@
             data.forEach(r => {
                 r.terminationReasonText = this.suffixFilter(r.terminationReason.value, r.terminationReason.description, ' - ');
                 r.qualification = this.normalizeQualification(r);
-                r.action.terminationAction = this.normalizeAction(r);
+                r.terminationActionText = this.normalizeAction(r);
                 r.id = `${r.id}/${r.qualification?.id || 0}`;
             });
 
@@ -143,7 +141,7 @@
         }
 
         private normalizeAction = (termRule: ITerminationListItem): string => {
-            const actionId = termRule.qualification?.terminationAction || termRule.action.terminationAction;
+            const actionId = termRule.qualification?.action.terminationAction || termRule.action.terminationAction;
             return this.options.terminationActions.find(t => t.id === actionId)?.value;
         }
 

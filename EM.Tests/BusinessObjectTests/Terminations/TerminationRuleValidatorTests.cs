@@ -125,9 +125,12 @@ namespace EM.Tests.BusinessObjectTests.Terminations
                 Expression = "test-expression",
                 Id = 99,
                 IsValid = true,
-                ProrationSettings = includeValidProrationSettings ? prorationSettings : null,
                 SortOrder = 1,
-                TerminationAction = termAction
+                Action = new TerminationRuleAction()
+                {
+                    TerminationAction = termAction,
+                    ProrationSettings = includeValidProrationSettings ? prorationSettings : null
+                }
             };
 
             return new TerminationRule
@@ -138,10 +141,10 @@ namespace EM.Tests.BusinessObjectTests.Terminations
                     TerminationAction = termAction,
                     GracePeriod = gracePeriod,
                     GracePeriodUnit = gracePeriodUnit,
+                    ProrationSettings = includeValidProrationSettings ? prorationSettings : null,
                 },
                 Id = 1,
                 Plans = new List<LookupValueDomain>(new [] { plan }),
-                ProrationSettings = includeValidProrationSettings ? prorationSettings : null,
                 Qualifications = new List<Qualification>(new [] { qualification }),
                 TerminationReason = termReason
             };

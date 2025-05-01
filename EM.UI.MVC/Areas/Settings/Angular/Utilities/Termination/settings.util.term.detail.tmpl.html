@@ -33,7 +33,7 @@
                 </div>
             </div>
             <div class="row">
-                <div class="col-sm-5">
+                <div class="col-sm-4">
                     <div class="form-group">
                         <label class="control-label" for="elseAction">Termination Action</label>
                         <select class="form-control input-sm" element-modifier="inputValModifier" id="elseAction" name="elseAction"
@@ -45,21 +45,21 @@
                 </div>
                 <div class="col-sm-4" ng-if="ctrl.termRule.action.terminationAction === '7'">
                     <button class="btn btn-default btn-lg top-buffer25" type="button" id="prorationSettingsBtn" ng-click="ctrl.openProrationSettings()">
-                        {{ ctrl.termRule.prorationSettings ? 'Update Proration Settings' : 'Proration Settings' }}
+                        {{ ctrl.termRule.action.prorationSettings ? 'Update Proration Settings' : 'Proration Settings' }}
                     </button>
                 </div>
-                <div class="col-sm-1" ng-if="ctrl.showGracePeriodFields">
+                <div class="col-sm-1" ng-if="ctrl.showGracePeriodFields(ctrl.termRule.action)">
                     <div class="form-group">
                         <label class="control-label" for="gracePeriod">Grace Period</label>
                         <input class="form-control input-sm" element-modifier="inputValModifier" id="gracePeriod" type="number" min="1" ng-max="999999999" step="1"
                                ng-disabled="!ctrl.termRule.action.gracePeriodUnit" ng-model="ctrl.termRule.action.gracePeriod" integer ng-required="!!ctrl.termRule.action.gracePeriodUnit" />
                     </div>
                 </div>
-                <div class="col-sm-2" ng-if="ctrl.showGracePeriodFields">
+                <div class="col-sm-2" ng-if="ctrl.showGracePeriodFields(ctrl.termRule.action)">
                     <div class="form-group">
                         <label class="control-label" for="gracePeriodUnit">Grace Period Type</label>
                         <select class="form-control input-sm" id="gracePeriodUnit" element-modifier="inputValModifier"
-                                ng-change="ctrl.onGracePeriodUnitChange()"
+                                ng-change="ctrl.onGracePeriodUnitChange(ctrl.termRule.action)"
                                 ng-model="ctrl.termRule.action.gracePeriodUnit"
                                 ng-required="!!ctrl.termRule.action.gracePeriod">
                             <option value="">No Grace</option>
@@ -227,24 +227,43 @@
                         <label for="then_{{$parent.$index}}_{{$index}}">&nbsp;&nbsp;</label>
                         <input class="form-control input-sm text-right" id="then_{{$parent.$index}}_{{$index}}" value="Then" disabled />
                     </div>
-                    <div class="col-sm-5">
+                    <div class="col-sm-4">
                         <div class="form-group">
                             <label class="control-label" for="qualificationAction_{{$parent.$index}}_{{$index}}">Termination Action</label>
                             <select class="form-control input-sm" element-modifier="inputValModifier" id="qualificationAction_{{$parent.$index}}_{{$index}}" name="qualificationAction_{{$parent.$index}}_{{$index}}"
                                     ng-change="ctrl.onTerminationActionChange(qualification)"
-                                    ng-options="a.id as a.value for a in ctrl.options.terminationActions" ng-model="qualification.terminationAction">
+                                    ng-options="a.id as a.value for a in ctrl.options.terminationActions" ng-model="qualification.action.terminationAction">
                             </select>
                         </div>
                     </div>
-                    <div class="col-sm-4">
-                        <div ng-if="qualification.terminationAction === '7'">
-                            <button class="btn btn-default btn-lg top-buffer25" type="button" id="prorationSettingsBtn_{{$parent.$index}}_{{$index}}"
-                                    ng-click="ctrl.openProrationSettings(qualification)">
-                                {{ qualification.prorationSettings ? 'Update Proration Settings' : 'Proration Settings' }}
-                            </button>
+                    <div class="col-sm-5" ng-if="qualification.action.terminationAction === '7'">
+                        <button class="btn btn-default btn-lg top-buffer25" type="button" id="prorationSettingsBtn_{{$parent.$index}}_{{$index}}"
+                                ng-click="ctrl.openProrationSettings(qualification)">
+                            {{ qualification.action.prorationSettings ? 'Update Proration Settings' : 'Proration Settings' }}
+                        </button>
+                    </div>
+                    <div class="col-sm-1" ng-if="ctrl.showGracePeriodFields(qualification.action)">
+                        <div class="form-group">
+                            <label class="control-label" for="gracePeriod_{{$index}}">Grace Period</label>
+                            <input class="form-control input-sm" element-modifier="inputValModifier" id="gracePeriod_{{$index}}" type="number" min="1" ng-max="999999999" step="1"
+                                   ng-disabled="!qualification.action.gracePeriodUnit" ng-model="qualification.action.gracePeriod" integer ng-required="!!qualification.action.gracePeriodUnit" />
                         </div>
                     </div>
-                    <div class="col-sm-2 text-right">
+                    <div class="col-sm-2" ng-if="ctrl.showGracePeriodFields(qualification.action)">
+                        <div class="form-group">
+                            <label class="control-label" for="gracePeriodUnit_{{$index}}">Grace Period Type</label>
+                            <select class="form-control input-sm" id="gracePeriodUnit_{{$index}}" element-modifier="inputValModifier"
+                                    ng-change="ctrl.onGracePeriodUnitChange(qualification.action)"
+                                    ng-model="qualification.action.gracePeriodUnit"
+                                    ng-required="!!qualification.action.gracePeriod">
+                                <option value="">No Grace</option>
+                                <option value="D">Days</option>
+                                <option value="M">Months</option>
+                                <option value="Y">Years</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-sm-2 text-right" ng-class="{'col-lg-offset-2': ctrl.showGracePeriodFields(qualification.action), 'col-lg-offset-5': !ctrl.showGracePeriodFields(qualification.action) && !qualification.action.terminationAction === '7'}">
                         <button ng-click="ctrl.addCriteriaRow(qualification)" ng-disabled="ctrl.isAddCriteriaRowDisabled(qualification)" class="btn btn-lg btn-default top-buffer25">Add Row</button>
                     </div>
                 </div>

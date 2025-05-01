@@ -5,15 +5,10 @@ interface ITerminationRule {
     terminationReason: LookupValue;
     awardTypes: string[];
     action: ITerminationRuleAction;
-
-    /**
-     * @deprecated obsolete, use action.prorationSettings instead
-     */
-    prorationSettings?: ProrationSettings;
 }
 
 interface ITerminationRuleAction {
-    terminationAction: string;
+    terminationAction: TerminationActionCode;
     gracePeriod?: number;
     gracePeriodUnit?: 'D' | 'M' | 'Y';
     optionExpiration?: number;
@@ -25,6 +20,7 @@ interface ITerminationListItem extends Omit<ITerminationRule, 'id' | 'qualificat
     id: number | string;
     qualification?: Qualification;
     terminationReasonText: string;
+    terminationActionText: string;
 }
 
 interface ITerminationRuleDetailsOptions {
@@ -44,6 +40,7 @@ interface ITerminationRuleOptions extends ITerminationRuleDetailsOptions {
     criterias: CriteriaSettings[];
 }
 
+type TerminationActionCode = 'A' | 'F' | 'C' | 'V' | '7';
 type DateBeginWithType = 'JanFirstOfGrantYear' | 'GrantDate' | 'LastVestDate' | 'VestStartDate';
 type DateEndWithType = 'IndividualVest' | 'LastVestDate' | 'LastDayOfYearPrior';
 type FractionRoundingType = 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G' | 'H';
@@ -91,18 +88,8 @@ interface Qualification {
     criteriaColumns?: CriteriaColumns;
     criterias?: Criteria[];
     action: ITerminationRuleAction;
-
-    /**
-     * @deprecated obsolete, use `action` property instead
-     */
-    terminationAction: string;
     expression?: string;
     sortOrder?: number;
-
-    /**
-     * @deprecated obsolete, use action.prorationSettings instead
-     */
-    prorationSettings?: ProrationSettings;
 }
 
 interface CriteriaSettings {

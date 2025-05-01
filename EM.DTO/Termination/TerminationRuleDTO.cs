@@ -16,11 +16,5 @@ namespace EM.DTO.Termination
         public TerminationRuleActionDTO Action { get; set; }
 
         public List<QualificationDTO> Qualifications { get; set; }
-
-        public ProrationSettingsDTO ProrationSettings { get; set; }
-
-        public int? GracePeriod { get; set; }
-
-        public string GracePeriodUnit { get; set; }
     }
 }

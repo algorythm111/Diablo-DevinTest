@@ -121,8 +121,8 @@
             return this.termRule.qualifications?.length >= 3;
         }
 
-        public get showGracePeriodFields(): boolean {
-            return ['A', 'F'].some((value: string) => this.termRule?.action?.terminationAction === value);
+        public showGracePeriodFields = (action: ITerminationRuleAction) => {
+            return ['A', 'F'].some((value: TerminationActionCode) => action?.terminationAction === value);
         }
 
         public isAddCriteriaRowDisabled(qualification: Qualification) {
@@ -155,7 +155,7 @@
             if (!Array.isArray(this.termRule.qualifications)) {
                 this.termRule.qualifications = [];
             }
-            this.termRule.qualifications.push({ criterias: [{}], terminationAction: 'V', action: { terminationAction: 'V' } });
+            this.termRule.qualifications.push({ criterias: [{}], action: { terminationAction: 'V' } });
         };
 
         public deleteQualification = (index: number) => {
@@ -187,17 +187,17 @@
                 keyboard: false,
                 size: 'proration', //'xl-auto',
                 resolve: {
-                    prorationSettings: () => qualification ? qualification.prorationSettings : this.termRule.prorationSettings
+                    prorationSettings: () => qualification ? qualification.action.prorationSettings : this.termRule.action.prorationSettings
                 },
             });
 
             instance.result.then((result: ProrationSettings) => {
                 if (qualification) {
-                    qualification.prorationSettings = result;
+                    qualification.action.prorationSettings = result;
                     const idx = this.termRule.qualifications.indexOf(qualification);
                     this.termRuleDetailsForm[`qualificationAction__${idx}`].$setValidity("prorationSettings", true);
                 } else {
-                    this.termRule.prorationSettings = result;
+                    this.termRule.action.prorationSettings = result;
                     this.termRuleDetailsForm['elseAction'].$setValidity("prorationSettings", true);
                 }
                 this.termRuleDetailsForm.$setDirty();
@@ -207,14 +207,14 @@
         public onTerminationActionChange = (qualification?: Qualification) => {
             if (!qualification && this.termRule.action.terminationAction !== '7') {
                 this.validateProrationSettings();
-            } else if (qualification && qualification.terminationAction !== '7') {
+            } else if (qualification && qualification.action.terminationAction !== '7') {
                 this.validateProrationSettings(qualification);
             }
         };
 
-        public onGracePeriodUnitChange(): void {
-            if (!this.termRule?.action.gracePeriodUnit) {
-                this.termRule.action.gracePeriod = null;
+        public onGracePeriodUnitChange = (action: ITerminationRuleAction) => {
+            if (!action?.gracePeriodUnit) {
+                delete action.gracePeriod;
             }
         }
 
@@ -262,26 +262,14 @@
                 return;
             }
 
-            // Clear out the proration settings if the termination action is not '7' (Prorate)
-            if (this.termRule.action.terminationAction !== '7') this.termRule.prorationSettings = null;
-
             this.termRule.qualifications.forEach((q, i) => {
                 // TODO storing criterias in JSON format is a temporary solution
                 q.expression = angular.toJson(q.criterias);
 
-                // Clear out the proration settings if the qualification action is not '7' (Prorate)
-                if (q.terminationAction !== '7') q.prorationSettings = null;
+                this.cleanAction(q.action);
             });
 
-            if (!this.showGracePeriodFields) {
-                this.termRule.action.gracePeriod = null;
-                this.termRule.action.gracePeriodUnit = null;
-            }
-
-            // Remove the GracePeriodUnit value if GracePeriod is null/empty
-            if (this.termRule.action.gracePeriod == null) {
-                this.termRule.action.gracePeriodUnit = null;
-            }
+            this.cleanAction(this.termRule.action);
 
             this.uiAlertsService.createSavingAlert();
             this.utilitiesMainSvc.isInitialized.intialized = false;
@@ -338,16 +326,33 @@
             this.$state.go("Termination", {}, { reload: true });
         };
 
-        public validateProrationSettings = (qualification?: Qualification) => {
+        private validateProrationSettings = (qualification?: Qualification) => {
             if (qualification) {
                 const i = this.termRule.qualifications.indexOf(qualification);
                 this.termRuleDetailsForm[`qualificationAction__${i}`].$setValidity("prorationSettings",
-                    !!qualification.prorationSettings || qualification.terminationAction !== '7');
+                    !!qualification.action.prorationSettings || qualification.action.terminationAction !== '7');
             } else {
                 this.termRuleDetailsForm['elseAction'].$setValidity("prorationSettings",
-                    !!this.termRule.prorationSettings || this.termRule.action.terminationAction !== '7');
+                    !!this.termRule.action.prorationSettings || this.termRule.action.terminationAction !== '7');
             }
         };
+
+        private cleanAction = (action: ITerminationRuleAction) => {
+            if (!action) return;
+
+            // Clear out the proration settings if the termination action is not '7' (Prorate)
+            if (action.terminationAction !== '7') delete action.prorationSettings;
+
+            // Remove the GracePeriod for unsupported actions
+            if (!this.showGracePeriodFields(action)) {
+                delete action.gracePeriod;
+            }
+
+            // Remove the GracePeriodUnit value if GracePeriod is empty
+            if (action.gracePeriod == null /* null or undefined */) {
+                delete action.gracePeriodUnit;
+            }
+        }
     }
 
     angular.module("settings.util").controller("settingsUtilTermDetailController", SettingsUtilTermDetailController)
