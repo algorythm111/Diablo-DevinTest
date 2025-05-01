@@ -2171,8 +2171,8 @@ namespace EM.Entities.Repositories
                                          CancelledShares = bankingAward.CANCELLEDSHARES,
                                          IncrementalShares = bankingAward.INCREMENTALSHARES,
                                          DeuEventShares = 0,
-                                         DeuCancelledShares = isHybridModel && award.RESTRICTEDSTOCKTYPECODE == PSUAward ? bankingAward.CANCELLEDDEUS : (decimal?)null,
-                                         DeuIncrementalShares = isHybridModel && award.RESTRICTEDSTOCKTYPECODE == PSUAward ? bankingAward.INCREMENTALDEUS : (decimal?)null,
+                                         DeuCancelledShares = isHybridModel && award.RESTRICTEDSTOCKTYPECODE == PSUAward ? bankingAward.CANCELLEDDEUS : 0,
+                                         DeuIncrementalShares = isHybridModel && award.RESTRICTEDSTOCKTYPECODE == PSUAward ? bankingAward.INCREMENTALDEUS : 0,
                                          DeuScheduledToVested = 0,
                                          DeusToEarn = 0,
                                          GrantPackageCode = context.BS__LOOKUP_VALUES.Where(a =>
