@@ -2210,6 +2210,7 @@ namespace EM.Entities.Repositories
                 decimal? cycleBankedDeus = null;
                 decimal? numberOfEventShares = null;
                 decimal? deuAdjustedTargetShares = null;
+                decimal? deuCycleSharesCancelled = null;
                 decimal? deusGranted = null;
                 if (isHybridModel && a.AwardType.ToLower() == AwardType.PSU.ToString().ToLower())
                 {
@@ -2217,6 +2218,7 @@ namespace EM.Entities.Repositories
                     cycleBankedDeus = perfCycles?.FirstOrDefault(x => x.VestDate == a.VestDate)?.DEUBankedSharesForCycle;
                     numberOfEventShares = perfCycles?.FirstOrDefault(x => x.VestDate == a.VestDate)?.BankedSharesForCycle;
                     deuAdjustedTargetShares = perfCycles?.FirstOrDefault(x => x.VestDate == a.VestDate)?.DEUAdjustedTargetShares;
+                    deuCycleSharesCancelled = perfCycles?.FirstOrDefault(x => x.VestDate == a.VestDate)?.DEUCycleSharesCancelled;
                     deusGranted = a.DEUsGranted;
                 }
                 var performanceAward = new InterimPerformanceAward
@@ -2250,7 +2252,7 @@ namespace EM.Entities.Repositories
                     Country = a.Country,
                     Subsidiary = a.Subsidiary,
                     Branch = a.Branch,
-                    DeuScheduledToVested = deuAdjustedTargetShares != null? deuAdjustedTargetShares : a.DeuScheduledToVested, // always 0 unless PSUH
+                    DeuScheduledToVested = deuAdjustedTargetShares != null? deuAdjustedTargetShares - deuCycleSharesCancelled : a.DeuScheduledToVested, // always 0 unless PSUH
                     SharesToEarn = a.EventTargetShares - ManualOrTerminationCancels - a.CancelledShares + a.IncrementalShares,
                     DeusToEarn = cycleBankedDeus != null ? cycleBankedDeus : a.DeusToEarn, // always 0 unless PSUH
                     MarketPriceAtVest = GetMarketPriceForPerformanceEventPreProcess(a.VestDate, (int)a.StockOptionPlanId, a.RestrictedStockTypeCode),
