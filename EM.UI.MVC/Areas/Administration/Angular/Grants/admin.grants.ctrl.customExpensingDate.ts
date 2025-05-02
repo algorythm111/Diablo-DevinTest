@@ -60,7 +60,17 @@
                 ) {
                     this.uiAlertsService.warning("An override already exists for that date. The existing record must be deleted to add a new record for that date.");
                     return;
-                }
+                }                
+            }
+
+            if (newOverrideKey.amortizationStartDate > newOverrideKey.amortizationEndDate) {
+                this.uiAlertsService.warning("Amortization End Date cannot be before the Amortization Start Date.");
+                return;
+            }
+
+            if (newOverrideKey.amortizationEndDate > this.grantService.grantLastVestDate) {
+                this.uiAlertsService.warning("Amortization End Date cannot be past the original last vesting date.");
+                return;
             }
 
             this.customExpensingDateGrid.data.push(angular.copy(this.newCustomExpensingDate));
