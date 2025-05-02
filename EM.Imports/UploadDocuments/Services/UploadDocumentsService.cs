@@ -17,6 +17,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Web;
+using EM.Utilities.Extensions;
 
 namespace EM.Imports.UploadDocuments.Services
 {
@@ -146,7 +147,7 @@ namespace EM.Imports.UploadDocuments.Services
             if (minRowNumber < 0) return;
             foreach (var document in _uploadDocumentsDal.GetUnassociatedAttachments(runLogId))
             {
-                _validateService.InsertErrorLog(runLogId, --minRowNumber, ImportErrorType.CustomErrorMessage, (int)UploadDocumentsErrorCode.FileNotFoundOnTemplate, keyValue: document.Name ?? "null");
+                _validateService.InsertErrorLog(runLogId, --minRowNumber, ImportErrorType.CustomErrorMessage, (int)UploadDocumentsErrorCode.FileNotFoundOnTemplate, keyValue: document.Name.Truncate(50) ?? "null");
             }
         }
 
@@ -232,7 +233,7 @@ namespace EM.Imports.UploadDocuments.Services
             }
             if (!record.AttachmentNumber.HasValue)
             {
-                _validateService.InsertErrorLog(record.RunLogid, record.FileRecNum, ImportErrorType.CustomErrorMessage, (int)UploadDocumentsErrorCode.FileNotFoundInZip, keyValue: record.FileName);
+                _validateService.InsertErrorLog(record.RunLogid, record.FileRecNum, ImportErrorType.CustomErrorMessage, (int)UploadDocumentsErrorCode.FileNotFoundInZip, keyValue: record.FileName.Truncate(50));
                 valid = false;
             }
             return valid;
