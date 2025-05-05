@@ -167,10 +167,10 @@ namespace EM.BusinessLogic.Accounting.PeriodsEndClose
             {
                 //Marking a Period End Close as Active is done in sequence, in chronological order to
                 // maintain the integrity and continuity of the data chain
-                if (PredecessorId is not null)
+                if (PredecessorId != null)
                 {
                     var prevPec = accountingRepository.GetPeriodEndCloseOrDefault(PredecessorId.Value);
-                    if (prevPec is not null && prevPec.Active == false)
+                    if (prevPec != null && prevPec.Active == false)
                     {
                         return ResultErrorFactory.GetErrorResult("To mark this PEC as Active, you must first activate the linked PECs in Previous periods");
                     }
