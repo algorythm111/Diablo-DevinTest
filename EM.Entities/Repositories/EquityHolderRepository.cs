@@ -1589,7 +1589,7 @@ namespace EM.Entities.Repositories
                 context.EMS_EQUITYHOLDER_TAX_ENTITIES.Where(x => x.EQUITYHOLDERID == equityHolderId && x.EMS_EQUITYHOLDER.COMPANYID == companyId).Select(x => new
                 {
                     Identifier = x.EMS_TAX_ENTITY.TAXENTITYCODE,
-                    Value = x.EMS_TAX_ENTITY.TAXENTITYDESCRIPTION,
+                    Value = x.EMS_TAX_ENTITY.TAXENTITYDESCRIPTION != null ? x.EMS_TAX_ENTITY.TAXENTITYDESCRIPTION : x.EMS_TAX_ENTITY.TAXENTITYCODE,
                     AsOfDate = x.ASOFDATE
                 });
 
@@ -5398,6 +5398,10 @@ namespace EM.Entities.Repositories
 
             var baseEntities = context.EMS_EQUITYHOLDERS.AsExpandable().Where(predicate);
 
+            var companyId = context.EMS_EQUITYHOLDERS.AsExpandable().Where(predicate).FirstOrDefault().COMPANYID;
+            var isTaxRateDriverEnabled = _featureRepo.IsFeatureEnabled(FeatureCode.EnableTaxRateDriver, (decimal)companyId).Enabled;
+
+
             //must use cross joins to figure out max AsOfDate, as Oracle11g does not support APPLY
             var entities = (from e in baseEntities // base table
                                                    //from t in e.EMS_EQUITYHOLDER_TAX_ENTITY.Where(y => y.ASOFDATE == context.EMS_EQUITYHOLDER_TAX_ENTITIES.Where(x => x.ASOFDATE <= comparisonDate).Max(x => x.ASOFDATE)).DefaultIfEmpty()//tax entity
@@ -5500,11 +5504,26 @@ namespace EM.Entities.Repositories
                                         x.LOOKUPCATEGORYID == (int)LookupCategory.SubsidiaryCode).Max(x => x.BS__LOOKUP_VALUE.VALUE),
                                 SubsidiaryAsOf = context.EMS_EQUITYHOLDER_LOOKUP_CATEG.Where(x => x.EQUITYHOLDERID == e.EQUITYHOLDERID && x.LOOKUPCATEGORYID == (int)LookupCategory.SubsidiaryCode && x.ASOFDATE <= comparisonDate).Max(x => (DateTime?)x.ASOFDATE),
 
-                                TaxEntityID = context.EMS_EQUITYHOLDER_TAX_ENTITIES.Where(x => x.ASOFDATE == context.EMS_EQUITYHOLDER_TAX_ENTITIES.Where(y => y.EQUITYHOLDERID == x.EQUITYHOLDERID && y.ASOFDATE <= comparisonDate).Max(y => y.ASOFDATE) &&
-                                        x.EQUITYHOLDERID == e.EQUITYHOLDERID).Max(x => x.TAXENTITYID),
-                                TaxEntityIDAsOf = context.EMS_EQUITYHOLDER_TAX_ENTITIES.Where(x => x.EQUITYHOLDERID == e.EQUITYHOLDERID && x.ASOFDATE <= comparisonDate).Max(x => (DateTime?)x.ASOFDATE),
-
-
+                                TaxEntityID = isTaxRateDriverEnabled ? context.EMS_EQUITYHOLDER_TAX_ENTITIES
+                                                                        .Where(x => x.EQUITYHOLDERID == e.EQUITYHOLDERID)
+                                                                        .OrderBy(x => Math.Abs(DbFunctions.DiffDays(x.ASOFDATE, comparisonDate).Value)) // Order by closest ASOFDATE
+                                                                        .ThenByDescending(x => x.ASOFDATE <= comparisonDate)
+                                                                        .Select(x => x.TAXENTITYID)
+                                                                        .FirstOrDefault() 
+                                                                     : context.EMS_EQUITYHOLDER_TAX_ENTITIES
+                                                                        .Where(x => x.ASOFDATE == context.EMS_EQUITYHOLDER_TAX_ENTITIES
+                                                                        .Where(y => y.EQUITYHOLDERID == x.EQUITYHOLDERID && (y.ASOFDATE <= comparisonDate))
+                                                                        .Max(y => y.ASOFDATE) && x.EQUITYHOLDERID == e.EQUITYHOLDERID)
+                                                                        .Max(x => x.TAXENTITYID),
+                                TaxEntityIDAsOf = isTaxRateDriverEnabled ? context.EMS_EQUITYHOLDER_TAX_ENTITIES
+                                                                            .Where(x => x.EQUITYHOLDERID == e.EQUITYHOLDERID)
+                                                                            .OrderBy(x => Math.Abs(DbFunctions.DiffDays(x.ASOFDATE, comparisonDate).Value)) // Order by closest ASOFDATE
+                                                                            .ThenByDescending(x => x.ASOFDATE <= comparisonDate)
+                                                                            .Select(x => x.ASOFDATE)
+                                                                            .FirstOrDefault() 
+                                                                         : context.EMS_EQUITYHOLDER_TAX_ENTITIES
+                                                                            .Where(x => x.EQUITYHOLDERID == e.EQUITYHOLDERID && (isTaxRateDriverEnabled || x.ASOFDATE <= comparisonDate))
+                                                                            .Max(x => (DateTime?)x.ASOFDATE),
 
                                 // 20 is a magic number for experience group
                                 ExperienceGroup = context.EMS_EQUITYHOLDER_LOOKUP_CATEG.Where(x =>
@@ -6369,7 +6388,7 @@ namespace EM.Entities.Repositories
             var raw = context.EMS_TAX_ENTITIES.Where(x => x.COMPANYID == companyId).Select(x => new
             {
                 Id = (int)x.TAXENTITYID,
-                Description = x.TAXENTITYDESCRIPTION
+                Description = x.TAXENTITYDESCRIPTION != null ? x.TAXENTITYDESCRIPTION : x.TAXENTITYCODE
             }).ToDictionary(x => x.Id, x => x.Description);
 
             return raw;
