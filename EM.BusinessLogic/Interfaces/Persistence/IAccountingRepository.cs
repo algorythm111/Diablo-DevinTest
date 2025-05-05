@@ -111,7 +111,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         ISaveResult SaveCountryRule(CountryRule rule, int companyId);
         List<PeriodEndClose> GetPeriodEndCloseList(int companyId, bool includeIsLive);
         PeriodEndClose GetPeriodEndCloseOrDefault(int id);
-        public bool HasNextPeriodEndClose(int id, bool? active);
+        bool HasNextPeriodEndClose(int id, bool? active);
         ISaveResult CreatePeriodEndClose(PeriodEndClose periodEndClose);
         ISaveResult UpdatePeriodEndClose(PeriodEndClose periodEndClose);
         ISaveResult RemovePeriodEndClose(PeriodEndClose periodEndClose);
