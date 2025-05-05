@@ -1,15 +1,14 @@
-﻿using EM.BusinessLogic.Accounting.Validations;
+﻿using Datadog.Trace.Annotations;
+using EM.BusinessLogic.Accounting.LockDowns;
+using EM.BusinessLogic.Accounting.Validations;
 using EM.BusinessLogic.Accounting.ValuationAssumptions;
 using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using FluentValidation.Results;
-using Datadog.Trace.Annotations;
 using System;
 using System.Linq;
-using EM.BusinessLogic.Accounting.LockDowns;
-using System.Data.Entity;
 
 namespace EM.BusinessLogic.Accounting.PeriodsEndClose
 {
@@ -19,10 +18,6 @@ namespace EM.BusinessLogic.Accounting.PeriodsEndClose
         public int FiscalPeriodId { get; set; }
         public int? PredecessorId { get; set; }
         public string PredecessorName { get; set; }
-
-        public int? NextId { get; set; }
-        public string NextName { get; set; }
-
 
         public DateTime StartDate { get; set; }
         public DateTime EndDate { get; set; }
@@ -108,13 +103,6 @@ namespace EM.BusinessLogic.Accounting.PeriodsEndClose
             if (result.IsValid)
             {
                 var saveResult = accountingRepository.CreatePeriodEndClose(this);
-                
-                if (predecessor != null)//Update THe Next of the Predecessor
-                {
-                    predecessor.NextId = Id;
-                    accountingRepository.UpdatePeriodEndClose(predecessor);
-                }
-
                 return saveResult;
             }
             else
@@ -170,25 +158,22 @@ namespace EM.BusinessLogic.Accounting.PeriodsEndClose
 
                 //Marking a Period End Close as Inactive/Delete is done in sequence, in chronological order to
                 // maintain the integrity and continuity of the data chain
-                if (NextId.HasValue)
+                if (accountingRepository.HasNextPeriodEndClose(Id, active: true))
                 {
-                    var nextPeriodEndClose = accountingRepository.GetPeriodEndCloseOrDefault(NextId.Value);
-                    if (nextPeriodEndClose != null)
-                    {
-                        var saveResult = nextPeriodEndClose.ToggleActive(accountingRepository);
-                        if (saveResult.Successful == false)
-                            return saveResult;
-                    }
+                    return ResultErrorFactory.GetErrorResult("To mark this PEC as inactive, you must first inactive the linked PECs in Subsequent periods");
                 }
-
-                // Once a PEC is marked as Inactive, all related daisy chains will be removed.
-                NextId = null;
-                if (PredecessorId.HasValue)
+            }
+            else //Activate = true
+            {
+                //Marking a Period End Close as Active is done in sequence, in chronological order to
+                // maintain the integrity and continuity of the data chain
+                if (PredecessorId is not null)
                 {
-                    var predecessor = accountingRepository.GetPeriodEndCloseOrDefault(PredecessorId.Value);
-                    predecessor.NextId = null;
-                    accountingRepository.UpdatePeriodEndClose(predecessor);
-                    PredecessorId = null;
+                    var prevPec = accountingRepository.GetPeriodEndCloseOrDefault(PredecessorId.Value);
+                    if (prevPec is not null && prevPec.Active == false)
+                    {
+                        return ResultErrorFactory.GetErrorResult("To mark this PEC as Active, you must first activate the linked PECs in Previous periods");
+                    }
                 }
             }
 
@@ -199,11 +184,10 @@ namespace EM.BusinessLogic.Accounting.PeriodsEndClose
 
         public ISaveResult RemovePeriodEndClose(IAccountingRepository accountingRepository)
         {
-            if (PredecessorId.GetValueOrDefault() > 0)
-                throw new Exception("You cannot delete this entry because it is part of data chain. Deleting this entry would disrupt the data continuity and is therefore not allowed.");
-
-            if (NextId.GetValueOrDefault() > 0)
-                throw new Exception("You cannot delete this entry because it is part of data chain. Deleting this entry would disrupt the data continuity and is therefore not allowed.");
+            if (accountingRepository.HasNextPeriodEndClose(Id, active: null))
+            {
+                return ResultErrorFactory.GetErrorResult("To delete this PEC, you must first delete the linked PECs in Subsequent periods");
+            }
 
             return accountingRepository.RemovePeriodEndClose(this);
         }

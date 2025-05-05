@@ -19,12 +19,6 @@ namespace EM.Entities.Accounting.Configurations
                 .HasForeignKey(p => p.PRIORID)
                 .WillCascadeOnDelete(false);
 
-            // Configure self-referencing relationship for NEXTID
-            HasOptional(p => p.Next)
-                .WithMany()
-                .HasForeignKey(p => p.NEXTID)
-                .WillCascadeOnDelete(false);
-
             HasRequired(lm => lm.LastModUser)
                 .WithMany(u => u.PEC_MASTERS)
                 .HasForeignKey(lm => lm.LASTMODUSERID)
