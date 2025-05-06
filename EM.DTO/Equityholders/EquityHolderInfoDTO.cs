@@ -48,5 +48,10 @@ namespace EM.DTO.Equityholders
         public bool Is10b51 { get; set; }
         [MaskAttribute(PropertyName = MaskableProperty.Is10b51AsOfDate)]
         public DateTime Is10b51AsOf { get; set; }
+
+        [MaskAttribute(PropertyName = MaskableProperty.IsMobileTaxGroup)]
+        public bool IsMobileTaxGroup { get; set; }
+        [MaskAttribute(PropertyName = MaskableProperty.IsMobileTaxGroupAsOfDate)]
+        public DateTime IsMobileTaxGroupAsOf { get; set; }
     }
 }
