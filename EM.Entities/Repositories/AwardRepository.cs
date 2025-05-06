@@ -5230,6 +5230,8 @@ namespace EM.Entities.Repositories
                 entity.FORFEITUREMETHOD = accountingTranslator.TranslateForfeitureMethod(model.ForfeitureMethod) == "Y" ? "" : accountingTranslator.TranslateForfeitureMethod(model.ForfeitureMethod);
                 entity.CUSTOMEXPENSINGDATEFLAG = model.UseCustomExpensingDate ? "Y" : "N";
                 entity.DONOTEXPENSE = model.DoNotExpense ? "Y" : "N";
+                entity.STRAIGHTLINEMETHOD = model.StraightLineExpensingMethod;
+                entity.POSTADOPTEXPALLOC = model.ExpenseAllocation;
 
                 // Map TaxGroup to TAXGROUPLOOKUPID
                 entity.TAXGROUPLOOKUPID = context.BS__LOOKUP_VALUES
@@ -5783,6 +5785,8 @@ namespace EM.Entities.Repositories
                          .FirstOrDefault();
 
                 entity.FORFEITUREMETHOD = accountingTranslator.TranslateForfeitureMethod(model.ForfeitureMethod) == "Y" ? "" : accountingTranslator.TranslateForfeitureMethod(model.ForfeitureMethod);
+                entity.STRAIGHTLINEMETHOD = model.StraightLineExpensingMethod;
+                entity.POSTADOPTEXPALLOC = model.ExpenseAllocation;
 
                 // performance specific
                 if (model is IPerformanceRestrictedAward performanceModel && model.AwardType.IsPerformance(true))
@@ -5956,7 +5960,7 @@ namespace EM.Entities.Repositories
 
                 // save award labels
                 var existingLabels =
-            context.EMS_AWARD_LABELS.Where(x => x.GRANTORAWARDID == entity.RSAWARDID && x.AWARDTYPE == "R");
+                context.EMS_AWARD_LABELS.Where(x => x.GRANTORAWARDID == entity.RSAWARDID && x.AWARDTYPE == "R");
                 context.EMS_AWARD_LABELS.RemoveRange(existingLabels);
                 foreach (var label in model.AwardLabels)
                 {
@@ -6480,8 +6484,10 @@ namespace EM.Entities.Repositories
                     asOfDate,
                     (long)x.GRANTID,
                     AWARDTYPE_OPTION),
-                //this properties is only for pnq and is used only for pnq vesting tab under administration -> transaction -> pnq vesting events
-                VestDate = loadVestDateForPnq ? context.BS__EMS_VESTING_SCHED_SEGMENTS.Where(a => a.VESTINGSCHEDULEID == x.VESTINGSCHEDULEID && a.DATEPERFORMANCEFACTORAPPLIED.HasValue && a.ASOFDATE == context.BS__EMS_VESTING_SCHED_SEGMENTS.Where(b => b.VESTINGSCHEDULEID == a.VESTINGSCHEDULEID).Max(b => b.ASOFDATE)).Max(a => a.VESTDATE) : null
+                StraightLineExpensingMethod = x.STRAIGHTLINEMETHOD,
+                ExpenseAllocation = x.POSTADOPTEXPALLOC,
+            //this properties is only for pnq and is used only for pnq vesting tab under administration -> transaction -> pnq vesting events
+            VestDate = loadVestDateForPnq ? context.BS__EMS_VESTING_SCHED_SEGMENTS.Where(a => a.VESTINGSCHEDULEID == x.VESTINGSCHEDULEID && a.DATEPERFORMANCEFACTORAPPLIED.HasValue && a.ASOFDATE == context.BS__EMS_VESTING_SCHED_SEGMENTS.Where(b => b.VESTINGSCHEDULEID == a.VESTINGSCHEDULEID).Max(b => b.ASOFDATE)).Max(a => a.VESTDATE) : null
             }).Sort(sortColumn, sortDescending);
 
             Log.Debug("Executing StockOptions query...");
@@ -6616,6 +6622,9 @@ namespace EM.Entities.Repositories
                 award.ForfeitureMethod = accountingTranslator.TranslateForfeitureMethodFromDescription(entity.ForfeitureMethod);
                 award.UseCustomExpensingDate = entity.UseCustomExpensingDate;
                 award.DoNotExpense = entity.DoNotExpense;
+
+                award.StraightLineExpensingMethod = entity.StraightLineExpensingMethod;
+                award.ExpenseAllocation = entity.ExpenseAllocation;
 
                 // commenting out the Tax ID as this is not being used in the UI
                 //string taxid = context.Database.SqlQuery<string>("SELECT DECRYPT(TAXID) FROM EMS_EQUITYHOLDER WHERE EQUITYHOLDERID = :EQUITYHOLDERID", award.EquityHolder.Id).FirstOrDefault();
@@ -7583,6 +7592,8 @@ namespace EM.Entities.Repositories
                     asOfDate,
                     (long)x.RSAWARDID,
                     AWARDTYPE_AWARD),
+                StraightLineExpensingMethod = x.STRAIGHTLINEMETHOD,
+                ExpenseAllocation = x.POSTADOPTEXPALLOC,
             }).Sort(sortColumn, sortDescending);
 
             var awards = new List<T>();
@@ -7728,6 +7739,9 @@ namespace EM.Entities.Repositories
                 award.TaxGroup = entity.TaxGroup?.VALUE;
                 award.IsPerformanceHybridEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.PerformanceHybridModel, companyId).Enabled;
                 award.ForfeitureMethod = accountingTranslator.TranslateForfeitureMethodFromDescription(entity.ForfeitureMethod);
+
+                award.StraightLineExpensingMethod = entity.StraightLineExpensingMethod;
+                award.ExpenseAllocation = entity.ExpenseAllocation;
 
                 if (award is ISupportsDEU)
                 {
