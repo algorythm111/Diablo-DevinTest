@@ -18,7 +18,7 @@
         position: absolute;
         top: 10px;
         right: 25px;
-        color: $isw-tertiary;
+        color: $gray-light;
 
         .form-group > label + date-picker-input & {
             top: 34px;
@@ -70,7 +70,7 @@
         }
 
         tr:first-of-type th {
-            border-bottom: 2px solid $isw-line-gray;
+            border-bottom: 2px solid $table-border-color;
             padding-top: 8px;
             padding-bottom: 8px;
         }
@@ -93,39 +93,51 @@
         padding-bottom: 25px;
     }
 
-    & .btn-default {
+    .btn-default {
         background: none;
         border: none;
-        color: black;
-    }
+        color: $input-color;
 
-    & .btn-default:hover {
-        background-color: $certent-background;
-    }
+        &:hover {
+            color: $input-color !important;
+            background-color: $state-info-bg;
+        }
 
-    & .btn-default:active {
-        background-color: #ffffff;
-    }
+        &:active {
+            // pressed day
+            background-color: darken($state-info-bg, 5%);
+        }
 
-    & button.btn.btn-default.active {
-        background-color: $isw-primary-blue;
-        color: white !important;
-    }
+        &.active {
+            // selected day
+            background-color: $input-border-focus;
+            color: white !important;
 
-    & button.btn.btn-default.active span.text-info {
-        color: white;
+            .text-info {
+                color: white;
+            }
+        }
     }
 
     & button.btn.btn-default:not(.active) {
         & span.text-info {
             color: black;
-            text-decoration: underline;
-            text-decoration-color: $certent-background;
         }
     }
 
     .text-muted {
-        color: $isw-tertiary;
+        color: $gray-light;
+    }
+
+    .text-info {
+        // today
+        color: black;
+        border-bottom: 3px solid $input-border-focus;
+    }
+
+    .active > .text-info {
+        // today selected
+        border-bottom-color: white;
     }
 
     & .uib-daypicker button.btn.btn-default {
@@ -134,7 +146,7 @@
     }
 
     & .glyphicon.glyphicon-menu-down {
-        color: $isw-tertiary;
+        color: $gray-light;
     }
 
     .uib-datepicker-popup.dropdown-menu {

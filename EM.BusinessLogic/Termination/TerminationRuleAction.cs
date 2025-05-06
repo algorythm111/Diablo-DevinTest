@@ -1,9 +1,8 @@
 ﻿using EM.BusinessLogic.Common.Enums;
-using EM.BusinessLogic.Interfaces;
 
 namespace EM.BusinessLogic.Termination
 {
-    public class TerminationRuleAction : BaseEntity
+    public class TerminationRuleAction
     {
         public string TerminationAction { get; set; } //TODO convert to enum
 

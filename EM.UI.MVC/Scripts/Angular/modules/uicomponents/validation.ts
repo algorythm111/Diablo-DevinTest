@@ -23,8 +23,8 @@
         };
 
         const findWithClassElementDesc = (el, klass) => {
-            var child;
-            for (var i = 0; i < el.children.length; i += 1) {
+            let child;
+            for (let i = 0; i < el.children.length; i += 1) {
                 child = el.children[i];
                 if (child !== undefined && angular.element(child).hasClass(klass)) {
                     break;
@@ -40,9 +40,9 @@
         };
 
         const findWithClassElementAsc = (el, klass) => {
-            var returnEl;
-            var parent = el;
-            for (var i = 0; i <= 10; i += 1) {
+            let returnEl;
+            let parent = el;
+            for (let i = 0; i <= 10; i += 1) {
                 if (parent !== undefined && parent.hasClass(klass)) {
                     returnEl = parent;
                     break;
@@ -59,8 +59,8 @@
         const findInputGroupElement = el => findWithClassElementDesc(el, 'input-group');
 
         const getCorrectElementToPlaceErrorElementAfter = el => {
-            var correctEl = el;
-            var elType = el[0].type ? el[0].type.toLowerCase() : '';
+            let correctEl = el;
+            const elType = el[0].type ? el[0].type.toLowerCase() : '';
 
             if ((elType === 'checkbox' || elType === 'radio') && el.parent()[0].nodeName.toLowerCase() === 'label') {
                 correctEl = el.parent();
@@ -71,16 +71,16 @@
 
         const makeValid = el => {
 
-            var frmGroupEl = findFormGroupElement(el);
-            var inputGroupEl;
+            const frmGroupEl = findFormGroupElement(el);
+            let inputGroupEl;
 
             if (frmGroupEl) {
                 reset(frmGroupEl);
                 inputGroupEl = findInputGroupElement(frmGroupEl[0]);
                 frmGroupEl.addClass('has-success ' + (inputGroupEl.length > 0 || addValidationStateIcons === false ? '' : 'has-feedback'));
-                var theLabel = frmGroupEl[0].children[0];
+                let theLabel = frmGroupEl[0].children[0];
                 if (addValidationStateIcons) {
-                    var iconElText = '<span class="glyphicon glyphicon-ok form-control-feedback"></span>';
+                    let iconElText = '<span class="glyphicon glyphicon-ok form-control-feedback"></span>';
                     if (inputGroupEl.length > 0) {
                         iconElText = iconElText.replace('form-', '');
                         iconElText = '<span class="input-group-addon control-feedback">' + iconElText + '</span';
@@ -97,20 +97,25 @@
         };
 
         const makeInvalid = (el, errorMsg) => {
-            var frmGroupEl = findFormGroupElement(el);
+            const frmGroupEl = findFormGroupElement(el);
             //help-block css class intentionally omitted as it alters row spacing
-            var helpTextEl = angular.element('<i class="ri-error-warning-fill has-error error-msg" data-toggle="tooltip" title="' + errorMsg + '"></i>');
-            var inputGroupEl;
+            const helpTextEl = angular.element('<i class="ri-error-warning-fill has-error error-msg" data-toggle="tooltip" title="' + errorMsg + '"></i>');
+            let inputGroupEl;
 
             if (frmGroupEl) {
                 reset(frmGroupEl);
                 inputGroupEl = findInputGroupElement(frmGroupEl[0]);
                 frmGroupEl.addClass('has-error ' + (inputGroupEl.length > 0 || addValidationStateIcons === false ? '' : 'has-feedback'));
                 //insertAfter(inputGroupEl.length > 0 ? inputGroupEl : getCorrectElementToPlaceErrorElementAfter(el), helpTextEl);
-                var theLabel = frmGroupEl[0].children[0];
-                if (theLabel.tagName.toLowerCase() === "label") theLabel.appendChild(helpTextEl[0]);
+                let theLabel = frmGroupEl[0].children[0];
+                if (theLabel.tagName.toLowerCase() === "fieldset") {
+                    theLabel = theLabel.querySelector('legend');
+                }
+                if (['label', 'legend'].indexOf(theLabel.tagName.toLowerCase()) !== -1) {
+                    theLabel.appendChild(helpTextEl[0]);
+                }
                 if (addValidationStateIcons) {
-                    var iconElText = '<span class="glyphicon glyphicon-remove form-control-feedback"></span>';
+                    let iconElText = '<span class="glyphicon glyphicon-remove form-control-feedback"></span>';
                     if (inputGroupEl.length > 0) {
                         iconElText = iconElText.replace('form-', '');
                         iconElText = '<span class="input-group-addon control-feedback">' + iconElText + '</span>';
@@ -127,7 +132,7 @@
         };
 
         const makeDefault = el => {
-            var frmGroupEl = findFormGroupElement(el);
+            const frmGroupEl = findFormGroupElement(el);
             if (frmGroupEl) {
                 reset(frmGroupEl);
             }

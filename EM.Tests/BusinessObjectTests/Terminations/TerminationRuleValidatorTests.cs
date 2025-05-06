@@ -155,24 +155,17 @@ namespace EM.Tests.BusinessObjectTests.Terminations
             var result = new ProrationSettings
             {
                 ConstantProrationOf = 1.1m,
-                CreditForMonthOfServiceDay = 1,
-                CreditForPartialMonths = true,
                 DenominatorEndDate = null,
                 DenominatorEndDateType = null,
                 DenominatorRounding = null,
                 DenominatorStartDate = null,
                 DenominatorStartDateType = null,
-                Id = 999,
                 IncludeEndDateInProrationPeriod = false,
-                IsValid = createAsValid,
                 NumeratorEndDateType = null,
                 NumeratorStartDate = null,
                 NumeratorStartDateType = null,
-                Ratio = createAsValid ? "Constant" : string.Empty,
-                TermRuleId = 99,
-                TranchesToProrate = "test TranchesToProrate",
-                UseMinimumRequiredServicePeriod = false,
-                VestingOnProratedShares = "test VestingOnProratedShares"
+                TranchesToProrate = "A",
+                VestingOnProratedShares = "A"
             };
 
             if (createAsValid)

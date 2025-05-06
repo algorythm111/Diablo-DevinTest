@@ -119,6 +119,7 @@ body.nextgen {
     label {
         color: $ubs-text-primary;
     }
+
     .label-info {
         background-color: $nextgen-tundora;
     }
@@ -130,6 +131,7 @@ body.nextgen {
     a {
         color: $nextgen-2;
     }
+
     a i {
         color: $nextgen-cod;
     }
@@ -268,7 +270,7 @@ body.nextgen {
         color: $ubs-text-primary;
     }
 
-    input:-internal-autofill-selected  {
+    input:-internal-autofill-selected {
         appearance: menulist-button;
         background-image: none !important;
         color: fieldtext !important;
@@ -282,6 +284,7 @@ body.nextgen {
             background-color: $nextgen-mercury !important;
         }
     }
+
     .dropdown-menu > .disabled > a, .dropdown-menu > .disabled > a:hover,
     .dropdown-menu > .disabled > a:focus {
         color: $ubs-text-disabled !important;
@@ -294,7 +297,7 @@ body.nextgen {
     }
 
     .form-control[disabled]:hover, .form-control[disabled]:focus, .form-control[disabled]:active {
-        border-color:#b8c5d5;
+        border-color: #b8c5d5;
     }
 
     .card-header > i, .card-heading > i {
@@ -488,6 +491,7 @@ body.nextgen {
         color: $ubs-text-disabled;
         border-color: none !important;
     }
+
     .btn-destructive {
         color: $nextgen-3 !important;
     }
@@ -496,13 +500,16 @@ body.nextgen {
         border-color: #edbaba;
         background-color: #edbaba;
         color: #fff;
+
         &:hover {
             border-color: #edbaba;
         }
+
         &:active {
             border-color: #edbaba;
         }
     }
+
     .well {
         background-color: $nextgen-concrete;
     }
@@ -563,6 +570,7 @@ body.nextgen {
         color: $ubs-text-primary;
         font-weight: 600;
     }
+
     .btn.btn-secondary:disabled .ri-arrow-right-line:before, .btn.btn-secondary:disabled .ri-arrow-left-line:before {
         color: $ubs-text-disabled;
     }
@@ -583,7 +591,7 @@ body.nextgen {
             border-color: $nextgen-silver !important;
             background-color: $nextgen-alto !important;
             color: $nextgen-1 !important;
-        }     
+        }
     }
 
     .btn-ghost:hover,
@@ -664,9 +672,9 @@ body.nextgen {
         background-color: $nextgen-alto !important;
         color: $nextgen-cod !important;
     }
-    
+
     .master-detail .master .master-body .master-item:hover {
-        background-color:$nextgen-alto !important;
+        background-color: $nextgen-alto !important;
     }
 
     input[type="radio"]:checked + label {
@@ -696,6 +704,7 @@ body.nextgen {
     .intl-tel-input .country-list .country.highlight {
         background-color: $nextgen-mercury;
     }
+
     .intl-tel-input .flag-container:has(.country-list:not(.hide)) .selected-flag {
         background-color: $nextgen-mercury;
     }
@@ -719,10 +728,11 @@ body.nextgen {
             border-color: $nextgen-mercury !important;
             color: $nextgen-1 !important;
         }
+
         &:disabled {
             color: $ubs-text-disabled;
         }
-      }
+    }
 
     .btn-secondary {
         border-color: $nextgen-gray-1 !important;
@@ -734,6 +744,7 @@ body.nextgen {
             border-color: $nextgen-mercury !important;
             color: $nextgen-1 !important;
         }
+
         &:disabled {
             color: $ubs-text-disabled;
         }
@@ -773,9 +784,11 @@ body.nextgen {
             color: $nextgen-cod;
         }
     }
+
     label.control-label {
         color: $nextgen-1;
     }
+
     .checkbox input[type=checkbox]:checked + label::after {
         color: $nextgen-3;
     }
@@ -962,8 +975,7 @@ body.nextgen {
     .ri-star-fill {
         color: $nextgen-cod;
     }
-
-// alerts
+    // alerts
     .alert {
         border-radius: 5px;
 
@@ -1012,11 +1024,13 @@ body.nextgen {
                     }
 
                     &:hover {
-                        background-color: $nextgen-gray-8 !important;
+                        background-color: darken($nextgen-gray-7, 5%) !important;
+                        border-color: darken($nextgen-gray-7, 5%) !important;
+                        color: white !important;
                     }
 
                     .text-info {
-                        text-decoration-color: #fff !important;
+                        border-bottom-color: white;
                     }
                 }
 
@@ -1026,19 +1040,18 @@ body.nextgen {
                 }
 
                 &:active, &:focus {
-                    background-color: $nextgen-gray-6 !important;
-                    border: 1px solid $nextgen-gray-6 !important;
-                    color: #fff !important;
+                    background-color: darken($nextgen-mercury, 5%) !important;
+                    border: 1px solid darken($nextgen-mercury, 5%) !important;
+                    color: black !important;
                 }
 
                 .text-muted {
                     color: $nextgen-silver;
                 }
 
-                &:not(.active) {
-                    .text-info {
-                        text-decoration-color: $nextgen-2 !important;
-                    }
+                .text-info {
+                    // today
+                    border-bottom: 2px solid $nextgen-6;
                 }
             }
 

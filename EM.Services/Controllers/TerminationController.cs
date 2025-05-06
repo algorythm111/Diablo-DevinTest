@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using System.Net;
 using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
@@ -70,6 +71,10 @@ namespace EM.Services.Controllers
         public async Task<HttpResponseMessage> GetTerminationRule(int id, CancellationToken ct)
         {
             var model = await _terminationRepository.GetTerminationRuleAsync(SessionVars.CompanyID, id, ct);
+            if (model == null)
+            {
+                return Request.CreateResponse(HttpStatusCode.NotFound);
+            }
             var dto = Mapper.Map<TerminationRuleDTO>(model);
             return Request.CreateResponse(dto);
         }

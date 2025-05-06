@@ -44,11 +44,10 @@ type TerminationActionCode = 'A' | 'F' | 'C' | 'V' | '7';
 type DateBeginWithType = 'JanFirstOfGrantYear' | 'GrantDate' | 'LastVestDate' | 'VestStartDate';
 type DateEndWithType = 'IndividualVest' | 'LastVestDate' | 'LastDayOfYearPrior';
 type FractionRoundingType = 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G' | 'H';
-type MinimumRequiredServicePeriodUnit = 'Days' | 'Months' | 'Years';
 type ProrationFractionDateType = 'Exact' | 'FirstDate' | 'LastDate';
 type ProrationRatio = 'Constant' | 'Linear';
 type TranchesToProrateType = 'Current' | 'FutureUnvested' | 'GrantLevelAll';
-type VestingOnProratedSharesType = 'A' | 'B' | 'C' | 'D' | 'E' | 'F';
+type VestingOnProratedSharesType = 'A' | 'V';
 
 interface ProrationNumerator {
     endDateType: ProrationFractionDateType;
@@ -62,24 +61,18 @@ interface ProrationDenominator extends ProrationNumerator {
 }
 
 interface ProrationSettings {
-    id?: number;
     creditForPartialMonths: boolean;
     creditForMonthOfServiceDay?: number;
     constantProrationOf?: number;
     denominator: ProrationDenominator;
     includeEndDateInProrationPeriod: boolean;
-    minimumRequiredServicePeriod?: number;
-    minimumRequiredServicePeriodType?: MinimumRequiredServicePeriodUnit;
     monthsConstant?: number;
     numerator: ProrationNumerator;
     ratio: ProrationRatio;
+    terminationDatePlusMonthsFlag: boolean;
     terminationDatePlusMonths?: number;
     tranchesToProrate: TranchesToProrateType;
-    useEstimatedPerformanceRule: boolean;
-    useHistoricalPeriods: boolean;
     usePerformancePeriodFlag: boolean;
-    useMinimumRequiredServicePeriod: boolean;
-    minimumActiveTimeUnit?: string;
     vestingOnProratedShares: VestingOnProratedSharesType;
 }
 

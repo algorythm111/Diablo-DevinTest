@@ -1,62 +1,52 @@
 (() => {
     class SettingsUtilTermProrationController implements ng.IController {
         public prorationForm: ng.IFormController;
-        public prorationSettings: ProrationSettings = {
-            creditForPartialMonths: false,
-            denominator: {
-                endDate: null,
-                endDateType: null,
-                rounding: null,
-                startDate: null,
-                startDateType: null
-            },
-            includeEndDateInProrationPeriod: false,
-            numerator: {
-                endDateType: null,
-                rounding: null,
-                startDate: null,
-                startDateType: null
-            },
-            monthsConstant: null,
+        public prorationSettings = {
             ratio: "Constant",
-            tranchesToProrate: null,
-            useEstimatedPerformanceRule: false,
-            useHistoricalPeriods: false,
-            useMinimumRequiredServicePeriod: false,
-            usePerformancePeriodFlag: false,
-            vestingOnProratedShares: null
-        };
+        } as ProrationSettings;
 
         public options = {
-            maxPrecision: 6,
-            minPrecision: 0,
             ratioChoice: [
                 { id: "Constant", value: "Constant Calculation" },
                 { id: "Linear", value: "Linear Calculation" },
             ],
-            roundingChoice: ["Down", "Standard 5/4", "Up"],
+            tranchesToProrateChoice: [
+                { id: "Current", value: "Only prorate the current unvested tranche" },
+                { id: "FutureUnvested", value: "Prorate all unvested tranches" },
+                { id: "GrantLevelAll", value: "Grant Level Proration: Prorate vested and unvested shares" },
+            ],
             vestingChoice: [
                 { id: "A", value: "Accelerate Vesting" },
-                { id: "B", value: "Accelerate Vesting to termination date plus" },
-                { id: "C", value: "Continue to vest" },
-                { id: "D", value: "Accelerate Prorated shares; Cancelled keep original vest date" },
-                { id: "E", value: "Cancellation vest date remains the same" },
-                { id: "F", value: "Performance Factor / Metric" }
-            ]
+                { id: "V", value: "Continue to Vest" },
+            ],
+            numeratorRoundingChoice: [
+                { id: "A", value: "Days including Start Date" },
+                { id: "B", value: "Days excluding Start and End Date" },
+                { id: "C", value: "Days including Start Date and End Date" },
+                { id: "D", value: "Months Rounding Down" },
+                { id: "E", value: "Months Rounding Standard 5/4" },
+                { id: "F", value: "Months Rounding Up" },
+                { id: "G", value: "Years Rounding Down" },
+            ],
+            denominatorRoundingChoice: [
+                { id: "A", value: "Days including Start Date" },
+                { id: "B", value: "Days excluding Start and End Date" },
+                { id: "C", value: "Days including Start Date and End Date" },
+                { id: "D", value: "Months Rounding Down" },
+                { id: "E", value: "Months Rounding Standard 5/4" },
+                { id: "F", value: "Months Rounding Up" },
+                { id: "H", value: "Months Constant" },
+                { id: "G", value: "Years Rounding Down" },
+            ],
         };
 
-        public static readonly $inject = [
+        // Injection notation needed for proper minification
+        static readonly $inject = [
             "validationService",
             "$uibModalInstance",
             "$scope",
-            "prorationSettings"
+            "prorationSettings",
         ];
-
-        private readonly trancheMapping: Record<TranchesToProrateType, string> = {
-            Current: 'C',
-            FutureUnvested: 'F',
-            GrantLevelAll: 'A'
-        };
 
         constructor(
             private readonly validationService: ValidationService,
@@ -65,30 +55,22 @@
             prorationSettings: ProrationSettings
         ) {
             if (prorationSettings) {
+                // TODO remove this: mapping should be done in Automapper, but not here.
                 this.prorationSettings = this.mapProrationSettingsFromApi(prorationSettings);
             }
         }
 
-        get accelerateVestingToTermDateNotSelected(): boolean {
-            return this.prorationSettings.vestingOnProratedShares !== 'B';
-        }
-
-        get enableMonthsContantSelection(): boolean {
-            return (['D', 'E', 'F'].includes(this.prorationSettings.numerator.rounding));
-        }
-
         get isMonthsConstantSelected(): boolean {
-            return this.prorationSettings.denominator.rounding === 'H'
+            return this.prorationSettings.denominator?.rounding === 'H'; // H: Months Constant
         }
 
-        get minimumRequiredServicePeriodEnabled(): boolean {
-            return Boolean(this.prorationSettings.useMinimumRequiredServicePeriod);
+        get isMonthFractionType(): boolean {
+            const monthTypes = ['D', 'E', 'F', 'H'];
+            return monthTypes.indexOf(this.prorationSettings.numerator?.rounding) !== -1
+                && monthTypes.indexOf(this.prorationSettings.denominator?.rounding) !== -1;
         }
 
         $onInit = () => {
-            this.$scope.$watchCollection(() => this.prorationSettings,
-                this.onProrationSettingsChange.bind(this)
-            );
             this.$scope.$watchCollection(() => this.prorationSettings.numerator,
                 this.syncDenominatorWithNumerator.bind(this)
             );
@@ -102,114 +84,123 @@
         };
 
         save = () => {
+            // validate
             if (this.prorationForm.$invalid) {
                 this.validationService.setFormDirty(this.prorationForm);
                 return;
             }
 
+            // massage data
+
+            if (this.prorationSettings.ratio === "Constant") {
+                delete this.prorationSettings.numerator;
+                delete this.prorationSettings.denominator;
+                delete this.prorationSettings.creditForPartialMonths;
+                delete this.prorationSettings.creditForMonthOfServiceDay;
+                delete this.prorationSettings.usePerformancePeriodFlag;
+                delete this.prorationSettings.includeEndDateInProrationPeriod;
+                delete this.prorationSettings.monthsConstant;
+            } else if (this.prorationSettings.ratio === "Linear") {
+                delete this.prorationSettings.constantProrationOf;
+            }
+
+            if (!this.isMonthFractionType) {
+                delete this.prorationSettings.creditForMonthOfServiceDay;
+                delete this.prorationSettings.creditForPartialMonths;
+            }
+
+            if (!this.prorationSettings.creditForPartialMonths) {
+                delete this.prorationSettings.creditForMonthOfServiceDay;
+            }
+
+            if (!this.prorationSettings.terminationDatePlusMonthsFlag || this.prorationSettings.vestingOnProratedShares !== 'A') {
+                delete this.prorationSettings.terminationDatePlusMonths;
+            }
+
+            if (this.isMonthsConstantSelected && this.prorationSettings.denominator) {
+                delete this.prorationSettings.denominator.endDate;
+                delete this.prorationSettings.denominator.endDateType;
+                delete this.prorationSettings.denominator.startDate;
+                delete this.prorationSettings.denominator.startDateType;
+            }
+
+            if (!this.isMonthsConstantSelected) {
+                delete this.prorationSettings.monthsConstant;
+            }
+
+            //TODO remove this: mapping should be done in Automapper, but not here.
             const payload = this.mapProrationSettingsForSave(this.prorationSettings);
 
             this.$uibModalInstance.close(payload);
         };
 
-        public validateIntegerField(fieldName: string): void {
-            const fieldCtrl = this.prorationForm[fieldName] as ng.INgModelController;
-            if (!fieldCtrl) return;
+        validateMatchingRoundingTypes = () => {
+            const numeratorRounding = this.prorationSettings.numerator?.rounding;
+            const denominatorRounding = this.prorationSettings.denominator?.rounding;
 
-            const value = fieldCtrl.$modelValue;
-            const isInteger = Number.isInteger(value);
-            const isPositive = value >= 0;
+            if (!numeratorRounding || !denominatorRounding) return; // If either is null, skip validation
 
-            fieldCtrl.$setValidity("integer", isInteger && isPositive);
-        }
+            const doTypesMatch = (typeList: FractionRoundingType[]) =>
+                typeList.indexOf(numeratorRounding) !== -1 && typeList.indexOf(denominatorRounding) !== -1;
 
-        /**
-         * Method resets certain inputs when certain properties of the proration settings object change.
-         * 
-         * The watcher that calls this method performs a shallow watch.
-         */
-        private onProrationSettingsChange(newValue: ProrationSettings, oldValue: ProrationSettings): void {
-            if (newValue.ratio === 'Linear' && oldValue.ratio === 'Constant') {
-                this.prorationSettings.constantProrationOf = null;
+            const isValid = doTypesMatch(['A', 'B', 'C']) || doTypesMatch(['D', 'E', 'F', 'H']) || doTypesMatch(['G']);
+
+            const numeratorRoundingCtrl = this.prorationForm['numeratorRounding'] as ng.INgModelController;
+            const denominatorRoundingCtrl = this.prorationForm['denominatorRounding'] as ng.INgModelController;
+
+            numeratorRoundingCtrl?.$setValidity("fractionType", isValid);
+            denominatorRoundingCtrl?.$setValidity("fractionType", isValid);
+
+            if (!isValid) {
+                numeratorRoundingCtrl?.$setDirty();
+                denominatorRoundingCtrl?.$setDirty();
             }
-
-            if (newValue.ratio === 'Constant' && oldValue.ratio === 'Linear') {
-                const defaultSettings: ProrationNumerator = {
-                    endDateType: null,
-                    rounding: null,
-                    startDate: null,
-                    startDateType: null
-                };
-
-                this.prorationSettings.denominator = { ...defaultSettings, endDate: null };
-                this.prorationSettings.numerator = defaultSettings;
-            }
-
-            if (!newValue.creditForPartialMonths && oldValue.creditForPartialMonths) {
-                this.prorationSettings.creditForMonthOfServiceDay = null;
-            }
-
-            if (!newValue.useMinimumRequiredServicePeriod && oldValue.useMinimumRequiredServicePeriod) {
-                this.prorationSettings.minimumRequiredServicePeriod = null;
-                this.prorationSettings.minimumRequiredServicePeriodType = null;
-            }
-
-            if (newValue.vestingOnProratedShares !== 'B' && oldValue.vestingOnProratedShares === 'B') {
-                this.prorationSettings.terminationDatePlusMonths = null;
-            }
-        }
+        };
 
         /**
          * Method updates the denominator settings based on certain proration options selected.
          */
         private syncDenominatorWithNumerator(newValue: ProrationNumerator): void {
-            if (this.isMonthsConstantSelected) { 
-                this.prorationSettings.denominator.endDate = null;
-                this.prorationSettings.denominator.endDateType = null;
-                this.prorationSettings.denominator.startDate = null;
-                this.prorationSettings.denominator.startDateType = null;
-            } else {
-                this.prorationSettings.monthsConstant = null;
+            if (!this.isMonthsConstantSelected && this.prorationSettings.denominator && newValue) {
                 this.prorationSettings.denominator.startDate = newValue.startDate;
                 this.prorationSettings.denominator.startDateType = newValue.startDateType;
             }
         }
 
+        /**
+         * @deprecated Mapping should be done in Automapper, not here.
+         */
         private mapProrationSettingsForSave(settings: ProrationSettings): any {
             const mapped = {
                 ...settings,
                 tranchesToProrate: this.trancheMapping[settings.tranchesToProrate],
-                minimumRequiredServicePeriodType: this.unitMapping[settings.minimumRequiredServicePeriodType],
-                monthsConstant: settings.monthsConstant ?? null,
-                numerator: {
-                    rounding: settings.numerator.rounding ?? null,
-                    startDate: this.eventMapping[settings.numerator.startDate],
-                    startDateType: this.dateTypeMapping[settings.numerator.startDateType],
-                    endDateType: this.dateTypeMapping[settings.numerator.endDateType]
-                },
-                denominator: {
-                    rounding: settings.denominator.rounding ?? null,
-                    startDate: this.eventMapping[settings.denominator.startDate],
-                    startDateType: this.dateTypeMapping[settings.denominator.startDateType],
-                    endDate: this.eventMapping[settings.denominator.endDate],
-                    endDateType: this.dateTypeMapping[settings.denominator.endDateType]
-                }
-            };
+            } as any;
+
+            if (settings.monthsConstant != null) mapped.monthsConstant = settings.monthsConstant;
+            if (settings.numerator != null) {
+                mapped.numerator.rounding = settings.numerator.rounding;
+                mapped.numerator.startDate = this.eventMapping[settings.numerator.startDate];
+                mapped.numerator.startDateType = this.dateTypeMapping[settings.numerator.startDateType];
+                mapped.numerator.endDateType = this.dateTypeMapping[settings.numerator.endDateType];
+            }
+            if (settings.denominator != null) {
+                mapped.denominator.rounding = settings.denominator.rounding;
+                mapped.denominator.startDate = this.eventMapping[settings.denominator.startDate];
+                mapped.denominator.startDateType = this.dateTypeMapping[settings.denominator.startDateType];
+                mapped.denominator.endDate = this.eventMapping[settings.denominator.endDate];
+                mapped.denominator.endDateType = this.dateTypeMapping[settings.denominator.endDateType];
+            }
             return mapped;
         }
 
+        /**
+         * @deprecated Mapping should be done in Automapper, not here.
+         */
         private mapProrationSettingsFromApi(apiData: ProrationSettings): ProrationSettings {
-            const reverseTrancheMapping: Record<string, TranchesToProrateType> = {
-                'C': 'Current',
-                'F': 'FutureUnvested',
-                'A': 'GrantLevelAll'
-            };
-
             return {
                 ...apiData,
                 monthsConstant: apiData.monthsConstant ?? null,
-                tranchesToProrate: reverseTrancheMapping[apiData.tranchesToProrate] || null,
-                minimumRequiredServicePeriodType: this.reverseUnitMapping[apiData.minimumRequiredServicePeriodType] || null,
+                tranchesToProrate: this.reverseTrancheMapping[apiData.tranchesToProrate] || null,
                 ratio: apiData.constantProrationOf != null ? 'Constant' : 'Linear',
                 numerator: {
                     rounding: apiData.numerator?.rounding || null,
@@ -227,19 +218,13 @@
             };
         }
 
-        private unitMapping: Record<'Days' | 'Months' | 'Years', string> = {
-            Days: 'D',
-            Months: 'M',
-            Years: 'Y'
+        private readonly trancheMapping: Record<TranchesToProrateType, string> = {
+            Current: 'C',
+            FutureUnvested: 'F',
+            GrantLevelAll: 'A'
         };
 
-        private reverseUnitMapping: Record<string, 'Days' | 'Months' | 'Years'> = {
-            D: 'Days',
-            M: 'Months',
-            Y: 'Years'
-        };
-
-        private eventMapping: Record<DateBeginWithType | DateEndWithType, string> = {
+        private readonly eventMapping: Record<DateBeginWithType | DateEndWithType, string> = {
             JanFirstOfGrantYear: 'J',
             GrantDate: 'G',
             LastVestDate: 'L',
@@ -248,26 +233,32 @@
             LastDayOfYearPrior: 'D'
         };
 
-        private dateTypeMapping: Record<ProrationFractionDateType, string> = {
+        private readonly dateTypeMapping: Record<ProrationFractionDateType, string> = {
             Exact: 'E',
             FirstDate: 'F',
             LastDate: 'L'
         };
 
-        private reverseBeginEventMapping: Record<string, DateBeginWithType> = {
+        private readonly reverseTrancheMapping: Record<string, TranchesToProrateType> = {
+            'C': 'Current',
+            'F': 'FutureUnvested',
+            'A': 'GrantLevelAll'
+        };
+
+        private readonly reverseBeginEventMapping: Record<string, DateBeginWithType> = {
             J: 'JanFirstOfGrantYear',
             G: 'GrantDate',
             L: 'LastVestDate',
             V: 'VestStartDate'
         };
 
-        private reverseEndEventMapping: Record<string, DateEndWithType> = {
+        private readonly reverseEndEventMapping: Record<string, DateEndWithType> = {
             I: 'IndividualVest',
             L: 'LastVestDate',
             D: 'LastDayOfYearPrior'
         };
 
-        private reverseDateTypeMapping: Record<string, ProrationFractionDateType> = {
+        private readonly reverseDateTypeMapping: Record<string, ProrationFractionDateType> = {
             E: 'Exact',
             F: 'FirstDate',
             L: 'LastDate'
@@ -275,6 +266,11 @@
 
     }
 
-    angular.module("settings.util").controller("settingsUtilTermProrationController", SettingsUtilTermProrationController);
+    angular.module("settings.util").controller("settingsUtilTermProrationController", SettingsUtilTermProrationController)
+        .run(['defaultErrorMessageResolver', defaultErrorMessageResolver => {
+            defaultErrorMessageResolver.getErrorMessages().then(errorMessages => {
+                errorMessages['fractionType'] = 'Numerator and denominator must have the same type.';
+            });
+        }]);
 
 })();

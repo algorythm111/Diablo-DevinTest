@@ -1,313 +1,235 @@
 ﻿<div class="modal-header">
-  <h3 class="modal-title">Proration Settings</h3>
+    <h3 class="modal-title">Proration Settings</h3>
 </div>
 
 <div class="modal-body" ng-form="ctrl.prorationForm">
 
-  <div class="row">
-    <div class="col-sm-3">
-      <div class="form-group">
-        <label class="control-label" for="ratio">Proration Ratio</label>
-        <select class="form-control" id="ratio" element-modifier="inputValModifier" required
-                ng-model="ctrl.prorationSettings.ratio" ng-options="item.id as item.value for item in ctrl.options.ratioChoice">
-        </select>
-      </div>
-
-      <div class="form-group" ng-if="ctrl.prorationSettings.ratio === 'Constant'">
-        <label class="control-label" for="constantProrationOf">Constant Proration of</label>
-        <div class="input-group">
-          <input type="number" name="constantProrationOf" class="form-control" min="0" max="100" id="constantProrationOf" element-modifier="inputValModifier" required
-                 ng-model="ctrl.prorationSettings.constantProrationOf" ng-change="ctrl.validateIntegerField('constantProrationOf')"/>
-          <span class="input-group-addon">%</span>
+    <div class="row">
+        <div class="col-sm-4 form-group">
+            <label class="control-label" for="ratio">Proration Ratio</label>
+            <select class="form-control" id="ratio" element-modifier="inputValModifier" required
+                    ng-model="ctrl.prorationSettings.ratio"
+                    ng-options="item.id as item.value for item in ctrl.options.ratioChoice">
+            </select>
+            <small class="help-block">&nbsp;</small>
         </div>
-        <small class="form-text text-muted">(Enter as a percentage of the shares being prorated, 1% = 0.01)</small>
-      </div>
-
-      <div class="form-group" ng-if="ctrl.prorationSettings.ratio === 'Linear'">
-        <div class="checkbox checkbox-primary">
-          <input type="checkbox" id="usePerformancePeriod" ng-model="ctrl.prorationSettings.usePerformancePeriodFlag">
-          <label class="control-label" for="usePerformancePeriod">Use Performance Period</label>
+        <div class="col-sm-3 col-sm-offset-1 form-group" ng-if="ctrl.prorationSettings.ratio === 'Constant'">
+            <label class="control-label" for="constantProrationOf">Constant Proration of</label>
+            <div class="input-group">
+                <input type="number" name="constantProrationOf" class="form-control text-right" min="0" max="100"
+                       id="constantProrationOf" element-modifier="inputValModifier" required
+                       ng-model="ctrl.prorationSettings.constantProrationOf" integer />
+                <span class="input-group-addon">%</span>
+            </div>
+            <small class="help-block">Percentage of the shares being prorated</small>
         </div>
-      </div>
-
-      <div class="form-group" ng-if="ctrl.prorationSettings.ratio === 'Linear'">
-        <div class="checkbox checkbox-primary">
-          <input type="checkbox" id="includeEndDateInProrationPeriod" ng-model="ctrl.prorationSettings.includeEndDateInProrationPeriod" />
-          <label class="form-label" for="includeEndDateInProrationPeriod">Include End Date in Proration Period</label>
+        <div class="col-sm-5 col-sm-offset-1 form-group top-buffer" ng-if="ctrl.prorationSettings.ratio === 'Linear'">
+            <div class="checkbox checkbox-primary">
+                <input type="checkbox" id="usePerformancePeriod"
+                       ng-model="ctrl.prorationSettings.usePerformancePeriodFlag">
+                <label for="usePerformancePeriod">Use Performance Period</label>
+            </div>
+            <div class="checkbox checkbox-primary">
+                <input type="checkbox" id="includeEndDateInProrationPeriod"
+                       ng-model="ctrl.prorationSettings.includeEndDateInProrationPeriod" />
+                <label for="includeEndDateInProrationPeriod">Include End Date in Proration Period</label>
+            </div>
         </div>
-      </div>
-
-      <div class="form-group">
-        <label class="form-label" for="tranchesToProrateGroup">Tranche(s) to Prorate</label>
-        <fieldset id="tranchesToProrateGroup">
-          <div class="radio radio-primary">
-            <input class="form-control" type="radio" name="tranchesToProrate" id="currentUnvested" required
-                   element-modifier="inputValModifier" ng-model="ctrl.prorationSettings.tranchesToProrate" value="Current">
-            <label class="control-label" for="currentUnvested">Only prorate the current unvested tranche</label>
-          </div>
-          <div class="radio radio-primary">
-            <input class="form-control" type="radio" name="tranchesToProrate" id="allUnvested" required
-                   element-modifier="inputValModifier" ng-model="ctrl.prorationSettings.tranchesToProrate" value="FutureUnvested">
-            <label class="control-label" for="allUnvested">Prorate all unvested tranches</label>
-          </div>
-          <div class="radio radio-primary">
-            <input class="form-control" type="radio" name="tranchesToProrate" id="grantLevelProration" required
-                   element-modifier="inputValModifier" ng-model="ctrl.prorationSettings.tranchesToProrate" value="GrantLevelAll">
-            <label class="control-label" for="grantLevelProration">Grant Level Proration: Prorate vested and unvested shares</label>
-          </div>
-        </fieldset>
-      </div>
     </div>
 
-    <div class="col-sm-9">
-      <div class="form-horizontal">
-
-        <div class="form-group">
-          <label class="control-label col-sm-3">Credit for Partial Months</label>
-          <div class="col-sm-9">
-            <div class="form-inline">
-              <div class="checkbox checkbox-primary">
-                <input type="checkbox" id="creditForPartialMonths" ng-model="ctrl.prorationSettings.creditForPartialMonths">
-                <label class="checkbox-inline" for="creditForPartialMonths">Credit for month of service on Day</label>
-              </div>
-              <div class="form-group">
-                <input type="number" id="creditForServiceDay" step="1" min="0" name="creditForServiceDay" class="form-control"
-                       ng-model="ctrl.prorationSettings.creditForMonthOfServiceDay" 
-                       ng-change="ctrl.validateIntegerField('creditForServiceDay')"
-                       element-modifier="inputValModifier" ng-required="ctrl.prorationSettings.creditForPartialMonths">
-                <label class="control-label">of the month</label>
-              </div>
-            </div>
-          </div>
+    <div class="row">
+        <div class="col-sm-5 form-group">
+            <fieldset>
+                <legend class="control-label">Tranches to Prorate</legend>
+                <div class="radio radio-primary input-group" ng-repeat="x in ctrl.options.tranchesToProrateChoice">
+                    <input class="form-control" type="radio" name="tranchesToProrate" id="{{x.id}}"
+                           required element-modifier="inputValModifier"
+                           ng-model="ctrl.prorationSettings.tranchesToProrate" value="{{x.id}}">
+                    <label for="{{x.id}}">{{x.value}}</label>
+                </div>
+            </fieldset>
         </div>
 
-        <div class="form-group">
-          <label class="control-label col-sm-3">Historical periods</label>
-          <div class="col-sm-9">
-            <div class="form-inline">
-              <div class="checkbox checkbox-primary">
-                <input type="checkbox" id="useHistoricalPeriods" ng-model="ctrl.prorationSettings.useHistoricalPeriods">
-                <label class="checkbox-inline" for="useHistoricalPeriods">Allow status events to be back-dated (when the effective date is in the past)</label>
-              </div>
-            </div>
-          </div>
+        <div class="col-sm-2 form-group">
+            <fieldset>
+                <legend class="control-label">Vesting on prorated shares</legend>
+                <div class="radio radio-primary" ng-repeat="x in ctrl.options.vestingChoice">
+                    <input class="form-control" type="radio" name="vestingOnProratedShares" id="{{x.id}}"
+                           required element-modifier="inputValModifier"
+                           ng-model="ctrl.prorationSettings.vestingOnProratedShares" value="{{x.id}}">
+                    <label for="{{x.id}}">{{x.value}}</label>
+                </div>
+            </fieldset>
         </div>
 
-        <div class="form-group">
-          <label class="control-label col-sm-3">Minimum active period for proration</label>
-          <div class="col-sm-9">
-            <div class="form-inline">
-              <div class="checkbox checkbox-primary">
-                <input type="checkbox" id="useMinimumRequiredServicePeriod" ng-model="ctrl.prorationSettings.useMinimumRequiredServicePeriod">
-                <label class="checkbox-inline" for="useMinimumRequiredServicePeriod">Set a minimum active period requirement to be eligible for proration</label>
-              </div>
-              <div class="form-group">
-                <input class="form-control" type="number" step="1" min="0" id="minimumRequiredServicePeriod" name="minimumRequiredServicePeriod" element-modifier="inputValModifier"
-                       ng-class="{ 'disabled': !ctrl.minimumRequiredServicePeriodEnabled }"
-                       ng-disabled="!ctrl.minimumRequiredServicePeriodEnabled"
-                       ng-model="ctrl.prorationSettings.minimumRequiredServicePeriod"
-                       ng-required="ctrl.minimumRequiredServicePeriodEnabled"
-                       ng-change="ctrl.validateIntegerField('minimumRequiredServicePeriod')">
-                <select class="form-control" id="minimumRequiredServicePeriodType"
-                        ng-class="{ 'disabled': !ctrl.minimumRequiredServicePeriodEnabled }"
-                        ng-disabled="!ctrl.minimumRequiredServicePeriodEnabled"
-                        ng-model="ctrl.prorationSettings.minimumRequiredServicePeriodType">
-                  <option value="Days">Days</option>
-                  <option value="Months">Months</option>
-                  <option value="Years">Years</option>
-                </select>
-              </div>
+        <div class="form-group form-inline top-buffer25" ng-if="ctrl.prorationSettings.vestingOnProratedShares === 'A'">
+            <div class="checkbox checkbox-primary">
+                <input type="checkbox" id="terminationDatePlusMonthsFlag"
+                       ng-model="ctrl.prorationSettings.terminationDatePlusMonthsFlag" />
+                <label for="terminationDatePlusMonthsFlag">Accelerate to termination date plus&nbsp;</label>
             </div>
-          </div>
+            <input class="form-control" type="number" id="terminationDatePlusMonths" name="terminationDatePlusMonths"
+                   step="1" min="0" max="999999" integer element-modifier="inputValModifier"
+                   ng-model="ctrl.prorationSettings.terminationDatePlusMonths"
+                   ng-disabled="!ctrl.prorationSettings.terminationDatePlusMonthsFlag"
+                   ng-required="ctrl.prorationSettings.terminationDatePlusMonthsFlag">
+            <label for="terminationDatePlusMonths">&nbsp;months</label>
         </div>
-
-        <div class="form-group">
-          <label class="control-label col-sm-3">Vesting on prorated shares</label>
-          <div class="col-xs-7">
-            <div class="form-inline">
-              <div class="form-group">
-                <select id="vestingOnProratedShares" name="vesting" class="form-control" element-modifier="inputValModifier" required
-                        ng-model="ctrl.prorationSettings.vestingOnProratedShares"
-                        ng-options="item.id as item.value for item in ctrl.options.vestingChoice">
-                </select>
-                <input type="number" class="form-control" name="terminationDatePlusMonths" step="1" min="0" id="terminationDatePlusMonths" element-modifier="inputValModifier"
-                       ng-class="{ 'disabled': ctrl.accelerateVestingToTermDateNotSelected }"
-                       ng-disabled="ctrl.accelerateVestingToTermDateNotSelected"
-                       ng-model="ctrl.prorationSettings.terminationDatePlusMonths"
-                       ng-required="!ctrl.accelerateVestingToTermDateNotSelected"
-                       ng-change="ctrl.validateIntegerField('terminationDatePlusMonths')">
-                <label class="control-label">months</label>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="form-group">
-          <div class="col-sm-9 col-sm-offset-3">
-            <div class="form-inline">
-              <div class="checkbox checkbox-primary">
-                <input type="checkbox" id="useEstimatedPerformanceRule" ng-model="ctrl.prorationSettings.useEstimatedPerformanceRule">
-                <label class="checkbox-inline" for="useEstimatedPerformanceRule">Use Estimated Performance Rule Quantity Factor Instead of Factor</label>
-              </div>
-            </div>
-          </div>
-        </div>
-
-      </div>
     </div>
-  </div>
 
-  <div class="row">
-    <div class="col-sm-12">
-      <fieldset ng-if="ctrl.prorationSettings.ratio === 'Linear'">
-        <hr />
-        <div class="row">
-          <div class="col-sm-3">
-            <div class="form-group">
-              <label class="control-label" for="numeratorRounding">Numerator Rounding</label>
-              <select class="form-control" id="numeratorRounding" ng-model="ctrl.prorationSettings.numerator.rounding"
-                      element-modifier="inputValModifier" required>
-                <option value="A">Days including Start Date</option>
-                <option value="B">Days excluding Start and End Date</option>
-                <option value="C">Days including Start Date and End Date</option>
-                <option value="D">Months Rounding Down</option>
-                <option value="E">Months Rounding Standard 5/4</option>
-                <option value="F">Months Rounding Up</option>
-                <option value="G">Years Rounding Down</option>
-              </select>
-            </div>
-          </div>
+    <div class="row">
+        <div class="col-sm-12">
+            <fieldset ng-if="ctrl.prorationSettings.ratio === 'Linear'">
+                <div class="row">
+                    <div class="col-sm-3">
+                        <div class="form-group">
+                            <label class="control-label" for="numeratorRounding">Numerator Rounding</label>
+                            <select class="form-control" id="numeratorRounding" name="numeratorRounding"
+                                    ng-model="ctrl.prorationSettings.numerator.rounding"
+                                    ng-change="ctrl.validateMatchingRoundingTypes()"
+                                    ng-options="item.id as item.value for item in ctrl.options.numeratorRoundingChoice"
+                                    element-modifier="inputValModifier" required>
+                            </select>
+                        </div>
+                    </div>
 
-          <div class="col-sm-2">
-            <div class="form-group">
-              <label class="control-label" for="numeratorStartDate">Beginning with</label>
-              <select class="form-control" id="numeratorStartDate" ng-model="ctrl.prorationSettings.numerator.startDate"
-                      element-modifier="inputValModifier" required>
-                <option value="GrantDate">Grant Date</option>
-                <option value="LastVestDate">Last Vest Date</option>
-                <option value="VestStartDate">Vesting Start Date</option>
-                <option value="JanFirstOfGrantYear">Jan 1 of grant year</option>
-              </select>
-            </div>
-          </div>
+                    <div class="col-sm-2">
+                        <div class="form-group">
+                            <label class="control-label" for="numeratorStartDate">Beginning with</label>
+                            <select class="form-control" id="numeratorStartDate"
+                                    ng-model="ctrl.prorationSettings.numerator.startDate"
+                                    element-modifier="inputValModifier" required>
+                                <option value="GrantDate">Grant Date</option>
+                                <option value="LastVestDate">Last Vest Date</option>
+                                <option value="VestStartDate">Vesting Start Date</option>
+                                <option value="JanFirstOfGrantYear">Jan 1 of grant year</option>
+                            </select>
+                        </div>
+                    </div>
 
-          <div class="col-sm-3">
-            <div class="form-group">
-              <label class="control-label" for="numeratorStartDateType">Start Date Type</label>
-              <select class="form-control" id="numeratorStartDateType" ng-model="ctrl.prorationSettings.numerator.startDateType"
-                      element-modifier="inputValModifier" required>
-                <option value="Exact">Exact Date</option>
-                <option value="FirstDate">First Date of Activity Month</option>
-                <option value="LastDate">Last Date of Activity Month</option>
-              </select>
-            </div>
-          </div>
+                    <div class="col-sm-3">
+                        <div class="form-group">
+                            <label class="control-label" for="numeratorStartDateType">Start Date Type</label>
+                            <select class="form-control" id="numeratorStartDateType"
+                                    ng-model="ctrl.prorationSettings.numerator.startDateType"
+                                    element-modifier="inputValModifier" required>
+                                <option value="Exact">Exact Date</option>
+                                <option value="FirstDate">First Date of Activity Month</option>
+                                <option value="LastDate">Last Date of Activity Month</option>
+                            </select>
+                        </div>
+                    </div>
 
-          <div class="col-sm-4">
-            <div class="form-group">
-              <label class="control-label" id="numeratorEndDate">Ending With Termination Date</label>
-              <select class="form-control" id="numeratorEndDate" ng-model="ctrl.prorationSettings.numerator.endDateType"
-                      element-modifier="inputValModifier" required>
-                <option value="Exact">Exact Date</option>
-                <option value="FirstDate">First Date of Activity Month</option>
-                <option value="LastDate">Last Date of Activity Month</option>
-              </select>
-            </div>
-          </div>
+                    <div class="col-sm-4">
+                        <div class="form-group">
+                            <label class="control-label" for="numeratorEndDate">Ending With Termination Date</label>
+                            <select class="form-control" id="numeratorEndDate"
+                                    ng-model="ctrl.prorationSettings.numerator.endDateType"
+                                    element-modifier="inputValModifier" required>
+                                <option value="Exact">Exact Date</option>
+                                <option value="FirstDate">First Date of Activity Month</option>
+                                <option value="LastDate">Last Date of Activity Month</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-sm-3">
+                        <div class="form-group">
+                            <label class="control-label" for="denominatorRounding">Denominator Rounding</label>
+                            <select class="form-control" id="denominatorRounding" name="denominatorRounding"
+                                    ng-model="ctrl.prorationSettings.denominator.rounding"
+                                    ng-change="ctrl.validateMatchingRoundingTypes()"
+                                    ng-options="item.id as item.value for item in ctrl.options.denominatorRoundingChoice"
+                                    element-modifier="inputValModifier" required>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="col-sm-2" ng-if="!ctrl.isMonthsConstantSelected">
+                        <div class="form-group">
+                            <label class="control-label" for="denominatorStartDate">Beginning with</label>
+                            <select class="form-control" id="denominatorStartDate" element-modifier="inputValModifier"
+                                    ng-model="ctrl.prorationSettings.denominator.startDate" required>
+                                <option value="GrantDate">Grant Date</option>
+                                <option value="LastVestDate">Last Vest Date</option>
+                                <option value="VestStartDate">Vesting Start Date</option>
+                                <option value="JanFirstOfGrantYear">Jan 1 of grant year</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="col-sm-3" ng-if="!ctrl.isMonthsConstantSelected">
+                        <div class="form-group">
+                            <label class="control-label" for="denominatorStartDateType">Start Date Type</label>
+                            <select class="form-control" id="denominatorStartDateType" element-modifier="inputValModifier"
+                                    ng-model="ctrl.prorationSettings.denominator.startDateType" required>
+                                <option value="Exact">Exact Date</option>
+                                <option value="FirstDate">First Date of Activity Month</option>
+                                <option value="LastDate">Last Date of Activity Month</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="col-sm-2" ng-if="!ctrl.isMonthsConstantSelected">
+                        <div class="form-group">
+                            <label class="control-label" for="denominatorEndDate">Ending with</label>
+                            <select class="form-control" id="denominatorEndDate" element-modifier="inputValModifier"
+                                    ng-model="ctrl.prorationSettings.denominator.endDate" required>
+                                <option value="LastVestDate">Last Vest Date</option>
+                                <option value="LastDayOfYearPrior">Dec 31 of year prior to last vest date</option>
+                                <option value="IndividualVest"
+                                        ng-if="ctrl.prorationSettings.tranchesToProrate !== 'GrantLevelAll'">
+                                    Individual Vest
+                                </option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="col-sm-2" ng-if="!ctrl.isMonthsConstantSelected">
+                        <div class="form-group">
+                            <label class="control-label" for="denominatorEndDateType">End Date Type</label>
+                            <select class="form-control" id="denominatorEndDateType" element-modifier="inputValModifier"
+                                    ng-model="ctrl.prorationSettings.denominator.endDateType" required>
+                                <option value="Exact">Exact Date</option>
+                                <option value="FirstDate">First Date of Activity Month</option>
+                                <option value="LastDate">Last Date of Activity Month</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="col-sm-2" ng-if="ctrl.isMonthsConstantSelected">
+                        <div class="form-group">
+                            <label class="control-label" for="monthsConstant">Months Constant</label>
+                            <input type="number" class="form-control" name="monthsConstant"
+                                   min="0" step="1" max="999999" integer required element-modifier="inputValModifier"
+                                   ng-model="ctrl.prorationSettings.monthsConstant">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row" ng-if="ctrl.isMonthFractionType">
+                    <div class="form-group form-inline">
+                        <div class="checkbox checkbox-primary">
+                            <input type="checkbox" id="creditForPartialMonths"
+                                   ng-model="ctrl.prorationSettings.creditForPartialMonths">
+                            <label for="creditForPartialMonths">Credit for partial month of service on Day&nbsp;</label>
+                        </div>
+                        <input class="form-control" type="number" id="creditForServiceDay" name="creditForServiceDay"
+                               step="1" min="1" max="31" integer element-modifier="inputValModifier"
+                               ng-model="ctrl.prorationSettings.creditForMonthOfServiceDay"
+                               ng-required="ctrl.prorationSettings.creditForPartialMonths"
+                               ng-disabled="!ctrl.prorationSettings.creditForPartialMonths">
+                        <label for="creditForServiceDay">&nbsp;of the month</label>
+                    </div>
+                </div>
+            </fieldset>
         </div>
-
-        <div class="row">
-          <div class="col-sm-3">
-            <div class="form-group">
-              <label class="control-label" for="denominatorRounding">Denominator Rounding</label>
-              <select class="form-control" id="denominatorRounding" ng-model="ctrl.prorationSettings.denominator.rounding"
-                      element-modifier="inputValModifier" required>
-                <option value="A">Days including Start Date</option>
-                <option value="B">Days excluding Start and End Date</option>
-                <option value="C">Days including Start Date and End Date</option>
-                <option value="D">Months Rounding Down</option>
-                <option value="E">Months Rounding Standard 5/4</option>
-                <option value="F">Months Rounding Up</option>
-                <option value="G">Years Rounding Down</option>
-                <option value="H" ng-disabled="!ctrl.enableMonthsContantSelection">Months Constant</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="col-sm-2">
-            <div class="form-group">
-              <label class="control-label" for="denominatorStartDate">Beginning with</label>
-              <select class="form-control" id="denominatorStartDate" ng-model="ctrl.prorationSettings.denominator.startDate" 
-                      ng-class="{ 'disabled' : ctrl.isMonthsConstantSelected }" disabled>
-                <option value="GrantDate">Grant Date</option>
-                <option value="LastVestDate">Last Vest Date</option>
-                <option value="VestStartDate">Vesting Start Date</option>
-                <option value="JanFirstOfGrantYear">Jan 1 of grant year</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="col-sm-3">
-            <div class="form-group">
-              <label class="control-label" for="denominatorStartDateType">Start Date Type</label>
-              <select class="form-control" id="denominatorStartDateType" 
-                      ng-class="{ 'disabled' : ctrl.isMonthsConstantSelected }"
-                      ng-model="ctrl.prorationSettings.denominator.startDateType" disabled>
-                <option value="Exact">Exact Date</option>
-                <option value="FirstDate">First Date of Activity Month</option>
-                <option value="LastDate">Last Date of Activity Month</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="col-sm-2">
-            <div class="form-group">
-              <label class="control-label" for="denominatorEndDate">Ending with</label>
-              <select class="form-control" id="denominatorEndDate" element-modifier="inputValModifier"
-                      ng-class="{ 'disabled' : ctrl.isMonthsConstantSelected }"
-                      ng-disabled="ctrl.isMonthsConstantSelected"
-                      ng-model="ctrl.prorationSettings.denominator.endDate"
-                      ng-required="!ctrl.isMonthsConstantSelected">
-                <option value="LastVestDate">Last Vest Date</option>
-                <option value="LastDayOfYearPrior">Dec 31 of year prior to last vest date</option>
-                <option value="IndividualVest" ng-if="ctrl.prorationSettings.tranchesToProrate === 'GrantLevelAll'">Individual Vest</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="col-sm-2">
-            <div class="form-group">
-              <label class="control-label" for="denominatorEndDateType">End Date Type</label>
-              <select class="form-control" id="denominatorEndDateType" element-modifier="inputValModifier"
-                      ng-class="{ 'disabled' : ctrl.isMonthsConstantSelected }"
-                      ng-disabled="ctrl.isMonthsConstantSelected"
-                      ng-model="ctrl.prorationSettings.denominator.endDateType"
-                      ng-required="!ctrl.isMonthsConstantSelected">
-                <option value="Exact">Exact Date</option>
-                <option value="FirstDate">First Date of Activity Month</option>
-                <option value="LastDate">Last Date of Activity Month</option>
-              </select>
-            </div>
-          </div>
-        </div>
-
-        <div class="row">
-          <div class="col-sm-2">
-            <div class="form-group" ng-if="ctrl.isMonthsConstantSelected">
-              <label class="control-label" for="monthsConstant">Months Constant</label>
-              <input type="number" class="form-control" name="monthsConstant" min="0" step="1" element-modifier="inputValModifier"
-                     ng-change="ctrl.validateIntegerField('monthsConstant')"
-                     ng-model="ctrl.prorationSettings.monthsConstant" required>
-            </div>
-          </div>
-        </div>
-
-      </fieldset>
     </div>
-  </div>
+</div>
 
-  <div class="modal-footer">
+<div class="modal-footer">
     <button class="btn btn-secondary" type="button" ng-click="ctrl.close()" id="cancelButton">Cancel</button>
-    <button class="btn btn-primary" type="button" ng-click="ctrl.save()" id="saveButton">Save</button>
-  </div>
+    <button class="btn btn-primary" type="button" ng-click="ctrl.save()" id="saveButton">Keep Changes</button>
 </div>
