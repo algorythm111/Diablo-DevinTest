@@ -27,9 +27,7 @@ namespace EM.Entities.Accounting
 
         // Foreign keys
         public int? PRIORID { get; set; }
-        public int? NEXTID { get; set; }
         public virtual PEC_MASTER Prior { get; set; }// navigation property
-        public virtual PEC_MASTER Next { get; set; }//navigation property
 
 
         public DateTime STARTTIME { get; set; }
