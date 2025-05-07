@@ -48,39 +48,37 @@ namespace settings.utilities {
         public continue(): void {
             this.modalAlertService.clearAlerts();
             this.isLoading = true;
-
-            setTimeout(async () => {
-                try {
-                    const validationResult = this.validateCreateNewLayoutForm();
-                    if (!validationResult.isValid) {
-                        this.modalAlertService.createWarningAlerts(validationResult.errorMessages);
-                        return;
-                    }
-                    
-                    let fields = this.getFields();
-                    if (!fields) {
-                        return;
-                    }
-
-                    const file = this.inputFileType === InputFileType.Binary ? this.excelFile : this.textFile;
-
-                    let params: StateParams = {
-                        fileType: this.selectedFileType,
-                        fields: fields,
-                        file: file,
-                        action: this.selectedAction,
-                        fileName: this.fileName
-                    };
-
-                    this.isLoading = false;
-                    await this.$scope.$applyAsync();
-                    this.$uibModalInstance.close(params);
-                } catch (e) {
-                    this.modalAlertService.createErrorAlert(e);
-                    this.isLoading = false;
-                    await this.$scope.$applyAsync();
+            
+            try {
+                const validationResult = this.validateCreateNewLayoutForm();
+                if (!validationResult.isValid) {
+                    this.modalAlertService.createWarningAlerts(validationResult.errorMessages);
+                    return;
                 }
-            }, 0);
+                    
+                let fields = this.getFields();
+                if (!fields) {
+                    return;
+                }
+
+                const file = this.inputFileType === InputFileType.Binary ? this.excelFile : this.textFile;
+
+                let params: StateParams = {
+                    fileType: this.selectedFileType,
+                    fields: fields,
+                    file: file,
+                    action: this.selectedAction,
+                    fileName: this.fileName
+                };
+
+                this.isLoading = false;
+                this.$scope.$applyAsync();
+                this.$uibModalInstance.close(params);
+            } catch (e) {
+                this.modalAlertService.createErrorAlert(e);
+                this.isLoading = false;
+                this.$scope.$applyAsync();
+            }            
         }
 
         public cancel(): void {
@@ -104,6 +102,7 @@ namespace settings.utilities {
 
         private async init(): Promise<void> {
             try {
+                this.modalAlertService.clearAlerts();
                 this.isLoading = true;
                 let fileTypesResponse = (await this.customImportGateway.getFileTypes()).value;
                 this.newFileTypes = [
@@ -128,7 +127,13 @@ namespace settings.utilities {
             try {
                 this.isLoading = true;
                 this.$scope.$apply();
-                const file = ($event.target as HTMLInputElement).files[0];
+                const fileInput = $event.target as HTMLInputElement;
+                const file = fileInput.files && fileInput.files[0];
+
+                if (!file) {
+                    this.isLoading = false;
+                    return;
+                }
                 this.fileName = file.name;
                 this.fileExtension = this.fileName.split('.').pop();
                 if (this.fileExtension === 'xlsx' ||
