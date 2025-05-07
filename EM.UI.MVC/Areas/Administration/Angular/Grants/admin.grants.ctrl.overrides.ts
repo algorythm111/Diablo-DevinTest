@@ -22,13 +22,13 @@
 
         public selectExpenseAllocation = {            
             'G': "Graded",
-            'S': "Straight Line"
+            'S': "Straight-Line"
         };
 
         public selectStraightLineExpensingMethod = {
             'GREATER': "Greater of Pure or Modified Straight Line",
-            'ISONQ': "ISO/NQ Split Awards Use Modified Straight Line",
-            'ALL': "All Awards Use Modified Straight Line"
+            'MSLISO422': "ISO/NQ Split Awards Use Modified Straight Line",
+            'MSL': "All Awards Use Modified Straight Line"
         };
 
         public newExpenseOverride = this.getNewExpenseOverride();
