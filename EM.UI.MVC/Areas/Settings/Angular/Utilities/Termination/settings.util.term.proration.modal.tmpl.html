@@ -69,10 +69,12 @@
                 <label for="terminationDatePlusMonthsFlag">Accelerate to termination date plus&nbsp;</label>
             </div>
             <input class="form-control" type="number" id="terminationDatePlusMonths" name="terminationDatePlusMonths"
-                   step="1" min="0" max="999999" integer element-modifier="inputValModifier"
-                   ng-model="ctrl.prorationSettings.terminationDatePlusMonths"
+                   step="1" integer element-modifier="inputValModifier"
+                   ng-min="ctrl.prorationSettings.terminationDatePlusMonthsFlag ? 0 : undefined"
+                   ng-max="ctrl.prorationSettings.terminationDatePlusMonthsFlag ? 999999 : undefined"
                    ng-disabled="!ctrl.prorationSettings.terminationDatePlusMonthsFlag"
-                   ng-required="ctrl.prorationSettings.terminationDatePlusMonthsFlag">
+                   ng-required="ctrl.prorationSettings.terminationDatePlusMonthsFlag"
+                   ng-model="ctrl.prorationSettings.terminationDatePlusMonths">
             <label for="terminationDatePlusMonths">&nbsp;months</label>
         </div>
     </div>
@@ -217,10 +219,12 @@
                             <label for="creditForPartialMonths">Credit for partial month of service on Day&nbsp;</label>
                         </div>
                         <input class="form-control" type="number" id="creditForServiceDay" name="creditForServiceDay"
-                               step="1" min="1" max="31" integer element-modifier="inputValModifier"
-                               ng-model="ctrl.prorationSettings.creditForMonthOfServiceDay"
+                               element-modifier="inputValModifier" step="1" integer
+                               ng-min="ctrl.prorationSettings.creditForPartialMonths ? 1 : undefined"
+                               ng-max="ctrl.prorationSettings.creditForPartialMonths ? 31 : undefined"
                                ng-required="ctrl.prorationSettings.creditForPartialMonths"
-                               ng-disabled="!ctrl.prorationSettings.creditForPartialMonths">
+                               ng-disabled="!ctrl.prorationSettings.creditForPartialMonths"
+                               ng-model="ctrl.prorationSettings.creditForMonthOfServiceDay">
                         <label for="creditForServiceDay">&nbsp;of the month</label>
                     </div>
                 </div>
