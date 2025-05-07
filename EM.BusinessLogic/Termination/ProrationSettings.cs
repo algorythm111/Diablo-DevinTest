@@ -21,8 +21,6 @@
         public string NumeratorStartDateType { get; set; }   // TODO convert to enum
         public string NumeratorEndDateType { get; set; }     // TODO convert to enum
         public string NumeratorRounding { get; set; }        // TODO convert to enum
-        public string DenominatorStartDate { get; set; }     // TODO remove, same as NumeratorStartDate
-        public string DenominatorStartDateType { get; set; } // TODO remove, same as NumeratorStartDateType
         public string DenominatorEndDateType { get; set; }   // TODO convert to enum
         public string DenominatorEndDate { get; set; }       // TODO convert to enum
         public string DenominatorRounding { get; set; }      // TODO convert to enum
