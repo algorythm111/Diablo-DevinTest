@@ -493,7 +493,7 @@
         //Confirm Inactive
         vm.confirmInactivate = function () {
             $confirm({
-                text: 'This action will set as INACTIVE this item and all the following items on the daisy chain.\nAre you sure you want to perform this action?',
+                text: 'This action will set as INACTIVE this item.\nAre you sure you want to perform this action?',
                 title: 'Confirm Inactivation',
                 size: "sm",
                 ok: 'Yes',

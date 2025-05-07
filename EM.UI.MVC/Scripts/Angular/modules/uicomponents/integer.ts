@@ -27,10 +27,42 @@
             require: '?ngModel',
             link: (scope: ng.IScope, elm: ng.IAugmentedJQuery, attr: ng.IAttributes, ctrl: ng.INgModelController) => {
                 if (!ctrl) return;
+
                 ctrl.$validators.integer = (modelValue, viewValue) => {
-                    // consider empty models to be valid
-                    return ctrl.$isEmpty(viewValue) || INTEGER_REGEXP.test(viewValue);
+                    if (ctrl.$isEmpty(modelValue)) {
+                        // consider empty models to be valid
+                        return true;
+                    }
+                    return INTEGER_REGEXP.test(viewValue);
                 };
+
+                // parcer is needed so that invalid values do not sneak into the model
+                ctrl.$parsers.push((viewValue) => {
+                    if (ctrl.$isEmpty(viewValue)) {
+                        return viewValue;
+                    }
+
+                    // Remove periods and 'e' characters
+                    const filteredViewValue = String(viewValue).replace(/\./g, '').replace(/e/g, '');
+
+                    // update the input field
+                    ctrl.$setViewValue(filteredViewValue);
+                    ctrl.$render();
+
+                    if (INTEGER_REGEXP.test(filteredViewValue)) {
+                        // It's a valid integer, so update the model
+                        return filteredViewValue;
+                    } else {
+                        // It's invalid, don't update the model
+                        return undefined;
+                    }
+                });
+
+                elm.on('keydown', function (event) {
+                    if (event.key === '.' || event.key === 'e' || event.key === 'E') {
+                        event.preventDefault();
+                    }
+                });
             }
         };
     }

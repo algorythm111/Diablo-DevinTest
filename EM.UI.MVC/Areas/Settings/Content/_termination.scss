@@ -1,0 +1,23 @@
+﻿// Styles specific to the Proration Settings Modal Dialog.
+.modal-proration {
+    width: 90%;
+    max-width: 2000px;
+
+    & .modal-body {
+        height: initial;
+        overflow: auto;
+    }
+
+    .checkbox + input + label {
+        // reset width for inline checkbox labels that appear after input fields
+        font-weight: normal;
+    }
+
+    @media (min-width: 768px) {
+        input {
+            &#creditForServiceDay, &#terminationDatePlusMonths {
+                max-width: 7rem;
+            }
+        }
+    }
+}

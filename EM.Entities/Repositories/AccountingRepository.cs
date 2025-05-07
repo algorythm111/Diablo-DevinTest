@@ -4680,6 +4680,15 @@ namespace EM.Entities.Repositories
             return x == null ? null : FromDbToPeriodEndClose(x);
         }
 
+        public bool HasNextPeriodEndClose(int id, bool? active)
+        {
+            if(active is null)
+                return context.PEC_MASTERS.Any(entity => entity.PRIORID == id);// active and inactive
+
+            var strActive = active == true ? "Y" : "N";
+            return context.PEC_MASTERS.Any(entity => entity.PRIORID == id && entity.ACTIVE == strActive);
+        }
+
         public List<PeriodEndClose> GetPrevPeriodEndCloseList(int fiscalPeriodId, int companyId)
         {
             var fiscalPeriod = context.EMS_FISCAL_PERIOD.FirstOrDefault(x => x.FISCALPERIODID == fiscalPeriodId);
@@ -4797,8 +4806,6 @@ namespace EM.Entities.Repositories
                 CompanyId = dbPecMaster.COMPANYID,
                 PredecessorId = dbPecMaster.PRIORID,
                 PredecessorName = dbPecMaster.Prior == null ? "" : dbPecMaster.Prior.NAME,
-                NextId = dbPecMaster.NEXTID,
-                NextName = dbPecMaster.Next == null ? "" : dbPecMaster.Next.NAME,
                 StartDate = dbPecMaster.STARTTIME,
                 EndDate = dbPecMaster.ENDTIME,
                 Name = dbPecMaster.NAME,
@@ -4829,7 +4836,6 @@ namespace EM.Entities.Repositories
                 COMPANYID = periodEndClose.CompanyId,
                 NAME = periodEndClose.Name,
                 PRIORID = periodEndClose.PredecessorId,
-                NEXTID = null,
                 STARTTIME = periodEndClose.StartDate,
                 ENDTIME = periodEndClose.EndDate,
                 RUNTIMESTART = DateTime.Now,
@@ -4871,7 +4877,6 @@ namespace EM.Entities.Repositories
                 dbPec.ACTIVE = periodEndClose.Active == true ? "Y" : "N";
                 dbPec.REPORTED = periodEndClose.Reported == true ? "Y" : "N";
 
-                dbPec.NEXTID = periodEndClose.NextId;
                 dbPec.PRIORID = periodEndClose.PredecessorId;
 
                 context.Entry(dbPec).State = EntityState.Modified;

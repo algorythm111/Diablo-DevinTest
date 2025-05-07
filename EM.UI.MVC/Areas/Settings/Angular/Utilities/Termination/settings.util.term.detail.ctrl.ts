@@ -184,7 +184,7 @@
                 controller: 'settingsUtilTermProrationController',
                 controllerAs: 'ctrl',
                 backdrop: 'static',
-                keyboard: false,
+                keyboard: true,
                 size: 'proration', //'xl-auto',
                 resolve: {
                     prorationSettings: () => qualification ? qualification.action.prorationSettings : this.termRule.action.prorationSettings

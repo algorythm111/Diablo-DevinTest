@@ -1032,6 +1032,7 @@
     <Content Include="Content\assets\siebert\trans-background.png" />
     <Content Include="Areas\Settings\Views\BulkAccountingUpdate\Index.cshtml" />
     <Content Include="Areas\Settings\Views\BulkAccountingUpdate\BulkUpdate.cshtml" />
+    <Content Include="Areas\Settings\Content\_termination.scss" />
     <None Include="Content\Styles\intl-tel-input\index.scss" />
     <Content Include="Areas\Administration\Views\FileManager\Index.cshtml" />
     <TypeScriptCompile Include="Areas\Administration\Angular\FileManager\admin.fileManager.module.ts" />

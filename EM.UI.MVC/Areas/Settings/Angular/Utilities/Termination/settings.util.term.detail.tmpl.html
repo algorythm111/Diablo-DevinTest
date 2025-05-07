@@ -40,7 +40,7 @@
                                 ng-change="ctrl.onTerminationActionChange()"
                                 ng-options="a.id as a.value for a in ctrl.options.terminationActions" ng-model="ctrl.termRule.action.terminationAction">
                         </select>
-                        <span class="help-block">Occurs when no qualifications match.</span>
+                        <small class="help-block">Occurs when no qualifications match.</small>
                     </div>
                 </div>
                 <div class="col-sm-4" ng-if="ctrl.termRule.action.terminationAction === '7'">
@@ -76,7 +76,7 @@
         <li class="card card-section" ng-repeat="qualification in ctrl.termRule.qualifications">
             <div class="card-header">
                 <span class="ui-sortable-handle">Qualification {{ $index + 1 }}</span>
-                <button type="button" class="btn btn-ghost pull-right" aria-label="Delete Qualification" ng-click="ctrl.deleteQualification($index)">
+                <button type="button" class="btn btn-ghost pull-right" aria-label="Delete Qualification {{ $index + 1 }}" ng-click="ctrl.deleteQualification($index)">
                     <span aria-hidden="true">Delete Qualification</span>
                 </button>
             </div>
@@ -105,8 +105,8 @@
                                     <label for="operator_{{$parent.$index}}_{{$index}}" class="form-label">Operator</label>
                                     <select id="operator_{{$parent.$index}}_{{$index}}" ng-model="row.operator" class="form-control input-sm"
                                             required element-modifier="inputValModifier">
-                                        <option value="<">At Most</option> <!-- CHANGED -->
-                                        <option value=">">At Least</option> <!-- CHANGED -->
+                                        <option value="<">At Most</option>
+                                        <option value=">">At Least</option>
                                     </select>
                                 </div>
                                 <div class="col-md-4 form-group">
@@ -205,8 +205,8 @@
                                     <label for="operator_{{$parent.$index}}_{{$index}}" class="form-label">Operator</label>
                                     <select id="operator_{{$parent.$index}}_{{$index}}" ng-model="row.operator" class="form-control input-sm"
                                             required element-modifier="inputValModifier">
-                                        <option value="<">At Most</option> <!-- CHANGED -->
-                                        <option value=">">At Least</option> <!-- CHANGED -->
+                                        <option value="<">At Most</option>
+                                        <option value=">">At Least</option>
                                     </select>
                                 </div>
                                 <div class="col-md-6 form-group">

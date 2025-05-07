@@ -47,12 +47,14 @@
     vertical-align: text-top;
 }
 
+//TODO .tab-bar is not used, remove?
 .tab-bar {
     background-color: white;
     padding-top: 1rem;
     padding-bottom: 1rem;
 }
 
+//TODO .row_spacer is not used, remove?
 .row_spacer, .row-spacer {
     margin-top: 2rem;
 }
@@ -61,11 +63,12 @@
     margin-top: 1rem;
 }
 
-
+//TODO .list-row is not used, remove?
 .list-row {
     padding: .25rem;
 }
 
+//TODO .ole-table is not used, remove?
 .list-row:nth-of-type(even), .ole-table tr:nth-of-type(even) {
     background-color: #F0F0F0;
 }
@@ -95,10 +98,10 @@ select.select-invalid {
     background-color: $state-danger-bg;
 }
 
-// TODO should not be needed any more, remove!!
-label.label-invalid {
-    color: $brand-danger !important;
-    margin-bottom: 5px !important;
+.label-invalid {
+    .error-msg {
+        margin-left: 0.25rem; // allow some space between the label and the validation error icon
+    }
 }
 
 label.label-disabled {

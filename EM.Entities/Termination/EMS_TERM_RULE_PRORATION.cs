@@ -22,39 +22,12 @@ namespace EM.Entities.Termination
 
         [Required]
         [StringLength(1)]
-        public string USEPERFORMANCEPERIODFLAG { get; set; }
-
-        [Required]
-        [StringLength(1)]
-        public string INCLUDEENDDATEINPRORATION { get; set; }
-
-        [Required]
-        [StringLength(1)]
         public string TRANCHESPRORATE { get; set; }
-
-        [StringLength(1)]
-        public string CREDITFORPARTIALMONTHS { get; set; }
-
-        public int? CREDITFORMONTHOFSERVICEDAY { get; set; }
-
-        [StringLength(1)]
-        public string HISTORICALPERIODS { get; set; }
-
-        [StringLength(1)]
-        public string USEMINIMUMREQUIREDSERVICEPERIOD { get; set; }
-
-        public int? MINIMUMACTIVEPERIOD { get; set; }
-
-        [StringLength(1)]
-        public string MINIMUMACTIVETIMEUNIT { get; set; }
 
         [StringLength(1)]
         public string VESTINGONPRORATEDSHARES { get; set; }
 
         public int? TERMINATIONDATEPLUSMONTHS { get; set; }
-
-        [StringLength(1)]
-        public string USEESTIMATEDPERFORMANCERULEQUANTITYFACTOR { get; set; }
 
         public DateTime SYSENTRYDATE { get; set; } = DateTime.Now;
 

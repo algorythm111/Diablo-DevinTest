@@ -26,18 +26,22 @@ namespace EM.Entities.Termination
         public string DENOMINATORROUNDING { get; set; }
 
         [StringLength(1)]
-        public string DENOMINATORSTARTDATE { get; set; }
-
-        [StringLength(1)]
-        public string DENOMINATORSTARTDATETYPE { get; set; }
-
-        [StringLength(1)]
         public string DENOMINATORENDDATE { get; set; }
 
         [StringLength(1)]
         public string DENOMINATORENDDATETYPE { get; set; }
 
         public int? MONTHSCONSTANT { get; set; }
+
+        [Required]
+        [StringLength(1)]
+        public string USEPERFORMANCEPERIODFLAG { get; set; }
+
+        [Required]
+        [StringLength(1)]
+        public string INCLUDEENDDATEINPRORATION { get; set; }
+
+        public int? CREDITFORMONTHOFSERVICEDAY { get; set; }
 
         public virtual EMS_TERM_RULE_PRORATION EMS_TERM_RULE_PRORATION { get; set; }
     }

@@ -1,31 +1,21 @@
-﻿using System.Collections.Generic;
-using EM.DTO.Lookup;
-
-namespace EM.DTO.Termination
+﻿namespace EM.DTO.Termination
 {
     public class ProrationSettingsDTO
     {
-        public long Id { get; set; }
-        public long? TermRuleId { get; set; }
-        public long? QualificationId { get; set; }
-        public string Ratio { get; set; }
+        public string Ratio => ConstantProrationOf.HasValue ? "Constant" : "Linear";
         public decimal? ConstantProrationOf { get; set; }
         public bool IncludeEndDateInProrationPeriod { get; set; }
-        public bool UseMinimumRequiredServicePeriod { get; set; }
-        public int? MinimumRequiredServicePeriod { get; set; }
-        public string MinimumRequiredServicePeriodType { get; set; }
         public string VestingOnProratedShares { get; set; }
+        public bool TerminationDatePlusMonthsFlag => TerminationDatePlusMonths.HasValue;
         public int? TerminationDatePlusMonths { get; set; }
-        public bool UseEstimatedPerformanceRule { get; set; }
         public string TranchesToProrate { get; set; }
-        public bool CreditForPartialMonths { get; set; }
+        public bool CreditForPartialMonths => CreditForMonthOfServiceDay.HasValue;
         public int? CreditForMonthOfServiceDay { get; set; }
-        public bool UseHistoricalPeriods { get; set; }
         public int? MonthsConstant { get; set; }
         public bool UsePerformancePeriodFlag { get; set; }
 
-        public ProrationNumeratorDTO Numerator { get; set; }
-        public ProrationDenominatorDTO Denominator { get; set; }
+        public ProrationNumeratorDTO Numerator { get; set; } = new ProrationNumeratorDTO();
+        public ProrationDenominatorDTO Denominator { get; set; } = new ProrationDenominatorDTO();
     }
 
     public class ProrationNumeratorDTO
