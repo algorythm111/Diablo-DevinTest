@@ -63,15 +63,16 @@
             return params;
         }, {}); 
         me.routeMapping = [
-            { url: 'Profile', route: 'ADMINISTRATION.GRANTS.GRANTDETAILS.PROFILE'},
-            { url: 'VestingSchedules', route: 'ADMINISTRATION.GRANTS.GRANTDETAILS.VESTINGSCHEDULES'},
+            { url: 'Profile', route: 'ADMINISTRATION.GRANTS.GRANTDETAILS.PROFILE' },
+            { url: 'VestingSchedules', route: 'ADMINISTRATION.GRANTS.GRANTDETAILS.VESTINGSCHEDULES' },
             { url: 'HybridPerformance', route: 'ADMINISTRATION.GRANTS.GRANTDETAILS.HYBRIDPERFORMANCE', enabled:() => { return me.isHybridModel() && me.isPerformanceType} },
             { url: 'PerformanceEarning', route: 'ADMINISTRATION.GRANTS.GRANTDETAILS.PERFORMANCE', enabled:() => me.isPerformanceType },
             { url: 'CustomExpensingDate', route: 'ADMINISTRATION.GRANTS.GRANTDETAILS.CUSTOMEXPENSINGDATE', enabled:() => { return me.isCustomExpensingDateEnabled() } },
-            { url: 'Overrides', route: 'ADMINISTRATION.GRANTS.GRANTDETAILS.OVERRIDES'},
-            { url: 'Transactions', route: 'ADMINISTRATION.GRANTS.GRANTDETAILS.TRANSACTIONS'},
-            { url: 'Cancellations', route: 'ADMINISTRATION.GRANTS.GRANTDETAILS.CANCELLATIONS'},
-            { url: 'Documents', route: 'ADMINISTRATION.GRANTS.GRANTDETAILS.DOCUMENTS'}
+            { url: 'Overrides', route: 'ADMINISTRATION.GRANTS.GRANTDETAILS.OVERRIDES' },
+            { url: 'Transactions', route: 'ADMINISTRATION.GRANTS.GRANTDETAILS.TRANSACTIONS' },
+            { url: 'Cancellations', route: 'ADMINISTRATION.GRANTS.GRANTDETAILS.CANCELLATIONS' },
+            { url: 'Documents', route: 'ADMINISTRATION.GRANTS.GRANTDETAILS.DOCUMENTS' },
+            { url: 'Mobility', route: 'ADMINISTRATION.GRANTS.GRANTDETAILS.MOBILITY' }
         ];
         me.bankingTitle = ($localStorage.userProfileLocal.configCompanyName?.toLowerCase() === "nextgen") ? "" : "Banking";
         me.isLongSharesEnabled = function () {

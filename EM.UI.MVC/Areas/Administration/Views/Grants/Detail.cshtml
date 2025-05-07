@@ -77,6 +77,9 @@
                             ng-if="headerCtrl.accessibleMenus.indexOf('ADMINISTRATION.GRANTS.GRANTDETAILS.DOCUMENTS') > -1">
                             <a href="" role="tab" ui-sref="Documents" ui-sref-active="tab-title-active" data-target="#/Documents">Documents</a>
                         </li>
+                        <li ng-if="headerCtrl.accessibleMenus.indexOf('ADMINISTRATION.GRANTS.GRANTDETAILS.MOBILITY') > -1" role="presentation">
+                            <a data-target="#/Mobility" role="tab" ui-sref="Mobility" ui-sref-active="tab-title-active">Mobility</a>
+                        </li>
                     </ul>
 
                 </div>
