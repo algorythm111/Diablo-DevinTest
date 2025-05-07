@@ -12292,11 +12292,11 @@ namespace EM.Entities.Repositories
             
             if (awardType == AwardType.PSS || awardType == AwardType.PSU || awardType == AwardType.CPSU)
             {
-                return proposedPlan?.FirstOrDefault()?.PostAdoptionExpenseAllocationNonPerfAwards;
+                return proposedPlan?.FirstOrDefault()?.PostAdoptionExpenseAllocationPerfAwards;
             }
             else
             {
-                return proposedPlan?.FirstOrDefault()?.PostAdoptionExpenseAllocationPerfAwards;
+                return proposedPlan?.FirstOrDefault()?.PostAdoptionExpenseAllocationNonPerfAwards;
             }
         }
 
