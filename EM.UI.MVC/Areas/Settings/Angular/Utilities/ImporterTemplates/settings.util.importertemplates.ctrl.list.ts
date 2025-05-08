@@ -501,6 +501,12 @@
                 templateName: "Define Transaction Attribute",
                 fileName: "definetransattribute.txt",
                 abstract: "Used to define transaction attribute label(s)."
+            },
+            {
+                type: "Transaction Attribute",
+                templateName: "Transaction Attribute Value",
+                fileName: "transattributes.txt",
+                abstract: "Used to add/ update value(s) for transaction attribute label(s)."
             }
         ];
 
