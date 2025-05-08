@@ -21,7 +21,6 @@ using EM.Entities.Accounting;
 using EM.Entities.Awards;
 using EM.Entities.Connectors;
 using EM.Entities.DataAccess;
-using EM.Entities.DataAccess.Interfaces;
 using EM.Entities.Enums;
 using EM.Entities.Equityholders;
 using EM.Entities.Functions;
@@ -39,7 +38,6 @@ using System.Data.Entity;
 using System.Linq;
 using System.Linq.Expressions;
 using System.Text;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace EM.Entities.Repositories
@@ -64,7 +62,7 @@ namespace EM.Entities.Repositories
         private const string InvalidFVOMetric = "Invalid Metric entered in Fair value Overrides.";
         private const string InvalidFVOPerformanceCycle = "Invalid Performance Cycle entered in Fair value Overrides.";
         private const string InvalidCustomExpensingDates = "Invalid Custom Expensing Dates.";
-        
+
 
         public AwardRepository(
             IOracleContext databaseContext,
@@ -3151,7 +3149,7 @@ namespace EM.Entities.Repositories
                             nextGrantNum.LASTMODDATETIME = DateTime.Now;
                             nextGrantNum.LASTMODUSERID = userId;
                             contextNextNum.SaveChanges();
-                            transactionnextNum.Commit();                                
+                            transactionnextNum.Commit();
                             getNextNumber = nextGrantNum.NEXTNUMBER;
                         }
 
@@ -3172,8 +3170,8 @@ namespace EM.Entities.Repositories
                             nextGrantNum.LASTMODDATETIME = DateTime.Now;
                             nextGrantNum.LASTMODUSERID = userId;
                             contextNextNum.SaveChanges();
-                            transactionnextNum.Commit();                             
-                            getNextNumber = nextGrantNum.NEXTNUMBER;                                
+                            transactionnextNum.Commit();
+                            getNextNumber = nextGrantNum.NEXTNUMBER;
                         }
 
                     }
@@ -5230,6 +5228,8 @@ namespace EM.Entities.Repositories
                 entity.FORFEITUREMETHOD = accountingTranslator.TranslateForfeitureMethod(model.ForfeitureMethod) == "Y" ? "" : accountingTranslator.TranslateForfeitureMethod(model.ForfeitureMethod);
                 entity.CUSTOMEXPENSINGDATEFLAG = model.UseCustomExpensingDate ? "Y" : "N";
                 entity.DONOTEXPENSE = model.DoNotExpense ? "Y" : "N";
+                entity.STRAIGHTLINEMETHOD = model.StraightLineExpensingMethod;
+                entity.POSTADOPTEXPALLOC = model.ExpenseAllocation;
 
                 // Map TaxGroup to TAXGROUPLOOKUPID
                 entity.TAXGROUPLOOKUPID = context.BS__LOOKUP_VALUES
@@ -5783,6 +5783,8 @@ namespace EM.Entities.Repositories
                          .FirstOrDefault();
 
                 entity.FORFEITUREMETHOD = accountingTranslator.TranslateForfeitureMethod(model.ForfeitureMethod) == "Y" ? "" : accountingTranslator.TranslateForfeitureMethod(model.ForfeitureMethod);
+                entity.STRAIGHTLINEMETHOD = model.StraightLineExpensingMethod;
+                entity.POSTADOPTEXPALLOC = model.ExpenseAllocation;
 
                 // performance specific
                 if (model is IPerformanceRestrictedAward performanceModel && model.AwardType.IsPerformance(true))
@@ -5956,7 +5958,7 @@ namespace EM.Entities.Repositories
 
                 // save award labels
                 var existingLabels =
-            context.EMS_AWARD_LABELS.Where(x => x.GRANTORAWARDID == entity.RSAWARDID && x.AWARDTYPE == "R");
+                context.EMS_AWARD_LABELS.Where(x => x.GRANTORAWARDID == entity.RSAWARDID && x.AWARDTYPE == "R");
                 context.EMS_AWARD_LABELS.RemoveRange(existingLabels);
                 foreach (var label in model.AwardLabels)
                 {
@@ -6165,7 +6167,7 @@ namespace EM.Entities.Repositories
                         #region forfeiture rate overrides
                         var FROValidateResult = ValidateForfeitureRateOverrides(companyId, model.ForfeitureRateOverrides);
 
-                        if(FROValidateResult.Any())
+                        if (FROValidateResult.Any())
                         {
                             trans.Rollback();
                             Log.Error("Validation failed for Forfeiture Rate Overrides");
@@ -6226,7 +6228,7 @@ namespace EM.Entities.Repositories
                         }
                         //add - custom expensing dates
                         foreach (var ced in model.CustomExpensingDates.Where(c => c.CedId == 0))
-                        {                            
+                        {
                             CreateCustomExpensingDates(companyId, model.Id, ced);
                         }
                         #endregion Ems Custom Expensing Dates
@@ -6480,6 +6482,8 @@ namespace EM.Entities.Repositories
                     asOfDate,
                     (long)x.GRANTID,
                     AWARDTYPE_OPTION),
+                StraightLineExpensingMethod = x.STRAIGHTLINEMETHOD,
+                ExpenseAllocation = x.POSTADOPTEXPALLOC,
                 //this properties is only for pnq and is used only for pnq vesting tab under administration -> transaction -> pnq vesting events
                 VestDate = loadVestDateForPnq ? context.BS__EMS_VESTING_SCHED_SEGMENTS.Where(a => a.VESTINGSCHEDULEID == x.VESTINGSCHEDULEID && a.DATEPERFORMANCEFACTORAPPLIED.HasValue && a.ASOFDATE == context.BS__EMS_VESTING_SCHED_SEGMENTS.Where(b => b.VESTINGSCHEDULEID == a.VESTINGSCHEDULEID).Max(b => b.ASOFDATE)).Max(a => a.VESTDATE) : null
             }).Sort(sortColumn, sortDescending);
@@ -6616,6 +6620,9 @@ namespace EM.Entities.Repositories
                 award.ForfeitureMethod = accountingTranslator.TranslateForfeitureMethodFromDescription(entity.ForfeitureMethod);
                 award.UseCustomExpensingDate = entity.UseCustomExpensingDate;
                 award.DoNotExpense = entity.DoNotExpense;
+
+                award.StraightLineExpensingMethod = entity.StraightLineExpensingMethod ?? CheckStraightLineExpensingMethodPlanLevel(companyId, award.PlanId);
+                award.ExpenseAllocation = entity.ExpenseAllocation ?? CheckPostAdoptionExpenseAllocationPlanLevel(companyId, award.PlanId, award.AwardType);
 
                 // commenting out the Tax ID as this is not being used in the UI
                 //string taxid = context.Database.SqlQuery<string>("SELECT DECRYPT(TAXID) FROM EMS_EQUITYHOLDER WHERE EQUITYHOLDERID = :EQUITYHOLDERID", award.EquityHolder.Id).FirstOrDefault();
@@ -7481,7 +7488,7 @@ namespace EM.Entities.Repositories
                 ParticipateInEarnings = x.PARTICIPATEINEARNINGS,
                 TaxationRetirementEligible = x.TAXATIONRETIREMENTELIGIBLE,
                 TaxGroup = x.TaxGroup,
-                UseCustomExpensingDate = x.CUSTOMEXPENSINGDATEFLAG=="Y",
+                UseCustomExpensingDate = x.CUSTOMEXPENSINGDATEFLAG == "Y",
                 DoNotExpense = x.DONOTEXPENSE == "Y",
                 DeferRounding = x.ROUNDINGRULETODEFER,
                 DeferPercent = x.PERCENTTODEFER,
@@ -7583,6 +7590,8 @@ namespace EM.Entities.Repositories
                     asOfDate,
                     (long)x.RSAWARDID,
                     AWARDTYPE_AWARD),
+                StraightLineExpensingMethod = x.STRAIGHTLINEMETHOD,
+                ExpenseAllocation = x.POSTADOPTEXPALLOC,
             }).Sort(sortColumn, sortDescending);
 
             var awards = new List<T>();
@@ -7728,6 +7737,9 @@ namespace EM.Entities.Repositories
                 award.TaxGroup = entity.TaxGroup?.VALUE;
                 award.IsPerformanceHybridEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.PerformanceHybridModel, companyId).Enabled;
                 award.ForfeitureMethod = accountingTranslator.TranslateForfeitureMethodFromDescription(entity.ForfeitureMethod);
+
+                award.StraightLineExpensingMethod = entity.StraightLineExpensingMethod ?? CheckStraightLineExpensingMethodPlanLevel(companyId, award.PlanId);
+                award.ExpenseAllocation = entity.ExpenseAllocation ?? CheckPostAdoptionExpenseAllocationPlanLevel(companyId, award.PlanId, award.AwardType);
 
                 if (award is ISupportsDEU)
                 {
@@ -9153,7 +9165,7 @@ namespace EM.Entities.Repositories
             }
 
             var typeCodes = new[] { "83bElection", "RSTaxAtDeferral", "RSTaxAtRelease" };
-            var retirementEligibilityRuleTypeCodes = new[] { "RSAREDate", "RSAREVestWRel", "RSAREVestWDef"};
+            var retirementEligibilityRuleTypeCodes = new[] { "RSAREDate", "RSAREVestWRel", "RSAREVestWDef" };
 
             var selectDefaultTaxPayments = (from x in context.EMS_AWARDTYPE_TRNXTYPES
                                             join t in context.EMS_TRANSACTION_TYPES on x.TRANSACTIONTYPECODE equals t.TRANSACTIONTYPECODE
@@ -11185,7 +11197,7 @@ namespace EM.Entities.Repositories
                                                                         in_userid => :in_userid);
                         end;";
 
-            context.Database.ExecuteSqlCommand(sql, parameters);            
+            context.Database.ExecuteSqlCommand(sql, parameters);
 
             if (awardType == AwardType.PSUH && isPerformanceHybridEnabled)
             {
@@ -11202,10 +11214,10 @@ namespace EM.Entities.Repositories
                         var uniqueCycleId = metric.UNIQUECYCLEID;
 
                         var metricDetails = (from rs in context.EMS_RS_AWARDS
-                                                 join ps in context.EMS_PERF_SEGMENT_METRICS
-                                                 on rs.PERFSCHEDULEID equals ps.PERFSCHEDULEID
-                                                 where rs.RSAWARDID == award.RSAWARDID && ps.UNIQUECYCLEID == uniqueCycleId
-                                                 select ps).ToList();
+                                             join ps in context.EMS_PERF_SEGMENT_METRICS
+                                             on rs.PERFSCHEDULEID equals ps.PERFSCHEDULEID
+                                             where rs.RSAWARDID == award.RSAWARDID && ps.UNIQUECYCLEID == uniqueCycleId
+                                             select ps).ToList();
 
                         foreach (var metricData in metricDetails)
                         {
@@ -12223,7 +12235,7 @@ namespace EM.Entities.Repositories
                 item.FairValuePerShare = entity.FAIRVALUEPERSHARE;
                 item.SharesToExpense = entity.SHARESTOEXPENSE;
                 item.Evf = entity.EVF;
-                
+
                 customExpensingDates.Add(item);
             }
             return customExpensingDates;
@@ -12250,7 +12262,7 @@ namespace EM.Entities.Repositories
 
         [Trace]
         private void CreateCustomExpensingDates(int companyId, int awardId, CustomExpensingDates customExpensingDates)
-        {            
+        {
             var entity = new EMS_CUSTOM_EXPENSING_DATES();
 
             entity.AWARDID = awardId;
@@ -12263,6 +12275,44 @@ namespace EM.Entities.Repositories
 
             context.EMS_CUSTOM_EXPENSING_DATES.Add(entity);
             context.SaveChanges();
+        }
+
+        [Trace]
+        private string CheckPostAdoptionExpenseAllocationPlanLevel(int companyId, int planId, AwardType awardType)
+        {
+            var predicate = PredicateBuilder.True<BS__EMS_STOCK_OPTION_PLAN>();
+            predicate = predicate.And(x => x.BS__EMS_SECURITIES.COMPANYID == companyId);
+            predicate = predicate.And(x => x.STOCKOPTIONPLANID == planId);
+
+            var proposedPlan = context.BS__EMS_STOCK_OPTION_PLANS.AsExpandable().Where(predicate).Select(x => new
+            {
+                PostAdoptionExpenseAllocationNonPerfAwards = x.EXPENSEALLOCATIONMETHOD ?? "S",
+                PostAdoptionExpenseAllocationPerfAwards = x.EXPENSEALLOCATIONMETHOD4PERF ?? "G",
+            }).ToList();
+            
+            if (awardType == AwardType.PSS || awardType == AwardType.PSU || awardType == AwardType.CPSU)
+            {
+                return proposedPlan?.FirstOrDefault()?.PostAdoptionExpenseAllocationPerfAwards;
+            }
+            else
+            {
+                return proposedPlan?.FirstOrDefault()?.PostAdoptionExpenseAllocationNonPerfAwards;
+            }
+        }
+
+        [Trace]
+        private string CheckStraightLineExpensingMethodPlanLevel(int companyId, int planId)
+        {
+            var predicate = PredicateBuilder.True<BS__EMS_STOCK_OPTION_PLAN>();
+            predicate = predicate.And(x => x.BS__EMS_SECURITIES.COMPANYID == companyId);
+            predicate = predicate.And(x => x.STOCKOPTIONPLANID == planId);
+
+            var proposedPlan = context.BS__EMS_STOCK_OPTION_PLANS.AsExpandable().Where(predicate).Select(x => new
+            {
+                StraightLineExpensingMethod = x.STRAIGHTLINEMETHOD ?? "GREATER",
+            }).ToList();
+
+            return proposedPlan?.FirstOrDefault()?.StraightLineExpensingMethod;
         }
     }
 }
