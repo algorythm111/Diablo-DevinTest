@@ -11,7 +11,7 @@
                 { field: 'description', displayName: 'LOOKUP DESCRIPTION', visible: true, enableColumnMenu: false },
                 { field: 'parentLookupValue.value', displayName: 'PARENT LOOKUP VALUE', visible: false, enableColumnMenu: false },
                 { field: 'parentLookupValue.description', displayName: 'PARENT LOOKUP DESCRIPTION', visible: false, enableColumnMenu: false }
-            ],
+            ],          
             data: void 0,
         } as uiGrid.IGridOptions;
 
@@ -126,8 +126,21 @@
                     .then((results: any[]) => {
                         this.uiAlertsService.success(`Deleted ${lookupIds.length} lookup(s).`);
                         this.$scope.selectedValues = { rows: [] };
-                        this.categories[this.selectedCategoryIndex].lookupValues = [];
-                        this.loadLookupValues(catId, this.selectedCategoryIndex);
+                        if (catId === 38) {
+                            this.lookupService.getlookupCategories().then(response => {
+                                this.categories = response.data;
+                                const oldIndex = this.selectedCategoryIndex;
+                                this.selectedCategoryIndex = -1
+                                const newIndex = this.categories.findIndex(c => c.id === 38);
+                                if (newIndex !== -1) {
+                                    this.selectedCategoryIndex = oldIndex;
+                                }
+                            });
+                        }
+                            this.categories[this.selectedCategoryIndex].lookupValues = [];
+                            this.loadLookupValues(catId, this.selectedCategoryIndex);
+                        
+                        console.log("excecuted");
                     })
                     .catch((err) => {
                         this.lookupService.utilitiesMainService.isInitialized.intialized = true;
