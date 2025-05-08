@@ -3,12 +3,24 @@
         public prorationForm: ng.IFormController;
         public prorationSettings = {
             ratio: "Constant",
+            roundingRule: "Standard 5/4",
+            roundingBase: 1,
         } as ProrationSettings;
 
         public options = {
             ratioChoice: [
                 { id: "Constant", value: "Constant Calculation" },
                 { id: "Linear", value: "Linear Calculation" },
+            ],
+            roundingRuleChoice: [
+                { id: "Down", value: "Down" },
+                { id: "Standard 5/4", value: "Standard 5/4" },
+                { id: "Up", value: "Up" },
+            ],
+            roundingBaseChoice: [
+                { id: 1, value: "Nearest 1 whole number" },
+                { id: 10, value: "Nearest 10 whole number" },
+                { id: 100, value: "Nearest 100 whole number" },
             ],
             tranchesToProrateChoice: [
                 { id: "Current", value: "Only prorate the current unvested tranche" },
@@ -40,8 +52,8 @@
             ],
             startDateChoice: [
                 { id: "GrantDate", value: "Grant Date" },
-                { id: "LastVestDate", value: " Last Vest Date" },
-                { id: "VestStartDate", value: " Vesting Start Date" },
+                { id: "LastVestDate", value: "Last Vest Date" },
+                { id: "VestStartDate", value: "Vesting Start Date" },
                 { id: "JanFirstOfGrantYear", value: "Jan 1 of grant year" },
             ],
             dateTypeChoice: [
