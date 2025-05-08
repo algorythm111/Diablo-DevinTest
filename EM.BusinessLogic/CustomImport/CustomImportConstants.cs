@@ -21,6 +21,7 @@
     public static class CustomImportSpecificColumnTypeCode
     {
         public const string EquityHolderAttribute = "EquityHolderAttribute";
+        public const string EquityHolderAttributeAsOfDate = "EquityHolderAttributeAsOfDate";
         public const string GrantAttribute = "GrantAttribute";
     }
 

@@ -16,6 +16,7 @@ namespace admin.status {
         hasChanges: boolean = false;
         mappingFields: settings.utilities.MappingField[] = [];
         equityHolderAttributeMappingField: settings.utilities.EquityHolderAttributeMappingField[] = [];
+        equityHolderAttributeAsOfDateMappingField: settings.utilities.EquityHolderAttributeMappingField[] = [];
         grantAttributeMappingField: settings.utilities.GrantAttributeMappingField[] = [];
         customImportOperations: settings.utilities.CustomImportOperationType[] = [];
         selectedOperationType: settings.utilities.CustomImportOperation;
@@ -74,11 +75,16 @@ namespace admin.status {
 
                 const grantAttributesPromise = this.getGrantAttributes()
                 const equityHolderAttributesPromise = this.getEquityHolderAttributes();
+                const equityHolderAttributesAsOfDatePromise = this.getEquityHolderAttributes();
                 const mappingFieldsPromise = this.getMappingFields(this.fileTypeId);
                 const customImportLayoutPromise = this.getCustomImportLayoutById(this.cImpLayoutId);
-                const [grantAttributesResult, equityHolderAttributesResult, mappingFieldsResult, customImportLayoutResult] = await Promise.all([grantAttributesPromise,equityHolderAttributesPromise, mappingFieldsPromise, customImportLayoutPromise]);
+                const [equityHolderAttributesAsOfDateResult, grantAttributesResult, equityHolderAttributesResult, mappingFieldsResult, customImportLayoutResult] = await Promise.all([equityHolderAttributesAsOfDatePromise, grantAttributesPromise, equityHolderAttributesPromise, mappingFieldsPromise, customImportLayoutPromise]);
                 if (equityHolderAttributesResult && equityHolderAttributesResult.data) {
                     this.equityHolderAttributeMappingField = equityHolderAttributesResult.data;
+                }
+                if (equityHolderAttributesAsOfDateResult && equityHolderAttributesAsOfDateResult.data) {
+
+                    this.equityHolderAttributeAsOfDateMappingField = equityHolderAttributesAsOfDateResult.data.filter(attr => !attr.disable && attr.isTracked).sort((a, b) => a.name.localeCompare(b.name));
                 }
                 if (grantAttributesResult && grantAttributesResult.data) {
 
@@ -89,6 +95,7 @@ namespace admin.status {
                     this.tableRows = customImportLayoutResult.value.layoutColumns.map(x => ({
                         selectedMappingField: this.mappingFields.find(mf => mf.id === x.columnId),
                         selectedEquityHolderAttributeMappingField: this.equityHolderAttributeMappingField.find(ehmf => ehmf.id === x.equityHolderAttributeId),
+                        selectedEquityHolderAttributeAsOfDateMappingField: this.equityHolderAttributeAsOfDateMappingField.find(ehmf => ehmf.id === x.equityHolderAttributeIdAsOfDate),
                         selectedGrantAttributeMappingField: this.grantAttributeMappingField.find(gamf => gamf.id === x.grantAttributeId),
                         columnOrder: x.columnOrder,
                         format: x.format,
@@ -212,7 +219,36 @@ namespace admin.status {
                         this.$scope.cImpLayoutModifyForm[`field-map-${index}`].$setValidity('invalidFormat', true);
                     }
 
+                    if (row.selectedMappingField.isEquityHolderAttributeAsOfDate) {
+                        const hasEquityHolderAttributeAsOfDateMappingFieldError =
+                            typeof (row.selectedEquityHolderAttributeAsOfDateMappingField) !== 'object'
+                            || !this.equityHolderAttributeAsOfDateMappingField.some(x => x.id === row.selectedEquityHolderAttributeAsOfDateMappingField.id);
+
+                        if (hasEquityHolderAttributeAsOfDateMappingFieldError) {
+                            isValid = false;
+                            this.$scope.cImpLayoutModifyForm[`participant-attribute-asofdate-field-map-${index}`].$setValidity('invalidFormat', false);
+                        } else {
+                            this.$scope.cImpLayoutModifyForm[`participant-attribute-asofdate-field-map-${index}`].$setValidity('invalidFormat', true);
+                        }
+                    }
                     if (row.selectedMappingField.isEquityHolderAttribute) {
+                        const isTracked = row.selectedEquityHolderAttributeMappingField?.isTracked;
+                        if (isTracked) {
+                            
+                            const asOfDateSelected = this.tableRows.some(asOfDateRow =>
+                                asOfDateRow.selectedMappingField?.isEquityHolderAttributeAsOfDate &&
+                                asOfDateRow.selectedEquityHolderAttributeAsOfDateMappingField?.id === row.selectedEquityHolderAttributeMappingField?.id
+                            );
+                            if (!asOfDateSelected) {
+                                isValid = false;
+                                errorMessages.push(
+                                    `Equity Holder Attribute "${row.selectedEquityHolderAttributeMappingField?.name}" is tracked but does not have a corresponding "As Of Date" selected.`
+                                );
+                                this.$scope.cImpLayoutModifyForm[`participant-attribute-field-map-${index}`].$setValidity('missingAsOfDate', false);
+                            } else {
+                                this.$scope.cImpLayoutModifyForm[`participant-attribute-field-map-${index}`].$setValidity('missingAsOfDate', true);
+                            }
+                        }
                         const hasEquityHolderAttributeMappingFieldError =
                             typeof (row.selectedEquityHolderAttributeMappingField) !== 'object'
                             || !this.equityHolderAttributeMappingField.some(x => x.id === row.selectedEquityHolderAttributeMappingField.id);
@@ -269,7 +305,7 @@ namespace admin.status {
             }
 
             // Validate mapping fields are unique
-            const populatedMappingFields = this.tableRows.filter(x => !!x.selectedMappingField && typeof (x.selectedMappingField) === 'object' && !x.selectedMappingField.isEquityHolderAttribute && !x.selectedMappingField.isGrantAttribute);
+            const populatedMappingFields = this.tableRows.filter(x => !!x.selectedMappingField && typeof (x.selectedMappingField) === 'object' && !x.selectedMappingField.isEquityHolderAttribute && !x.selectedMappingField.isEquityHolderAttributeAsOfDate && !x.selectedMappingField.isGrantAttribute);
             var mappingFieldSet = new Set(populatedMappingFields.map(x => x.selectedMappingField.id));
             if (mappingFieldSet.size !== populatedMappingFields.length) {
                 errorMessages.push('Mapping fields must be unique');
@@ -280,6 +316,13 @@ namespace admin.status {
             var equityHolderAttributeSet = new Set(equityHolderAttributes.map(x => x.selectedEquityHolderAttributeMappingField.id));
             if (equityHolderAttributeSet.size !== equityHolderAttributes.length) {
                 errorMessages.push('Participant Attribute fields must be unique');
+            }
+
+            // Validate EquityHolderAttributeAsOfDate
+            const equityHolderAttributesAsOfDate = this.tableRows.filter(x => x.selectedEquityHolderAttributeAsOfDateMappingField);
+            var equityHolderAttributeAsOfDateSet = new Set(equityHolderAttributesAsOfDate.map(x => x.selectedEquityHolderAttributeAsOfDateMappingField.id));
+            if (equityHolderAttributeAsOfDateSet.size !== equityHolderAttributesAsOfDate.length) {
+                errorMessages.push('Participant Attribute As of Date fields must be unique');
             }
             // Validate GrantAttribute
             const grantAttributes = this.tableRows.filter(x => x.selectedGrantAttributeMappingField);
@@ -378,6 +421,7 @@ namespace admin.status {
                             title: x.title,
                             updateWithNull: x.updateWithNull,
                             equityHolderAttributeId: x.selectedEquityHolderAttributeMappingField?.id,
+                            equityHolderAttributeIdAsOfDate: x.selectedEquityHolderAttributeAsOfDateMappingField?.id,
                             grantAttributeId: x.selectedGrantAttributeMappingField?.id,
                         };
                     }),
