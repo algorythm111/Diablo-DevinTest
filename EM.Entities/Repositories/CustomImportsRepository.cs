@@ -262,7 +262,7 @@ namespace EM.Entities.Repositories
         {
             try
             {
-                string commonIssuerConnectorCode = ConnectorEnumTranslator.TranslateConnectorType(ConnectorType.CommonIssuer);
+                //string commonIssuerConnectorCode = ConnectorEnumTranslator.TranslateConnectorType(ConnectorType.CommonIssuer);
 
                 var configs = await context.EMS_CIMP_FILE_TYPE_CONFIGS.GroupBy(x => x.CIMPFILETYPEID).ToDictionaryAsync(k => k.Key, v => v.Select(c => new FileTypeConfig
                 {
@@ -275,18 +275,22 @@ namespace EM.Entities.Repositories
                         ccf => ccf.EMS_CONNECTOR_FILE.CONNECTORFILEID,
                         cft => cft.CONNECTORFILEID,
                         (ccf, cft) => new { ccf, cft })
+                    .Join(context.EMS_CIMP_FILE_TYPE_CATEGORIES,
+                        combined => combined.cft.CategoryId,
+                        category => category.CIMPCATEGORYID,
+                        (combined, category) => new { combined.ccf, combined.cft, category })
                     .Join(context.EMS_CONNECTOR_COMPANY,
                         combined => new { combined.ccf.COMPANYID, CONNECTORID = (decimal)combined.ccf.EMS_CONNECTOR_FILE.EMS_CONNECTOR_FILE_TYPE.CONNECTORID },
                         cc => new { cc.COMPANYID, cc.CONNECTORID },
-                        (combined, cc) => new { combined.ccf, combined.cft, cc })
+                        (combined, cc) => new { combined.ccf, combined.cft, combined.category, cc })
                     .Where(x => x.cc.COMPANYID == companyId)
                     .GroupJoin(context.EMS_CIMP_LAYOUTS.Where(x => x.ISACTIVE == "Y"),
                         combined => combined.ccf.CONNECTORCOMPANYFILEID,
                         cl => cl.CONNECTORCOMPANYFILEID,
-                        (combined, clGroup) => new { combined.ccf, combined.cft, clGroup })
+                        (combined, clGroup) => new { combined.ccf, combined.cft, combined.category, clGroup })
                     .SelectMany(
                         x => x.clGroup.DefaultIfEmpty(),
-                        (x, cl) => new { x.ccf, x.cft, cl })
+                        (x, cl) => new { x.ccf, x.cft, x.category, cl })
                     .Where(x => x.ccf.COMPANYID == companyId && (x.cft.LAYOUTTYPE == "F" || x.cl.ISACTIVE == "Y"))
                     .Select(x => new CustomImportLayoutDescriptor
                     {
@@ -298,7 +302,9 @@ namespace EM.Entities.Repositories
                         FileNameTemplate = x.ccf.FILENAME,
                         ImportType = x.cl != null ? x.cl.OPERATIONTYPE : (CustomImportOperationType?)null,
                         ActionType = x.cl != null ? x.cl.ACTIONTYPE : null,
-                        LayoutType = x.cft.LAYOUTTYPE
+                        LayoutType = x.cft.LAYOUTTYPE,
+                        FileTypeCategoryCode = x.category.CODE,
+                        FileTypeCategoryDisplayName = x.category.DISPLAYNAME
                     })
                     .OrderBy(x => x.Name)
                     .ToListAsync();

@@ -12,11 +12,16 @@ namespace settings.utilities {
             fileName: '',
             connectorFileDataTypeId: -1,
             connectorFileId: -1,
-            configs: []
+            configs: [],
+            categoryId: null,
+            fileTypeCategoryDisplayName: ''
         };
         fileTypes = <FileType[]>[];
         newFileTypes = <FileType[]>[];
+        totalSubCategoryFileTypes = <FileType[]>[];
+        subCategoryFileTypes = <FileType[]>[];
         selectedFileType?: FileType = null;
+        selectedSubCategoryFileType?: FileType = null;
 
         fileExtension: string = '';
         isFileSelected: boolean = false;
@@ -88,12 +93,17 @@ namespace settings.utilities {
         public fileTypeChange(): void {
             this.selectedAction = null;
             const { configs } = this.selectedFileType;
+            this.subCategoryFileTypes = this.totalSubCategoryFileTypes.filter(rec => rec.categoryId === this.selectedFileType.categoryId);
             const validateForErrorsOnlyConfig = configs.find(c => c.configCode === FileTypeConfigCode.ValidateForErrorsOnlyAction);
             this.isValidateForErrorsOnlyDisabled = !validateForErrorsOnlyConfig || !validateForErrorsOnlyConfig.enabled;
             const importIfNoErrorsConfig = configs.find(c => c.configCode === FileTypeConfigCode.ImportIfNoErrorsAction);
             this.isImportIfNoErrorsDisabled = !importIfNoErrorsConfig || !importIfNoErrorsConfig.enabled;
             const importSkippingErrorsConfig = configs.find(c => c.configCode === FileTypeConfigCode.ImportSkippingErrorsAction);
             this.isImportSkippingErrorDisabled = !importSkippingErrorsConfig || !importSkippingErrorsConfig.enabled;
+        }
+
+        categoryFileTypeChange() {
+
         }
 
         //#endregion
@@ -105,9 +115,11 @@ namespace settings.utilities {
                 this.modalAlertService.clearAlerts();
                 this.isLoading = true;
                 let fileTypesResponse = (await this.customImportGateway.getFileTypes()).value;
+
+                this.totalSubCategoryFileTypes = fileTypesResponse.filter(rec => rec.categoryId != null); 
                 this.newFileTypes = [
                     this.defaultFileType,
-                    ...fileTypesResponse,
+                    ...fileTypesResponse.filter(rec => !rec.categoryId),
                 ];
                 this.fileTypes = this.newFileTypes;
                 this.selectedFileType = this.defaultFileType;

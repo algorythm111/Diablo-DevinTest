@@ -14,5 +14,8 @@ namespace EM.BusinessLogic.CustomImport
         public IEnumerable<FileTypeConfig> Configs { get; set; }
         public CustomImportOperationType? ImportType { get; set; }
         public string ActionType { get; set; }
+
+        public string FileTypeCategoryCode { get; set; }   
+        public string FileTypeCategoryDisplayName { get; set; }
     }
 }
