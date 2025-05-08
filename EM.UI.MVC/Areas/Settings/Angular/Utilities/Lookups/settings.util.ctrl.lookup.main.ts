@@ -139,8 +139,6 @@
                         }
                             this.categories[this.selectedCategoryIndex].lookupValues = [];
                             this.loadLookupValues(catId, this.selectedCategoryIndex);
-                        
-                        console.log("excecuted");
                     })
                     .catch((err) => {
                         this.lookupService.utilitiesMainService.isInitialized.intialized = true;
