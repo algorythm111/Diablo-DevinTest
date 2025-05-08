@@ -110,8 +110,6 @@ namespace EM.Entities.Repositories
                     NumeratorStartDateType = x.EMS_TERM_RULE_PRORATION_LINEAR.NUMERATORSTARTDATETYPE,
                     NumeratorEndDateType = x.EMS_TERM_RULE_PRORATION_LINEAR.NUMERATORENDDATE,
                     DenominatorRounding = x.EMS_TERM_RULE_PRORATION_LINEAR.DENOMINATORROUNDING,
-                    DenominatorStartDate = x.EMS_TERM_RULE_PRORATION_LINEAR.DENOMINATORSTARTDATE,
-                    DenominatorStartDateType = x.EMS_TERM_RULE_PRORATION_LINEAR.DENOMINATORSTARTDATETYPE,
                     DenominatorEndDate = x.EMS_TERM_RULE_PRORATION_LINEAR.DENOMINATORENDDATE,
                     DenominatorEndDateType = x.EMS_TERM_RULE_PRORATION_LINEAR.DENOMINATORENDDATETYPE,
                     MonthsConstant = x.EMS_TERM_RULE_PRORATION_LINEAR.MONTHSCONSTANT,
@@ -503,8 +501,6 @@ namespace EM.Entities.Repositories
                 entity.EMS_TERM_RULE_PRORATION_LINEAR.NUMERATORENDDATE = model.NumeratorEndDateType;
 
                 entity.EMS_TERM_RULE_PRORATION_LINEAR.DENOMINATORROUNDING = model.DenominatorRounding;
-                entity.EMS_TERM_RULE_PRORATION_LINEAR.DENOMINATORSTARTDATE = model.DenominatorStartDate;
-                entity.EMS_TERM_RULE_PRORATION_LINEAR.DENOMINATORSTARTDATETYPE = model.DenominatorStartDateType;
                 entity.EMS_TERM_RULE_PRORATION_LINEAR.DENOMINATORENDDATE = model.DenominatorEndDate;
                 entity.EMS_TERM_RULE_PRORATION_LINEAR.DENOMINATORENDDATETYPE = model.DenominatorEndDateType;
                 entity.EMS_TERM_RULE_PRORATION_LINEAR.MONTHSCONSTANT = model.MonthsConstant;

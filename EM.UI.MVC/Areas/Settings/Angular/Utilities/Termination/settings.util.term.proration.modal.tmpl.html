@@ -69,10 +69,12 @@
                 <label for="terminationDatePlusMonthsFlag">Accelerate to termination date plus&nbsp;</label>
             </div>
             <input class="form-control" type="number" id="terminationDatePlusMonths" name="terminationDatePlusMonths"
-                   step="1" min="0" max="999999" integer element-modifier="inputValModifier"
-                   ng-model="ctrl.prorationSettings.terminationDatePlusMonths"
+                   step="1" integer element-modifier="inputValModifier"
+                   ng-min="ctrl.prorationSettings.terminationDatePlusMonthsFlag ? 0 : undefined"
+                   ng-max="ctrl.prorationSettings.terminationDatePlusMonthsFlag ? 999999 : undefined"
                    ng-disabled="!ctrl.prorationSettings.terminationDatePlusMonthsFlag"
-                   ng-required="ctrl.prorationSettings.terminationDatePlusMonthsFlag">
+                   ng-required="ctrl.prorationSettings.terminationDatePlusMonthsFlag"
+                   ng-model="ctrl.prorationSettings.terminationDatePlusMonths">
             <label for="terminationDatePlusMonths">&nbsp;months</label>
         </div>
     </div>
@@ -98,11 +100,8 @@
                             <label class="control-label" for="numeratorStartDate">Beginning with</label>
                             <select class="form-control" id="numeratorStartDate"
                                     ng-model="ctrl.prorationSettings.numerator.startDate"
+                                    ng-options="item.id as item.value for item in ctrl.options.startDateChoice"
                                     element-modifier="inputValModifier" required>
-                                <option value="GrantDate">Grant Date</option>
-                                <option value="LastVestDate">Last Vest Date</option>
-                                <option value="VestStartDate">Vesting Start Date</option>
-                                <option value="JanFirstOfGrantYear">Jan 1 of grant year</option>
                             </select>
                         </div>
                     </div>
@@ -112,10 +111,8 @@
                             <label class="control-label" for="numeratorStartDateType">Start Date Type</label>
                             <select class="form-control" id="numeratorStartDateType"
                                     ng-model="ctrl.prorationSettings.numerator.startDateType"
+                                    ng-options="item.id as item.value for item in ctrl.options.dateTypeChoice"
                                     element-modifier="inputValModifier" required>
-                                <option value="Exact">Exact Date</option>
-                                <option value="FirstDate">First Date of Activity Month</option>
-                                <option value="LastDate">Last Date of Activity Month</option>
                             </select>
                         </div>
                     </div>
@@ -125,10 +122,8 @@
                             <label class="control-label" for="numeratorEndDate">Ending With Termination Date</label>
                             <select class="form-control" id="numeratorEndDate"
                                     ng-model="ctrl.prorationSettings.numerator.endDateType"
+                                    ng-options="item.id as item.value for item in ctrl.options.dateTypeChoice"
                                     element-modifier="inputValModifier" required>
-                                <option value="Exact">Exact Date</option>
-                                <option value="FirstDate">First Date of Activity Month</option>
-                                <option value="LastDate">Last Date of Activity Month</option>
                             </select>
                         </div>
                     </div>
@@ -150,25 +145,16 @@
                     <div class="col-sm-2" ng-if="!ctrl.isMonthsConstantSelected">
                         <div class="form-group">
                             <label class="control-label" for="denominatorStartDate">Beginning with</label>
-                            <select class="form-control" id="denominatorStartDate" element-modifier="inputValModifier"
-                                    ng-model="ctrl.prorationSettings.denominator.startDate" required>
-                                <option value="GrantDate">Grant Date</option>
-                                <option value="LastVestDate">Last Vest Date</option>
-                                <option value="VestStartDate">Vesting Start Date</option>
-                                <option value="JanFirstOfGrantYear">Jan 1 of grant year</option>
-                            </select>
+                            <input class="form-control" id="denominatorStartDate" disabled
+                                   ng-value="ctrl.getStartDateLabel(ctrl.prorationSettings.numerator.startDate)" />
                         </div>
                     </div>
 
                     <div class="col-sm-3" ng-if="!ctrl.isMonthsConstantSelected">
                         <div class="form-group">
                             <label class="control-label" for="denominatorStartDateType">Start Date Type</label>
-                            <select class="form-control" id="denominatorStartDateType" element-modifier="inputValModifier"
-                                    ng-model="ctrl.prorationSettings.denominator.startDateType" required>
-                                <option value="Exact">Exact Date</option>
-                                <option value="FirstDate">First Date of Activity Month</option>
-                                <option value="LastDate">Last Date of Activity Month</option>
-                            </select>
+                            <input class="form-control" id="denominatorStartDateType" disabled
+                                   ng-value="ctrl.getDateTypeLabel(ctrl.prorationSettings.numerator.startDateType)" />
                         </div>
                     </div>
 
@@ -217,10 +203,12 @@
                             <label for="creditForPartialMonths">Credit for partial month of service on Day&nbsp;</label>
                         </div>
                         <input class="form-control" type="number" id="creditForServiceDay" name="creditForServiceDay"
-                               step="1" min="1" max="31" integer element-modifier="inputValModifier"
-                               ng-model="ctrl.prorationSettings.creditForMonthOfServiceDay"
+                               element-modifier="inputValModifier" step="1" integer
+                               ng-min="ctrl.prorationSettings.creditForPartialMonths ? 1 : undefined"
+                               ng-max="ctrl.prorationSettings.creditForPartialMonths ? 31 : undefined"
                                ng-required="ctrl.prorationSettings.creditForPartialMonths"
-                               ng-disabled="!ctrl.prorationSettings.creditForPartialMonths">
+                               ng-disabled="!ctrl.prorationSettings.creditForPartialMonths"
+                               ng-model="ctrl.prorationSettings.creditForMonthOfServiceDay">
                         <label for="creditForServiceDay">&nbsp;of the month</label>
                     </div>
                 </div>

@@ -38,6 +38,17 @@
                 { id: "H", value: "Months Constant" },
                 { id: "G", value: "Years Rounding Down" },
             ],
+            startDateChoice: [
+                { id: "GrantDate", value: "Grant Date" },
+                { id: "LastVestDate", value: " Last Vest Date" },
+                { id: "VestStartDate", value: " Vesting Start Date" },
+                { id: "JanFirstOfGrantYear", value: "Jan 1 of grant year" },
+            ],
+            dateTypeChoice: [
+                { id: "Exact", value: "Exact Date" },
+                { id: "FirstDate", value: "First Date of Activity Month" },
+                { id: "LastDate", value: "Last Date of Activity Month" },
+            ],
         };
 
         // Injection notation needed for proper minification
@@ -69,15 +80,6 @@
             return monthTypes.indexOf(this.prorationSettings.numerator?.rounding) !== -1
                 && monthTypes.indexOf(this.prorationSettings.denominator?.rounding) !== -1;
         }
-
-        $onInit = () => {
-            this.$scope.$watchCollection(() => this.prorationSettings.numerator,
-                this.syncDenominatorWithNumerator.bind(this)
-            );
-            this.$scope.$watchCollection(() => this.prorationSettings.denominator,
-                this.syncDenominatorWithNumerator.bind(this, this.prorationSettings.numerator)
-            );
-        };
 
         close = () => {
             this.$uibModalInstance.dismiss();
@@ -157,15 +159,13 @@
             }
         };
 
-        /**
-         * Method updates the denominator settings based on certain proration options selected.
-         */
-        private syncDenominatorWithNumerator(newValue: ProrationNumerator): void {
-            if (!this.isMonthsConstantSelected && this.prorationSettings.denominator && newValue) {
-                this.prorationSettings.denominator.startDate = newValue.startDate;
-                this.prorationSettings.denominator.startDateType = newValue.startDateType;
-            }
-        }
+        getStartDateLabel = (code: string) => {
+            return this.options.startDateChoice.find((item) => item.id === code)?.value || "";
+        };
+
+        getDateTypeLabel = (code: string) => {
+            return this.options.dateTypeChoice.find((item) => item.id === code)?.value || "";
+        };
 
         /**
          * @deprecated Mapping should be done in Automapper, not here.

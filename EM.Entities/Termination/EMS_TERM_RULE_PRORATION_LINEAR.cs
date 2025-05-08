@@ -26,12 +26,6 @@ namespace EM.Entities.Termination
         public string DENOMINATORROUNDING { get; set; }
 
         [StringLength(1)]
-        public string DENOMINATORSTARTDATE { get; set; } // TODO remove, same as NUMERATORSTARTDATE?
-
-        [StringLength(1)]
-        public string DENOMINATORSTARTDATETYPE { get; set; } // TODO remove, same as NUMERATORSTARTDATETYPE?
-
-        [StringLength(1)]
         public string DENOMINATORENDDATE { get; set; }
 
         [StringLength(1)]

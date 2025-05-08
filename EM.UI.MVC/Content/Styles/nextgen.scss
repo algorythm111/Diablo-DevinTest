@@ -294,6 +294,7 @@ body.nextgen {
     .form-control {
         box-shadow: inset 0 0 0;
         color: $nextgen-1;
+        border-color: #aaa;
     }
 
     .form-control[disabled]:hover, .form-control[disabled]:focus, .form-control[disabled]:active {
@@ -768,7 +769,7 @@ body.nextgen {
     }
 
     .ui-grid-filter-container .multiselect .btn.dropdown-toggle {
-        border-color: #b8c5d5 !important;
+        border-color: #aaa !important;
 
         &:hover {
             border-color: $nextgen-cod !important;
@@ -793,12 +794,16 @@ body.nextgen {
         color: $nextgen-3;
     }
 
-    input[type=text].ui-grid-filter-input:hover {
-        border-color: $nextgen-gray-4;
-    }
+    input[type=text].ui-grid-filter-input {
+        border-color: #aaa;
 
-    input[type=text].ui-grid-filter-input:focus {
-        outline: 1px solid $nextgen-cod;
+        &:hover {
+            border-color: $nextgen-gray-4;
+        }
+
+        &:focus {
+            outline: 1px solid $nextgen-cod;
+        }
     }
 
     .ui-grid-filter-container .multiselect .btn.dropdown-toggle:focus {
