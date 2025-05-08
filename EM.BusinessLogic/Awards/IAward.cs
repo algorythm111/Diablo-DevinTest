@@ -108,5 +108,7 @@ namespace EM.BusinessLogic.Awards
         List<CustomExpensingDates> CustomExpensingDates { get; set; }
 
         bool DoNotExpense { get; set; }
+        string ExpenseAllocation { get; set; }
+        string StraightLineExpensingMethod { get; set; }
     }
 }

@@ -101,6 +101,29 @@
                                     </div>
                                 </div>
                             </div>
+
+                            <!--EXPENSE ALLOCATION-->
+                            
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <label class="control-label" for="ExpenseAllocation">EXPENSE ALLOCATION</label>
+                                    <select name="expenseAllocation" id="expenseAllocation" class="form-control input-sm" element-modifier="inputValModifier"
+                                            ng-model="ctrl.grantService.grant.expenseAllocation"
+                                            ng-options="key as value for (key, value) in ctrl.selectExpenseAllocation"></select>
+                                </div>
+                            </div>
+
+                            <!--STRAIGHT LINE EXPENSING METHOD-->
+                            
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <label class="control-label" for="StraightLineExpensingMethod">STRAIGHT LINE EXPENSING METHOD</label>
+                                    <select name="straightLineExpensingMethod" id="straightLineExpensingMethod" class="form-control input-sm" element-modifier="inputValModifier"
+                                            ng-model="ctrl.grantService.grant.straightLineExpensingMethod"
+                                            ng-options="key as value for (key, value) in ctrl.selectStraightLineExpensingMethod"></select>
+                                </div>
+                            </div>
+
                         </div>
                     </div>
                 </uib-accordion-group>

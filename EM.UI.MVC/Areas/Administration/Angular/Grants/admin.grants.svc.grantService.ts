@@ -1060,6 +1060,8 @@
         this.grant.taxationRuleUid = null;
         this.grant.taxGroup = "";
         this.grant.customExpensingDates = [];
+        this.grant.expenseAllocation = "";
+        this.grant.straightLineExpensingMethod = "";
     }
 
     public showTaxGroups = () => {

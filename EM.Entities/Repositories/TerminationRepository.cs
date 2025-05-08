@@ -9,6 +9,7 @@ using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Lookup;
+using EM.BusinessLogic.Plans.Enums;
 using EM.BusinessLogic.Termination;
 using EM.Entities.DataAccess.Interfaces;
 using EM.Entities.Enums;
@@ -104,14 +105,15 @@ namespace EM.Entities.Repositories
                     VestingOnProratedShares = x.VESTINGONPRORATEDSHARES,
                     TerminationDatePlusMonths = x.TERMINATIONDATEPLUSMONTHS,
                     TranchesToProrate = x.TRANCHESPRORATE,
+                    RoundingRule = x.ROUNDINGRULE.Equals("FLOOR") ? RoundingRule.Down
+                                 : x.ROUNDINGRULE.Equals("CEIL") ? RoundingRule.Up : RoundingRule.Standard54,
+                    RoundingBase = x.ROUNDINGBASE,
 
                     NumeratorRounding = x.EMS_TERM_RULE_PRORATION_LINEAR.NUMERATORROUNDING,
                     NumeratorStartDate = x.EMS_TERM_RULE_PRORATION_LINEAR.NUMERATORSTARTDATE,
                     NumeratorStartDateType = x.EMS_TERM_RULE_PRORATION_LINEAR.NUMERATORSTARTDATETYPE,
                     NumeratorEndDateType = x.EMS_TERM_RULE_PRORATION_LINEAR.NUMERATORENDDATE,
                     DenominatorRounding = x.EMS_TERM_RULE_PRORATION_LINEAR.DENOMINATORROUNDING,
-                    DenominatorStartDate = x.EMS_TERM_RULE_PRORATION_LINEAR.DENOMINATORSTARTDATE,
-                    DenominatorStartDateType = x.EMS_TERM_RULE_PRORATION_LINEAR.DENOMINATORSTARTDATETYPE,
                     DenominatorEndDate = x.EMS_TERM_RULE_PRORATION_LINEAR.DENOMINATORENDDATE,
                     DenominatorEndDateType = x.EMS_TERM_RULE_PRORATION_LINEAR.DENOMINATORENDDATETYPE,
                     MonthsConstant = x.EMS_TERM_RULE_PRORATION_LINEAR.MONTHSCONSTANT,
@@ -490,6 +492,9 @@ namespace EM.Entities.Repositories
             entity.CONSTANTRATIOOF = model.ConstantProrationOf;
             entity.TRANCHESPRORATE = model.TranchesToProrate;
             entity.VESTINGONPRORATEDSHARES = model.VestingOnProratedShares;
+            entity.ROUNDINGRULE = model.RoundingRule == RoundingRule.Down ? "FLOOR"
+                                : model.RoundingRule == RoundingRule.Up ? "CEIL" : "FIVE4";
+            entity.ROUNDINGBASE = model.RoundingBase;
             entity.TERMINATIONDATEPLUSMONTHS = model.TerminationDatePlusMonths;
             entity.LASTMODDATETIME = DateTime.UtcNow;
             entity.LASTMODUSERID = userId;
@@ -497,14 +502,16 @@ namespace EM.Entities.Repositories
             // Handle linear fields
             if (!model.ConstantProrationOf.HasValue)
             {
+                if (entity.EMS_TERM_RULE_PRORATION_LINEAR is null)
+                {
+                    entity.EMS_TERM_RULE_PRORATION_LINEAR = new EMS_TERM_RULE_PRORATION_LINEAR();
+                }
                 entity.EMS_TERM_RULE_PRORATION_LINEAR.NUMERATORROUNDING = model.NumeratorRounding;
                 entity.EMS_TERM_RULE_PRORATION_LINEAR.NUMERATORSTARTDATE = model.NumeratorStartDate;
                 entity.EMS_TERM_RULE_PRORATION_LINEAR.NUMERATORSTARTDATETYPE = model.NumeratorStartDateType;
                 entity.EMS_TERM_RULE_PRORATION_LINEAR.NUMERATORENDDATE = model.NumeratorEndDateType;
 
                 entity.EMS_TERM_RULE_PRORATION_LINEAR.DENOMINATORROUNDING = model.DenominatorRounding;
-                entity.EMS_TERM_RULE_PRORATION_LINEAR.DENOMINATORSTARTDATE = model.DenominatorStartDate;
-                entity.EMS_TERM_RULE_PRORATION_LINEAR.DENOMINATORSTARTDATETYPE = model.DenominatorStartDateType;
                 entity.EMS_TERM_RULE_PRORATION_LINEAR.DENOMINATORENDDATE = model.DenominatorEndDate;
                 entity.EMS_TERM_RULE_PRORATION_LINEAR.DENOMINATORENDDATETYPE = model.DenominatorEndDateType;
                 entity.EMS_TERM_RULE_PRORATION_LINEAR.MONTHSCONSTANT = model.MonthsConstant;

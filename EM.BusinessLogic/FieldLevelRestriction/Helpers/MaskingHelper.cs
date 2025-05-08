@@ -147,6 +147,10 @@ namespace EM.BusinessLogic.FieldLevelRestriction.Processors
                         obj.EquityHolderInfo.Is10b51 = objOld.EquityHolderInfo.Is10b51;
                         obj.EquityHolderInfo.Is10b51AsOf = objOld.EquityHolderInfo.Is10b51AsOf;
                         break;
+                    case "MobileTaxGroup":
+                        obj.EquityHolderInfo.IsMobileTaxGroup = objOld.EquityHolderInfo.IsMobileTaxGroup;
+                        obj.EquityHolderInfo.IsMobileTaxGroupAsOf = objOld.EquityHolderInfo.IsMobileTaxGroupAsOf;
+                        break;
                     case "HOST COUNTRY":
                         obj.EquityHolderInfo.HostCountry = objOld.EquityHolderInfo.HostCountry;
                         obj.EquityHolderInfo.HostCountryAsOf = objOld.EquityHolderInfo.HostCountryAsOf;
@@ -319,6 +323,7 @@ namespace EM.BusinessLogic.FieldLevelRestriction.Processors
                         if (myAttribute.PropertyName == MaskableProperty.CompensationSource
                         || myAttribute.PropertyName == MaskableProperty.Citizenship
                         || myAttribute.PropertyName == MaskableProperty.Is10b51
+                         || myAttribute.PropertyName == MaskableProperty.IsMobileTaxGroup
                         || myAttribute.PropertyName == MaskableProperty.Status
                         || myAttribute.PropertyName == MaskableProperty.HireDate
                         || myAttribute.PropertyName == MaskableProperty.TerminationDate
@@ -433,6 +438,8 @@ namespace EM.BusinessLogic.FieldLevelRestriction.Processors
                     return maskingConfiguration.Contains("HOMECOUNTRY-EMS_EQUITYHOLDER_DATA-12");
                 case MaskableProperty.Is10b51:
                     return maskingConfiguration.Contains("10B5-1-EMS_EQUITYHOLDER_DATA-12");
+                case MaskableProperty.IsMobileTaxGroup:
+                    return maskingConfiguration.Contains("MOBILETAXGROUP-EMS_EQUITYHOLDER_DATA-12");
                 case MaskableProperty.Branch:
                     return maskingConfiguration.Contains("BRANCH/LOCATION-EMS_EQUITYHOLDER_LOOKUP_CATEG-21");
                 case MaskableProperty.TaxYearWithHolding:

@@ -28,6 +28,13 @@ namespace EM.Entities.Termination
         public string VESTINGONPRORATEDSHARES { get; set; }
 
         public int? TERMINATIONDATEPLUSMONTHS { get; set; }
+       
+        [Required]
+        [StringLength(5)]
+        public string ROUNDINGRULE { get; set; }
+
+        [Required]
+        public int ROUNDINGBASE { get; set; }
 
         public DateTime SYSENTRYDATE { get; set; } = DateTime.Now;
 

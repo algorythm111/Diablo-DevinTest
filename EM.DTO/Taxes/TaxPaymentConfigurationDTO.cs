@@ -16,9 +16,13 @@ namespace EM.DTO.Taxes
         public int CloseElectionDaysBeforeTaxEvent { get; set; }
         public string PiuVestingType { get; set; } // enum
         public SharesDistribution? SharesDistribution { get; set; }
+        public List<TaxItemDTO> WHTCShareTaxItems { get; set; }
+        public List<TaxItemDTO> TaxItems { get; set; }
         public TaxPaymentConfigurationDTO()
         {
             TaxPaymentElectionChoices = new List<string>();
+            WHTCShareTaxItems = new List<TaxItemDTO>();
+            TaxItems = new List<TaxItemDTO>();
         }
     }
 }

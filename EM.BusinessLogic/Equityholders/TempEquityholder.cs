@@ -57,6 +57,9 @@ namespace EM.BusinessLogic.Equityholders
         public string ProhibitOptionLongShares { get; set; }
         public string ProhibitRsLongShares { get; set; }
         public string Is10b51 { get; set; }
+        public string IsMobileTaxGroup { get; set; }
+
+        
         public string PreClearanceReqd { get; set; }
     }
 }

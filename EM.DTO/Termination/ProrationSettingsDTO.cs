@@ -9,6 +9,8 @@
         public bool TerminationDatePlusMonthsFlag => TerminationDatePlusMonths.HasValue;
         public int? TerminationDatePlusMonths { get; set; }
         public string TranchesToProrate { get; set; }
+        public string RoundingRule { get; set; }
+        public int RoundingBase { get; set; }
         public bool CreditForPartialMonths => CreditForMonthOfServiceDay.HasValue;
         public int? CreditForMonthOfServiceDay { get; set; }
         public int? MonthsConstant { get; set; }

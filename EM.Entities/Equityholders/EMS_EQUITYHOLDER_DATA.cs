@@ -72,6 +72,8 @@ namespace EM.Entities.Equityholders
 
         [StringLength(1)]
         public string FLAG10B51 { get; set; }
+        [StringLength(1)]
+        public string FLAGTAXMOBILITYGROUP { get; set; }
 
         /// <summary>
         /// EXERCISETAXTREATMENTLOOKUPID

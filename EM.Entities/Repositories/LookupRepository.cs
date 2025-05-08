@@ -120,7 +120,7 @@ namespace EM.Entities.Repositories
                        .And(x => x.LOOKUPCATEGORYID != (int)LookupCategory.ExercisePackageCode)
                        .And(x => x.LOOKUPCATEGORYID != (int)LookupCategory.CertificateLocation);
 
-                    if (!isEnableTaxGroup)
+                    if (!isEnableTaxGroup && !IsLookUpValuesExist(companyId))
                     {
                         predicateLookupCategory = predicateLookupCategory.And(x => x.LOOKUPCATEGORYID != (int)LookupCategory.TaxGroup);
                     }
@@ -159,7 +159,7 @@ namespace EM.Entities.Repositories
             var predicateLC = PredicateBuilder.True<BS__LOOKUP_CATEGORY>()
                   .And(x => x.COMPANYSPECIFICFLAG == "Y");
 
-            if (!isEnableTaxGroup)
+            if (!isEnableTaxGroup && !IsLookUpValuesExist(companyId))
             {
                 predicateLC = predicateLC.And(x => x.LOOKUPCATEGORYID != (int)LookupCategory.TaxGroup);
             }
@@ -1759,6 +1759,11 @@ namespace EM.Entities.Repositories
                     .Select(x => x.COMPANYSPECIFICFLAG)
                     .FirstOrDefault() == "Y";
             return companyRequired;
+        }
+        private bool IsLookUpValuesExist(int companyId)
+        {
+           LookupCategoryDomain result =  GetLookupCategoriesByLookupId((int)LookupCategory.TaxGroup, companyId);
+         return result?.LookupValues?.Any() ?? false;
         }
     }
 }
