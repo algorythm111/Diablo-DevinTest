@@ -58,6 +58,22 @@ class SettingsUtilTermService {
                 { id: 15, key: 'performanceStartDate', value: 'Performance Start Date', type: 'dateRange' },
                 { id: 16, key: 'performanceEndDate', value: 'Performance End Date', type: 'dateRange' },
                 { id: 14, key: 'sharesGranted', value: 'Shares Granted', type: 'number' },
+                {
+                    id: 99, key: 'dateDifferential', value: 'Date Differential', type: 'dateDiff', qttOptions: [
+                        { id: 'years', value: 'Years' },
+                        { id: 'months', value: 'Months' },
+                        { id: 'days', value: 'Days' }
+                    ]
+                },
+            ],
+            dateFields: [
+                { id: 'grantDate', value: 'Grant Date' },
+                { id: 'lastVestDate', value: 'Last Vest Date' },
+                { id: 'terminationDate', value: 'Termination Date' },
+                { id: 'hireDate', value: 'Hire Date' },
+                { id: 'birthDate', value: 'Birth Date' },
+                { id: 'performanceStartDate', value: 'Performance Start Date' },
+                { id: 'performanceEndDate', value: 'Performance End Date' }
             ]
         });
     }

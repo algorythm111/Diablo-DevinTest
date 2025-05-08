@@ -216,6 +216,51 @@
                                            class="form-control input-sm" placeholder="Value" required element-modifier="inputValModifier">
                                 </div>
                             </div>
+                            <div ng-switch-when="dateDiff">
+
+                                <div class="row">
+                                    <div class="col-md-6 form-group">
+                                        <label for="dateFieldA_{{$parent.$index}}_{{$index}}" class="form-label">Date Field A</label>
+                                        <select id="dateFieldA_{{$parent.$index}}_{{$index}}"
+                                                ng-model="row.dateFieldA"
+                                                ng-options="item.id as item.value for item in ctrl.options.dateFields"
+                                                class="form-control input-sm" required element-modifier="inputValModifier">
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6 form-group">
+                                        <label for="dateFieldB_{{$parent.$index}}_{{$index}}" class="form-label">Date Field B</label>
+                                        <select id="dateFieldB_{{$parent.$index}}_{{$index}}"
+                                                ng-model="row.dateFieldB"
+                                                ng-options="item.id as item.value for item in ctrl.options.dateFields"
+                                                class="form-control input-sm" required element-modifier="inputValModifier">
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-md-4 form-group">
+                                        <label for="operator_{{$parent.$index}}_{{$index}}" class="form-label">Operator</label>
+                                        <select id="operator_{{$parent.$index}}_{{$index}}" ng-model="row.operator"
+                                                class="form-control input-sm" required element-modifier="inputValModifier">
+                                            <option value="<">At Most</option>
+                                            <option value=">">At Least</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-4 form-group">
+                                        <label for="valueNumber_{{$parent.$index}}_{{$index}}" class="form-label">Value</label>
+                                        <input id="valueNumber_{{$parent.$index}}_{{$index}}" type="number" ng-model="row.valueNumber"
+                                               ng-keyup="$event.keyCode == 13 && ctrl.addCriteriaRow(qualification)" ng-min="0" ng-max="40000" integer
+                                               class="form-control input-sm" placeholder="Value" required element-modifier="inputValModifier">
+                                    </div>
+                                    <div class="col-md-4 form-group">
+                                        <label for="typeRange_{{$parent.$index}}_{{$index}}" class="form-label">Type</label>
+                                        <select id="typeRange_{{$parent.$index}}_{{$index}}" ng-model="row.typeRange"
+                                                ng-options="x.id as x.value for x in row.criteria.qttOptions"
+                                                class="form-control input-sm" required element-modifier="inputValModifier">
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                         <div class="col-md-1 form-group text-right" ng-if="qualification.criterias.length > 1">
                             <button ng-click="ctrl.removeCriteriaRow(qualification, $index)" class="btn btn-danger btn-lg top-buffer25">Delete</button>
