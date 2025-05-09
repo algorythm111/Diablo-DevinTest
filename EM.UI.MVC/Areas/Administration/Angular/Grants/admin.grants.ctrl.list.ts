@@ -532,6 +532,7 @@
         });
 
         filterOptionsObj.push({ id: "grantStatus", value: ["Active", "Inactive", "Pending", "Repriced"] });
+        filterOptionsObj.push({ id: "doNotExpense", value: ['Yes', 'No'] });
         filterOptionsObj.push({ id: "awardSuspensionType", value: ["None", "Termination", "Other"] });
         filterOptionsObj.push({ id: "specialInstructions", value: ["None", "Bypass", "No Reporting", "Special Process"] });
         filterOptionsObj.push({
@@ -624,6 +625,9 @@
             { field: 'exerciseExpirationDate', displayName: 'EXERCISE EXPIRATION DATE', visible: false, cellFilter: "companyDate", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
         ] as uiGrid.IColumnDef[];
 
+        if (me.localStorage.enablePeriodEndClose) {
+            me.columnDefs.push({ field: 'doNotExpense', displayName: 'DO NOT EXPENSE', visible: false, filter: { type: 'select' }, cellFilter: 'friendlyBoolFilter', filterCellFiltered: true });
+        }
         // When multi-currency is off, take out related columns.
         if (!grantService.isMultiCurrencyEnabled) {
             const columnDefs = me.columnDefs as uiGrid.IColumnDef[];
