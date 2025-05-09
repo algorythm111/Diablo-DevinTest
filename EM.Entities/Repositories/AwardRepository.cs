@@ -12280,6 +12280,7 @@ namespace EM.Entities.Repositories
         [Trace]
         private string CheckPostAdoptionExpenseAllocationPlanLevel(int companyId, int planId, AwardType awardType)
         {
+            var awardTrans = new AwardEnumTranslator();
             var predicate = PredicateBuilder.True<BS__EMS_STOCK_OPTION_PLAN>();
             predicate = predicate.And(x => x.BS__EMS_SECURITIES.COMPANYID == companyId);
             predicate = predicate.And(x => x.STOCKOPTIONPLANID == planId);
@@ -12289,8 +12290,9 @@ namespace EM.Entities.Repositories
                 PostAdoptionExpenseAllocationNonPerfAwards = x.EXPENSEALLOCATIONMETHOD ?? "S",
                 PostAdoptionExpenseAllocationPerfAwards = x.EXPENSEALLOCATIONMETHOD4PERF ?? "G",
             }).ToList();
-            
-            if (awardType == AwardType.PSS || awardType == AwardType.PSU || awardType == AwardType.CPSU)
+
+            var code = awardTrans.TranslateAwardType(awardType, "");
+            if (code.Contains("PSS") || code.Contains("PSU") || code.Contains("CPSU"))
             {
                 return proposedPlan?.FirstOrDefault()?.PostAdoptionExpenseAllocationPerfAwards;
             }
