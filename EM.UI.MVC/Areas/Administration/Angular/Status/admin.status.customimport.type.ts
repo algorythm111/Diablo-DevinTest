@@ -6,6 +6,7 @@ namespace admin.status {
         selectedMappingField?: settings.utilities.MappingField;
         updateWithNull: boolean;
         selectedEquityHolderAttributeMappingField?: settings.utilities.EquityHolderAttributeMappingField;
+        selectedEquityHolderAttributeAsOfDateMappingField?: settings.utilities.EquityHolderAttributeMappingField;
         selectedGrantAttributeMappingField?: settings.utilities.GrantAttributeMappingField;
     }
     export interface CImpLog {
