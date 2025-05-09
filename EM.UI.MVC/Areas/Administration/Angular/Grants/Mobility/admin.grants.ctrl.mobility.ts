@@ -71,6 +71,8 @@
                     <input class="ui-grid-filter-input ui-grid-input-45" ng-model="col.filters[0].term" placeholder="From" type="text" />
                     <input class="ui-grid-filter-input ui-grid-input-50" ng-model="col.filters[1].term" placeholder="To" type="text" />
                  </div>`;
+            const editDatePickerCellTemplate =  
+                `<form name="editDateForm"><date-picker-inline-edit input-id="editFromDate" date-model="MODEL_COL_FIELD"></date-picker-inline-edit></form>`;
             const editableCellTemplate = 
                `<div class="ui-grid-cell-contents ui-grid-cellnav" ng-mouseenter="hover = true" ng-mouseleave="hover = false" title="TOOLTIP"> {{ COL_FIELD CUSTOM_FILTERS }} 
                   <a class="btn btn-small" ng-mouseenter="hover" ng-style="hover ? { display: 'inline' } : { display: 'none' }">Edit</a>
@@ -82,15 +84,17 @@
                         cellTemplate: this.safeForReadOnly ? editableCellTemplate : 'ui-grid/uiGridCell',
                         displayName: 'Tax Group',
                         editableCellTemplate:
-                            `<input autocomplete="one-time-code" class="form-control"
-                                    id="editTaxGroup" maxlength="100" name="taxGroup"
-                                    ng-model="MODEL_COL_FIELD"
-                                    placeholder="Start typing..."
-                                    type="text"
-                                    typeahead-min-length="0"
-                                    typeahead-select-on-exact="true"
-                                    typeahead-wait-ms="250"
-                                    uib-typeahead="taxGroup.value as (taxGroup.value | sanitizeString) for taxGroup in ctrl.grantService.getTaxGroups($viewValue)"/>`,
+                            `<form name="editTaxGroupForm">
+                               <input autocomplete="one-time-code" class="form-control"
+                                      id="editTaxGroup" maxlength="100" name="taxGroup"
+                                      ng-model="MODEL_COL_FIELD"
+                                      placeholder="Start typing..."
+                                      type="text"
+                                      typeahead-min-length="0"
+                                      typeahead-select-on-exact="true"
+                                      typeahead-wait-ms="250"
+                                      uib-typeahead="taxGroup.value as (taxGroup.value | sanitizeString) for taxGroup in ctrl.grantService.getTaxGroups($viewValue)"/>
+                            </form>`,
                         enableCellEdit: this.safeForReadOnly,
                         field: 'taxGroup.value',
                         minWidth: 150,
@@ -110,7 +114,7 @@
                         cellClass: 'grid-align-center',
                         displayName: 'Manual Mobility',
                         editableCellTemplate:
-                            `<input type="number" id="editManualMobility" max="99.99" min="0.01" step="0.01" ng-model="MODEL_COL_FIELD" />`,
+                            `<form name="editMobilityForm"><input type="number" id="editManualMobility" max="99.99" min="0.01" step="0.01" ng-model="MODEL_COL_FIELD" /></form>`,
                         enableCellEdit: this.safeForReadOnly,
                         field: 'manualMobilityPercentage',
                         minWidth: 150,
@@ -118,10 +122,11 @@
                         type: 'number'
                     },
                     {
+                        cellClass: 'grid-align-center',
+                        cellFilter: 'date:"MM/dd/yyyy"',
                         cellTemplate: this.safeForReadOnly ? editableCellTemplate : 'ui-grid/uiGridCell',
                         displayName: 'From Date',
-                        editableCellTemplate:
-                            `<date-picker-inline-edit input-id="editFromDate" date-model="MODEL_COL_FIELD"></date-picker-inline-edit>`,
+                        editableCellTemplate: editDatePickerCellTemplate,
                         enableCellEdit: this.safeForReadOnly,
                         field: 'fromDate',
                         filterHeaderTemplate: dateHeaderTemplate,
@@ -131,10 +136,11 @@
                         type: 'date'
                     },
                     {
+                        cellClass: 'grid-align-center',
+                        cellFilter: 'date:"MM/dd/yyyy"',
                         cellTemplate: this.safeForReadOnly ? editableCellTemplate : 'ui-grid/uiGridCell',
                         displayName: 'To Date',
-                        editableCellTemplate:
-                            `<date-picker-inline-edit input-id="editFromDate" date-model="MODEL_COL_FIELD"></date-picker-inline-edit>`,
+                        editableCellTemplate: editDatePickerCellTemplate,
                         enableCellEdit: this.safeForReadOnly,
                         field: 'toDate',
                         filterHeaderTemplate: dateHeaderTemplate,
