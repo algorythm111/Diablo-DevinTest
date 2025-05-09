@@ -902,6 +902,7 @@
     <Compile Include="ToDTO\Plans\ToStockIncentivePlanDTOProfile.cs" />
     <Compile Include="ToDTO\Plans\ToTaxElectionTextDTOProfile.cs" />
     <Compile Include="ToDTO\Plans\ToTerminationConfigurationDTOProfile.cs" />
+    <Compile Include="ToDTO\PourOver\ToPourOverActivityType.cs" />
     <Compile Include="ToDTO\Preclearance\ToPreclearanceRequestDTO.cs" />
     <Compile Include="ToDTO\ReportRestriction\ToReportRestrictionCategoryDTOProfile.cs" />
     <Compile Include="ToDTO\ReportRestriction\ToReportRestrictonEntitiesDTOProfile.cs" />

@@ -74,6 +74,8 @@ using EM.Entities.PartnerIntegration;
 using EM.Entities.PartnerIntegration.Configurations;
 using EM.Entities.Plans;
 using EM.Entities.Plans.Configurations;
+using EM.Entities.PourOver;
+using EM.Entities.PourOver.Configuration;
 using EM.Entities.Preclearance;
 using EM.Entities.Preclearance.Configurations;
 using EM.Entities.ReportRestriction;
@@ -976,6 +978,11 @@ namespace EM.Entities
 
         #endregion
 
+        #region Plan Pour Over
+        public DbSet<EMS_PLAN_POUR_OVER_ACTIVITY_TYPE> EMS_PLAN_POUR_OVER_ACTIVITY_TYPE { get; set; }
+        public DbSet<EMS_PLAN_POUR_OVER> EMS_PLAN_POUR_OVER { get; set; }
+        #endregion
+
         #region Continous Import
         public DbSet<CONTIMP_FILE> CONTIMP_FILES { get; set; }
         public DbSet<CONTIMP_FILE_STATUS> CONTIMP_FILE_STATUSES { get; set; }
@@ -1876,6 +1883,11 @@ namespace EM.Entities
 
             modelBuilder.Configurations.Add(new LOCKDOWN_MASTER_Configuration());
             modelBuilder.Configurations.Add(new PEC_MASTER_Configuration());
+
+            #region Plan Pour Over
+            modelBuilder.Configurations.Add(new EmsPlanPourOverActivityTypeConfiguration());
+            modelBuilder.Configurations.Add(new EmsPlanPourOverConfiguration());
+            #endregion
         }
 
         [Trace]

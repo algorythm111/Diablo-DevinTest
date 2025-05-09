@@ -510,6 +510,8 @@
     <Compile Include="Interfaces\Persistence\IFairValueOverrideRepository.cs" />
     <Compile Include="Interfaces\Persistence\IServicePeriodOverrideRepository.cs" />
     <Compile Include="Interfaces\Persistence\ITerminationRepository.cs" />
+    <Compile Include="Interfaces\PourOver\IPourOverRepository.cs" />
+    <Compile Include="Interfaces\PourOver\IPourOverService.cs" />
     <Compile Include="Interfaces\Results\ISaveResultGeneric.cs" />
     <Compile Include="Interfaces\Services\ICompanyPlanRuleService.cs" />
     <Compile Include="Interfaces\Validation\ICompanyRuleValidationRepository.cs" />
@@ -546,6 +548,8 @@
     <Compile Include="Logi\LogiRoleReportResult.cs" />
     <Compile Include="Logi\LogiGroupResult.cs" />
     <Compile Include="Logi\LogiGroupDbOperation.cs" />
+    <Compile Include="PourOver\PourOverActivityTypeResult.cs" />
+    <Compile Include="PourOver\PourOverToCreate.cs" />
     <Compile Include="ReportRestriction\ReportRestrictionCategoriesToUpdate.cs" />
     <Compile Include="ReportRestriction\ReportRestrictionCategory.cs" />
     <Compile Include="ReportRestriction\ReportRestrictionResult.cs" />
@@ -567,6 +571,7 @@
     <Compile Include="Services\Logi\LogiReportService.cs" />
     <Compile Include="Services\Logi\LogiGroupService.cs" />
     <Compile Include="Services\GrantAttributeService.cs" />
+    <Compile Include="Services\PourOver\PourOverService.cs" />
     <Compile Include="Services\TransactionAttributeService.cs" />
     <Compile Include="Termination\ProrationSettings.cs" />
     <Compile Include="Termination\Qualification.cs" />

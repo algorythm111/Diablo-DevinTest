@@ -28,6 +28,7 @@ using EM.BusinessLogic.FileManager.Base;
 using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Logi;
 using EM.BusinessLogic.Interfaces.Persistence;
+using EM.BusinessLogic.Interfaces.PourOver;
 using EM.BusinessLogic.Interfaces.Services;
 using EM.BusinessLogic.Interfaces.Translators;
 using EM.BusinessLogic.Interfaces.Validation;
@@ -35,6 +36,7 @@ using EM.BusinessLogic.Merge;
 using EM.BusinessLogic.Services;
 using EM.BusinessLogic.Services.Interfaces;
 using EM.BusinessLogic.Services.Logi;
+using EM.BusinessLogic.Services.PourOver;
 using EM.DTO.GlobalCacheContracts;
 using EM.Entities;
 using EM.Entities.BackgroundJobs;
@@ -636,6 +638,10 @@ namespace EM.Services
             collection.AddScoped<ILogiComposerAPIGroupService, LogiApiGroupService>();
             #endregion
 
+            #region Pour Over
+            collection.AddScoped<IPourOverRepository, PourOverRepository>();
+            collection.AddScoped<IPourOverService, PourOverService>();
+            #endregion
             var serviceProvider = collection.BuildServiceProvider(true);
             _logger.Information("IoC registration complete");
 
