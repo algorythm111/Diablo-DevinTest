@@ -98,6 +98,8 @@
         hostCountryAsOf: Date;
         is10b51: boolean;
         is10b51AsOf: Date;
+        isMobileTaxGroup: boolean;
+        isMobileTaxGroupAsOf: Date;
     }
 
     export interface EquityHolderCompanyInfo {

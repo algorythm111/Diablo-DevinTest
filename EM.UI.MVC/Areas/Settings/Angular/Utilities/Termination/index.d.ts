@@ -61,6 +61,8 @@ interface ProrationDenominator extends ProrationNumerator {
 }
 
 interface ProrationSettings {
+    roundingRule: settings.plans.RoundingRule;
+    roundingBase: number;
     creditForPartialMonths: boolean;
     creditForMonthOfServiceDay?: number;
     constantProrationOf?: number;

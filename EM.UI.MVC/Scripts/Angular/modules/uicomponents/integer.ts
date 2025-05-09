@@ -43,13 +43,13 @@
                     }
 
                     // Remove periods and 'e' characters
-                    const filteredViewValue = String(viewValue).replace(/\./g, '').replace(/e/g, '');
+                    const filteredViewValue = Number(String(viewValue).replace(/\./g, '').replace(/e/g, ''));
 
                     // update the input field
                     ctrl.$setViewValue(filteredViewValue);
                     ctrl.$render();
 
-                    if (INTEGER_REGEXP.test(filteredViewValue)) {
+                    if (INTEGER_REGEXP.test(filteredViewValue.toString(10))) {
                         // It's a valid integer, so update the model
                         return filteredViewValue;
                     } else {

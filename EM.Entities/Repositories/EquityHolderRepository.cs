@@ -1309,6 +1309,40 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
+        public DateSensitiveStrongPrimitive<bool> GetLatestAsOfMobileTaxGroup(int equityHolderId, int companyId, DateTime asOfDate)
+        {
+            var entity = context.EMS_EQUITYHOLDER_DATA
+                .Where(x =>
+                    x.EMS_EQUITYHOLDER.EQUITYHOLDERID == equityHolderId &&
+                    x.EMS_EQUITYHOLDER.COMPANYID == companyId &&
+                    x.ASOFDATE <= asOfDate)
+                .OrderByDescending(x => x.ASOFDATE)
+                .Select(x => new
+                {
+                    Identifier = x.FLAGTAXMOBILITYGROUP ?? "N",
+                    AsOfDate = x.ASOFDATE
+                })
+                .FirstOrDefault();
+
+            if (entity == null)
+            {
+                return new DateSensitiveStrongPrimitive<bool>()
+                {
+                    AsOfDate = asOfDate,
+                    Value = false,
+                    Identifier = "N"
+                };
+            }
+
+            return new DateSensitiveStrongPrimitive<bool>
+            {
+                Identifier = entity.Identifier,
+                AsOfDate = entity.AsOfDate,
+                Value = "Y".Equals(entity.Identifier, StringComparison.OrdinalIgnoreCase)
+            };
+        }
+
+        [Trace]
         public List<DateSensitivePrimitive> GetNamedExecutiveHistory(int equityHolderId, int companyId)
         {
             var entities = context.EMS_EQUITYHOLDER_DATA.Where(x => x.EQUITYHOLDERID == equityHolderId && x.EMS_EQUITYHOLDER.COMPANYID == companyId).Select(x => new
@@ -1589,7 +1623,7 @@ namespace EM.Entities.Repositories
                 context.EMS_EQUITYHOLDER_TAX_ENTITIES.Where(x => x.EQUITYHOLDERID == equityHolderId && x.EMS_EQUITYHOLDER.COMPANYID == companyId).Select(x => new
                 {
                     Identifier = x.EMS_TAX_ENTITY.TAXENTITYCODE,
-                    Value = x.EMS_TAX_ENTITY.TAXENTITYDESCRIPTION,
+                    Value = x.EMS_TAX_ENTITY.TAXENTITYDESCRIPTION != null ? x.EMS_TAX_ENTITY.TAXENTITYDESCRIPTION : x.EMS_TAX_ENTITY.TAXENTITYCODE,
                     AsOfDate = x.ASOFDATE
                 });
 
@@ -3899,6 +3933,7 @@ namespace EM.Entities.Repositories
                 priorEntity.LASTMODUSERID = userId;
                 priorEntity.LASTMODDATETIME = DateTime.Now;
                 priorEntity.FLAG10B51 = "N";
+                priorEntity.FLAGTAXMOBILITYGROUP = "N";
             }
             foreach (var asOfDate in asOfDates)
             {
@@ -3936,6 +3971,7 @@ namespace EM.Entities.Repositories
                     existingEntity.EXPATRIATETAXSTATUSLOOKUPID = priorEntity.EXPATRIATETAXSTATUSLOOKUPID;
                     existingEntity.EXERCISETAXTREATMENTLOOKUPID = priorEntity.EXERCISETAXTREATMENTLOOKUPID;
                     existingEntity.FLAG10B51 = priorEntity.FLAG10B51;
+                    existingEntity.FLAGTAXMOBILITYGROUP = priorEntity.FLAGTAXMOBILITYGROUP;
                     context.EMS_EQUITYHOLDER_DATA.Add(existingEntity);
                 }
 
@@ -4122,6 +4158,11 @@ namespace EM.Entities.Repositories
                 {
                     UpdateBoolColumnForEquityholder(equityHolder.EquityHolderInfo.Is10b51, hasRollfwd, ref existingEntity, ref rollForward, nameof(EMS_EQUITYHOLDER_DATA.FLAG10B51), userId);
                 }
+                hasRollfwd = rollForward.FLAGTAXMOBILITYGROUP != null && rollForward.FLAGTAXMOBILITYGROUP != "X";
+                if (equityHolder.EquityHolderInfo.IsMobileTaxGroupAsOf.Date == comparisonDate || hasRollfwd)
+                {
+                    UpdateBoolColumnForEquityholder(equityHolder.EquityHolderInfo.IsMobileTaxGroup, hasRollfwd, ref existingEntity, ref rollForward, nameof(EMS_EQUITYHOLDER_DATA.FLAGTAXMOBILITYGROUP), userId);
+                }
 
                 //existingEntity.ANNUALSALARY = equityHolder.EquityHolderInfo.AnnualSalaryAsOf.Date == comparisonDate ? equityHolder.EquityHolderInfo.AnnualSalary : priorEntity.ANNUALSALARY;
                 //existingEntity.SECTION16INSIDER = equityHolder.EquityHolderCompanyInfo.IsSection16InsiderAsOf.Date == comparisonDate ? equityHolder.EquityHolderCompanyInfo.IsSection16Insider ? "Y" : "N" : priorEntity.SECTION16INSIDER;
@@ -4229,7 +4270,9 @@ namespace EM.Entities.Repositories
                     && currentEntity.HOSTCOUNTRYLOOKUPID == priorEntity.HOSTCOUNTRYLOOKUPID
                     && currentEntity.ANNUALSALARY == priorEntity.ANNUALSALARY
                     && currentEntity.SECTION16INSIDER == priorEntity.SECTION16INSIDER
-                    && currentEntity.FLAG10B51 == priorEntity.FLAG10B51)
+                    && currentEntity.FLAG10B51 == priorEntity.FLAG10B51
+                    && currentEntity.FLAGTAXMOBILITYGROUP == priorEntity.FLAGTAXMOBILITYGROUP
+                    )
                 {
                     if (currentEntity.ASOFDATE == hireCompareDate && protectHireDate)
                     {
@@ -4261,7 +4304,9 @@ namespace EM.Entities.Repositories
                     && currentEntity.ANNUALSALARY == 0 && priorEntity.ANNUALSALARY == 0
                     && currentEntity.SECTION16INSIDER == "N" && priorEntity.SECTION16INSIDER == "N"
                     && currentEntity.STATUSCODE == priorEntity.STATUSCODE
-                    && currentEntity.FLAG10B51 == "N" && priorEntity.FLAG10B51 == "N")
+                    && currentEntity.FLAG10B51 == "N" && priorEntity.FLAG10B51 == "N"
+                     && currentEntity.FLAGTAXMOBILITYGROUP == "N" && priorEntity.FLAGTAXMOBILITYGROUP == "N"
+                    )
                 {
                     if (currentEntity.ASOFDATE == hireCompareDate && protectHireDate)
                     {
@@ -4283,6 +4328,7 @@ namespace EM.Entities.Repositories
                         if (currentEntity.ANNUALSALARY == 0) currentEntity.ANNUALSALARY = priorEntity.ANNUALSALARY;
                         if (currentEntity.SECTION16INSIDER == "N") currentEntity.SECTION16INSIDER = priorEntity.SECTION16INSIDER;
                         if (currentEntity.FLAG10B51 == "N") currentEntity.FLAG10B51 = priorEntity.FLAG10B51;
+                        if (currentEntity.FLAGTAXMOBILITYGROUP == "N") currentEntity.FLAGTAXMOBILITYGROUP = priorEntity.FLAGTAXMOBILITYGROUP;
                         continue;
                     }
                     context.EMS_EQUITYHOLDER_DATA.Remove(currentEntity);
@@ -5361,6 +5407,7 @@ namespace EM.Entities.Repositories
                 case "equityHolderInfo.homeCountry": return "HomeCountry";
                 case "equityHolderInfo.hostCountry": return "HostCountry";
                 case "equityHolderInfo.is10b51": return "Is10b51";
+                case "equityHolderInfo.isMobileTaxGroup": return "IsMobileTaxGroup";
                 case "equityHolderCompanyInfo.relationship": return "RelationshipToCompanyCode";
                 case "equityHolderCompanyInfo.status": return "StatusCode";
                 case "equityHolderCompanyInfo.title": return "Title";
@@ -5397,6 +5444,10 @@ namespace EM.Entities.Repositories
             var comparisonDate = asOfDate.Date;
 
             var baseEntities = context.EMS_EQUITYHOLDERS.AsExpandable().Where(predicate);
+
+            var companyId = context.EMS_EQUITYHOLDERS.AsExpandable().Where(predicate).FirstOrDefault().COMPANYID;
+            var isTaxRateDriverEnabled = _featureRepo.IsFeatureEnabled(FeatureCode.EnableTaxRateDriver, (decimal)companyId).Enabled;
+
 
             //must use cross joins to figure out max AsOfDate, as Oracle11g does not support APPLY
             var entities = (from e in baseEntities // base table
@@ -5457,7 +5508,7 @@ namespace EM.Entities.Repositories
                                 Salary = OracleFunctions.F_EMS_EQH_LAST_VAL(e.EQUITYHOLDERID, comparisonDate, "ANNUALSALARY"),
                                 StatusCode = OracleFunctions.F_EMS_EQH_LAST_VAL(e.EQUITYHOLDERID, comparisonDate, "STATUSCODE"),
                                 Is10b51 = OracleFunctions.F_EMS_EQH_LAST_VAL(e.EQUITYHOLDERID, comparisonDate, nameof(EMS_EQUITYHOLDER_DATA.FLAG10B51)),
-
+                                IsMobileTaxGroup = OracleFunctions.F_EMS_EQH_LAST_VAL(e.EQUITYHOLDERID, comparisonDate, nameof(EMS_EQUITYHOLDER_DATA.FLAGTAXMOBILITYGROUP)),
                                 // "A" is a magic string meaning hired. They can be term'd then rehired, so we want the oldest "hired" date after any terms (if any)
                                 HireDate = OracleFunctions.F_EMS_EQH_MOST_RECENT_STAT_CHG(e.EQUITYHOLDERID, "A", comparisonDate),
                                 // "T" is a magic string meaning terminated. We need to know the most recent time when this happened.
@@ -5500,11 +5551,29 @@ namespace EM.Entities.Repositories
                                         x.LOOKUPCATEGORYID == (int)LookupCategory.SubsidiaryCode).Max(x => x.BS__LOOKUP_VALUE.VALUE),
                                 SubsidiaryAsOf = context.EMS_EQUITYHOLDER_LOOKUP_CATEG.Where(x => x.EQUITYHOLDERID == e.EQUITYHOLDERID && x.LOOKUPCATEGORYID == (int)LookupCategory.SubsidiaryCode && x.ASOFDATE <= comparisonDate).Max(x => (DateTime?)x.ASOFDATE),
 
-                                TaxEntityID = context.EMS_EQUITYHOLDER_TAX_ENTITIES.Where(x => x.ASOFDATE == context.EMS_EQUITYHOLDER_TAX_ENTITIES.Where(y => y.EQUITYHOLDERID == x.EQUITYHOLDERID && y.ASOFDATE <= comparisonDate).Max(y => y.ASOFDATE) &&
-                                        x.EQUITYHOLDERID == e.EQUITYHOLDERID).Max(x => x.TAXENTITYID),
-                                TaxEntityIDAsOf = context.EMS_EQUITYHOLDER_TAX_ENTITIES.Where(x => x.EQUITYHOLDERID == e.EQUITYHOLDERID && x.ASOFDATE <= comparisonDate).Max(x => (DateTime?)x.ASOFDATE),
-
-
+                                TaxEntityID = context.EMS_EQUITYHOLDER_TAX_ENTITIES
+                                                .Where(x => x.ASOFDATE == context.EMS_EQUITYHOLDER_TAX_ENTITIES
+                                                .Where(y => y.EQUITYHOLDERID == x.EQUITYHOLDERID && (y.ASOFDATE <= comparisonDate))
+                                                .Max(y => y.ASOFDATE) && x.EQUITYHOLDERID == e.EQUITYHOLDERID)
+                                                .Max(x => x.TAXENTITYID) ?? (isTaxRateDriverEnabled ? context.EMS_EQUITYHOLDER_TAX_ENTITIES
+                                                .Where(x => x.EQUITYHOLDERID == e.EQUITYHOLDERID)
+                                                .OrderBy(x => Math.Abs(DbFunctions.DiffDays(x.ASOFDATE, comparisonDate).Value)) // Order by closest ASOFDATE
+                                                .ThenByDescending(x => x.ASOFDATE <= comparisonDate)
+                                                .Select(x => x.TAXENTITYID)
+                                                .FirstOrDefault() : 0),
+                                                                     
+                                TaxEntityIDAsOf = isTaxRateDriverEnabled ? (context.EMS_EQUITYHOLDER_TAX_ENTITIES
+                                                                            .Where(x => x.EQUITYHOLDERID == e.EQUITYHOLDERID && (x.ASOFDATE <= comparisonDate))
+                                                                            .Max(x => (DateTime?)x.ASOFDATE) ?? 
+                                                                            context.EMS_EQUITYHOLDER_TAX_ENTITIES
+                                                                            .Where(x => x.EQUITYHOLDERID == e.EQUITYHOLDERID)
+                                                                            .OrderBy(x => Math.Abs(DbFunctions.DiffDays(x.ASOFDATE, comparisonDate).Value)) // Order by closest ASOFDATE
+                                                                            .ThenByDescending(x => x.ASOFDATE <= comparisonDate)
+                                                                            .Select(x => x.ASOFDATE)
+                                                                            .FirstOrDefault() )
+                                                                         : context.EMS_EQUITYHOLDER_TAX_ENTITIES
+                                                                            .Where(x => x.EQUITYHOLDERID == e.EQUITYHOLDERID && (x.ASOFDATE <= comparisonDate))
+                                                                            .Max(x => (DateTime?)x.ASOFDATE),
 
                                 // 20 is a magic number for experience group
                                 ExperienceGroup = context.EMS_EQUITYHOLDER_LOOKUP_CATEG.Where(x =>
@@ -5637,11 +5706,19 @@ namespace EM.Entities.Repositories
                 }
                 eqh.EquityHolderInfo.CompensationSource = entity.CompensationSource ?? "--None--";
                 eqh.EquityHolderInfo.Is10b51 = entity.Is10b51 == "Y";
+               
                 var lastIs10b51 = GetLatestAsOf10b51(eqh.Id, eqh.CompanyId, DateTime.Now);
                 if (lastIs10b51 != null)
                 {
                     eqh.EquityHolderInfo.Is10b51AsOf = lastIs10b51.AsOfDate;
                 }
+                eqh.EquityHolderInfo.IsMobileTaxGroup = entity.IsMobileTaxGroup == "Y";
+                var lastIsMobileTaxGroup = GetLatestAsOfMobileTaxGroup(eqh.Id, eqh.CompanyId, DateTime.Now);
+                if (lastIsMobileTaxGroup != null)
+                {
+                    eqh.EquityHolderInfo.IsMobileTaxGroupAsOf = lastIsMobileTaxGroup.AsOfDate;
+                }
+
                 var compensationSource = GetCompensationSourcesHistory(eqh.Id, eqh.CompanyId).LastOrDefault();
                 if (compensationSource != null)
                 {
@@ -6369,7 +6446,7 @@ namespace EM.Entities.Repositories
             var raw = context.EMS_TAX_ENTITIES.Where(x => x.COMPANYID == companyId).Select(x => new
             {
                 Id = (int)x.TAXENTITYID,
-                Description = x.TAXENTITYDESCRIPTION
+                Description = x.TAXENTITYDESCRIPTION != null ? x.TAXENTITYDESCRIPTION : x.TAXENTITYCODE
             }).ToDictionary(x => x.Id, x => x.Description);
 
             return raw;
@@ -6779,6 +6856,8 @@ namespace EM.Entities.Repositories
                 eqh.EquityHolderInfo.HostCountryAsOf = comparisonDate;
                 eqh.EquityHolderInfo.Is10b51 = entity.Is10b51 == "Y";
                 eqh.EquityHolderInfo.Is10b51AsOf = comparisonDate;
+                eqh.EquityHolderInfo.IsMobileTaxGroup = entity.IsMobileTaxGroup == "Y";
+                eqh.EquityHolderInfo.IsMobileTaxGroupAsOf = comparisonDate;
                 eqh.ProhibitEsppLongShares = (entity.ProhibitEsppLongShares ?? "N") == "Y";
                 eqh.ProhibitOptionLongShares = (entity.ProhibitOptionLongShares ?? "N") == "Y";
                 eqh.ProhibitRsLongShares = (entity.ProhibitRsLongShares ?? "N") == "Y";
@@ -7775,6 +7854,17 @@ namespace EM.Entities.Repositories
                 filterGraph.Filters.Add(new ReportFilter
                 {
                     FilterName = "IS10b51",
+                    FilterType = FilterType.Text,
+                    ReportFilterItems = new List<ReportFilterItem> { new ReportFilterItem { Value = searchItem } }
+                });
+            }
+            if (filters.ContainsKey("equityHolderInfo.isMobileTaxGroup") && filters["equityHolderInfo.isMobileTaxGroup"].Count == 1)
+            {
+                var searchItem = filters["equityHolderInfo.isMobileTaxGroup"].FirstOrDefault();
+                searchItem = searchItem == "Yes" ? "Y" : "N";
+                filterGraph.Filters.Add(new ReportFilter
+                {
+                    FilterName = "IsMobileTaxGroup",
                     FilterType = FilterType.Text,
                     ReportFilterItems = new List<ReportFilterItem> { new ReportFilterItem { Value = searchItem } }
                 });

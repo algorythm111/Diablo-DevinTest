@@ -32,6 +32,7 @@ namespace EM.Entities.Plans
             EMS_DIV_EQUIV_PAYMENT = new HashSet<EMS_DIV_EQUIV_PAYMENT>();
             EMS_PLAN_DIV_EQUIV = new HashSet<EMS_PLAN_DIV_EQUIV>();
             EMS_RS_SHARE_DISTRIBUTIONS = new HashSet<EMS_RS_SHARE_DISTRIBUTION>();
+            EMS_PLAN_RS_SHARE_TAX_ITEMS = new HashSet<EMS_PLAN_RS_SHARE_TAX_ITEMS>();
         }
 
         [Key]
@@ -230,6 +231,9 @@ namespace EM.Entities.Plans
         public int? CANCELLATIONEXPENSETREATMENT { get; set; }
 
         public virtual ICollection<EMS_RS_SHARE_DISTRIBUTION> EMS_RS_SHARE_DISTRIBUTIONS { get; set; }
+
+        public virtual ICollection<EMS_PLAN_RS_SHARE_TAX_ITEMS> EMS_PLAN_RS_SHARE_TAX_ITEMS { get; set; }
+
         public virtual ICollection<BS__EMS_OPTION_GRANT> BS__EMS_OPTION_GRANT { get; set; }
 
         public virtual ICollection<BS__EMS_OPTION_GRANT_NEXT_NUM> BS__EMS_OPTION_GRANT_NEXT_NUM { get; set; }

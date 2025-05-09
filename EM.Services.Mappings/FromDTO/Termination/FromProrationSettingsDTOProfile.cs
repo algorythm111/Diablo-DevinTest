@@ -1,6 +1,8 @@
 ﻿using AutoMapper;
+using EM.BusinessLogic.Plans.Enums;
 using EM.BusinessLogic.Termination;
 using EM.DTO.Termination;
+using EM.Utilities.Extensions;
 
 namespace EM.Services.Mappings.FromDTO.Termination
 {
@@ -9,6 +11,7 @@ namespace EM.Services.Mappings.FromDTO.Termination
         protected override void Configure()
         {
             Mapper.CreateMap<ProrationSettingsDTO, ProrationSettings>()
+                .ForMember(dest => dest.RoundingRule, opt => opt.MapFrom(src => src.RoundingRule.GetValueFromDescription<RoundingRule>()))
                 .ForMember(dest => dest.NumeratorStartDate, opt => opt.MapFrom(src => src.Numerator.StartDate))
                 .ForMember(dest => dest.NumeratorStartDateType, opt => opt.MapFrom(src => src.Numerator.StartDateType))
                 .ForMember(dest => dest.NumeratorEndDateType, opt => opt.MapFrom(src => src.Numerator.EndDateType))

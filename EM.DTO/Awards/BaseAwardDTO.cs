@@ -90,6 +90,8 @@ namespace EM.DTO.Awards
         public bool UseCustomExpensingDate { get; set; }
         public List<CustomExpensingDateDTO> CustomExpensingDates { get; set; }
         public bool DoNotExpense { get; set; }
+        public string ExpenseAllocation { get; set; }
+        public string StraightLineExpensingMethod { get; set; }
 
         public BaseAwardDTO()
         {

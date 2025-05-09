@@ -63,6 +63,8 @@ namespace EM.DTO
         HomeCountryAsOfDate,
         Is10b51,
         Is10b51AsOfDate,
+        IsMobileTaxGroup,
+        IsMobileTaxGroupAsOfDate,
         ExpatriateTaxStatus,
         ExpatriateTaxStatusAsOfDate,
         HostCountry,

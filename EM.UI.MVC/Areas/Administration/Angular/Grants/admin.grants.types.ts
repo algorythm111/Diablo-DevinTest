@@ -298,6 +298,8 @@
         cancellationExpenseTreatment?: CancellationExpenseTreatment;
         customExpensingDateFlag: string;
         customExpensingDates: Array<any>;
+        expenseAllocation: string;
+        straightLineExpensingMethod: string;
     }
 
     export interface GrantOverrideExtention {
