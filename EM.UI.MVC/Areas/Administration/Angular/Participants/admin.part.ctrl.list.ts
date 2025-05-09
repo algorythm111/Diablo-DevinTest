@@ -114,7 +114,7 @@
             { field: "payrollSiteId", displayName: "PAYROLL SITE ID", visible: false },
             { field: "payrollLocation", displayName: "PAYROLL LOCATION", visible: false },
             { field: "equityHolderInfo.is10b51", displayName: "10b5-1 ", visible: false, filter: { type: 'select' }, cellFilter: 'friendlyBoolFilter', filterCellFiltered: true, maskColumns: 'g_Employment' },
-            { field: "equityHolderInfo.isMobileTaxGroup", displayName: "MobileTaxGroup ", visible: false, filter: { type: 'select' }, cellFilter: 'friendlyBoolFilter', filterCellFiltered: true, maskColumns: 'g_Employment' },
+          // to do  { field: "equityHolderInfo.isMobileTaxGroup", displayName: "Mobility Tax Group ", visible: false, filter: { type: 'select' }, cellFilter: 'friendlyBoolFilter', filterCellFiltered: true, maskColumns: 'g_Employment' },
             { field: "preClearanceRequired", displayName: "PRECLEARANCE", visible: false, filter: { type: 'select' }, cellFilter: 'friendlyBoolFilter', filterCellFiltered: true }
         ];
 
