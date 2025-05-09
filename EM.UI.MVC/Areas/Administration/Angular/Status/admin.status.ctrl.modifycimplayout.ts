@@ -75,16 +75,13 @@ namespace admin.status {
 
                 const grantAttributesPromise = this.getGrantAttributes()
                 const equityHolderAttributesPromise = this.getEquityHolderAttributes();
-                const equityHolderAttributesAsOfDatePromise = this.getEquityHolderAttributes();
+                
                 const mappingFieldsPromise = this.getMappingFields(this.fileTypeId);
                 const customImportLayoutPromise = this.getCustomImportLayoutById(this.cImpLayoutId);
-                const [equityHolderAttributesAsOfDateResult, grantAttributesResult, equityHolderAttributesResult, mappingFieldsResult, customImportLayoutResult] = await Promise.all([equityHolderAttributesAsOfDatePromise, grantAttributesPromise, equityHolderAttributesPromise, mappingFieldsPromise, customImportLayoutPromise]);
+                const [grantAttributesResult, equityHolderAttributesResult, mappingFieldsResult, customImportLayoutResult] = await Promise.all([grantAttributesPromise, equityHolderAttributesPromise, mappingFieldsPromise, customImportLayoutPromise]);
                 if (equityHolderAttributesResult && equityHolderAttributesResult.data) {
                     this.equityHolderAttributeMappingField = equityHolderAttributesResult.data;
-                }
-                if (equityHolderAttributesAsOfDateResult && equityHolderAttributesAsOfDateResult.data) {
-
-                    this.equityHolderAttributeAsOfDateMappingField = equityHolderAttributesAsOfDateResult.data.filter(attr => !attr.disable && attr.isTracked).sort((a, b) => a.name.localeCompare(b.name));
+                    this.equityHolderAttributeAsOfDateMappingField = equityHolderAttributesResult.data.filter(attr => !attr.disable && attr.isTracked).sort((a, b) => a.name.localeCompare(b.name));
                 }
                 if (grantAttributesResult && grantAttributesResult.data) {
 

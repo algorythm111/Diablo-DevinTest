@@ -360,6 +360,12 @@
                         this.$scope.customImportMappingForm[asOfDate.formKey].$setValidity('missingAttribute', true);
                     }
                 }
+            }            
+            if (asOfDateIdSet.size !== asOfDateAttributes.length) {
+                errorMessages.push('Participant Attribute As of Date fields must be unique.');
+            }
+            if (trackedAttrIdSet.size !== trackedEquityAttributes.length) {
+                errorMessages.push('Participant Attribute fields must be unique.');
             }
             if (!isValid || !this.$scope.customImportMappingForm.$valid) {
                 errorMessages.push('There are fields missing or invalid required for save. See the field(s) indicated below.');
@@ -392,14 +398,6 @@
             var equityHolderAttributeSet = new Set(equityHolderAttributes.map(x => x.selectedEquityHolderAttributeMappingField.id));
             if (equityHolderAttributeSet.size !== equityHolderAttributes.length) {
                 errorMessages.push('Participant Attribute fields must be unique');
-            }
-            // Validate EquityHolderAttributeAsofDate
-            const equityHolderAttributesAsOfDate = this.tableRows.filter(
-                x => x.selectedEquityHolderAttributeAsOfDateMappingField && x.selectedEquityHolderAttributeAsOfDateMappingField.isTracked
-            );
-            var equityHolderAttributeAsOfDateSet = new Set(equityHolderAttributesAsOfDate.map(x => x.selectedEquityHolderAttributeAsOfDateMappingField.id));
-            if (equityHolderAttributeAsOfDateSet.size !== equityHolderAttributesAsOfDate.length) {
-                errorMessages.push('Participant Attribute As of Date fields must be unique');
             }
             // Validate GrantAttribute  
             const grantAttributes = this.tableRows.filter(x => x.selectedGrantAttributeMappingField);
