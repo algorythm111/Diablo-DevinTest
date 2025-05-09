@@ -1,16 +1,191 @@
 ﻿(() => {
+
+    const tempData: MobilityTaxItem[] = [
+        { fromDate: new Date(2020, 0, 1), manualMobilityPercentage: 33.33, taxGroup: {id: 2, value: 'Tax Group 2', description: '' }, toDate: new Date(2022, 0, 1) },
+        { fromDate: new Date(2023, 0, 1), manualMobilityPercentage: 66.44, taxGroup: {id: 3, value: 'Tax Group 3', description: '' }, toDate: new Date(2024, 0, 1) }
+    ];
+    
+    const checkEnd = (term: any, value: any, _: any, __: any): boolean => {
+        term = term.replace(/\\/g, "");
+        const now = moment(value);
+        if (!value) { return false; }
+        return !(term && moment(term).isBefore(now, "day"));
+    };
+
+    const checkStart = (term: any, value: any, _: any, __: any): boolean => {
+        term = term.replace(/\\/g, "");
+        const now = moment(value);
+        if (!value) { return false; }
+        return !(term && moment(term).isAfter(now, "day"));
+    };
     
     class GrantsMobilityController implements ng.IController {
         static $inject: string[] = [
-            'GrantService'
+            'grantService',
+            '$localStorage'
         ];
         
-        public readonly controllerName: string = 'adminGrantsMobilityController';
+        public mobilityTaxationForm: MobilityTaxationForm;
+        public readonly gridOptions: uic.UiGridOptions;
+        public mobilitySetting: MobilitySetting;
+        public newTaxItem: MobilityTaxItem = {};
+        public selectedTaxItems: MobilityTaxItem[] = [];
         
-        constructor(private readonly grantService: GrantService) { }        
+        private gridApi: uic.UiGridApi;
+        private readonly safeForReadOnly: boolean;
         
-        $onInit = (): void  => {
+        constructor(public readonly grantService: GrantService, $localStorage: LocalStorageService) {
+            this.gridOptions = this.createGridOptions();
+            this.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;
             
+            // ng-init directive is used elsewhere in admin/grants; $onInit won't be called by the runtime as a result
+            this.$onInit();
+        }
+        
+        public get disableDeleteButton(): boolean {
+            return this.selectedTaxItems.length === 0;
+        }
+        
+        public $onInit = (): void  => {
+            console.log('GrantsMobilityController.$onInit');
+        };
+
+        public onAddNewTaxItemClick = (): void => {
+            if (this.mobilityTaxationForm.$invalid) {
+                this.mobilityTaxationForm.$setValidity('', true, this.mobilityTaxationForm);
+                return;
+            }
+            
+            (this.gridOptions.data as any[]).push(this.newTaxItem);
+            this.newTaxItem = null;
+            this.mobilityTaxationForm.$setPristine();
+        };
+
+        public onDeleteSelectedItemsClick = (): void => {
+            console.log('onDeleteSelectedItemsClick', this.selectedTaxItems);
+        };
+        
+        private createGridOptions = (): uic.UiGridOptions => {
+            const dateHeaderTemplate = 
+                `<div class="ui-grid-filter-container">
+                    <input class="ui-grid-filter-input ui-grid-input-45" ng-model="col.filters[0].term" placeholder="From" type="text" />
+                    <input class="ui-grid-filter-input ui-grid-input-50" ng-model="col.filters[1].term" placeholder="To" type="text" />
+                 </div>`;
+            const editableCellTemplate = 
+               `<div class="ui-grid-cell-contents ui-grid-cellnav" ng-mouseenter="hover = true" ng-mouseleave="hover = false" title="TOOLTIP"> {{ COL_FIELD CUSTOM_FILTERS }} 
+                  <a class="btn btn-small" ng-mouseenter="hover" ng-style="hover ? { display: 'inline' } : { display: 'none' }">Edit</a>
+                </div>`;
+            
+            return {
+                columnDefs: [
+                    {
+                        cellTemplate: this.safeForReadOnly ? editableCellTemplate : 'ui-grid/uiGridCell',
+                        displayName: 'Tax Group',
+                        editableCellTemplate:
+                            `<input autocomplete="one-time-code" class="form-control"
+                                    id="editTaxGroup" maxlength="100" name="taxGroup"
+                                    ng-model="MODEL_COL_FIELD"
+                                    placeholder="Start typing..."
+                                    type="text"
+                                    typeahead-min-length="0"
+                                    typeahead-select-on-exact="true"
+                                    typeahead-wait-ms="250"
+                                    uib-typeahead="taxGroup.value as (taxGroup.value | sanitizeString) for taxGroup in ctrl.grantService.getTaxGroups($viewValue)"/>`,
+                        enableCellEdit: this.safeForReadOnly,
+                        field: 'taxGroup.value',
+                        minWidth: 150,
+                        name: 'taxGroup'
+                    },
+                    {
+                        cellClass: 'grid-align-center',
+                        displayName: 'Calculated Mobility',
+                        enableCellEdit: false,
+                        field: 'calculatedMobilityPercentage',
+                        minWidth: 150,
+                        name: 'calculatedMobilityPercentage',
+                        type: 'number'
+                    },
+                    {
+                        cellTemplate: this.safeForReadOnly ? editableCellTemplate : 'ui-grid/uiGridCell',
+                        cellClass: 'grid-align-center',
+                        displayName: 'Manual Mobility',
+                        editableCellTemplate:
+                            `<input type="number" id="editManualMobility" max="99.99" min="0.01" step="0.01" ng-model="MODEL_COL_FIELD" />`,
+                        enableCellEdit: this.safeForReadOnly,
+                        field: 'manualMobilityPercentage',
+                        minWidth: 150,
+                        name: 'manualMobilityPercentage',
+                        type: 'number'
+                    },
+                    {
+                        cellTemplate: this.safeForReadOnly ? editableCellTemplate : 'ui-grid/uiGridCell',
+                        displayName: 'From Date',
+                        editableCellTemplate:
+                            `<date-picker-inline-edit input-id="editFromDate" date-model="MODEL_COL_FIELD"></date-picker-inline-edit>`,
+                        enableCellEdit: this.safeForReadOnly,
+                        field: 'fromDate',
+                        filterHeaderTemplate: dateHeaderTemplate,
+                        filters: [{ condition: checkStart }, { condition: checkEnd }],
+                        minWidth: 150,
+                        name: 'fromDate',
+                        type: 'date'
+                    },
+                    {
+                        cellTemplate: this.safeForReadOnly ? editableCellTemplate : 'ui-grid/uiGridCell',
+                        displayName: 'To Date',
+                        editableCellTemplate:
+                            `<date-picker-inline-edit input-id="editFromDate" date-model="MODEL_COL_FIELD"></date-picker-inline-edit>`,
+                        enableCellEdit: this.safeForReadOnly,
+                        field: 'toDate',
+                        filterHeaderTemplate: dateHeaderTemplate,
+                        filters: [{ condition: checkStart }, { condition: checkEnd }],
+                        minWidth: 150,
+                        name: 'toDate',
+                        type: 'date'
+                    }
+                ],
+                data: [...tempData],
+                enableFiltering: true,
+                enableRowSelection: true,
+                enableSelectAll: true,
+                onRegisterApi: this.onRegisterGridApi,
+                rowHeight: 40,
+                rowTemplate:
+                    "<div ng-click=\"grid.appScope.onClick(row, $event)\" ng-repeat=\"(colRenderIndex, col) in colContainer.renderedColumns track by col.colDef.name\" " +
+                    "class=\"ui-grid-cell\" " +
+                    "ng-class=\"{ 'ui-grid-row-header-cell': col.isRowHeader }\" " +
+                    "ui-grid-cell>" +
+                    "</div>",
+                selectionRowHeaderWidth: 80
+            };
+        };
+
+        private onGridRowsRendered = (): void => {
+            console.log('GrantsMobilityController.onGridRowsRendered');
+        };
+        
+        private onRegisterGridApi = (api: uic.UiGridApi) => {
+            console.log('GrantsMobilityController.onRegisterGridApi');
+            const $scope = api.grid.appScope;
+            this.gridApi = api;
+            
+            api.edit.on.afterCellEdit(api.grid.appScope, (row: uic.UiGridRow, columnDef: uic.UiGridColumnDef, newValue: any, oldValue: any): void => {
+                this.saveInlineEditChanges(row, oldValue, columnDef);
+            });
+            
+            api.selection.on.rowSelectionChanged(api.grid.appScope, () => {
+                this.selectedTaxItems = [...api.selection.getSelectedRows()];
+            });
+            
+            api.selection.on.rowSelectionChangedBatch(api.grid.appScope, () => {
+                this.selectedTaxItems = [...api.selection.getSelectedRows()];
+            });
+            
+            api.core.on.rowsRendered(api.grid.appScope, this.onGridRowsRendered);
+        };
+        
+        private saveInlineEditChanges = (row: uic.UiGridRow, oldValue: any, columnDef: uic.UiGridColumnDef): void => {
+            console.log('GrantsMobilityController.saveInlineEditChanges', row, oldValue, columnDef);
         };
     }
     

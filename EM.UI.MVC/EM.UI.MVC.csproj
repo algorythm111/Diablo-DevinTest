@@ -526,6 +526,7 @@
     <TypeScriptCompile Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.customExpensingDate.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.transfers.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Grants\Mobility\admin.grants.ctrl.mobility.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Grants\Mobility\types.d.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Grants\Transfer\admin.grant.svc.transferService.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Grants\Transfer\admin.grant.transfer.model.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Grants\Transfer\admin.grants.ctrl.confirmTransfer.ts" />

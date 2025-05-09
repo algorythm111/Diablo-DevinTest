@@ -1,6 +1,86 @@
 ﻿<div class="row">
   <div class="col-sm-12">
-    <p>MOBILITY!!!</p>
-    <p>{{ ctrl.controllerName }}</p>
+    <div class="card card-default">
+      <div class="card-heading">
+        <div class="row">
+          <div class="col-sm-12">
+            <span class="card-heading no-border">Mobility Taxation</span>
+            <div class="form-inline pull-right">
+              <div class="form-group">
+                <label class="control-label" for="mobilitySettings">Mobility Settings:</label>
+                <select class="form-control" id="mobilitySettings" ng-model="ctrl.mobilitySetting">
+                  <option></option>
+                  <option value="1">Use Vest Dates</option>
+                  <option value="2">Use Grant Life</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div ng-form="ctrl.mobilityTaxationForm">
+          <div class="row">
+            <div class="col-sm-3">
+              <div class="form-group">
+                <label class="control-label" for="taxGroup">Tax Group</label>
+                <input autocomplete="one-time-code" class="form-control input-sm" element-modifier="inputValModifier"
+                       id="taxGroup" maxlength="100" name="taxGroup"
+                       ng-model="ctrl.newTaxItem.taxGroup"
+                       placeholder="Start typing..."
+                       required
+                       type="text"
+                       typeahead-min-length="0"
+                       typeahead-select-on-exact="true"
+                       typeahead-wait-ms="250"
+                       uib-typeahead="taxGroup as (taxGroup.value | sanitizeString) for taxGroup in ctrl.grantService.getTaxGroups($viewValue)"/>
+              </div>
+            </div>
+            <div class="col-sm-2">
+              <div class="form-group">
+                <label class="control-label" for="manualMobilityPercentage">Manual Mobility Percentage</label>
+                <input class="form-control input-sm" element-modifier="inputValModifier" id="manualMobilityPercentage" 
+                       max="99.99" min="0.01" ng-model="ctrl.newTaxItem.manualMobilityPercentage"
+                       required step=".01" type="number"/>
+              </div>
+            </div>
+            <div class="col-sm-2">
+              <div class="form-group">
+                <label class="control-label">Effective Date</label>
+                <date-picker-input input-id="fromDate" input-name="fromDate" date-model="ctrl.newTaxItem.fromDate"
+                                   required element-modifier="inputValModifier" input-placeholder="From"></date-picker-input>
+              </div>
+            </div>
+            <div class="col-sm-2">
+              <div class="form-group">
+                <label>&nbsp;</label>
+                <date-picker-input input-id="toDate" input-name="toDate" date-model="ctrl.newTaxItem.toDate"
+                                   required element-modifier="inputValModifier" input-placeholder="To"></date-picker-input>
+              </div>
+            </div>
+            <div class="col-sm-3">
+              <label>&nbsp;</label>
+              <br>
+              <button class="btn btn-primary btn-lg" ng-click="ctrl.onAddNewTaxItemClick()" type="button">Add</button>
+              <button class="btn btn-danger btn-lg" ng-class="{ 'disabled': ctrl.disableDeleteButton }"
+                      ng-click="ctrl.onDeleteSelectedItemsClick()" ng-disabled="ctrl.disableDeleteButton" 
+                      type="button">Delete Selected</button>
+            </div>
+          </div>
+          
+        </div>
+        
+        <hr />
+         
+        <div class="accounting-grid" 
+             ui-grid="ctrl.gridOptions" 
+             ui-grid-cellnav 
+             ui-grid-edit 
+             ui-grid-infinite-scroll
+             ui-grid-selection 
+             ui-grid-validate>
+        </div>
+      </div>
+    </div>
   </div>
 </div>
