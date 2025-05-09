@@ -56,8 +56,7 @@
                                        uib-typeahead="equityHolderAttributeMappingField as equityHolderAttributeMappingField.name for equityHolderAttributeMappingField in ctrl.equityHolderAttributeMappingField | filter:{name:$viewValue}" typeahead-select-on-exact="true"
                                        class="form-control" typeahead-show-hint="true" typeahead-min-length="0" autocomplete="off" element-modifier="inputValModifier" required>
                             </div>
-                        </div>
-                        <!-- New section for AsOfDate -->
+                        </div>                        
                         <div class="row form-group" ng-if="tableRow.selectedMappingField && tableRow.selectedMappingField.isEquityHolderAttributeAsOfDate">
                             <div class="col-xs-12">
                                 <input type="text" name="participant-attribute-asofdate-field-map-{{$index}}" id="participant-attribute-asofdate-field-map-{{$index}}"
@@ -65,8 +64,7 @@
                                        uib-typeahead="equityHolderAttributeAsOfDateMappingField as equityHolderAttributeAsOfDateMappingField.name for equityHolderAttributeAsOfDateMappingField in ctrl.equityHolderAttributeAsOfDateMappingField | filter:{name:$viewValue}"
                                        typeahead-select-on-exact="true" class="form-control" typeahead-show-hint="true" typeahead-min-length="0" autocomplete="off" element-modifier="inputValModifier" required>
                             </div>
-                        </div>
-                        <!-- New section for GrantAttributeId -->
+                        </div>                        
                         <div class="row form-group" ng-if="tableRow.selectedMappingField && tableRow.selectedMappingField.isGrantAttribute">
                             <div class="col-xs-12">
                                 <input type="text" name="grant-attribute-field-map-{{$index}}" id="grant-attribute-field-map-{{$index}}" ng-model="tableRow.selectedGrantAttributeMappingField" placeholder="Select a Grant Attribute Field..."
