@@ -414,7 +414,7 @@
                     let documentsAggregateSize = this.vm.package.documents.reduce(
                         (size, document) => size + document.contentLength, 0);
 
-                    for (var i = 0; i < files.length; i++) {
+                    for (let i = 0; i < files.length; i++) {
                         if (this.vm.package.documents.length == this.documentsMaxLength) {
                             invalidFilesLength = true;
                             break;
@@ -647,7 +647,7 @@
                     removeStateChangeListener();
                 });
 
-                var removeListener = this.$scope.$on("$stateChangeStart", (event: ng.IAngularEvent, next: ng.ui.IState) => {
+                let removeListener = this.$scope.$on("$stateChangeStart", (event: ng.IAngularEvent, next: ng.ui.IState) => {
                     if (this.hasUnsavedChanges && !this.vm.loading) {
                         event.preventDefault();
                         this.$confirm(confirmData, confirmSettings)
@@ -818,7 +818,7 @@
 
             private deleteDocument(file: IDocument) {
                 this.$confirm({ text: 'Deleting this document cannot be undone. Continue?' }, { size: 'sm' }).then(() => {
-                    var index = this.vm.package.documents.indexOf(file);
+                    const index = this.vm.package.documents.indexOf(file);
                     if (file.id > 0) {
                         this.uiAlertsService.info("Deleting selected document...");
                         this.docMgmtSvc.deleteDocument(file.id)
@@ -1024,7 +1024,7 @@
                         else if (result.source === recipients.SignerSource.DistributionGroup) {
                             let alreadyHasDistGroup = false;
                             let alreadyHasDynamic = false;
-                            for (var i = 0; i < this.vm.package.recipients.length; i++) {
+                            for (let i = 0; i < this.vm.package.recipients.length; i++) {
                                 if (this.vm.package.recipients[i].type == recipients.SignerSource.Dynamic) {
                                     alreadyHasDynamic = true;
                                     alreadyHasDistGroup = this.vm.package.recipients[i].dynamicType == recipients.RecipientDynamicType.LinkedDistributionGroups;
@@ -1172,7 +1172,7 @@
                 modalInstance.result.then((result) => {
                     if (result && result.length > 0) {
                         angular.forEach(result, (value: admin.participants.IEquityHolder, key) => {
-                            var existingLink = this.vm.newPlaceHolderSigner.links.filter(e => e.equityHolder.id === value.id)[0];
+                            const existingLink = this.vm.newPlaceHolderSigner.links.filter(e => e.equityHolder.id === value.id)[0];
                             if (!existingLink) {
                                 const link: recipients.ILink = {
                                     equityHolder: {
@@ -1222,7 +1222,7 @@
                 modalInstance.result.then((result) => {
                     if (result && result.length > 0) {
                         angular.forEach(result, (value: admin.grants.IGrant, key) => {
-                            var existingLink = this.vm.newPlaceHolderSigner.links.filter(e => e.grant.id === value.id)[0];
+                            const existingLink = this.vm.newPlaceHolderSigner.links.filter(e => e.grant.id === value.id)[0];
                             if (!existingLink) {
                                 const link: recipients.ILink = {
                                     equityHolder: null,
@@ -1272,7 +1272,7 @@
                 modalInstance.result.then((result) => {
                     if (result && result.length > 0) {
                         angular.forEach(result, (value, key) => {
-                            var existingLink = this.vm.newPlaceHolderSigner.links.filter(e => e.plan.id === value.id)[0];
+                            const existingLink = this.vm.newPlaceHolderSigner.links.filter(e => e.plan.id === value.id)[0];
                             if (!existingLink) {
                                 const link: recipients.ILink = {
                                     equityHolder: null,
@@ -1318,7 +1318,7 @@
                 modalInstance.result.then((result) => {
                     if (result && result.length > 0) {
                         angular.forEach(result, (value: settings.utilities.lookups.services.ILookupValueDto, key) => {
-                            var existingLink = this.vm.newPlaceHolderSigner.links.filter(e => e.grantPackageCode.id === value.id)[0];
+                            const existingLink = this.vm.newPlaceHolderSigner.links.filter(e => e.grantPackageCode.id === value.id)[0];
                             if (!existingLink) {
                                 const link: recipients.ILink = {
                                     grantPackageCode: {
@@ -1357,7 +1357,7 @@
                 modalInstance.result.then((result) => {
                     if (result && result.length > 0) {
                         angular.forEach(result, (value: settings.securities.ISecurity, key) => {
-                            var existingLink = this.vm.newPlaceHolderSigner.links.filter(e => e.security.id === value.id)[0];
+                            const existingLink = this.vm.newPlaceHolderSigner.links.filter(e => e.security.id === value.id)[0];
                             if (!existingLink) {
                                 const link: recipients.ILink = {
                                     security: {
@@ -1403,7 +1403,7 @@
                 modalInstance.result.then((result) => {
                     if (result && result.length > 0) {
                         angular.forEach(result, (value: admin.Transactions.ISecurityIssue, key) => {
-                            var existingLink = this.vm.newPlaceHolderSigner.links.filter(e => e.securityIssue.id === value.id)[0];
+                            const existingLink = this.vm.newPlaceHolderSigner.links.filter(e => e.securityIssue.id === value.id)[0];
                             if (!existingLink) {
                                 const link: recipients.ILink = {
                                     securityIssue: {
@@ -1454,7 +1454,7 @@
                 modalInstance.result.then((result) => {
                     if (result && result.length > 0) {
                         angular.forEach(result, (value: admin.Transactions.ITransactionEvent, key) => {
-                            var existingLink = this.vm.newPlaceHolderSigner.links.filter(e => e.transaction.id === value.id && e.transaction.transactionType === value.transactionType)[0];
+                            const existingLink = this.vm.newPlaceHolderSigner.links.filter(e => e.transaction.id === value.id && e.transaction.transactionType === value.transactionType)[0];
                             if (!existingLink) {
                                 const link: recipients.ILink = {
                                     equityHolder: null,
@@ -1650,9 +1650,9 @@
                     this.vm.transactionsListGridOptions.data = this.vm.newPlaceHolderSigner.links;
                     this.vm.securityIssueListGridOptions.data = this.vm.newPlaceHolderSigner.links;
                 }
-                var placeHolderSigner = this.vm.package.recipients.filter(e => e.isPlaceHolderSigner === true)[0];
+                const placeHolderSigner = this.vm.package.recipients.filter(e => e.isPlaceHolderSigner === true)[0];
                 if (placeHolderSigner) {
-                    var index = this.vm.package.recipients.indexOf(placeHolderSigner);
+                    const index = this.vm.package.recipients.indexOf(placeHolderSigner);
                     this.vm.package.recipients.splice(index, 1);
                 }
                 this.selectedBeneficiaries = [];
@@ -1722,7 +1722,7 @@
 
             private saveChanges(): ng.IPromise<any> {
                 this.actions.adjustOrdinalsBeforeSave();
-                var activeForm = this.vm.newPackageForm;
+                const activeForm = this.vm.newPackageForm;
                 if (activeForm.$invalid) {
                     this.uiAlertsService.danger("There are fields missing required for save. See the field(s) indicated below.");
                     this.validationService.setFormDirty(activeForm);
@@ -1758,7 +1758,7 @@
                             activeForm.$setPristine();
                             this.uiAlertsService.clearAlerts();
                             if (angular.isArray(result.warnings) && result.warnings.length) {
-                                for (var msg of result.warnings) this.uiAlertsService.addWarning(msg);
+                                for (let msg of result.warnings) this.uiAlertsService.addWarning(msg);
                             } else {
                                 this.uiAlertsService.success("Package updated successfully.");
                             }
@@ -1779,7 +1779,7 @@
                             });
                         } else {
                             this.uiAlertsService.clearAlerts();
-                            for (var i = 0; i < result.errors.length; i++) {
+                            for (let i = 0; i < result.errors.length; i++) {
                                 this.uiAlertsService.createErrorAlert(result.errors[i]);
                             }
                             return updatePromise;
@@ -1795,14 +1795,14 @@
                     return updatePromise;
                 }
                 else {
-                    var savePromise = this.docMgmtSvc.createPackage(this.vm.package);
+                    const savePromise = this.docMgmtSvc.createPackage(this.vm.package);
                     savePromise.then((result: ISaveResult) => {
                         this.uiAlertsService.clearAlerts();
                         if (result.successful) {
                             this.isDirty = false;
                             activeForm.$setPristine();
                             if (angular.isArray(result.warnings) && result.warnings.length) {
-                                for (var msg of result.warnings) this.uiAlertsService.addWarning(msg);
+                                for (let msg of result.warnings) this.uiAlertsService.addWarning(msg);
                             } else {
                                 let message = this.vm.package.packageType === documentPackages.PackageType.StandAlone
                                     ? "Stand-alone document created successfully."
@@ -1810,7 +1810,7 @@
                                 this.uiAlertsService.success(message);
                             }
                         } else {
-                            for (var i = 0; i < result.errors.length; i++) {
+                            for (let i = 0; i < result.errors.length; i++) {
                                 this.uiAlertsService.createErrorAlert(result.errors[i]);
                             }
                             return savePromise;
