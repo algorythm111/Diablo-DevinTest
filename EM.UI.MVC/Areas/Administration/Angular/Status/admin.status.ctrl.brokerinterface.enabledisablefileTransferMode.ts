@@ -2,8 +2,8 @@
 (function () {
     'use strict';
     angular.module("admin.status").controller("statusEnableDisableFileTransferModeModalController", modalCtrl);
-    modalCtrl.$inject = ["statusGateway", "$uibModalInstance", "gatewaySvc", "profile"];
-    function modalCtrl(statusGateway, $uibModalInstance, gatewaySvc, profile) {
+    modalCtrl.$inject = ["statusGateway", "$uibModalInstance", "gatewaySvc", "profile","uiAlertsService"];
+    function modalCtrl(statusGateway, $uibModalInstance, gatewaySvc, profile,uiAlertsService: uic.UiAlertsService) {
         var me = this;
         me.initialized = false;
         me.statusGateway = statusGateway;
@@ -16,9 +16,15 @@
         me.scheduledExportFiles = [];
         me.importFiles = [];
         me.transferTypeCode = "ALL";
-        me.includeConfigurablesOnly = true;
+        me.includeConfigurablesOnly = true; 
+
+        // Initialize hold options
+        me.holdIndefinitely = false;
+        me.holdTill8PM = false;
+        uiAlertsService.clearAlerts();
 
         var companyFilesPromise = me.statusGateway.getConnectorFiles(me.profile.connectorId, me.transferTypeCode, me.includeConfigurablesOnly);
+
         companyFilesPromise.then(function (result) {
             me.files = result.data;
 
@@ -55,12 +61,74 @@
                         me.importSelectedFileIds.push({ id: item.connectorCompanyFileId });
                     }
                 }
-            });
+            });           
 
             me.initialized = true;
-        });
+        });     
+
+        // Fetch the hold option from the server
+        me.statusGateway.enableDisableFilesHoldExportOptions().then(function (response) {
+            // Update the UI based on the response
+            me.holdIndefinitely = response.holdIndefinitely;
+            me.holdTill8PM = response.holdTill8PM;
+        }).catch(function (err) {
+            uiAlertsService.clearAlerts();
+            uiAlertsService.createErrorAlert(err);
+        });       
+
+
+        me.toggleHold = function (option) {
+
+            me.statusGateway.checkActiveExports(me.profile.connectorId).then(function (result) { 
+                me.ExportFileActiveCount = 0;
+                if (result.value > 0) {
+                    me.ExportFileActiveCount = result.value;
+                        return;
+                }
+                }).catch(function (err) {
+                    uiAlertsService.clearAlerts();
+                    uiAlertsService.createErrorAlert(err);
+                });
+
+                if (option === 'indefinitely') {
+                    if (me.holdIndefinitely) {
+                        // Select "Indefinitely" and deselect "Till 8PM"
+                        me.holdTill8PM = false;
+                    } else {
+                        // Deselect "Indefinitely"
+                        me.holdIndefinitely = false;
+                    }
+                } else if (option === 'till8PM') {
+                    if (me.holdTill8PM) {
+                        // Select "Till 8PM" and deselect "Indefinitely"
+                        me.holdIndefinitely = false;
+                    } else {
+                        // Deselect "Till 8PM"
+                        me.holdTill8PM = false;
+                    }
+                }                
+        };
+
+        me.isCheckboxDisabled = function () {
+            // Get the current time in EST
+            var estTimeZone = "America/New_York"; // Time zone for EST
+            var now = new Date();
+            var estNow = new Date(now.toLocaleString("en-US", { timeZone: estTimeZone }));
+
+            // Check if the current time is after 3:45 PM EST
+            var cutoffTime = new Date(estNow.getFullYear(), estNow.getMonth(), estNow.getDate(), 15, 45, 0); // 3:45 PM EST
+
+            // If either holdIndefinitely or holdTill8PM is selected, do not disable
+            var isAnyCheckboxSelected = me.holdIndefinitely || me.holdTill8PM;
+
+            // Disable checkboxes only if it's after 3:45 PM EST and neither checkbox is selected
+            return estNow > cutoffTime && !isAnyCheckboxSelected;
+        };        
 
         me.ok = function () {
+
+           if (me.ExportFileActiveCount > 0) { return; }
+
             var manualExportFileIds = [];
             var scheduledExportFileIds = [];
             var importFileIds = [];
@@ -82,6 +150,10 @@
                 importFileIds.push(item.id);
             });
             returnObj.importSelectedFileIds = importFileIds;
+
+            // Include hold export options in the return object
+            returnObj.holdIndefinitely = me.holdIndefinitely;
+            returnObj.holdTill8PM = me.holdTill8PM;
 
             $uibModalInstance.close(returnObj);
         };

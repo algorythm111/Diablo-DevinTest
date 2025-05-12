@@ -1550,6 +1550,44 @@ namespace EM.Entities.Repositories
                     }
                 }
 
+                // Update EMS_TRANSFER_MANUAL_HOLD table
+                var manualHoldEntity = context.EMS_TRANSFER_MANUAL_HOLDS.FirstOrDefault(x => x.COMPANYID == companyId);
+
+                if (manualHoldEntity == null)
+                {
+                    // Insert new record if it doesn't exist
+                    manualHoldEntity = new EMS_TRANSFER_MANUAL_HOLD
+                    {
+                        COMPANYID = companyId,
+                        LASTMODDATETIME = DateTime.Now,
+                        LASTMODBYUSERID = userId
+                    };
+                    context.EMS_TRANSFER_MANUAL_HOLDS.Add(manualHoldEntity);
+                }
+
+                // Update EndsAt field based on hold options
+                if (enabledFileIds.HoldIndefinitely)
+                {
+                    manualHoldEntity.ENDSAT = null; // Null for indefinite hold
+                }
+                else if (enabledFileIds.HoldTill8PM)
+                {
+                    // Calculate 8PM EST in system's local time
+                    var estTimeZone = TimeZoneInfo.FindSystemTimeZoneById("Eastern Standard Time");
+                    var now = DateTime.Now;
+                    var today8PMEST = new DateTime(now.Year, now.Month, now.Day, 20, 0, 0, DateTimeKind.Unspecified);
+                    manualHoldEntity.ENDSAT = TimeZoneInfo.ConvertTime(today8PMEST, estTimeZone);
+                }
+                else
+                {
+                    // If no hold option is selected, remove the entry
+                    context.EMS_TRANSFER_MANUAL_HOLDS.Remove(manualHoldEntity);
+                }
+
+                manualHoldEntity.LASTMODDATETIME = DateTime.Now;
+                manualHoldEntity.LASTMODBYUSERID = userId;
+
+                // Save changes for EMS_TRANSFER_MANUAL_HOLD
                 result.RecordsChanged += context.SaveChanges();
             }
             catch (Exception ex)
@@ -1559,6 +1597,65 @@ namespace EM.Entities.Repositories
             }
 
             return result;
+        }
+
+
+        [Trace]
+        public ManualHoldExportOption GetManualHold(int companyId)
+        {
+            var response = new ManualHoldExportOption
+            {
+                HoldIndefinitely = false,
+                HoldTill8PM = false
+            };
+
+            try
+            {
+                var entity = context.EMS_TRANSFER_MANUAL_HOLDS.FirstOrDefault(x => x.COMPANYID == companyId);
+
+                if (entity != null)
+                {
+                    var now = DateTime.Now;
+                    var estTimeZone = TimeZoneInfo.FindSystemTimeZoneById("Eastern Standard Time");
+                    var endsAtLocal = entity.ENDSAT.HasValue
+                        ? TimeZoneInfo.ConvertTimeFromUtc(entity.ENDSAT.Value, estTimeZone)
+                        : (DateTime?)null;
+
+                    if (entity.ENDSAT == null)
+                    {
+                        // EndsAt is null, show "Hold Indefinitely"
+                        response.HoldIndefinitely = true;
+                    }
+                    else if (endsAtLocal.HasValue && endsAtLocal.Value.Date == now.Date)
+                    {
+                        // EndsAt is today, show "Hold Till 8PM"
+                        response.HoldTill8PM = true;
+                    }
+                    else if (endsAtLocal.HasValue && endsAtLocal.Value.Date < now.Date)
+                    {
+                        // EndsAt is a previous day, consider it void and remove the entry
+                        RemoveManualHold(companyId);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex, "Error while retrieving manual hold entry for CompanyId: {CompanyId}", companyId);
+                throw new InvalidOperationException("An error occurred while retrieving the manual hold entry.", ex);
+            }
+
+            return response;
+        }
+
+        [Trace]
+        public void RemoveManualHold(int companyId)
+        {
+            var manualHold = context.EMS_TRANSFER_MANUAL_HOLDS.FirstOrDefault(x => x.COMPANYID == companyId);
+            if (manualHold != null)
+            {
+                context.EMS_TRANSFER_MANUAL_HOLDS.Remove(manualHold);
+                context.SaveChanges();
+            }
         }
 
         [Trace]

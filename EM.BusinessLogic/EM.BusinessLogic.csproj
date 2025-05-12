@@ -383,6 +383,7 @@
     <Compile Include="BulkAccountingUpdate\Override\Validation\BulkExpenseOverrrideValidator.cs" />
     <Compile Include="Connectors\Enums\TransferQueueState.cs" />
     <Compile Include="Connectors\Enums\TransferEditRequestType.cs" />
+    <Compile Include="Connectors\ManualHoldExportOption.cs" />
     <Compile Include="CustomImport\CustomImportConstants.cs" />
     <Compile Include="CustomImport\CImpStageItem.cs" />
     <Compile Include="BackgroundJobs\IPeriodEndCloseBackgroundJobs.cs" />
