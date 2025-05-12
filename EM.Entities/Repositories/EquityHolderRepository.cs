@@ -5445,8 +5445,8 @@ namespace EM.Entities.Repositories
 
             var baseEntities = context.EMS_EQUITYHOLDERS.AsExpandable().Where(predicate);
 
-            var companyId = context.EMS_EQUITYHOLDERS.AsExpandable().Where(predicate).FirstOrDefault().COMPANYID;
-            var isTaxRateDriverEnabled = _featureRepo.IsFeatureEnabled(FeatureCode.EnableTaxRateDriver, (decimal)companyId).Enabled;
+            var companyId = context.EMS_EQUITYHOLDERS.AsExpandable().Where(predicate).FirstOrDefault()?.COMPANYID;
+            var isTaxRateDriverEnabled = companyId==null?false:_featureRepo.IsFeatureEnabled(FeatureCode.EnableTaxRateDriver, (decimal)companyId).Enabled;
 
 
             //must use cross joins to figure out max AsOfDate, as Oracle11g does not support APPLY
