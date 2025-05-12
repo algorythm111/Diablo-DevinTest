@@ -5680,7 +5680,7 @@ namespace EM.Entities.Repositories
                 eqh.EquityHolderCompanyInfo.Subsidiary = entity.Subsidiary ?? "";
                 eqh.EquityHolderCompanyInfo.SubsidiaryAsOf = entity.SubsidiaryAsOf;
                 eqh.EquityHolderCompanyInfo.TaxEntityID = entity.TaxEntityID.ToInt();
-                eqh.EquityHolderCompanyInfo.TaxEntityIDAsOf = entity.TaxEntityIDAsOf;
+                eqh.EquityHolderCompanyInfo.TaxEntityIDAsOf = entity.TaxEntityID != null ? entity.TaxEntityIDAsOf : null;
                 eqh.EquityHolderCompanyInfo.ExperienceGroup = entity.ExperienceGroup ?? "";
                 eqh.EquityHolderCompanyInfo.ExperienceGroupAsOf = entity.ExperienceGroupAsOf;
                 eqh.EquityHolderCompanyInfo.HireDate = entity.HireDate;
