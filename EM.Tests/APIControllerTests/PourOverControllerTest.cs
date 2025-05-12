@@ -58,7 +58,7 @@ namespace EM.Tests.APIControllerTests
         }
 
         [Trait("TestCategory", "IntegrationTest")]
-        [Theory]
+        [Theory(Skip = "Used for testing api only.")]
         [MemberData(nameof(PourOverData))]
         public async Task CreatePourOver_Test(PourOverCreateDto createDto)
         {
@@ -93,7 +93,7 @@ namespace EM.Tests.APIControllerTests
         }
 
         [Trait("TestCategory", "IntegrationTest")]
-        [Fact]
+        [Fact(Skip = "Used for testing api only.")]
         public async Task GetPourOverList_Test()
         {
             var planId = 23825;
