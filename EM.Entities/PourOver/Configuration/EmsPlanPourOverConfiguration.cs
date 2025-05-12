@@ -53,6 +53,7 @@ namespace EM.Entities.PourOver.Configuration
 
             Property(v => v.SharesTransfered)
                 .HasColumnName(SharesTransfered)
+                .HasPrecision(38, 4)
                 .IsRequired();
 
             Property(v => v.CompanyId)

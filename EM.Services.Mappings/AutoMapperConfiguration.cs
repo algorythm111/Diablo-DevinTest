@@ -99,6 +99,7 @@ using ToAwardForfeitureRateOverrideDTOProfile = EM.Services.Mappings.ToDTO.Award
 using FromBulkForfeitureRateOverrideDTOProfile = EM.Services.Mappings.FromDTO.BulkAccountingUpdate.Overrides.FromForfeitureRateOverrideCreateDTOProfile;
 using FromAwardForfeitureRateOverrideDTOProfile = EM.Services.Mappings.FromDTO.Awards.FromForfeitureRateOverrideDTOProfile;
 using EM.Services.Mappings.ToDTO.PourOver;
+using EM.Services.Mappings.FromDTO.PourOver;
 
 namespace EM.Services.Mappings
 {
@@ -1075,6 +1076,8 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromLookupExchangeRateChangesDTOProfile());
                 config.AddProfile(new FromLookupValueDTOProfile());
 
+                // Pour Over
+                config.AddProfile(new FromPourOverCreateDto());
 
                 //home 
                 config.AddProfile(new FromDashboardMessageDTOProfile());
@@ -1252,6 +1255,7 @@ namespace EM.Services.Mappings
 
                 // Pour Over
                 config.AddProfile(new ToPourOverActivityType());
+                config.AddProfile(new ToPourOverGetDto());
             });
 
             log.Information("AutoMapper initialization complete");

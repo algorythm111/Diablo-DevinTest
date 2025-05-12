@@ -9,9 +9,5 @@ namespace EM.BusinessLogic.PourOver
         public int ActivityTypeId { get; set; }
         public decimal SourcePlanId { get; set; }
         public decimal TargetPlanId { get; set; }
-        public int SharesTransfered { get; set; }
-        public decimal CompanyId { get; set; }
-        public DateTime LastModDateTime { get; set; }
-        public decimal LastModUserId { get; set; }
     }
 }
