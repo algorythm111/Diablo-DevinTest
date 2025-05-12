@@ -4214,6 +4214,12 @@ namespace EM.Entities.Repositories
                 searchItem = searchItem == "Yes" ? "Y" : "N";
                 predicate = predicate.And(x => x.ALLOWEARLYEXERCISE == searchItem);
             }
+            if (filters.ContainsKey("doNotExpense") && filters["doNotExpense"].Count > 0)
+            {
+                var searchItem = filters["doNotExpense"].FirstOrDefault();
+                searchItem = searchItem == "Yes" ? "Y" : "N";
+                predicate = predicate.And(x => x.DONOTEXPENSE == searchItem);
+            }
             if (filters.ContainsKey("planProvisionOverride.requireExerciseApproval") && filters["planProvisionOverride.requireExerciseApproval"].Count > 0)
             {
                 var searchItem = filters["planProvisionOverride.requireExerciseApproval"].FirstOrDefault();
@@ -4863,6 +4869,7 @@ namespace EM.Entities.Repositories
             if (sortCol == "releaseDateAfterDeferral") sortExpression = x => new { x.ReleaseDateAfterDeferral };
             if (sortCol == "releaseAtTermination") sortExpression = x => new { x.ReleaseAtTermination };
             if (sortCol == "opted83bElection") sortExpression = x => new { x.Opted83bElection };
+            if (sortCol == "doNotExpense") sortExpression = x => new { x.DoNotExpense };
             if (sortCol == "filingDate83b") sortExpression = x => new { x.FillingDate83b };
             if (sortCol == "performanceType") sortExpression = x => new { x.PerfAwardTypeCode };
             if (sortCol == "minimumPerformanceFactor") sortExpression = x => new { x.MinimumPerformanceFactor };
@@ -5759,6 +5766,7 @@ namespace EM.Entities.Repositories
                 entity.SUSPENDRELEASEDATE = model.SuspenseReleaseDate?.Date;
                 entity.SUSPENDVESTPROCESS = awardTranslator.TranslateAwardSuspensionType(model.AwardSuspensionType);
                 entity.TAKE83BELECTION = model.Opted83bElection ? "Y" : "N";
+                entity.DONOTEXPENSE = model.DoNotExpense ? "Y" : "N";
                 //entity.VARIABLEOPTIONSCHEDID = null; // not set in VB code for award creation
                 entity.VESTINGSTARTDATE = model.VestingStartDate.Date;
                 entity.VESTINGSTOPDATE = model.VestingStopDate?.Date;
@@ -8277,6 +8285,7 @@ namespace EM.Entities.Repositories
                 award.Suffix = entity.Suffix;
                 award.HasLongSharesLots = longSharesEnabled && entity.HasLongSharesLots;
                 award.StockExchangeCurrency = multicurrencyEnabled ? entity.StockExchangeCurrency : null;
+                award.DoNotExpense = entity.DoNotExpense;
                 var stockOption = award as IStockOption;
                 var restrictedAward = award as IRestrictedAward;
                 var perfOption = award as IPerformanceStockOption;
