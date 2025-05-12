@@ -242,7 +242,7 @@ namespace EM.Entities
 
         public DbSet<EMS_RS_SHARE_DISTRIBUTION> EMS_RS_SHARE_DISTRIBUTION { get; set; }
         public DbSet<EMS_SHARE_DISTRIBUTION_TYPE> EMS_SHARE_DISTRIBUTION_TYPE { get; set; }
-
+        public DbSet<EMS_PLAN_RS_SHARE_TAX_ITEMS> EMS_PLAN_RS_SHARE_TAX_ITEMS { get; set; }
         public DbSet<EMS_EQUITYHOLDER_ATTRIBUTE> EMS_EQUITYHOLDER_ATTRIBUTE { get; set; }
         public DbSet<EMS_EQUITYHOLDER_ATTRIBUTE_MAPPING> EMS_EQUITYHOLDER_ATTRIBUTE_MAPPING { get; set; }
         public DbSet<EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING> EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING { get; set; }
@@ -1446,6 +1446,7 @@ namespace EM.Entities
             #region plans
             modelBuilder.Configurations.Add(new EMS_SHARE_DISTRIBUTION_TYPE_Configuration());
             modelBuilder.Configurations.Add(new EMS_RS_SHARE_DISTRIBUTION_Configuration());
+            modelBuilder.Configurations.Add(new EMS_PLAN_RS_SHARE_TAX_ITEMS_Configuration());
             modelBuilder.Configurations.Add(new EMS_LTEIP_PLAN_Configuration());
             modelBuilder.Configurations.Add(new EMS_LTEIP_PERF_PERIOD_Configuration());
             modelBuilder.Configurations.Add(new EMS_LTEIP_PLAN_PAYOUT_Configuration());

@@ -8,6 +8,10 @@
         overflow: auto;
     }
 
+    .modal-footer {
+        margin-top: 0;
+    }
+
     .checkbox + input + label {
         // reset width for inline checkbox labels that appear after input fields
         font-weight: normal;

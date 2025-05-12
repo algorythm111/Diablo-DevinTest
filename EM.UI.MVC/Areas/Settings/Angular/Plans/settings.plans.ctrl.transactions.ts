@@ -130,6 +130,8 @@
 
             return ngOptions;
         };
+
+        isRSUREDate = (typeccode: string) => typeccode == settings.plans.TaxEventType.RSUDSURetirementEligibilityDate;
     }
 
     angular.module("settings.plans").controller("settingsPlansTransactionsController", SettingsPlansTransactionsController);

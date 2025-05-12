@@ -39,14 +39,10 @@ namespace EM.BusinessLogic.Termination.Validation
 
                 When(x => x.DenominatorRounding != "H", () =>
                 {
-                    RuleFor(x => x.DenominatorStartDate).NotEmpty();
-                    RuleFor(x => x.DenominatorStartDateType).NotEmpty();
                     RuleFor(x => x.DenominatorEndDate).NotEmpty();
                     RuleFor(x => x.DenominatorEndDateType).NotEmpty();
                 }).Otherwise(() =>
                 {
-                    RuleFor(x => x.DenominatorStartDate).Null();
-                    RuleFor(x => x.DenominatorStartDateType).Null();
                     RuleFor(x => x.DenominatorEndDate).Null();
                     RuleFor(x => x.DenominatorEndDateType).Null();
                 });

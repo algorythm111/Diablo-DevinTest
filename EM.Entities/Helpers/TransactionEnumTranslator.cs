@@ -66,7 +66,7 @@ namespace EM.Entities.Helpers
                 if (code.Equals(RSAREVestWDef.Value, StringComparison.OrdinalIgnoreCase)) return TransactionType.RSAREVestWDef;
                 if (code.Trim() == "Long Share Sales") return TransactionType.LongSharesSale;
                 if (code.Trim() == "PIU Repurchase") return TransactionType.PIURepurchase;
-                if (code.Trim() == "Vest with Release after 83b") return TransactionType.VR83b;
+                if (code.Trim().Equals("Vest with Release after 83b", StringComparison.OrdinalIgnoreCase)) return TransactionType.VR83b;
             }
 
             throw new ArgumentException("Cannot translate " + code + " to a TaxEventType enum");

@@ -32,7 +32,9 @@
         me.businessAddressChanged = false;
         me.accountTypeCodeChanged = false;
         me.accountAssociationCodeChanged = false;
-        me.is10b51Changed = false;     
+        me.is10b51Changed = false;   
+        me.isMobileTaxGroup = false;   
+        
         me.register = function(fieldName,fieldValue) {
             if (fieldName === 'compensationSource') {
                 me.compensationSourceChanged = true;
@@ -117,6 +119,9 @@
             }
             if (fieldName === 'is10b51') {
                 me.is10b51Changed = true;
+            }
+            if (fieldName === 'isMobileTaxGroup') {
+                me.isMobileTaxGroupChanged = true;
             }
         }
 
@@ -205,6 +210,11 @@
             if (fieldName === 'is10b51') {
                 me.is10b51Changed = false;
             }
+            if (fieldName === 'isMobileTaxGroup') {
+                me.isMobileTaxGroupChanged = false;
+            }
+
+            
         }
     }
 })();

@@ -158,8 +158,6 @@ namespace EM.Tests.BusinessObjectTests.Terminations
                 DenominatorEndDate = null,
                 DenominatorEndDateType = null,
                 DenominatorRounding = null,
-                DenominatorStartDate = null,
-                DenominatorStartDateType = null,
                 IncludeEndDateInProrationPeriod = false,
                 NumeratorEndDateType = null,
                 NumeratorStartDate = null,
