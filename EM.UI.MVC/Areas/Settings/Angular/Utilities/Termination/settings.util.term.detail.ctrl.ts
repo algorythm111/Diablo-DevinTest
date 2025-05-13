@@ -95,6 +95,7 @@
                 if (x[1]) {
                     // existing term rule
                     this.termRule = x[1];
+                    this.termRule.action.useExpiryDate = this.termRule.action.optionExpirationUnit && this.termRule.action.optionExpiration ? true : false;
                     this.termRule.qualifications.forEach(q => {
                         // TODO: Storing criteria in JSON format is a temporary solution.
                         // In the future, we will store criteria in a form of expression that can be
@@ -104,6 +105,7 @@
                             angular.isString(c.fromDate) && (c.fromDate = new Date(c.fromDate.slice(0, -1)));
                             angular.isString(c.toDate) && (c.toDate = new Date(c.toDate.slice(0, -1)));
                         });
+                        q.action.useExpiryDate = q.action.optionExpirationUnit && q.action.optionExpiration ? true : false;
                     });
                 } else {
                     // new term rule
@@ -215,6 +217,13 @@
         public onGracePeriodUnitChange = (action: ITerminationRuleAction) => {
             if (!action?.gracePeriodUnit) {
                 delete action.gracePeriod;
+            }
+        }
+
+        public onExpiryDateChange = (action: ITerminationRuleAction) => {
+            if (!action?.useExpiryDate) {
+                action.optionExpirationUnit = null;
+                action.optionExpiration = null;
             }
         }
 
