@@ -4535,6 +4535,12 @@ namespace EM.Entities.Repositories
                 var searchItem = filters["planName"].FirstOrDefault()?.ToLower();
                 predicate = predicate.And(x => x.BS__EMS_STOCK_OPTION_PLAN.STOCKOPTIONPLANNAME.ToLower().Contains(searchItem));
             }
+            if (filters.ContainsKey("doNotExpense") && filters["doNotExpense"].Count > 0)
+            {
+                var searchItem = filters["doNotExpense"].FirstOrDefault();
+                searchItem = searchItem == "Yes" ? "Y" : "N";
+                predicate = predicate.And(x => x.DONOTEXPENSE == searchItem);
+            }
             if (filters.ContainsKey("sharesScheduledToVest") && filters["sharesScheduledToVest"].Count > 0)
             {
                 var searchItem = filters["sharesScheduledToVest"].FirstOrDefault().ToDecimal();
