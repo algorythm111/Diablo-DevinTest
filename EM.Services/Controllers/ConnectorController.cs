@@ -308,7 +308,7 @@ namespace EM.Services.Controllers
             try
             {
                 // Call the repository method to check for active exports
-                var hasActiveExports = _connectorRepository.GetActiveExportFileCount(connectorId, SessionVars.CompanyID);
+                var hasActiveExports = _connectorRepository.GetActiveExportFileCount(SessionVars.CompanyID, connectorId);
                 var dto = new PrimitiveDTO() { Value = hasActiveExports };
                 return Request.CreateResponse(HttpStatusCode.OK, dto);
             }
