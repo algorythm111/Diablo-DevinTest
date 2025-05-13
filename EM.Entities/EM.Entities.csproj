@@ -1399,6 +1399,10 @@
     <Compile Include="Plans\Proposed\EMS_PROP_OPTION_GRANT_NEXT_NUM.cs" />
     <Compile Include="Plans\Proposed\EMS_PROP_PLAN_TERM_ACTION.cs" />
     <Compile Include="Awards\Proposed\EMS_PROP_RS_TAX_PMNT_METHOD.cs" />
+    <Compile Include="PourOver\Configuration\EmsPlanPourOverActivityTypeConfiguration.cs" />
+    <Compile Include="PourOver\Configuration\EmsPlanPourOverConfiguration.cs" />
+    <Compile Include="PourOver\EMS_PLAN_POUR_OVER.cs" />
+    <Compile Include="PourOver\EMS_PLAN_POUR_OVER_ACTIVITY_TYPE.cs" />
     <Compile Include="Preclearance\Configurations\EMS_ATTESTATION_MESSAGE_Configuration.cs" />
     <Compile Include="Preclearance\Configurations\PRECLEARANCE_REQUEST_Configuration.cs" />
     <Compile Include="Preclearance\EMS_ATTESTATION_MESSAGE.cs" />
@@ -1433,6 +1437,7 @@
     <Compile Include="Repositories\Logi\EMSAppGlobalCacheRepository.cs" />
     <Compile Include="Repositories\Models\PagingParams.cs" />
     <Compile Include="Repositories\FairValueOverrideRepository.cs" />
+    <Compile Include="Repositories\PourOverRepository.cs" />
     <Compile Include="Repositories\ServicePeriodOverrideRepository.cs" />
     <Compile Include="Repositories\TerminationRepository.cs" />
     <Compile Include="Repositories\TransactionAttributeMappingRepository.cs" />

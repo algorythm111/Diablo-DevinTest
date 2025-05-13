@@ -35,6 +35,7 @@ using EM.Entities.Migrations;
 using EM.Entities.Notifications;
 using EM.Entities.PartnerIntegration;
 using EM.Entities.Plans;
+using EM.Entities.PourOver;
 using EM.Entities.Preclearance;
 using EM.Entities.ReportRestriction;
 using EM.Entities.Reports;
@@ -687,6 +688,11 @@ namespace EM.Entities
         DbSet<LOGI_REPORT_EMS_USER_PREFERENCE> LOGI_REPORT_EMS_USER_PREFERENCE { get; set; }
         DbSet<LOGI_EMS_REPORT_CATEGORY> LOGI_EMS_REPORT_CATEGORY { get; set; }
         DbSet<LOGI_EMS_REPORT_SUBCATEGORY> LOGI_EMS_REPORT_SUBCATEGORY { get; set; }
+        #endregion
+
+        #region Plan Pour Over
+        DbSet<EMS_PLAN_POUR_OVER_ACTIVITY_TYPE> EMS_PLAN_POUR_OVER_ACTIVITY_TYPE { get; set; }
+        DbSet<EMS_PLAN_POUR_OVER> EMS_PLAN_POUR_OVER { get; set; }
         #endregion
 
         #region Continous Import

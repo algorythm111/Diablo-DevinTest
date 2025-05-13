@@ -1,0 +1,155 @@
+﻿using Datadog.Trace.Annotations;
+using EM.BusinessLogic.DomainServices;
+using EM.BusinessLogic.Interfaces.PourOver;
+using EM.BusinessLogic.Interfaces.Results;
+using EM.BusinessLogic.PourOver;
+using EM.DTO.PourOver.Enum;
+using EM.Entities.PourOver;
+using EM.Entities.Results;
+using System;
+using System.Collections.Generic;
+using System.Data.Entity;
+using System.Linq;
+using System.Threading.Tasks;
+using Z.EntityFramework.Plus;
+
+namespace EM.Entities.Repositories
+{
+    public class PourOverRepository : SessionInfoRepository, IPourOverRepository
+    {
+        private const string invalidPourOver = "Invalid plan pour over definition.";
+        public PourOverRepository(IOracleContext dbContext) : base(dbContext)
+        {
+
+        }
+
+        /// <inheritdoc cref="IPourOverRepository.GetPourOverActivityTypes"/>
+        [Trace]
+        public async Task<IList<PourOverActivityTypeResult>> GetPourOverActivityTypes()
+        {
+            var result = await context.EMS_PLAN_POUR_OVER_ACTIVITY_TYPE.Select(x => new PourOverActivityTypeResult
+            {
+                Id = x.Id,
+                ActivityName = x.ActivityTypeName
+            }).ToListAsync();
+            return result;
+        }
+
+        [Trace]
+        public async Task<ISaveResult> CreatePlanPourOver(PourOverToCreate pourOverToCreate, int companyId, int userId)
+        {
+            using (var transaction = context.BeginTransaction())
+            {
+                if (pourOverToCreate is null)
+                    return ResultErrorFactory.GetErrorResult(invalidPourOver);
+
+                var result = new SaveResult();
+                var entity = CreateNewEntity(userId, companyId, pourOverToCreate);
+                context.EMS_PLAN_POUR_OVER.Add(entity);
+
+                // Deduct same number of shares from source plan
+                var SourceResShare = context.BS__EMS_PLAN_RESERVE_SHARES
+                                    .Where(revshare => revshare.STOCKOPTIONPLANID == pourOverToCreate.SourcePlanId &&
+                                    revshare.RESERVEDATE == context.BS__EMS_PLAN_RESERVE_SHARES
+                                        .Where(maxdate => maxdate.STOCKOPTIONPLANID == revshare.STOCKOPTIONPLANID && maxdate.RESERVEDATE <= DateTime.UtcNow)
+                                        .Max(maxdate => (DateTime?)maxdate.RESERVEDATE)) 
+                                        .FirstOrDefault();
+
+                if (SourceResShare != null && entity.SharesTransfered > 0)
+                {
+                    SourceResShare.RESERVESHARES -= entity.SharesTransfered;
+                }
+                // Add number of shares to target plan 
+                var TargetResShare = context.BS__EMS_PLAN_RESERVE_SHARES
+                                .Where(s1 => s1.STOCKOPTIONPLANID == pourOverToCreate.TargetPlanId &&
+                                s1.RESERVEDATE == context.BS__EMS_PLAN_RESERVE_SHARES
+                                    .Where(s2 => s2.STOCKOPTIONPLANID == s1.STOCKOPTIONPLANID && s2.RESERVEDATE <= DateTime.UtcNow)
+                                    .Max(s2 => (DateTime?)s2.RESERVEDATE)) // use nullable to prevent exceptions
+                                    .FirstOrDefault();
+
+                if (TargetResShare != null && entity.SharesTransfered > 0)
+                {
+                    TargetResShare.RESERVESHARES += entity.SharesTransfered;
+                }
+                int recordsChanged = await context.SaveChangesAsync();
+                transaction.Commit();
+                return new SaveResult(recordsChanged, (int)entity.Id);
+            }
+        }
+
+        [Trace]
+        public async Task<IList<PourOverResult>> GetPlanPourOver(int companyId, int planId)
+        {
+            var result = await context.EMS_PLAN_POUR_OVER
+                .Where(x => x.CompanyId == companyId && x.SourcePlanId == planId)
+                .Select(x => new PourOverResult
+                {
+                    Id = x.Id,
+                    EffectiveDate = x.EffectiveDate,
+                    IsPourOver = x.IsPourOver,
+                    ActivityTypeId = x.ActivityTypeId,
+                    ActivityType = x.EMS_PLAN_POUR_OVER_ACTIVITY_TYPE.ActivityTypeName,
+                    SourcePlanId = x.SourcePlanId,
+                    TargetPlanId = x.TargetPlanId,
+                    SourcePlanName = x.BS__EMS_STOCK_OPTION_PLAN_SOURCE.STOCKOPTIONPLANNAME,
+                    TargetPlanName = x.BS__EMS_STOCK_OPTION_PLAN_TARGET.STOCKOPTIONPLANNAME,
+                }).ToListAsync();
+            return result;
+        }
+
+        [Trace]
+        private EMS_PLAN_POUR_OVER CreateNewEntity(int userId, int companyId,
+          PourOverToCreate newPourOver)
+        {
+            return new EMS_PLAN_POUR_OVER
+            {
+                EffectiveDate = newPourOver.EffectiveDate,
+                IsPourOver = newPourOver.IsPourOver,
+                ActivityTypeId = newPourOver.ActivityTypeId,
+                SourcePlanId = newPourOver.SourcePlanId,
+                TargetPlanId = newPourOver.TargetPlanId,
+                SharesTransfered = GetCountFromActivityType(newPourOver.ActivityTypeId, companyId, newPourOver.SourcePlanId, newPourOver.EffectiveDate),
+                CompanyId = companyId,
+                LastModUserId = userId,
+                LastModDateTime = DateTime.UtcNow,
+            };
+        }
+
+        private decimal GetCountFromActivityType(int activityTypeId, decimal companyId, decimal planId, DateTime effectiveDate)
+        {
+            var count = 0;
+            switch (activityTypeId)
+            {
+                case (int)PlanPourOverActivityTypeEnum.UnvestedCancel:
+                    count = context.Database.SqlQuery<int>("SELECT PKG_LOGI_POUR_OVER_SHARES.F_GET_UNVESTED_CANCELLED_SHARES(:companyId,:planId,:effectiveDate) RESSHR FROM DUAL", companyId, planId, effectiveDate).FirstOrDefault();
+                    return count;
+                case (int)PlanPourOverActivityTypeEnum.VestedCancel:
+                    count = context.Database.SqlQuery<int>("SELECT PKG_LOGI_POUR_OVER_SHARES.F_GET_VESTED_CANCELLED_SHARES(:companyId,:planId,:effectiveDate) RESSHR FROM DUAL", companyId, planId, effectiveDate).FirstOrDefault();
+                    return count;
+                case (int)PlanPourOverActivityTypeEnum.Expiries:
+                    count = context.Database.SqlQuery<int>("SELECT PKG_LOGI_POUR_OVER_SHARES.F_GET_EXPIRED_SHARES(:companyId,:planId,:effectiveDate) RESSHR FROM DUAL", companyId, planId, effectiveDate).FirstOrDefault();
+                    return count;
+                case (int)PlanPourOverActivityTypeEnum.ExercisesReleases:
+                    count = context.Database.SqlQuery<int>("SELECT PKG_LOGI_POUR_OVER_SHARES.F_GET_EXERCISED_RELEASE_SHARES(:companyId,:planId,:effectiveDate) RESSHR FROM DUAL", companyId, planId, effectiveDate).FirstOrDefault();
+                    return count;
+                case (int)PlanPourOverActivityTypeEnum.NetWithheldFromExercises:
+                    count = context.Database.SqlQuery<int>("SELECT PKG_LOGI_POUR_OVER_SHARES.F_GET_NET_WITHHELD_FROM_EXERCISE_SHARES(:companyId,:planId,:effectiveDate) RESSHR FROM DUAL", companyId, planId, effectiveDate).FirstOrDefault();
+                    return count;
+                case (int)PlanPourOverActivityTypeEnum.StockSwappedFromExercises:
+                    count = context.Database.SqlQuery<int>("SELECT PKG_LOGI_POUR_OVER_SHARES.F_GET_STOCK_SWAPPED_FROM_EXERCISE_SHARES(:companyId,:planId,:effectiveDate) RESSHR FROM DUAL", companyId, planId, effectiveDate).FirstOrDefault();
+                    return count;
+                case (int)PlanPourOverActivityTypeEnum.NetWithheldFromReleases:
+                    count = context.Database.SqlQuery<int>("SELECT PKG_LOGI_POUR_OVER_SHARES.F_GET_NET_WITHHELD_RELEASE_SHARES(:companyId,:planId,:effectiveDate) RESSHR FROM DUAL", companyId, planId, effectiveDate).FirstOrDefault();
+                    return count;
+                case (int)PlanPourOverActivityTypeEnum.VestedRepurchases:
+                    count = context.Database.SqlQuery<int>("SELECT PKG_LOGI_POUR_OVER_SHARES.F_GET_VESTED_REPURCHASE_SHARES(:companyId,:planId,:effectiveDate) RESSHR FROM DUAL", companyId, planId, effectiveDate).FirstOrDefault();
+                    return count;
+                case (int)PlanPourOverActivityTypeEnum.RemainingSharesAvailableForGranting:
+                    count = context.Database.SqlQuery<int>("SELECT F_BS__EMS_GET_RESERVE_SHARES(:planId,:grantDate) RESSHR FROM DUAL", planId, effectiveDate).FirstOrDefault();
+                    return count;
+                default:
+                    return 0;
+            }
+        }
+    }
+}
