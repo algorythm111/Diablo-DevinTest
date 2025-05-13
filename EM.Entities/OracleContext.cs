@@ -1396,6 +1396,7 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new EMS_GRANT_TRANSFER_Configuration());
             modelBuilder.Configurations.Add(new EMS_TRANSFER_VESTING_SEGMENTS_Configuration());
             modelBuilder.Configurations.Add(new EMS_CUSTOM_EXPENSING_DATES_Configuration());
+            modelBuilder.Configurations.Add(new EMS_GRANT_MOBILITY_TAXATION_Configuration());
             #endregion
 
             // securities

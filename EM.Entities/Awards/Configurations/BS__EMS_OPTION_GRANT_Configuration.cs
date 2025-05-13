@@ -322,6 +322,10 @@ namespace EM.Entities.Awards.Configurations
                 .HasMaxLength(1)
                 .IsFixedLength()
                 .IsUnicode(false);
+            
+            Property(g => g.MOBILITYENABLED)
+                .HasMaxLength(1)
+                .IsUnicode(false);
 
             HasMany(e => e.EMS_TRANCHE_ACCELERATION)
                 .WithOptional(e => e.BS__EMS_OPTION_GRANT)
@@ -345,6 +349,10 @@ namespace EM.Entities.Awards.Configurations
             HasMany(e => e.EMS_GRANT_TRANSFERS_OPTIONS)
                 .WithOptional(r => r.PARENT_OPTION_GRANT)
                 .HasForeignKey(k => k.PARENTOPTIONID);
+
+            HasMany(e => e.EMS_GRANT_MOBILITY_TAXATION)
+                .WithRequired(t => t.Grant)
+                .HasForeignKey(t => t.GrantId);
         }
     }
 }

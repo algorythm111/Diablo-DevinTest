@@ -5126,6 +5126,7 @@ namespace EM.Entities.Repositories
                 var stockOptionPlanIdChanged = entity.STOCKOPTIONPLANID != model.PlanId;
                 var awardDateChanged = entity.GRANTDATE != model.GrantDate.Date;
 
+                entity.MOBILITYENABLED = model.MobilityEnabled ? "Y" : "N";
                 entity.STOCKOPTIONPLANID = model.PlanId;
                 entity.OPTIONTYPECODE = awardTranslator.TranslateAwardType(model.AwardType, "BS__EMS_OPTION_GRANT");
                 entity.COMPANYID = companyId;
@@ -6493,7 +6494,8 @@ namespace EM.Entities.Repositories
                 StraightLineExpensingMethod = x.STRAIGHTLINEMETHOD,
                 ExpenseAllocation = x.POSTADOPTEXPALLOC,
                 //this properties is only for pnq and is used only for pnq vesting tab under administration -> transaction -> pnq vesting events
-                VestDate = loadVestDateForPnq ? context.BS__EMS_VESTING_SCHED_SEGMENTS.Where(a => a.VESTINGSCHEDULEID == x.VESTINGSCHEDULEID && a.DATEPERFORMANCEFACTORAPPLIED.HasValue && a.ASOFDATE == context.BS__EMS_VESTING_SCHED_SEGMENTS.Where(b => b.VESTINGSCHEDULEID == a.VESTINGSCHEDULEID).Max(b => b.ASOFDATE)).Max(a => a.VESTDATE) : null
+                VestDate = loadVestDateForPnq ? context.BS__EMS_VESTING_SCHED_SEGMENTS.Where(a => a.VESTINGSCHEDULEID == x.VESTINGSCHEDULEID && a.DATEPERFORMANCEFACTORAPPLIED.HasValue && a.ASOFDATE == context.BS__EMS_VESTING_SCHED_SEGMENTS.Where(b => b.VESTINGSCHEDULEID == a.VESTINGSCHEDULEID).Max(b => b.ASOFDATE)).Max(a => a.VESTDATE) : null,
+                MobilityEnabled = x.MOBILITYENABLED
             }).Sort(sortColumn, sortDescending);
 
             Log.Debug("Executing StockOptions query...");
@@ -6552,7 +6554,7 @@ namespace EM.Entities.Repositories
                 award.VestingStopDate = entity.VestEndDate?.Date;
                 award.VestingTemplateId = entity.VestingTemplateId.ToInt();
                 award.OptionExpirationDate = entity.ExpirationDate.Value;
-
+                award.MobilityEnabled = entity.MobilityEnabled.Equals("Y", StringComparison.OrdinalIgnoreCase);
                 award.SharesGranted = entity.SharesGranted.Value;
                 award.GrantPrice = entity.PriceAtGrant.Value;
                 if (isMulticurrencyEnabled)
@@ -6662,8 +6664,7 @@ namespace EM.Entities.Repositories
 
                 // performance specific items
                 var option = award as IPerformanceStockOption;
-                if (option != null)
-                {
+                if (option != null) {
                     option.MinimumPerformanceFactor = entity.MinPerfFactor ?? 0;
                     option.MaximumPerformanceFactor = entity.MaxPerfFactor ?? 0;
                     option.PerformanceAwardType = PerformanceAwardType.Banking; // PNQ is always banking
