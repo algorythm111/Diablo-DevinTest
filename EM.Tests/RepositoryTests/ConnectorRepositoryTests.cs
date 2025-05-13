@@ -306,7 +306,7 @@ namespace EM.Tests.RepositoryTests
             var connectorRepository = ConnectorRepository;
             
             // ACT
-            var result = connectorRepository.GetManualHold(companyId);
+            var result = connectorRepository.GetOrUpdateManualHold(companyId);
 
             // ASSERT
             Assert.False(result.HoldIndefinitely);

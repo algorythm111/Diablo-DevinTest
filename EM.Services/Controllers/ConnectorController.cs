@@ -279,7 +279,7 @@ namespace EM.Services.Controllers
             try
             {
                 // Retrieve the manual hold option from the repository
-                var manualHold = _connectorRepository.GetManualHold(SessionVars.CompanyID);
+                var manualHold = _connectorRepository.GetOrUpdateManualHold(SessionVars.CompanyID);
 
                 // Map the ManualHoldExportOption to ManualHoldExportOptionDTO
                 var dto = Mapper.Map<ManualHoldExportOptionDTO>(manualHold);

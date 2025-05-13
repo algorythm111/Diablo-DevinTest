@@ -1553,41 +1553,39 @@ namespace EM.Entities.Repositories
                 // Update EMS_TRANSFER_MANUAL_HOLD table
                 var manualHoldEntity = context.EMS_TRANSFER_MANUAL_HOLDS.FirstOrDefault(x => x.COMPANYID == companyId);
 
-                if (manualHoldEntity == null)
+                if (!enabledFileIds.HoldIndefinitely && !enabledFileIds.HoldTill8PM)
                 {
-                    // Insert new record if it doesn't exist
-                    manualHoldEntity = new EMS_TRANSFER_MANUAL_HOLD
+                    // If no hold option is selected, remove the entry
+                    if (manualHoldEntity != null)
                     {
-                        COMPANYID = companyId,
-                        LASTMODDATETIME = DateTime.Now,
-                        LASTMODBYUSERID = userId
-                    };
-                    context.EMS_TRANSFER_MANUAL_HOLDS.Add(manualHoldEntity);
-                }
-
-                // Update EndsAt field based on hold options
-                if (enabledFileIds.HoldIndefinitely)
-                {
-                    manualHoldEntity.ENDSAT = null; // Null for indefinite hold
-                }
-                else if (enabledFileIds.HoldTill8PM)
-                {
-                    // Calculate 8PM EST in system's local time
-                    var estTimeZone = TimeZoneInfo.FindSystemTimeZoneById("Eastern Standard Time");
-                    var now = DateTime.Now;
-                    var today8PMEST = new DateTime(now.Year, now.Month, now.Day, 20, 0, 0, DateTimeKind.Unspecified);
-                    manualHoldEntity.ENDSAT = TimeZoneInfo.ConvertTime(today8PMEST, estTimeZone);
+                        context.EMS_TRANSFER_MANUAL_HOLDS.Remove(manualHoldEntity);
+                    }
                 }
                 else
                 {
-                    // If no hold option is selected, remove the entry
-                    context.EMS_TRANSFER_MANUAL_HOLDS.Remove(manualHoldEntity);
+                    if (manualHoldEntity == null)
+                    {
+                        // Insert new record if it doesn't exist
+                        manualHoldEntity = new EMS_TRANSFER_MANUAL_HOLD
+                        {
+                            COMPANYID = companyId
+                        };
+                        context.EMS_TRANSFER_MANUAL_HOLDS.Add(manualHoldEntity);
+                    }
+
+                    if (enabledFileIds.HoldTill8PM)
+                    {
+                        // Calculate 8PM EST in system's local time
+                        var estTimeZone = TimeZoneInfo.FindSystemTimeZoneById("Eastern Standard Time");
+                        var now = DateTime.Now;
+                        var today8PMEST = new DateTime(now.Year, now.Month, now.Day, 20, 0, 0, DateTimeKind.Unspecified);
+                        manualHoldEntity.ENDSAT = TimeZoneInfo.ConvertTime(today8PMEST, estTimeZone);
+                    }
+
+                    manualHoldEntity.LASTMODDATETIME = DateTime.Now;
+                    manualHoldEntity.LASTMODBYUSERID = userId;
                 }
 
-                manualHoldEntity.LASTMODDATETIME = DateTime.Now;
-                manualHoldEntity.LASTMODBYUSERID = userId;
-
-                // Save changes for EMS_TRANSFER_MANUAL_HOLD
                 result.RecordsChanged += context.SaveChanges();
             }
             catch (Exception ex)
@@ -1601,13 +1599,9 @@ namespace EM.Entities.Repositories
 
 
         [Trace]
-        public ManualHoldExportOption GetManualHold(int companyId)
+        public ManualHoldExportOption GetOrUpdateManualHold(int companyId)
         {
-            var response = new ManualHoldExportOption
-            {
-                HoldIndefinitely = false,
-                HoldTill8PM = false
-            };
+            var response = new ManualHoldExportOption();           
 
             try
             {
@@ -1626,15 +1620,19 @@ namespace EM.Entities.Repositories
                         // EndsAt is null, show "Hold Indefinitely"
                         response.HoldIndefinitely = true;
                     }
-                    else if (endsAtLocal.HasValue && endsAtLocal.Value.Date == now.Date)
+                    else if (endsAtLocal.Value.Date == now.Date)
                     {
                         // EndsAt is today, show "Hold Till 8PM"
                         response.HoldTill8PM = true;
                     }
-                    else if (endsAtLocal.HasValue && endsAtLocal.Value.Date < now.Date)
+                    else if (endsAtLocal.Value.Date < now.Date)
                     {
                         // EndsAt is a previous day, consider it void and remove the entry
-                        RemoveManualHold(companyId);
+                        if (entity != null)
+                        {
+                            context.EMS_TRANSFER_MANUAL_HOLDS.Remove(entity);
+                            context.SaveChanges(); // Save changes to ensure the entry is removed before adding a new one
+                        }
                     }
                 }
             }
@@ -1645,18 +1643,7 @@ namespace EM.Entities.Repositories
             }
 
             return response;
-        }
-
-        [Trace]
-        public void RemoveManualHold(int companyId)
-        {
-            var manualHold = context.EMS_TRANSFER_MANUAL_HOLDS.FirstOrDefault(x => x.COMPANYID == companyId);
-            if (manualHold != null)
-            {
-                context.EMS_TRANSFER_MANUAL_HOLDS.Remove(manualHold);
-                context.SaveChanges();
-            }
-        }
+        }        
 
         [Trace]
         public int GetActiveExportFileCount(int companyId, int connectorId)
