@@ -61,7 +61,9 @@
             <div class="col-sm-3">
               <label>&nbsp;</label>
               <br>
-              <button class="btn btn-primary btn-lg" ng-click="ctrl.onAddNewTaxItemClick()" type="button">Add</button>
+              <button class="btn btn-primary btn-lg" ng-class="{ 'disabled': !ctrl.grantService.grant.mobilityEnabled }"
+                      ng-click="ctrl.onAddNewTaxItemClick()" ng-disabled="!ctrl.grantService.grant.mobilityEnabled"
+                      type="button">Add</button>
               <button class="btn btn-danger btn-lg" ng-class="{ 'disabled': ctrl.disableDeleteButton }"
                       ng-click="ctrl.onDeleteSelectedItemsClick()" ng-disabled="ctrl.disableDeleteButton" 
                       type="button">Delete Selected</button>
