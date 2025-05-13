@@ -152,6 +152,8 @@
                 this.addDanger(response);
             } else if (response?.status === 503) {
                 this.addDanger("The service is unavailable at this moment. We expect to be back online soon. Please try again in a while.");
+            } else if (response?.status === 403) {
+                this.addDanger("Your session has timed out. Please log in again to continue.");
             } else if (typeof response?.data === 'string' && response.data) {
                 this.addDanger(response.data);
             } else if (Array.isArray(response?.data?.errors)) {
