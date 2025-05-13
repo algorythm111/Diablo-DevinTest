@@ -91,6 +91,11 @@
             return {
                 columnDefs: [
                     {
+                        field: 'id',
+                        name: 'id',
+                        visible: false
+                    },
+                    {
                         displayName: 'Tax Group',
                         enableCellEdit: false,
                         enableColumnMenu: false,

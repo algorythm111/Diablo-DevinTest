@@ -470,6 +470,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToPerformanceCycleDTOProfile());
                 config.AddProfile(new ToPerformanceMetricDTOProfile());
                 config.AddProfile(new ToCustomExpensingDateDTOProfile());
+                config.AddProfile(new ToMobilityTaxItemDTOProfile());
 
                 // Bulk Accounting Update
                 config.AddProfile(new ToBulkExpenseOverrideDTOProfile());
@@ -948,6 +949,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromPerformanceCycleDTOProfile());
                 config.AddProfile(new FromPerformanceMetricDTOProfile());
                 config.AddProfile(new FromCustomExpensingDateDTOProfile());
+                config.AddProfile(new FromMobilityTaxItemDTOProfile());
 
                 //user
                 config.AddProfile(new FromUserDTOProfile());

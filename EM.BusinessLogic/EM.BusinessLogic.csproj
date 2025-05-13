@@ -344,6 +344,7 @@
     <Compile Include="Accounting\ValuationAssumptions\StatisticalVolatilityRatePricingDetails.cs" />
     <Compile Include="Awards\BulkAccounting.cs" />
     <Compile Include="Awards\CurrencyInput.cs" />
+    <Compile Include="Awards\MobilityTaxItem.cs" />
     <Compile Include="Awards\Overrides\TerminationOverride.cs" />
     <Compile Include="Awards\Overrides\PerformanceCycle.cs" />
     <Compile Include="Awards\Overrides\PerformanceMetric.cs" />

@@ -112,5 +112,6 @@ namespace EM.BusinessLogic.Awards
         string StraightLineExpensingMethod { get; set; }
         
         bool MobilityEnabled { get; set; }
+        IList<MobilityTaxItem> MobilityTaxItems { get; set; }
     }
 }

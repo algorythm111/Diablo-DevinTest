@@ -6335,6 +6335,23 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
+        private IList<MobilityTaxItem> MapMobilityTaxItems(ICollection<EMS_GRANT_MOBILITY_TAXATION> entities)
+        {
+            return entities.Any()
+                ? entities.Select(e => new MobilityTaxItem
+                    {
+                        CalculatedMobility = e.CALCULATEDMOBILITY,
+                        FromDate = e.FROMDATE,
+                        Id = e.ID,
+                        ManualMobility = e.MANUALMOBILITY,
+                        TaxGroupLookupId = e.TAXGROUPLOOKUPID.ToInt(),
+                        ToDate = e.TODATE
+                    })
+                    .ToList()
+                : new List<MobilityTaxItem>();
+        }
+
+        [Trace]
         private List<T> QueryStockOptions<T>(int companyId, int pageSize, int page,
             Expression<Func<BS__EMS_OPTION_GRANT, bool>> predicate, int? awardId = null, string sortColumn = "Id", bool sortDescending = false, bool loadAll = false, bool loadVestDateForPnq = false)
             where T : IStockOption
@@ -6495,7 +6512,8 @@ namespace EM.Entities.Repositories
                 ExpenseAllocation = x.POSTADOPTEXPALLOC,
                 //this properties is only for pnq and is used only for pnq vesting tab under administration -> transaction -> pnq vesting events
                 VestDate = loadVestDateForPnq ? context.BS__EMS_VESTING_SCHED_SEGMENTS.Where(a => a.VESTINGSCHEDULEID == x.VESTINGSCHEDULEID && a.DATEPERFORMANCEFACTORAPPLIED.HasValue && a.ASOFDATE == context.BS__EMS_VESTING_SCHED_SEGMENTS.Where(b => b.VESTINGSCHEDULEID == a.VESTINGSCHEDULEID).Max(b => b.ASOFDATE)).Max(a => a.VESTDATE) : null,
-                MobilityEnabled = x.MOBILITYENABLED
+                MobilityEnabled = x.MOBILITYENABLED,
+                MobilityTaxItemEntities = x.EMS_GRANT_MOBILITY_TAXATION
             }).Sort(sortColumn, sortDescending);
 
             Log.Debug("Executing StockOptions query...");
@@ -6661,7 +6679,8 @@ namespace EM.Entities.Repositories
 
                 award.ReturnExerciseToBroker = entity.ReturnExerciseToBroker == "Y";
 
-
+                award.MobilityTaxItems = MapMobilityTaxItems(entity.MobilityTaxItemEntities);
+                    
                 // performance specific items
                 var option = award as IPerformanceStockOption;
                 if (option != null) {

@@ -1,4 +1,5 @@
 ﻿declare interface MobilityTaxItem {
+    id?: number;
     calculatedMobilityPercentage?: number;
     fromDate?: Date;
     manualMobilityPercentage?: number;
