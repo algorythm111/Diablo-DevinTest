@@ -1,16 +1,14 @@
-﻿using EM.BusinessLogic.DomainServices;
+﻿using Datadog.Trace.Annotations;
+using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Services;
 using EM.BusinessLogic.ReportRestriction;
 using FluentValidation;
-using Datadog.Trace.Annotations;
 using System;
 using System.Collections.Generic;
-using System.EnterpriseServices;
 using System.Linq;
 using System.Threading.Tasks;
-using TransactionAttribute = NewRelic.Api.Agent.TransactionAttribute;
 
 namespace EM.BusinessLogic.Services
 {

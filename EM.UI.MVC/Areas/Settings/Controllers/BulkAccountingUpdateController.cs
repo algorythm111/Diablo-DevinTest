@@ -1,5 +1,4 @@
-﻿using EM.UI.MVC.Controllers;
-using NewRelic.Api.Agent;
+﻿using Datadog.Trace.Annotations;
 using System.Web.Mvc;
 
 namespace EM.UI.MVC.Areas.Settings.Controllers

@@ -1,11 +1,7 @@
 ﻿using Certent.EM.AppMonitoring;
 using Certent.EM.AppMonitoring.Enrichment;
 using Certent.EM.AppMonitoring.Enrichment.Interfaces;
-using Certent.EM.AppMonitoring.NewRelic;
-using Certent.EM.AppMonitoring.NewRelic.Serialization;
 using Certent.EM.Correlation.Abstractions;
-using Certent.EM.Correlation.NewRelic;
-using Certent.EM.Correlation.NewRelicProvider;
 using Certent.EM.DocumentManagement.Abstractions;
 using Certent.EM.DocumentManagement.Abstractions.Models;
 using Certent.EM.DocumentManagement.ESignGenie;
@@ -98,8 +94,6 @@ using Microsoft.Extensions.Options;
 using Microsoft.Owin;
 using Microsoft.Owin.Security.DataHandler;
 using Microsoft.Owin.Security.OAuth;
-using Newtonsoft.Json;
-using Newtonsoft.Json.Converters;
 using Owin;
 using Polly;
 using Serilog;
@@ -464,50 +458,18 @@ namespace EM.Services
             collection.AddScoped<IEnrichment>(isp => new Enrichment()
                 .AddKeyValueEnricher("Environment", isp.GetService<IConfigurationRoot>().GetSection("Environment").Value)
                 .AddKeyValueEnricher("MachineName", Environment.MachineName));
-            collection.AddScoped<IEventService<DocumentManagementCompanyDataMigrationEvent>>(isp => isp.GetRequiredService<EventServiceFactory>()
-                .CreateNewRelicEventService<DocumentManagementCompanyDataMigrationEvent>(isp.GetRequiredService<IOptions<NewRelicConfigurationProvider>>().Value,
-                    isp.GetRequiredService<IEventServiceLoggerAdapter>(),
-                    isp.GetRequiredService<IHttpClientFactory>().CreateClient("general-client"),
-                    isp.GetRequiredService<IEnrichment>(),
-                    new List<JsonConverter>()
-                    {
-                        new BooleanConverter("true", "false"),
-                        new DateConverter(),
-                        new StringEnumConverter()
-                    }));
-            collection.AddScoped<IEventService<DocumentManagementDocumentMigrationEvent>>(isp => isp.GetRequiredService<EventServiceFactory>()
-                .CreateNewRelicEventService<DocumentManagementDocumentMigrationEvent>(isp.GetRequiredService<IOptions<NewRelicConfigurationProvider>>().Value,
-                    isp.GetRequiredService<IEventServiceLoggerAdapter>(),
-                    isp.GetRequiredService<IHttpClientFactory>().CreateClient("general-client"),
-                    isp.GetRequiredService<IEnrichment>(),
-                    new List<JsonConverter>()
-                    {
-                        new BooleanConverter("true", "false"),
-                        new DateConverter(),
-                        new StringEnumConverter()
-                    }));
-            collection.AddScoped<IEventService<DocumentManagementMigrationEvent>>(isp => isp.GetRequiredService<EventServiceFactory>()
-                .CreateNewRelicEventService<DocumentManagementMigrationEvent>(isp.GetRequiredService<IOptions<NewRelicConfigurationProvider>>().Value,
-                    isp.GetRequiredService<IEventServiceLoggerAdapter>(),
-                    isp.GetRequiredService<IHttpClientFactory>().CreateClient("general-client"),
-                    isp.GetRequiredService<IEnrichment>(),
-                    new List<JsonConverter>()
-                    {
-                        new BooleanConverter("true", "false"),
-                        new DateConverter(),
-                        new StringEnumConverter()
-                    }));
-            collection.AddScoped<IEventService<DocumentManagementAutoDeletePackageRecipientLinkEvent>>(isp => isp.GetRequiredService<EventServiceFactory>()
-                .CreateNewRelicEventService<DocumentManagementAutoDeletePackageRecipientLinkEvent>(isp.GetRequiredService<IOptions<NewRelicConfigurationProvider>>().Value,
-                    isp.GetRequiredService<IEventServiceLoggerAdapter>(),
-                    isp.GetRequiredService<IHttpClientFactory>().CreateClient("general-client"),
-                    isp.GetRequiredService<IEnrichment>(),
-                    new List<JsonConverter>()
-                    {
-                        new BooleanConverter("true", "false"),
-                        new DateConverter(),
-                        new StringEnumConverter()
-                    }));
+            collection.AddScoped(isp =>
+                   isp.GetRequiredService<EventServiceFactory>()
+                   .CreateEventService<DocumentManagementCompanyDataMigrationEvent>(isp.GetService<IEventServiceLoggerAdapter>()));
+            collection.AddScoped(isp =>
+                   isp.GetRequiredService<EventServiceFactory>()
+                   .CreateEventService<DocumentManagementDocumentMigrationEvent>(isp.GetService<IEventServiceLoggerAdapter>()));
+            collection.AddScoped(isp =>
+                   isp.GetRequiredService<EventServiceFactory>()
+                   .CreateEventService<DocumentManagementMigrationEvent>(isp.GetService<IEventServiceLoggerAdapter>()));
+            collection.AddScoped(isp =>
+                   isp.GetRequiredService<EventServiceFactory>()
+                   .CreateEventService<DocumentManagementAutoDeletePackageRecipientLinkEvent>(isp.GetService<IEventServiceLoggerAdapter>()));
             collection.AddScoped<IAppMonitoringEventService, AppMonitoringEventService>();
 
             // Xignite
@@ -540,7 +502,6 @@ namespace EM.Services
             {
                 return Options.Create(isp.GetService<IConfigurationRoot>().GetSection("DocMgmtEnvelopeServiceOptions").Get<DocMgmtEnvelopeServiceOptions>());
             });
-            collection.AddScoped(isp => Options.Create(isp.GetService<IConfigurationRoot>().GetSection("NewRelicConfiguration").Get<NewRelicConfigurationProvider>()));
             collection.AddScoped(isp => Options.Create(isp.GetService<IConfigurationRoot>().GetSection("EmConfiguration").Get<EmConfigurationProvider>()))
                 .AddScoped<IEmConfiguration>(isp => isp.GetRequiredService<IOptions<EmConfigurationProvider>>().Value);
             collection.AddMemoryCache();
@@ -595,8 +556,6 @@ namespace EM.Services
             #endregion
 
             collection.AddScoped<IDocumentManagementNotificationRepository, DocumentManagementNotificationRepository>();
-            collection.AddScoped<ICorrelationProvider>(x => new NewRelicCorrelationProvider(connectionString, 3000));
-            collection.AddScoped<ICorrelationStorage>(x => new OracleStore(connectionString));
             collection.AddScoped<ICorrelationService, CorrelationService>();
 
             #region Investor View

@@ -1,4 +1,4 @@
-﻿using Certent.EM.AppMonitoring.NewRelic.Interfaces;
+﻿using Certent.EM.AppMonitoring.Interfaces;
 using System;
 
 namespace EM.BusinessLogic.AppMonitoring
@@ -11,7 +11,7 @@ namespace EM.BusinessLogic.AppMonitoring
         DocumentManagementAutoDeletePackageRecipientLink,
     }
 
-    public abstract class BaseEvent : INewRelicEvent
+    public abstract class BaseEvent : IAppMonitoringEvent
     {
         public string EventType { get; } = "DiabloEvent";
         public abstract DiabloEventCategory DiabloEventCategory { get; }
