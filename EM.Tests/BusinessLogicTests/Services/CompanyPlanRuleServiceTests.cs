@@ -507,7 +507,7 @@ namespace EM.Tests.BusinessLogicTests.Services
 
             // Assert
             result.Should().NotBeNull();
-            result.Should().BeOfType<List<PlanRuleDTO>>();
+            result.Should().BeOfType<PlanSettingDTO>();
         }
 
         [Fact]
