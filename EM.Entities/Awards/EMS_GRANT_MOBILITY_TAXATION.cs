@@ -5,15 +5,15 @@ namespace EM.Entities.Awards
 {
     public class EMS_GRANT_MOBILITY_TAXATION
     {
-        public decimal CalculatedMobility { get; set; }
-        public int CompanyId { get; set; }
-        public DateTime FromDate { get; set; }
-        public int GrantId { get; set; }
-        public int Id { get; set; }
-        public DateTime LastModDateTime { get; set; }
-        public decimal? ManualMobility { get; set; }
-        public int TaxGroupLookupId { get; set; }
-        public DateTime ToDate { get; set; }
+        public decimal CALCULATEDMOBILITY { get; set; }
+        public int COMPANYID { get; set; }
+        public DateTime FROMDATE { get; set; }
+        public decimal GRANTID { get; set; }
+        public int ID { get; set; }
+        public DateTime LASTMODDATETIME { get; set; }
+        public decimal? MANUALMOBILITY { get; set; }
+        public decimal TAXGROUPLOOKUPID { get; set; }
+        public DateTime TODATE { get; set; }
         
         public BS__EMS_OPTION_GRANT Grant { get; set; }
         public BS__LOOKUP_VALUE TaxGroupLookup { get; set; }

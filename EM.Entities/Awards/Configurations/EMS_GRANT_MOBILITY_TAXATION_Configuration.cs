@@ -9,30 +9,26 @@ namespace EM.Entities.Awards.Configurations
         {
             // Table & PK configuration
             ToTable(nameof(EMS_GRANT_MOBILITY_TAXATION))
-                .HasKey(e => e.Id)
-                .Property(e => e.Id)
+                .HasKey(e => e.ID)
+                .Property(e => e.ID)
                 .HasDatabaseGeneratedOption(DatabaseGeneratedOption.Identity);
-            
+
             // Property configurations
-            Property(e => e.CalculatedMobility)
-                .HasPrecision(5, 2)
-                .IsRequired();
-            Property(e => e.CompanyId).IsRequired();
-            Property(e => e.FromDate).IsRequired();
-            Property(e => e.GrantId).IsRequired();
-            Property(e => e.ManualMobility)
-                .HasPrecision(5, 2)
-                .IsOptional();
-            Property(e => e.TaxGroupLookupId).IsRequired();
-            Property(e => e.ToDate).IsRequired();
-            
+            Property(e => e.CALCULATEDMOBILITY).HasPrecision(5, 2).IsRequired();
+            Property(e => e.COMPANYID).IsRequired();
+            Property(e => e.FROMDATE).IsRequired();
+            Property(e => e.GRANTID).IsRequired();
+            Property(e => e.MANUALMOBILITY).HasPrecision(5, 2).IsOptional();
+            Property(e => e.TAXGROUPLOOKUPID).IsRequired();
+            Property(e => e.TODATE).IsRequired();
+
             // Navigation properties
             HasRequired(e => e.Grant)
                 .WithMany(g => g.EMS_GRANT_MOBILITY_TAXATION)
-                .HasForeignKey(e => e.GrantId);
+                .HasForeignKey(e => e.GRANTID);
             HasRequired(e => e.TaxGroupLookup)
                 .WithMany()
-                .HasForeignKey(e => e.TaxGroupLookupId);
+                .HasForeignKey(e => e.TAXGROUPLOOKUPID);
         }
     }
 }

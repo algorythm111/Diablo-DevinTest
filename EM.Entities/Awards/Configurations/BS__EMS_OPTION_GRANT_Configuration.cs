@@ -323,7 +323,7 @@ namespace EM.Entities.Awards.Configurations
                 .IsFixedLength()
                 .IsUnicode(false);
             
-            Property(g => g.MOBILITYENABLED)
+            Property(e => e.MOBILITYENABLED)
                 .HasMaxLength(1)
                 .IsUnicode(false);
 
@@ -352,7 +352,7 @@ namespace EM.Entities.Awards.Configurations
 
             HasMany(e => e.EMS_GRANT_MOBILITY_TAXATION)
                 .WithRequired(t => t.Grant)
-                .HasForeignKey(t => t.GrantId);
+                .HasForeignKey(t => t.GRANTID);
         }
     }
 }
