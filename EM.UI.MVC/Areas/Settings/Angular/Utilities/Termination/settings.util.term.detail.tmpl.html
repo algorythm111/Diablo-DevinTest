@@ -43,7 +43,7 @@
                         <small class="help-block">Occurs when no qualifications match.</small>
                     </div>
                 </div>
-                <div class="col-sm-4" ng-if="ctrl.termRule.action.terminationAction === '7'">
+                <div class="col-sm-2" ng-if="ctrl.termRule.action.terminationAction === '7'">
                     <button class="btn btn-default btn-lg top-buffer25" type="button" id="prorationSettingsBtn" ng-click="ctrl.openProrationSettings()">
                         {{ ctrl.termRule.action.prorationSettings ? 'Update Proration Settings' : 'Proration Settings' }}
                     </button>
@@ -63,6 +63,34 @@
                                 ng-model="ctrl.termRule.action.gracePeriodUnit"
                                 ng-required="!!ctrl.termRule.action.gracePeriod">
                             <option value="">No Grace</option>
+                            <option value="D">Days</option>
+                            <option value="M">Months</option>
+                            <option value="Y">Years</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-sm-1 form form-group">
+                    <label>&nbsp;</label>
+                    <div class="checkbox checkbox-primary">
+                        <input type="checkbox" id="useExpiryDate"
+                               ng-model="ctrl.termRule.action.useExpiryDate"
+                               ng-change="ctrl.onExpiryDateChange(ctrl.termRule.action)">
+                        <label for="useExpiryDate">Set Expiry Date</label>
+                    </div>
+                </div>
+                <div class="col-sm-1" ng-if="ctrl.termRule.action.useExpiryDate">
+                    <div class="form-group">
+                        <label class="control-label" for="optionExpiration">Expiry Period</label>
+                        <input class="form-control input-sm" element-modifier="inputValModifier" id="optionExpiration" type="number" min="1" ng-max="999999999" step="1"
+                               ng-model="ctrl.termRule.action.optionExpiration" integer ng-required="!!ctrl.termRule.action.optionExpirationUnit" />
+                    </div>
+                </div>
+                <div class="col-sm-2" ng-if="ctrl.termRule.action.useExpiryDate">
+                    <div class="form-group">
+                        <label class="control-label" for="optionExpirationUnit">Expiry Period Type</label>
+                        <select class="form-control input-sm" id="optionExpirationUnit" element-modifier="inputValModifier"
+                                ng-model="ctrl.termRule.action.optionExpirationUnit"
+                                ng-required="!!ctrl.termRule.action.optionExpiration">
                             <option value="D">Days</option>
                             <option value="M">Months</option>
                             <option value="Y">Years</option>
@@ -236,7 +264,7 @@
                             </select>
                         </div>
                     </div>
-                    <div class="col-sm-5" ng-if="qualification.action.terminationAction === '7'">
+                    <div class="col-sm-3" ng-if="qualification.action.terminationAction === '7'">
                         <button class="btn btn-default btn-lg top-buffer25" type="button" id="prorationSettingsBtn_{{$parent.$index}}_{{$index}}"
                                 ng-click="ctrl.openProrationSettings(qualification)">
                             {{ qualification.action.prorationSettings ? 'Update Proration Settings' : 'Proration Settings' }}
@@ -263,7 +291,37 @@
                             </select>
                         </div>
                     </div>
-                    <div class="col-sm-2 text-right" ng-class="{'col-lg-offset-2': ctrl.showGracePeriodFields(qualification.action), 'col-lg-offset-5': !ctrl.showGracePeriodFields(qualification.action) && qualification.action.terminationAction !== '7'}">
+                </div>
+                <div class="row">
+                    <div class="col-sm-1 form form-group">
+                        <label>&nbsp;</label>
+                        <div class="checkbox checkbox-primary">
+                            <input type="checkbox" id="useExpiryDateQualification_{{$index}}"
+                                   ng-model="qualification.action.useExpiryDate"
+                                   ng-change="ctrl.onExpiryDateChange(qualification.action)">
+                            <label for="useExpiryDateQualification_{{$index}}">Set Expiry Date</label>
+                        </div>
+                    </div>
+                    <div class="col-sm-1" ng-if="qualification.action.useExpiryDate">
+                        <div class="form-group">
+                            <label class="control-label" for="optionExpirationQualification_{{$index}}">Expiry Period</label>
+                            <input class="form-control input-sm" element-modifier="inputValModifier" id="optionExpirationQualification_{{$index}}" type="number" min="1" ng-max="999999999" step="1"
+                                   ng-model="qualification.action.optionExpiration" integer ng-required="!!qualification.action.optionExpirationUnit" />
+                        </div>
+                    </div>
+                    <div class="col-sm-2" ng-if="qualification.action.useExpiryDate">
+                        <div class="form-group">
+                            <label class="control-label" for="optionExpirationUnitQualification_{{$index}}">Expiry Period Type</label>
+                            <select class="form-control input-sm" id="optionExpirationUnitQualification_{{$index}}" element-modifier="inputValModifier"
+                                    ng-model="qualification.action.optionExpirationUnit"
+                                    ng-required="!!qualification.action.optionExpiration">
+                                <option value="D">Days</option>
+                                <option value="M">Months</option>
+                                <option value="Y">Years</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-sm-2 text-right" ng-class="{'col-lg-offset-6':qualification.action.useExpiryDate, 'col-lg-offset-9': !qualification.action.useExpiryDate}">
                         <button ng-click="ctrl.addCriteriaRow(qualification)" ng-disabled="ctrl.isAddCriteriaRowDisabled(qualification)" class="btn btn-lg btn-default top-buffer25">Add Row</button>
                     </div>
                 </div>
