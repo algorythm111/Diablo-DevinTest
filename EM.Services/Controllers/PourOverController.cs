@@ -43,6 +43,9 @@ namespace EM.Services.Controllers
             return Request.CreateResponseMessage(result);
         }
 
+        /// <summary>
+        /// Create Pour Over from one plan to another.
+        /// </summary>  
         [HttpPost]
         [Route("")]
         [ResponseType(typeof(ISaveResult))]
@@ -60,6 +63,9 @@ namespace EM.Services.Controllers
             return Request.CreateResponseMessage(result);
         }
 
+        /// <summary>
+        /// Get the list of Plan Pour Over 
+        /// </summary>
         [HttpGet]
         [Route("")]
         [ResponseType(typeof(IList<PourOverGetDto>))]

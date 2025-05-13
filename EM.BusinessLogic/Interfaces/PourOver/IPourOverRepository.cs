@@ -22,7 +22,7 @@ namespace EM.BusinessLogic.Interfaces.PourOver
         Task<ISaveResult> CreatePlanPourOver(PourOverToCreate pourOverToCreate, int companyId, int userId);
 
         /// <summary>
-        /// Get plan list by company id and plan id
+        /// Get the list of Plan Pour Over 
         /// </summary>
         Task<IList<PourOverResult>> GetPlanPourOver(int companyId, int planId);
     }

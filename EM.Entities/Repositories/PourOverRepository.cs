@@ -49,10 +49,10 @@ namespace EM.Entities.Repositories
 
                 // Deduct same number of shares from source plan
                 var SourceResShare = context.BS__EMS_PLAN_RESERVE_SHARES
-                                    .Where(s1 => s1.STOCKOPTIONPLANID == pourOverToCreate.SourcePlanId &&
-                                    s1.RESERVEDATE == context.BS__EMS_PLAN_RESERVE_SHARES
-                                        .Where(s2 => s2.STOCKOPTIONPLANID == s1.STOCKOPTIONPLANID && s2.RESERVEDATE <= DateTime.UtcNow)
-                                        .Max(s2 => (DateTime?)s2.RESERVEDATE)) // use nullable to prevent exceptions
+                                    .Where(revshare => revshare.STOCKOPTIONPLANID == pourOverToCreate.SourcePlanId &&
+                                    revshare.RESERVEDATE == context.BS__EMS_PLAN_RESERVE_SHARES
+                                        .Where(maxdate => maxdate.STOCKOPTIONPLANID == revshare.STOCKOPTIONPLANID && maxdate.RESERVEDATE <= DateTime.UtcNow)
+                                        .Max(maxdate => (DateTime?)maxdate.RESERVEDATE)) 
                                         .FirstOrDefault();
 
                 if (SourceResShare != null && entity.SharesTransfered > 0)
