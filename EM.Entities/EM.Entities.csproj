@@ -1344,7 +1344,7 @@
     <Compile Include="Plans\Configurations\EMS_PLAN_PAYMENT_METHOD_Configuration.cs" />
     <Compile Include="Plans\Configurations\EMS_PLAN_RESERVE_FACTOR_Configuration.cs" />
     <Compile Include="Plans\Configurations\EMS_PLAN_RS_SHARE_TAX_ITEMS_Configuration.cs" />
-    <Compile Include="Plans\Configurations\EMS_PLAN_RETIREMENT_ELIGIBLE_SETTINGS_Configuration.cs" />
+    <Compile Include="Companies\Configurations\EMS_PLAN_RETIREMENT_ELIGIBLE_SETTINGS_Configuration.cs" />
     <Compile Include="Plans\Configurations\EMS_PLAN_TERM_ACTION_Configuration.cs" />
     <Compile Include="Plans\Configurations\EMS_RS_SHARE_DISTRIBUTION_Configuration.cs" />
     <Compile Include="Plans\Configurations\EMS_SHARE_DISTRIBUTION_TYPE_Configuration.cs" />
@@ -1353,7 +1353,7 @@
     <Compile Include="Plans\EMS_EVF_EQUITYHOLDER_ATTRIBUTE_MAPPING.cs" />
     <Compile Include="Accounting\EMS_PERFORMANCE_EQUITYHOLDER_ATTRIBUTE_MAPPING.cs" />
     <Compile Include="Plans\EMS_PLAN_RS_SHARE_TAX_ITEMS.cs" />
-    <Compile Include="Plans\EMS_PLAN_RETIREMENT_ELIGIBLE_SETTINGS.cs" />
+    <Compile Include="Companies\EMS_PLAN_RETIREMENT_ELIGIBLE_SETTINGS.cs" />
     <Compile Include="Plans\EMS_PLAN_TERM_PROVISION.cs" />
     <Compile Include="Plans\EMS_RS_SHARE_DISTRIBUTION.cs" />
     <Compile Include="Plans\EMS_SHARE_DISTRIBUTION_TYPE.cs" />

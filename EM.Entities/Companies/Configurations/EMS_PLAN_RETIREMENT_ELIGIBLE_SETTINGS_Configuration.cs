@@ -1,7 +1,7 @@
 ﻿using System.ComponentModel.DataAnnotations.Schema;
 using System.Data.Entity.ModelConfiguration;
 
-namespace EM.Entities.Plans.Configurations
+namespace EM.Entities.Companies.Configurations
 {
     public class EMS_PLAN_RETIREMENT_ELIGIBLE_SETTINGS_Configuration : EntityTypeConfiguration<EMS_PLAN_RETIREMENT_ELIGIBLE_SETTINGS>
     {

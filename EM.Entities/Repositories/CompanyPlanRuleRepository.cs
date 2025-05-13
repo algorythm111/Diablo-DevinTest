@@ -21,7 +21,6 @@ using System.Text;
 using System.Threading.Tasks;
 using Z.EntityFramework.Plus;
 using EM.BusinessLogic.Plans;
-using EM.Entities.Plans;
 
 namespace EM.Entities.Repositories
 {

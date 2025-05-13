@@ -1,10 +1,10 @@
-﻿using EM.Entities.Companies;
+﻿using EM.Entities.Plans;
 using EM.Entities.Users;
 using System;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
-namespace EM.Entities.Plans
+namespace EM.Entities.Companies
 {
     [Table("EMS_PLAN_RETIREMENT_ELIGIBLE_SETTINGS")]
     public class EMS_PLAN_RETIREMENT_ELIGIBLE_SETTINGS
