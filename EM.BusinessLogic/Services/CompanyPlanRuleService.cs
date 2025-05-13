@@ -15,6 +15,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using EM.BusinessLogic.Plans;
 
 namespace EM.BusinessLogic.Services
 {
@@ -86,12 +87,12 @@ namespace EM.BusinessLogic.Services
             return await _companyPlanRuleRepository.DeleteCompanyLevelPlanRuleAsync(companyId, userId, ruleId);
         }
 
-        public List<PlanRuleDTO> GetPlanRules(int planId)
+        public PlanSettingDTO GetPlanRules(int planId)
         {
             return _companyPlanRuleRepository.GetPlanRules(planId);
         }
 
-        public async Task<ISaveResult> SavePlanRuleAndRecalculate(SavePlanRuleDTO savePlanRuleDTO, int companyId, int userId)
+        public async Task<ISaveResult> SavePlanRuleAndRecalculate(PlanRuleAndSettingDTO savePlanRuleDTO, int companyId, int userId)
         {
             int planId = savePlanRuleDTO.StockOptionPlanId != 0 ? savePlanRuleDTO.StockOptionPlanId : 0;
             bool isOnlyRecal = savePlanRuleDTO.IsToRecalculate;
@@ -125,7 +126,7 @@ namespace EM.BusinessLogic.Services
             return await _companyPlanRuleRepository.RecalculateCompanyRules(companyId, userId, ruleUids);
         }
 
-        public async Task<ISaveResult> SavePlanRule(SavePlanRuleDTO savePlanRuleDTO, int companyId, int userId)
+        public async Task<ISaveResult> SavePlanRule(PlanRuleAndSettingDTO savePlanRuleDTO, int companyId, int userId)
         {
             StringBuilder errors = new StringBuilder();
             var isSuccess = await ProcessRules(savePlanRuleDTO, companyId, userId, errors);
@@ -139,7 +140,14 @@ namespace EM.BusinessLogic.Services
             return null;
         }
 
-        private async Task<bool> ProcessRules(SavePlanRuleDTO savePlanRuleDTO, int companyId, int userId, StringBuilder errors)
+        /// <inheritdoc cref="ICompanyPlanRuleService.SaveShareSettings"/>
+        [Trace]
+        public async Task<ISaveResult> SaveShareSettings(PlanRetirementEligibilitySetting planRetirementEligibilitySetting, long companyId, long userId)
+        {
+            return await _companyPlanRuleRepository.SaveShareSettings(planRetirementEligibilitySetting, companyId, userId);
+        }
+
+        private async Task<bool> ProcessRules(PlanRuleAndSettingDTO savePlanRuleDTO, int companyId, int userId, StringBuilder errors)
         {
             var isSuccess = true;
             var updateRules = new List<PlanRuleDTO>();

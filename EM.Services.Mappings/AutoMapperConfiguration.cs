@@ -998,6 +998,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromReleaseTermDTOProfile());
                 config.AddProfile(new FromRoundingRuleDefinitionDTOProfile());
                 config.AddProfile(new FromStockIncentivePlanDTOProfile());
+                config.AddProfile(new FromPlanRetirementEligibilitySettingDTO());
                 config.AddProfile(new FromAwardTerminationConfigurationDTOProfile());
                 config.AddProfile(new FromTerminationConfigurationDTOProfile());
                 config.AddProfile(new FromReserveSharesDTOProfile());

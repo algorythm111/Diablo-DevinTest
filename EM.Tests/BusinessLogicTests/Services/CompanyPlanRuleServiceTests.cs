@@ -499,7 +499,7 @@ namespace EM.Tests.BusinessLogicTests.Services
         {
             // Arrange
             var planId = 1442884;
-            _companyPlanRuleRepo.GetPlanRules(planId).Returns(new List<PlanRuleDTO>());
+            _companyPlanRuleRepo.GetPlanRules(planId).Returns(new PlanSettingDTO());
             var service = new CompanyPlanRuleService(_companyPlanRuleRepo, _companyRuleValidationRepo);
 
             // Act
@@ -514,7 +514,7 @@ namespace EM.Tests.BusinessLogicTests.Services
         public async Task SavePlanRuleAndRecalculate_ValidData_CallsRepositoryMethods()
         {
             // Arrange
-            var savePlanRuleDto = new SavePlanRuleDTO
+            var savePlanRuleDto = new PlanRuleAndSettingDTO
             {
                 StockOptionPlanId = 1443125,
                 IsToRecalculate = true,
@@ -642,7 +642,7 @@ namespace EM.Tests.BusinessLogicTests.Services
         public async Task SavePlanRule_ValidData_CallsRepositoryMethods()
         {
             // Arrange
-            var savePlanRuleDto = new SavePlanRuleDTO
+            var savePlanRuleDto = new PlanRuleAndSettingDTO
             {
                 UpdatedRules = new List<PlanRuleDTO>(),
                 RemovedRules = new List<PlanRuleDTO>(),
@@ -682,7 +682,7 @@ namespace EM.Tests.BusinessLogicTests.Services
         public async Task SavePlanRuleAndRecalculate_ValidationFailure_ReturnsErrorResult()
         {
             // Arrange
-            var savePlanRuleDto = new SavePlanRuleDTO
+            var savePlanRuleDto = new PlanRuleAndSettingDTO
             {
                 UpdatedRules = new List<PlanRuleDTO>(),
                 RemovedRules = new List<PlanRuleDTO>(),
@@ -718,7 +718,7 @@ namespace EM.Tests.BusinessLogicTests.Services
         public async Task SavePlanRuleAndRecalculate_NoRulesToUpdate_ReturnsErrorResult()
         {
             // Arrange
-            var savePlanRuleDto = new SavePlanRuleDTO
+            var savePlanRuleDto = new PlanRuleAndSettingDTO
             {
                 UpdatedRules = new List<PlanRuleDTO>(),
                 RemovedRules = new List<PlanRuleDTO>(),

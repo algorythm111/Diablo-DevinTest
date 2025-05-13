@@ -402,7 +402,7 @@ namespace EM.Tests.APIControllerTests
         public async Task SavePlanRule_Test()
         {
             // Arrange
-            var savePlanRuleDto = new SavePlanRuleDTO
+            var savePlanRuleDto = new PlanRuleAndSettingDTO
             {
                 IsToRecalculate = true,
                 StockOptionPlanId = 22038

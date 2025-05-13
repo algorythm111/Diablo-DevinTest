@@ -581,6 +581,7 @@ namespace EM.Entities
         public DbSet<EMS_PLAN> EMS_PLANS { get; set; }
         public DbSet<EMS_PSU_PLAN_PARAMETERS> EMS_PSU_PLAN_PARAMETERS { get; set; }
         public DbSet<BS__EMS_STOCK_OPTION_PLAN> BS__EMS_STOCK_OPTION_PLANS { get; set; }
+        public DbSet<EMS_PLAN_RETIREMENT_ELIGIBLE_SETTINGS> EMS_PLAN_RETIREMENT_ELIGIBLE_SETTINGS { get; set; }
         public DbSet<EMS_PROPOSED_PLAN> EMS_PROPOSED_PLANS { get; set; }
         public DbSet<BS__EMS_PLAN_RESERVE_SHARES> BS__EMS_PLAN_RESERVE_SHARES { get; set; }
         public DbSet<BS__EMS_RESTRICTION_EXEMPTED> BS__EMS_RESTRICTION_EXEMPTED { get; set; }
@@ -1459,6 +1460,7 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new EMS_PLAN_Configuration());
             modelBuilder.Configurations.Add(new EMS_PSU_PLAN_PARAMETERS_Configuration());
             modelBuilder.Configurations.Add(new BS__EMS_STOCK_OPTION_PLAN_Configuration());
+            modelBuilder.Configurations.Add(new EMS_PLAN_RETIREMENT_ELIGIBLE_SETTINGS_Configuration());
             modelBuilder.Configurations.Add(new EMS_PROPOSED_PLAN_Configuration());
             modelBuilder.Configurations.Add(new BS__EMS_PLAN_RESERVE_SHARES_Configuration());
             modelBuilder.Configurations.Add(new BS__EMS_RESTRICTION_EXEMPTED_Configuration());

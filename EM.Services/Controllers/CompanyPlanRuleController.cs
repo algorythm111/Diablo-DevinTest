@@ -17,6 +17,8 @@ using System.Threading.Tasks;
 using System.Web.Http;
 using System.Web.Http.Description;
 using EM.BusinessLogic.Features.Enums;
+using AutoMapper;
+using EM.BusinessLogic.Plans;
 
 namespace EM.Services.Controllers
 {
@@ -195,7 +197,7 @@ namespace EM.Services.Controllers
         /// <response code="200">OK</response>
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
         [HttpGet]
-        [ResponseType(typeof(MetaData<List<PlanRuleDTO>>))]
+        [ResponseType(typeof(MetaData<PlanSettingDTO>))]
         [Route("rules/Plan/GetPlanRules")]
         [Trace]
         [FeatureFlagEnabledFilter(FeatureCode.EnableRetirementEligibilityRule)]
@@ -217,11 +219,13 @@ namespace EM.Services.Controllers
         [Route("rules/Plan/AddRule")]
         [Trace]
         [FeatureFlagEnabledFilter(FeatureCode.EnableRetirementEligibilityRule)]
-        public async Task<HttpResponseMessage> SavePlanRule(SavePlanRuleDTO savePlanRuleDTO)
+        public async Task<HttpResponseMessage> SavePlanRule(PlanRuleAndSettingDTO savePlanRuleDTO)
         {
             var result = savePlanRuleDTO.IsToRecalculate ? await _companyPlanRuleService.SavePlanRuleAndRecalculate(savePlanRuleDTO, SessionVars.CompanyID, SessionVars.UserID) :
             await _companyPlanRuleService.SavePlanRule(savePlanRuleDTO, SessionVars.CompanyID, SessionVars.UserID);
-            if (result != null && !result.Successful)
+            var newShareSetting = Mapper.Map<PlanRetirementEligibilitySetting>(savePlanRuleDTO.PlanRetirementEligibilitySettingDTO);
+            var shareSettingResult = await _companyPlanRuleService.SaveShareSettings(newShareSetting, SessionVars.CompanyID, SessionVars.UserID);
+            if (result != null && !result.Successful && !shareSettingResult.Successful)
             {
                 return Request.CreateResponse(HttpStatusCode.BadRequest, result);
             }

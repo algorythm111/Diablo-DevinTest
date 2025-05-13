@@ -150,9 +150,9 @@
             return deferredValue.promise;
         }
 
-        savePlanRule(newRules: INewRule[], updatedRules: IUpdatedRule[], removedRules: IRemovedRule[], toRecalculateRE: boolean, planId: number) {
+        savePlanRule(newRules: INewRule[], updatedRules: IUpdatedRule[], removedRules: IRemovedRule[], toRecalculateRE: boolean, planId: number, planRetirementEligibilitySetting: IPLanRetirementEligibilitySetting) {
             const savePlanRuleResource = this.gatewaySvc.createResourceWithParams(`/EM/api/RetirementEligibility/rules/Plan/AddRule`, {}, false);
-            return savePlanRuleResource.set({ newRules: newRules, updatedRules: updatedRules, removedRules: removedRules, IsToRecalculate: toRecalculateRE, StockOptionPlanId: planId }).$promise;
+            return savePlanRuleResource.set({ newRules: newRules, updatedRules: updatedRules, removedRules: removedRules, IsToRecalculate: toRecalculateRE, StockOptionPlanId: planId, planRetirementEligibilitySettingDTO: planRetirementEligibilitySetting }).$promise;
         }
         getSelectedCategoryValues = function (categoryid) {
             const getSelectedCategorValuesPromise = this.gatewaySvc.createResourceWithParams('/EM/api/EquityHolderAttributeMapping/:id/participantValues', { id: categoryid }, true);
