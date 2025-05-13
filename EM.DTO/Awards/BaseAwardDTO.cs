@@ -92,6 +92,7 @@ namespace EM.DTO.Awards
         public bool DoNotExpense { get; set; }
         public string ExpenseAllocation { get; set; }
         public string StraightLineExpensingMethod { get; set; }
+        public bool MobilityEnabled { get; set; }
 
         public BaseAwardDTO()
         {
