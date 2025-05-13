@@ -110,6 +110,17 @@
             return deferredValue.promise;
         }
 
+        getPlanPourOver(planId: number) {
+            const getPlanPourOverResource = this.gatewaySvc.createResource(`/EM/api/PourOver/${planId}`);
+            return getPlanPourOverResource.query().$promise;
+        }
+
+        getPourOverActivityTypes() {
+            const getPourOverActivityTypesResource = this.gatewaySvc.createResource(`/EM/api/PourOver/GetPourOverActivityTypes`);
+            return getPourOverActivityTypesResource.query().$promise;
+            }
+
+
         updatePlan(plan: IStockIncentivePlan) {
             const updatePlanResource = this.gatewaySvc.createResourceWithParams(`/EM/api/plan/detail/${plan.id}`, {}, false);
             return updatePlanResource.update(plan).$promise;
@@ -118,6 +129,10 @@
         createPlan(plan: IStockIncentivePlan) {
             const createPlanResource = this.gatewaySvc.createResource(`/EM/api/plan`);
             return createPlanResource.set(plan).$promise;
+        }
+        createSharePoolPourOver(pourOver) {
+            const createSharePoolPourOverResource = this.gatewaySvc.createResource(`/EM/api/pourover`);
+            return createSharePoolPourOverResource.set(pourOver).$promise;
         }
 
         convertProposedPlan(plan: IStockIncentivePlan): ng.IPromise<ISaveResult> {

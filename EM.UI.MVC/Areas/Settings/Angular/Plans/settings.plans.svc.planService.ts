@@ -224,6 +224,16 @@
             return getPlanRulesPromise;
         }
 
+        getPourOverActivityTypes() {
+            const getPourOverActivityTypesPromise = this.planGatewaySvc.getPourOverActivityTypes();
+            return getPourOverActivityTypesPromise;
+        }
+
+        getPlanPourOver(planId) {
+            const getPlanPourOverPromise = this.planGatewaySvc.getPlanPourOver(planId);
+            return getPlanPourOverPromise;
+        }
+
         savePlanRules() {
             const savePlanRulesPromise = this.planGatewaySvc.savePlanRule(this.newRules, this.updatedRules, this.removedRules, this.toRecalculateRE, this.planId);
             return savePlanRulesPromise;
@@ -238,6 +248,12 @@
             const createPromise = this.planGatewaySvc.createPlan(plan);
             return createPromise;
         }
+
+        createSharePoolPourOver(pourOver) {
+            const createSharePoolPourOverPromise = this.planGatewaySvc.createSharePoolPourOver(pourOver);
+            return createSharePoolPourOverPromise;
+        }
+
         convertProposedPlan(plan: IStockIncentivePlan): ng.IPromise<ISaveResult> {
             return this.loadDefaults().then(() => {
                 this.planRoundingRules.forEach((planRoundingRule) => {
@@ -252,7 +268,7 @@
 
                         planRoundingRule.roundingRule = roundingParams[1] as RoundingRule;
                         planRoundingRule.roundingResidualTreatment = roundingTreatment as RoundingResidualTreatment;
-                    }                  
+                    }
                 });
                 plan.roundingRuleDefinitions = this.planRoundingRules;
                 plan.fairMarketValueDefinitions = this.planFMVDefinitions;
@@ -372,7 +388,7 @@
 
 
                 this.planReserveShareParameters = [];
-
+               
                 this.planGrantNamingRules = [];
                 namingRuleAwardTypes.forEach((awardType) => {
                     if (this.showPIU || awardType != 'PIU') {
@@ -613,8 +629,8 @@
                     if (rule.roundingPurpose === 'Dividend Equivalent Shares' && this.enableResidualCarryForward) {
                         rule.isDisabled = true;
                     }
-                });              
-               
+                });
+
             });
         }
 

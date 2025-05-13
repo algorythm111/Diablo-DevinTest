@@ -9,8 +9,8 @@ using EM.Services.Helpers;
 using System.Collections.Generic;
 using System.Net.Http;
 using System.Threading.Tasks;
+using System.Web.Http;
 using System.Web.Http.Description;
-using System.Web.Mvc;
 
 namespace EM.Services.Controllers
 {
@@ -67,7 +67,7 @@ namespace EM.Services.Controllers
         /// Get the list of Plan Pour Over 
         /// </summary>
         [HttpGet]
-        [Route("")]
+        [Route("{planId}")]
         [ResponseType(typeof(IList<PourOverGetDto>))]
         [Trace]
         public async Task<HttpResponseMessage> GetPlanPourOver(int planId)
