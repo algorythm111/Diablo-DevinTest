@@ -42,7 +42,7 @@ namespace EM.Entities.CustomImports.Configurations
 
             HasRequired(e => e.EMS_CIMP_FILE_TYPE_CATEGORY)
                 .WithMany()
-                .HasForeignKey(e => e.CategoryId)
+                .HasForeignKey(e => e.CATEGORYID)
                 .WillCascadeOnDelete();
         }
     }

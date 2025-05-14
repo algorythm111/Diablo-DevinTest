@@ -9,6 +9,8 @@ namespace EM.BusinessLogic.CustomImport
         public string FileName { get; set; }
         public int ConnectorFileDataTypeId { get; set; }
         public int ConnectorFileId { get; set; }
+        public decimal? CategoryId { get; set; }
+        public string CategoryDisplayName { get; set; }
         public IEnumerable<FileTypeConfig> Configs { get; set; }
     }
 }

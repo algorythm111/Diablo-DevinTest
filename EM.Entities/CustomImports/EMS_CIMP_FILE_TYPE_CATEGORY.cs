@@ -8,7 +8,7 @@ namespace EM.Entities.CustomImports
     {
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
-        public decimal CIMPCATEGORYID { get; set; }
+        public decimal CATEGORYID { get; set; }
 
         [Required, MaxLength(100)]
         public string CODE { get; set; }

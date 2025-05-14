@@ -60,7 +60,7 @@ namespace settings.utilities {
         categoryId: number;
         connectorFileId: number;
         configs: FileTypeConfig[];
-        fileTypeCategoryDisplayName: string;
+        categoryDisplayName: string;
     }
 
     export interface LoadedFileNameElement extends Element {

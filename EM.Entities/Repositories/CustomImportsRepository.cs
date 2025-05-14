@@ -75,6 +75,10 @@ namespace EM.Entities.Repositories
                         fileType => fileType.CIMPFILETYPEID,
                         config => config.CIMPFILETYPEID,
                         (fileType, config) => new { fileType, config })
+                    .LeftJoin(context.EMS_CIMP_FILE_TYPE_CATEGORIES,
+                        combined => combined.fileType.CATEGORYID,
+                        category => category.CATEGORYID,
+                        (combined, category) => new { combined.fileType, combined.config, category })
                     .Where(x => x.fileType.LAYOUTTYPE == LayoutType.CustomImport)
                     .GroupBy(x => x.fileType)
                     .Select(x => new FileType
@@ -88,7 +92,10 @@ namespace EM.Entities.Repositories
                         {
                             ConfigCode = c.config.CONFIGCODE,
                             Enabled = c.config.ENABLED == "Y",
-                        })
+                        }),
+                        CategoryDisplayName = x.Key.EMS_CIMP_FILE_TYPE_CATEGORY != null
+                                                ? x.Key.EMS_CIMP_FILE_TYPE_CATEGORY.DISPLAYNAME : null,
+                        CategoryId = x.Key.CATEGORYID
                     }).ToListAsync();
 
                 return fileTypes;
@@ -262,8 +269,6 @@ namespace EM.Entities.Repositories
         {
             try
             {
-                //string commonIssuerConnectorCode = ConnectorEnumTranslator.TranslateConnectorType(ConnectorType.CommonIssuer);
-
                 var configs = await context.EMS_CIMP_FILE_TYPE_CONFIGS.GroupBy(x => x.CIMPFILETYPEID).ToDictionaryAsync(k => k.Key, v => v.Select(c => new FileTypeConfig
                 {
                     ConfigCode = c.CONFIGCODE,
@@ -275,22 +280,18 @@ namespace EM.Entities.Repositories
                         ccf => ccf.EMS_CONNECTOR_FILE.CONNECTORFILEID,
                         cft => cft.CONNECTORFILEID,
                         (ccf, cft) => new { ccf, cft })
-                    .Join(context.EMS_CIMP_FILE_TYPE_CATEGORIES,
-                        combined => combined.cft.CategoryId,
-                        category => category.CIMPCATEGORYID,
-                        (combined, category) => new { combined.ccf, combined.cft, category })
                     .Join(context.EMS_CONNECTOR_COMPANY,
                         combined => new { combined.ccf.COMPANYID, CONNECTORID = (decimal)combined.ccf.EMS_CONNECTOR_FILE.EMS_CONNECTOR_FILE_TYPE.CONNECTORID },
                         cc => new { cc.COMPANYID, cc.CONNECTORID },
-                        (combined, cc) => new { combined.ccf, combined.cft, combined.category, cc })
+                        (combined, cc) => new { combined.ccf, combined.cft, cc })
                     .Where(x => x.cc.COMPANYID == companyId)
                     .GroupJoin(context.EMS_CIMP_LAYOUTS.Where(x => x.ISACTIVE == "Y"),
                         combined => combined.ccf.CONNECTORCOMPANYFILEID,
                         cl => cl.CONNECTORCOMPANYFILEID,
-                        (combined, clGroup) => new { combined.ccf, combined.cft, combined.category, clGroup })
+                        (combined, clGroup) => new { combined.ccf, combined.cft, clGroup })
                     .SelectMany(
                         x => x.clGroup.DefaultIfEmpty(),
-                        (x, cl) => new { x.ccf, x.cft, x.category, cl })
+                        (x, cl) => new { x.ccf, x.cft, cl })
                     .Where(x => x.ccf.COMPANYID == companyId && (x.cft.LAYOUTTYPE == "F" || x.cl.ISACTIVE == "Y"))
                     .Select(x => new CustomImportLayoutDescriptor
                     {
@@ -303,8 +304,6 @@ namespace EM.Entities.Repositories
                         ImportType = x.cl != null ? x.cl.OPERATIONTYPE : (CustomImportOperationType?)null,
                         ActionType = x.cl != null ? x.cl.ACTIONTYPE : null,
                         LayoutType = x.cft.LAYOUTTYPE,
-                        FileTypeCategoryCode = x.category.CODE,
-                        FileTypeCategoryDisplayName = x.category.DISPLAYNAME
                     })
                     .OrderBy(x => x.Name)
                     .ToListAsync();

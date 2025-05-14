@@ -8,7 +8,7 @@ namespace EM.Entities.CustomImports.Configurations
         {
             ToTable("EMS_CIMP_FILE_TYPE_CATEGORY");
 
-            HasKey(e => e.CIMPCATEGORYID);
+            HasKey(e => e.CATEGORYID);
 
             Property(e => e.CODE)
                 .IsRequired()

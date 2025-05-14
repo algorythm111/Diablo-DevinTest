@@ -26,7 +26,7 @@ namespace EM.Entities.CustomImports
         [Required]
         public decimal CONNECTORFILEID { get; set; }
 
-        public decimal? CategoryId { get; set; }
+        public decimal? CATEGORYID { get; set; }
 
         public virtual EMS_CONNECTOR_FILE_DATATYPE EMS_CONNECTOR_FILE_DATATYPE { get; set; }
 
