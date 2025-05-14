@@ -492,6 +492,11 @@
                     if (result.importSelectedFileIds != null) {
                         data.importFileIds = result.importSelectedFileIds;
                     }
+
+                    // Add hold export options to the data payload
+                    data.holdIndefinitely = result.holdIndefinitely;
+                    data.holdUntilTime = result.holdUntilTime;
+
                     var enableDisableFilePromise = me.gateway.enableDisableFilesTransferMode(connectorId, data);
                 }
                 enableDisableFilePromise.then(function () {

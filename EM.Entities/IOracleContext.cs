@@ -720,6 +720,9 @@ namespace EM.Entities
 
         DbSet<EMS_CUSTOM_EXPENSING_DATES> EMS_CUSTOM_EXPENSING_DATES { get; set; }
 
+        DbSet<EMS_TRANSFER_MANUAL_HOLD> EMS_TRANSFER_MANUAL_HOLDS { get; set; }
+
+
         // brought over from IdentityDbContext
         int SaveChanges();
         Task<int> SaveChangesAsync();

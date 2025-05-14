@@ -296,5 +296,42 @@ namespace EM.Tests.RepositoryTests
             //ASSERT
             Assert.NotNull(result);
         }
+
+        [Fact]
+        [Trait("TestCategory", "IntegrationTest")]
+        public void GetManualHold_ShouldReturnDefaultManualHoldOptions()
+        {
+            // ARRANGE
+            var companyId = 101025; // Example company ID
+            var connectorRepository = ConnectorRepository;
+            
+            // ACT
+            var result = connectorRepository.GetOrUpdateManualHold(companyId);
+
+            // ASSERT
+            Assert.False(result.HoldIndefinitely);
+            Assert.False(result.HoldUntilTime);
+        }
+
+
+        [Fact]
+        [Trait("TestCategory", "IntegrationTest")]
+        public void GetActiveExportFileCount_ShouldReturnCount()
+        {
+            // ARRANGE
+            var userId = SessionScaffolder.GetUserId("ENGR");
+            var companyId = 101025; // Example company ID
+            var connectorId = 12345; // Example connector ID
+            var expectedCount = 0; // Expected count of active export files        
+
+            // ACT
+            var result = ConnectorRepository.GetActiveExportFileCount(companyId, connectorId);
+
+            // ASSERT
+            Assert.Equal(expectedCount, result);
+        }
+
+
+
     }
 }

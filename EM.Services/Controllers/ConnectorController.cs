@@ -264,6 +264,64 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
+        /// Gets the hold option for the current company based on the EndsAt field.
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token.</response>
+        [HttpGet]
+        [Route("enableDisableFilesTransferMode/holdOption")]
+        [ResponseType(typeof(ManualHoldExportOptionDTO))]
+        [SkipURLCheck]
+        [Trace]
+        public HttpResponseMessage GetHoldOption()
+        {
+            try
+            {
+                // Retrieve the manual hold option from the repository
+                var manualHold = _connectorRepository.GetOrUpdateManualHold(SessionVars.CompanyID);
+
+                // Map the ManualHoldExportOption to ManualHoldExportOptionDTO
+                var dto = Mapper.Map<ManualHoldExportOptionDTO>(manualHold);
+
+                return Request.CreateResponse(dto);
+            }
+            catch (Exception ex)
+            {
+                log.Error(ex, "Error while retrieving hold option for CompanyId: {CompanyId}", SessionVars.CompanyID);
+                return Request.CreateErrorResponse(HttpStatusCode.InternalServerError, "An error occurred while retrieving the hold option.");
+            }
+        }
+
+        /// <summary>
+        /// Checks if there are any active export operations in progress.
+        /// </summary>
+        /// <param name="connectorId">Connector ID to check for active exports.</param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("{connectorId:int}/activeExports")]
+        [ResponseType(typeof(int))]
+        [SkipURLCheck]
+        [Trace]
+        public HttpResponseMessage CheckActiveExports(int connectorId)
+        {
+            try
+            {
+                // Call the repository method to check for active exports
+                var hasActiveExports = _connectorRepository.GetActiveExportFileCount(SessionVars.CompanyID, connectorId);
+                var dto = new PrimitiveDTO() { Value = hasActiveExports };
+                return Request.CreateResponse(HttpStatusCode.OK, dto);
+            }
+            catch (Exception ex)
+            {
+                log.Error(ex, "Error while checking active exports for ConnectorId: {ConnectorId}, CompanyId: {CompanyId}", connectorId, SessionVars.CompanyID);
+                return Request.CreateErrorResponse(HttpStatusCode.InternalServerError, "An error occurred while checking active exports.");
+            }
+        }
+
+
+
+        /// <summary>
         /// Enables or disables connector company files
         /// </summary>
         /// <returns></returns>

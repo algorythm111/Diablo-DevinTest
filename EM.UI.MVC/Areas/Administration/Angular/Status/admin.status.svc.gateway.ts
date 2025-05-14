@@ -268,6 +268,16 @@
             return connectorResource.set(angular.toJson(fileIds)).$promise;
         };
 
+        me.enableDisableFilesHoldExportOptions = function () {
+            var connectorResource = gatewaySvc.createResource('/em/api/connector/enableDisableFilesTransferMode/holdOption');
+            return connectorResource.query().$promise;
+        };
+
+        me.checkActiveExports = function (connectorId) {
+            var connectorResource = gatewaySvc.createResourceWithParams('/em/api/connector/:connectorId/activeExports', { connectorId: connectorId });
+            return connectorResource.query().$promise;
+        };       
+
         me.getEsppPlans = function () {
             var esppPlanResource = gatewaySvc.createResourceWithParams('/em/api/espp/plans', {});
             return esppPlanResource.query().$promise;
