@@ -327,6 +327,9 @@ namespace EM.Entities.Awards.Configurations
                 .HasMaxLength(1)
                 .IsUnicode(false);
 
+            Property(e => e.MOBILITYSETTING)
+                .IsOptional();
+
             HasMany(e => e.EMS_TRANCHE_ACCELERATION)
                 .WithOptional(e => e.BS__EMS_OPTION_GRANT)
                 .WillCascadeOnDelete();
@@ -351,7 +354,7 @@ namespace EM.Entities.Awards.Configurations
                 .HasForeignKey(k => k.PARENTOPTIONID);
 
             HasMany(e => e.EMS_GRANT_MOBILITY_TAXATION)
-                .WithRequired(t => t.Grant)
+                .WithOptional(t => t.Grant)
                 .HasForeignKey(t => t.GRANTID);
         }
     }

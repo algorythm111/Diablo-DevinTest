@@ -139,6 +139,7 @@ namespace EM.Entities.Awards
         public decimal? GRANTPRICE { get; set; }
         public decimal? GRANTPRICEINPUT { get; set; }
         public decimal? EXCHANGERATE { get; set; }
+
         [StringLength(3)]
         public string GRANTPRICEINPUTCURRENCY { get; set; }
 
@@ -265,8 +266,9 @@ namespace EM.Entities.Awards
 
         [StringLength(1)]
         public string DONOTEXPENSE { get; set; }
-        
+
         public string MOBILITYENABLED { get; set; }
+        public int MOBILITYSETTING { get; set; }
 
         public virtual BS__EMS_COMPANY BS__EMS_COMPANY { get; set; }
 

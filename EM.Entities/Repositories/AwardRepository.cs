@@ -5112,6 +5112,7 @@ namespace EM.Entities.Repositories
 
                     entity = context.BS__EMS_OPTION_GRANTS
                         .Include(x => x.EMS_OPTION_TERM_PROVISION)
+                        .Include(x => x.EMS_GRANT_MOBILITY_TAXATION)
                         .FirstOrDefault(x => x.GRANTID == model.Id && x.COMPANYID == companyId);
 
                     if (entity == null)
@@ -5131,8 +5132,12 @@ namespace EM.Entities.Repositories
                 var accountingTranslator = new AccountingEnumTranslator();
                 var stockOptionPlanIdChanged = entity.STOCKOPTIONPLANID != model.PlanId;
                 var awardDateChanged = entity.GRANTDATE != model.GrantDate.Date;
-
+                
+                // Mobility
                 entity.MOBILITYENABLED = model.MobilityEnabled ? "Y" : "N";
+                entity.MOBILITYSETTING = model.MobilitySetting;
+                MapAndPersistMobilityTaxItems(entity.EMS_GRANT_MOBILITY_TAXATION, model.MobilityTaxItems);
+                
                 entity.STOCKOPTIONPLANID = model.PlanId;
                 entity.OPTIONTYPECODE = awardTranslator.TranslateAwardType(model.AwardType, "BS__EMS_OPTION_GRANT");
                 entity.COMPANYID = companyId;
@@ -6341,20 +6346,76 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private IList<MobilityTaxItem> MapMobilityTaxItems(ICollection<EMS_GRANT_MOBILITY_TAXATION> entities)
+        private void MapAndPersistMobilityTaxItems(ICollection<EMS_GRANT_MOBILITY_TAXATION> entities,
+            IList<MobilityTaxItem> modelsToPersist)
         {
-            return entities.Any()
-                ? entities.Select(e => new MobilityTaxItem
+            // Create new entities
+            var newEntities = modelsToPersist.Where(m => !m.Id.HasValue)
+                .Select(m => MapMobilityTaxItemToEntity(m));
+
+            entities.AddRange(newEntities);
+            
+            // Modify existing
+            var existingEntities = entities.Join(modelsToPersist, e => e.ID, m => m.Id,
+                (entity, model) => entity = MapMobilityTaxItemToEntity(model, entity));
+
+            // Delete entities not in modelsToPersist
+            var entitiesToRemove = entities.Where(e => modelsToPersist.All(m => m.Id != e.ID))
+                .ToList();
+            
+            entitiesToRemove.ForEach(e => entities.Remove(e));
+        }
+
+        private EMS_GRANT_MOBILITY_TAXATION MapMobilityTaxItemToEntity(MobilityTaxItem item, EMS_GRANT_MOBILITY_TAXATION entity = null)
+        {
+            if (entity == null) {
+                entity = new EMS_GRANT_MOBILITY_TAXATION();
+            }
+
+            if (item.Id.HasValue) {
+                entity.ID = (int)item.Id.Value;
+            }
+            
+            entity.CALCULATEDMOBILITY = item.CalculatedMobility;
+            entity.FROMDATE = item.FromDate;
+            entity.GRANTID = (decimal?)item.GrantId;
+            entity.MANUALMOBILITY = item.ManualMobility;
+            entity.RSAWARDID = (decimal?)item.RsAwardId;
+            entity.TAXGROUPLOOKUPID = item.TaxGroupLookupId;
+            entity.TODATE = item.ToDate;
+
+            return entity;
+        }
+
+        [Trace]
+        private IList<MobilityTaxItem> MapMobilityTaxItems(IEnumerable<EMS_GRANT_MOBILITY_TAXATION> entities)
+        {
+            // return entities.Any()
+            //     ? entities.Select(e => new MobilityTaxItem
+            //         {
+            //             CalculatedMobility = e.CALCULATEDMOBILITY,
+            //             FromDate = e.FROMDATE,
+            //             GrantId = e.GRANTID?.ToInt(),
+            //             Id = e.ID,
+            //             ManualMobility = e.MANUALMOBILITY,
+            //             RsAwardId = e.RSAWARDID?.ToInt(),
+            //             TaxGroupLookupId = e.TAXGROUPLOOKUPID.ToInt(),
+            //             ToDate = e.TODATE
+            //         })
+            //         .ToList()
+            //     : new List<MobilityTaxItem>();
+            return entities.Select(e => new MobilityTaxItem
                     {
                         CalculatedMobility = e.CALCULATEDMOBILITY,
                         FromDate = e.FROMDATE,
+                        GrantId = e.GRANTID?.ToInt(),
                         Id = e.ID,
                         ManualMobility = e.MANUALMOBILITY,
+                        RsAwardId = e.RSAWARDID?.ToInt(),
                         TaxGroupLookupId = e.TAXGROUPLOOKUPID.ToInt(),
                         ToDate = e.TODATE
                     })
-                    .ToList()
-                : new List<MobilityTaxItem>();
+                .ToList();
         }
 
         [Trace]
@@ -6519,7 +6580,8 @@ namespace EM.Entities.Repositories
                 //this properties is only for pnq and is used only for pnq vesting tab under administration -> transaction -> pnq vesting events
                 VestDate = loadVestDateForPnq ? context.BS__EMS_VESTING_SCHED_SEGMENTS.Where(a => a.VESTINGSCHEDULEID == x.VESTINGSCHEDULEID && a.DATEPERFORMANCEFACTORAPPLIED.HasValue && a.ASOFDATE == context.BS__EMS_VESTING_SCHED_SEGMENTS.Where(b => b.VESTINGSCHEDULEID == a.VESTINGSCHEDULEID).Max(b => b.ASOFDATE)).Max(a => a.VESTDATE) : null,
                 MobilityEnabled = x.MOBILITYENABLED,
-                MobilityTaxItemEntities = x.EMS_GRANT_MOBILITY_TAXATION
+                MobilitySetting = x.MOBILITYSETTING,
+                MobilityTaxItemEntities = x.EMS_GRANT_MOBILITY_TAXATION.ToList()
             }).Sort(sortColumn, sortDescending);
 
             Log.Debug("Executing StockOptions query...");
@@ -6578,9 +6640,9 @@ namespace EM.Entities.Repositories
                 award.VestingStopDate = entity.VestEndDate?.Date;
                 award.VestingTemplateId = entity.VestingTemplateId.ToInt();
                 award.OptionExpirationDate = entity.ExpirationDate.Value;
-                award.MobilityEnabled = entity.MobilityEnabled.Equals("Y", StringComparison.OrdinalIgnoreCase);
                 award.SharesGranted = entity.SharesGranted.Value;
                 award.GrantPrice = entity.PriceAtGrant.Value;
+                
                 if (isMulticurrencyEnabled)
                 {
                     award.StockExchangeCurrency = entity.StockExchangeCurrency;
@@ -6684,7 +6746,10 @@ namespace EM.Entities.Repositories
                 award.PlanProvisionOverride.RequireExerciseApproval = entity.RequireExerApproval == "Y";
 
                 award.ReturnExerciseToBroker = entity.ReturnExerciseToBroker == "Y";
-
+                
+                // Mobility
+                award.MobilityEnabled = entity.MobilityEnabled.Equals("Y", StringComparison.OrdinalIgnoreCase);
+                award.MobilitySetting = entity.MobilitySetting;
                 award.MobilityTaxItems = MapMobilityTaxItems(entity.MobilityTaxItemEntities);
                     
                 // performance specific items
@@ -7626,6 +7691,9 @@ namespace EM.Entities.Repositories
                     AWARDTYPE_AWARD),
                 StraightLineExpensingMethod = x.STRAIGHTLINEMETHOD,
                 ExpenseAllocation = x.POSTADOPTEXPALLOC,
+                MobilityEnabled = x.MOBILITYENABLED,
+                MobilitySetting = x.MOBILITYSETTING,
+                MobilityTaxItems = x.EMS_GRANT_MOBILITY_TAXATION.ToList()
             }).Sort(sortColumn, sortDescending);
 
             var awards = new List<T>();
@@ -7774,7 +7842,12 @@ namespace EM.Entities.Repositories
 
                 award.StraightLineExpensingMethod = entity.StraightLineExpensingMethod ?? CheckStraightLineExpensingMethodPlanLevel(companyId, award.PlanId);
                 award.ExpenseAllocation = entity.ExpenseAllocation ?? CheckPostAdoptionExpenseAllocationPlanLevel(companyId, award.PlanId, award.AwardType);
-
+                
+                // Mobility
+                award.MobilityEnabled = entity.MobilityEnabled.Equals("Y", StringComparison.OrdinalIgnoreCase);
+                award.MobilitySetting = entity.MobilitySetting;
+                award.MobilityTaxItems = MapMobilityTaxItems(entity.MobilityTaxItems);
+                
                 if (award is ISupportsDEU)
                 {
                     ((ISupportsDEU)award).DividendEquivalentType =

@@ -15,17 +15,20 @@ namespace EM.Entities.Awards.Configurations
 
             // Property configurations
             Property(e => e.CALCULATEDMOBILITY).HasPrecision(5, 2).IsRequired();
-            Property(e => e.COMPANYID).IsRequired();
             Property(e => e.FROMDATE).IsRequired();
-            Property(e => e.GRANTID).IsRequired();
+            Property(e => e.GRANTID).IsOptional();
             Property(e => e.MANUALMOBILITY).HasPrecision(5, 2).IsOptional();
+            Property(e => e.RSAWARDID).IsOptional();
             Property(e => e.TAXGROUPLOOKUPID).IsRequired();
             Property(e => e.TODATE).IsRequired();
 
             // Navigation properties
-            HasRequired(e => e.Grant)
+            HasOptional(e => e.Grant)
                 .WithMany(g => g.EMS_GRANT_MOBILITY_TAXATION)
                 .HasForeignKey(e => e.GRANTID);
+            HasOptional(e => e.RsAward)
+                .WithMany(a => a.EMS_GRANT_MOBILITY_TAXATION)
+                .HasForeignKey(e => e.RSAWARDID);
             HasRequired(e => e.TaxGroupLookup)
                 .WithMany()
                 .HasForeignKey(e => e.TAXGROUPLOOKUPID);

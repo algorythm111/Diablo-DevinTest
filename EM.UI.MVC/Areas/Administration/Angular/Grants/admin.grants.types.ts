@@ -235,6 +235,9 @@
         marketPriceAtAward: number,
         maximumPerformanceFactor: number,
         minimumPerformanceFactor: number,
+        mobilityEnabled: boolean;
+        mobilitySetting: MobilitySetting;
+        mobilityTaxItems: MobilityTaxItem[];
         opted83bElection: boolean;
         optionExpirationDate: string | Date,
         originalSharesAwarded: number,

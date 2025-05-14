@@ -22,6 +22,8 @@
             toDate: new Date(2023, 11, 31)
         }
     ];
+
+
     
     const checkEnd = (term: any, value: any, _: any, __: any): boolean => {
         debugger;
@@ -46,11 +48,13 @@
             'validationService'
         ];
         
-        public mobilityTaxationForm: MobilityTaxationForm;
         public readonly gridOptions: uic.UiGridOptions;
-        public mobilitySetting: MobilitySetting;
+        public readonly mobilitySettingOptions = [
+            { id: 1, value: 'Use Vest Dates' },
+            { id: 2, value: 'Use Grant Life' }
+        ];
+        public mobilityTaxationForm: MobilityTaxationForm;
         public newTaxItem: MobilityTaxItem = {};
-
         public selectedTaxItems: MobilityTaxItem[] = [];
         
         private gridApi: uic.UiGridApi;
@@ -182,7 +186,8 @@
                         type: 'date'
                     }
                 ],
-                data: [...tempData],
+                //data: [...tempData],
+                data: this.grantService.grant.mobilityTaxItems,
                 enableColumnMenus: false,
                 enableFiltering: true,
                 enableRowSelection: true,
