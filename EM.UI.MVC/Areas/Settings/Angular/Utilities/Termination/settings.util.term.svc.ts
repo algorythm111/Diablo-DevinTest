@@ -44,8 +44,6 @@ class SettingsUtilTermService {
                 { id: 'V', value: 'Do Nothing' }, // V: Continue Vest.
             ],
             criterias: [
-                { id: 1, key: 'participantsAge', value: 'Participant Age', type: 'qttRange', qttOptions: [{ id: 'years', value: 'Years' }] },
-                { id: 2, key: 'timeOfService', value: 'Time of Service', type: 'qttRange', qttOptions: [{ id: 'years', value: 'Years' }, { id: 'months', value: 'Months' }, { id: 'days', value: 'Days' }] },
                 { id: 3, key: 'quantityOutstandingVested', value: 'Quantity Outstanding Vested', type: 'number' },
                 { id: 4, key: 'grantDate', value: 'Grant Date', type: 'dateRange' },
                 { id: 5, key: 'lastVestDate', value: 'Last Vest Date', type: 'dateRange' },
@@ -58,13 +56,7 @@ class SettingsUtilTermService {
                 { id: 15, key: 'performanceStartDate', value: 'Performance Start Date', type: 'dateRange' },
                 { id: 16, key: 'performanceEndDate', value: 'Performance End Date', type: 'dateRange' },
                 { id: 14, key: 'sharesGranted', value: 'Shares Granted', type: 'number' },
-                {
-                    id: 99, key: 'dateDifferential', value: 'Date Differential', type: 'dateDiff', qttOptions: [
-                        { id: 'years', value: 'Years' },
-                        { id: 'months', value: 'Months' },
-                        { id: 'days', value: 'Days' }
-                    ]
-                },
+                { id: 15, key: 'dateDifferential', value: 'Date Differential', type: 'dateDiff', qttOptions: [{ id: 'years', value: 'Years' }, { id: 'months', value: 'Months' },{ id: 'days', value: 'Days' }]},
             ],
             dateFields: [
                 { id: 'grantDate', value: 'Grant Date' },

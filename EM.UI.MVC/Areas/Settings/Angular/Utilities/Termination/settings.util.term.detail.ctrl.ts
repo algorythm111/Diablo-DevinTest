@@ -130,7 +130,7 @@
         }
 
         public updateFields = (row) => {
-            const clearFields = ['operator', 'valueNumber', 'valueText', 'typeRange', 'fromDate', 'toDate'];
+            const clearFields = ['operator', 'valueNumber', 'valueText', 'typeRange', 'fromDate', 'toDate', 'dateFieldA', 'dateFieldB'];
             clearFields.forEach(field => row[field] = undefined);
 
             row.operator = '=';
@@ -239,6 +239,8 @@
                     return row.operator && row.selectedItem?.id;
                 case 'awardsGranted':
                     return row.operator && row.valueText;
+                case 'dateDiff':
+                    return row.dateFieldA && row.dateFieldB && row.operator && row.valueNumber && row.typeRange;
                 default:
                     return false;
             }

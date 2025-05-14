@@ -112,11 +112,11 @@ interface Criteria {
         description: string;
     }
     logic?: string;
+    dateFieldA?: string;
+    dateFieldB?: string;
 }
 
 interface CriteriaColumns {
-    participantsAge?: string[];
-    timeOfService?: string[];
     quantityOutstandingVested?: string[];
     grantDate?: string[];
     lastVestDate?: string[];
@@ -129,4 +129,5 @@ interface CriteriaColumns {
     customGrantField?: string[];
     countryOfResidence?: string[];
     awardsGranted?: string[];
+    dateDifferential?: string[];
 }

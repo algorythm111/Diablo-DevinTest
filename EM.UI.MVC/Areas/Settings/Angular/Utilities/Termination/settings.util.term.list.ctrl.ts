@@ -166,8 +166,6 @@
                 if (!qualification.criteriaColumns[columnKey]) qualification.criteriaColumns[columnKey] = [];
 
                 switch (columnKey) {
-                    case 'participantsAge':
-                    case 'timeOfService':
                     case 'quantityOutstandingVested':
                         columnContent = `${criteria.valueNumber}`;
                         break;
