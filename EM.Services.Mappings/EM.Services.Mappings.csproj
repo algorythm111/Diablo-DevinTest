@@ -239,6 +239,7 @@
     <Compile Include="FromDTO\Dividend\FromDividendTransactionDTOProfile.cs" />
     <Compile Include="FromDTO\Dividend\ReverseDividendEnumMapping.cs" />
     <Compile Include="FromDTO\PourOver\FromPourOverCreateDto.cs" />
+    <Compile Include="FromDTO\Plans\FromPlanRetirementEligibilitySettingDTO.cs" />
     <Compile Include="FromDTO\Termination\FromProrationSettingsDTOProfile.cs" />
     <Compile Include="FromDTO\Termination\FromQualificationDTOProfile.cs" />
     <Compile Include="FromDTO\Termination\FromTerminationRuleActionDTOProfile.cs" />
@@ -262,6 +263,7 @@
     <Compile Include="ToDTO\BulkAccountingUpdate\Override\ToFairValueDTOProfile.cs" />
     <Compile Include="ToDTO\BulkAccountingUpdate\Override\ToServicePeriodDTOProfile.cs" />
     <Compile Include="ToDTO\BulkAccountingUpdate\Override\ToServicePeriodGetDTOProfile.cs" />
+    <Compile Include="ToDTO\Connectors\ToManualHoldExportOptionDTOProfile.cs" />
     <Compile Include="ToDTO\Connectors\ToTransferErrorRowsDTOProfile.cs" />
     <Compile Include="ToDTO\CustomImports\ToCustomImportLayoutDTOProfile.cs" />
     <Compile Include="ToDTO\Dividend\ToDEUTransferVestingScheduleDTOProfile.cs" />

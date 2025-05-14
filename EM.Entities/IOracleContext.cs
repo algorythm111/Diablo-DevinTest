@@ -287,6 +287,7 @@ namespace EM.Entities
         DbSet<EMS_PLAN> EMS_PLANS { get; set; }
         DbSet<EMS_PSU_PLAN_PARAMETERS> EMS_PSU_PLAN_PARAMETERS { get; set; }
         DbSet<BS__EMS_STOCK_OPTION_PLAN> BS__EMS_STOCK_OPTION_PLANS { get; set; }
+        DbSet<EMS_PLAN_RETIREMENT_ELIGIBLE_SETTINGS> EMS_PLAN_RETIREMENT_ELIGIBLE_SETTINGS { get; set; }
         DbSet<EMS_PROPOSED_PLAN> EMS_PROPOSED_PLANS { get; set; }
         DbSet<BS__EMS_PLAN_RESERVE_SHARES> BS__EMS_PLAN_RESERVE_SHARES { get; set; }
         DbSet<BS__EMS_RESTRICTION_EXEMPTED> BS__EMS_RESTRICTION_EXEMPTED { get; set; }
@@ -719,6 +720,9 @@ namespace EM.Entities
         DbSet<PEC_MASTER> PEC_MASTERS { get; set; }
 
         DbSet<EMS_CUSTOM_EXPENSING_DATES> EMS_CUSTOM_EXPENSING_DATES { get; set; }
+
+        DbSet<EMS_TRANSFER_MANUAL_HOLD> EMS_TRANSFER_MANUAL_HOLDS { get; set; }
+
 
         // brought over from IdentityDbContext
         int SaveChanges();

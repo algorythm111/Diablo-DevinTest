@@ -54,5 +54,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         Task<ISaveResult> ScheduleEsppPurchaseExport(int connectorCompanyFileId, int connectorId, int companyId, ExportType exportCode, int userId, DateTime asOfDate, DateTime purchaseDate, string ticker, CancellationToken cancellationToken = default);
         void UpdateQueuedEsppPurchaseRecordsToPendingState();
         Task<bool> IsConnectorCompanyFileIdExist(int companyId, int connectorId, int connectorCompanyFileId);
+        ManualHoldExportOption GetOrUpdateManualHold(int companyId);
     }
 }

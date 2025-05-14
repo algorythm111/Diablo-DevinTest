@@ -383,6 +383,7 @@
     <Compile Include="BulkAccountingUpdate\Override\Validation\BulkExpenseOverrrideValidator.cs" />
     <Compile Include="Connectors\Enums\TransferQueueState.cs" />
     <Compile Include="Connectors\Enums\TransferEditRequestType.cs" />
+    <Compile Include="Connectors\ManualHoldExportOption.cs" />
     <Compile Include="CustomImport\CustomImportConstants.cs" />
     <Compile Include="CustomImport\CImpStageItem.cs" />
     <Compile Include="BackgroundJobs\IPeriodEndCloseBackgroundJobs.cs" />
@@ -552,6 +553,9 @@
     <Compile Include="PourOver\PourOverBase.cs" />
     <Compile Include="PourOver\PourOverResult.cs" />
     <Compile Include="PourOver\PourOverToCreate.cs" />
+    <Compile Include="Plans\Enums\ProrationType.cs" />
+    <Compile Include="Plans\Enums\TranchesProRate.cs" />
+    <Compile Include="Plans\PlanRetirementEligibilitySetting.cs" />
     <Compile Include="ReportRestriction\ReportRestrictionCategoriesToUpdate.cs" />
     <Compile Include="ReportRestriction\ReportRestrictionCategory.cs" />
     <Compile Include="ReportRestriction\ReportRestrictionResult.cs" />
