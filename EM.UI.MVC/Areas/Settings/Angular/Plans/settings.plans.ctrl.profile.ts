@@ -19,9 +19,9 @@
         isSharePourOverEffectiveDateError = false;
         sharePoolPourOverActivityType = null;
         sharePoolPourOverPlan = null;
-        sharePoolPourOverActivityTypes = {} as any;
-        sharePoolPourOverPlans = {} as any;
-        sharePoolPlanPourOverList = {} as any;
+        sharePoolPourOverActivityTypes = [] as settings.plans.ISharePoolPourOverActivityType[];
+        sharePoolPourOverPlans = [] as settings.plans.ISharePoolPourOverPlan[];
+        sharePoolPlanPourOverList = [] as settings.plans.ISharePoolPlanPourOver[];
         toggleAllText = 'Collapse All';
         sharePoolPourOverSourcePlanId: number;
         fungibleSharePoolActivityTracking: boolean;

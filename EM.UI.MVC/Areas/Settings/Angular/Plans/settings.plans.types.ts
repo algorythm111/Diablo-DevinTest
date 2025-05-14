@@ -346,7 +346,20 @@
         denominatorStartDateType: string;
         denominatorEndDate: string;
     }
-
+    export interface ISharePoolPourOverPlan {
+        id: number;
+        planName: string;
+    }
+    export interface ISharePoolPourOverActivityType {
+        id: number;
+        activityName: string;
+    }
+    export interface ISharePoolPlanPourOver {
+        id: number;
+        activityType: string;
+        sourcePlanName: string;
+        targetPlanName: string
+    }
 
     export enum PiuDistributionMethod {
         Unspecified = "",
