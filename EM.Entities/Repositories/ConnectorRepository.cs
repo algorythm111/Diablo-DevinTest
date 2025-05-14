@@ -1580,6 +1580,10 @@ namespace EM.Entities.Repositories
                         var today8PM = new DateTime(now.Year, now.Month, now.Day, 20, 0, 0, DateTimeKind.Utc);
                         manualHoldEntity.ENDSAT = today8PM.ConvertToTimeZone("Eastern Standard Time");
                     }
+                    else
+                    {
+                        manualHoldEntity.ENDSAT = null;
+                    }
 
                     manualHoldEntity.LASTMODDATETIME = DateTime.Now;
                     manualHoldEntity.LASTMODBYUSERID = userId;
