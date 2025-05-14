@@ -98,6 +98,10 @@ select.select-invalid {
     background-color: $state-danger-bg;
 }
 
+label.label-invalid {
+    color: $brand-danger !important;
+}
+
 .label-invalid {
     .error-msg {
         margin-left: 0.25rem; // allow some space between the label and the validation error icon

@@ -1,5 +1,5 @@
-﻿using EM.BusinessLogic.Termination;
-using System;
+﻿using System;
+using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
@@ -12,12 +12,6 @@ namespace EM.Entities.Termination
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public long PRORATIONID { get; set; }
 
-        [ForeignKey(nameof(EMS_TERM_RULE))]
-        public long? TERMRULEID { get; set; }
-
-        [ForeignKey(nameof(EMS_TERM_RULE_QLF))]
-        public long? QUALIFICATIONID { get; set; }
-
         public decimal? CONSTANTRATIOOF { get; set; }
 
         [Required]
@@ -28,7 +22,7 @@ namespace EM.Entities.Termination
         public string VESTINGONPRORATEDSHARES { get; set; }
 
         public int? TERMINATIONDATEPLUSMONTHS { get; set; }
-       
+
         [Required]
         [StringLength(5)]
         public string ROUNDINGRULE { get; set; }
@@ -42,8 +36,9 @@ namespace EM.Entities.Termination
 
         public long LASTMODUSERID { get; set; }
 
-        public virtual EMS_TERM_RULE EMS_TERM_RULE { get; set; }
-        public virtual EMS_TERM_RULE_QLF EMS_TERM_RULE_QLF { get; set; }
         public virtual EMS_TERM_RULE_PRORATION_LINEAR EMS_TERM_RULE_PRORATION_LINEAR { get; set; }
+
+        [InverseProperty(nameof(EMS_TERM_RULE_ACTION.EMS_TERM_RULE_PRORATION))]
+        public virtual ICollection<EMS_TERM_RULE_ACTION> Actions { get; set; } = new HashSet<EMS_TERM_RULE_ACTION>();
     }
 }
