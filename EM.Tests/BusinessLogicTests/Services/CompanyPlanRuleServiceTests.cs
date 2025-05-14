@@ -516,15 +516,18 @@ namespace EM.Tests.BusinessLogicTests.Services
             // Arrange
             var savePlanRuleDto = new PlanRuleAndSettingDTO
             {
-                StockOptionPlanId = 1443125,
-                IsToRecalculate = true,
-                UpdatedRules = new List<PlanRuleDTO>(),
-                RemovedRules = new List<PlanRuleDTO>(),
-                NewRules = new List<PlanRuleDTO>()
+                SavePlanRuleDTO = new SavePlanRuleDTO
+                {
+                    StockOptionPlanId = 1443125,
+                    IsToRecalculate = true,
+                    UpdatedRules = new List<PlanRuleDTO>(),
+                    RemovedRules = new List<PlanRuleDTO>(),
+                    NewRules = new List<PlanRuleDTO>()
+                }
             };
             var expectedCompanyId = 153600;
             var expectedUserId = 3821265;
-            var expectedPlanId = savePlanRuleDto.StockOptionPlanId;
+            var expectedPlanId = savePlanRuleDto.SavePlanRuleDTO.StockOptionPlanId;
             var expectedResult = new SaveResult();
             var errors = new StringBuilder();
 
@@ -644,9 +647,12 @@ namespace EM.Tests.BusinessLogicTests.Services
             // Arrange
             var savePlanRuleDto = new PlanRuleAndSettingDTO
             {
-                UpdatedRules = new List<PlanRuleDTO>(),
-                RemovedRules = new List<PlanRuleDTO>(),
-                NewRules = new List<PlanRuleDTO>()
+                SavePlanRuleDTO = new SavePlanRuleDTO()
+                {
+                    UpdatedRules = new List<PlanRuleDTO>(),
+                    RemovedRules = new List<PlanRuleDTO>(),
+                    NewRules = new List<PlanRuleDTO>()
+                }
             };
             var expectedCompanyId = 153600;
             var expectedUserId = 3821265;
@@ -684,11 +690,14 @@ namespace EM.Tests.BusinessLogicTests.Services
             // Arrange
             var savePlanRuleDto = new PlanRuleAndSettingDTO
             {
-                UpdatedRules = new List<PlanRuleDTO>(),
-                RemovedRules = new List<PlanRuleDTO>(),
-                NewRules = new List<PlanRuleDTO>(),
-                StockOptionPlanId = 1443125,
-                IsToRecalculate = true
+                SavePlanRuleDTO = new SavePlanRuleDTO()
+                {
+                    UpdatedRules = new List<PlanRuleDTO>(),
+                    RemovedRules = new List<PlanRuleDTO>(),
+                    NewRules = new List<PlanRuleDTO>(),
+                    StockOptionPlanId = 1443125,
+                    IsToRecalculate = true
+                }
             };
             var expectedCompanyId = 153600;
             var expectedUserId = 3821265;
@@ -720,15 +729,18 @@ namespace EM.Tests.BusinessLogicTests.Services
             // Arrange
             var savePlanRuleDto = new PlanRuleAndSettingDTO
             {
-                UpdatedRules = new List<PlanRuleDTO>(),
-                RemovedRules = new List<PlanRuleDTO>(),
-                NewRules = new List<PlanRuleDTO>(),
-                StockOptionPlanId = 0,
-                IsToRecalculate = false
+                SavePlanRuleDTO = new SavePlanRuleDTO()
+                {
+                    UpdatedRules = new List<PlanRuleDTO>(),
+                    RemovedRules = new List<PlanRuleDTO>(),
+                    NewRules = new List<PlanRuleDTO>(),
+                    StockOptionPlanId = 0,
+                    IsToRecalculate = false
+                }
             };
             var expectedCompanyId = 153600;
             var expectedUserId = 3821265;
-            var expectedPlanId = savePlanRuleDto.StockOptionPlanId;
+            var expectedPlanId = savePlanRuleDto.SavePlanRuleDTO.StockOptionPlanId;
             var errors = new StringBuilder();
 
             _companyPlanRuleRepo.SavePlanRuleAndRecalculate(

@@ -221,7 +221,7 @@ namespace EM.Services.Controllers
         [FeatureFlagEnabledFilter(FeatureCode.EnableRetirementEligibilityRule)]
         public async Task<HttpResponseMessage> SavePlanRule(PlanRuleAndSettingDTO savePlanRuleDTO)
         {
-            var result = savePlanRuleDTO.IsToRecalculate ? await _companyPlanRuleService.SavePlanRuleAndRecalculate(savePlanRuleDTO, SessionVars.CompanyID, SessionVars.UserID) :
+            var result = savePlanRuleDTO.SavePlanRuleDTO.IsToRecalculate ? await _companyPlanRuleService.SavePlanRuleAndRecalculate(savePlanRuleDTO, SessionVars.CompanyID, SessionVars.UserID) :
             await _companyPlanRuleService.SavePlanRule(savePlanRuleDTO, SessionVars.CompanyID, SessionVars.UserID);
             var newShareSetting = Mapper.Map<PlanRetirementEligibilitySetting>(savePlanRuleDTO.PlanRetirementEligibilitySettingDTO);
             var shareSettingResult = await _companyPlanRuleService.SaveShareSettings(newShareSetting, SessionVars.CompanyID, SessionVars.UserID);

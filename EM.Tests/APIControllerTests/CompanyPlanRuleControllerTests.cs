@@ -404,9 +404,11 @@ namespace EM.Tests.APIControllerTests
             // Arrange
             var savePlanRuleDto = new PlanRuleAndSettingDTO
             {
-                IsToRecalculate = true,
-                StockOptionPlanId = 22038
-
+                SavePlanRuleDTO = new SavePlanRuleDTO
+                {
+                    IsToRecalculate = true,
+                    StockOptionPlanId = 22038
+                }
             };
 
             // Act

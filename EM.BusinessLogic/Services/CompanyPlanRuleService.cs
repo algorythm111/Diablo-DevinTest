@@ -94,8 +94,8 @@ namespace EM.BusinessLogic.Services
 
         public async Task<ISaveResult> SavePlanRuleAndRecalculate(PlanRuleAndSettingDTO savePlanRuleDTO, int companyId, int userId)
         {
-            int planId = savePlanRuleDTO.StockOptionPlanId != 0 ? savePlanRuleDTO.StockOptionPlanId : 0;
-            bool isOnlyRecal = savePlanRuleDTO.IsToRecalculate;
+            int planId = savePlanRuleDTO.SavePlanRuleDTO.StockOptionPlanId != 0 ? savePlanRuleDTO.SavePlanRuleDTO.StockOptionPlanId : 0;
+            bool isOnlyRecal = savePlanRuleDTO.SavePlanRuleDTO.IsToRecalculate;
             StringBuilder errors = new StringBuilder();
 
             var isSuccess = await ProcessRules(savePlanRuleDTO, companyId, userId, errors);
@@ -154,19 +154,19 @@ namespace EM.BusinessLogic.Services
             var removeRules = new List<PlanRuleDTO>();
             var newRules = new List<PlanRuleDTO>();
 
-            if (savePlanRuleDTO.UpdatedRules != null && savePlanRuleDTO.UpdatedRules.Count > 0)
+            if (savePlanRuleDTO.SavePlanRuleDTO.UpdatedRules != null && savePlanRuleDTO.SavePlanRuleDTO.UpdatedRules.Count > 0)
             {
-                updateRules.AddRange(savePlanRuleDTO.UpdatedRules);
+                updateRules.AddRange(savePlanRuleDTO.SavePlanRuleDTO.UpdatedRules);
             }
 
-            if (savePlanRuleDTO.RemovedRules != null && savePlanRuleDTO.RemovedRules.Count > 0)
+            if (savePlanRuleDTO.SavePlanRuleDTO.RemovedRules != null && savePlanRuleDTO.SavePlanRuleDTO.RemovedRules.Count > 0)
             {
-                removeRules.AddRange(savePlanRuleDTO.RemovedRules);
+                removeRules.AddRange(savePlanRuleDTO.SavePlanRuleDTO.RemovedRules);
             }
 
-            if (savePlanRuleDTO.NewRules != null && savePlanRuleDTO.NewRules.Count > 0)
+            if (savePlanRuleDTO.SavePlanRuleDTO.NewRules != null && savePlanRuleDTO.SavePlanRuleDTO.NewRules.Count > 0)
             {
-                newRules.AddRange(savePlanRuleDTO.NewRules);
+                newRules.AddRange(savePlanRuleDTO.SavePlanRuleDTO.NewRules);
             }
 
             var transactionResult = await _companyPlanRuleRepository.SavePlanRuleAndRecalculate(updateRules, removeRules, newRules, companyId, userId, errors);
