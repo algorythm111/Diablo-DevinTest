@@ -903,21 +903,22 @@ namespace EM.Entities.Repositories
                         var p3 = new OracleParameter("in_userid", userId);
                         var parameters = new object[] { p1, p2, p3 };
 
-                        if (processAward.EventsFilters.TaxEventTypeCode == "RSUREDate")
+                        var awardKeys = processAward.Awards.Select(b => b.Id).ToList();
+
+                        var awardEntities = context.EMS_RS_AWARDS.Where(x => awardKeys.Contains((int)x.RSAWARDID) && x.RETELIGIBILITYDATE == null).Include(a => a.EMS_EQUITYHOLDER).ToList();
+
+                        if (processAward.EventsFilters.TaxEventTypeCode == "RSUREDate" && awardEntities.Any())
                         {
                             using (var trans = context.Database.BeginTransaction())
                             {
                                 try
                                 {
-                                    var awardKeys = processAward.Awards.Select(b =>  b.Id).ToList();
-
-                                    var awardEntities = context.EMS_RS_AWARDS.Where(x => awardKeys.Contains((int)x.RSAWARDID) && x.RETELIGIBILITYDATE == null).Include(a => a.EMS_EQUITYHOLDER).ToList();
                                     foreach (var award in awardEntities)
                                     {
-                                        var equityHolder = context.EMS_EQUITYHOLDERS.FirstOrDefault(x => x.EQUITYHOLDERID == award.EQUITYHOLDERID);
-                                        if (equityHolder != null && equityHolder.RETELIGIBILITYDATE != null)
+
+                                        if (award.EMS_EQUITYHOLDER != null && award.EMS_EQUITYHOLDER.RETELIGIBILITYDATE != null)
                                         {
-                                            award.RETELIGIBILITYDATE = equityHolder.RETELIGIBILITYDATE;
+                                            award.RETELIGIBILITYDATE = award.EMS_EQUITYHOLDER.RETELIGIBILITYDATE;
                                         }
                                     }
                                     context.SaveChanges();
