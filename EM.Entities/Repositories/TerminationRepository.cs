@@ -34,47 +34,54 @@ namespace EM.Entities.Repositories
         [Trace]
         public async Task<TerminationRuleOptions> GetTerminationRuleOptionsAsync(int companyId, CancellationToken ct = default)
         {
-            // Define all queries without executing them
-            var plansQuery = context.BS__EMS_STOCK_OPTION_PLANS
-                .Where(x => x.BS__EMS_SECURITIES.COMPANYID == companyId)
-                .OrderBy(x => x.SEQUENCENUM)
-                .Select(x => new LookupValueDomain()
+            var lookupValSelector = _lookupDal.GetLookupValueSelector();
+
+            var query = context.BS__EMS_COMPANIES.AsExpandable()
+                .Where(x => x.COMPANYID == companyId)
+                .Select(x => new TerminationRuleOptions()
                 {
-                    Id = (int)x.STOCKOPTIONPLANID,
-                    Value = x.STOCKOPTIONPLANNAME,
+                    Plans = x.BS__EMS_SECURITIES
+                        .SelectMany(y => y.BS__EMS_STOCK_OPTION_PLAN)
+                        .OrderBy(y => y.SEQUENCENUM)
+                        .Select(y => new LookupValueDomain()
+                        {
+                            Id = (int)y.STOCKOPTIONPLANID,
+                            Value = y.STOCKOPTIONPLANNAME,
+                            Description = y.CLIENTPLANNAME,
+                        }).ToList(),
+
+                    TerminationReasons = x.BS__LOOKUP_VALUE
+                        .Where(y => y.LOOKUPCATEGORYID == (int)LookupCategory.TerminationReason)
+                        .OrderBy(y => y.VALUE.ToUpper())
+                        .Select(y => lookupValSelector.Invoke(y)).ToList(),
+
+                    Countries = x.BS__LOOKUP_VALUE
+                        .Where(y => y.LOOKUPCATEGORYID == (int)LookupCategory.Country)
+                        .OrderBy(y => y.VALUE.ToUpper())
+                        .Select(y => lookupValSelector.Invoke(y)).ToList(),
+
+                    UserCodes = x.EMS_EQUITYHOLDER_ATTRIBUTES
+                        .OrderBy(a => a.ID)
+                        .Select(a => new LookupValueDomain
+                        {
+                            Id = (int)a.ID,
+                            Value = a.ID.ToString(),
+                            Description = a.ATTRIBUTENAME,
+                        }).ToList(),
+
+                    GrantCodes = x.EMS_GRANT_ATTRIBUTES
+                        .OrderBy(a => a.Id)
+                        .Select(a => new LookupValueDomain
+                        {
+                            Id = (int)a.Id,
+                            Value = a.Id.ToString(),
+                            Description = a.AttributeName,
+                        }).ToList(),
                 });
 
-            var lookupValSelector = _lookupDal.GetLookupValueSelector();
-            var termReasonsQuery = context.BS__LOOKUP_VALUES.AsExpandable()
-                .Where(x => x.COMPANYID == companyId && x.LOOKUPCATEGORYID == (int)LookupCategory.TerminationReason)
-                .OrderBy(x => x.VALUE.ToUpper())
-                .Select(x => lookupValSelector.Invoke(x));
+            var result = await query.FirstOrDefaultAsync(ct);
 
-            var userCodesQuery = GetParticipantsAttributeQuery(companyId); // returns IQueryable
-            var grantCodesQuery = GetGrantAttributeQuery(companyId);       // returns IQueryable
-
-            var countriesQuery = context.BS__LOOKUP_VALUES.AsExpandable()
-                .Where(x => x.COMPANYID == companyId && x.LOOKUPCATEGORYID == (int)LookupCategory.Country)
-                .OrderBy(x => x.VALUE.ToUpper())
-                .Select(x => lookupValSelector.Invoke(x));
-
-            // Execute all queries in parallel to minimize time
-            var plansTask = plansQuery.ToListAsync(ct);
-            var termReasonsTask = termReasonsQuery.ToListAsync(ct);
-            var userCodesTask = userCodesQuery.ToListAsync(ct);
-            var grantCodesTask = grantCodesQuery.ToListAsync(ct);
-            var countriesTask = countriesQuery.ToListAsync(ct);
-
-            await Task.WhenAll(plansTask, termReasonsTask, userCodesTask, grantCodesTask, countriesTask);
-
-            return new TerminationRuleOptions()
-            {
-                Plans = plansTask.Result,
-                TerminationReasons = termReasonsTask.Result,
-                UserCodes = userCodesTask.Result,
-                GrantCodes = grantCodesTask.Result,
-                Countries = countriesTask.Result,
-            };
+            return result;
         }
 
         [Trace]
@@ -444,32 +451,6 @@ namespace EM.Entities.Repositories
             }
 
             await context.SaveChangesAsync(ct);
-        }
-
-        [Trace]
-        private IQueryable<LookupValueDomain> GetParticipantsAttributeQuery(int companyId)
-        {
-            return context.EMS_EQUITYHOLDER_ATTRIBUTE
-                .Where(a => a.COMPANYID == companyId)
-                .OrderBy(a => a.ID)
-                .Select(a => new LookupValueDomain
-                {
-                    Value = a.ID.ToString(),
-                    Description = a.ATTRIBUTENAME,
-                });
-        }
-
-        [Trace]
-        private IQueryable<LookupValueDomain> GetGrantAttributeQuery(int companyId)
-        {
-            return context.EMS_GRANT_ATTRIBUTE
-                .Where(a => a.CompanyId == companyId)
-                .OrderBy(a => a.Id)
-                .Select(a => new LookupValueDomain
-                {
-                    Value = a.Id.ToString(),
-                    Description = a.AttributeName,
-                });
         }
 
         [Trace]
