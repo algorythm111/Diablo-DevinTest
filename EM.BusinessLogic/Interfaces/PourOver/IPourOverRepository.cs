@@ -17,7 +17,7 @@ namespace EM.BusinessLogic.Interfaces.PourOver
         Task<IList<PourOverActivityTypeResult>> GetPourOverActivityTypes();
 
         /// <summary>
-        /// Save pour over
+        /// Create pour over from one plan to another.
         /// </summary>  
         Task<ISaveResult> CreatePlanPourOver(PourOverToCreate pourOverToCreate, int companyId, int userId);
 
