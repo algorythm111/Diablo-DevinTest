@@ -103,7 +103,6 @@ namespace EM.Entities.Repositories
 
             foreach (var rule in rules)
             {
-
                 CompanyRuleDTO companyRuleDTO = new CompanyRuleDTO();
                 companyRuleDTO.RuleUID = rule.RuleUID;
                 companyRuleDTO.CompanyId = rule.CompanyId.ToInt();
@@ -715,7 +714,7 @@ namespace EM.Entities.Repositories
                     GrantHoldingPeriodTo = (int?)x.GrantHoldingPeriodTo,
                     GrantDate = x.GrantDate,
                     GrantDateSelectionType = x.GrantDateSelectionType,
-                    ApplyToFRRE = bool.Parse(x.ApplyToFRRE),
+                    ApplyToFRRE = x.ApplyToFRRE == "Y" ? true: false,
                     AgeRangeDerivation = (int?)x.AgeRangeDerivation,
                     AgeRangeTypeDerivation = x.AgeRangeTypeDerivation,
                     YearsOfServiceDerivation = (int?)x.YearsOfServiceDerivation,
