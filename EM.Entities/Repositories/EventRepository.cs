@@ -905,7 +905,7 @@ namespace EM.Entities.Repositories
 
                         var awardKeys = processAward.Awards.Select(b => b.Id).ToList();
 
-                        var awardEntities = context.EMS_RS_AWARDS.Where(x => awardKeys.Contains((int)x.RSAWARDID) && x.RETELIGIBILITYDATE == null).Include(a => a.EMS_EQUITYHOLDER).ToList();
+                        var awardEntities = context.EMS_RS_AWARDS.Where(x => awardKeys.Contains((int)x.RSAWARDID) && x.RETELIGIBILITYDATE == null && x.EMS_EQUITYHOLDER != null && x.EMS_EQUITYHOLDER.RETELIGIBILITYDATE != null).Include(a => a.EMS_EQUITYHOLDER).ToList();
 
                         if (processAward.EventsFilters.TaxEventTypeCode == "RSUREDate" && awardEntities.Any())
                         {
@@ -915,11 +915,7 @@ namespace EM.Entities.Repositories
                                 {
                                     foreach (var award in awardEntities)
                                     {
-
-                                        if (award.EMS_EQUITYHOLDER != null && award.EMS_EQUITYHOLDER.RETELIGIBILITYDATE != null)
-                                        {
-                                            award.RETELIGIBILITYDATE = award.EMS_EQUITYHOLDER.RETELIGIBILITYDATE;
-                                        }
+                                        award.RETELIGIBILITYDATE = award.EMS_EQUITYHOLDER.RETELIGIBILITYDATE;
                                     }
                                     context.SaveChanges();
                                     context.Database.ExecuteSqlCommand(sql.ToString(), parameters);
