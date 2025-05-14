@@ -61,10 +61,10 @@ namespace EM.Entities.Repositories
                 }
                 // Add number of shares to target plan 
                 var TargetResShare = context.BS__EMS_PLAN_RESERVE_SHARES
-                                .Where(s1 => s1.STOCKOPTIONPLANID == pourOverToCreate.TargetPlanId &&
-                                s1.RESERVEDATE == context.BS__EMS_PLAN_RESERVE_SHARES
-                                    .Where(s2 => s2.STOCKOPTIONPLANID == s1.STOCKOPTIONPLANID && s2.RESERVEDATE <= DateTime.UtcNow)
-                                    .Max(s2 => (DateTime?)s2.RESERVEDATE)) // use nullable to prevent exceptions
+                                .Where(revshare => revshare.STOCKOPTIONPLANID == pourOverToCreate.TargetPlanId &&
+                                revshare.RESERVEDATE == context.BS__EMS_PLAN_RESERVE_SHARES
+                                    .Where(maxdate => maxdate.STOCKOPTIONPLANID == revshare.STOCKOPTIONPLANID && maxdate.RESERVEDATE <= DateTime.UtcNow)
+                                    .Max(maxdate => (DateTime?)maxdate.RESERVEDATE)) // use nullable to prevent exceptions
                                     .FirstOrDefault();
 
                 if (TargetResShare != null && entity.SharesTransfered > 0)
@@ -93,7 +93,7 @@ namespace EM.Entities.Repositories
                     TargetPlanId = x.TargetPlanId,
                     SourcePlanName = x.BS__EMS_STOCK_OPTION_PLAN_SOURCE.STOCKOPTIONPLANNAME,
                     TargetPlanName = x.BS__EMS_STOCK_OPTION_PLAN_TARGET.STOCKOPTIONPLANNAME,
-                }).ToListAsync();
+                }).OrderByDescending(x=>x.EffectiveDate).ToListAsync();
             return result;
         }
 
@@ -117,35 +117,35 @@ namespace EM.Entities.Repositories
 
         private decimal GetCountFromActivityType(int activityTypeId, decimal companyId, decimal planId, DateTime effectiveDate)
         {
-            var count = 0;
+            var count = 0m;
             switch (activityTypeId)
             {
                 case (int)PlanPourOverActivityTypeEnum.UnvestedCancel:
-                    count = context.Database.SqlQuery<int>("SELECT PKG_LOGI_POUR_OVER_SHARES.F_GET_UNVESTED_CANCELLED_SHARES(:companyId,:planId,:effectiveDate) RESSHR FROM DUAL", companyId, planId, effectiveDate).FirstOrDefault();
+                    count = context.Database.SqlQuery<decimal>("SELECT PKG_LOGI_POUR_OVER_SHARES.F_GET_UNVESTED_CANCELLED_SHARES(:companyId,:planId,:effectiveDate) RESSHR FROM DUAL", companyId, planId, effectiveDate).FirstOrDefault();
                     return count;
                 case (int)PlanPourOverActivityTypeEnum.VestedCancel:
-                    count = context.Database.SqlQuery<int>("SELECT PKG_LOGI_POUR_OVER_SHARES.F_GET_VESTED_CANCELLED_SHARES(:companyId,:planId,:effectiveDate) RESSHR FROM DUAL", companyId, planId, effectiveDate).FirstOrDefault();
+                    count = context.Database.SqlQuery<decimal>("SELECT PKG_LOGI_POUR_OVER_SHARES.F_GET_VESTED_CANCELLED_SHARES(:companyId,:planId,:effectiveDate) RESSHR FROM DUAL", companyId, planId, effectiveDate).FirstOrDefault();
                     return count;
                 case (int)PlanPourOverActivityTypeEnum.Expiries:
-                    count = context.Database.SqlQuery<int>("SELECT PKG_LOGI_POUR_OVER_SHARES.F_GET_EXPIRED_SHARES(:companyId,:planId,:effectiveDate) RESSHR FROM DUAL", companyId, planId, effectiveDate).FirstOrDefault();
+                    count = context.Database.SqlQuery<decimal>("SELECT PKG_LOGI_POUR_OVER_SHARES.F_GET_EXPIRED_SHARES(:companyId,:planId,:effectiveDate) RESSHR FROM DUAL", companyId, planId, effectiveDate).FirstOrDefault();
                     return count;
                 case (int)PlanPourOverActivityTypeEnum.ExercisesReleases:
-                    count = context.Database.SqlQuery<int>("SELECT PKG_LOGI_POUR_OVER_SHARES.F_GET_EXERCISED_RELEASE_SHARES(:companyId,:planId,:effectiveDate) RESSHR FROM DUAL", companyId, planId, effectiveDate).FirstOrDefault();
+                    count = context.Database.SqlQuery<decimal>("SELECT PKG_LOGI_POUR_OVER_SHARES.F_GET_EXERCISED_RELEASE_SHARES(:companyId,:planId,:effectiveDate) RESSHR FROM DUAL", companyId, planId, effectiveDate).FirstOrDefault();
                     return count;
                 case (int)PlanPourOverActivityTypeEnum.NetWithheldFromExercises:
-                    count = context.Database.SqlQuery<int>("SELECT PKG_LOGI_POUR_OVER_SHARES.F_GET_NET_WITHHELD_FROM_EXERCISE_SHARES(:companyId,:planId,:effectiveDate) RESSHR FROM DUAL", companyId, planId, effectiveDate).FirstOrDefault();
+                    count = context.Database.SqlQuery<decimal>("SELECT PKG_LOGI_POUR_OVER_SHARES.F_GET_NET_WITHHELD_FROM_EXERCISE_SHARES(:companyId,:planId,:effectiveDate) RESSHR FROM DUAL", companyId, planId, effectiveDate).FirstOrDefault();
                     return count;
                 case (int)PlanPourOverActivityTypeEnum.StockSwappedFromExercises:
-                    count = context.Database.SqlQuery<int>("SELECT PKG_LOGI_POUR_OVER_SHARES.F_GET_STOCK_SWAPPED_FROM_EXERCISE_SHARES(:companyId,:planId,:effectiveDate) RESSHR FROM DUAL", companyId, planId, effectiveDate).FirstOrDefault();
+                    count = context.Database.SqlQuery<decimal>("SELECT PKG_LOGI_POUR_OVER_SHARES.F_GET_STOCK_SWAPPED_FROM_EXERCISE_SHARES(:companyId,:planId,:effectiveDate) RESSHR FROM DUAL", companyId, planId, effectiveDate).FirstOrDefault();
                     return count;
                 case (int)PlanPourOverActivityTypeEnum.NetWithheldFromReleases:
-                    count = context.Database.SqlQuery<int>("SELECT PKG_LOGI_POUR_OVER_SHARES.F_GET_NET_WITHHELD_RELEASE_SHARES(:companyId,:planId,:effectiveDate) RESSHR FROM DUAL", companyId, planId, effectiveDate).FirstOrDefault();
+                    count = context.Database.SqlQuery<decimal>("SELECT PKG_LOGI_POUR_OVER_SHARES.F_GET_NET_WITHHELD_RELEASE_SHARES(:companyId,:planId,:effectiveDate) RESSHR FROM DUAL", companyId, planId, effectiveDate).FirstOrDefault();
                     return count;
                 case (int)PlanPourOverActivityTypeEnum.VestedRepurchases:
-                    count = context.Database.SqlQuery<int>("SELECT PKG_LOGI_POUR_OVER_SHARES.F_GET_VESTED_REPURCHASE_SHARES(:companyId,:planId,:effectiveDate) RESSHR FROM DUAL", companyId, planId, effectiveDate).FirstOrDefault();
+                    count = context.Database.SqlQuery<decimal>("SELECT PKG_LOGI_POUR_OVER_SHARES.F_GET_VESTED_REPURCHASE_SHARES(:companyId,:planId,:effectiveDate) RESSHR FROM DUAL", companyId, planId, effectiveDate).FirstOrDefault();
                     return count;
                 case (int)PlanPourOverActivityTypeEnum.RemainingSharesAvailableForGranting:
-                    count = context.Database.SqlQuery<int>("SELECT F_BS__EMS_GET_RESERVE_SHARES(:planId,:grantDate) RESSHR FROM DUAL", planId, effectiveDate).FirstOrDefault();
+                    count = context.Database.SqlQuery<decimal>("SELECT F_BS__EMS_GET_RESERVE_SHARES(:planId,:grantDate) RESSHR FROM DUAL", planId, effectiveDate).FirstOrDefault();
                     return count;
                 default:
                     return 0;
