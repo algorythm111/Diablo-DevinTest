@@ -8,11 +8,17 @@
         left: 15px;
     }
 }
+
 #addSharePoolPourOver[disabled] {
     color: gray;
 }
+
 #addSharePoolPourOver[disabled]:hover {
     background-color: gray;
     color: #fff;
     pointer-events: none;
+}
+
+.share-pour-over-grid {
+    width: 80%;
 }

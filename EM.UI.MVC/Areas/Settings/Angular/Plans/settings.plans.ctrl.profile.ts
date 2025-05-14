@@ -45,9 +45,9 @@
         rspRoundingChoiceOptions = ["Down", "Standard 5/4", "Up"];
         gridOptions: uiGrid.IGridOptionsOf<any>;
         public sharePourcolumnDefs: uiGrid.IColumnDef[] = [
-            { field: 'effectiveDate', displayName: 'EFFECTIVE DATE', visible: true, width: 280, enableColumnMenu: false, enableCellEdit: false, cellFilter: 'date:\'MM/dd/yyyy\'', filterCellFiltered: true },
-            { field: 'activityType', displayName: 'ACTIVITY TYPE', visible: true, width: 280, enableColumnMenu: false, enableCellEdit: false },
-            { field: 'targetPlanName', displayName: 'PLAN', visible: true, enableColumnMenu: false, width: 280, enableCellEdit: false }
+            { field: 'effectiveDate', displayName: 'EFFECTIVE DATE', visible: true, width: 300, enableColumnMenu: false, enableCellEdit: false, cellFilter: 'date:\'MM/dd/yyyy\'', filterCellFiltered: true },
+            { field: 'activityType', displayName: 'ACTIVITY TYPE', visible: true, width: 300, enableColumnMenu: false, enableCellEdit: false },
+            { field: 'targetPlanName', displayName: 'PLAN', visible: true, enableColumnMenu: false, width: 300, enableCellEdit: false }
         ];
         get valSvc() {
             return this.validationService;
@@ -84,46 +84,10 @@
         ) {
             this.planService.validationContext.activeForm = 'Profile';
             uiAlertsService.clearAlerts();
+
             this.fungibleSharePoolActivityTracking = this.$localStorage.userProfileLocal.fungibleSharePoolActivityTracking;
             if (this.fungibleSharePoolActivityTracking) {
-                let planListPromise = this.planService.getPlanList();
-                planListPromise.then((response: any) => {
-                    let valueToRemove = this.$scope.profileForm.planName.$modelValue;
-                    let indexToRemove = response.findIndex(element => element.planName === valueToRemove);
-                    this.sharePoolPourOverSourcePlanId = response[indexToRemove].id;
-                    if (indexToRemove > -1) {
-                        response.splice(indexToRemove, 1);
-                    }
-                    this.sharePoolPourOverPlans = response;
-
-                    let getPlanPourOverPromise = this.planService.getPlanPourOver(this.sharePoolPourOverSourcePlanId);//todo
-                    getPlanPourOverPromise.then((result: any) => {
-
-                        this.sharePoolPlanPourOverList = result.data;
-                        this.gridOptions.data = this.sharePoolPlanPourOverList;
-                    });
-                    planListPromise.catch((response) => {
-                        this.uiAlertsService.clearAlerts();
-                        this.uiAlertsService.createErrorAlert(response);
-                    });
-                });
-                let activityTypesPromise = this.planService.getPourOverActivityTypes();//todo
-                activityTypesPromise.then((response: any) => {
-                    this.sharePoolPourOverActivityTypes = response.data;
-                });
-                activityTypesPromise.catch((response) => {
-                    this.uiAlertsService.clearAlerts();
-                    this.uiAlertsService.createErrorAlert(response);
-                });
-
-                this.gridOptions = {
-                    columnDefs: this.sharePourcolumnDefs,
-                    enableSelectAll: false,
-                    enableCellEditOnFocus: false,
-                    onRegisterApi: function (gridApi) {
-                        this.gridApi = gridApi;
-                    }
-                };
+                this.loadSharePoolPourOverData();
             }
             // validation
             this.$scope.$watchGroup([
@@ -143,6 +107,46 @@
             this.$scope.$on('manualValidation', (event, data) => this.valSvc.setFormDirty($scope.profileForm));
             this.setReserveSharesDefaults();
             this.getCurrencySettings();
+        }
+        loadSharePoolPourOverData() {
+            let planListPromise = this.planService.getPlanList();
+            planListPromise.then((response: any) => {
+                let valueToRemove = this.$scope.profileForm.planName.$modelValue;
+                let indexToRemove = response.findIndex(element => element.planName === valueToRemove);
+                this.sharePoolPourOverSourcePlanId = response[indexToRemove].id;
+                if (indexToRemove > -1) {
+                    response.splice(indexToRemove, 1);
+                }
+                this.sharePoolPourOverPlans = response;
+
+                let getPlanPourOverPromise = this.planService.getPlanPourOver(this.sharePoolPourOverSourcePlanId);//todo
+                getPlanPourOverPromise.then((result: any) => {
+
+                    this.sharePoolPlanPourOverList = result.data;
+                    this.gridOptions.data = this.sharePoolPlanPourOverList;
+                });
+                planListPromise.catch((response) => {
+                    this.uiAlertsService.clearAlerts();
+                    this.uiAlertsService.createErrorAlert(response);
+                });
+            });
+
+            let activityTypesPromise = this.planService.getPourOverActivityTypes();
+            activityTypesPromise.then((response)=> {
+                this.sharePoolPourOverActivityTypes = response.data;
+            }).catch((response)=> {
+                this.uiAlertsService.clearAlerts();
+                this.uiAlertsService.createErrorAlert(response);
+            });
+
+            this.gridOptions = {
+                columnDefs: this.sharePourcolumnDefs,
+                enableSelectAll: false,
+                enableCellEditOnFocus: false,
+                onRegisterApi: function (gridApi) {
+                    this.gridApi = gridApi;
+                }
+            };
         }
 
         toggleAll() {
@@ -208,37 +212,36 @@
         addSharePoolPourOver() {
             this.isSharePoolLoading = true;
             const pourOverToCreate = {
-                effectiveDate: moment(new Date(this.sharePourOverEffectiveDate)).format('MM/DD/YYYY'),
+                effectiveDate: moment(this.sharePourOverEffectiveDate).format('MM/DD/YYYY'),
                 isPourOver: this.sharePoolPourOver ? 'Y' : 'N',
                 activityTypeId: this.sharePoolPourOverActivityType,
                 sourcePlanId: this.sharePoolPourOverSourcePlanId,
                 targetPlanId: this.sharePoolPourOverPlan
             };
 
-
-            let createSharePoolPourOverPromise = this.planService.createSharePoolPourOver(pourOverToCreate);
-            createSharePoolPourOverPromise.then((response: any) => {
-                if (response.data.successful) {
-                    let getPlanPourOverPromise = this.planService.getPlanPourOver(this.sharePoolPourOverSourcePlanId);//todo
-                    getPlanPourOverPromise.then((result: any) => {
-                        this.sharePoolPlanPourOverList = result.data;
-                        this.gridOptions.data = this.sharePoolPlanPourOverList;
-
-                    });
-                }
-            });
-            createSharePoolPourOverPromise.catch((response) => {
-                this.uiAlertsService.clearAlerts();
-                this.uiAlertsService.createErrorAlert(response);
-            });
-            createSharePoolPourOverPromise.finally(() => {
-                this.isSharePoolLoading = false;
-                this.sharePoolPourOver = false;
-                this.sharePoolPourOverActivityType = null;
-                this.sharePoolPourOverPlan = null;
-                this.sharePourOverEffectiveDate = new Date(Date.now());
-            });
-
+            this.planService.createSharePoolPourOver(pourOverToCreate)
+                .then((response: any) => {
+                    if (response.data.successful) {
+                        return this.planService.getPlanPourOver(this.sharePoolPourOverSourcePlanId);
+                    }
+                })
+                .then((result: any) => {
+                    this.sharePoolPlanPourOverList = result.data;
+                    this.gridOptions.data = this.sharePoolPlanPourOverList;
+                    this.uiAlertsService.clearAlerts();
+                    this.uiAlertsService.addSuccess('Share poured over successfully.');
+                })
+                .catch((response) => {
+                    this.uiAlertsService.clearAlerts();
+                    this.uiAlertsService.createErrorAlert(response);
+                })
+                .finally(() => {
+                    this.isSharePoolLoading = false;
+                    this.sharePoolPourOver = false;
+                    this.sharePoolPourOverActivityType = null;
+                    this.sharePoolPourOverPlan = null;
+                    this.sharePourOverEffectiveDate = new Date();
+                });
         }
 
         deleteReserveShare(index) {
