@@ -2,12 +2,8 @@
 
 namespace EM.BusinessLogic.PourOver
 {
-    public class PourOverToCreate
+    public class PourOverToCreate : PourOverBase
     {
-        public DateTime EffectiveDate { get; set; }
-        public string IsPourOver { get; set; }
-        public int ActivityTypeId { get; set; }
-        public decimal SourcePlanId { get; set; }
-        public decimal TargetPlanId { get; set; }
+        public int Id { get; set; }
     }
 }

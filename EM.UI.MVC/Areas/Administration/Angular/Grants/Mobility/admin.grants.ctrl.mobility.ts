@@ -1,11 +1,30 @@
 ﻿(() => {
 
     const tempData: MobilityTaxItem[] = [
-        { fromDate: new Date(2020, 0, 1), manualMobilityPercentage: 33.33, taxGroup: {id: 2, value: 'Tax Group 2', description: '' }, toDate: new Date(2022, 0, 1) },
-        { fromDate: new Date(2023, 0, 1), manualMobilityPercentage: 66.44, taxGroup: {id: 3, value: 'Tax Group 3', description: '' }, toDate: new Date(2024, 0, 1) }
+        {
+            fromDate: new Date(2022, 0, 1),
+            manualMobilityPercentage: 33.33,
+            taxGroup: {
+                description: '',
+                id: 4982715,
+                value: 'High Rollers'
+            },
+            toDate: new Date(2022, 11, 31)
+        },
+        {
+            fromDate: new Date(2023, 0, 1),
+            manualMobilityPercentage: 66.44,
+            taxGroup: {
+                id: 4982710,
+                value: 'TG1',
+                description: ''
+            },
+            toDate: new Date(2023, 11, 31)
+        }
     ];
     
     const checkEnd = (term: any, value: any, _: any, __: any): boolean => {
+        debugger;
         term = term.replace(/\\/g, "");
         const now = moment(value);
         if (!value) { return false; }
@@ -13,6 +32,7 @@
     };
 
     const checkStart = (term: any, value: any, _: any, __: any): boolean => {
+        debugger;
         term = term.replace(/\\/g, "");
         const now = moment(value);
         if (!value) { return false; }

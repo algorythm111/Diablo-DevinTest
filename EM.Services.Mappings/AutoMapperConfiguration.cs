@@ -201,6 +201,8 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToConnectorRelationshipDTOProfile());
                 config.AddProfile(new ToConnectorCompanyFileDTOProfile());
                 config.AddProfile(new ToTransferErrorRowsDTOProfile());
+                config.AddProfile(new ToManualHoldExportOptionDTOProfile());
+
 
                 // common
                 config.AddProfile(new ToDateSensitivePrimitiveDTOProfile());
@@ -1000,6 +1002,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromReleaseTermDTOProfile());
                 config.AddProfile(new FromRoundingRuleDefinitionDTOProfile());
                 config.AddProfile(new FromStockIncentivePlanDTOProfile());
+                config.AddProfile(new FromPlanRetirementEligibilitySettingDTO());
                 config.AddProfile(new FromAwardTerminationConfigurationDTOProfile());
                 config.AddProfile(new FromTerminationConfigurationDTOProfile());
                 config.AddProfile(new FromReserveSharesDTOProfile());

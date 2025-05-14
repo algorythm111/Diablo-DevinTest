@@ -68,7 +68,7 @@
                                         <label class="control-label" for="planDetail.enablePiu">Enable PIU</label>
                                     </div>
                                 </div>
-                            </div>                            
+                            </div>
                             <div ng-if="ctrl.planService.isProposed" class="col-sm-2">
                                 <div class="form form-group">
                                     <label class="control-label" for="grantPrice">ASSUMED GRANT PRICE</label>
@@ -233,6 +233,79 @@
                         </div>
 
                     </div>
+                </uib-accordion-group>
+
+                <!-- Share Pool & Plan Pour Over -->
+                <uib-accordion-group class="card card-default" is-open="ctrl.sharePoolPlanPourOverSection.open" ng-if="ctrl.fungibleSharePoolActivityTracking">
+                    <uib-accordion-heading>
+                        <span class="card-heading no-border">Share Pool & Plan Pour Over</span>
+                        <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.sharePoolPlanPourOverSection.open, 'glyphicon-chevron-right': !ctrl.sharePoolPlanPourOverSection.open}"></i>
+                    </uib-accordion-heading>
+                    <treasure-overlay-spinner active="ctrl.isSharePoolLoading">
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-sm-2">
+                                    <div class="form form-group">
+                                        <label class="control-label" id="sharePourOverEffectiveDateLabel" for="sharePourOverEffectiveDate" title="Effective Date">EFFECTIVE DATE</label>
+                                        <date-picker-input date-model="ctrl.sharePourOverEffectiveDate"
+                                                           element-modifier="inputValModifier"
+                                                           is-required="false"
+                                                           date-change="ctrl.changeSharePourOverEffectiveDate()"
+                                                           input-id="sharePourOverEffectiveDate"
+                                                           input-name="sharePourOverEffectiveDate"></date-picker-input>
+                                    </div>
+                                </div>
+                                <div class="col-sm-2  align-center">
+                                    <div class="form form-group">
+                                        <label></label>
+                                        <div class="checkbox checkbox-primary">
+                                            <input type="checkbox" id="sharePoolPourOver" ng-model="ctrl.sharePoolPourOver">
+                                            <label class="control-label" for="sharePoolPourOver">Pour Over</label>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-sm-2">
+                                    <div class="form form-group">
+                                        <label class="control-label" for="sharePoolActivityType">ACTIVITY TYPE</label>
+                                        <select ng-model="ctrl.sharePoolPourOverActivityType" ng-disabled="!ctrl.sharePoolPourOver" class="form-control input-sm" id="sharePoolActivityType" name="sharePoolActivityType"
+                                                ng-options="activityType.id as activityType.activityName for activityType in ctrl.sharePoolPourOverActivityTypes">
+                                            <option value="" disabled selected>Select</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-sm-2">
+                                    <div class="form form-group">
+                                        <label class="control-label" for="sharePoolPlan">PLAN LIST</label>
+                                        <select ng-model="ctrl.sharePoolPourOverPlan" ng-disabled="!ctrl.sharePoolPourOver" class="form-control input-sm" id="sharePoolPlan"
+                                                ng-options="plan.id as plan.planName for plan in ctrl.sharePoolPourOverPlans">
+                                            <option value="" disabled selected>Select</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-sm-1">
+                                    <div class="form form-group p-top-25">
+                                        <button type="button" ng-disabled="(!ctrl.sharePoolPourOver || ctrl.isSharePourOverEffectiveDateError) || (ctrl.sharePoolPourOverActivityType == null || ctrl.sharePoolPourOverPlan == null)" class="form-control input-sm btn btn-primary" id="addSharePoolPourOver" ng-click="ctrl.addSharePoolPourOver()">
+                                            ADD
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <hr />
+                            <div class="row" ng-show="ctrl.sharePoolPlanPourOverList.length > 0">
+                                <div class="col-sm-12 detail">
+                                    <div class="detail-header">Shares Poured Over</div>
+                                    <div class="col-sm-12 detail-body">
+                                        <div class="detail-item">
+                                            <div class="share-pour-over-grid" ui-grid="ctrl.gridOptions"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div>
+                            </div>
+                        </div>
+                    </treasure-overlay-spinner>
                 </uib-accordion-group>
 
                 <!-- Reserve Share Parameters -->
@@ -451,7 +524,7 @@
                                     <div class="form form-group" ng-if="!ctrl.isNextGrantNumberDisabled">
                                         <label class="control-label" for="planLevelNextGrantNumber">Next Grant Number</label>
                                         <input type="number" class="form-control input-sm" id="planLevelNextGrantNumber" ng-model="ctrl.planService.planDetail.planLevelNextGrantNumber"
-                                               element-modifier="inputValModifier" name="planLevelNextGrantNumber" required min="1" ng-max="ctrl.planService.planLevelNextGrantNumberMax" integer/>
+                                               element-modifier="inputValModifier" name="planLevelNextGrantNumber" required min="1" ng-max="ctrl.planService.planLevelNextGrantNumberMax" integer />
                                     </div>
                                 </td>
                                 <td class="col-sm-4"></td>

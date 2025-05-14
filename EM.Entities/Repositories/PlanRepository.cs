@@ -430,7 +430,7 @@ namespace EM.Entities.Repositories
                 {
                     def.SharesDistribution = SetShareDistributionForWithholdToCover(shareDistributionListOfPlan, entity);
                     def.TaxItems = taxItems;
-                    def.WHTCShareTaxItems = GetShareTaxItemsForWithholdToCover(entity.AwardCode, entity.TaxEvent);
+                    def.WHTCShareTaxItems = GetShareTaxItemsForWithholdToCover(entity.AwardCode, entity.TaxEvent, planId);
                 }
                 try
                 {
@@ -3188,7 +3188,7 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private List<TaxItem> GetShareTaxItemsForWithholdToCover(string awardCode, string taxEvent)
+        private List<TaxItem> GetShareTaxItemsForWithholdToCover(string awardCode, string taxEvent, decimal planId)
         {
             string transactionTypeCode = _transactionEnumTranslator.TranslateTransactionType((TransactionType)_transactionEnumTranslator.TranslateTransactionType(taxEvent), true);
             var validAwardType = _reAwardCode.Any(a => a.Equals(awardCode, StringComparison.OrdinalIgnoreCase));
@@ -3201,6 +3201,7 @@ namespace EM.Entities.Repositories
                                 join tax in context.EMS_TAX_ITEMS on planTax.TaxItemId equals tax.TAXITEMID
                                 where planTax.RestrictedStockTypeCode == awardCode
                                    && planTax.TransactionTypeCode == transactionTypeCode
+                                   && planTax.StockOptionPlanId == planId
                                 select new TaxItem
                                 {
                                     Id = (int)tax.TAXITEMID,

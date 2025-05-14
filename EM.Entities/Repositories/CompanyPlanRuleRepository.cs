@@ -20,6 +20,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using Z.EntityFramework.Plus;
+using EM.BusinessLogic.Plans;
 
 namespace EM.Entities.Repositories
 {
@@ -102,7 +103,6 @@ namespace EM.Entities.Repositories
 
             foreach (var rule in rules)
             {
-
                 CompanyRuleDTO companyRuleDTO = new CompanyRuleDTO();
                 companyRuleDTO.RuleUID = rule.RuleUID;
                 companyRuleDTO.CompanyId = rule.CompanyId.ToInt();
@@ -436,6 +436,49 @@ namespace EM.Entities.Repositories
 
             return result;
         }
+        /// <inheritdoc cref="ICompanyPlanRuleRepository.SaveShareSettings"/>
+
+        [Trace]
+        public async Task<ISaveResult> SaveShareSettings(PlanRetirementEligibilitySetting planRetirementEligibilitySetting, long companyId, long userId)
+        {
+            var result = new SaveResult();
+            try
+            {
+                var plan = context.EMS_PLAN_RETIREMENT_ELIGIBLE_SETTINGS.FirstOrDefault(x => x.PLANID == planRetirementEligibilitySetting.PlanId);
+                if (plan != null)
+                {
+                    plan.ELIGIBLESHARESSETTING = PlanEnumTranslator.TranslateTranchesProRate(planRetirementEligibilitySetting.TranchesProRate);
+                    if (planRetirementEligibilitySetting.ProrationType.HasValue)
+                    {
+                        plan.PRORATIONTYPE = PlanEnumTranslator.TranslateProrationType(planRetirementEligibilitySetting.ProrationType.Value);
+                    }
+                    plan.LASTMODUSERID = userId;
+                    plan.LASTMODDATETIME = DateTime.Now;
+                }
+                else
+                {
+                    plan = new EMS_PLAN_RETIREMENT_ELIGIBLE_SETTINGS
+                    {
+                        PLANID = planRetirementEligibilitySetting.PlanId,
+                        ELIGIBLESHARESSETTING = PlanEnumTranslator.TranslateTranchesProRate(planRetirementEligibilitySetting.TranchesProRate),
+                        PRORATIONTYPE = planRetirementEligibilitySetting.ProrationType.HasValue ? PlanEnumTranslator.TranslateProrationType(planRetirementEligibilitySetting.ProrationType.Value) : null,
+                        COMPANYID = companyId,
+                        LASTMODUSERID = userId,
+                        LASTMODDATETIME = DateTime.Now
+                    };
+                    context.EMS_PLAN_RETIREMENT_ELIGIBLE_SETTINGS.Add(plan);
+                }
+                result.RecordsChanged = await context.SaveChangesAsync();
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex, "Error in saving share settings");
+                result.Errors.Add("Error in saving share settings");
+                return result;
+            }
+
+            return result;
+        }
 
         private async Task PlanRulesUpdate(int companyId, int userId, decimal planId, IEnumerable<BS__EMS_PLAN_COMPANY_RULE> planRulesForPlan, IEnumerable<BS__EMS_PLAN_COMPANY_RULE> planRulesForPlanToupdate)
         {
@@ -571,7 +614,7 @@ namespace EM.Entities.Repositories
                 .Where(predicate);
         }
 
-        public List<PlanRuleDTO> GetPlanRules(int planId)
+        public PlanSettingDTO GetPlanRules(int planId)
         {
             var rules = context.BS__EMS_PLAN_COMPANY_RULE
                 .Where(a => a.STOCKOPTIONPLANID == planId).OrderBy(x => x.PRIORITYOFRULE).Select(
@@ -628,77 +671,77 @@ namespace EM.Entities.Repositories
                                 })
                             .GroupBy(joiningResult => joiningResult.paMapping.EQUITYHOLDERATTRIBUTEID,
                                 (key, group) => new
-                                {
+                            {
                                     ParticipantAttributeId = key,
                                     ParticipantAttributeName = group.Select(y => y.participantAttribute.ATTRIBUTENAME).FirstOrDefault(),
                                     ParticipantAttributeValues = group.Select(y => y.paMapping.EQUITYHOLDERATTRIBUTEVALUE).ToList()
-                                }).ToList()
+                                }).ToList()     
                     }).ToList();
 
-            List<PlanRuleDTO> planRuleDTOs = new List<PlanRuleDTO>();
+            var retirementEligibilitySetting = context.EMS_PLAN_RETIREMENT_ELIGIBLE_SETTINGS
+                .Where(y => y.PLANID == planId)
+                .AsExpandable()
+                .AsNoTracking()
+                .Select(y => new PlanRetirementEligibilitySettingDTO
+                {
+                    TranchesProRate = y.ELIGIBLESHARESSETTING == "F" ? "Prorated" :
+                                        y.ELIGIBLESHARESSETTING == "C" ? "Prorated" :
+                                        y.ELIGIBLESHARESSETTING == "N" ? "OnlyNextVestingDate" :
+                                        y.ELIGIBLESHARESSETTING == "O" ? "OnlyOutstanding" :
+                                        y.ELIGIBLESHARESSETTING == "A" ? "Prorated" : null,
+                    ProrationType = y.PRORATIONTYPE == "C" ? "Constant" :
+                                    y.PRORATIONTYPE == "L" ? "Linear" : null,
+                });
 
-            foreach (var rule in rules)
+            var planSettingDTO = new PlanSettingDTO();
+            planSettingDTO.Rules = rules.Select(x => new PlanRuleDTO
             {
-
-                CompanyRuleDTO companyRuleDTO = new CompanyRuleDTO();
-                companyRuleDTO.RuleUID = rule.RuleUID;
-                companyRuleDTO.CompanyId = rule.CompanyId.ToInt();
-                companyRuleDTO.RuleId = rule.RuleId;
-                companyRuleDTO.AgeRangeType = rule.AgeRangeType;
-                companyRuleDTO.AgeRangeFrom = rule.AgeRangeFrom?.ToInt();
-                companyRuleDTO.AgeRangeTo = rule.AgeRangeTo?.ToInt();
-                companyRuleDTO.YearsOfServiceType = rule.YearsOfServiceType;
-                companyRuleDTO.YearsOfServiceFrom = rule.YearsOfServiceFrom?.ToInt();
-                companyRuleDTO.YearsOfServiceTo = rule.YearsOfServiceTo?.ToInt();
-                companyRuleDTO.GrantHoldingPeriodType = rule.GrantHoldingPeriodType;
-                companyRuleDTO.GrantHoldingPeriodFrom = rule.GrantHoldingPeriodFrom?.ToInt();
-                companyRuleDTO.GrantHoldingPeriodTo = rule.GrantHoldingPeriodTo?.ToInt();
-                companyRuleDTO.AgeRangeDerivation = rule.AgeRangeDerivation?.ToInt();
-                companyRuleDTO.AgeRangeTypeDerivation = rule.AgeRangeTypeDerivation;
-                companyRuleDTO.GrantDate = rule.GrantDate;
-                companyRuleDTO.GrantDateSelectionType = rule.GrantDateSelectionType;
-                companyRuleDTO.YearsOfServiceDerivation = rule.YearsOfServiceDerivation?.ToInt();
-                companyRuleDTO.YearsOfServiceTypeDerivation = rule.YearsOfServiceTypeDerivation;
-                companyRuleDTO.GrantHoldingPeriodDerivation = rule.GrantHoldingPeriodDerivation?.ToInt();
-                companyRuleDTO.GrantHoldingPeriodTypeDerivation = rule.GrantHoldingPeriodTypeDerivation;
-                companyRuleDTO.ApplyToFRRE = rule.ApplyToFRRE == "Y" ? true : false;
-                companyRuleDTO.ApplyToTaxationRE = rule.ApplyToTaxFicaRE == "Y" ? true : false;
-                companyRuleDTO.CompanyRuleGrantTypeMappings = new List<CompanyRuleGrantTypeMappingDTO>();
-                foreach (var awardType in rule.CompanyRuleDTOGrantTypeMappings)
+                RuleUId = x.RuleUID,
+                Priority = (int)x.Priority,
+                StockOptionPlanId = (int)x.StockOptionPlanId,
+                CompanyRuleDTO = new CompanyRuleDTO
                 {
-                    var awd = new CompanyRuleGrantTypeMappingDTO()
+                    RuleId = x.RuleId,
+                    RuleUID = x.RuleUID,
+                    CompanyId = (int)x.CompanyId,
+                    AgeRangeType = x.AgeRangeType,
+                    AgeRangeFrom = (int?)x.AgeRangeFrom,
+                    AgeRangeTo = (int?)x.AgeRangeTo,
+                    YearsOfServiceType = x.YearsOfServiceType,
+                    YearsOfServiceFrom = (int?)x.YearsOfServiceFrom,
+                    YearsOfServiceTo = (int?)x.YearsOfServiceTo,
+                    GrantHoldingPeriodType = x.GrantHoldingPeriodType,
+                    GrantHoldingPeriodFrom = (int?)x.GrantHoldingPeriodFrom,
+                    GrantHoldingPeriodTo = (int?)x.GrantHoldingPeriodTo,
+                    GrantDate = x.GrantDate,
+                    GrantDateSelectionType = x.GrantDateSelectionType,
+                    ApplyToFRRE = x.ApplyToFRRE == "Y" ? true: false,
+                    ApplyToTaxationRE = x.ApplyToTaxFicaRE == "Y" ? true : false,
+                    AgeRangeDerivation = (int?)x.AgeRangeDerivation,
+                    AgeRangeTypeDerivation = x.AgeRangeTypeDerivation,
+                    YearsOfServiceDerivation = (int?)x.YearsOfServiceDerivation,
+                    YearsOfServiceTypeDerivation = x.YearsOfServiceTypeDerivation,
+                    GrantHoldingPeriodDerivation = (int?)x.GrantHoldingPeriodDerivation,
+                    GrantHoldingPeriodTypeDerivation = x.GrantHoldingPeriodTypeDerivation,
+                    CompanyRuleGrantTypeMappings = x.CompanyRuleDTOGrantTypeMappings?.Select(mapping => new CompanyRuleGrantTypeMappingDTO
                     {
-                        EMSAwardTypeID = awardType.AwardTypeId.ToInt(),
-                        AwardTypeName = awardType.AwardTypeValue
-                    };
-                    companyRuleDTO.CompanyRuleGrantTypeMappings.Add(awd);
-                }
-
-                var paMapping = new List<EquityHolderAttributeDTO>();
-                foreach (var pa in rule.ParticipantAttributes)
-                {
-                    var paType = new EquityHolderAttributeDTO();
-                    paType.ParticipantAttributeId = pa.ParticipantAttributeId.ToInt();
-                    paType.ParticipantAttributeName = pa.ParticipantAttributeName;
-                    paType.ParticipantAttributeValues = new List<string>();
-                    foreach (var value in pa.ParticipantAttributeValues)
+                        EMSAwardTypeID = (int)mapping.AwardTypeId,
+                        AwardTypeName = mapping.AwardTypeValue
+                    }).ToList(),
+                    ParticipantAttributes = x.ParticipantAttributes?.Select(attribute => new EquityHolderAttributeDTO
                     {
-                        paType.ParticipantAttributeValues.Add(value.ToString());
-                    }
-                    paMapping.Add(paType);
-                }
-                companyRuleDTO.ParticipantAttributes = paMapping;
+                        ParticipantAttributeId = (int)attribute.ParticipantAttributeId,
+                        ParticipantAttributeName = attribute.ParticipantAttributeName,
+                        ParticipantAttributeValues = attribute.ParticipantAttributeValues.Select(value => value.ToString()).ToList()
+                    }).ToList()
+                },
+            }).ToList();
 
-                PlanRuleDTO planRuleDTO = new PlanRuleDTO();
-                planRuleDTO.CompanyRuleDTO = companyRuleDTO;
-                planRuleDTO.Priority = rule.Priority.ToInt();
-                planRuleDTO.RuleUId = rule.RuleUID;
-                planRuleDTO.StockOptionPlanId = rule.StockOptionPlanId.ToInt();
-                planRuleDTOs.Add(planRuleDTO);
-            }
+            planSettingDTO.RetirementEligibilitySetting = retirementEligibilitySetting.FirstOrDefault();
 
-            return planRuleDTOs;
+            return planSettingDTO;
         }
+
         public async Task<ISaveResult> AddRule(List<PlanRuleDTO> newRules, int userId)
         {
             var result = new SaveResult();

@@ -15,6 +15,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using EM.BusinessLogic.Plans;
 
 namespace EM.BusinessLogic.Services
 {
@@ -86,15 +87,15 @@ namespace EM.BusinessLogic.Services
             return await _companyPlanRuleRepository.DeleteCompanyLevelPlanRuleAsync(companyId, userId, ruleId);
         }
 
-        public List<PlanRuleDTO> GetPlanRules(int planId)
+        public PlanSettingDTO GetPlanRules(int planId)
         {
             return _companyPlanRuleRepository.GetPlanRules(planId);
         }
 
-        public async Task<ISaveResult> SavePlanRuleAndRecalculate(SavePlanRuleDTO savePlanRuleDTO, int companyId, int userId)
+        public async Task<ISaveResult> SavePlanRuleAndRecalculate(PlanRuleAndSettingDTO savePlanRuleDTO, int companyId, int userId)
         {
-            int planId = savePlanRuleDTO.StockOptionPlanId != 0 ? savePlanRuleDTO.StockOptionPlanId : 0;
-            bool isOnlyRecal = savePlanRuleDTO.IsToRecalculate;
+            int planId = savePlanRuleDTO.SavePlanRuleDTO.StockOptionPlanId != 0 ? savePlanRuleDTO.SavePlanRuleDTO.StockOptionPlanId : 0;
+            bool isOnlyRecal = savePlanRuleDTO.SavePlanRuleDTO.IsToRecalculate;
             StringBuilder errors = new StringBuilder();
 
             var isSuccess = await ProcessRules(savePlanRuleDTO, companyId, userId, errors);
@@ -125,7 +126,7 @@ namespace EM.BusinessLogic.Services
             return await _companyPlanRuleRepository.RecalculateCompanyRules(companyId, userId, ruleUids);
         }
 
-        public async Task<ISaveResult> SavePlanRule(SavePlanRuleDTO savePlanRuleDTO, int companyId, int userId)
+        public async Task<ISaveResult> SavePlanRule(PlanRuleAndSettingDTO savePlanRuleDTO, int companyId, int userId)
         {
             StringBuilder errors = new StringBuilder();
             var isSuccess = await ProcessRules(savePlanRuleDTO, companyId, userId, errors);
@@ -139,26 +140,33 @@ namespace EM.BusinessLogic.Services
             return null;
         }
 
-        private async Task<bool> ProcessRules(SavePlanRuleDTO savePlanRuleDTO, int companyId, int userId, StringBuilder errors)
+        /// <inheritdoc cref="ICompanyPlanRuleService.SaveShareSettings"/>
+        [Trace]
+        public async Task<ISaveResult> SaveShareSettings(PlanRetirementEligibilitySetting planRetirementEligibilitySetting, long companyId, long userId)
+        {
+            return await _companyPlanRuleRepository.SaveShareSettings(planRetirementEligibilitySetting, companyId, userId);
+        }
+
+        private async Task<bool> ProcessRules(PlanRuleAndSettingDTO savePlanRuleDTO, int companyId, int userId, StringBuilder errors)
         {
             var isSuccess = true;
             var updateRules = new List<PlanRuleDTO>();
             var removeRules = new List<PlanRuleDTO>();
             var newRules = new List<PlanRuleDTO>();
 
-            if (savePlanRuleDTO.UpdatedRules != null && savePlanRuleDTO.UpdatedRules.Count > 0)
+            if (savePlanRuleDTO.SavePlanRuleDTO.UpdatedRules != null && savePlanRuleDTO.SavePlanRuleDTO.UpdatedRules.Count > 0)
             {
-                updateRules.AddRange(savePlanRuleDTO.UpdatedRules);
+                updateRules.AddRange(savePlanRuleDTO.SavePlanRuleDTO.UpdatedRules);
             }
 
-            if (savePlanRuleDTO.RemovedRules != null && savePlanRuleDTO.RemovedRules.Count > 0)
+            if (savePlanRuleDTO.SavePlanRuleDTO.RemovedRules != null && savePlanRuleDTO.SavePlanRuleDTO.RemovedRules.Count > 0)
             {
-                removeRules.AddRange(savePlanRuleDTO.RemovedRules);
+                removeRules.AddRange(savePlanRuleDTO.SavePlanRuleDTO.RemovedRules);
             }
 
-            if (savePlanRuleDTO.NewRules != null && savePlanRuleDTO.NewRules.Count > 0)
+            if (savePlanRuleDTO.SavePlanRuleDTO.NewRules != null && savePlanRuleDTO.SavePlanRuleDTO.NewRules.Count > 0)
             {
-                newRules.AddRange(savePlanRuleDTO.NewRules);
+                newRules.AddRange(savePlanRuleDTO.SavePlanRuleDTO.NewRules);
             }
 
             var transactionResult = await _companyPlanRuleRepository.SavePlanRuleAndRecalculate(updateRules, removeRules, newRules, companyId, userId, errors);
