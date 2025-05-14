@@ -553,6 +553,9 @@
     <Compile Include="PourOver\PourOverBase.cs" />
     <Compile Include="PourOver\PourOverResult.cs" />
     <Compile Include="PourOver\PourOverToCreate.cs" />
+    <Compile Include="Plans\Enums\ProrationType.cs" />
+    <Compile Include="Plans\Enums\TranchesProRate.cs" />
+    <Compile Include="Plans\PlanRetirementEligibilitySetting.cs" />
     <Compile Include="ReportRestriction\ReportRestrictionCategoriesToUpdate.cs" />
     <Compile Include="ReportRestriction\ReportRestrictionCategory.cs" />
     <Compile Include="ReportRestriction\ReportRestrictionResult.cs" />
