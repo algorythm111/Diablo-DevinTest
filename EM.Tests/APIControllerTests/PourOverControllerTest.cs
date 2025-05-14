@@ -1,4 +1,5 @@
 ﻿using EM.BusinessLogic.Interfaces.PourOver;
+using EM.BusinessLogic.PourOver;
 using EM.DTO;
 using EM.DTO.GrantAttribute;
 using EM.DTO.PourOver;
@@ -112,20 +113,69 @@ namespace EM.Tests.APIControllerTests
             fetchedPa.Should().NotBeNull();
         }
 
+        [Trait("TestCategory", "UnitTest")]
+        [Fact]
+        public async Task GetPlanPourOver_WithValidPlanId_ReturnsHttpResponseMessageWithPourOverGetDtoList()
+        {
+            var sut = GeneratePourOverController(_pourOverService);
+            var planId = 111;
+            var pourOverList = new List<PourOverResult>
+            {
+                new PourOverResult { Id = 1, EffectiveDate = DateTime.UtcNow, ActivityTypeId = 1, ActivityType = "Unvested Cancel", IsPourOver = "Y", SourcePlanId = 111, SourcePlanName= "Source Plan", TargetPlanId = 123, TargetPlanName = "Target Plan" }
+            };
+            _pourOverService.GetPlanPourOver(Arg.Any<int>(), Arg.Any<int>())
+                .Returns(pourOverList);
+
+            // Act
+            var response = await sut.GetPlanPourOver(planId);
+
+            // Assert
+            response.Should().BeAssignableTo<HttpResponseMessage>();
+            response.StatusCode.Should().Be(HttpStatusCode.OK);
+            var result = JsonConvert.DeserializeObject<MetaData<List<PourOverGetDto>>>(await response.Content.ReadAsStringAsync());
+
+            result.Should().NotBeNull();
+        }
+
+        [Trait("TestCategory", "UnitTest")]
+        [Fact]
+        public async Task GetPourOverActivityTypes_ShouldReturnListOfActivityTypes()
+        {
+            var sut = GeneratePourOverController(_pourOverService);
+            // Arrange
+            var activityTypes = new List<PourOverActivityTypeResult>
+            {
+                new PourOverActivityTypeResult { Id = 1, ActivityName = "Activity 1" },
+                new PourOverActivityTypeResult { Id = 2, ActivityName = "Activity 2" }
+            };
+            _pourOverService.GetPourOverActivityTypes()
+                .Returns(activityTypes);
+
+            // Act
+            var response = await sut.GetPourOverActivityTypes();
+
+            // Assert
+            response.Should().BeAssignableTo<HttpResponseMessage>();
+            response.StatusCode.Should().Be(HttpStatusCode.OK);
+            var result = JsonConvert.DeserializeObject<MetaData<List<PourOverActivityTypeDto>>>(await response.Content.ReadAsStringAsync());
+
+            result.Should().NotBeNull();
+        }
+
         public static IEnumerable<object[]> PourOverData()
         {
             return Data().Select(d => new object[] { d });
             IEnumerable<PourOverCreateDto> Data()
             {
-                string dateStr = "09/01/2022";
+                string dateStr = "05/24/2025";//"09/01/2022";
                 DateTime date = DateTime.ParseExact(dateStr, "MM/dd/yyyy", CultureInfo.InvariantCulture);
                 yield return new PourOverCreateDto
                 {
                     EffectiveDate = date,
                     IsPourOver = "Y",
-                    ActivityTypeId = 1,
+                    ActivityTypeId = 9,
                     SourcePlanId = 23825,
-                    TargetPlanId = 22038
+                    TargetPlanId = 76738//22038
                 };
             }
         }

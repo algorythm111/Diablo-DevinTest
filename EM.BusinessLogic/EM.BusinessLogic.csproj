@@ -549,6 +549,7 @@
     <Compile Include="Logi\LogiGroupResult.cs" />
     <Compile Include="Logi\LogiGroupDbOperation.cs" />
     <Compile Include="PourOver\PourOverActivityTypeResult.cs" />
+    <Compile Include="PourOver\PourOverBase.cs" />
     <Compile Include="PourOver\PourOverResult.cs" />
     <Compile Include="PourOver\PourOverToCreate.cs" />
     <Compile Include="ReportRestriction\ReportRestrictionCategoriesToUpdate.cs" />
