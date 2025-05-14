@@ -1575,11 +1575,10 @@ namespace EM.Entities.Repositories
 
                     if (enabledFileIds.HoldTill8PM)
                     {
-                        // Calculate 8PM EST in system's local time
-                        var estTimeZone = TimeZoneInfo.FindSystemTimeZoneById("Eastern Standard Time");
-                        var now = DateTime.Now;
-                        var today8PMEST = new DateTime(now.Year, now.Month, now.Day, 20, 0, 0, DateTimeKind.Unspecified);
-                        manualHoldEntity.ENDSAT = TimeZoneInfo.ConvertTime(today8PMEST, estTimeZone);
+                        // Calculate 8 PM EST in UTC
+                        var now = DateTime.UtcNow;
+                        var today8PM = new DateTime(now.Year, now.Month, now.Day, 20, 0, 0, DateTimeKind.Utc);
+                        manualHoldEntity.ENDSAT = today8PM.ConvertToTimeZone("Eastern Standard Time");
                     }
 
                     manualHoldEntity.LASTMODDATETIME = DateTime.Now;
@@ -1609,10 +1608,9 @@ namespace EM.Entities.Repositories
 
                 if (entity != null)
                 {
-                    var now = DateTime.Now;
-                    var estTimeZone = TimeZoneInfo.FindSystemTimeZoneById("Eastern Standard Time");
+                    var now = DateTime.UtcNow.ConvertToTimeZone("Eastern Standard Time");
                     var endsAtLocal = entity.ENDSAT.HasValue
-                        ? TimeZoneInfo.ConvertTimeFromUtc(entity.ENDSAT.Value, estTimeZone)
+                        ? entity.ENDSAT.Value.ConvertToTimeZone("Eastern Standard Time")
                         : (DateTime?)null;
 
                     if (entity.ENDSAT == null)
@@ -1634,6 +1632,7 @@ namespace EM.Entities.Repositories
                             context.SaveChanges(); // Save changes to ensure the entry is removed before adding a new one
                         }
                     }
+
                 }
             }
             catch (Exception ex)
