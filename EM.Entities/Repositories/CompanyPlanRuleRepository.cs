@@ -702,6 +702,7 @@ namespace EM.Entities.Repositories
                 CompanyRuleDTO = new CompanyRuleDTO
                 {
                     RuleId = x.RuleId,
+                    RuleUID = x.RuleUID,
                     CompanyId = (int)x.CompanyId,
                     AgeRangeType = x.AgeRangeType,
                     AgeRangeFrom = (int?)x.AgeRangeFrom,
@@ -715,6 +716,7 @@ namespace EM.Entities.Repositories
                     GrantDate = x.GrantDate,
                     GrantDateSelectionType = x.GrantDateSelectionType,
                     ApplyToFRRE = x.ApplyToFRRE == "Y" ? true: false,
+                    ApplyToTaxationRE = x.ApplyToTaxFicaRE == "Y" ? true : false,
                     AgeRangeDerivation = (int?)x.AgeRangeDerivation,
                     AgeRangeTypeDerivation = x.AgeRangeTypeDerivation,
                     YearsOfServiceDerivation = (int?)x.YearsOfServiceDerivation,

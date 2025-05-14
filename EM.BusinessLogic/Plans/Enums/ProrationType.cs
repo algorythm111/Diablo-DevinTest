@@ -4,10 +4,10 @@ namespace EM.BusinessLogic.Plans.Enums
 {
     public enum ProrationType
     {
-        [Description("Constant Proration Ratio")]
+        [Description("Constant")]
         Constant,
 
-        [Description("Linear Proration Ratio")]
+        [Description("Linear")]
         Linear
     }
 }
