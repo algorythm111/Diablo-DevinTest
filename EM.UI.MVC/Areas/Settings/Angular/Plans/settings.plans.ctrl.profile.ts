@@ -109,28 +109,29 @@
             this.getCurrencySettings();
         }
         loadSharePoolPourOverData() {
-            let planListPromise = this.planService.getPlanList();
+            const planListPromise = this.planService.getPlanList();
             planListPromise.then((response: any) => {
-                let valueToRemove = this.$scope.profileForm.planName.$modelValue;
-                let indexToRemove = response.findIndex(element => element.planName === valueToRemove);
+                const valueToRemove = this.$scope.profileForm.planName.$modelValue;
+                const indexToRemove = response.findIndex(element => element.planName === valueToRemove);
                 this.sharePoolPourOverSourcePlanId = response[indexToRemove].id;
                 if (indexToRemove > -1) {
                     response.splice(indexToRemove, 1);
                 }
                 this.sharePoolPourOverPlans = response;
+                if (this.sharePoolPourOverSourcePlanId != null) {
+                    const getPlanPourOverPromise = this.planService.getPlanPourOver(this.sharePoolPourOverSourcePlanId);
+                    getPlanPourOverPromise.then((result: any) => {
 
-                let getPlanPourOverPromise = this.planService.getPlanPourOver(this.sharePoolPourOverSourcePlanId);//todo
-                getPlanPourOverPromise.then((result: any) => {
-
-                    this.sharePoolPlanPourOverList = result.data;
-                    this.gridOptions.data = this.sharePoolPlanPourOverList;
-                });
-                planListPromise.catch((response) => {
-                    this.uiAlertsService.danger(response);
-                });
+                        this.sharePoolPlanPourOverList = result.data;
+                        this.gridOptions.data = this.sharePoolPlanPourOverList;
+                    });
+                    planListPromise.catch((response) => {
+                        this.uiAlertsService.danger(response);
+                    });
+                }
             });
 
-            let activityTypesPromise = this.planService.getPourOverActivityTypes();
+            const activityTypesPromise = this.planService.getPourOverActivityTypes();
             activityTypesPromise.then((response)=> {
                 this.sharePoolPourOverActivityTypes = response.data;
             }).catch((response)=> {
