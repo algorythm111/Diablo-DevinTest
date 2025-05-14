@@ -551,5 +551,98 @@ namespace EM.Entities.Helpers
             if (code == "I") return PiuDistributionAccountingType.IntrinsicValueMethod;
             throw new ArgumentException($"Could not translate {code} to {nameof(PiuDistributionAccountingType)}");
         }
+
+        /// <summary>
+        /// Translates the TranchesProRate enum to the TranchesProRate code.
+        /// </summary>
+        /// <param name="tranchesProRate"></param>
+        /// <returns></returns>
+        /// <exception cref="ArgumentException"></exception>
+        [Trace]
+        public static string TranslateTranchesProRate(TranchesProRate tranchesProRate)
+        {
+            switch (tranchesProRate)
+            {
+                case TranchesProRate.Future:
+                    return "F";
+                case TranchesProRate.Current:
+                    return "C";
+                case TranchesProRate.OnlyNextVestingDate:
+                    return "N";
+                case TranchesProRate.OnlyOutstanding:
+                    return "O";
+                case TranchesProRate.All:
+                    return "A";
+                default:
+                    throw new ArgumentException($"Could not translate {tranchesProRate} to code");
+            }
+        }
+        /// <summary>
+        /// Translates the TranchesProRate code to the TranchesProRate enum.
+        /// </summary>
+        /// <param name="code"></param>
+        /// <returns></returns>
+        /// <exception cref="ArgumentException"></exception>
+
+        [Trace]
+        public static TranchesProRate TranslateTranchesProRate(string code)
+        {
+            switch (code)
+            {
+                case "F":
+                    return TranchesProRate.Future;
+                case "C":
+                    return TranchesProRate.Current;
+                case "N":
+                    return TranchesProRate.OnlyNextVestingDate;
+                case "O":
+                    return TranchesProRate.OnlyOutstanding;
+                case "A":
+                    return TranchesProRate.All;
+                default:
+                    throw new ArgumentException($"Could not translate {code} to {nameof(TranchesProRate)}");
+            }
+        }
+
+        /// <summary>
+        /// Translates the ProrationType enum to the ProrationType code.
+        /// </summary>
+        /// <param name="prorationType"></param>
+        /// <returns></returns>
+        /// <exception cref="ArgumentException"></exception>
+
+        [Trace]
+        public static string TranslateProrationType(ProrationType prorationType)
+        {
+            switch (prorationType)
+            {
+                case ProrationType.Constant:
+                    return "C";
+                case ProrationType.Linear:
+                    return "L";
+                default:
+                    return "";
+            }
+        }
+        /// <summary>
+        /// Translates the ProrationType code to the ProrationType enum.
+        /// </summary>
+        /// <param name="code"></param>
+        /// <returns></returns>
+        /// <exception cref="ArgumentException"></exception>
+
+        [Trace]
+        public static ProrationType TranslateProrationType(string code)
+        {
+            switch (code)
+            {
+                case "C":
+                    return ProrationType.Constant;
+                case "L":
+                    return ProrationType.Linear;
+                default:
+                    throw new ArgumentException($"Could not translate {code} to {nameof(ProrationType)}");
+            }
+        }
     }
 }

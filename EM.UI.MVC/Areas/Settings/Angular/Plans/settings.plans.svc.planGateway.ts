@@ -110,6 +110,17 @@
             return deferredValue.promise;
         }
 
+        getPlanPourOver(planId: number) {
+            const getPlanPourOverResource = this.gatewaySvc.createResource(`/EM/api/PourOver/${planId}`);
+            return getPlanPourOverResource.query().$promise;
+        }
+
+        getPourOverActivityTypes() {
+            const getPourOverActivityTypesResource = this.gatewaySvc.createResource(`/EM/api/PourOver/GetPourOverActivityTypes`);
+            return getPourOverActivityTypesResource.query().$promise;
+            }
+
+
         updatePlan(plan: IStockIncentivePlan) {
             const updatePlanResource = this.gatewaySvc.createResourceWithParams(`/EM/api/plan/detail/${plan.id}`, {}, false);
             return updatePlanResource.update(plan).$promise;
@@ -118,6 +129,10 @@
         createPlan(plan: IStockIncentivePlan) {
             const createPlanResource = this.gatewaySvc.createResource(`/EM/api/plan`);
             return createPlanResource.set(plan).$promise;
+        }
+        createSharePoolPourOver(pourOver) {
+            const createSharePoolPourOverResource = this.gatewaySvc.createResource(`/EM/api/pourover`);
+            return createSharePoolPourOverResource.set(pourOver).$promise;
         }
 
         convertProposedPlan(plan: IStockIncentivePlan): ng.IPromise<ISaveResult> {
@@ -150,9 +165,9 @@
             return deferredValue.promise;
         }
 
-        savePlanRule(newRules: INewRule[], updatedRules: IUpdatedRule[], removedRules: IRemovedRule[], toRecalculateRE: boolean, planId: number) {
+        savePlanRule(newRules: INewRule[], updatedRules: IUpdatedRule[], removedRules: IRemovedRule[], toRecalculateRE: boolean, planId: number, planRetirementEligibilitySetting: IPLanRetirementEligibilitySetting) {
             const savePlanRuleResource = this.gatewaySvc.createResourceWithParams(`/EM/api/RetirementEligibility/rules/Plan/AddRule`, {}, false);
-            return savePlanRuleResource.set({ newRules: newRules, updatedRules: updatedRules, removedRules: removedRules, IsToRecalculate: toRecalculateRE, StockOptionPlanId: planId }).$promise;
+            return savePlanRuleResource.set({ SavePlanRuleDTO: { newRules: newRules, updatedRules: updatedRules, removedRules: removedRules, IsToRecalculate: toRecalculateRE, StockOptionPlanId: planId }, planRetirementEligibilitySettingDTO: planRetirementEligibilitySetting }).$promise;
         }
         getSelectedCategoryValues = function (categoryid) {
             const getSelectedCategorValuesPromise = this.gatewaySvc.createResourceWithParams('/EM/api/EquityHolderAttributeMapping/:id/participantValues', { id: categoryid }, true);

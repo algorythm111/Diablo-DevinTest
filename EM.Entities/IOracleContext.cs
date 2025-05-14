@@ -35,6 +35,7 @@ using EM.Entities.Migrations;
 using EM.Entities.Notifications;
 using EM.Entities.PartnerIntegration;
 using EM.Entities.Plans;
+using EM.Entities.PourOver;
 using EM.Entities.Preclearance;
 using EM.Entities.ReportRestriction;
 using EM.Entities.Reports;
@@ -286,6 +287,7 @@ namespace EM.Entities
         DbSet<EMS_PLAN> EMS_PLANS { get; set; }
         DbSet<EMS_PSU_PLAN_PARAMETERS> EMS_PSU_PLAN_PARAMETERS { get; set; }
         DbSet<BS__EMS_STOCK_OPTION_PLAN> BS__EMS_STOCK_OPTION_PLANS { get; set; }
+        DbSet<EMS_PLAN_RETIREMENT_ELIGIBLE_SETTINGS> EMS_PLAN_RETIREMENT_ELIGIBLE_SETTINGS { get; set; }
         DbSet<EMS_PROPOSED_PLAN> EMS_PROPOSED_PLANS { get; set; }
         DbSet<BS__EMS_PLAN_RESERVE_SHARES> BS__EMS_PLAN_RESERVE_SHARES { get; set; }
         DbSet<BS__EMS_RESTRICTION_EXEMPTED> BS__EMS_RESTRICTION_EXEMPTED { get; set; }
@@ -689,6 +691,11 @@ namespace EM.Entities
         DbSet<LOGI_EMS_REPORT_SUBCATEGORY> LOGI_EMS_REPORT_SUBCATEGORY { get; set; }
         #endregion
 
+        #region Plan Pour Over
+        DbSet<EMS_PLAN_POUR_OVER_ACTIVITY_TYPE> EMS_PLAN_POUR_OVER_ACTIVITY_TYPE { get; set; }
+        DbSet<EMS_PLAN_POUR_OVER> EMS_PLAN_POUR_OVER { get; set; }
+        #endregion
+
         #region Continous Import
         DbSet<CONTIMP_FILE> CONTIMP_FILES { get; set; }
         DbSet<CONTIMP_FILE_STATUS> CONTIMP_FILE_STATUSES { get; set; }
@@ -713,6 +720,9 @@ namespace EM.Entities
         DbSet<PEC_MASTER> PEC_MASTERS { get; set; }
 
         DbSet<EMS_CUSTOM_EXPENSING_DATES> EMS_CUSTOM_EXPENSING_DATES { get; set; }
+
+        DbSet<EMS_TRANSFER_MANUAL_HOLD> EMS_TRANSFER_MANUAL_HOLDS { get; set; }
+
 
         // brought over from IdentityDbContext
         int SaveChanges();

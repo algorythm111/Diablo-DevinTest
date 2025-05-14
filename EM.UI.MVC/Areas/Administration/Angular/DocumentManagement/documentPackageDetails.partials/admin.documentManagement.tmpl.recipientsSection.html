@@ -111,16 +111,13 @@
                                 </div>
                             </div>
                             <div ng-if="signer.role !== 'CarbonCopy'">
-                                <label class="control-label collapse-toggle collapsed noselect"
-                                       type="button"
-                                       data-toggle="collapse"
-                                       data-target="#mergeTagsCollapse-{{::$index}}"
-                                       aria-expanded="false"
-                                       aria-controls="mergeTagsCollapse-{{::$index}}">
+                                <label class="control-label noselect" type="button"
+                                       ng-click="signer.$$mergeTagsExpand = !signer.$$mergeTagsExpand">
                                     MERGE TAGS
-                                    <span class="glyphicon glyphicon-chevron-right" aria-hidden="true"></span>
+                                    <span class="glyphicon glyphicon-chevron-right rotate"
+                                          ng-class="{'rotate-90':signer.$$mergeTagsExpand}" aria-hidden="true"></span>
                                 </label>
-                                <div class="collapse multi-collapse" id="mergeTagsCollapse-{{::$index}}">
+                                <div class="collapse" uib-collapse="!signer.$$mergeTagsExpand">
                                     <dl class="dl-horizontal dd-user-select-all">
                                         <dt>Signature:</dt>
                                         <dd>{{'[[SIGNATURE_' + signer.recipientIndex + ']]'}}</dd>

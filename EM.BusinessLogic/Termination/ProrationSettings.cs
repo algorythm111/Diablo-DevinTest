@@ -4,9 +4,6 @@ namespace EM.BusinessLogic.Termination
 {
     public class ProrationSettings
     {
-        public long? TermRuleId { get; set; }
-        public long? QualificationId { get; set; }
-
         public decimal? ConstantProrationOf { get; set; }
 
         public string VestingOnProratedShares { get; set; } // TODO convert to enum

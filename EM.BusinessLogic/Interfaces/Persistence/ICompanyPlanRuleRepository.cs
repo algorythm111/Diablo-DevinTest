@@ -1,4 +1,5 @@
 ﻿using EM.BusinessLogic.Interfaces.Results;
+using EM.BusinessLogic.Plans;
 using EM.DTO.Awards;
 using EM.DTO.Companies;
 using EM.DTO.Plans;
@@ -34,7 +35,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         /// <param name="ruleId"></param>
         /// <returns></returns>
         Task<(long, string)> GetCompanyLevelPlanRuleAsync(int companyId, long ruleId);
-        List<PlanRuleDTO> GetPlanRules(int planId);
+        PlanSettingDTO GetPlanRules(int planId);
         Task<ISaveResult> AddRule(List<PlanRuleDTO> newRules, int userId);
         Task<ISaveResult> UpdateGrantRule(List<PlanRuleDTO> planDtos, int companyId, int userId, bool isupdate = false);
         Task<ISaveResult> InitiateRuleEngine(int planId, int companyId, int userId);
@@ -51,5 +52,14 @@ namespace EM.BusinessLogic.Interfaces.Persistence
             int companyId,
             int userId,
             StringBuilder errors);
+
+        /// <summary>
+        /// Saves a share setting of a plan
+        /// </summary>
+        /// <param name="planRetirementEligibilitySetting"></param>
+        /// <param name="companyId"></param>
+        /// <param name="userId"></param>
+        /// <returns></returns>
+        Task <ISaveResult> SaveShareSettings(PlanRetirementEligibilitySetting planRetirementEligibilitySetting, long companyId, long userId);
     }
 }

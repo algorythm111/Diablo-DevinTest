@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Globalization;
 using EM.Utilities.Extensions;
+using Moq;
 using Xunit;
 
 namespace EM.Tests.UtilityTests
@@ -37,6 +38,48 @@ namespace EM.Tests.UtilityTests
             Assert.Equal(expectedResult, endDate.GetYearDiff(startDate));
 
         }
+
+        [Fact]
+        [Trait("TestCategory", "UnitTest")]
+        public void ConvertToTimeZone_ValidTimeZone_ShouldConvertSuccessfully()
+        {
+            // Arrange
+            var dateTime = new DateTime(2025, 5, 13, 12, 0, 0, DateTimeKind.Utc); // 12:00 PM UTC
+            var timeZoneId = "Eastern Standard Time";
+
+            // Act
+            var result = dateTime.ConvertToTimeZone(timeZoneId);
+
+            // Assert
+            Assert.Equal(new DateTime(2025, 5, 13, 8, 0, 0, DateTimeKind.Unspecified), result); // 8:00 AM EST
+        }        
+
+        [Fact]
+        [Trait("TestCategory", "UnitTest")]
+        public void ConvertToTimeZone_InvalidTimeZone_ShouldThrowException()
+        {
+            // Arrange
+            var dateTime = DateTime.UtcNow;
+            var invalidTimeZoneId = "Invalid/TimeZone";
+
+            // Act & Assert
+            var exception = Assert.Throws<TimeZoneNotFoundException>(() => dateTime.ConvertToTimeZone(invalidTimeZoneId));
+            Assert.Equal($"The time zone ID '{invalidTimeZoneId}' was not found on the local computer.", exception.Message);
+        }
+
+        [Fact]
+        [Trait("TestCategory", "UnitTest")]
+        public void ConvertToTimeZone_NullOrEmptyTimeZone_ShouldThrowArgumentNullException()
+        {
+            // Arrange
+            var dateTime = DateTime.UtcNow;
+
+            // Act & Assert
+            Assert.Throws<ArgumentNullException>(() => dateTime.ConvertToTimeZone(null));
+            Assert.Throws<ArgumentNullException>(() => dateTime.ConvertToTimeZone(string.Empty));
+        }      
+
+
 
     }
 }

@@ -22,6 +22,7 @@ using EM.BusinessLogic.FieldLevelRestriction.Processors;
 using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Logi;
 using EM.BusinessLogic.Interfaces.Persistence;
+using EM.BusinessLogic.Interfaces.PourOver;
 using EM.BusinessLogic.Interfaces.Services;
 using EM.BusinessLogic.Interfaces.Translators;
 using EM.BusinessLogic.Interfaces.Validation;
@@ -29,6 +30,7 @@ using EM.BusinessLogic.Merge;
 using EM.BusinessLogic.Services;
 using EM.BusinessLogic.Services.Interfaces;
 using EM.BusinessLogic.Services.Logi;
+using EM.BusinessLogic.Services.PourOver;
 using EM.DTO.GlobalCacheContracts;
 using EM.Entities;
 using EM.Entities.BackgroundJobs;
@@ -255,6 +257,9 @@ namespace EM.Tests
         public ILogiApiDatasourceService LogiAPIDatasourceService => _scope.ServiceProvider.GetService<ILogiApiDatasourceService>();
         #endregion
 
+        #region Pour Over
+        public IPourOverService PourOverService => _scope.ServiceProvider.GetService<IPourOverService>();
+        #endregion
         public SessionScaffolder SessionScaffolder { get; private set; }
 
         protected BaseTest(ITestOutputHelper logger = null)
@@ -557,6 +562,12 @@ namespace EM.Tests
             collection.AddScoped<ILogiAPIUserSessionManagement, LogiAPIUserSessionManagement>();
             collection.AddScoped<ILogiDatasourceService, LogiDatasourceService>();
             collection.AddScoped<ILogiApiDatasourceService, LogiApiDatasourceService>();
+            #endregion
+
+            #region Pour Over
+            collection.AddScoped<IPourOverRepository, PourOverRepository>();
+            collection.AddScoped<IPourOverService, PourOverService>();
+            
             #endregion
 
             //Add .Net Core Style Configuration

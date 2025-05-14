@@ -499,7 +499,7 @@ namespace EM.Tests.BusinessLogicTests.Services
         {
             // Arrange
             var planId = 1442884;
-            _companyPlanRuleRepo.GetPlanRules(planId).Returns(new List<PlanRuleDTO>());
+            _companyPlanRuleRepo.GetPlanRules(planId).Returns(new PlanSettingDTO());
             var service = new CompanyPlanRuleService(_companyPlanRuleRepo, _companyRuleValidationRepo);
 
             // Act
@@ -507,24 +507,27 @@ namespace EM.Tests.BusinessLogicTests.Services
 
             // Assert
             result.Should().NotBeNull();
-            result.Should().BeOfType<List<PlanRuleDTO>>();
+            result.Should().BeOfType<PlanSettingDTO>();
         }
 
         [Fact]
         public async Task SavePlanRuleAndRecalculate_ValidData_CallsRepositoryMethods()
         {
             // Arrange
-            var savePlanRuleDto = new SavePlanRuleDTO
+            var savePlanRuleDto = new PlanRuleAndSettingDTO
             {
-                StockOptionPlanId = 1443125,
-                IsToRecalculate = true,
-                UpdatedRules = new List<PlanRuleDTO>(),
-                RemovedRules = new List<PlanRuleDTO>(),
-                NewRules = new List<PlanRuleDTO>()
+                SavePlanRuleDTO = new SavePlanRuleDTO
+                {
+                    StockOptionPlanId = 1443125,
+                    IsToRecalculate = true,
+                    UpdatedRules = new List<PlanRuleDTO>(),
+                    RemovedRules = new List<PlanRuleDTO>(),
+                    NewRules = new List<PlanRuleDTO>()
+                }
             };
             var expectedCompanyId = 153600;
             var expectedUserId = 3821265;
-            var expectedPlanId = savePlanRuleDto.StockOptionPlanId;
+            var expectedPlanId = savePlanRuleDto.SavePlanRuleDTO.StockOptionPlanId;
             var expectedResult = new SaveResult();
             var errors = new StringBuilder();
 
@@ -642,11 +645,14 @@ namespace EM.Tests.BusinessLogicTests.Services
         public async Task SavePlanRule_ValidData_CallsRepositoryMethods()
         {
             // Arrange
-            var savePlanRuleDto = new SavePlanRuleDTO
+            var savePlanRuleDto = new PlanRuleAndSettingDTO
             {
-                UpdatedRules = new List<PlanRuleDTO>(),
-                RemovedRules = new List<PlanRuleDTO>(),
-                NewRules = new List<PlanRuleDTO>()
+                SavePlanRuleDTO = new SavePlanRuleDTO()
+                {
+                    UpdatedRules = new List<PlanRuleDTO>(),
+                    RemovedRules = new List<PlanRuleDTO>(),
+                    NewRules = new List<PlanRuleDTO>()
+                }
             };
             var expectedCompanyId = 153600;
             var expectedUserId = 3821265;
@@ -682,13 +688,16 @@ namespace EM.Tests.BusinessLogicTests.Services
         public async Task SavePlanRuleAndRecalculate_ValidationFailure_ReturnsErrorResult()
         {
             // Arrange
-            var savePlanRuleDto = new SavePlanRuleDTO
+            var savePlanRuleDto = new PlanRuleAndSettingDTO
             {
-                UpdatedRules = new List<PlanRuleDTO>(),
-                RemovedRules = new List<PlanRuleDTO>(),
-                NewRules = new List<PlanRuleDTO>(),
-                StockOptionPlanId = 1443125,
-                IsToRecalculate = true
+                SavePlanRuleDTO = new SavePlanRuleDTO()
+                {
+                    UpdatedRules = new List<PlanRuleDTO>(),
+                    RemovedRules = new List<PlanRuleDTO>(),
+                    NewRules = new List<PlanRuleDTO>(),
+                    StockOptionPlanId = 1443125,
+                    IsToRecalculate = true
+                }
             };
             var expectedCompanyId = 153600;
             var expectedUserId = 3821265;
@@ -718,17 +727,20 @@ namespace EM.Tests.BusinessLogicTests.Services
         public async Task SavePlanRuleAndRecalculate_NoRulesToUpdate_ReturnsErrorResult()
         {
             // Arrange
-            var savePlanRuleDto = new SavePlanRuleDTO
+            var savePlanRuleDto = new PlanRuleAndSettingDTO
             {
-                UpdatedRules = new List<PlanRuleDTO>(),
-                RemovedRules = new List<PlanRuleDTO>(),
-                NewRules = new List<PlanRuleDTO>(),
-                StockOptionPlanId = 0,
-                IsToRecalculate = false
+                SavePlanRuleDTO = new SavePlanRuleDTO()
+                {
+                    UpdatedRules = new List<PlanRuleDTO>(),
+                    RemovedRules = new List<PlanRuleDTO>(),
+                    NewRules = new List<PlanRuleDTO>(),
+                    StockOptionPlanId = 0,
+                    IsToRecalculate = false
+                }
             };
             var expectedCompanyId = 153600;
             var expectedUserId = 3821265;
-            var expectedPlanId = savePlanRuleDto.StockOptionPlanId;
+            var expectedPlanId = savePlanRuleDto.SavePlanRuleDTO.StockOptionPlanId;
             var errors = new StringBuilder();
 
             _companyPlanRuleRepo.SavePlanRuleAndRecalculate(

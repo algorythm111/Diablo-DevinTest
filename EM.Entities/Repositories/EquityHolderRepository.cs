@@ -5445,8 +5445,8 @@ namespace EM.Entities.Repositories
 
             var baseEntities = context.EMS_EQUITYHOLDERS.AsExpandable().Where(predicate);
 
-            var companyId = context.EMS_EQUITYHOLDERS.AsExpandable().Where(predicate).FirstOrDefault().COMPANYID;
-            var isTaxRateDriverEnabled = _featureRepo.IsFeatureEnabled(FeatureCode.EnableTaxRateDriver, (decimal)companyId).Enabled;
+            var companyId = context.EMS_EQUITYHOLDERS.AsExpandable().Where(predicate).FirstOrDefault()?.COMPANYID;
+            var isTaxRateDriverEnabled = companyId==null?false:_featureRepo.IsFeatureEnabled(FeatureCode.EnableTaxRateDriver, (decimal)companyId).Enabled;
 
 
             //must use cross joins to figure out max AsOfDate, as Oracle11g does not support APPLY
@@ -5680,7 +5680,7 @@ namespace EM.Entities.Repositories
                 eqh.EquityHolderCompanyInfo.Subsidiary = entity.Subsidiary ?? "";
                 eqh.EquityHolderCompanyInfo.SubsidiaryAsOf = entity.SubsidiaryAsOf;
                 eqh.EquityHolderCompanyInfo.TaxEntityID = entity.TaxEntityID.ToInt();
-                eqh.EquityHolderCompanyInfo.TaxEntityIDAsOf = entity.TaxEntityIDAsOf;
+                eqh.EquityHolderCompanyInfo.TaxEntityIDAsOf = entity.TaxEntityID != null ? entity.TaxEntityIDAsOf : null;
                 eqh.EquityHolderCompanyInfo.ExperienceGroup = entity.ExperienceGroup ?? "";
                 eqh.EquityHolderCompanyInfo.ExperienceGroupAsOf = entity.ExperienceGroupAsOf;
                 eqh.EquityHolderCompanyInfo.HireDate = entity.HireDate;

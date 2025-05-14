@@ -28,8 +28,12 @@ namespace EM.Entities.Termination
         [ForeignKey(nameof(BS__LOOKUP_VALUE))]
         public decimal? FLIPTERMTYPELOOKUPID { get; set; }
 
+        [ForeignKey(nameof(EMS_TERM_RULE_PRORATION))]
+        public long? PRORATIONID { get; set; }
 
         public virtual BS__LOOKUP_VALUE BS__LOOKUP_VALUE { get; set; }
+
+        public virtual EMS_TERM_RULE_PRORATION EMS_TERM_RULE_PRORATION { get; set; }
 
         [InverseProperty(nameof(EMS_TERM_RULE.EMS_TERM_RULE_ACTION))]
         public virtual ICollection<EMS_TERM_RULE> TerminationRule { get; set; } = new HashSet<EMS_TERM_RULE>();

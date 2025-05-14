@@ -84,5 +84,29 @@ namespace EM.Utilities.Extensions
             decimal days = (endDate.Subtract(startDate).Days + 1).ToDecimal();
             return Math.Round(days / 365, 4);
         }
+
+        /// <summary>
+        /// Converts a DateTime to the specified time zone.
+        /// </summary>
+        /// <param name="dateTime">The DateTime to convert.</param>
+        /// <param name="timeZoneId">The target time zone ID (e.g., "Eastern Standard Time").</param>
+        /// <returns>The DateTime converted to the specified time zone.</returns>
+        [Trace]
+        public static DateTime ConvertToTimeZone(this DateTime dateTime, string timeZoneId)
+        {
+            if (string.IsNullOrWhiteSpace(timeZoneId))
+            {
+                throw new ArgumentNullException(nameof(timeZoneId), "Time zone ID cannot be null or empty.");
+            }
+
+            var timeZone = TimeZoneInfo.FindSystemTimeZoneById(timeZoneId);
+
+            if (dateTime.Kind == DateTimeKind.Unspecified)
+            {
+                dateTime = DateTime.SpecifyKind(dateTime, DateTimeKind.Local);
+            }
+
+            return TimeZoneInfo.ConvertTime(dateTime, timeZone);
+        }
     }
 }

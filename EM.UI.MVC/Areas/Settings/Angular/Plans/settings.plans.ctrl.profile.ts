@@ -11,10 +11,21 @@
         profileSection = { open: true };
         reserveSharesSection = { open: true };
         reserveShareParametersSection = { open: true };
+        sharePoolPlanPourOverSection = { open: true };
         grantNamingSection = { open: true };
         grantSettingsSection = { open: true };
-
+        sharePourOverEffectiveDate = new Date(Date.now());
+        sharePoolPourOver = false;
+        isSharePourOverEffectiveDateError = false;
+        sharePoolPourOverActivityType = null;
+        sharePoolPourOverPlan = null;
+        sharePoolPourOverActivityTypes = [] as settings.plans.ISharePoolPourOverActivityType[];
+        sharePoolPourOverPlans = [] as settings.plans.ISharePoolPourOverPlan[];
+        sharePoolPlanPourOverList = [] as settings.plans.ISharePoolPlanPourOver[];
         toggleAllText = 'Collapse All';
+        sharePoolPourOverSourcePlanId: number;
+        fungibleSharePoolActivityTracking: boolean;
+        isSharePoolLoading: boolean = false;
 
         // placeholders for adding data
         rspAwardType = null;
@@ -32,7 +43,12 @@
 
         rspTypeOptions = ["ISO", "NQSO", "CSAR", "SSAR", "RSA", "RSP", "RSU", "PSU", "PSS", "PNQ", "CRSU", "CPSU", "DIV"];
         rspRoundingChoiceOptions = ["Down", "Standard 5/4", "Up"];
-
+        gridOptions: uiGrid.IGridOptionsOf<any>;
+        public sharePourcolumnDefs: uiGrid.IColumnDef[] = [
+            { field: 'effectiveDate', displayName: 'EFFECTIVE DATE', visible: true, width: 300, enableColumnMenu: false, enableCellEdit: false, cellFilter: 'date:\'MM/dd/yyyy\'', filterCellFiltered: true },
+            { field: 'activityType', displayName: 'ACTIVITY TYPE', visible: true, width: 300, enableColumnMenu: false, enableCellEdit: false },
+            { field: 'targetPlanName', displayName: 'PLAN', visible: true, enableColumnMenu: false, width: 300, enableCellEdit: false }
+        ];
         get valSvc() {
             return this.validationService;
         }
@@ -56,6 +72,7 @@
             '$scope',
             'validationService',
             '$localStorage',
+            'uiAlertsService'
         ];
 
         constructor(
@@ -63,9 +80,15 @@
             private readonly $scope: IScope,
             private readonly validationService: ValidationService,
             private readonly $localStorage: LocalStorageService,
+            private readonly uiAlertsService: uic.UiAlertsService
         ) {
             this.planService.validationContext.activeForm = 'Profile';
+            uiAlertsService.clearAlerts();
 
+            this.fungibleSharePoolActivityTracking = this.$localStorage.userProfileLocal.fungibleSharePoolActivityTracking;
+            if (this.fungibleSharePoolActivityTracking) {
+                this.loadSharePoolPourOverData();
+            }
             // validation
             this.$scope.$watchGroup([
                 () => this.$scope.profileForm?.$valid,
@@ -85,17 +108,56 @@
             this.setReserveSharesDefaults();
             this.getCurrencySettings();
         }
+        loadSharePoolPourOverData() {
+            const planListPromise = this.planService.getPlanList();
+            planListPromise.then((response: any) => {
+                const valueToRemove = this.$scope.profileForm.planName.$modelValue;
+                const indexToRemove = response.findIndex(element => element.planName === valueToRemove);
+                this.sharePoolPourOverSourcePlanId = response[indexToRemove].id;
+                if (indexToRemove > -1) {
+                    response.splice(indexToRemove, 1);
+                }
+                this.sharePoolPourOverPlans = response;
+                if (this.sharePoolPourOverSourcePlanId != null) {
+                    const getPlanPourOverPromise = this.planService.getPlanPourOver(this.sharePoolPourOverSourcePlanId);
+                    getPlanPourOverPromise.then((result: any) => {
+                        this.sharePoolPlanPourOverList = result.data;
+                        this.gridOptions.data = this.sharePoolPlanPourOverList;
+                    }).catch((response) => {
+                        this.uiAlertsService.danger(response);
+                    });
+                }
+            }).catch((response) => {
+                this.uiAlertsService.danger(response);
+            });
+
+            const activityTypesPromise = this.planService.getPourOverActivityTypes();
+            activityTypesPromise.then((response) => {
+                this.sharePoolPourOverActivityTypes = response.data;
+            }).catch((response) => {
+                this.uiAlertsService.danger(response);
+            });
+
+            this.gridOptions = {
+                columnDefs: this.sharePourcolumnDefs,
+                enableSelectAll: false,
+                enableCellEditOnFocus: false,
+                onRegisterApi: function (gridApi) {
+                    this.gridApi = gridApi;
+                }
+            };
+        }
 
         toggleAll() {
             if (this.toggleAllText === 'Collapse All') {
                 this.profileSection.open = this.reserveSharesSection
                     .open = this.reserveShareParametersSection
-                        .open = this.grantNamingSection.open = this.grantSettingsSection.open = false;
+                        .open = this.grantNamingSection.open = this.grantSettingsSection.open = this.sharePoolPlanPourOverSection.open = false;
                 this.toggleAllText = 'Expand All';
             } else {
                 this.profileSection.open = this.reserveSharesSection
                     .open = this.reserveShareParametersSection
-                        .open = this.grantNamingSection.open = this.grantSettingsSection.open = true;
+                        .open = this.grantNamingSection.open = this.grantSettingsSection.open = this.sharePoolPlanPourOverSection.open = true;
                 this.toggleAllText = 'Collapse All';
             }
         }
@@ -136,6 +198,49 @@
                 this.$scope.profileForm.rsAsOfDate.$setPristine();
             }
         }
+        changeSharePourOverEffectiveDate() {
+            if (this.$scope.profileForm.sharePourOverEffectiveDate.$modelValue < new Date(Date.now())) {
+                this.$scope.profileForm.sharePourOverEffectiveDate.$setValidity('invalidFutureDate', false);
+                this.isSharePourOverEffectiveDateError = true;
+            }
+            else {
+                this.$scope.profileForm.sharePourOverEffectiveDate.$setValidity('invalidFutureDate', true);
+                this.isSharePourOverEffectiveDateError = false;
+            }
+        }
+        addSharePoolPourOver() {
+            this.isSharePoolLoading = true;
+            const pourOverToCreate = {
+                effectiveDate: moment(this.sharePourOverEffectiveDate).format('MM/DD/YYYY'),
+                isPourOver: this.sharePoolPourOver ? 'Y' : 'N',
+                activityTypeId: this.sharePoolPourOverActivityType,
+                sourcePlanId: this.sharePoolPourOverSourcePlanId,
+                targetPlanId: this.sharePoolPourOverPlan
+            };
+
+            this.planService.createSharePoolPourOver(pourOverToCreate)
+                .then((response: any) => {
+                    if (response.data.successful) {
+                        return this.planService.getPlanPourOver(this.sharePoolPourOverSourcePlanId);
+                    }
+                })
+                .then((result: any) => {
+                    this.sharePoolPlanPourOverList = result.data;
+                    this.gridOptions.data = this.sharePoolPlanPourOverList;
+                    this.uiAlertsService.clearAlerts();
+                    this.uiAlertsService.addSuccess('Share poured over successfully.');
+                })
+                .catch((response) => {
+                    this.uiAlertsService.danger(response);
+                })
+                .finally(() => {
+                    this.isSharePoolLoading = false;
+                    this.sharePoolPourOver = false;
+                    this.sharePoolPourOverActivityType = null;
+                    this.sharePoolPourOverPlan = null;
+                    this.sharePourOverEffectiveDate = new Date();
+                });
+        }
 
         deleteReserveShare(index) {
             this.planService.planReserveShares.splice(index, 1);
@@ -160,7 +265,7 @@
                 rsp.applyMaximumPerformanceFactor = false;
                 rsp.returnPerformanceCancellations = false;
             }
-           
+
             let isDupe = false;
             this.planService.planReserveShareParameters.forEach((item) => {
                 if (item.awardType === rsp.awardType && item.asOfDate === rsp.asOfDate) {
@@ -189,8 +294,8 @@
             return true;
         }
 
-        isCashBasedGrant(awardType) {            
-            if (awardType === 'CSAR') { return true; }           
+        isCashBasedGrant(awardType) {
+            if (awardType === 'CSAR') { return true; }
             if (awardType === 'CRSU') { return true; }
             if (awardType === 'CPSU') { return true; }
             return false;

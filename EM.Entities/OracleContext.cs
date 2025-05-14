@@ -74,6 +74,8 @@ using EM.Entities.PartnerIntegration;
 using EM.Entities.PartnerIntegration.Configurations;
 using EM.Entities.Plans;
 using EM.Entities.Plans.Configurations;
+using EM.Entities.PourOver;
+using EM.Entities.PourOver.Configuration;
 using EM.Entities.Preclearance;
 using EM.Entities.Preclearance.Configurations;
 using EM.Entities.ReportRestriction;
@@ -579,6 +581,7 @@ namespace EM.Entities
         public DbSet<EMS_PLAN> EMS_PLANS { get; set; }
         public DbSet<EMS_PSU_PLAN_PARAMETERS> EMS_PSU_PLAN_PARAMETERS { get; set; }
         public DbSet<BS__EMS_STOCK_OPTION_PLAN> BS__EMS_STOCK_OPTION_PLANS { get; set; }
+        public DbSet<EMS_PLAN_RETIREMENT_ELIGIBLE_SETTINGS> EMS_PLAN_RETIREMENT_ELIGIBLE_SETTINGS { get; set; }
         public DbSet<EMS_PROPOSED_PLAN> EMS_PROPOSED_PLANS { get; set; }
         public DbSet<BS__EMS_PLAN_RESERVE_SHARES> BS__EMS_PLAN_RESERVE_SHARES { get; set; }
         public DbSet<BS__EMS_RESTRICTION_EXEMPTED> BS__EMS_RESTRICTION_EXEMPTED { get; set; }
@@ -976,6 +979,11 @@ namespace EM.Entities
 
         #endregion
 
+        #region Plan Pour Over
+        public DbSet<EMS_PLAN_POUR_OVER_ACTIVITY_TYPE> EMS_PLAN_POUR_OVER_ACTIVITY_TYPE { get; set; }
+        public DbSet<EMS_PLAN_POUR_OVER> EMS_PLAN_POUR_OVER { get; set; }
+        #endregion
+
         #region Continous Import
         public DbSet<CONTIMP_FILE> CONTIMP_FILES { get; set; }
         public DbSet<CONTIMP_FILE_STATUS> CONTIMP_FILE_STATUSES { get; set; }
@@ -1012,6 +1020,7 @@ namespace EM.Entities
         public DbSet<LOCKDOWN_MASTER> LOCKDOWN_MASTERS { get; set; }
         public DbSet<PEC_MASTER> PEC_MASTERS { get; set; }
         public DbSet<EMS_CUSTOM_EXPENSING_DATES> EMS_CUSTOM_EXPENSING_DATES { get; set; }
+        public DbSet<EMS_TRANSFER_MANUAL_HOLD> EMS_TRANSFER_MANUAL_HOLDS { get; set; }
 
         /// <summary>
         /// All entity wiring happens here. Convention will be to create a separate configuration file that contains the entity
@@ -1396,6 +1405,8 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new EMS_GRANT_TRANSFER_Configuration());
             modelBuilder.Configurations.Add(new EMS_TRANSFER_VESTING_SEGMENTS_Configuration());
             modelBuilder.Configurations.Add(new EMS_CUSTOM_EXPENSING_DATES_Configuration());
+            modelBuilder.Configurations.Add(new EMS_TRANSFER_MANUAL_HOLD_Configuration());
+
             #endregion
 
             // securities
@@ -1452,6 +1463,7 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new EMS_PLAN_Configuration());
             modelBuilder.Configurations.Add(new EMS_PSU_PLAN_PARAMETERS_Configuration());
             modelBuilder.Configurations.Add(new BS__EMS_STOCK_OPTION_PLAN_Configuration());
+            modelBuilder.Configurations.Add(new EMS_PLAN_RETIREMENT_ELIGIBLE_SETTINGS_Configuration());
             modelBuilder.Configurations.Add(new EMS_PROPOSED_PLAN_Configuration());
             modelBuilder.Configurations.Add(new BS__EMS_PLAN_RESERVE_SHARES_Configuration());
             modelBuilder.Configurations.Add(new BS__EMS_RESTRICTION_EXEMPTED_Configuration());
@@ -1877,6 +1889,11 @@ namespace EM.Entities
 
             modelBuilder.Configurations.Add(new LOCKDOWN_MASTER_Configuration());
             modelBuilder.Configurations.Add(new PEC_MASTER_Configuration());
+
+            #region Plan Pour Over
+            modelBuilder.Configurations.Add(new EmsPlanPourOverActivityTypeConfiguration());
+            modelBuilder.Configurations.Add(new EmsPlanPourOverConfiguration());
+            #endregion
         }
 
         [Trace]

@@ -297,5 +297,28 @@ namespace EM.Services.Mappings.FromDTO.Plans
         {
             return piuDistAccountingMethod.GetValueFromDescription<PiuDistributionAccountingMethod>();
         }
+        /// <summary>
+        /// Maps the string to the TranchesProRate enum.
+        /// </summary>
+        /// <param name="tranchesProRate"></param>
+        /// <returns></returns>
+
+        [Trace]
+        public static TranchesProRate MapTranchesProRate(string tranchesProRate)
+        {
+            return tranchesProRate.GetValueFromDescription<TranchesProRate>();
+        }
+
+        /// <summary>
+        /// Maps the string to the ProrationType enum.
+        /// </summary>
+        /// <param name="prorationType"></param>
+        /// <returns></returns>
+
+        [Trace]
+        public static ProrationType MapProrationType(string prorationType)
+        {
+            return prorationType.GetValueFromDescription<ProrationType>();
+        }
     }
 }

@@ -84,6 +84,7 @@
     public enabledHybridModel = false;
     public enablePeriodEndClose = false;
     public enabledTaxGroup = false;
+    public fungibleSharePoolActivityTracking = false;
     public enabledTaxRateDriver = false;
     public maskingRestrictions = [];
     public accessRestrictionConfigurations = null;
@@ -198,6 +199,7 @@
         this.enabledHybridModel = false;
         this.enablePeriodEndClose = false;
         this.enabledTaxGroup = false;
+        this.fungibleSharePoolActivityTracking = false;
         this.enabledTaxRateDriver = false;
         this.maskingRestrictions = [];
         this.accessRestrictionConfigurations = null;
@@ -325,6 +327,7 @@
                 this.enabledHybridModel = result.enabledHybridModel;
                 this.enablePeriodEndClose = result.enablE_PERIOD_END_CLOSE;
                 this.enabledTaxGroup = result.enabledTaxGroup;
+                this.fungibleSharePoolActivityTracking = result.fungibleSharePoolActivityTracking;
                 this.enabledTaxRateDriver = result.enabledTaxRateDriver;
                 this.enableResidualCarryForward = result.company.enableResidualCarryForward;
                 this.esppReleaseDateLabelFlag = result.company.esppReleaseDateLabelFlag;
@@ -419,6 +422,7 @@
         this.enabledHybridModel = this.storage["enabledHybridModel"];
         this.enablePeriodEndClose = this.storage["enablePeriodEndClose"];
         this.enabledTaxGroup = this.storage["enabledTaxGroup"];
+        this.fungibleSharePoolActivityTracking= this.storage["fungibleSharePoolActivityTracking"];
         this.enabledTaxRateDriver = this.storage["enabledTaxRateDriver"];
         this.enableResidualCarryForward = this.storage["enableResidualCarryForward"];
         this.esppReleaseDateLabelFlag = this.storage["esppReleaseDateLabelFlag"];
@@ -507,6 +511,7 @@
         this.storage["enabledHybridModel"] = this.enabledHybridModel;
         this.storage["enablePeriodEndClose"] = this.enablePeriodEndClose;
         this.storage["enabledTaxGroup"] = this.enabledTaxGroup;
+        this.storage["fungibleSharePoolActivityTracking"] = this.fungibleSharePoolActivityTracking;
         this.storage["enabledTaxRateDriver"] = this.enabledTaxRateDriver;
         this.storage["enableResidualCarryForward"] = this.enableResidualCarryForward;
         this.storage["esppReleaseDateLabelFlag"] = this.esppReleaseDateLabelFlag;

@@ -39,6 +39,8 @@ namespace EM.Entities.CustomImports
 
         public decimal? EQUITYHOLDERATTRIBUTEID { get; set; }
 
+        public decimal? EQUITYHOLDERATTRIBUTEIDASOFDATE { get; set; }
+
         public decimal? GRANTATTRIBUTEID { get; set; }
 
         [ForeignKey("CimpFileTypeId")]
