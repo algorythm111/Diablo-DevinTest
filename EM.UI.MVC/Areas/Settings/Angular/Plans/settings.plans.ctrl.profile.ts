@@ -126,8 +126,7 @@
                     this.gridOptions.data = this.sharePoolPlanPourOverList;
                 });
                 planListPromise.catch((response) => {
-                    this.uiAlertsService.clearAlerts();
-                    this.uiAlertsService.createErrorAlert(response);
+                    this.uiAlertsService.danger(response);
                 });
             });
 
@@ -135,8 +134,7 @@
             activityTypesPromise.then((response)=> {
                 this.sharePoolPourOverActivityTypes = response.data;
             }).catch((response)=> {
-                this.uiAlertsService.clearAlerts();
-                this.uiAlertsService.createErrorAlert(response);
+                this.uiAlertsService.danger(response);
             });
 
             this.gridOptions = {
@@ -232,8 +230,7 @@
                     this.uiAlertsService.addSuccess('Share poured over successfully.');
                 })
                 .catch((response) => {
-                    this.uiAlertsService.clearAlerts();
-                    this.uiAlertsService.createErrorAlert(response);
+                    this.uiAlertsService.danger(response);
                 })
                 .finally(() => {
                     this.isSharePoolLoading = false;
