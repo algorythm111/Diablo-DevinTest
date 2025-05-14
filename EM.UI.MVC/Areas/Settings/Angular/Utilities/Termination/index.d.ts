@@ -39,6 +39,10 @@ interface ITerminationRuleOptions extends ITerminationRuleDetailsOptions {
         value: string;
     }[];
     criterias: CriteriaSettings[];
+    dateFields: {
+        id: string;
+        value: string;
+    }[];
 }
 
 type TerminationActionCode = 'A' | 'F' | 'C' | 'V' | '7';

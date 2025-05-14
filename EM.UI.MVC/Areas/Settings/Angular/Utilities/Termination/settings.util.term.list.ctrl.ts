@@ -188,6 +188,11 @@
                     case 'sharesGranted':
                         columnContent = `${criteria.valueNumber}`;
                         break;
+                    case 'dateDifferential':
+                        const labelA = this.options.dateFields?.find(f => f.id === criteria.dateFieldA)?.value || criteria.dateFieldA;
+                        const labelB = this.options.dateFields?.find(f => f.id === criteria.dateFieldB)?.value || criteria.dateFieldB;
+                        columnContent = `Difference between ${labelA} and ${labelB} is ${criteria.operator === '>' ? 'at least' : 'at most'} ${criteria.valueNumber} ${criteria.typeRange}`;
+                        break;
                     default:
                         console.warn(`invalid columnKey: ${columnKey}, criteria id: ${criteria.criteria.id}.`);
                         break;
