@@ -322,6 +322,17 @@ namespace EM.Entities.Awards.Configurations
             HasMany(e => e.EMS_GRANT_TRANSFERS)
                 .WithOptional(r => r.PARENT_AWARD_GRANT)
                 .HasForeignKey(k => k.PARENTAWARDID);
+
+            Property(e => e.MOBILITYENABLED)
+                .HasMaxLength(1)
+                .IsUnicode(false);
+
+            Property(e => e.MOBILITYSETTING)
+                .IsOptional();
+
+            HasMany(e => e.EMS_GRANT_MOBILITY_TAXATION)
+                .WithOptional(t => t.RsAward)
+                .HasForeignKey(t => t.RSAWARDID);
         }
     }
 }

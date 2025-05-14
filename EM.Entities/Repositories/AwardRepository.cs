@@ -6349,6 +6349,8 @@ namespace EM.Entities.Repositories
         private void MapAndPersistMobilityTaxItems(ICollection<EMS_GRANT_MOBILITY_TAXATION> entities,
             IList<MobilityTaxItem> modelsToPersist)
         {
+            // TODO - Verify and fix logic in this method
+
             // Create new entities
             var newEntities = modelsToPersist.Where(m => !m.Id.HasValue)
                 .Select(m => MapMobilityTaxItemToEntity(m));
@@ -6413,6 +6415,7 @@ namespace EM.Entities.Repositories
                         ManualMobility = e.MANUALMOBILITY,
                         RsAwardId = e.RSAWARDID?.ToInt(),
                         TaxGroupLookupId = e.TAXGROUPLOOKUPID.ToInt(),
+                        TaxGroupName = e.TaxGroupLookup.VALUE,
                         ToDate = e.TODATE
                     })
                 .ToList();
@@ -6433,7 +6436,10 @@ namespace EM.Entities.Repositories
 
             Log.Debug("Building StockOptions query...");
 
-            var entities = context.BS__EMS_OPTION_GRANTS.AsExpandable().Where(predicate).Select(x => new
+            var entities = context.BS__EMS_OPTION_GRANTS
+                .AsNoTracking()
+                .Include($"{nameof(EMS_GRANT_MOBILITY_TAXATION)}.{nameof(EMS_GRANT_MOBILITY_TAXATION.TaxGroupLookup)}")
+                .AsExpandable().Where(predicate).Select(x => new
             {
                 Id = x.GRANTID,
                 AwardType = x.OPTIONTYPECODE,
@@ -7515,7 +7521,10 @@ namespace EM.Entities.Repositories
             var asOfDate = DateTime.Now.Date;
             var isMulticurrencyEnabled = _featureRepository.IsMulticurrencyEnabled(companyId);
 
-            var entities = context.EMS_RS_AWARDS.AsExpandable().Where(predicate).Select(x => new
+            var entities = context.EMS_RS_AWARDS
+                .AsNoTracking()
+                .Include($"{nameof(EMS_GRANT_MOBILITY_TAXATION)}.{nameof(EMS_GRANT_MOBILITY_TAXATION.TaxGroupLookup)}")
+                .AsExpandable().Where(predicate).Select(x => new
             {
                 Id = x.RSAWARDID,
                 AwardType = x.RESTRICTEDSTOCKTYPECODE,

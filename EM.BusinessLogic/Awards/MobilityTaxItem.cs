@@ -11,6 +11,7 @@ namespace EM.BusinessLogic.Awards
         public int? Id { get; set; }
         public int? RsAwardId { get; set; }
         public int TaxGroupLookupId { get; set; }
+        public string TaxGroupName { get; set; }
         public DateTime ToDate { get; set; }
     }
 }

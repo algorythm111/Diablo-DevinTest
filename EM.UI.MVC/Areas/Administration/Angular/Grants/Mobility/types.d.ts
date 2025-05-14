@@ -1,12 +1,24 @@
 ﻿declare interface MobilityTaxItem {
     id?: number;
-    calculatedMobilityPercentage?: number;
+    calculatedMobility?: number;
     fromDate?: Date;
-    manualMobilityPercentage?: number;
-    taxGroup?: LookupValue;
+    grantId?: number;
+    manualMobility?: number;
+    rsAwardId?: number;
+    taxGroupLookupId?: number;
+    taxGroupName?: string;
     toDate?: Date;
 }
 
-declare interface MobilityTaxationForm extends ng.IFormController, MobilityTaxItem {}
+declare interface MobilityTaxationForm extends ng.IFormController {
+    fromDate: Date;
+    manualMobilityPercentage: number;
+    taxGroup: LookupValue;
+    toDate: Date;
+}
 
+/**
+ * 1 = 'Use Vest Dates'
+ * 2 = 'Use Grant Life'
+ */
 declare type MobilitySetting = 1 | 2;

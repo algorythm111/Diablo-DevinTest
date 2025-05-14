@@ -43,12 +43,13 @@
     
     class GrantsMobilityController implements ng.IController {
         static $inject: string[] = [
+            '$scope',
             '$localStorage',
             'grantService',
             'validationService'
         ];
         
-        public readonly gridOptions: uic.UiGridOptions;
+        public gridOptions: uic.UiGridOptions;
         public readonly mobilitySettingOptions = [
             { id: 1, value: 'Use Vest Dates' },
             { id: 2, value: 'Use Grant Life' }
@@ -60,23 +61,31 @@
         private gridApi: uic.UiGridApi;
         private readonly safeForReadOnly: boolean;
         
-        constructor($localStorage: LocalStorageService,
+        constructor($scope: ng.IScope,
+                    $localStorage: LocalStorageService,
                     /** grantService must be public **/
                     public readonly grantService: GrantService,
                     private readonly validationService: ValidationService) {
             this.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;
             this.gridOptions = this.createGridOptions();
 
-            // ng-init directive is used elsewhere in admin/grants; $onInit won't be called by the runtime as a result
+            $scope.$watch(() => this.grantService.isInitialized.initialized, 
+                this.onGrantServiceInitializedChange.bind(this));
+
+            // ng-init directive is used elsewhere in admin/grants;
+            // $onInit won't be called by the runtime as a result
             this.$onInit();
         }
-        
+
         public get disableDeleteButton(): boolean {
             return this.selectedTaxItems.length === 0;
         }
         
         public $onInit(): void {
             console.log('GrantsMobilityController.$onInit');
+            this.gridOptions.data = angular.isArray(this.grantService.grant.mobilityTaxItems)
+                ? this.grantService.grant.mobilityTaxItems
+                : [];
         }
 
         public onAddNewTaxItemClick(): void {
@@ -123,33 +132,34 @@
                         displayName: 'Tax Group',
                         enableCellEdit: false,
                         enableColumnMenu: false,
-                        field: 'taxGroup.value',
+                        field: 'taxGroupName',
                         minWidth: 150,
                         name: 'taxGroup',
+                        sort: { direction: 'asc' },
                         type: 'string'
                     },
                     {
-                        cellClass: 'grid-align-center',
-                        displayName: 'Calculated Mobility',
+                        cellClass: 'grid-align-center text-subdued',
+                        displayName: 'Calculated Mobility Percentage',
                         enableCellEdit: false,
                         enableColumnMenu: false,
-                        field: 'calculatedMobilityPercentage',
-                        minWidth: 150,
+                        field: 'calculatedMobility',
+                        minWidth: 240,
                         name: 'calculatedMobilityPercentage',
                         type: 'number'
                     },
                     {
                         cellClass: 'grid-align-left',
                         cellTemplate: editableCellTemplate,
-                        displayName: 'Manual Mobility',
+                        displayName: 'Manual Mobility Percentage',
                         editableCellTemplate:
                             '<form name="editMobilityForm">' +
                             '<input type="number" id="editManualMobility" max="99.99" min="0.01" step="0.01" ng-model="MODEL_COL_FIELD" />' +
                             '</form>',
                         enableCellEdit: this.safeForReadOnly,
                         enableColumnMenu: false,
-                        field: 'manualMobilityPercentage',
-                        minWidth: 150,
+                        field: 'manualMobility',
+                        minWidth: 180,
                         name: 'manualMobilityPercentage',
                         type: 'number'
                     },
@@ -157,7 +167,7 @@
                         cellClass: 'grid-align-left',
                         cellFilter: 'date:"MM/dd/yyyy"',
                         cellTemplate: editableCellTemplate,
-                        displayName: 'From Date',
+                        displayName: 'Effective Begin Date',
                         editableCellTemplate: editDatePickerCellTemplate,
                         enableCellEdit: this.safeForReadOnly,
                         enableColumnMenu: false,
@@ -165,7 +175,7 @@
                         filterCellFiltered: true,
                         filterHeaderTemplate: dateHeaderTemplate,
                         filters: [{ condition: checkStart }, { condition: checkEnd }],
-                        minWidth: 150,
+                        minWidth: 200,
                         name: 'fromDate',
                         type: 'date'
                     },
@@ -173,7 +183,7 @@
                         cellClass: 'grid-align-left',
                         cellFilter: 'date:"MM/dd/yyyy"',
                         cellTemplate: editableCellTemplate,
-                        displayName: 'To Date',
+                        displayName: 'Effective End Date',
                         editableCellTemplate: editDatePickerCellTemplate,
                         enableCellEdit: this.safeForReadOnly,
                         enableColumnMenu: false,
@@ -181,13 +191,12 @@
                         filterCellFiltered: true,
                         filterHeaderTemplate: dateHeaderTemplate,
                         filters: [{ condition: checkStart }, { condition: checkEnd }],
-                        minWidth: 150,
+                        minWidth: 200,
                         name: 'toDate',
                         type: 'date'
                     }
                 ],
-                //data: [...tempData],
-                data: this.grantService.grant.mobilityTaxItems,
+                data: [],
                 enableColumnMenus: false,
                 enableFiltering: true,
                 enableRowSelection: true,
@@ -203,6 +212,23 @@
                     '</div>',
                 selectionRowHeaderWidth: 80
             };
+        }
+
+        /**
+         * Called when the grant service's isInitialized.initialized value changes.
+         * @param newValue The new value of the service's 'initialized' property.
+         * @param oldValue The old value of the service's 'initialized' property.
+         * 
+         * If we start off on the Mobility tab, or switch to it before the main API requests
+         * resolve, the mobility grid's data will not show up. This function applies the mobility
+         * tax items to the grid's data array and then calls the ui-grid's refresh function.
+         */
+        private onGrantServiceInitializedChange(newValue: boolean, oldValue: boolean): void {
+            if (newValue === oldValue || !newValue) { return; }
+            this.gridOptions.data = angular.isArray(this.grantService.grant.mobilityTaxItems)
+                ? this.grantService.grant.mobilityTaxItems
+                : [];
+            this.gridApi.core.refresh(true);
         }
 
         private onGridRowsRendered(): void {
