@@ -85,6 +85,7 @@ interface UserProfileDTO {
     enabledFeatures: UserProfileFeatures[];
     enableRetirementEligibilityRule: boolean;
     enabledHybridModel: boolean;
+    fungibleSharePoolActivityTracking: boolean
     enablE_PERIOD_END_CLOSE: boolean;
     enabledTaxGroup: boolean;
     enabledTaxRateDriver: boolean;

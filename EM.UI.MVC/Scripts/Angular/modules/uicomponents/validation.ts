@@ -177,6 +177,7 @@ angular.module('uic').run([
                 errorMessages['editable'] = 'Please select a value'; // uib-typeahead message when typeahead-editable="false"
                 errorMessages['invalidShares'] = 'Invalid amount of shares';
                 errorMessages['invalidDividends'] = 'Invalid amount of dividends';
+                errorMessages['invalidFutureDate'] = 'Date must be today or a future date.';
             });
         }
     ]);
