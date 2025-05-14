@@ -303,7 +303,7 @@ namespace EM.Entities.Repositories
                         FileNameTemplate = x.ccf.FILENAME,
                         ImportType = x.cl != null ? x.cl.OPERATIONTYPE : (CustomImportOperationType?)null,
                         ActionType = x.cl != null ? x.cl.ACTIONTYPE : null,
-                        LayoutType = x.cft.LAYOUTTYPE,
+                        LayoutType = x.cft.LAYOUTTYPE
                     })
                     .OrderBy(x => x.Name)
                     .ToListAsync();
