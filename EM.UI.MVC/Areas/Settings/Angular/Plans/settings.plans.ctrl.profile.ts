@@ -121,20 +121,20 @@
                 if (this.sharePoolPourOverSourcePlanId != null) {
                     const getPlanPourOverPromise = this.planService.getPlanPourOver(this.sharePoolPourOverSourcePlanId);
                     getPlanPourOverPromise.then((result: any) => {
-
                         this.sharePoolPlanPourOverList = result.data;
                         this.gridOptions.data = this.sharePoolPlanPourOverList;
-                    });
-                    planListPromise.catch((response) => {
+                    }).catch((response) => {
                         this.uiAlertsService.danger(response);
                     });
                 }
+            }).catch((response) => {
+                this.uiAlertsService.danger(response);
             });
 
             const activityTypesPromise = this.planService.getPourOverActivityTypes();
-            activityTypesPromise.then((response)=> {
+            activityTypesPromise.then((response) => {
                 this.sharePoolPourOverActivityTypes = response.data;
-            }).catch((response)=> {
+            }).catch((response) => {
                 this.uiAlertsService.danger(response);
             });
 
