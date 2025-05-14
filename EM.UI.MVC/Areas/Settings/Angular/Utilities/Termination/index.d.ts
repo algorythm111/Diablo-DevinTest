@@ -14,6 +14,7 @@ interface ITerminationRuleAction {
     optionExpiration?: number;
     optionExpirationUnit?: 'D' | 'M' | 'Y';
     prorationSettings?: ProrationSettings;
+    useExpiryDate?: boolean;
 }
 
 interface ITerminationListItem extends Omit<ITerminationRule, 'id' | 'qualifications'> {
