@@ -10,7 +10,7 @@ namespace EM.DTO.Connectors
         public int[] ScheduledExportFileIds { get; set; }
         public int[] ImportFileIds { get; set; }
         public bool HoldIndefinitely { get; set; }
-        public bool HoldTill8PM { get; set; }
+        public bool HoldUntilTime { get; set; }
 
         public IEnumerable<TransferMode> GetEnabledTransferModes(int fileId)
         {

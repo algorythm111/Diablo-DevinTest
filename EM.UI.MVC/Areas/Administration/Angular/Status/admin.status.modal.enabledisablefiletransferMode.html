@@ -7,7 +7,7 @@
         <div class="row" ng-show="ctrl.ExportFileActiveCount">
             <div class="col-sm-12">
                 <div class="alert alert-danger">
-                    Export {{ctrl.ExportFileActiveCount}} Operations Currently Pending
+                    Export Operations Currently Pending
                 </div>
             </div>
         </div>
@@ -84,10 +84,10 @@
                                         <div class="col-sm-3">
                                             <div class="form form-group">
                                                 <div class="checkbox checkbox-primary">
-                                                    <input type="checkbox" id="holdTill8PM"
-                                                           name="holdTill8PM" ng-model="ctrl.holdTill8PM"
+                                                    <input type="checkbox" id="holdUntilTime"
+                                                           name="holdUntilTime" ng-model="ctrl.holdUntilTime"
                                                            ng-change="ctrl.toggleHold('till8PM')" ng-disabled="ctrl.isCheckboxDisabled()">
-                                                    <label class="control-label" for="holdTill8PM">Till 8PM</label>
+                                                    <label class="control-label" for="holdUntilTime">Till 8PM</label>
                                                 </div>
                                             </div>
                                         </div>

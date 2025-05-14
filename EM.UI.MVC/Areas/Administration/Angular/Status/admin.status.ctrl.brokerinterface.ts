@@ -495,7 +495,7 @@
 
                     // Add hold export options to the data payload
                     data.holdIndefinitely = result.holdIndefinitely;
-                    data.holdTill8PM = result.holdTill8PM;
+                    data.holdUntilTime = result.holdUntilTime;
 
                     var enableDisableFilePromise = me.gateway.enableDisableFilesTransferMode(connectorId, data);
                 }

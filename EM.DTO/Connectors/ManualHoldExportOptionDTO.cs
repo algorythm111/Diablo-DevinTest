@@ -7,6 +7,6 @@ namespace EM.DTO.Connectors
     public class ManualHoldExportOptionDTO
     {
         public bool HoldIndefinitely { get; set; }
-        public bool HoldTill8PM { get; set; }
+        public bool HoldUntilTime { get; set; }
     }
 }

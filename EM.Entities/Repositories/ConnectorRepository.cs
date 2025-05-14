@@ -1553,7 +1553,7 @@ namespace EM.Entities.Repositories
                 // Update EMS_TRANSFER_MANUAL_HOLD table
                 var manualHoldEntity = context.EMS_TRANSFER_MANUAL_HOLDS.FirstOrDefault(x => x.COMPANYID == companyId);
 
-                if (!enabledFileIds.HoldIndefinitely && !enabledFileIds.HoldTill8PM)
+                if (!enabledFileIds.HoldIndefinitely && !enabledFileIds.HoldUntilTime)
                 {
                     // If no hold option is selected, remove the entry
                     if (manualHoldEntity != null)
@@ -1573,7 +1573,7 @@ namespace EM.Entities.Repositories
                         context.EMS_TRANSFER_MANUAL_HOLDS.Add(manualHoldEntity);
                     }
 
-                    if (enabledFileIds.HoldTill8PM)
+                    if (enabledFileIds.HoldUntilTime)
                     {
                         // Calculate 8 PM EST in UTC
                         var now = DateTime.UtcNow;
@@ -1621,7 +1621,7 @@ namespace EM.Entities.Repositories
                     else if (endsAtLocal.Value.Date == now.Date)
                     {
                         // EndsAt is today, show "Hold Till 8PM"
-                        response.HoldTill8PM = true;
+                        response.HoldUntilTime = true;
                     }
                     else if (endsAtLocal.Value.Date < now.Date)
                     {

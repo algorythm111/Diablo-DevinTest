@@ -20,7 +20,7 @@
 
         // Initialize hold options
         me.holdIndefinitely = false;
-        me.holdTill8PM = false;
+        me.holdUntilTime = false;
         uiAlertsService.clearAlerts();
 
         var companyFilesPromise = me.statusGateway.getConnectorFiles(me.profile.connectorId, me.transferTypeCode, me.includeConfigurablesOnly);
@@ -70,7 +70,7 @@
         me.statusGateway.enableDisableFilesHoldExportOptions().then(function (response) {
             // Update the UI based on the response
             me.holdIndefinitely = response.holdIndefinitely;
-            me.holdTill8PM = response.holdTill8PM;
+            me.holdUntilTime = response.holdUntilTime;
         }).catch(function (err) {
             uiAlertsService.clearAlerts();
             uiAlertsService.createErrorAlert(err);
@@ -93,18 +93,18 @@
                 if (option === 'indefinitely') {
                     if (me.holdIndefinitely) {
                         // Select "Indefinitely" and deselect "Till 8PM"
-                        me.holdTill8PM = false;
+                        me.holdUntilTime = false;
                     } else {
                         // Deselect "Indefinitely"
                         me.holdIndefinitely = false;
                     }
                 } else if (option === 'till8PM') {
-                    if (me.holdTill8PM) {
+                    if (me.holdUntilTime) {
                         // Select "Till 8PM" and deselect "Indefinitely"
                         me.holdIndefinitely = false;
                     } else {
                         // Deselect "Till 8PM"
-                        me.holdTill8PM = false;
+                        me.holdUntilTime = false;
                     }
                 }                
         };
@@ -118,8 +118,8 @@
             // Check if the current time is after 3:45 PM EST
             var cutoffTime = new Date(estNow.getFullYear(), estNow.getMonth(), estNow.getDate(), 15, 45, 0); // 3:45 PM EST
 
-            // If either holdIndefinitely or holdTill8PM is selected, do not disable
-            var isAnyCheckboxSelected = me.holdIndefinitely || me.holdTill8PM;
+            // If either holdIndefinitely or holdUntilTime is selected, do not disable
+            var isAnyCheckboxSelected = me.holdIndefinitely || me.holdUntilTime;
 
             // Disable checkboxes only if it's after 3:45 PM EST and neither checkbox is selected
             return estNow > cutoffTime && !isAnyCheckboxSelected;
@@ -153,7 +153,7 @@
 
             // Include hold export options in the return object
             returnObj.holdIndefinitely = me.holdIndefinitely;
-            returnObj.holdTill8PM = me.holdTill8PM;
+            returnObj.holdUntilTime = me.holdUntilTime;
 
             $uibModalInstance.close(returnObj);
         };

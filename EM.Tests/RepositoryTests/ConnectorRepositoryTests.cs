@@ -310,7 +310,7 @@ namespace EM.Tests.RepositoryTests
 
             // ASSERT
             Assert.False(result.HoldIndefinitely);
-            Assert.False(result.HoldTill8PM);
+            Assert.False(result.HoldUntilTime);
         }
 
 
