@@ -650,6 +650,15 @@
             if (idx >= 0) columnDefs.splice(idx, 1);
         }
 
+        if (!grantService.isGrantTransferEnabled) {
+            const columnDefs = me.columnDefs as uiGrid.IColumnDef[];
+            const idxIn = columnDefs.findIndex(x => x.field === 'transferIn');
+            if (idxIn >= 0) columnDefs.splice(idxIn, 1);
+
+            const idxOut = columnDefs.findIndex(x => x.field === 'transferOut');
+            if (idxOut >= 0) columnDefs.splice(idxOut, 1);
+        }
+
         $scope.$watch('selectedGrants', function () {
             me.actionList.forEach(function (item) {
                 if (item.displayName === 'DELETE SELECTED') {

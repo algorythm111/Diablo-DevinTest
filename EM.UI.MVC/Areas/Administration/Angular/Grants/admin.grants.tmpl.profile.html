@@ -407,7 +407,7 @@
 
                         <!-- row 7 : Some Types -->
                         <div class="row">
-                            <div class="col-sm-3">
+                            <div class="col-sm-3" ng-if="ctrl.grantService.isGrantTransferEnabled">
                                 <div class="form form-group">
                                     <label class="control-label" for="transferIn">TRANSFER IN</label>
                                     <input type="text" class="form-control input-sm text-right" id="transferIn"
@@ -415,7 +415,7 @@
                                 </div>
                             </div>
 
-                            <div class="col-sm-3">
+                            <div class="col-sm-3" ng-if="ctrl.grantService.isGrantTransferEnabled">
                                 <div class="form form-group">
                                     <label class="control-label" for="transferOut">TRANSFER OUT</label>
                                     <input type="text" class="form-control input-sm text-right" id="transferOut"
