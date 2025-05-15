@@ -6,6 +6,7 @@ using EM.BusinessLogic.PourOver;
 using EM.DTO.PourOver.Enum;
 using EM.Entities.PourOver;
 using EM.Entities.Results;
+using LinqKit;
 using System;
 using System.Collections.Generic;
 using System.Data.Entity;
@@ -27,7 +28,10 @@ namespace EM.Entities.Repositories
         [Trace]
         public async Task<IList<PourOverActivityTypeResult>> GetPourOverActivityTypes()
         {
-            var result = await context.EMS_PLAN_POUR_OVER_ACTIVITY_TYPE.Select(x => new PourOverActivityTypeResult
+            var result = await context.EMS_PLAN_POUR_OVER_ACTIVITY_TYPE
+                .AsNoTracking()
+                .AsExpandable()
+                .Select(x => new PourOverActivityTypeResult
             {
                 Id = x.Id,
                 ActivityName = x.ActivityTypeName
@@ -42,7 +46,7 @@ namespace EM.Entities.Repositories
             {
                 if (pourOverToCreate is null)
                     return ResultErrorFactory.GetErrorResult(invalidPourOver);
-
+               
                 var result = new SaveResult();
                 var entity = CreateNewEntity(userId, companyId, pourOverToCreate);
                 context.EMS_PLAN_POUR_OVER.Add(entity);
@@ -81,6 +85,8 @@ namespace EM.Entities.Repositories
         public async Task<IList<PourOverResult>> GetPlanPourOver(int companyId, int planId)
         {
             var result = await context.EMS_PLAN_POUR_OVER
+                .AsNoTracking()
+                .AsExpandable()
                 .Where(x => x.CompanyId == companyId && x.SourcePlanId == planId)
                 .Select(x => new PourOverResult
                 {
@@ -95,6 +101,23 @@ namespace EM.Entities.Repositories
                     TargetPlanName = x.BS__EMS_STOCK_OPTION_PLAN_TARGET.STOCKOPTIONPLANNAME,
                 }).OrderByDescending(x=>x.EffectiveDate).ToListAsync();
             return result;
+        }
+        [Trace]
+        public async Task<bool> isPlanExpired(decimal planId)
+        {
+            var res = await context.BS__EMS_STOCK_OPTION_PLANS
+                .AsNoTracking()
+                .AsExpandable()
+                .Where(x => x.STOCKOPTIONPLANID == planId)
+                .FirstOrDefaultAsync();
+
+            if (res != null)
+            {
+                var expirationDate = res.EFFECTIVEDATE.Value.AddYears((int)(res.EXPIRATIONYEARS ?? 0));
+                return expirationDate < DateTime.UtcNow;
+            }
+
+            return false;
         }
 
         [Trace]
@@ -115,7 +138,7 @@ namespace EM.Entities.Repositories
             };
         }
 
-        private decimal GetCountFromActivityType(int activityTypeId, decimal companyId, decimal planId, DateTime effectiveDate)
+        public decimal GetCountFromActivityType(int activityTypeId, decimal companyId, decimal planId, DateTime effectiveDate)
         {
             var count = 0m;
             switch (activityTypeId)
