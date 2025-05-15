@@ -199,7 +199,7 @@
             }
         }
         changeSharePourOverEffectiveDate() {
-            if (this.$scope.profileForm.sharePourOverEffectiveDate.$modelValue < new Date(Date.now())) {
+            if (moment(this.$scope.profileForm.sharePourOverEffectiveDate.$modelValue).format('MM/DD/YYYY') < moment(new Date()).format('MM/DD/YYYY')) {
                 this.$scope.profileForm.sharePourOverEffectiveDate.$setValidity('invalidFutureDate', false);
                 this.isSharePourOverEffectiveDateError = true;
             }
