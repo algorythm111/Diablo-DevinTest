@@ -902,7 +902,36 @@ namespace EM.Entities.Repositories
                         var p2 = new OracleParameter("InRsTaxEventTypeCode", processAward.EventsFilters.TaxEventTypeCode);
                         var p3 = new OracleParameter("in_userid", userId);
                         var parameters = new object[] { p1, p2, p3 };
-                        context.Database.ExecuteSqlCommand(sql.ToString(), parameters);
+
+                        var awardKeys = processAward.Awards.Select(b => b.Id).ToList();
+
+                        var awardEntities = context.EMS_RS_AWARDS.Where(x => awardKeys.Contains((int)x.RSAWARDID) && x.RETELIGIBILITYDATE == null && x.EMS_EQUITYHOLDER != null && x.EMS_EQUITYHOLDER.RETELIGIBILITYDATE != null).Include(a => a.EMS_EQUITYHOLDER).ToList();
+
+                        if (processAward.EventsFilters.TaxEventTypeCode == "RSUREDate" && awardEntities.Any())
+                        {
+                            using (var trans = context.Database.BeginTransaction())
+                            {
+                                try
+                                {
+                                    foreach (var award in awardEntities)
+                                    {
+                                        award.RETELIGIBILITYDATE = award.EMS_EQUITYHOLDER.RETELIGIBILITYDATE;
+                                    }
+                                    context.SaveChanges();
+                                    context.Database.ExecuteSqlCommand(sql.ToString(), parameters);
+                                    trans.Commit();
+                                }
+                                catch (Exception ex)
+                                {
+                                    Log.Error(ex, "Unable to Save Filters within a transaction");
+                                    trans.Rollback();
+                                }
+                            }
+                        }
+                        else
+                        {
+                            context.Database.ExecuteSqlCommand(sql.ToString(), parameters);
+                        }
                     }
 
                     result.RecordsChanged += processAward.Awards.Count;

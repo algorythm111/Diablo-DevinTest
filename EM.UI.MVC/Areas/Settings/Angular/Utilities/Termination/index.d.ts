@@ -39,6 +39,10 @@ interface ITerminationRuleOptions extends ITerminationRuleDetailsOptions {
         value: string;
     }[];
     criterias: CriteriaSettings[];
+    dateFields: {
+        id: string;
+        value: string;
+    }[];
 }
 
 type TerminationActionCode = 'A' | 'F' | 'C' | 'V' | '7';
@@ -113,11 +117,11 @@ interface Criteria {
         description: string;
     }
     logic?: string;
+    dateFieldA?: string;
+    dateFieldB?: string;
 }
 
 interface CriteriaColumns {
-    participantsAge?: string[];
-    timeOfService?: string[];
     quantityOutstandingVested?: string[];
     grantDate?: string[];
     lastVestDate?: string[];
@@ -130,4 +134,5 @@ interface CriteriaColumns {
     customGrantField?: string[];
     countryOfResidence?: string[];
     awardsGranted?: string[];
+    dateDifferential?: string[];
 }

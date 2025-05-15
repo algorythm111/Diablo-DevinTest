@@ -456,6 +456,7 @@
     <Compile Include="APIControllerTests\GrantAttributeControllerTest.cs" />
     <Compile Include="BackgroundJobsTests\LongSharesBackgroundJobsTests.cs" />
     <Compile Include="BusinessLogicTests\BulkAccountingUpdate\Validation\FairValueOverrideAddValidatorTest.cs" />
+    <Compile Include="BusinessLogicTests\PourOver\PourOverServiceTest.cs" />
     <Compile Include="BusinessLogicTests\TransactionAttribute\TransactionAttributeServiceTest.cs" />
     <Compile Include="BusinessLogicTests\TransactionAttribute\Validation\TransactionAttributeCreateValidatorTest.cs" />
     <Compile Include="BusinessObjectTests\Terminations\TerminationRuleValidatorTests.cs" />
@@ -667,6 +668,7 @@
     <Compile Include="RepositoryTests\PartnerItegrationRepositoryTests.cs" />
     <Compile Include="RepositoryTests\FeatureRepositoryTests.cs" />
     <Compile Include="RepositoryTests\PlanValidationRepositoryUnitTests.cs" />
+    <Compile Include="RepositoryTests\PourOverRepositoryTest.cs" />
     <Compile Include="RepositoryTests\ReportRestrictionRepositoryTests.cs" />
     <Compile Include="RepositoryTests\RestrictionRepositoryTests.cs" />
     <Compile Include="RepositoryTests\SeedCapitalRepositoryTests.cs" />

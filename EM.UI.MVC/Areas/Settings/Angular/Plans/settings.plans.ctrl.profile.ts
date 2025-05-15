@@ -199,7 +199,7 @@
             }
         }
         changeSharePourOverEffectiveDate() {
-            if (this.$scope.profileForm.sharePourOverEffectiveDate.$modelValue < new Date(Date.now())) {
+            if (moment(this.$scope.profileForm.sharePourOverEffectiveDate.$modelValue).format('MM/DD/YYYY') < moment(new Date()).format('MM/DD/YYYY')) {
                 this.$scope.profileForm.sharePourOverEffectiveDate.$setValidity('invalidFutureDate', false);
                 this.isSharePourOverEffectiveDateError = true;
             }
@@ -222,13 +222,17 @@
                 .then((response: any) => {
                     if (response.data.successful) {
                         return this.planService.getPlanPourOver(this.sharePoolPourOverSourcePlanId);
+                    } else {
+                        this.uiAlertsService.danger(response?.data?.errors[0]);
                     }
                 })
                 .then((result: any) => {
-                    this.sharePoolPlanPourOverList = result.data;
-                    this.gridOptions.data = this.sharePoolPlanPourOverList;
-                    this.uiAlertsService.clearAlerts();
-                    this.uiAlertsService.addSuccess('Share poured over successfully.');
+                    if (result != undefined) {
+                        this.sharePoolPlanPourOverList = result.data;
+                        this.gridOptions.data = this.sharePoolPlanPourOverList;
+                        this.uiAlertsService.clearAlerts();
+                        this.uiAlertsService.addSuccess('Share poured over successfully.');
+                    }  
                 })
                 .catch((response) => {
                     this.uiAlertsService.danger(response);
