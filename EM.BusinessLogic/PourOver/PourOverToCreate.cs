@@ -1,6 +1,4 @@
-﻿using System;
-
-namespace EM.BusinessLogic.PourOver
+﻿namespace EM.BusinessLogic.PourOver
 {
     public class PourOverToCreate : PourOverBase
     {

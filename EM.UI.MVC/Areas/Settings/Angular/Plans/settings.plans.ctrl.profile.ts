@@ -222,13 +222,17 @@
                 .then((response: any) => {
                     if (response.data.successful) {
                         return this.planService.getPlanPourOver(this.sharePoolPourOverSourcePlanId);
+                    } else {
+                        this.uiAlertsService.danger(response?.data?.errors[0]);
                     }
                 })
                 .then((result: any) => {
-                    this.sharePoolPlanPourOverList = result.data;
-                    this.gridOptions.data = this.sharePoolPlanPourOverList;
-                    this.uiAlertsService.clearAlerts();
-                    this.uiAlertsService.addSuccess('Share poured over successfully.');
+                    if (result != undefined) {
+                        this.sharePoolPlanPourOverList = result.data;
+                        this.gridOptions.data = this.sharePoolPlanPourOverList;
+                        this.uiAlertsService.clearAlerts();
+                        this.uiAlertsService.addSuccess('Share poured over successfully.');
+                    }  
                 })
                 .catch((response) => {
                     this.uiAlertsService.danger(response);

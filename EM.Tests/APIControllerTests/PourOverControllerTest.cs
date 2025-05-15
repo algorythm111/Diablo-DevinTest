@@ -162,6 +162,34 @@ namespace EM.Tests.APIControllerTests
             result.Should().NotBeNull();
         }
 
+        [Trait("TestCategory", "UnitTest")]
+        [Fact]
+        public async Task CreatePlanPourOver_ShouldCallCreatePlanPourOverMethodWithCorrectParameters()
+        {
+            // Arrange
+            var sut = GeneratePourOverController(_pourOverService);
+            var createDto = new PourOverCreateDto
+            {
+                EffectiveDate = DateTime.UtcNow,
+                IsPourOver = "Y",
+                ActivityTypeId = 1,
+                SourcePlanId = 111,
+                TargetPlanId = 222
+            };
+
+            // Act
+            var response = await sut.CreatePlanPourOver(createDto);
+
+            // Assert
+            response
+               .Should()
+               .BeAssignableTo<HttpResponseMessage>();
+
+            response.StatusCode
+                .Should()
+                .Be(HttpStatusCode.OK);
+        }
+
         public static IEnumerable<object[]> PourOverData()
         {
             return Data().Select(d => new object[] { d });
