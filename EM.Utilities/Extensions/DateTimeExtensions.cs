@@ -92,21 +92,31 @@ namespace EM.Utilities.Extensions
         /// <param name="timeZoneId">The target time zone ID (e.g., "Eastern Standard Time").</param>
         /// <returns>The DateTime converted to the specified time zone.</returns>
         [Trace]
-        public static DateTime ConvertToTimeZone(this DateTime dateTime, string timeZoneId)
+        public static DateTime ConvertToTimeZone(this DateTime dateTime, string sourceTimeZoneId, string destinationTimeZoneId)
         {
-            if (string.IsNullOrWhiteSpace(timeZoneId))
-            {
-                throw new ArgumentNullException(nameof(timeZoneId), "Time zone ID cannot be null or empty.");
-            }
+            if (string.IsNullOrWhiteSpace(sourceTimeZoneId))
+                throw new ArgumentNullException(nameof(sourceTimeZoneId));
 
-            var timeZone = TimeZoneInfo.FindSystemTimeZoneById(timeZoneId);
+            if (string.IsNullOrWhiteSpace(destinationTimeZoneId))
+                throw new ArgumentNullException(nameof(destinationTimeZoneId));
 
+            var sourceZone = TimeZoneInfo.FindSystemTimeZoneById(sourceTimeZoneId);
+            var destinationZone = TimeZoneInfo.FindSystemTimeZoneById(destinationTimeZoneId);
+
+            // If Unspecified, treat it as being in the source time zone (not local!)
+            DateTimeOffset sourceTime;
             if (dateTime.Kind == DateTimeKind.Unspecified)
             {
-                dateTime = DateTime.SpecifyKind(dateTime, DateTimeKind.Local);
+                sourceTime = new DateTimeOffset(dateTime, sourceZone.GetUtcOffset(dateTime));
+            }
+            else
+            {
+                sourceTime = new DateTimeOffset(dateTime.ToUniversalTime(), TimeSpan.Zero);
             }
 
-            return TimeZoneInfo.ConvertTime(dateTime, timeZone);
+            var convertedTime = TimeZoneInfo.ConvertTime(sourceTime, destinationZone);
+            return convertedTime.DateTime;
+
         }
     }
 }
