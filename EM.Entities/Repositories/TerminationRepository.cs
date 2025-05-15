@@ -354,9 +354,22 @@ namespace EM.Entities.Repositories
         private IQueryable<TerminationRule> QueryTerminationRules(int companyId, long? terminationRuleId = null)
         {
             var awardTypeSelector = AwardEnumTranslator.GetAwardTypeTranslator();
-            var predicate = PredicateBuilder.True<EMS_TERM_RULE>().And(x => x.COMPANYID == companyId);
-            var translateCommonDateExpression = CommonEnumTranslator.GetCommonDateTranslatorForTermRule();
+            var commonDateSelector = CommonEnumTranslator.GetCommonDateTranslatorForTermRule();
 
+            Expression<Func<EMS_TERM_RULE_ACTION, TerminationRuleAction>> actionSelector =
+                x => new TerminationRuleAction()
+                {
+                    TerminationAction = x.TERMINATIONACTION,
+                    GracePeriod = x.GRACEPERIOD,
+                    GracePeriodUnit = commonDateSelector.Invoke(x.GRACEPERIODUNIT),
+                    OptionExpiration = x.OPTIONEXPIRATION,
+                    OptionExpirationUnit = commonDateSelector.Invoke(x.OPTIONEXPIRATIONUNIT),
+                    ProrationSettings = terminationRuleId.HasValue && x.EMS_TERM_RULE_PRORATION != null
+                        ? ProrationSettingsQuery.Invoke(x.EMS_TERM_RULE_PRORATION)
+                        : default,
+                };
+
+            var predicate = PredicateBuilder.True<EMS_TERM_RULE>().And(x => x.COMPANYID == companyId);
             if (terminationRuleId.HasValue)
             {
                 predicate = predicate.And(x => x.TERMRULEID == terminationRuleId);
@@ -367,22 +380,12 @@ namespace EM.Entities.Repositories
                 {
                     Id = (int)x.TERMRULEID,
                     AwardTypes = x.AwardTypes.Select(y => awardTypeSelector.Invoke(y.AWARDTYPECODE).Value).ToList(),
-                    Action = new TerminationRuleAction()
-                    {
-                        TerminationAction = x.EMS_TERM_RULE_ACTION.TERMINATIONACTION,
-                        GracePeriod = x.EMS_TERM_RULE_ACTION.GRACEPERIOD,
-                        GracePeriodUnit = translateCommonDateExpression.Invoke(x.EMS_TERM_RULE_ACTION.GRACEPERIODUNIT),
-                        OptionExpiration = x.EMS_TERM_RULE_ACTION.OPTIONEXPIRATION,
-                        OptionExpirationUnit = translateCommonDateExpression.Invoke(x.EMS_TERM_RULE_ACTION.OPTIONEXPIRATIONUNIT),
-                        ProrationSettings = terminationRuleId.HasValue && x.EMS_TERM_RULE_ACTION.EMS_TERM_RULE_PRORATION != null
-                            ? ProrationSettingsQuery.Invoke(x.EMS_TERM_RULE_ACTION.EMS_TERM_RULE_PRORATION)
-                            : default,
-                    },
+                    Action = actionSelector.Invoke(x.EMS_TERM_RULE_ACTION),
                     Plans = x.Plans.OrderBy(y => y.BS__EMS_STOCK_OPTION_PLAN.SEQUENCENUM).Select(y => new LookupValueDomain()
                     {
                         Id = (int)y.STOCKOPTIONPLANID,
                         Value = y.BS__EMS_STOCK_OPTION_PLAN.STOCKOPTIONPLANNAME,
-                        Description = null,
+                        Description = y.BS__EMS_STOCK_OPTION_PLAN.CLIENTPLANNAME,
                     }).ToList(),
                     TerminationReason = new LookupValueDomain
                     {
@@ -395,17 +398,7 @@ namespace EM.Entities.Repositories
                         Id = (int)y.QUALIFICATIONID,
                         Expression = y.EXPRESSION,
                         SortOrder = y.SORTORDER,
-                        Action = new TerminationRuleAction()
-                        {
-                            TerminationAction = y.EMS_TERM_RULE_ACTION.TERMINATIONACTION,
-                            GracePeriod = y.EMS_TERM_RULE_ACTION.GRACEPERIOD,
-                            GracePeriodUnit = translateCommonDateExpression.Invoke(y.EMS_TERM_RULE_ACTION.GRACEPERIODUNIT),
-                            OptionExpiration = y.EMS_TERM_RULE_ACTION.OPTIONEXPIRATION,
-                            OptionExpirationUnit = translateCommonDateExpression.Invoke(y.EMS_TERM_RULE_ACTION.OPTIONEXPIRATIONUNIT),
-                            ProrationSettings = terminationRuleId.HasValue && y.EMS_TERM_RULE_ACTION.EMS_TERM_RULE_PRORATION != null
-                                ? ProrationSettingsQuery.Invoke(y.EMS_TERM_RULE_ACTION.EMS_TERM_RULE_PRORATION)
-                                : default,
-                        }
+                        Action = actionSelector.Invoke(y.EMS_TERM_RULE_ACTION),
                     }).ToList(),
                 }).OrderBy(x => x.Id);
 
