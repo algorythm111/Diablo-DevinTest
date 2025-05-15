@@ -1,30 +1,7 @@
 ﻿(() => {
-
-    const tempData: MobilityTaxItem[] = [
-        {
-            fromDate: new Date(2022, 0, 1),
-            manualMobilityPercentage: 33.33,
-            taxGroup: {
-                description: '',
-                id: 4982715,
-                value: 'High Rollers'
-            },
-            toDate: new Date(2022, 11, 31)
-        },
-        {
-            fromDate: new Date(2023, 0, 1),
-            manualMobilityPercentage: 66.44,
-            taxGroup: {
-                id: 4982710,
-                value: 'TG1',
-                description: ''
-            },
-            toDate: new Date(2023, 11, 31)
-        }
-    ];
-
-
-    
+    /**
+     * TODO 
+     */
     const checkEnd = (term: any, value: any, _: any, __: any): boolean => {
         debugger;
         term = term.replace(/\\/g, "");
@@ -33,6 +10,9 @@
         return !(term && moment(term).isBefore(now, "day"));
     };
 
+    /**
+     * TODO 
+     */
     const checkStart = (term: any, value: any, _: any, __: any): boolean => {
         debugger;
         term = term.replace(/\\/g, "");
@@ -54,8 +34,8 @@
             { id: 1, value: 'Use Vest Dates' },
             { id: 2, value: 'Use Grant Life' }
         ];
-        public mobilityTaxationForm: MobilityTaxationForm;
-        public newTaxItem: MobilityTaxItem = {};
+        public newTaxItem: { fromDate?: Date, manualMobilityPercentage?: number, taxGroup?: LookupValue, toDate?: Date } = {};
+        public newTaxItemForm: MobilityTaxationForm;
         public selectedTaxItems: MobilityTaxItem[] = [];
         
         private gridApi: uic.UiGridApi;
@@ -89,18 +69,45 @@
         }
 
         public onAddNewTaxItemClick(): void {
-            if (this.mobilityTaxationForm.$invalid) {
-                this.validationService.setFormDirty(this.mobilityTaxationForm);
+            if (this.newTaxItemForm.$invalid) {
+                this.validationService.setFormDirty(this.newTaxItemForm);
                 return;
             }
+
+            const newTaxItem: MobilityTaxItem = {
+                calculatedMobility: this.calculateMobilityPercentage(),
+                fromDate: this.newTaxItemForm.fromDate.$modelValue,
+                grantId: +this.grantService.grantId,
+                manualMobility: this.newTaxItemForm.manualMobilityPercentage.$modelValue,
+                rsAwardId: null, // TODO
+                taxGroupLookupId: this.newTaxItemForm.taxGroup.$modelValue.id,
+                taxGroupName: this.newTaxItemForm.taxGroup.$modelValue.value,
+                toDate: this.newTaxItemForm.toDate.$modelValue
+            };
+
+            this.newTaxItem.fromDate = null;
+            this.newTaxItem.manualMobilityPercentage = null;
+            this.newTaxItem.taxGroup = null;
+            this.newTaxItem.toDate = null;
             
-            (this.gridOptions.data as any[]).push(this.newTaxItem);
-            this.newTaxItem = null;
-            this.mobilityTaxationForm.$setPristine();
+            (this.gridOptions.data as MobilityTaxItem[]).push(newTaxItem);
+            this.newTaxItemForm.$setPristine();
         }
 
         public onDeleteSelectedItemsClick(): void {
             console.log('onDeleteSelectedItemsClick', this.selectedTaxItems);
+        }
+
+        /**
+         * Calculates a mobility tax rate for the specified tax item.
+         * @param taxItem The tax item to calculate the mobility tax rate for.
+         * @returns The calculated mobility tax rate.
+         */
+        private calculateMobilityPercentage(_taxItem?: MobilityTaxItem): number {
+            // TODO This method was intended to re/calculate the mobility percentage each time there's an inline-edit, add, etc.
+            const max = 99.99 * Math.random();
+            const min = 0.99;
+            return Math.random() * (max - min) + min;
         }
         
         private createGridOptions(): uic.UiGridOptions {
@@ -112,7 +119,7 @@
                 '</div>';
             const editDatePickerCellTemplate = 
                 '<form name="editDateForm">' +
-                '<date-picker-inline-edit input-id="editFromDate" date-model="MODEL_COL_FIELD"></date-picker-inline-edit>' + 
+                '<date-picker-inline-edit input-id="editToFromDate" date-model="MODEL_COL_FIELD"></date-picker-inline-edit>' + 
                 '</form>';
              const editableCellTemplate: string = this.safeForReadOnly 
                  ? '<div class="ui-grid-cell-contents ui-grid-cellNav" ng-mouseenter="hover = true" ng-mouseleave="hover = false" title="TOOLTIP">' +
@@ -135,7 +142,6 @@
                         field: 'taxGroupName',
                         minWidth: 150,
                         name: 'taxGroup',
-                        sort: { direction: 'asc' },
                         type: 'string'
                     },
                     {
@@ -152,10 +158,6 @@
                         cellClass: 'grid-align-left',
                         cellTemplate: editableCellTemplate,
                         displayName: 'Manual Mobility Percentage',
-                        editableCellTemplate:
-                            '<form name="editMobilityForm">' +
-                            '<input type="number" id="editManualMobility" max="99.99" min="0.01" step="0.01" ng-model="MODEL_COL_FIELD" />' +
-                            '</form>',
                         enableCellEdit: this.safeForReadOnly,
                         enableColumnMenu: false,
                         field: 'manualMobility',
@@ -194,6 +196,16 @@
                         minWidth: 200,
                         name: 'toDate',
                         type: 'date'
+                    },
+                    {
+                        field: 'grantId',
+                        name: 'grantId',
+                        visible: false
+                    },
+                    {
+                        field: 'rsAwardId',
+                        name: 'rsAwardId',
+                        visible: false
                     }
                 ],
                 data: [],
@@ -249,8 +261,12 @@
             this.selectedTaxItems = [...this.gridApi.selection.getSelectedRows()];
         }
 
-        private saveInlineEditChanges(row: uic.UiGridRow, oldValue: any, newValue: any, columnDef: uic.UiGridColumnDef): void {
-            console.log('GrantsMobilityController.saveInlineEditChanges', row, oldValue, newValue, columnDef);
+        private saveInlineEditChanges(row: uic.UiGridRow & MobilityTaxItem, columnDef: uic.UiGridColumnDef, newValue: any, oldValue: any): void {
+            console.log('GrantsMobilityController.saveInlineEditChanges', oldValue, newValue, row, columnDef);
+
+            let taxItem = this.grantService.grant.mobilityTaxItems
+                .find((m: MobilityTaxItem) => m.grantId === row.grantId && m.rsAwardId == row.rsAwardId);
+            taxItem.calculatedMobility = this.calculateMobilityPercentage();
         }
     }
     

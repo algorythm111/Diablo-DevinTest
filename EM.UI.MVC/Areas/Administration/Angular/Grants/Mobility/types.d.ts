@@ -11,10 +11,10 @@
 }
 
 declare interface MobilityTaxationForm extends ng.IFormController {
-    fromDate: Date;
-    manualMobilityPercentage: number;
-    taxGroup: LookupValue;
-    toDate: Date;
+    fromDate: ng.INgModelController & Date;
+    manualMobilityPercentage: ng.INgModelController & number;
+    taxGroup: ng.INgModelController & LookupValue;
+    toDate: ng.INgModelController & Date;
 }
 
 /**

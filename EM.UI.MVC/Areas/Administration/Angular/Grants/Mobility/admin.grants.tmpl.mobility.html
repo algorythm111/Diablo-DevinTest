@@ -17,14 +17,14 @@
         </div>
       </div>
       <div class="card-body">
-        <div ng-form="ctrl.mobilityTaxationForm">
+        <div ng-form="ctrl.newTaxItemForm">
           <div class="row">
             <div class="col-sm-3">
               <div class="form-group">
                 <label class="control-label" for="taxGroup">Tax Group</label>
                 <input autocomplete="one-time-code" class="form-control input-sm" element-modifier="inputValModifier"
-                       id="taxGroup" maxlength="100" name="taxGroup"
                        ng-model="ctrl.newTaxItem.taxGroup"
+                       id="taxGroup" maxlength="100" name="taxGroup"
                        placeholder="Start typing..."
                        required
                        type="text"
@@ -38,21 +38,21 @@
               <div class="form-group">
                 <label class="control-label" for="manualMobilityPercentage">Manual Mobility Percentage</label>
                 <input class="form-control input-sm" element-modifier="inputValModifier" id="manualMobilityPercentage" 
-                       max="99.99" min="0.01" ng-model="ctrl.newTaxItem.manualMobilityPercentage"
-                       required step=".01" type="number"/>
+                       max="99.99" min="0.01" name="manualMobilityPercentage" ng-model="ctrl.newTaxItem.manualMobilityPercentage"
+                       required step=".01" type="number" />
               </div>
             </div>
             <div class="col-sm-2">
               <div class="form-group">
                 <label class="control-label">Effective Date</label>
-                <date-picker-input input-id="fromDate" input-name="fromDate" date-model="ctrl.newTaxItem.fromDate"
+                <date-picker-input date-model="ctrl.newTaxItem.fromDate" input-id="fromDate" input-name="fromDate" 
                                    is-required="true" input-placeholder="From"></date-picker-input>
               </div>
             </div>
             <div class="col-sm-2">
               <div class="form-group">
                 <label class="control-label">&nbsp;</label>
-                <date-picker-input input-id="toDate" input-name="toDate" date-model="ctrl.newTaxItem.toDate"
+                <date-picker-input date-model="ctrl.newTaxItem.toDate" input-id="toDate" input-name="toDate" 
                                    is-required="true" input-placeholder="To"></date-picker-input>
               </div>
             </div>

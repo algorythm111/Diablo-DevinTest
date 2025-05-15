@@ -2,6 +2,7 @@
 using Datadog.Trace.Annotations;
 using EM.BusinessLogic.Awards;
 using EM.DTO.Awards;
+using EM.Utilities.Extensions;
 
 namespace EM.Services.Mappings.ToDTO.Awards
 {
@@ -10,7 +11,8 @@ namespace EM.Services.Mappings.ToDTO.Awards
         [Trace]
         protected override void Configure()
         {
-            Mapper.CreateMap<MobilityTaxItem, MobilityTaxItemDTO>();
+            Mapper.CreateMap<MobilityTaxItem, MobilityTaxItemDTO>()
+                .IgnoreAllNonExisting();
         }
     }
 }
