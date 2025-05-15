@@ -82,6 +82,8 @@ namespace settings.utilities {
         selectedEquityHolderAttribute?: EquityHolderAttributeMappingField;
         isGrantAttribute?: boolean;
         selectedGrantAttribute?: GrantAttributeMappingField;
+        isEquityHolderAttributeAsOfDate?: boolean;
+        selectedEquityHolderAttributeAsOfDate?: EquityHolderAttributeMappingField;
     }
 
     export interface EquityHolderAttributeMappingField {
@@ -113,6 +115,7 @@ namespace settings.utilities {
         fieldName: string;
         selectedMappingField?: MappingField;
         selectedEquityHolderAttributeMappingField?: EquityHolderAttributeMappingField;
+        selectedEquityHolderAttributeAsOfDateMappingField?: EquityHolderAttributeMappingField;
         selectedGrantAttributeMappingField?: GrantAttributeMappingField;
         updateWithNull: boolean;
         format?: string;
@@ -122,11 +125,13 @@ namespace settings.utilities {
         columnId: number;
         equityHolderAttributeId?: number;
         grantAttributeId?: number;
+        equityHolderAttributeIdAsOfDate?: number;
         columnOrder: number;
         title: string;
         format: string;
         updateWithNull: boolean; 
         isEquityHolderAttribute: boolean; 
+        isEquityHolderAttributeAsOfDate: boolean;
         isGrantAttribute: boolean;
     }
 

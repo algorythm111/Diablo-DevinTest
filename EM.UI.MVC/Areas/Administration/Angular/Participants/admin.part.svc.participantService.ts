@@ -366,6 +366,9 @@
                 if (result.equityHolderInfo.is10b51) {
                     me.equityHolder.equityHolderInfo.is10b51AsOf = new Date(result.equityHolderInfo.is10b51AsOf);
                 }
+                if (result.equityHolderInfo.isMobileTaxGroup) {
+                    me.equityHolder.equityHolderInfo.isMobileTaxGroupAsOf = new Date(result.equityHolderInfo.isMobileTaxGroupAsOf);
+                }
 
                 // set employment info dates (dates here are nullable, so we can check the existence of dates)
                 // this is a different logic and design from above, but result should be the same.
@@ -822,6 +825,7 @@
             me.equityHolder.equityHolderInfo.securityHolderCategoryAsOf = null;
             me.equityHolder.equityHolderInfo.annualSalaryAsOf = null;
             me.equityHolder.equityHolderInfo.is10b51AsOf = null;
+            me.equityHolder.equityHolderInfo.isMobileTaxGroupAsOf = null;            
             me.equityHolder.equityHolderCompanyInfo.relationshipAsOf = null;
             me.equityHolder.equityHolderCompanyInfo.hireDateAsOf = null;
             me.equityHolder.equityHolderCompanyInfo.terminationDateAsOf = null;
@@ -940,7 +944,8 @@
                     taxGroup: '',
                     homeCountry: '',
                     hostCountry: '',
-                    is10b51: false
+                    is10b51: false,
+                    isMobileTaxGroup : false,
                 },
                 equityHolderCompanyInfo: {
                     relationship: 'Employee',

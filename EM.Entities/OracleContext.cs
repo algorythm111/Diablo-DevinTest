@@ -244,7 +244,7 @@ namespace EM.Entities
 
         public DbSet<EMS_RS_SHARE_DISTRIBUTION> EMS_RS_SHARE_DISTRIBUTION { get; set; }
         public DbSet<EMS_SHARE_DISTRIBUTION_TYPE> EMS_SHARE_DISTRIBUTION_TYPE { get; set; }
-
+        public DbSet<EMS_PLAN_RS_SHARE_TAX_ITEMS> EMS_PLAN_RS_SHARE_TAX_ITEMS { get; set; }
         public DbSet<EMS_EQUITYHOLDER_ATTRIBUTE> EMS_EQUITYHOLDER_ATTRIBUTE { get; set; }
         public DbSet<EMS_EQUITYHOLDER_ATTRIBUTE_MAPPING> EMS_EQUITYHOLDER_ATTRIBUTE_MAPPING { get; set; }
         public DbSet<EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING> EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING { get; set; }
@@ -581,6 +581,7 @@ namespace EM.Entities
         public DbSet<EMS_PLAN> EMS_PLANS { get; set; }
         public DbSet<EMS_PSU_PLAN_PARAMETERS> EMS_PSU_PLAN_PARAMETERS { get; set; }
         public DbSet<BS__EMS_STOCK_OPTION_PLAN> BS__EMS_STOCK_OPTION_PLANS { get; set; }
+        public DbSet<EMS_PLAN_RETIREMENT_ELIGIBLE_SETTINGS> EMS_PLAN_RETIREMENT_ELIGIBLE_SETTINGS { get; set; }
         public DbSet<EMS_PROPOSED_PLAN> EMS_PROPOSED_PLANS { get; set; }
         public DbSet<BS__EMS_PLAN_RESERVE_SHARES> BS__EMS_PLAN_RESERVE_SHARES { get; set; }
         public DbSet<BS__EMS_RESTRICTION_EXEMPTED> BS__EMS_RESTRICTION_EXEMPTED { get; set; }
@@ -1019,6 +1020,7 @@ namespace EM.Entities
         public DbSet<LOCKDOWN_MASTER> LOCKDOWN_MASTERS { get; set; }
         public DbSet<PEC_MASTER> PEC_MASTERS { get; set; }
         public DbSet<EMS_CUSTOM_EXPENSING_DATES> EMS_CUSTOM_EXPENSING_DATES { get; set; }
+        public DbSet<EMS_TRANSFER_MANUAL_HOLD> EMS_TRANSFER_MANUAL_HOLDS { get; set; }
 
         /// <summary>
         /// All entity wiring happens here. Convention will be to create a separate configuration file that contains the entity
@@ -1403,6 +1405,8 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new EMS_GRANT_TRANSFER_Configuration());
             modelBuilder.Configurations.Add(new EMS_TRANSFER_VESTING_SEGMENTS_Configuration());
             modelBuilder.Configurations.Add(new EMS_CUSTOM_EXPENSING_DATES_Configuration());
+            modelBuilder.Configurations.Add(new EMS_TRANSFER_MANUAL_HOLD_Configuration());
+
             #endregion
 
             // securities
@@ -1450,6 +1454,7 @@ namespace EM.Entities
             #region plans
             modelBuilder.Configurations.Add(new EMS_SHARE_DISTRIBUTION_TYPE_Configuration());
             modelBuilder.Configurations.Add(new EMS_RS_SHARE_DISTRIBUTION_Configuration());
+            modelBuilder.Configurations.Add(new EMS_PLAN_RS_SHARE_TAX_ITEMS_Configuration());
             modelBuilder.Configurations.Add(new EMS_LTEIP_PLAN_Configuration());
             modelBuilder.Configurations.Add(new EMS_LTEIP_PERF_PERIOD_Configuration());
             modelBuilder.Configurations.Add(new EMS_LTEIP_PLAN_PAYOUT_Configuration());
@@ -1458,6 +1463,7 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new EMS_PLAN_Configuration());
             modelBuilder.Configurations.Add(new EMS_PSU_PLAN_PARAMETERS_Configuration());
             modelBuilder.Configurations.Add(new BS__EMS_STOCK_OPTION_PLAN_Configuration());
+            modelBuilder.Configurations.Add(new EMS_PLAN_RETIREMENT_ELIGIBLE_SETTINGS_Configuration());
             modelBuilder.Configurations.Add(new EMS_PROPOSED_PLAN_Configuration());
             modelBuilder.Configurations.Add(new BS__EMS_PLAN_RESERVE_SHARES_Configuration());
             modelBuilder.Configurations.Add(new BS__EMS_RESTRICTION_EXEMPTED_Configuration());

@@ -1,5 +1,6 @@
 ﻿using EM.BusinessLogic.Transactions.Enums;
 using EM.Entities.Helpers;
+using System;
 using Xunit;
 
 namespace EM.Tests.RepositoryTests.EnumMapperTests
@@ -242,8 +243,70 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
             code = OrderCancellationReason.AdvisorCancelledOrder;
             result = translator.TranslateOrderCancellationReason(code);
             Assert.Equal("Advisor Cancelled Order", result);
+        }
 
+        [Fact]
+        [Trait("TestCategory", "UnitTest")]
+        public void TranslateTransactionTypeToEnumTest()
+        {
+            var translator = new TransactionEnumTranslator();
 
+            // Valid translations with useOracleCode = true
+            Assert.Equal(TransactionType.OptionExercise, translator.TranslateTransactionType("OptionExercise", true));
+            Assert.Equal(TransactionType.OptionGrant, translator.TranslateTransactionType("OptionGrant", true));
+            Assert.Equal(TransactionType.FullRSTax, translator.TranslateTransactionType("FullRSTax", true));
+            Assert.Equal(TransactionType.RSTaxAtDeferral, translator.TranslateTransactionType("RSTaxAtDeferral", true));
+            Assert.Equal(TransactionType.RSTaxAtRelease, translator.TranslateTransactionType("RSTaxAtRelease", true));
+            Assert.Equal(TransactionType.OptionExerciseSDS, translator.TranslateTransactionType("OptionExerciseSDS", true));
+            Assert.Equal(TransactionType.PerfPayment, translator.TranslateTransactionType("PerfPayment", true));
+            Assert.Equal(TransactionType.ISOExerciseNQSO, translator.TranslateTransactionType("ISOExerciseNQSO", true));
+            Assert.Equal(TransactionType.ISOExerciseSDS, translator.TranslateTransactionType("ISOExerciseSDS", true));
+            Assert.Equal(TransactionType._83bElection, translator.TranslateTransactionType("83bElection", true));
+            Assert.Equal(TransactionType.CRSUPayout, translator.TranslateTransactionType("CRSUPayout", true));
+            Assert.Equal(TransactionType.CPSUPayout, translator.TranslateTransactionType("CPSUPayout", true));
+            Assert.Equal(TransactionType.DividendTaxedAsDividend, translator.TranslateTransactionType("DividendTaxedAsDividend", true));
+            Assert.Equal(TransactionType.DividendTaxedAsOI, translator.TranslateTransactionType("DividendTaxedAsOI", true));
+            Assert.Equal(TransactionType.RSUREDate, translator.TranslateTransactionType("RSUREDate", true));
+            Assert.Equal(TransactionType.RSUREVestWRel, translator.TranslateTransactionType("RSUREVestWRel", true));
+            Assert.Equal(TransactionType.RSUREVestWDef, translator.TranslateTransactionType("RSUREVestWDef", true));
+            Assert.Equal(TransactionType.RSAREDate, translator.TranslateTransactionType("RSAREDate", true));
+            Assert.Equal(TransactionType.RSAREVestWRel, translator.TranslateTransactionType("RSAREVestWRel", true));
+            Assert.Equal(TransactionType.RSAREVestWDef, translator.TranslateTransactionType("RSAREVestWDef", true));
+            Assert.Equal(TransactionType.LongSharesSale, translator.TranslateTransactionType("LongSharesSale", true));
+            Assert.Equal(TransactionType.PIURepurchase, translator.TranslateTransactionType("PIU Repurchase", true));
+            Assert.Equal(TransactionType.VR83b, translator.TranslateTransactionType("VR83b", true));
+
+            // Valid translations with useOracleCode = false
+            Assert.Equal(TransactionType.OptionExercise, translator.TranslateTransactionType("Stock Option Exercise", false));
+            Assert.Equal(TransactionType.OptionGrant, translator.TranslateTransactionType("Stock Option Grant", false));
+            Assert.Equal(TransactionType.FullRSTax, translator.TranslateTransactionType("Normal Vesting w/ Release", false));
+            Assert.Equal(TransactionType.RSTaxAtDeferral, translator.TranslateTransactionType("Vesting w/ Deferral", false));
+            Assert.Equal(TransactionType.RSTaxAtRelease, translator.TranslateTransactionType("Deferred Release", false));
+            Assert.Equal(TransactionType.OptionExerciseSDS, translator.TranslateTransactionType("Stock Option Exercise - Same Day Sale", false));
+            Assert.Equal(TransactionType.PerfPayment, translator.TranslateTransactionType("PSU Performance Payment", false));
+            Assert.Equal(TransactionType.ISOExerciseNQSO, translator.TranslateTransactionType("ISO Exercise - Taxed as NQSO", false));
+            Assert.Equal(TransactionType.ISOExerciseSDS, translator.TranslateTransactionType("ISO Exercise - Disqualifying Disposition", false));
+            Assert.Equal(TransactionType._83bElection, translator.TranslateTransactionType("RSA, PSS, RSP 83(b) Election", false));
+            Assert.Equal(TransactionType.CRSUPayout, translator.TranslateTransactionType("Cash Payout Time Based", false));
+            Assert.Equal(TransactionType.CPSUPayout, translator.TranslateTransactionType("Cash Payout Performance Based", false));
+            Assert.Equal(TransactionType.DividendTaxedAsDividend, translator.TranslateTransactionType("Dividend Payout - DIVI", false));
+            Assert.Equal(TransactionType.DividendTaxedAsOI, translator.TranslateTransactionType("Dividend Payout - OI", false));
+            Assert.Equal(TransactionType.RSUREDate, translator.TranslateTransactionType("RSU/ DSU -  Retirement Eligibility Date", false));
+            Assert.Equal(TransactionType.RSUREVestWRel, translator.TranslateTransactionType("RSU/ DSU - Vest w/Release after Retirement Eligibility Date", false));
+            Assert.Equal(TransactionType.RSUREVestWDef, translator.TranslateTransactionType("RSU/ DSU - Vest w/Deferral after Retirement Eligibility Date", false));
+            Assert.Equal(TransactionType.RSAREDate, translator.TranslateTransactionType("RSA - Retirement Eligibility Date", false));
+            Assert.Equal(TransactionType.RSAREVestWRel, translator.TranslateTransactionType("RSA - Vest w/Release after Retirement Eligibility Date", false));
+            Assert.Equal(TransactionType.RSAREVestWDef, translator.TranslateTransactionType("RSA - Vest w/Deferral after Retirement Eligibility Date", false));
+            Assert.Equal(TransactionType.LongSharesSale, translator.TranslateTransactionType("Long Share Sales", false));
+            Assert.Equal(TransactionType.PIURepurchase, translator.TranslateTransactionType("PIU Repurchase", false));
+            Assert.Equal(TransactionType.VR83b, translator.TranslateTransactionType("Vest with Release after 83b", false));
+
+            // Invalid translation
+            var exception = Assert.Throws<ArgumentException>(() => translator.TranslateTransactionType("InvalidCode", true));
+            Assert.Equal("Cannot translate InvalidCode to a TaxEventType enum", exception.Message);
+
+            exception = Assert.Throws<ArgumentException>(() => translator.TranslateTransactionType("InvalidCode", false));
+            Assert.Equal("Cannot translate InvalidCode to a TaxEventType enum", exception.Message);
         }
     }
 }

@@ -49,6 +49,7 @@ namespace EM.Entities.Repositories
                         Type = x.DATATYPE,
                         RequirementType = x.REQUIREMENTTYPE,
                         IsEquityHolderAttribute = x.CODE == CustomImportSpecificColumnTypeCode.EquityHolderAttribute,
+                        IsEquityHolderAttributeAsOfDate = x.CODE == CustomImportSpecificColumnTypeCode.EquityHolderAttributeAsOfDate,
                         IsGrantAttribute = x.CODE == CustomImportSpecificColumnTypeCode.GrantAttribute
                     }).OrderBy(x => x.FieldName);
                 var featureFlagColumns = context.EMS_CIMP_COLUMN_FEATURE_RELATIONS.Select(x => x.CIMPCOLUMNID);
@@ -150,6 +151,7 @@ namespace EM.Entities.Repositories
                             LASTMODDATETIME = DateTime.Now,
                             LASTMODUSERID = userId,
                             EQUITYHOLDERATTRIBUTEID = x.EquityHolderAttributeId,
+                            EQUITYHOLDERATTRIBUTEIDASOFDATE = x.EquityHolderAttributeIdAsOfDate,
                             GRANTATTRIBUTEID = x.GrantAttributeId
 
                         }).ToList()
@@ -345,6 +347,7 @@ namespace EM.Entities.Repositories
                             Format = y.FORMAT,
                             UpdateWithNull = y.UPDATEWITHNULL == "Y",
                             EquityHolderAttributeId = y.EQUITYHOLDERATTRIBUTEID,
+                            EquityHolderAttributeIdAsOfDate = y.EQUITYHOLDERATTRIBUTEIDASOFDATE,
                             GrantAttributeId = y.GRANTATTRIBUTEID
                         }).ToList()
                     };

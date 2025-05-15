@@ -536,6 +536,29 @@
                                                    date-model="ctrl.participantService.equityHolder.equityHolderInfo.hostCountryAsOf"></date-picker-input>
                             </div>
                         </div>
+
+                        <div class="col-sm-3"  ng-if="ctrl.participantService.showTaxGroups()">
+                            <div class="form form-group">
+                                <label>&nbsp;</label>
+                                <div class="checkbox checkbox-primary">
+                                    <input type="checkbox" id="isMobileTaxGroup"
+                                           ng-model="ctrl.participantService.equityHolder.equityHolderInfo.isMobileTaxGroup"
+                                           ng-class="{'blur-field': ctrl.participantService.isComponentMasked('f_MobileTaxGroup')}"
+                                           ng-disabled="ctrl.particiantInfoDisabled || ctrl.participantService.isComponentMasked('f_MobileTaxGroup')" ng-change="ctrl.ctSvc.register('isMobileTaxGroup')">
+                                    <label class="form-label" for="isMobileTaxGroup">Mobility</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-sm-3"  ng-if="ctrl.participantService.showTaxGroups()">
+                            <div class="form form-group" ng-if="!ctrl.participantService.isnewppt">
+                                <label class="form-label" for="isMobileTaxGroupAsOf">SAVE AS OF</label>
+                                <date-picker-input input-id="isMobileTaxGroupAsOf" input-name="isMobileTaxGroupAsOf"
+                                                   ng-class="{'blur-field': ctrl.participantService.isComponentMasked('f_MobileTaxGroup')}"
+                                                   is-required="ctrl.ctSvc.isMobileTaxGroupChanged" is-disabled="ctrl.particiantInfoDisabled || ctrl.participantService.isComponentMasked('f_MobileTaxGroup')"
+                                                   date-model="ctrl.participantService.equityHolder.equityHolderInfo.isMobileTaxGroupAsOf">
+                                </date-picker-input>
+                            </div>
+                        </div>
                     </div>
 
                     <div class="row">
@@ -599,8 +622,9 @@
                                        typeahead-select-on-exact="true"
                                        typeahead-wait-ms="250"
                                        maxlength="100"
-                                       ng-disabled="ctrl.particiantInfoDisabled || ctrl.participantService.isComponentMasked('f_TAX GROUP')"
-                                       ng-class="{'blur-field': ctrl.participantService.isComponentMasked('f_TAX GROUP')}"
+                                       ng-disabled="ctrl.particiantInfoDisabled || ctrl.participantService.isComponentMasked('f_MobileTaxGroup')"
+                                       ng-class="{'blur-field': ctrl.participantService.isComponentMasked('f_MobileTaxGroup')}"
+                                       ng-required="ctrl.participantService.equityHolder.equityHolderInfo.isMobileTaxGroup"
                                        ng-model="ctrl.participantService.equityHolder.equityHolderInfo.taxGroup" id="taxGroup" />
                             </div>
                         </div>

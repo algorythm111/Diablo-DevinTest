@@ -20,6 +20,17 @@
         public selectedRSFairValues = [];
         public selectedServicePeriods = [];
 
+        public selectExpenseAllocation = {            
+            'G': "Graded",
+            'S': "Straight-Line"
+        };
+
+        public selectStraightLineExpensingMethod = {
+            'GREATER': "Greater of Pure or Modified Straight Line",
+            'MSLISO422': "ISO/NQ Split Awards Use Modified Straight Line",
+            'MSL': "All Awards Use Modified Straight Line"
+        };
+
         public newExpenseOverride = this.getNewExpenseOverride();
         public newForfeitureRate = this.getNewForfeitureRate();
         public newOptionFVO = this.getNewOptionFVO();

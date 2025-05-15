@@ -9,6 +9,7 @@
         fields: string[];
         mappingFields: MappingField[];
         equityHolderAttributeMappingField: EquityHolderAttributeMappingField[] = [];
+        equityHolderAttributeAsOfDateMappingField: EquityHolderAttributeMappingField[] = [];
         grantAttributeMappingField: GrantAttributeMappingField[] = [];
         tableRows: TableRow[];
         layoutName: string;
@@ -225,10 +226,12 @@
                     });
                     let getMappingFieldsResponse = await this.customImportGateway.getMappingFields(this.fileType.id);
                     let equityHolderAttributes = await this.equityHolderAttributeSvc.getEquityHolderAttributes();
+                    let equityHolderAttributesAsOfDate = await this.equityHolderAttributeSvc.getEquityHolderAttributes();
                     let grantAttributes = await this.grantAttributeSvc.getGrantAttributes();
 
                     this.mappingFields = this.sortMappingFields(getMappingFieldsResponse.value);
                     this.equityHolderAttributeMappingField = equityHolderAttributes.data.sort((a, b) => a.name.localeCompare(b.name)); // Needed to override default sort by DisplayOrder to aphabeticall order only for CustomImports
+                    this.equityHolderAttributeAsOfDateMappingField = equityHolderAttributesAsOfDate.data.filter(attr => !attr.disable && attr.isTracked).sort((a, b) => a.name.localeCompare(b.name)); // Needed to override default sort by DisplayOrder to aphabeticall order only for CustomImports
                     this.grantAttributeMappingField = grantAttributes.data.filter(attr => !attr.disable).sort((a, b) => a.name.localeCompare(b.name)); // Needed to override default sort by DisplayOrder to aphabeticall order only for CustomImports
                 } catch (e) {
                     this.uiAlertsService.createErrorAlert(e);
@@ -299,6 +302,71 @@
                 }
             });
 
+            // === Validate Tracked Equity Holder Attributes and As Of Dates ===
+            const trackedEquityAttributes = this.tableRows
+                .filter(row =>
+                    row.selectedMappingField?.isEquityHolderAttribute &&
+                    row.selectedEquityHolderAttributeMappingField?.isTracked
+                )
+                .map(row => ({
+                    id: row.selectedEquityHolderAttributeMappingField.id,
+                    name: row.selectedEquityHolderAttributeMappingField.name,
+                    formKey: `participant-attribute-field-map-${this.tableRows.indexOf(row)}`
+                }));
+
+            const asOfDateAttributes = this.tableRows
+                .filter(row =>
+                    row.selectedMappingField?.isEquityHolderAttributeAsOfDate &&
+                    row.selectedEquityHolderAttributeAsOfDateMappingField?.isTracked
+                )
+                .map(row => ({
+                    id: row.selectedEquityHolderAttributeAsOfDateMappingField.id,
+                    name: row.selectedEquityHolderAttributeAsOfDateMappingField.name,
+                    formKey: `participant-attribute-asofdate-field-map-${this.tableRows.indexOf(row)}`
+                }));
+
+            const asOfDateIdSet = new Set(asOfDateAttributes.map(a => a.id));
+            const trackedAttrIdSet = new Set(trackedEquityAttributes.map(a => a.id));
+
+            // 1. Tracked attribute missing As Of Date
+            for (const attr of trackedEquityAttributes) {
+                if (!asOfDateIdSet.has(attr.id)) {
+                    isValid = false;
+                    errorMessages.push(
+                        `Tracked Equity Holder Attribute "${attr.name}" is missing its required As Of Date mapping.`
+                    );
+                    if (this.$scope.customImportMappingForm[attr.formKey]) {
+                        this.$scope.customImportMappingForm[attr.formKey].$setValidity('missingAsOfDate', false);
+                    }
+                } else {
+                    if (this.$scope.customImportMappingForm[attr.formKey]) {
+                        this.$scope.customImportMappingForm[attr.formKey].$setValidity('missingAsOfDate', true);
+                    }
+                }
+            }
+
+            // 2. As Of Date selected without corresponding tracked attribute
+            for (const asOfDate of asOfDateAttributes) {
+                if (!trackedAttrIdSet.has(asOfDate.id)) {
+                    isValid = false;
+                    errorMessages.push(
+                        `As Of Date for tracked Equity Holder Attribute "${asOfDate.name}" is selected but the attribute itself is missing.`
+                    );
+                    if (this.$scope.customImportMappingForm[asOfDate.formKey]) {
+                        this.$scope.customImportMappingForm[asOfDate.formKey].$setValidity('missingAttribute', false);
+                    }
+                } else {
+                    if (this.$scope.customImportMappingForm[asOfDate.formKey]) {
+                        this.$scope.customImportMappingForm[asOfDate.formKey].$setValidity('missingAttribute', true);
+                    }
+                }
+            }            
+            if (asOfDateIdSet.size !== asOfDateAttributes.length) {
+                errorMessages.push('Participant Attribute As of Date fields must be unique.');
+            }
+            if (trackedAttrIdSet.size !== trackedEquityAttributes.length) {
+                errorMessages.push('Participant Attribute fields must be unique.');
+            }
             if (!isValid || !this.$scope.customImportMappingForm.$valid) {
                 errorMessages.push('There are fields missing or invalid required for save. See the field(s) indicated below.');
                 this.$scope.$broadcast("customImportMappingFormValidation", true);
@@ -319,7 +387,7 @@
             }
 
             // Validate mapping fields are unique
-            const populatedMappingFields = this.tableRows.filter(x => !!x.selectedMappingField && typeof (x.selectedMappingField) === 'object' && !x.selectedMappingField.isEquityHolderAttribute && !x.selectedMappingField.isGrantAttribute);
+            const populatedMappingFields = this.tableRows.filter(x => !!x.selectedMappingField && typeof (x.selectedMappingField) === 'object' && !x.selectedMappingField.isEquityHolderAttribute && !x.selectedMappingField.isEquityHolderAttributeAsOfDate && !x.selectedMappingField.isGrantAttribute);
             var mappingFieldSet = new Set(populatedMappingFields.map(x => x.selectedMappingField.id));
             if (mappingFieldSet.size !== populatedMappingFields.length) {
                 errorMessages.push('Mapping fields must be unique');
@@ -394,6 +462,8 @@
                         equityHolderAttributeId: x.selectedEquityHolderAttributeMappingField?.id,
                         isGrantAttribute: x.selectedMappingField.isGrantAttribute,
                         grantAttributeId: x.selectedGrantAttributeMappingField?.id,
+                        isEquityHolderAttributeAsOfDate: x.selectedMappingField.isEquityHolderAttributeAsOfDate,
+                        equityHolderAttributeIdAsOfDate: x.selectedEquityHolderAttributeAsOfDateMappingField?.id,
                         format: x.format
                     };
                 }),

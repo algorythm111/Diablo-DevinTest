@@ -14,15 +14,13 @@ namespace EM.Services.Mappings.ToDTO.Termination
                     StartDate = src.NumeratorStartDate,
                     StartDateType = src.NumeratorStartDateType,
                     EndDateType = src.NumeratorEndDateType,
-                    Rounding = src.NumeratorRounding
+                    Rounding = src.NumeratorRounding,
                 }))
                 .ForMember(dest => dest.Denominator, opt => opt.MapFrom(src => new ProrationDenominatorDTO
                 {
-                    StartDate = src.DenominatorStartDate,
-                    StartDateType = src.DenominatorStartDateType,
                     EndDateType = src.DenominatorEndDateType,
                     EndDate = src.DenominatorEndDate,
-                    Rounding = src.DenominatorRounding
+                    Rounding = src.DenominatorRounding,
                 }));
         }
     }
