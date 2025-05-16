@@ -229,9 +229,6 @@
                 if (planRESettingChanged == false && (this.planService.newRules.length === 0 && this.planService.updatedRules.length === 0 && this.planService.removedRules.length === 0 && this.planSvc.toRecalculateRE == false)) return;
                 this.planService.planRetirementEligibilitySetting.planId = this.planService.planId;
 
-                if (this.planService.planRetirementEligibilitySetting && this.planService.planRetirementEligibilitySetting.tranchesProRate === "Prorated") {
-                    this.planService.planRetirementEligibilitySetting.tranchesProRateType = "Current Tranche";
-                }
                 const promise = this.planSvc.savePlanRules();
                 this.uiAlertsService.addInfo('Saving Retirement Eligibility Rules...');
                 promise.then(() => {

@@ -8,7 +8,7 @@ namespace EM.BusinessLogic.Plans
         public long PlanId { get; set; }
         public TranchesProRate TranchesProRate { get; set; }
         public ProrationType? ProrationType { get; set; }
-        public long ConstantRatioOf { get; set; }
+        public long? ConstantRatioOf { get; set; }
         public string NumeratorRounding { get; set; }
         public string NumeratorStartDate { get; set; }
         public string NumeratorStartDateType { get; set; }

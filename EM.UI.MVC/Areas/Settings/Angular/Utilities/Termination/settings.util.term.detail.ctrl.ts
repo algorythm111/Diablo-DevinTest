@@ -182,14 +182,15 @@
         public openProrationSettings = (qualification?: Qualification) => {
             this.uiAlertsService.clearAlerts();
             const instance: ng.ui.bootstrap.IModalInstanceService = this.$uibModal.open({
-                templateUrl: '/em/Areas/Settings/Angular/Utilities/Termination/settings.util.term.proration.modal.tmpl.html',
-                controller: 'settingsUtilTermProrationController',
+                templateUrl: "/em/Scripts/Angular/modules/uicomponents/prorationModal.html",
+                controller: 'ProrationController',
                 controllerAs: 'ctrl',
                 backdrop: 'static',
                 keyboard: true,
                 size: 'proration', //'xl-auto',
                 resolve: {
-                    prorationSettings: () => qualification ? qualification.action.prorationSettings : this.termRule.action.prorationSettings
+                    prorationSettings: () => qualification ? qualification.action.prorationSettings : this.termRule.action.prorationSettings,
+                    retirementElgibilityOptionDisabled: () => true
                 },
             });
 

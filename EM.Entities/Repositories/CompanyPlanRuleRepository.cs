@@ -444,14 +444,14 @@ namespace EM.Entities.Repositories
             var result = new SaveResult();
             try
             {
+                string prorationType = planRetirementEligibilitySetting.ProrationType.HasValue ? PlanEnumTranslator.TranslateProrationType(planRetirementEligibilitySetting.ProrationType.Value) : null;
+                string eligibleSharesSetting = PlanEnumTranslator.TranslateTranchesProRate(planRetirementEligibilitySetting.TranchesProRate);
                 var plan = context.EMS_PLAN_RETIREMENT_ELIGIBLE_SETTINGS.FirstOrDefault(x => x.PLANID == planRetirementEligibilitySetting.PlanId);
                 if (plan != null)
                 {
-                    plan.ELIGIBLESHARESSETTING = PlanEnumTranslator.TranslateTranchesProRate(planRetirementEligibilitySetting.TranchesProRate);
-                    if (planRetirementEligibilitySetting.ProrationType.HasValue)
-                    {
-                        plan.PRORATIONTYPE = PlanEnumTranslator.TranslateProrationType(planRetirementEligibilitySetting.ProrationType.Value);
-                    }
+                    plan.ELIGIBLESHARESSETTING = eligibleSharesSetting;
+                    plan.PRORATIONTYPE = prorationType;
+                    plan.CONSTANTRATIOOF = planRetirementEligibilitySetting.ConstantRatioOf;
                     plan.LASTMODUSERID = userId;
                     plan.LASTMODDATETIME = DateTime.Now;
                 }
@@ -460,8 +460,9 @@ namespace EM.Entities.Repositories
                     plan = new EMS_PLAN_RETIREMENT_ELIGIBLE_SETTINGS
                     {
                         PLANID = planRetirementEligibilitySetting.PlanId,
-                        ELIGIBLESHARESSETTING = PlanEnumTranslator.TranslateTranchesProRate(planRetirementEligibilitySetting.TranchesProRate),
-                        PRORATIONTYPE = planRetirementEligibilitySetting.ProrationType.HasValue ? PlanEnumTranslator.TranslateProrationType(planRetirementEligibilitySetting.ProrationType.Value) : null,
+                        ELIGIBLESHARESSETTING = eligibleSharesSetting,
+                        PRORATIONTYPE = prorationType,
+                        CONSTANTRATIOOF = prorationType?.ToUpper().Equals("C") == true ? (long?)planRetirementEligibilitySetting.ConstantRatioOf : null,
                         COMPANYID = companyId,
                         LASTMODUSERID = userId,
                         LASTMODDATETIME = DateTime.Now
@@ -682,15 +683,43 @@ namespace EM.Entities.Repositories
                 .Where(y => y.PLANID == planId)
                 .AsExpandable()
                 .AsNoTracking()
-                .Select(y => new PlanRetirementEligibilitySettingDTO
+                .AsEnumerable()
+                .Select(y =>
                 {
-                    TranchesProRate = y.ELIGIBLESHARESSETTING == "F" ? "Prorated" :
-                                        y.ELIGIBLESHARESSETTING == "C" ? "Prorated" :
-                                        y.ELIGIBLESHARESSETTING == "N" ? "OnlyNextVestingDate" :
-                                        y.ELIGIBLESHARESSETTING == "O" ? "OnlyOutstanding" :
-                                        y.ELIGIBLESHARESSETTING == "A" ? "Prorated" : null,
-                    ProrationType = y.PRORATIONTYPE == "C" ? "Constant" :
-                                    y.PRORATIONTYPE == "L" ? "Linear" : null,
+                    string tranchesProRate = null;
+                    switch (y.ELIGIBLESHARESSETTING)
+                    {
+                        case "F":
+                        case "C":
+                        case "A":
+                            tranchesProRate = "Prorated";
+                            break;
+                        case "N":
+                            tranchesProRate = "OnlyNextVestingDate";
+                            break;
+                        case "O":
+                            tranchesProRate = "OnlyOutstanding";
+                            break;
+                    }
+                    string prorationType = null;
+                    switch (y.PRORATIONTYPE)
+                    {
+                        case "C":
+                            prorationType = "Constant";
+                            break;
+                        case "L":
+                            prorationType = "Linear";
+                            break;
+                    }
+
+                    return new PlanRetirementEligibilitySettingDTO
+                    {
+                        PlanId = (long)y.PLANID,
+                        TranchesProRate = tranchesProRate,
+                        TranchesProRateType = y.ELIGIBLESHARESSETTING,
+                        ProrationType = prorationType,
+                        ConstantRatioOf = (long?)y.CONSTANTRATIOOF,
+                    };
                 });
 
             var planSettingDTO = new PlanSettingDTO();

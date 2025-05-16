@@ -7,7 +7,7 @@ namespace EM.DTO.Plans
         public string TranchesProRate { get; set; }
         public string TranchesProRateType { get; set; }
         public string ProrationType { get; set; }
-        public long ConstantRatioOf { get; set; }
+        public long? ConstantRatioOf { get; set; }
         public string NumeratorRounding { get; set; }
         public string NumeratorStartDate { get; set; }
         public string NumeratorStartDateType { get; set; }

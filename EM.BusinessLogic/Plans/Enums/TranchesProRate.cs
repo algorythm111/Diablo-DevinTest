@@ -10,13 +10,13 @@ namespace EM.BusinessLogic.Plans.Enums
         [Description("OnlyNextVestingDate")]
         OnlyNextVestingDate,
 
-        [Description("Current Tranche")]
+        [Description("Current")]
         Current,
         
-        [Description("Future Tranche")]
+        [Description("FutureUnvested")]
         Future,
         
-        [Description("All Tranche")]
+        [Description("GrantLevelAll")]
         All,
     }
 }
