@@ -78,6 +78,7 @@ namespace EM.Entities.Repositories
                         (fileType, config) => new { fileType, config })
                     .Where(x => x.fileType.LAYOUTTYPE == LayoutType.CustomImport)
                     .GroupBy(x => x.fileType)
+                    .OrderBy(x => x.Key.DISPLAYNAME)
                     .Select(x => new FileType
                     {
                         Id = (int)x.Key.CIMPFILETYPEID,
