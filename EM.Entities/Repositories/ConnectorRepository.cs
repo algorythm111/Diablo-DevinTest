@@ -1576,9 +1576,12 @@ namespace EM.Entities.Repositories
                     if (enabledFileIds.HoldUntilTime)
                     {
                         // Calculate 8 PM EST in UTC
-                        var now = DateTime.UtcNow;
-                        var today8PM = new DateTime(now.Year, now.Month, now.Day, 20, 0, 0, DateTimeKind.Utc);
-                        manualHoldEntity.ENDSAT = today8PM.ConvertToTimeZone("Eastern Standard Time");
+                        var easternNow = DateTime.UtcNow.ConvertToTimeZone("UTC", "Eastern Standard Time");
+                        manualHoldEntity.ENDSAT = new DateTime(
+                                                easternNow.Year,
+                                                easternNow.Month,
+                                                easternNow.Day,
+                                                20, 0, 0, DateTimeKind.Unspecified).ConvertToTimeZone("Eastern Standard Time", "UTC");
                     }
                     else
                     {
@@ -1612,17 +1615,17 @@ namespace EM.Entities.Repositories
 
                 if (entity != null)
                 {
-                    var now = DateTime.UtcNow.ConvertToTimeZone("Eastern Standard Time");
+                    var now = DateTime.UtcNow.ConvertToTimeZone("UTC", "Eastern Standard Time");
                     var endsAtLocal = entity.ENDSAT.HasValue
-                        ? entity.ENDSAT.Value.ConvertToTimeZone("Eastern Standard Time")
-                        : (DateTime?)null;
+                                        ? entity.ENDSAT.Value.ConvertToTimeZone("UTC", "Eastern Standard Time")
+                                        : (DateTime?)null;
 
                     if (entity.ENDSAT == null)
                     {
                         // EndsAt is null, show "Hold Indefinitely"
                         response.HoldIndefinitely = true;
                     }
-                    else if (endsAtLocal.Value.Date == now.Date)
+                    else if (endsAtLocal.Value.Date == now.Date && now < endsAtLocal.Value)
                     {
                         // EndsAt is today, show "Hold Till 8PM"
                         response.HoldUntilTime = true;
