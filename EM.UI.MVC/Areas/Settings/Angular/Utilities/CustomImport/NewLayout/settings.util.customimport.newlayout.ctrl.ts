@@ -99,6 +99,7 @@ namespace settings.utilities {
             if (this.subCategoryFileTypes.length === 0) {
                 this.updateConfigs(this.selectedFileType);
             }
+        }
 
         updateConfigs(selectedFileType: FileType) {
             const { configs } = selectedFileType;
