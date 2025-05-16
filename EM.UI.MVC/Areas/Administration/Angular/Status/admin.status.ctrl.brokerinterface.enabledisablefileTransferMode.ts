@@ -109,7 +109,7 @@
                 }                
         };
 
-        me.isCheckboxDisabled = function () {
+        me.isCheckboxDisabled = function (option) {
             // Get the current time in EST
             var estTimeZone = "America/New_York"; // Time zone for EST
             var now = new Date();
@@ -118,11 +118,22 @@
             // Check if the current time is after 3:45 PM EST
             var cutoffTime = new Date(estNow.getFullYear(), estNow.getMonth(), estNow.getDate(), 15, 45, 0); // 3:45 PM EST
 
-            // If either holdIndefinitely or holdUntilTime is selected, do not disable
-            var isAnyCheckboxSelected = me.holdIndefinitely || me.holdUntilTime;
+            var afterCutoff = estNow > cutoffTime;
 
-            // Disable checkboxes only if it's after 3:45 PM EST and neither checkbox is selected
-            return estNow > cutoffTime && !isAnyCheckboxSelected;
+            // If after cutoff and any checkbox is selected, only allow unselecting the selected one
+            if (afterCutoff) {
+                if (me.holdIndefinitely && option === 'till8PM') {
+                    return true; // Can't select "Till 8PM" if "Indefinitely" is already selected
+                }
+                if (me.holdUntilTime && option === 'indefinitely') {
+                    return true; // Can't select "Indefinitely" if "Till 8PM" is already selected
+                }
+                // If neither is selected, both are disabled after cutoff
+                if (!me.holdIndefinitely && !me.holdUntilTime) {
+                    return true;
+                }
+            }
+            return false;            
         };        
 
         me.ok = function () {

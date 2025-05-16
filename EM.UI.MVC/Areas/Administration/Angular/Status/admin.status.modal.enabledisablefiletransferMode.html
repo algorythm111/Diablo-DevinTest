@@ -76,7 +76,7 @@
                                                 <div class="checkbox checkbox-primary">
                                                     <input type="checkbox" id="holdIndefinitely"
                                                            name="holdIndefinitely" ng-model="ctrl.holdIndefinitely"
-                                                           ng-change="ctrl.toggleHold('indefinitely')" ng-disabled="ctrl.isCheckboxDisabled()">
+                                                           ng-change="ctrl.toggleHold('indefinitely')" ng-disabled="ctrl.isCheckboxDisabled('indefinitely')">
                                                     <label class="control-label" for="holdIndefinitely">Indefinitely</label>
                                                 </div>
                                             </div>
@@ -86,7 +86,7 @@
                                                 <div class="checkbox checkbox-primary">
                                                     <input type="checkbox" id="holdUntilTime"
                                                            name="holdUntilTime" ng-model="ctrl.holdUntilTime"
-                                                           ng-change="ctrl.toggleHold('till8PM')" ng-disabled="ctrl.isCheckboxDisabled()">
+                                                           ng-change="ctrl.toggleHold('till8PM')" ng-disabled="ctrl.isCheckboxDisabled('till8PM')">
                                                     <label class="control-label" for="holdUntilTime">Till 8PM</label>
                                                 </div>
                                             </div>

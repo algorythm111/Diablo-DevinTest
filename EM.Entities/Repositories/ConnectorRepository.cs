@@ -1625,7 +1625,7 @@ namespace EM.Entities.Repositories
                         // EndsAt is null, show "Hold Indefinitely"
                         response.HoldIndefinitely = true;
                     }
-                    else if (endsAtLocal.Value.Date == now.Date)
+                    else if (endsAtLocal.Value.Date == now.Date && now < endsAtLocal.Value)
                     {
                         // EndsAt is today, show "Hold Till 8PM"
                         response.HoldUntilTime = true;
