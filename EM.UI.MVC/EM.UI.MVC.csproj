@@ -1230,8 +1230,6 @@
     <Content Include="Views\DocumentResult\DocumentLater.cshtml" />
     <Content Include="Views\DocumentResult\DocumentError.cshtml" />
     <Content Include="serilog.app.json" />
-    <Content Include="serilog.json" />
-    <Content Include="serilog.production.json" />
     <TypeScriptCompile Include="Areas\AdminHeader\Angular\adminHeader.ctrl.adminHeaderCtrl.ts" />
     <TypeScriptCompile Include="Areas\AdminHeader\Angular\adminHeader.module.ts" />
     <Content Include="Areas\AdminHeader\Angular\adminHeader.tmpl.main.html" />

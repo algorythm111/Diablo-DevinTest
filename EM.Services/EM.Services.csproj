@@ -813,8 +813,6 @@
     <Content Include="serilog.app.json" />
     <Content Include="serilog.json" />
     <Content Include="serilog.production.json" />
-    <Content Include="serilog.production.json" />
-    <Content Include="serilog.json" />
   </ItemGroup>
   <ProjectExtensions>
     <VisualStudio>
