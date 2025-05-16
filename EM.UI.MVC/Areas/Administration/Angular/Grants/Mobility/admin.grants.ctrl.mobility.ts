@@ -95,7 +95,10 @@
         }
 
         public onDeleteSelectedItemsClick(): void {
-            console.log('onDeleteSelectedItemsClick', this.selectedTaxItems);
+            this.gridOptions.data = (this.gridOptions.data as MobilityTaxItem[])
+                .filter(taxItem => this.selectedTaxItems
+                    .some(selectedTaxItem => taxItem !== selectedTaxItem));
+            this.selectedTaxItems = [];
         }
 
         /**
@@ -121,7 +124,7 @@
                 '<form name="editDateForm">' +
                 '<date-picker-inline-edit input-id="editToFromDate" date-model="MODEL_COL_FIELD"></date-picker-inline-edit>' + 
                 '</form>';
-             const editableCellTemplate: string = this.safeForReadOnly 
+             const editableCellTemplate = this.safeForReadOnly 
                  ? '<div class="ui-grid-cell-contents ui-grid-cellNav" ng-mouseenter="hover = true" ng-mouseleave="hover = false" title="TOOLTIP">' +
                    '{{ COL_FIELD CUSTOM_FILTERS }}' +
                    '<a class="btn btn-small" ng-mouseenter="hover" ng-style="hover ? { display: \'inline\' } : { display: \'none\' }">Edit</a>' +
