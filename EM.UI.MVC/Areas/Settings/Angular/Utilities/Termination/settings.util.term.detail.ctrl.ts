@@ -135,7 +135,11 @@
             const clearFields = ['operator', 'valueNumber', 'valueText', 'typeRange', 'fromDate', 'toDate', 'dateFieldA', 'dateFieldB'];
             clearFields.forEach(field => row[field] = undefined);
 
-            row.operator = '=';
+            if (['participant', 'grant', 'country'].includes(row.criteria.type)) {
+                row.operator = '=';
+            } else if (['number', 'dateDiff'].includes(row.criteria.type)) {
+                row.operator = '<';
+            }
 
             if (row.criteria.qttOptions?.length) {
                 row.typeRange = row.criteria.qttOptions[0].id;
