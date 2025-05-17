@@ -1,7 +1,7 @@
 ﻿using Certent.EM.AppMonitoring;
+using Datadog.Trace.Annotations;
 using EM.BusinessLogic.AppMonitoring;
 using EM.BusinessLogic.Services.Interfaces;
-using Datadog.Trace.Annotations;
 using System;
 using System.Threading.Tasks;
 
@@ -9,16 +9,16 @@ namespace EM.BusinessLogic.Services
 {
     public class AppMonitoringEventService : IAppMonitoringEventService
     {
-        private readonly IEventService<DocumentManagementCompanyDataMigrationEvent> _documentManagementCompanyDataMigrationEventService;
-        private readonly IEventService<DocumentManagementDocumentMigrationEvent> _documentManagementDocumentMigrationEventService;
-        private readonly IEventService<DocumentManagementMigrationEvent> _documentManagementMigrationEventService;
-        private readonly IEventService<DocumentManagementAutoDeletePackageRecipientLinkEvent> _documentManagementAutoDeletePackageRecipientLinkEventService;
+        private readonly IAppMonitoringEventService<DocumentManagementCompanyDataMigrationEvent> _documentManagementCompanyDataMigrationEventService;
+        private readonly IAppMonitoringEventService<DocumentManagementDocumentMigrationEvent> _documentManagementDocumentMigrationEventService;
+        private readonly IAppMonitoringEventService<DocumentManagementMigrationEvent> _documentManagementMigrationEventService;
+        private readonly IAppMonitoringEventService<DocumentManagementAutoDeletePackageRecipientLinkEvent> _documentManagementAutoDeletePackageRecipientLinkEventService;
 
         public AppMonitoringEventService(
-            IEventService<DocumentManagementCompanyDataMigrationEvent> documentManagementCompanyDataMigrationEventService,
-            IEventService<DocumentManagementDocumentMigrationEvent> documentManagementDocumentMigrationEventService,
-            IEventService<DocumentManagementMigrationEvent> documentManagementMigrationEventService,
-            IEventService<DocumentManagementAutoDeletePackageRecipientLinkEvent> documentManagementAutoDeletePackageRecipientLinkEventService)
+            IAppMonitoringEventService<DocumentManagementCompanyDataMigrationEvent> documentManagementCompanyDataMigrationEventService,
+            IAppMonitoringEventService<DocumentManagementDocumentMigrationEvent> documentManagementDocumentMigrationEventService,
+            IAppMonitoringEventService<DocumentManagementMigrationEvent> documentManagementMigrationEventService,
+            IAppMonitoringEventService<DocumentManagementAutoDeletePackageRecipientLinkEvent> documentManagementAutoDeletePackageRecipientLinkEventService)
         {
             _documentManagementCompanyDataMigrationEventService = documentManagementCompanyDataMigrationEventService;
             _documentManagementDocumentMigrationEventService = documentManagementDocumentMigrationEventService;

@@ -1,16 +1,11 @@
-﻿using EM.BusinessLogic.com.netsuite.webservices;
-using EM.BusinessLogic.Interfaces;
+﻿using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.TransactionAttribute;
-using EM.BusinessLogic.Transactions.Enums;
 using EM.DTO.TransactionAttribute.Enums;
 using EM.Entities.TransactionAttribute;
 using LinqKit;
-using NewRelic.Api.Agent;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace EM.Entities.Repositories
 {

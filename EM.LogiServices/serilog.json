@@ -22,9 +22,6 @@
       },
       {
         "Name": "FromLogContext"
-      },
-      {
-        "Name": "WithNewRelicLogsInContext"
       }
     ],
     "WriteTo": [
