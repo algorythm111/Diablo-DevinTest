@@ -6586,7 +6586,7 @@ namespace EM.Entities.Repositories
                 VestDate = loadVestDateForPnq ? context.BS__EMS_VESTING_SCHED_SEGMENTS.Where(a => a.VESTINGSCHEDULEID == x.VESTINGSCHEDULEID && a.DATEPERFORMANCEFACTORAPPLIED.HasValue && a.ASOFDATE == context.BS__EMS_VESTING_SCHED_SEGMENTS.Where(b => b.VESTINGSCHEDULEID == a.VESTINGSCHEDULEID).Max(b => b.ASOFDATE)).Max(a => a.VESTDATE) : null,
                 MobilityEnabled = x.MOBILITYENABLED,
                 MobilitySetting = x.MOBILITYSETTING,
-                MobilityTaxItemEntities = x.EMS_GRANT_MOBILITY_TAXATION.ToList()
+                MobilityTaxItemEntities = x.EMS_GRANT_MOBILITY_TAXATION
             }).Sort(sortColumn, sortDescending);
 
             Log.Debug("Executing StockOptions query...");
@@ -7700,7 +7700,7 @@ namespace EM.Entities.Repositories
                 ExpenseAllocation = x.POSTADOPTEXPALLOC,
                 MobilityEnabled = x.MOBILITYENABLED,
                 MobilitySetting = x.MOBILITYSETTING,
-                MobilityTaxItems = x.EMS_GRANT_MOBILITY_TAXATION.ToList()
+                MobilityTaxItems = x.EMS_GRANT_MOBILITY_TAXATION
             }).Sort(sortColumn, sortDescending);
 
             var awards = new List<T>();

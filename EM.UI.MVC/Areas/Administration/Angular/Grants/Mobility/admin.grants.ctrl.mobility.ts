@@ -62,7 +62,6 @@
         }
         
         public $onInit(): void {
-            console.log('GrantsMobilityController.$onInit');
             this.gridOptions.data = angular.isArray(this.grantService.grant.mobilityTaxItems)
                 ? this.grantService.grant.mobilityTaxItems
                 : [];
@@ -70,7 +69,7 @@
 
         public onAddNewTaxItemClick(): void {
             if (!this.validateDate(this.newTaxItem.fromDate,this.newTaxItem.toDate)) {
-                // TODO manually mark form control as invalid and set error message
+                // TODO how to do UI validation here...
                 this.validationService.setFormDirty(this.newTaxItemForm);
                 return;
             }
@@ -104,6 +103,7 @@
                 .filter(taxItem => this.selectedTaxItems
                     .every(selectedTaxItem => taxItem !== selectedTaxItem));
             this.selectedTaxItems = [];
+            this.grantService.grant.mobilityTaxItems = [...this.gridOptions.data];
         }
 
         /**
