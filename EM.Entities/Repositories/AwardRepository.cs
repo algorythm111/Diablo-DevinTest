@@ -5133,11 +5133,6 @@ namespace EM.Entities.Repositories
                 var stockOptionPlanIdChanged = entity.STOCKOPTIONPLANID != model.PlanId;
                 var awardDateChanged = entity.GRANTDATE != model.GrantDate.Date;
                 
-                // Mobility
-                entity.MOBILITYENABLED = model.MobilityEnabled ? "Y" : "N";
-                entity.MOBILITYSETTING = model.MobilitySetting;
-                MapAndPersistMobilityTaxItems(entity, model.MobilityTaxItems);
-                
                 entity.STOCKOPTIONPLANID = model.PlanId;
                 entity.OPTIONTYPECODE = awardTranslator.TranslateAwardType(model.AwardType, "BS__EMS_OPTION_GRANT");
                 entity.COMPANYID = companyId;
@@ -5281,6 +5276,11 @@ namespace EM.Entities.Repositories
                 result.RecordsChanged += context.SaveChanges();
                 result.CreatedIds.Add(entity.GRANTID.ToInt());
                 model.Id = result.CreatedIds.First();
+
+                // Mobility
+                entity.MOBILITYENABLED = model.MobilityEnabled ? "Y" : "N";
+                entity.MOBILITYSETTING = model.MobilitySetting;
+                MapAndPersistMobilityTaxItems(entity, model.MobilityTaxItems);
 
                 // update termination configs
                 var termConfigs = FilterTerminationConfigs(companyId, model.PlanProvisionOverride.TerminationOverrides);
@@ -6349,58 +6349,37 @@ namespace EM.Entities.Repositories
         private void MapAndPersistMobilityTaxItems(BS__EMS_OPTION_GRANT option,
             IList<MobilityTaxItem> modelsToPersist)
         {
-            // TODO - Verify and fix logic in this method
-
             // Modify existing
-            //var existingEntities = entities.Join(modelsToPersist, e => e.ID, m => m.Id,
-            //    (entity, model) => entity = MapMobilityTaxItemToEntity(model, entity));
-
-            //var modelsWithMatchingEntities = modelsToPersist.Where(m => m.Id.HasValue).ToList();
-
-            //var existingEntities = option.EMS_GRANT_MOBILITY_TAXATION
-            //    .Where(e => modelsWithMatchingEntities.Any(m => m.Id.Value == e.ID))
-            //    .ToList();
-
             modelsToPersist.Where(m => m.Id.HasValue)
                 .Join(option.EMS_GRANT_MOBILITY_TAXATION,
                       m => m.Id.Value,
                       e => e.ID,
                       (model, entity) => (model, entity))
                 .ToList()
-                .ForEach(t =>
+                .ForEach(t => MapMobilityTaxItemToEntity(t.model, t.entity));
+
+            // Delete entities not in modelsToPersist
+            // TODO Not working
+            option.EMS_GRANT_MOBILITY_TAXATION
+                .Where(e => modelsToPersist.Where(m => m.Id.HasValue).All(m => m.Id.Value != e.ID))
+                .ToList()
+                .ForEach(entity =>
                 {
-                    // TODO - Verify this triggers change detection for this related entity when
-                    //        the main option entity is saved
-                    MapMobilityTaxItemToEntity(t.model, t.entity);
+                    option.EMS_GRANT_MOBILITY_TAXATION.Remove(entity);
+                    context.EMS_GRANT_MOBILITY_TAXATION.Remove(entity);
                 });
 
             // Create new entities
-            var newEntities = modelsToPersist.Where(m => !m.Id.HasValue)
-                .Select(m => MapMobilityTaxItemToEntity(m));
-
-            foreach (var entity in newEntities)
-            {
-                var entry = context.Entry(entity);
-                entry.State = EntityState.Added;
-            }
-
-            option.EMS_GRANT_MOBILITY_TAXATION.AddRange(newEntities);
-
-            // Delete entities not in modelsToPersist
-            var entitiesToRemove = option.EMS_GRANT_MOBILITY_TAXATION
-                .Where(e => modelsToPersist.All(m => m.Id != e.ID))
-                .ToList();
-            
-            entitiesToRemove.ForEach(e =>
-            {
-                // TODO Verify this triggers entity state change to proper status;
-                // TODO or context.Entry(e).State = EntityState.Deleted; 
-                var removeResult = option.EMS_GRANT_MOBILITY_TAXATION.Remove(e);
-                if (removeResult)
+            // TODO Not working
+            modelsToPersist.Where(m => !m.Id.HasValue)
+                .ToList()
+                .ForEach(model =>
                 {
-                    Console.WriteLine();
-                }
-            });
+                    var entity = context.EMS_GRANT_MOBILITY_TAXATION.Create();
+                    option.EMS_GRANT_MOBILITY_TAXATION.Add(entity);
+                    context.EMS_GRANT_MOBILITY_TAXATION.Add(entity);
+                    MapMobilityTaxItemToEntity(model, entity);
+                });
         }
 
         private EMS_GRANT_MOBILITY_TAXATION MapMobilityTaxItemToEntity(MobilityTaxItem item, EMS_GRANT_MOBILITY_TAXATION entity = null)
@@ -6427,20 +6406,6 @@ namespace EM.Entities.Repositories
         [Trace]
         private IList<MobilityTaxItem> MapMobilityTaxItems(IEnumerable<EMS_GRANT_MOBILITY_TAXATION> entities)
         {
-            // return entities.Any()
-            //     ? entities.Select(e => new MobilityTaxItem
-            //         {
-            //             CalculatedMobility = e.CALCULATEDMOBILITY,
-            //             FromDate = e.FROMDATE,
-            //             GrantId = e.GRANTID?.ToInt(),
-            //             Id = e.ID,
-            //             ManualMobility = e.MANUALMOBILITY,
-            //             RsAwardId = e.RSAWARDID?.ToInt(),
-            //             TaxGroupLookupId = e.TAXGROUPLOOKUPID.ToInt(),
-            //             ToDate = e.TODATE
-            //         })
-            //         .ToList()
-            //     : new List<MobilityTaxItem>();
             return entities.Select(e => new MobilityTaxItem
                     {
                         CalculatedMobility = e.CALCULATEDMOBILITY,
@@ -6472,8 +6437,7 @@ namespace EM.Entities.Repositories
             Log.Debug("Building StockOptions query...");
 
             var entities = context.BS__EMS_OPTION_GRANTS
-                .AsNoTracking()
-                .Include($"{nameof(EMS_GRANT_MOBILITY_TAXATION)}.{nameof(EMS_GRANT_MOBILITY_TAXATION.TaxGroupLookup)}")
+                .Include(o => o.EMS_GRANT_MOBILITY_TAXATION.Select(t => t.TaxGroupLookup))
                 .AsExpandable().Where(predicate).Select(x => new
             {
                 Id = x.GRANTID,
@@ -7557,8 +7521,7 @@ namespace EM.Entities.Repositories
             var isMulticurrencyEnabled = _featureRepository.IsMulticurrencyEnabled(companyId);
 
             var entities = context.EMS_RS_AWARDS
-                .AsNoTracking()
-                .Include($"{nameof(EMS_GRANT_MOBILITY_TAXATION)}.{nameof(EMS_GRANT_MOBILITY_TAXATION.TaxGroupLookup)}")
+                .Include(e => e.EMS_GRANT_MOBILITY_TAXATION.Select(t => t.TaxGroupLookup))
                 .AsExpandable().Where(predicate).Select(x => new
             {
                 Id = x.RSAWARDID,
