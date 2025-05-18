@@ -69,6 +69,11 @@
         }
 
         public onAddNewTaxItemClick(): void {
+            if (!this.validateDate(this.newTaxItem.fromDate,this.newTaxItem.toDate)) {
+                // TODO manually mark form control as invalid and set error message
+                this.validationService.setFormDirty(this.newTaxItemForm);
+                return;
+            }
             if (this.newTaxItemForm.$invalid) {
                 this.validationService.setFormDirty(this.newTaxItemForm);
                 return;
@@ -260,7 +265,6 @@
         }
 
         private onRowSelectionChanged(): void {
-            console.log('GrantsMobilityController.onRowSelectionChanged');
             this.selectedTaxItems = [...this.gridApi.selection.getSelectedRows()];
         }
 
@@ -273,6 +277,24 @@
                     && m.grantId === row.grantId 
                     && m.rsAwardId == row.rsAwardId);
             taxItem.calculatedMobility = this.calculateMobilityPercentage();
+        }
+
+        private validateDate(newFromDate: Date, newToDate: Date): boolean {
+            if (moment(newFromDate).isSameOrAfter(newToDate) || moment(newToDate).isSameOrBefore(newFromDate)) {
+                return false;
+            }
+
+            for (let index = 0; index < this.gridOptions.data.length; index++) {
+                const currentItem = (this.gridOptions.data as MobilityTaxItem [])[index];
+                if (moment(newFromDate).isBetween(currentItem.fromDate, currentItem.toDate)) {
+                    return false;
+                }
+                if (moment(newFromDate).isSameOrAfter(currentItem.fromDate) && moment(newFromDate).isSameOrBefore(currentItem.toDate)) {
+                    return false;
+                }
+            }
+
+            return true;
         }
     }
     
