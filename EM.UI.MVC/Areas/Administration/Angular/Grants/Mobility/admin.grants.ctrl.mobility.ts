@@ -97,7 +97,7 @@
         public onDeleteSelectedItemsClick(): void {
             this.gridOptions.data = (this.gridOptions.data as MobilityTaxItem[])
                 .filter(taxItem => this.selectedTaxItems
-                    .some(selectedTaxItem => taxItem !== selectedTaxItem));
+                    .every(selectedTaxItem => taxItem !== selectedTaxItem));
             this.selectedTaxItems = [];
         }
 
@@ -268,7 +268,10 @@
             console.log('GrantsMobilityController.saveInlineEditChanges', oldValue, newValue, row, columnDef);
 
             let taxItem = this.grantService.grant.mobilityTaxItems
-                .find((m: MobilityTaxItem) => m.grantId === row.grantId && m.rsAwardId == row.rsAwardId);
+                .find((m: MobilityTaxItem) => m.id === row.id 
+                    && m.manualMobility === row.manualMobility 
+                    && m.grantId === row.grantId 
+                    && m.rsAwardId == row.rsAwardId);
             taxItem.calculatedMobility = this.calculateMobilityPercentage();
         }
     }
