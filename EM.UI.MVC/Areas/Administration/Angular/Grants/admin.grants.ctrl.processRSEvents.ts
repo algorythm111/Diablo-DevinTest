@@ -64,7 +64,7 @@
             'rsareVestWDef': "rsareVestWDef",
             'rsureDate': "RSUREDate",
             'rsureVestWRel': "RSUREVestWRel",
-            'rsureVestWDef': "rsureVestWDef",
+            'rsureVestWDef': "RSUREVestWDef",
             'deuVestNotRel': "DEUVestNotRel",
             'vR83b': "VR83b"
         }
