@@ -285,12 +285,17 @@
          * @param oldValue The old value of the cell that was edited.
          */
         private saveInlineEditChanges(row: uic.UiGridRow & MobilityTaxItem, columnDef: uic.UiGridColumnDef, newValue: any, oldValue: any): void {
-            let taxItem = this.grantService.grant.mobilityTaxItems
-                .find((m: MobilityTaxItem) => m.id === row.id 
-                    && m.manualMobility === row.manualMobility 
-                    && m.grantId === row.grantId 
-                    && m.rsAwardId == row.rsAwardId);
+            if (newValue === oldValue) { return; }
+
+            const taxItem = this.grantService.grant.mobilityTaxItems.find(mti => mti === row);
             taxItem.calculatedMobility = this.calculateMobilityPercentage();
+
+            if (columnDef.field === nameof<MobilityTaxItem>("fromDate") || columnDef.field === nameof<MobilityTaxItem>("toDate")) {
+                // TODO figure out validation of all dates on edit; how to highlight the problem; how to revert
+                if (!this.validateDate(taxItem.fromDate, taxItem.toDate)) {
+                    (taxItem[columnDef.field] as Date) = new Date(oldValue);
+                }
+            }
         }
 
         private validateDate(newFromDate: Date, newToDate: Date): boolean {
@@ -300,9 +305,6 @@
 
             for (let index = 0; index < this.gridOptions.data.length; index++) {
                 const currentItem = (this.gridOptions.data as MobilityTaxItem [])[index];
-                if (moment(newFromDate).isBetween(currentItem.fromDate, currentItem.toDate)) {
-                    return false;
-                }
                 if (moment(newFromDate).isSameOrAfter(currentItem.fromDate) && moment(newFromDate).isSameOrBefore(currentItem.toDate)) {
                     return false;
                 }
