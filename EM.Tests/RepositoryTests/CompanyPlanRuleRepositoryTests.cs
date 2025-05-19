@@ -1,5 +1,7 @@
 ﻿using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
+using EM.BusinessLogic.Plans;
+using EM.BusinessLogic.Plans.Enums;
 using EM.DTO.Companies;
 using EM.Entities;
 using EM.Entities.Awards;
@@ -449,6 +451,51 @@ namespace EM.Tests.RepositoryTests
                 .Should()
                 .BeGreaterThan(0);
         }
+
+        [Fact]
+        public async Task SaveShareSettings_Test()
+        {
+            //Mock
+            _dbContextMock.WithMockData(x => x.EMS_PLAN_RETIREMENT_ELIGIBLE_SETTINGS, new EMS_PLAN_RETIREMENT_ELIGIBLE_SETTINGS
+            {
+                PLANID = 1,
+                ELIGIBLESHARESSETTING = "O",
+                PRORATIONTYPE = "",
+                CONSTANTRATIOOF = 1,
+                DENOMINATORENDDATE = "",
+                DENOMINATORENDDATETYPE = "",
+                DENOMINATORROUNDING = "",
+                DENOMINATORSTARTDATE = "",
+                DENOMINATORSTARTDATETYPE = "",
+                NUMERATORENDDATE = "",
+                NUMERATORROUNDING = "",
+                NUMERATORSTARTDATE = "",
+                NUMERATORSTARTDATETYPE = "",
+                LASTMODDATETIME = DateTime.Now,
+                LASTMODUSERID = USER_ID,
+                BS__EMS_STOCK_OPTION_PLAN = new Entities.Plans.BS__EMS_STOCK_OPTION_PLAN
+                {
+                    BS__EMS_SECURITIES = new Entities.Securities.BS__EMS_SECURITIES
+                    {
+                        COMPANYID = COMPANY_ID,
+                    }
+                }
+            });
+
+            //Act
+            var sut = CreateSubjectUnderTest(_dbContextMock);
+            var saveShareSettingResult = await sut.SaveShareSettings(new PlanRetirementEligibilitySetting
+            {
+                PlanId = 1,
+                TranchesProRate = TranchesProRate.OnlyNextVestingDate,
+                ProrationType = null
+            }, COMPANY_ID, USER_ID);
+
+            //Assert
+            saveShareSettingResult.Successful.Should().BeTrue();
+            saveShareSettingResult.Errors.Count.Should().Be(0);
+        }
+
         private static CompanyPlanRuleRepository CreateSubjectUnderTest(IOracleContext oracleContext = null)
         {
             return new CompanyPlanRuleRepository(oracleContext);

@@ -95,10 +95,38 @@
         // RE Share Settings
         planRetirementEligibilitySetting: IPLanRetirementEligibilitySetting;
         planRetirementEligibilitySettingCopy: IPLanRetirementEligibilitySetting;
-        settingChanged: boolean;
         eligibleShares = Object.keys(TranchesProRate)
             .filter(key => key)
             .map(key => ({ name: key, id: TranchesProRate[key] }));
+
+        prorationSettings: ProrationSettings = {
+            creditForPartialMonths: null,
+            denominator: {
+                endDate: null,
+                endDateType: null,
+                rounding: null,
+                startDate: null,
+                startDateType: null
+            },
+            includeEndDateInProrationPeriod: null,
+            numerator:  {
+                endDateType: null,
+                rounding: null,
+                startDate: null,
+                startDateType: null
+            },
+            ratio: null,
+            roundingBase: null,
+            roundingRule: null,
+            terminationDatePlusMonthsFlag: null,
+            tranchesToProrate: null,
+            usePerformancePeriodFlag: null,
+            vestingOnProratedShares: null,
+            constantProrationOf: null,
+            creditForMonthOfServiceDay: null,
+            monthsConstant: null,
+            terminationDatePlusMonths: null
+        };
 
         get showPIU() {
             return this.$localStorage.userProfileLocal.showPIU;
@@ -812,12 +840,27 @@
                     this.planRulesCopy = JSON.parse(JSON.stringify(finalRules));
                     this.planRetirementEligibilitySetting = result.retirementEligibilitySetting;
                     this.planRetirementEligibilitySettingCopy = JSON.parse(JSON.stringify(result.retirementEligibilitySetting));
+                    this.mapRESettingToProrationSetting();
                 });
             });
 
             return promise;
         }
 
+        private readonly mapRESettingToProrationSetting = () => {
+            this.prorationSettings.constantProrationOf = this.planRetirementEligibilitySettingCopy.constantRatioOf ?? null;
+            this.prorationSettings.ratio = this.planRetirementEligibilitySettingCopy.prorationType ?? null;
+            this.prorationSettings.tranchesToProrate = this.planRetirementEligibilitySetting.tranchesProRateType ?? null;
+            this.prorationSettings.numerator.rounding = this.planRetirementEligibilitySetting.numeratorRounding ?? null;
+            this.prorationSettings.numerator.startDate = this.planRetirementEligibilitySetting.numeratorStartDate ?? null;
+            this.prorationSettings.numerator.startDateType = this.planRetirementEligibilitySetting.numeratorStartDateType ?? null;
+            this.prorationSettings.numerator.endDateType = this.planRetirementEligibilitySetting.numeratorEndDate ?? null;
+            this.prorationSettings.denominator.rounding = this.planRetirementEligibilitySetting.denominatorRounding ?? null;
+            this.prorationSettings.denominator.startDate = this.planRetirementEligibilitySetting.denominatorStartDate ?? null;
+            this.prorationSettings.denominator.startDateType = this.planRetirementEligibilitySetting.denominatorStartDateType ?? null;
+            this.prorationSettings.denominator.endDate = this.planRetirementEligibilitySetting.denominatorEndDate ?? null;
+            this.prorationSettings.denominator.endDateType = this.planRetirementEligibilitySetting.denominatorEndDateType ?? null;
+        }
 
         private initializePlanExercisePackages() {
             const promise = this.getPlanExercisePackageList();

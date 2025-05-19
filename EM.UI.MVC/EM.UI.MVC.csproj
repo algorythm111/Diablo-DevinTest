@@ -472,7 +472,6 @@
     <Content Include="Areas\Settings\Angular\BulkAccountingUpdate\ServicePeriodOverrides\settings.bulkaccounting.serviceperiodoverride.tmpl.list.html" />
     <Content Include="Areas\Settings\Angular\BulkAccountingUpdate\ServicePeriodOverrides\settings.bulkaccounting.tmpl.serviceperiodoverridePopup.html" />
     <Content Include="Areas\Settings\Angular\Utilities\CustomImport\NewLayout\settings.util.customimport.newlayout.tmpl.html" />
-    <Content Include="Areas\Settings\Angular\Utilities\Termination\settings.util.term.proration.modal.tmpl.html" />
     <Content Include="Areas\Settings\Angular\Utilities\TransactionAttribute\settings.util.transactionattribute.tmpl.detail.html" />
     <Content Include="Areas\Settings\Angular\Utilities\TransactionAttribute\settings.util.transactionattribute.tmpl.list.html" />
     <Content Include="Content\assets\nextgen\favicon.ico" />
@@ -506,6 +505,7 @@
     <Content Include="Content\Styles\tda.min.css">
       <DependentUpon>tda.css</DependentUpon>
     </Content>
+    <Content Include="Scripts\Angular\modules\uicomponents\prorationModal.html" />
     <Content Include="Scripts\Angular\modules\util\util.filter.customMulticurrency.js" />
     <Content Include="Views\Shared\_RemoteFonts.cshtml" />
     <Content Include="serilog.production.json" />
@@ -654,7 +654,6 @@
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\RetirementEligibility\settings.util.retirementeligibility.svc.Gateway.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\RetirementEligibility\settings.util.retirementeligibility.ctrl.ruleList.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\Termination\index.d.ts" />
-    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\Termination\settings.util.term.proration.modal.ctrl.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\Termination\settings.util.term.detail.ctrl.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\Termination\settings.util.term.svc.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\Termination\settings.util.term.list.ctrl.ts" />
@@ -1109,6 +1108,7 @@
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\listpage.filet.booltochar.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\listpage.types.d.ts" />
     <Content Include="Scripts\Angular\modules\uicomponents\datePickerInlineEdit.tmpl.html" />
+    <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\prorationModal.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\treeView.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\participantAttributeData.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\participantAttributePopup.ts" />

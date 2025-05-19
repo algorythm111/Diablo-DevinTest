@@ -23,6 +23,20 @@
                         </select>
                     </div>
                 </div>
+
+                <div class="row form-group">
+                    <div class="col-sm-4">
+                        <h6 class="form-label" for="fileType">LookupFile Type</h6>
+                    </div>
+                    <div class="col-sm-8">
+                        <select class="form-control input-sm selected-fily-type" name="fileType" id="fileType"
+                                ng-model="ctrl.selectedSubCategoryFileType" ng-disabled="!ctrl.selectedFileType"
+                                ng-change="ctrl.categoryFileTypeChange()"
+                                ng-options="item.fileName for item in ctrl.subCategoryFileTypes">
+                        </select>
+                    </div>
+                </div>
+
                 <div class="row form-group">
                     <div class="col-sm-4">
                         <h6 class="form-label">Action</h6>

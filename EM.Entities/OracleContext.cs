@@ -991,6 +991,7 @@ namespace EM.Entities
 
         #region Custom Imports
         public DbSet<EMS_CIMP_FILE_TYPE> EMS_CIMP_FILE_TYPES { get; set; }
+        public DbSet<EMS_CIMP_FILE_TYPE_CATEGORY> EMS_CIMP_FILE_TYPE_CATEGORIES { get; set; }
         public DbSet<EMS_CIMP_FILE_TYPE_CONFIG> EMS_CIMP_FILE_TYPE_CONFIGS { get; set; }
         public DbSet<EMS_CIMP_COLUMN> EMS_CIMP_COLUMNS { get; set; }
         public DbSet<EMS_CIMP_COLUMN_FEATURE_RELATION> EMS_CIMP_COLUMN_FEATURE_RELATIONS { get; set; }
