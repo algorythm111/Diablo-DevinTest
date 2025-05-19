@@ -110,8 +110,7 @@ namespace EM.Entities.Repositories.Validation
             var eventResult = context.EMS_RS_TAXABLE_EVENTS.Any(a =>
                 a.EMS_RS_AWARD.EQUITYHOLDERID == equityHolder.Id &&
                 a.EVENTSCHEDULEDDATE > equityHolder.EquityHolderCompanyInfo.TerminationDate &&
-                a.EMS_RS_AWARD.EMS_RS_AWARD_TERM_ACTION.Any(b =>
-                    b.TERMINATIONTYPELOOKUPID == equityHolder.EquityHolderCompanyInfo.TerminationTypeId.Value && b.TERMINATIONACTION != "V"));
+                a.EMS_RS_AWARD.EMS_RS_AWARD_TERM_ACTION.Any(b => b.TERMINATIONACTION != "V"));
 
             if (eventResult) return false;
 
