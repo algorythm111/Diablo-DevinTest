@@ -999,118 +999,138 @@
                     </uib-accordion-heading>
                     <div class="card-body">
 
-                        <div class="row" ng-repeat="apDefault in ctrl.grantService.grant.awardProcessingDefaults track by $index">
+                      <div class="row" ng-repeat="apDefault in ctrl.grantService.grant.awardProcessingDefaults track by $index">
 
-                            <div ng-if="ctrl.initTaxEventData(apDefault)">
-                                <!-- TAX EVENT -->
-                                <div class="col-sm-3">
-                                    <div class="form form-group">
-                                        <label class="control-label" for="taxEvent{{$index}}">TAX EVENT</label>
-                                        <input name="taxEvent{{$index}}" id="taxEvent{{$index}}" class="form-control input-sm" ng-model="apDefault.taxEvent" readonly />
-                                    </div>
-                                </div>
-
-                                <!-- ELECTION -->
-                                <div class="col-sm-3">
-                                    <div class="form form-group">
-                                        <label class="control-label" for="election{{$index}}">ELECTION</label>
-                                        <select name="election{{$index}}" id="election{{$index}}" class="form-control input-sm" ng-change="ctrl.updateTaxPaymentAndElection($index)"
-                                                ng-options="item for item in apDefault.awardProcessingDefaults.electionMethods" ng-model="apDefault.electionMethod" ng-disabled="apDefault.awardProcessingDefaults.electionMethods.length === 0"></select>
-                                    </div>
-                                </div>
-
-                                <!-- TAX PAYMENT METHOD -->
-                                <div class="col-sm-3">
-                                    <div class="form form-group">
-                                        <label class="control-label" for="paymentMethod{{$index}}">TAX PAYMENT METHOD</label>
-                                        <select name="paymentMethod{{$index}}" id="paymentMethod{{$index}}" class="form-control input-sm"
-                                                ng-options="item for item in apDefault.awardProcessingDefaults.taxPaymentMethods" ng-model="apDefault.taxPaymentMethod"></select>
-                                    </div>
-                                </div>
-
-                                <!-- SHARE ELECTIONS -->
-                                <div class="col-sm-3">
-                                    <div class="form form-group">
-                                        <label class="control-label" for="shareElection{{$index}}">SHARE ELECTIONS</label>
-                                        <select name="shareElection{{$index}}" id="shareElection{{$index}}" class="form-control input-sm"
-                                                ng-options="item for item in apDefault.awardProcessingDefaults.shareElections" ng-model="apDefault.shareElection"></select>
-                                    </div>
-                                </div>
-
+                        <div ng-if="ctrl.initTaxEventData(apDefault)">
+                          <!-- TAX EVENT -->
+                          <div class="col-sm-3">
+                            <div class="form form-group">
+                              <label class="control-label" for="taxEvent{{$index}}">TAX EVENT</label>
+                              <input name="taxEvent{{$index}}" id="taxEvent{{$index}}" class="form-control input-sm" ng-model="apDefault.taxEvent" readonly />
                             </div>
+                          </div>
+
+                          <!-- ELECTION -->
+                          <div class="col-sm-3">
+                            <div class="form form-group">
+                              <label class="control-label" for="election{{$index}}">ELECTION</label>
+                              <select name="election{{$index}}" id="election{{$index}}" class="form-control input-sm" ng-change="ctrl.updateTaxPaymentAndElection($index)"
+                                      ng-options="item for item in apDefault.awardProcessingDefaults.electionMethods" ng-model="apDefault.electionMethod" ng-disabled="apDefault.awardProcessingDefaults.electionMethods.length === 0"></select>
+                            </div>
+                          </div>
+
+                          <!-- TAX PAYMENT METHOD -->
+                          <div class="col-sm-3">
+                            <div class="form form-group">
+                              <label class="control-label" for="paymentMethod{{$index}}">TAX PAYMENT METHOD</label>
+                              <select name="paymentMethod{{$index}}" id="paymentMethod{{$index}}" class="form-control input-sm"
+                                      ng-options="item for item in apDefault.awardProcessingDefaults.taxPaymentMethods" ng-model="apDefault.taxPaymentMethod"></select>
+                            </div>
+                          </div>
+
+                          <!-- SHARE ELECTIONS -->
+                          <div class="col-sm-3">
+                            <div class="form form-group">
+                              <label class="control-label" for="shareElection{{$index}}">SHARE ELECTIONS</label>
+                              <select name="shareElection{{$index}}" id="shareElection{{$index}}" class="form-control input-sm"
+                                      ng-options="item for item in apDefault.awardProcessingDefaults.shareElections" ng-model="apDefault.shareElection"></select>
+                            </div>
+                          </div>
 
                         </div>
 
-                        <hr ng-if="ctrl.grantService.grant.awardProcessingDefaults.length > 0" />
+                      </div>
 
-                        <div class="row">
+                      <hr ng-if="ctrl.grantService.grant.awardProcessingDefaults.length > 0" />
 
-                            <!-- Release Date after Deferral -->
-                            <div class="col-sm-3">
-                                <div class="form form-group">
-                                    <label class="control-label" for="releaseDateAfterDefer">RELEASE DATE AFTER DEFERRAL</label>
-                                    <date-picker-input input-name="releaseDateAfterDefer" input-id="releaseDateAfterDefer" date-model="ctrl.grantService.grant.releaseDateAfterDeferral"
-                                                       is-disabled="ctrl.grantService.grant.awardType === 'RSA' || ctrl.grantService.grant.awardType === 'RSP' || ctrl.grantService.grant.awardType === 'CRSU' || ctrl.grantService.grant.awardType === 'PSSB' ||
+                      <div class="row">
+
+                        <!-- Release Date after Deferral -->
+                        <div class="col-sm-3">
+                          <div class="form form-group">
+                            <label class="control-label" for="releaseDateAfterDefer">RELEASE DATE AFTER DEFERRAL</label>
+                            <date-picker-input input-name="releaseDateAfterDefer" input-id="releaseDateAfterDefer" date-model="ctrl.grantService.grant.releaseDateAfterDeferral"
+                                               is-disabled="ctrl.grantService.grant.awardType === 'RSA' || ctrl.grantService.grant.awardType === 'RSP' || ctrl.grantService.grant.awardType === 'CRSU' || ctrl.grantService.grant.awardType === 'PSSB' ||
                                      ctrl.grantService.grant.awardType === 'PSSM' || ctrl.grantService.grant.awardType === 'CPSUB' || ctrl.grantService.grant.awardType === 'CPSUM' || ctrl.grantService.grant.awardType === 'PIU'"></date-picker-input>
-                                </div>
-                            </div>
+                          </div>
+                        </div>
 
-                            <!-- Release at Termination -->
-                            <div class="col-sm-3">
-                                <div class="form form-group">
-                                    <label class="control-label" for="releaseAtTerm">RELEASE AT TERMINATION</label>
-                                    <select name="releaseAtTerm" ng-model="ctrl.grantService.grant.releaseAtTermination" class="form-control input-sm" element-modifier="inputValModifier" id="releaseAtTerm"
-                                            ng-options="item.value as item.label for item in ctrl.YNValues"
-                                            ng-disabled="ctrl.grantService.grant.awardType === 'RSA' || ctrl.grantService.grant.awardType === 'RSP' || ctrl.grantService.grant.awardType === 'CRSU' || ctrl.grantService.grant.awardType === 'PSSB' ||
+                        <!-- Release at Termination -->
+                        <div class="col-sm-3">
+                          <div class="form form-group">
+                            <label class="control-label" for="releaseAtTerm">RELEASE AT TERMINATION</label>
+                            <select name="releaseAtTerm" ng-model="ctrl.grantService.grant.releaseAtTermination" class="form-control input-sm" element-modifier="inputValModifier" id="releaseAtTerm"
+                                    ng-options="item.value as item.label for item in ctrl.YNValues"
+                                    ng-disabled="ctrl.grantService.grant.awardType === 'RSA' || ctrl.grantService.grant.awardType === 'RSP' || ctrl.grantService.grant.awardType === 'CRSU' || ctrl.grantService.grant.awardType === 'PSSB' ||
                                      ctrl.grantService.grant.awardType === 'PSSM' || ctrl.grantService.grant.awardType === 'CPSUB' || ctrl.grantService.grant.awardType === 'CPSUM' || ctrl.grantService.grant.awardType === 'PIU'"></select>
-                                </div>
-                            </div>
+                          </div>
+                        </div>
 
-                            <!-- Opted 83(b) Election -->
-                            <div class="col-sm-3">
-                                <div class="form form-group">
-                                    <label class="control-label" for="opted83b">OPTED 83B ELECTION</label>
-                                    <select name="opted83b" ng-model="ctrl.grantService.grant.opted83bElection" class="form-control input-sm" element-modifier="inputValModifier" id="opted83b"
-                                            ng-options="item.value as item.label for item in ctrl.YNValues"
-                                            ng-disabled="ctrl.grantService.grant.awardType === 'RSU' || ctrl.grantService.grant.awardType === 'CRSU' || ctrl.grantService.grant.awardType === 'PSUB' || ctrl.grantService.grant.awardType === 'PSUM' ||
+                        <!-- Opted 83(b) Election -->
+                        <div class="col-sm-3">
+                          <div class="form form-group">
+                            <label class="control-label" for="opted83b">OPTED 83B ELECTION</label>
+                            <select name="opted83b" ng-model="ctrl.grantService.grant.opted83bElection" class="form-control input-sm" element-modifier="inputValModifier" id="opted83b"
+                                    ng-options="item.value as item.label for item in ctrl.YNValues"
+                                    ng-disabled="ctrl.grantService.grant.awardType === 'RSU' || ctrl.grantService.grant.awardType === 'CRSU' || ctrl.grantService.grant.awardType === 'PSUB' || ctrl.grantService.grant.awardType === 'PSUM' ||
                                                 ctrl.grantService.grant.grant.awardType === 'CPSUB' || ctrl.grantService.grant.awardType === 'CPSUM'">
-                                        <option value="Yes">Yes</option>
-                                        <option value="No">No</option>
-                                    </select>
-                                </div>
-                            </div>
-
-                            <!-- 83(b) Filling Date -->
-                            <div class="col-sm-3">
-                                <div class="form form-group">
-                                    <label class="control-label" for="filingDate83b">83B FILING DATE</label>
-                                    <date-picker-input input-name="filingDate83b" input-id="filingDate83b" date-model="ctrl.grantService.grant.filingDate83b" is-readonly="!ctrl.grantService.grant.opted83bElection"></date-picker-input>
-                                </div>
-                            </div>
+                              <option value="Yes">Yes</option>
+                              <option value="No">No</option>
+                            </select>
+                          </div>
                         </div>
 
-
-                        <hr ng-if="ctrl.grantService.showTaxGroups()" />
-
-                        <div class="row" ng-if="ctrl.grantService.showTaxGroups()">
-
-                            <!-- Tax Group -->
-                            <div class="col-sm-3">
-                                <div class="form form-group">
-                                    <label class="control-label" for="taxGroup">TAX GROUP</label>
-                                    <input type="text" class="form-control input-sm" name="taxGroup" element-modifier="inputValModifier" ng-change="ctrl.ctSvc.register('taxGroup')"
-                                           placeholder="Start typing..." autocomplete="one-time-code"
-                                           uib-typeahead="taxGroup.value as (taxGroup.value | sanitizeString) for taxGroup in ctrl.grantService.getTaxGroups($viewValue)"
-                                           typeahead-min-length="0"
-                                           typeahead-select-on-exact="true"
-                                           typeahead-wait-ms="250"
-                                           maxlength="100"
-                                           ng-disabled="ctrl.particiantInfoDisabled || ctrl.grantService.isComponentMasked('f_TAX GROUP')"
-                                           ng-class="{'blur-field': ctrl.grantService.isComponentMasked('f_TAX GROUP')}"
-                                           ng-model="ctrl.grantService.grant.taxGroup" id="taxGroup" />
-                                </div>
-                            </div>
+                        <!-- 83(b) Filling Date -->
+                        <div class="col-sm-3">
+                          <div class="form form-group">
+                            <label class="control-label" for="filingDate83b">83B FILING DATE</label>
+                            <date-picker-input input-name="filingDate83b" input-id="filingDate83b" date-model="ctrl.grantService.grant.filingDate83b" is-readonly="!ctrl.grantService.grant.opted83bElection"></date-picker-input>
+                          </div>
                         </div>
+                      </div>
+
+
+                      <hr ng-if="ctrl.grantService.showTaxGroups()" />
+
+                      <div class="row" ng-if="ctrl.grantService.showTaxGroups()">
+
+                        <!-- Tax Group -->
+                        <div class="col-sm-3">
+                          <div class="form form-group">
+                            <label class="control-label" for="taxGroup">TAX GROUP</label>
+                            <input type="text" class="form-control input-sm" name="taxGroup" element-modifier="inputValModifier" ng-change="ctrl.ctSvc.register('taxGroup')"
+                                   placeholder="Start typing..." autocomplete="one-time-code"
+                                   uib-typeahead="taxGroup.value as (taxGroup.value | sanitizeString) for taxGroup in ctrl.grantService.getTaxGroups($viewValue)"
+                                   typeahead-min-length="0"
+                                   typeahead-select-on-exact="true"
+                                   typeahead-wait-ms="250"
+                                   maxlength="100"
+                                   ng-disabled="ctrl.particiantInfoDisabled || ctrl.grantService.isComponentMasked('f_TAX GROUP')"
+                                   ng-class="{'blur-field': ctrl.grantService.isComponentMasked('f_TAX GROUP')}"
+                                   ng-model="ctrl.grantService.grant.taxGroup" id="taxGroup"
+                                   ng-required="ctrl.grantService.grant.mobilityEnabled" />
+                          </div>
+                        </div>
+
+                        <div class="col-sm-3">
+                          <div class="form-group">
+                            <label class="control-label" for="taxGroupAsOfDate">AS OF</label>
+                            <date-picker-input date-model="ctrl.grantService.grant.taxGroupAsOfDate"
+                                               input-id="taxGroupAsOfDate" input-name="taxGroupAsOfDate">
+                            </date-picker-input>
+                          </div>
+                        </div>
+
+                        <div class="col-sm-3">
+                          <div class="form-group">
+                            <label>&nbsp;</label>
+                            <div class="checkbox checkbox-primary">
+                              <input type="checkbox" id="mobilityEnabled" ng-model="ctrl.grantService.grant.mobilityEnabled">
+                              <label class="control-label" for="mobilityEnabled">MOBILITY</label>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
 
                     </div>
                 </uib-accordion-group>
