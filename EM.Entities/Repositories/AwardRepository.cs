@@ -5112,7 +5112,6 @@ namespace EM.Entities.Repositories
 
                     entity = context.BS__EMS_OPTION_GRANTS
                         .Include(x => x.EMS_OPTION_TERM_PROVISION)
-                        .Include(x => x.EMS_GRANT_MOBILITY_TAXATION)
                         .FirstOrDefault(x => x.GRANTID == model.Id && x.COMPANYID == companyId);
 
                     if (entity == null)
