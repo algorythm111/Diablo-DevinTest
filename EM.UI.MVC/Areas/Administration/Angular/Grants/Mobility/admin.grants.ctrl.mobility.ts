@@ -81,9 +81,9 @@
             const newTaxItem: MobilityTaxItem = {
                 calculatedMobility: this.calculateMobilityPercentage(),
                 fromDate: this.newTaxItemForm.fromDate.$modelValue,
-                grantId: +this.grantService.grantId,
+                grantId: this.grantService.isAward ? null : this.grantService.grant.id,
                 manualMobility: this.newTaxItemForm.manualMobilityPercentage.$modelValue,
-                rsAwardId: null, // TODO
+                rsAwardId: this.grantService.isAward ? this.grantService.grant.id : null,
                 taxGroupLookupId: this.newTaxItemForm.taxGroup.$modelValue.id,
                 taxGroupName: this.newTaxItemForm.taxGroup.$modelValue.value,
                 toDate: this.newTaxItemForm.toDate.$modelValue
@@ -111,8 +111,9 @@
          * @param taxItem The tax item to calculate the mobility tax rate for.
          * @returns The calculated mobility tax rate.
          */
-        private calculateMobilityPercentage(_taxItem?: MobilityTaxItem): number {
+        private calculateMobilityPercentage(taxItem?: MobilityTaxItem): number {
             // TODO This method was intended to re/calculate the mobility percentage each time there's an inline-edit, add, etc.
+            if (taxItem?.manualMobility === 0) { return 100; }
             const max = 99.99 * Math.random();
             const min = 0.99;
             return Math.random() * (max - min) + min;
@@ -251,10 +252,15 @@
             this.gridApi.core.refresh(true);
         }
 
-        private onGridRowsRendered(): void {
-            console.log('GrantsMobilityController.onGridRowsRendered');
-        }
+        /**
+         * Handles the uiGrid rows rendered event.
+         */
+        private onGridRowsRendered(): void { }
 
+        /**
+         * Handles the uiGrid register grid API event. Used to add our own event handlers.
+         * @param api The wrapped uiGrid's gridApi instance.
+         */
         private onRegisterGridApi(api: uic.UiGridApi): void {
             this.gridApi = api;
 
@@ -264,13 +270,21 @@
             api.core.on.rowsRendered(api.grid.appScope, this.onGridRowsRendered.bind(this));
         }
 
+        /**
+         * Handles the uiGrid row selection changed and row selection changed batch events.
+         */
         private onRowSelectionChanged(): void {
             this.selectedTaxItems = [...this.gridApi.selection.getSelectedRows()];
         }
 
+        /**
+         * Handles the after cell edit event.
+         * @param row The row that had a value edited.
+         * @param columnDef The column definition of the field that was edited.
+         * @param newValue The new value of the cell that was edited.
+         * @param oldValue The old value of the cell that was edited.
+         */
         private saveInlineEditChanges(row: uic.UiGridRow & MobilityTaxItem, columnDef: uic.UiGridColumnDef, newValue: any, oldValue: any): void {
-            console.log('GrantsMobilityController.saveInlineEditChanges', oldValue, newValue, row, columnDef);
-
             let taxItem = this.grantService.grant.mobilityTaxItems
                 .find((m: MobilityTaxItem) => m.id === row.id 
                     && m.manualMobility === row.manualMobility 
