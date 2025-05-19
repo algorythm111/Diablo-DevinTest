@@ -19,6 +19,8 @@ using System.Web.Http.Description;
 using EM.BusinessLogic.Features.Enums;
 using AutoMapper;
 using EM.BusinessLogic.Plans;
+using EM.BusinessLogic.Plans.Validation;
+using FluentValidation;
 
 namespace EM.Services.Controllers
 {
@@ -223,12 +225,24 @@ namespace EM.Services.Controllers
         {
             var result = savePlanRuleDTO.SavePlanRuleDTO.IsToRecalculate ? await _companyPlanRuleService.SavePlanRuleAndRecalculate(savePlanRuleDTO, SessionVars.CompanyID, SessionVars.UserID) :
             await _companyPlanRuleService.SavePlanRule(savePlanRuleDTO, SessionVars.CompanyID, SessionVars.UserID);
-            var newShareSetting = Mapper.Map<PlanRetirementEligibilitySetting>(savePlanRuleDTO.PlanRetirementEligibilitySettingDTO);
-            var shareSettingResult = await _companyPlanRuleService.SaveShareSettings(newShareSetting, SessionVars.CompanyID, SessionVars.UserID);
-            if (result != null && !result.Successful && !shareSettingResult.Successful)
+            ISaveResult shareSettingResult = null;
+            if (savePlanRuleDTO.PlanRetirementEligibilitySettingDTO != null)
+            {
+                savePlanRuleDTO.PlanRetirementEligibilitySettingDTO.PlanId = savePlanRuleDTO.SavePlanRuleDTO.StockOptionPlanId;
+                var newShareSetting = Mapper.Map<PlanRetirementEligibilitySetting>(savePlanRuleDTO.PlanRetirementEligibilitySettingDTO);
+                await new PlanRetirementEligibilitySettingValidator().ValidateAndThrowAsync(newShareSetting);
+                shareSettingResult = await _companyPlanRuleService.SaveShareSettings(newShareSetting, SessionVars.CompanyID, SessionVars.UserID);
+            }
+            if (result != null && !result.Successful)
             {
                 return Request.CreateResponse(HttpStatusCode.BadRequest, result);
             }
+
+            if (shareSettingResult != null && !shareSettingResult.Successful)
+            {
+                return Request.CreateResponse(HttpStatusCode.BadRequest, shareSettingResult);
+            }
+
             return Request.CreateResponse(HttpStatusCode.OK, result);
         }
 

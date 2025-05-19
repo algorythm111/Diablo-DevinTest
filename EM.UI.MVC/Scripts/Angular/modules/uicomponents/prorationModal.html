@@ -36,7 +36,7 @@
             </fieldset>
         </div>
 
-        <div class="col-sm-2 form-group">
+        <div class="col-sm-2 form-group" ng-if="ctrl.retirementElgibilityOptionDisabled">
             <fieldset>
                 <legend class="control-label">Vesting on prorated shares</legend>
                 <div class="radio radio-primary" ng-repeat="x in ctrl.options.vestingChoice">
@@ -48,7 +48,7 @@
             </fieldset>
         </div>
 
-        <div class="form-group form-inline top-buffer25" ng-if="ctrl.prorationSettings.vestingOnProratedShares === 'A'">
+        <div class="form-group form-inline top-buffer25" ng-if="ctrl.retirementElgibilityOptionDisabled && ctrl.prorationSettings.vestingOnProratedShares === 'A'">
             <div class="checkbox checkbox-primary">
                 <input type="checkbox" id="terminationDatePlusMonthsFlag"
                        ng-model="ctrl.prorationSettings.terminationDatePlusMonthsFlag" />
@@ -65,7 +65,7 @@
         </div>
     </div>
 
-    <div class="row">
+    <div class="row" ng-if="ctrl.retirementElgibilityOptionDisabled">
         <div class="col-sm-2">
             <label class="control-label" for="roundingRule">Rounding Rule</label>
             <select id="roundingRule" name="roundingRule" class="form-control"

@@ -10,13 +10,14 @@
                                 <label for="eligibleShares">RE ELIGIBLE SHARES</label>
                                 <select class="form-control input-sm" id="eligibleShares"
                                         ng-model="ctrl.planSvc.planRetirementEligibilitySetting.tranchesProRate"
-                                        ng-options="option.name as option.id for option in ctrl.planSvc.eligibleShares">
+                                        ng-options="option.name as option.id for option in ctrl.planSvc.eligibleShares"
+                                        ng-change="ctrl.cleanProrationSetting()">
                                 </select>
                             </div>
                         </div>
-                        <div class="col-sm-4" ng-if="ctrl.newEligibleShare && ctrl.newEligibleShare.id === 'Prorated'">
+                        <div class="col-sm-4" ng-if="ctrl.planSvc.planRetirementEligibilitySetting.tranchesProRate && ctrl.planSvc.planRetirementEligibilitySetting.tranchesProRate === 'Prorated'">
                             <button class="btn btn-default btn-lg top-buffer25" type="button" id="prorationSettingsBtn" ng-click="ctrl.openProrationSettings()">
-                                Proration Settings
+                                {{ ctrl.planSvc.prorationSettings ? 'UPDATE PRORATION SETTINGS' : 'PRORATION SETTINGS' }}
                             </button>
                         </div>
                     </div>

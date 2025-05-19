@@ -10,13 +10,15 @@ namespace settings.plans {
         public static readonly $inject = [
             'planSvc',
             'uiAlertsService',
-            '$localStorage'
+            '$localStorage',
+            '$uibModal'
         ];
 
         constructor(
-            private planSvc: PlanService,
-            private uiAlertsService: uic.UiAlertsService,
-            private $localStorage: LocalStorageService,
+            private readonly planSvc: PlanService,
+            private readonly uiAlertsService: uic.UiAlertsService,
+            private readonly $localStorage: LocalStorageService,
+            private readonly $uibModal: ng.ui.bootstrap.IModalService
         ) {
             this.planSvc.validationContext.activeForm = 'RetirementEligibility';
             this.toggleAllText = 'Expand All';
@@ -125,6 +127,61 @@ namespace settings.plans {
             this.planSvc.planRules = this.planSvc.planRules.filter(r => {
                 return r.ruleUID != ruleUID;
             });
+        }
+
+        public cleanProrationSetting() {
+            delete this.planSvc.prorationSettings;
+            const setting = this.planSvc.planRetirementEligibilitySetting;
+            if (setting != null) {
+                Object.keys(setting).forEach(key => {
+                    if (key !== 'planId' && key !== 'tranchesProRate') {
+                        delete setting[key as keyof typeof setting];
+                    }
+                });
+            }
+        }
+
+        public openProrationSettings = () => {
+            this.uiAlertsService.clearAlerts();
+            const instance: ng.ui.bootstrap.IModalInstanceService = this.$uibModal.open({
+                templateUrl: "/em/Scripts/Angular/modules/uicomponents/prorationModal.html",
+                controller: 'ProrationController',
+                controllerAs: 'ctrl',
+                backdrop: 'static',
+                size: 'xl-auto',
+                keyboard: true,
+                resolve: {
+                    prorationSettings: () => this.planSvc.prorationSettings,
+                    retirementElgibilityOptionDisabled: () => false
+                },
+            });
+
+            instance.result.then((result: ProrationSettings) => {
+                this.planSvc.prorationSettings = result;
+                this.mapToREProrationSettings();
+            });
+        }
+
+        private readonly mapToREProrationSettings = () => {
+            this.planSvc.planRetirementEligibilitySetting.constantRatioOf = this.planSvc.prorationSettings.ratio == "Constant" ? this.planSvc.prorationSettings.constantProrationOf : null;
+            this.planSvc.planRetirementEligibilitySetting.prorationType = this.planSvc.prorationSettings.ratio;
+            this.planSvc.planRetirementEligibilitySetting.tranchesProRateType = this.planSvc.prorationSettings.tranchesToProrate;
+            const proRateTypeMap: { [key: string]: TranchesToProrateType } = {
+                'A': 'GrantLevelAll',
+                'F': 'FutureUnvested',
+                'C': 'Current'
+            };
+
+            this.planSvc.planRetirementEligibilitySetting.tranchesProRateType = proRateTypeMap[this.planSvc.planRetirementEligibilitySetting.tranchesProRateType];
+            this.planSvc.planRetirementEligibilitySetting.numeratorRounding = this.planSvc.prorationSettings.numerator.rounding;
+            this.planSvc.planRetirementEligibilitySetting.numeratorStartDate = this.planSvc.prorationSettings.numerator.startDate;
+            this.planSvc.planRetirementEligibilitySetting.numeratorStartDateType = this.planSvc.prorationSettings.numerator.startDateType;
+            this.planSvc.planRetirementEligibilitySetting.numeratorEndDate = this.planSvc.prorationSettings.numerator.endDateType;
+            this.planSvc.planRetirementEligibilitySetting.denominatorRounding = this.planSvc.prorationSettings.denominator.rounding;
+            this.planSvc.planRetirementEligibilitySetting.denominatorStartDate = this.planSvc.prorationSettings.denominator.startDate;
+            this.planSvc.planRetirementEligibilitySetting.denominatorStartDateType = this.planSvc.prorationSettings.denominator.startDateType;
+            this.planSvc.planRetirementEligibilitySetting.denominatorEndDate = this.planSvc.prorationSettings.denominator.endDate;
+            this.planSvc.planRetirementEligibilitySetting.denominatorEndDateType = this.planSvc.prorationSettings.denominator.endDateType;
         }
 
     }

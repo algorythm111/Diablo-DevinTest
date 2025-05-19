@@ -1,5 +1,5 @@
 (() => {
-    class SettingsUtilTermProrationController implements ng.IController {
+    class ProrationController implements ng.IController {
         public prorationForm: ng.IFormController;
         public prorationSettings = {
             ratio: "Constant",
@@ -69,13 +69,15 @@
             "$uibModalInstance",
             "$scope",
             "prorationSettings",
+            "retirementElgibilityOptionDisabled"
         ];
 
         constructor(
             private readonly validationService: ValidationService,
             private readonly $uibModalInstance: ng.ui.bootstrap.IModalInstanceService,
             private readonly $scope: ng.IScope,
-            prorationSettings: ProrationSettings
+            prorationSettings: ProrationSettings,
+            private readonly retirementElgibilityOptionDisabled: boolean
         ) {
             if (prorationSettings) {
                 // TODO remove this: mapping should be done in Automapper, but not here.
@@ -278,7 +280,7 @@
 
     }
 
-    angular.module("settings.util").controller("settingsUtilTermProrationController", SettingsUtilTermProrationController)
+    angular.module("uic").controller("ProrationController", ProrationController)
         .run(['defaultErrorMessageResolver', defaultErrorMessageResolver => {
             defaultErrorMessageResolver.getErrorMessages().then(errorMessages => {
                 errorMessages['fractionType'] = 'Numerator and denominator must have the same type.';

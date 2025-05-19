@@ -334,17 +334,18 @@
     export interface IPLanRetirementEligibilitySetting {
         planId: number;
         tranchesProRate: TranchesProRate;
-        tranchesProRateType: string;
-        prorationType: ProrationType;
+        tranchesProRateType: TranchesToProrateType;
+        prorationType: ProrationRatio;
         constantRatioOf: number;
-        numeratorRounding: string;
-        numeratorStartDate: string;
-        numeratorStartDateType: string;
-        numeratorEndDate: string;
-        denominatorRounding: string;
-        denominatorStartDate: string;
-        denominatorStartDateType: string;
-        denominatorEndDate: string;
+        numeratorRounding: FractionRoundingType;
+        numeratorStartDate: DateBeginWithType;
+        numeratorStartDateType: ProrationFractionDateType;
+        numeratorEndDate: ProrationFractionDateType;
+        denominatorRounding: FractionRoundingType;
+        denominatorStartDate: DateBeginWithType;
+        denominatorStartDateType: ProrationFractionDateType;
+        denominatorEndDate: DateEndWithType;
+        denominatorEndDateType: ProrationFractionDateType;
     }
     export interface ISharePoolPourOverPlan {
         id: number;
@@ -411,11 +412,5 @@
         OnlyOutstanding = "Only Outstanding (Vested Unreleased + Unvested)",
         OnlyNextVestingDate = "Only Next Vesting Date",
         Prorated = "Prorated"
-    }
-
-    /** Enum for RE Eligible Shares */
-    export enum ProrationType {
-        Linear = "Linear",
-        Constant = "Constant"
     }
 }

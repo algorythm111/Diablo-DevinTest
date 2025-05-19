@@ -79,10 +79,6 @@ namespace EM.Entities.Companies.Configurations
                 .HasForeignKey(e => e.LASTMODUSERID)
                 .WillCascadeOnDelete(true);
             
-            HasRequired(e => e.BS__EMS_COMPANY)
-                .WithMany()
-                .HasForeignKey(e => e.COMPANYID)
-                .WillCascadeOnDelete(true);
         }
     }
 }

@@ -405,6 +405,12 @@ namespace EM.Tests.APIControllerTests
                 {
                     IsToRecalculate = true,
                     StockOptionPlanId = 22038
+                },
+                PlanRetirementEligibilitySettingDTO = new PlanRetirementEligibilitySettingDTO
+                {
+                    PlanId = 22038,
+                    ConstantRatioOf = 12,
+                    TranchesProRate = "All"
                 }
             };
 

@@ -543,6 +543,7 @@
     <Compile Include="Logi\LogiRoleReportResult.cs" />
     <Compile Include="Logi\LogiGroupResult.cs" />
     <Compile Include="Logi\LogiGroupDbOperation.cs" />
+    <Compile Include="Plans\Validation\PlanRetirementEligibilitySettingValidator.cs" />
     <Compile Include="PourOver\PourOverActivityTypeResult.cs" />
     <Compile Include="PourOver\PourOverBase.cs" />
     <Compile Include="PourOver\PourOverResult.cs" />
