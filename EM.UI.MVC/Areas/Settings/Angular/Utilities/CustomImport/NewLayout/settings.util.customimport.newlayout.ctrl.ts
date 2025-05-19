@@ -12,11 +12,16 @@ namespace settings.utilities {
             fileName: '',
             connectorFileDataTypeId: -1,
             connectorFileId: -1,
-            configs: []
+            configs: [],
+            categoryId: null,
+            categoryDisplayName: ''
         };
         fileTypes = <FileType[]>[];
         newFileTypes = <FileType[]>[];
+        totalSubCategoryFileTypes = <FileType[]>[];
+        subCategoryFileTypes = <FileType[]>[];
         selectedFileType?: FileType = null;
+        selectedSubCategoryFileType?: FileType = null;
 
         fileExtension: string = '';
         isFileSelected: boolean = false;
@@ -64,7 +69,7 @@ namespace settings.utilities {
                 const file = this.inputFileType === InputFileType.Binary ? this.excelFile : this.textFile;
 
                 let params: StateParams = {
-                    fileType: this.selectedFileType,
+                    fileType: this.selectedSubCategoryFileType ?? this.selectedFileType,
                     fields: fields,
                     file: file,
                     action: this.selectedAction,
@@ -86,14 +91,28 @@ namespace settings.utilities {
         }
 
         public fileTypeChange(): void {
+            this.selectedSubCategoryFileType = null;
             this.selectedAction = null;
             const { configs } = this.selectedFileType;
+            this.subCategoryFileTypes = this.totalSubCategoryFileTypes.filter(rec => rec.categoryId === this.selectedFileType.categoryId);
+
+            if (this.subCategoryFileTypes.length === 0) {
+                this.updateConfigs(this.selectedFileType);
+            }
+        }
+
+        updateConfigs(selectedFileType: FileType) {
+            const { configs } = selectedFileType;
             const validateForErrorsOnlyConfig = configs.find(c => c.configCode === FileTypeConfigCode.ValidateForErrorsOnlyAction);
             this.isValidateForErrorsOnlyDisabled = !validateForErrorsOnlyConfig || !validateForErrorsOnlyConfig.enabled;
             const importIfNoErrorsConfig = configs.find(c => c.configCode === FileTypeConfigCode.ImportIfNoErrorsAction);
             this.isImportIfNoErrorsDisabled = !importIfNoErrorsConfig || !importIfNoErrorsConfig.enabled;
             const importSkippingErrorsConfig = configs.find(c => c.configCode === FileTypeConfigCode.ImportSkippingErrorsAction);
             this.isImportSkippingErrorDisabled = !importSkippingErrorsConfig || !importSkippingErrorsConfig.enabled;
+        }
+
+        categoryFileTypeChange() {
+            this.updateConfigs(this.selectedSubCategoryFileType);
         }
 
         //#endregion
@@ -105,9 +124,30 @@ namespace settings.utilities {
                 this.modalAlertService.clearAlerts();
                 this.isLoading = true;
                 let fileTypesResponse = (await this.customImportGateway.getFileTypes()).value;
+                const nonGroupedFileTypes = fileTypesResponse.filter(rec => !rec.categoryId);
+                this.totalSubCategoryFileTypes = fileTypesResponse.filter(rec => rec.categoryId);
+
+
+                var uniqueCategories = new Set(this.totalSubCategoryFileTypes.map(rec => rec.categoryId));
+                uniqueCategories.forEach((categoryId) => {
+                    let firstFileType = this.totalSubCategoryFileTypes.find(rec => rec.categoryId === categoryId);
+
+                    nonGroupedFileTypes.push({
+                        id: -1,
+                        type: firstFileType.categoryDisplayName,
+                        fileName: firstFileType.categoryDisplayName,
+                        connectorFileDataTypeId: -1,
+                        connectorFileId: -1,
+                        configs: [],
+                        categoryId: firstFileType.categoryId,
+                        categoryDisplayName: ''
+                    });
+                });
+               
+
                 this.newFileTypes = [
                     this.defaultFileType,
-                    ...fileTypesResponse,
+                    ...nonGroupedFileTypes,
                 ];
                 this.fileTypes = this.newFileTypes;
                 this.selectedFileType = this.defaultFileType;

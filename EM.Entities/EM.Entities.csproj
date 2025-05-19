@@ -553,10 +553,12 @@
     <Compile Include="Companies\Configurations\EMS_COMPANY_FILE_FILTER_Configuration.cs" />
     <Compile Include="Companies\EMS_COMPANY_FILE_FILTER.cs" />
     <Compile Include="CustomImports\Configurations\EMS_CIMP_COLUMN_FEATURE_RELATION_Configuration.cs" />
+    <Compile Include="CustomImports\Configurations\EMS_CIMP_FILE_TYPE_CATEGORY_CONFIGURATION.cs" />
     <Compile Include="CustomImports\Configurations\EMS_CIMP_FILE_TYPE_CONFIG_Configuration.cs" />
     <Compile Include="CustomImports\Configurations\EMS_CIMP_STAGING_Configuration.cs" />
     <Compile Include="CustomImports\Configurations\EMS_CIMP_STAGING_ROW_DETAIL_Configuration.cs" />
     <Compile Include="CustomImports\EMS_CIMP_COLUMN_FEATURE_RELATION.cs" />
+    <Compile Include="CustomImports\EMS_CIMP_FILE_TYPE_CATEGORY.cs" />
     <Compile Include="CustomImports\EMS_CIMP_FILE_TYPE_CONFIG.cs" />
     <Compile Include="CustomImports\EMS_CIMP_STAGING.cs" />
     <Compile Include="CustomImports\EMS_CIMP_STAGING_ROW_DETAIL.cs" />
