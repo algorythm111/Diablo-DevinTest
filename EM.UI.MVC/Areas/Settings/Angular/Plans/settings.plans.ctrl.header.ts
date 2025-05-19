@@ -227,7 +227,6 @@
                 let planRESettingChanged = JSON.stringify(this.planService.planRetirementEligibilitySetting) !== JSON.stringify(this.planService.planRetirementEligibilitySettingCopy);
 
                 if (planRESettingChanged == false && (this.planService.newRules.length === 0 && this.planService.updatedRules.length === 0 && this.planService.removedRules.length === 0 && this.planSvc.toRecalculateRE == false)) return;
-                this.planService.planRetirementEligibilitySetting.planId = this.planService.planId;
 
                 const promise = this.planSvc.savePlanRules();
                 this.uiAlertsService.addInfo('Saving Retirement Eligibility Rules...');

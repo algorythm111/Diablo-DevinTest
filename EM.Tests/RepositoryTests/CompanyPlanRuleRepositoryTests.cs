@@ -459,7 +459,6 @@ namespace EM.Tests.RepositoryTests
             _dbContextMock.WithMockData(x => x.EMS_PLAN_RETIREMENT_ELIGIBLE_SETTINGS, new EMS_PLAN_RETIREMENT_ELIGIBLE_SETTINGS
             {
                 PLANID = 1,
-                COMPANYID = COMPANY_ID,
                 ELIGIBLESHARESSETTING = "O",
                 PRORATIONTYPE = "",
                 CONSTANTRATIOOF = 1,
@@ -474,6 +473,13 @@ namespace EM.Tests.RepositoryTests
                 NUMERATORSTARTDATETYPE = "",
                 LASTMODDATETIME = DateTime.Now,
                 LASTMODUSERID = USER_ID,
+                BS__EMS_STOCK_OPTION_PLAN = new Entities.Plans.BS__EMS_STOCK_OPTION_PLAN
+                {
+                    BS__EMS_SECURITIES = new Entities.Securities.BS__EMS_SECURITIES
+                    {
+                        COMPANYID = COMPANY_ID,
+                    }
+                }
             });
 
             //Act

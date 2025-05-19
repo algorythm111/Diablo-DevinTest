@@ -337,14 +337,15 @@
         tranchesProRateType: TranchesToProrateType;
         prorationType: ProrationRatio;
         constantRatioOf: number;
-        numeratorRounding: string;
-        numeratorStartDate: string;
-        numeratorStartDateType: string;
-        numeratorEndDate: string;
-        denominatorRounding: string;
-        denominatorStartDate: string;
-        denominatorStartDateType: string;
-        denominatorEndDate: string;
+        numeratorRounding: FractionRoundingType;
+        numeratorStartDate: DateBeginWithType;
+        numeratorStartDateType: ProrationFractionDateType;
+        numeratorEndDate: ProrationFractionDateType;
+        denominatorRounding: FractionRoundingType;
+        denominatorStartDate: DateBeginWithType;
+        denominatorStartDateType: ProrationFractionDateType;
+        denominatorEndDate: DateEndWithType;
+        denominatorEndDateType: ProrationFractionDateType;
     }
     export interface ISharePoolPourOverPlan {
         id: number;

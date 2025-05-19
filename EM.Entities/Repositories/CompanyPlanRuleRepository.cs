@@ -446,29 +446,31 @@ namespace EM.Entities.Repositories
             {
                 string prorationType = planRetirementEligibilitySetting.ProrationType.HasValue ? PlanEnumTranslator.TranslateProrationType(planRetirementEligibilitySetting.ProrationType.Value) : null;
                 string eligibleSharesSetting = PlanEnumTranslator.TranslateTranchesProRate(planRetirementEligibilitySetting.TranchesProRate);
-                var plan = context.EMS_PLAN_RETIREMENT_ELIGIBLE_SETTINGS.FirstOrDefault(x => x.PLANID == planRetirementEligibilitySetting.PlanId);
-                if (plan != null)
+                var plan = context.EMS_PLAN_RETIREMENT_ELIGIBLE_SETTINGS.FirstOrDefault(x => x.PLANID == planRetirementEligibilitySetting.PlanId && x.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.COMPANYID == companyId);
+
+                if (plan is null)
                 {
-                    plan.ELIGIBLESHARESSETTING = eligibleSharesSetting;
-                    plan.PRORATIONTYPE = prorationType;
-                    plan.CONSTANTRATIOOF = planRetirementEligibilitySetting.ConstantRatioOf;
-                    plan.LASTMODUSERID = userId;
-                    plan.LASTMODDATETIME = DateTime.Now;
-                }
-                else
-                {
-                    plan = new EMS_PLAN_RETIREMENT_ELIGIBLE_SETTINGS
-                    {
-                        PLANID = planRetirementEligibilitySetting.PlanId,
-                        ELIGIBLESHARESSETTING = eligibleSharesSetting,
-                        PRORATIONTYPE = prorationType,
-                        CONSTANTRATIOOF = prorationType?.ToUpper().Equals("C") == true ? (long?)planRetirementEligibilitySetting.ConstantRatioOf : null,
-                        COMPANYID = companyId,
-                        LASTMODUSERID = userId,
-                        LASTMODDATETIME = DateTime.Now
-                    };
+                    plan = new EMS_PLAN_RETIREMENT_ELIGIBLE_SETTINGS();
                     context.EMS_PLAN_RETIREMENT_ELIGIBLE_SETTINGS.Add(plan);
                 }
+
+                plan.PLANID = planRetirementEligibilitySetting.PlanId;
+                plan.ELIGIBLESHARESSETTING = eligibleSharesSetting;
+                plan.PRORATIONTYPE = prorationType;
+                plan.CONSTANTRATIOOF = planRetirementEligibilitySetting.ConstantRatioOf;
+                plan.NUMERATORROUNDING = planRetirementEligibilitySetting.NumeratorRounding;
+                plan.NUMERATORSTARTDATE = planRetirementEligibilitySetting.NumeratorStartDate;
+                plan.NUMERATORENDDATE = planRetirementEligibilitySetting.NumeratorEndDate;
+                plan.NUMERATORSTARTDATE = planRetirementEligibilitySetting.NumeratorStartDate;
+                plan.NUMERATORSTARTDATETYPE = planRetirementEligibilitySetting.NumeratorStartDateType;
+                plan.DENOMINATORSTARTDATE = planRetirementEligibilitySetting.DenominatorStartDate;
+                plan.DENOMINATORENDDATE = planRetirementEligibilitySetting.DenominatorEndDate;
+                plan.DENOMINATORSTARTDATETYPE = planRetirementEligibilitySetting.DenominatorStartDateType;
+                plan.DENOMINATORENDDATETYPE = planRetirementEligibilitySetting.DenominatorEndDateType;
+                plan.DENOMINATORROUNDING = planRetirementEligibilitySetting.DenominatorRounding;
+                plan.LASTMODUSERID = userId;
+                plan.LASTMODDATETIME = DateTime.Now;
+
                 result.RecordsChanged = await context.SaveChangesAsync();
             }
             catch (Exception ex)
@@ -719,6 +721,15 @@ namespace EM.Entities.Repositories
                         TranchesProRateType = y.ELIGIBLESHARESSETTING,
                         ProrationType = prorationType,
                         ConstantRatioOf = (long?)y.CONSTANTRATIOOF,
+                        NumeratorRounding = y.NUMERATORROUNDING,    
+                        NumeratorStartDate = y.NUMERATORSTARTDATE,
+                        NumeratorEndDate = y.NUMERATORENDDATE,
+                        NumeratorStartDateType = y.NUMERATORSTARTDATETYPE,
+                        DenominatorStartDate = y.DENOMINATORSTARTDATE,
+                        DenominatorEndDate = y.DENOMINATORENDDATE,
+                        DenominatorStartDateType = y.DENOMINATORSTARTDATETYPE,
+                        DenominatorEndDateType = y.DENOMINATORENDDATETYPE,
+                        DenominatorRounding = y.DENOMINATORROUNDING
                     };
                 });
 

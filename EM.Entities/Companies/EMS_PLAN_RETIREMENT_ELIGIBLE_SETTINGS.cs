@@ -52,8 +52,6 @@ namespace EM.Entities.Companies
         public DateTime LASTMODDATETIME { get; set; }
 
         public decimal LASTMODUSERID { get; set; }
-        public decimal COMPANYID { get; set; }
-        public BS__EMS_COMPANY BS__EMS_COMPANY { get; set; }
         public BS__EMS_STOCK_OPTION_PLAN BS__EMS_STOCK_OPTION_PLAN { get; set; }
         public BS__EMS_USER BS__EMS_USER { get; set; }
     }

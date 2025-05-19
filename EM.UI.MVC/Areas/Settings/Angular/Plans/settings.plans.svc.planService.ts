@@ -101,9 +101,20 @@
 
         prorationSettings: ProrationSettings = {
             creditForPartialMonths: null,
-            denominator: null,
+            denominator: {
+                endDate: null,
+                endDateType: null,
+                rounding: null,
+                startDate: null,
+                startDateType: null
+            },
             includeEndDateInProrationPeriod: null,
-            numerator: null,
+            numerator:  {
+                endDateType: null,
+                rounding: null,
+                startDate: null,
+                startDateType: null
+            },
             ratio: null,
             roundingBase: null,
             roundingRule: null,
@@ -114,7 +125,7 @@
             constantProrationOf: null,
             creditForMonthOfServiceDay: null,
             monthsConstant: null,
-            terminationDatePlusMonths : null
+            terminationDatePlusMonths: null
         };
 
         get showPIU() {
@@ -838,8 +849,17 @@
 
         private readonly mapRESettingToProrationSetting = () => {
             this.prorationSettings.constantProrationOf = this.planRetirementEligibilitySettingCopy.constantRatioOf ?? null;
-            this.prorationSettings.ratio = this.planRetirementEligibilitySettingCopy.prorationType;
-            this.prorationSettings.tranchesToProrate = this.planRetirementEligibilitySetting.tranchesProRateType;
+            this.prorationSettings.ratio = this.planRetirementEligibilitySettingCopy.prorationType ?? null;
+            this.prorationSettings.tranchesToProrate = this.planRetirementEligibilitySetting.tranchesProRateType ?? null;
+            this.prorationSettings.numerator.rounding = this.planRetirementEligibilitySetting.numeratorRounding ?? null;
+            this.prorationSettings.numerator.startDate = this.planRetirementEligibilitySetting.numeratorStartDate ?? null;
+            this.prorationSettings.numerator.startDateType = this.planRetirementEligibilitySetting.numeratorStartDateType ?? null;
+            this.prorationSettings.numerator.endDateType = this.planRetirementEligibilitySetting.numeratorEndDate ?? null;
+            this.prorationSettings.denominator.rounding = this.planRetirementEligibilitySetting.denominatorRounding ?? null;
+            this.prorationSettings.denominator.startDate = this.planRetirementEligibilitySetting.denominatorStartDate ?? null;
+            this.prorationSettings.denominator.startDateType = this.planRetirementEligibilitySetting.denominatorStartDateType ?? null;
+            this.prorationSettings.denominator.endDate = this.planRetirementEligibilitySetting.denominatorEndDate ?? null;
+            this.prorationSettings.denominator.endDateType = this.planRetirementEligibilitySetting.denominatorEndDateType ?? null;
         }
 
         private initializePlanExercisePackages() {

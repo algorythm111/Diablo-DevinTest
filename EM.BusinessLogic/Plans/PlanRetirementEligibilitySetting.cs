@@ -3,6 +3,9 @@ using EM.BusinessLogic.Plans.Enums;
 
 namespace EM.BusinessLogic.Plans
 {
+    /// <summary>
+    /// Business object for Plan retirement eligibility setting
+    /// </summary>
     public class PlanRetirementEligibilitySetting
     {
         public long PlanId { get; set; }
@@ -16,6 +19,7 @@ namespace EM.BusinessLogic.Plans
         public string DenominatorRounding { get; set; }
         public string DenominatorStartDate { get; set; }
         public string DenominatorStartDateType { get; set; }
+        public string DenominatorEndDateType { get; set; }
         public string DenominatorEndDate { get; set; }
     }
 }

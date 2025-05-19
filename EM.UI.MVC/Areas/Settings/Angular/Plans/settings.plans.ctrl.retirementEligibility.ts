@@ -132,7 +132,7 @@ namespace settings.plans {
         public cleanProrationSetting() {
             delete this.planSvc.prorationSettings;
             const setting = this.planSvc.planRetirementEligibilitySetting;
-            if (setting) {
+            if (setting != null) {
                 Object.keys(setting).forEach(key => {
                     if (key !== 'planId' && key !== 'tranchesProRate') {
                         delete setting[key as keyof typeof setting];
@@ -163,7 +163,7 @@ namespace settings.plans {
         }
 
         private readonly mapToREProrationSettings = () => {
-            this.planSvc.planRetirementEligibilitySetting.constantRatioOf = this.planSvc.prorationSettings.constantProrationOf;
+            this.planSvc.planRetirementEligibilitySetting.constantRatioOf = this.planSvc.prorationSettings.ratio == "Constant" ? this.planSvc.prorationSettings.constantProrationOf : null;
             this.planSvc.planRetirementEligibilitySetting.prorationType = this.planSvc.prorationSettings.ratio;
             this.planSvc.planRetirementEligibilitySetting.tranchesProRateType = this.planSvc.prorationSettings.tranchesToProrate;
             const proRateTypeMap: { [key: string]: TranchesToProrateType } = {
@@ -173,6 +173,15 @@ namespace settings.plans {
             };
 
             this.planSvc.planRetirementEligibilitySetting.tranchesProRateType = proRateTypeMap[this.planSvc.planRetirementEligibilitySetting.tranchesProRateType];
+            this.planSvc.planRetirementEligibilitySetting.numeratorRounding = this.planSvc.prorationSettings.numerator.rounding;
+            this.planSvc.planRetirementEligibilitySetting.numeratorStartDate = this.planSvc.prorationSettings.numerator.startDate;
+            this.planSvc.planRetirementEligibilitySetting.numeratorStartDateType = this.planSvc.prorationSettings.numerator.startDateType;
+            this.planSvc.planRetirementEligibilitySetting.numeratorEndDate = this.planSvc.prorationSettings.numerator.endDateType;
+            this.planSvc.planRetirementEligibilitySetting.denominatorRounding = this.planSvc.prorationSettings.denominator.rounding;
+            this.planSvc.planRetirementEligibilitySetting.denominatorStartDate = this.planSvc.prorationSettings.denominator.startDate;
+            this.planSvc.planRetirementEligibilitySetting.denominatorStartDateType = this.planSvc.prorationSettings.denominator.startDateType;
+            this.planSvc.planRetirementEligibilitySetting.denominatorEndDate = this.planSvc.prorationSettings.denominator.endDate;
+            this.planSvc.planRetirementEligibilitySetting.denominatorEndDateType = this.planSvc.prorationSettings.denominator.endDateType;
         }
 
     }

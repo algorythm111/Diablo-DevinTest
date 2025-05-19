@@ -1,6 +1,9 @@
 ﻿
 namespace EM.DTO.Plans
 {
+    /// <summary>
+    /// DTO for Plan retirement eligibility setting
+    /// </summary>
     public class PlanRetirementEligibilitySettingDTO
     {
         public long PlanId { get; set; }
@@ -15,6 +18,7 @@ namespace EM.DTO.Plans
         public string DenominatorRounding { get; set; }
         public string DenominatorStartDate { get; set; }
         public string DenominatorStartDateType { get; set; }
+        public string DenominatorEndDateType { get; set; }
         public string DenominatorEndDate { get; set; }
     }
 }
