@@ -77,10 +77,14 @@
         }
 
         public onAddNewTaxItemClick(): void {
+            this.alertService.clearAlerts();
+
             if (!this.validateDate(this.newTaxItem.fromDate, this.newTaxItem.toDate)) {
+                this.alertService.addDanger('The effective dates entered overlap with one or more tax item\'s effective dates already on the list.');
                 this.validationService.setFormDirty(this.newTaxItemForm);
                 return;
             }
+
             if (this.newTaxItemForm.$invalid) {
                 this.validationService.setFormDirty(this.newTaxItemForm);
                 return;
@@ -249,7 +253,7 @@
             }
 
             this.alertService.clearAlerts();
-            this.alertService.addDanger('One or more of the mobility tax item effective dates are overlapping. Please adjust before continuing.')
+            this.alertService.addDanger('One or more of the mobility tax item effective dates in the list are overlapping. Please adjust before continuing.')
         }
 
         /**
