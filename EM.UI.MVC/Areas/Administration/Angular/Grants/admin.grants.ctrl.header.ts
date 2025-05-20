@@ -1082,7 +1082,9 @@
 
 
                 if (!isValid) {
-                    alert.message = "There are missing fields required for save. See the tabs and fields indicated below.";
+                    alert.message = me.valService.validationContext.mobilityEffectiveDates 
+                       ? "There are missing fields required for save. See the tabs and fields indicated below."
+                       : "Mobility tax items have overlapping dates. Please adjust before continuing.";
                 } else if (!isValidAccountingCreateDate) {
                     alert.message = "Accounting create date cannot be prior to Grant Date.";
                 } else if (grant.sharesGranted <= 0) {
@@ -1176,7 +1178,9 @@
                     uiAlertsService.clearAlerts();
                     me.valService.validationContext.persistTabErrors = true;
                     alert.type = "danger";
-                    alert.message = "There are missing fields required for save. See the tabs and fields indicated below.";
+                    alert.message = me.valService.validationContext.mobilityEffectiveDates
+                       ? "There are missing fields required for save. See the tabs and fields indicated below."
+                       : "Mobility tax items have overlapping dates. Please adjust before continuing.";
                     uiAlertsService.addNewAlert(alert);
                     $scope.$broadcast("manualValidation", true);
 
