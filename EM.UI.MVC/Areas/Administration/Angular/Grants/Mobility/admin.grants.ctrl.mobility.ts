@@ -26,7 +26,9 @@
             '$scope',
             '$localStorage',
             'grantService',
-            'validationService'
+            'validationService',
+            'grantValidationService',
+            'uiAlertsService'
         ];
         
         public gridOptions: uic.UiGridOptions;
@@ -45,13 +47,16 @@
                     $localStorage: LocalStorageService,
                     /** grantService must be public **/
                     public readonly grantService: GrantService,
-                    private readonly validationService: ValidationService) {
+                    private readonly validationService: ValidationService,
+                    private readonly grantValidationService: GrantValidationService,
+                    private readonly alertService: uic.UiAlertsService) {
             this.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;
             this.gridOptions = this.createGridOptions();
 
             $scope.$watch(() => this.grantService.isInitialized.initialized, 
                 this.onGrantServiceInitializedChange.bind(this));
-
+            $scope.$watch(() => this.grantValidationService.validationContext.mobilityEffectiveDates,
+                this.onEffectiveDatesValidityChanged.bind(this));
             // ng-init directive is used elsewhere in admin/grants;
             // $onInit won't be called by the runtime as a result
             this.$onInit();
@@ -60,7 +65,11 @@
         public get disableDeleteButton(): boolean {
             return this.selectedTaxItems.length === 0;
         }
-        
+
+        private get gridData(): MobilityTaxItem[] {
+            return this.gridOptions.data as MobilityTaxItem[];
+        }
+
         public $onInit(): void {
             this.gridOptions.data = angular.isArray(this.grantService.grant.mobilityTaxItems)
                 ? this.grantService.grant.mobilityTaxItems
@@ -68,8 +77,7 @@
         }
 
         public onAddNewTaxItemClick(): void {
-            if (!this.validateDate(this.newTaxItem.fromDate,this.newTaxItem.toDate)) {
-                // TODO how to do UI validation here...
+            if (!this.validateDate(this.newTaxItem.fromDate, this.newTaxItem.toDate)) {
                 this.validationService.setFormDirty(this.newTaxItemForm);
                 return;
             }
@@ -94,13 +102,12 @@
             this.newTaxItem.taxGroup = null;
             this.newTaxItem.toDate = null;
             
-            (this.gridOptions.data as MobilityTaxItem[]).push(newTaxItem);
+            this.gridData.push(newTaxItem);
             this.newTaxItemForm.$setPristine();
         }
 
         public onDeleteSelectedItemsClick(): void {
-            this.gridOptions.data = (this.gridOptions.data as MobilityTaxItem[])
-                .filter(taxItem => this.selectedTaxItems
+            this.gridOptions.data = this.gridData.filter(taxItem => this.selectedTaxItems
                     .every(selectedTaxItem => taxItem !== selectedTaxItem));
             this.selectedTaxItems = [];
             this.grantService.grant.mobilityTaxItems = [...this.gridOptions.data];
@@ -235,6 +242,16 @@
             };
         }
 
+        private onEffectiveDatesValidityChanged(newValue: boolean, oldValue: boolean): void {
+            if (newValue === oldValue || newValue) {
+                this.alertService.clearAlerts();
+                return;
+            }
+
+            this.alertService.clearAlerts();
+            this.alertService.addDanger('One or more of the mobility tax item effective dates are overlapping. Please adjust before continuing.')
+        }
+
         /**
          * Called when the grant service's isInitialized.initialized value changes.
          * @param newValue The new value of the service's 'initialized' property.
@@ -253,11 +270,6 @@
         }
 
         /**
-         * Handles the uiGrid rows rendered event.
-         */
-        private onGridRowsRendered(): void { }
-
-        /**
          * Handles the uiGrid register grid API event. Used to add our own event handlers.
          * @param api The wrapped uiGrid's gridApi instance.
          */
@@ -267,7 +279,6 @@
             api.edit.on.afterCellEdit(api.grid.appScope, this.saveInlineEditChanges.bind(this));
             api.selection.on.rowSelectionChanged(api.grid.appScope, this.onRowSelectionChanged.bind(this));
             api.selection.on.rowSelectionChangedBatch(api.grid.appScope, this.onRowSelectionChanged.bind(this));
-            api.core.on.rowsRendered(api.grid.appScope, this.onGridRowsRendered.bind(this));
         }
 
         /**
@@ -292,25 +303,65 @@
 
             if (columnDef.field === nameof<MobilityTaxItem>("fromDate") || columnDef.field === nameof<MobilityTaxItem>("toDate")) {
                 // TODO figure out validation of all dates on edit; how to highlight the problem; how to revert
-                if (!this.validateDate(taxItem.fromDate, taxItem.toDate)) {
-                    (taxItem[columnDef.field] as Date) = new Date(oldValue);
-                }
+                this.grantValidationService.validationContext.mobilityEffectiveDates = this.validateEffectiveDates();
             }
         }
 
+        /**
+         * Validates a new mobility tax item to/from dates before the new item is added to the grid.
+         * @param newFromDate The new 'To' date to validate.
+         * @param newToDate The new 'From' date to validate.
+         * @returns true if the to/from dates are good without overlapping the to/from dates already in the grid; otherwise, false.
+         */
         private validateDate(newFromDate: Date, newToDate: Date): boolean {
             if (moment(newFromDate).isSameOrAfter(newToDate) || moment(newToDate).isSameOrBefore(newFromDate)) {
                 return false;
             }
 
             for (let index = 0; index < this.gridOptions.data.length; index++) {
-                const currentItem = (this.gridOptions.data as MobilityTaxItem [])[index];
+                const currentItem = this.gridData[index];
                 if (moment(newFromDate).isSameOrAfter(currentItem.fromDate) && moment(newFromDate).isSameOrBefore(currentItem.toDate)) {
                     return false;
                 }
             }
 
             return true;
+        }
+
+        /**
+         * Validates all effective dates in the grid to be sure there are no overlaps.
+         * @returns true if the to/from dates are good without overlapping each other; otherwise, false.
+         */
+        private validateEffectiveDates(): boolean {
+            let result = true;
+            
+            for (let index = 0; index < this.gridOptions.data.length; index++) {
+                const currentItem = this.gridData[index];
+
+                if (moment(currentItem.toDate).isSameOrBefore(currentItem.fromDate) || moment(currentItem.fromDate).isSameOrAfter(currentItem.toDate)) {
+                    result = false;
+                    break;
+                }
+
+                this.gridData.filter(mti => mti !== currentItem).forEach(i => {
+                    // test for overlaps in to/from dates - gaps are OK
+                    // there's an overlap if both 1 and 2 are true
+                    // 1. the from date is before the current item's to/from date or after the current item's to/from date
+                    // 2. the to date is before the current item's to/from date or after the current item's to/from date
+                    result = (
+                        (moment(currentItem.fromDate).isBefore(i.fromDate) && moment(currentItem.fromDate).isBefore(i.toDate) ||
+                        (moment(currentItem.fromDate).isAfter(i.fromDate) && moment(currentItem.fromDate).isAfter(i.toDate))) &&
+                        (moment(currentItem.toDate).isBefore(i.fromDate) && moment(currentItem.toDate).isBefore(i.toDate) ||
+                        (moment(currentItem.toDate).isAfter(i.fromDate) && moment(currentItem.toDate).isAfter(i.toDate)))
+                    );
+
+                    if (!result) { return; }
+                });
+
+                if (!result) { break; }
+            }
+
+            return result;
         }
     }
     
