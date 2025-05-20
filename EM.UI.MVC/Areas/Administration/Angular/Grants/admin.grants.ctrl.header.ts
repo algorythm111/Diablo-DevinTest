@@ -63,15 +63,16 @@
             return params;
         }, {}); 
         me.routeMapping = [
-            { url: 'Profile', route: 'ADMINISTRATION.GRANTS.GRANTDETAILS.PROFILE'},
-            { url: 'VestingSchedules', route: 'ADMINISTRATION.GRANTS.GRANTDETAILS.VESTINGSCHEDULES'},
+            { url: 'Profile', route: 'ADMINISTRATION.GRANTS.GRANTDETAILS.PROFILE' },
+            { url: 'VestingSchedules', route: 'ADMINISTRATION.GRANTS.GRANTDETAILS.VESTINGSCHEDULES' },
             { url: 'HybridPerformance', route: 'ADMINISTRATION.GRANTS.GRANTDETAILS.HYBRIDPERFORMANCE', enabled:() => { return me.isHybridModel() && me.isPerformanceType} },
             { url: 'PerformanceEarning', route: 'ADMINISTRATION.GRANTS.GRANTDETAILS.PERFORMANCE', enabled:() => me.isPerformanceType },
             { url: 'CustomExpensingDate', route: 'ADMINISTRATION.GRANTS.GRANTDETAILS.CUSTOMEXPENSINGDATE', enabled:() => { return me.isCustomExpensingDateEnabled() } },
-            { url: 'Overrides', route: 'ADMINISTRATION.GRANTS.GRANTDETAILS.OVERRIDES'},
-            { url: 'Transactions', route: 'ADMINISTRATION.GRANTS.GRANTDETAILS.TRANSACTIONS'},
-            { url: 'Cancellations', route: 'ADMINISTRATION.GRANTS.GRANTDETAILS.CANCELLATIONS'},
-            { url: 'Documents', route: 'ADMINISTRATION.GRANTS.GRANTDETAILS.DOCUMENTS'}
+            { url: 'Overrides', route: 'ADMINISTRATION.GRANTS.GRANTDETAILS.OVERRIDES' },
+            { url: 'Transactions', route: 'ADMINISTRATION.GRANTS.GRANTDETAILS.TRANSACTIONS' },
+            { url: 'Cancellations', route: 'ADMINISTRATION.GRANTS.GRANTDETAILS.CANCELLATIONS' },
+            { url: 'Documents', route: 'ADMINISTRATION.GRANTS.GRANTDETAILS.DOCUMENTS' },
+            { url: 'Mobility', route: 'ADMINISTRATION.GRANTS.GRANTDETAILS.MOBILITY' }
         ];
         me.bankingTitle = ($localStorage.userProfileLocal.configCompanyName?.toLowerCase() === "nextgen") ? "" : "Banking";
         me.isLongSharesEnabled = function () {
@@ -1081,7 +1082,9 @@
 
 
                 if (!isValid) {
-                    alert.message = "There are missing fields required for save. See the tabs and fields indicated below.";
+                    alert.message = me.valService.validationContext.mobilityEffectiveDates 
+                       ? "There are missing fields required for save. See the tabs and fields indicated below."
+                       : "Mobility tax items have overlapping dates. Please adjust before continuing.";
                 } else if (!isValidAccountingCreateDate) {
                     alert.message = "Accounting create date cannot be prior to Grant Date.";
                 } else if (grant.sharesGranted <= 0) {
@@ -1175,7 +1178,9 @@
                     uiAlertsService.clearAlerts();
                     me.valService.validationContext.persistTabErrors = true;
                     alert.type = "danger";
-                    alert.message = "There are missing fields required for save. See the tabs and fields indicated below.";
+                    alert.message = me.valService.validationContext.mobilityEffectiveDates
+                       ? "There are missing fields required for save. See the tabs and fields indicated below."
+                       : "Mobility tax items have overlapping dates. Please adjust before continuing.";
                     uiAlertsService.addNewAlert(alert);
                     $scope.$broadcast("manualValidation", true);
 

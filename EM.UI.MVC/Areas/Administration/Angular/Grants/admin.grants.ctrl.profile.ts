@@ -740,6 +740,7 @@
             return leapCount;
 
         }
+        
         me.getPrevVestDate = function (cycleNumber) {
             let prevVestDate = new Date(me.grantService.grant.vestingStartDate);
             let prevCycle = me.grantService.grant.performanceCycleSegmentsHybridCopy.find(x => x.cycleNumber === cycleNumber - 1);

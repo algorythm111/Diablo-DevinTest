@@ -36,6 +36,7 @@ namespace EM.Entities.Awards
             EMS_STOCK_REPURCHASE = new HashSet<EMS_STOCK_REPURCHASE>();
             EMS_GRANT_ATTRIBUTE_RS_AWARDS = new HashSet<EMS_GRANT_ATTRIBUTE_RS_AWARD>();
             EMS_GRANT_TRANSFERS = new HashSet<EMS_GRANT_TRANSFER>();
+            EMS_GRANT_MOBILITY_TAXATION = new HashSet<EMS_GRANT_MOBILITY_TAXATION>();
         }
 
         [Key]
@@ -250,6 +251,10 @@ namespace EM.Entities.Awards
 
         [StringLength(1)]
         public string DONOTEXPENSE { get; set; }
+        
+        public string MOBILITYENABLED { get; set; }
+        
+        public int MOBILITYSETTING { get; set; }
 
         public virtual BS__EMS_COMPANY BS__EMS_COMPANY { get; set; }
 
@@ -306,5 +311,7 @@ namespace EM.Entities.Awards
         public virtual BS__LOOKUP_VALUE TaxGroup { get; set; }
 
         public virtual ICollection<EMS_GRANT_TRANSFER> EMS_GRANT_TRANSFERS { get; set; }
+        
+        public virtual ICollection<EMS_GRANT_MOBILITY_TAXATION> EMS_GRANT_MOBILITY_TAXATION { get; set; }
     }
 }

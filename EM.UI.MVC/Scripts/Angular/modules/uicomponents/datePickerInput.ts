@@ -38,6 +38,7 @@
                     focusOut: "&?",
                     inputId: "@?",
                     inputName: "@?",
+                    inputPlaceholder: "@?",
                     inputTabindex: "@?",
                     isDisabled: "=?",
                     isReadonly: "=?",
@@ -68,6 +69,8 @@
         inputId?: string;
         /** input name if form validation is needed */
         inputName?: string;
+        /** placeholder attribute **/
+        inputPlaceholder?: string;
         inputTabindex?: number;
         /** set the input disabled or not. */
         isDisabled?: boolean;

@@ -104,6 +104,7 @@
     <Compile Include="FromDTO\Audits\FromAuditJoinInfoDTOProfile.cs" />
     <Compile Include="FromDTO\Audits\FromAuditParamDTOProfile.cs" />
     <Compile Include="FromDTO\Awards\FromCustomExpensingDateDTOProfile.cs" />
+    <Compile Include="FromDTO\Awards\FromMobilityTaxItemDTOProfile.cs" />
     <Compile Include="FromDTO\Awards\FromPerformanceCycleDTOProfile.cs" />
     <Compile Include="FromDTO\Awards\FromPerformanceMetricDTOProfile.cs" />
     <Compile Include="FromDTO\Awards\FromTerminationOverrideDTOProfile.cs" />
@@ -250,6 +251,7 @@
     <Compile Include="ToDTO\Awards\Enums\ToForfeitureMethodEnumDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\ToBulkAccountingDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\ToCustomExpensingDateDTOProfile.cs" />
+    <Compile Include="ToDTO\Awards\ToMobilityTaxItemDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\ToPerformanceCycleDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\ToPerformanceMetricDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\ToTerminationOverrideDTOProfile.cs" />

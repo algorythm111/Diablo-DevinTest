@@ -1003,6 +1003,7 @@ namespace EM.Entities
         public DbSet<EMS_TERM_RULE> EMS_TERM_RULE { get; set; }
         public DbSet<EMS_TERM_RULE_PRORATION> EMS_TERM_RULE_PRORATION { get; set; }
         public DbSet<EMS_TERM_RULE_PRORATION_LINEAR> EMS_TERM_RULE_PRORATION_LINEAR { get; set; }
+        public DbSet<EMS_GRANT_MOBILITY_TAXATION> EMS_GRANT_MOBILITY_TAXATION { get; set; }
 
         public DbSet<BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_PROCESS> BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_PROCESS { get; set; }
         public DbSet<BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_REPORT> BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_REPORT { get; set; }
@@ -1407,7 +1408,7 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new EMS_TRANSFER_VESTING_SEGMENTS_Configuration());
             modelBuilder.Configurations.Add(new EMS_CUSTOM_EXPENSING_DATES_Configuration());
             modelBuilder.Configurations.Add(new EMS_TRANSFER_MANUAL_HOLD_Configuration());
-
+            modelBuilder.Configurations.Add(new EMS_GRANT_MOBILITY_TAXATION_Configuration());
             #endregion
 
             // securities

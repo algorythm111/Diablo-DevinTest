@@ -33,6 +33,7 @@ namespace EM.Entities.Awards
             EMS_OPTION_DTA_BALANCE = new HashSet<EMS_OPTION_DTA_BALANCE>();
             EMS_GRANT_ATTRIBUTE_OPTION_GRANTS = new HashSet<EMS_GRANT_ATTRIBUTE_OPTION_GRANT>();
             EMS_GRANT_TRANSFERS_OPTIONS = new HashSet<EMS_GRANT_TRANSFER>();
+            EMS_GRANT_MOBILITY_TAXATION = new HashSet<EMS_GRANT_MOBILITY_TAXATION>();
         }
 
         public decimal? COMPANYID { get; set; }
@@ -138,6 +139,7 @@ namespace EM.Entities.Awards
         public decimal? GRANTPRICE { get; set; }
         public decimal? GRANTPRICEINPUT { get; set; }
         public decimal? EXCHANGERATE { get; set; }
+
         [StringLength(3)]
         public string GRANTPRICEINPUTCURRENCY { get; set; }
 
@@ -265,6 +267,9 @@ namespace EM.Entities.Awards
         [StringLength(1)]
         public string DONOTEXPENSE { get; set; }
 
+        public string MOBILITYENABLED { get; set; }
+        public int MOBILITYSETTING { get; set; }
+
         public virtual BS__EMS_COMPANY BS__EMS_COMPANY { get; set; }
 
         public virtual ICollection<EMS_OPTION_FAIR_VALUE_DETAILS> EMS_OPTION_FAIR_VALUE_DETAILS { get; set; }
@@ -308,5 +313,6 @@ namespace EM.Entities.Awards
         public virtual BS__LOOKUP_VALUE BS__LOOKUP_VALUE { get; set; }
         public virtual BS__LOOKUP_VALUE TaxGroup { get; set; }
         public virtual ICollection<EMS_GRANT_TRANSFER> EMS_GRANT_TRANSFERS_OPTIONS { get; set; }
+        public virtual ICollection<EMS_GRANT_MOBILITY_TAXATION> EMS_GRANT_MOBILITY_TAXATION { get; set; }
     }
 }

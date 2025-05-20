@@ -215,6 +215,15 @@
                         currentContext.set("ADMINISTRATION.GRANTS.TRANSFERDETAILS.CONFIRMTRANSFER");
                     }
                 });
+        
+        $stateProvider.state("Mobility", {
+            url: "/Mobility",
+            templateUrl: "/EM/Areas/Administration/Angular/Grants/Mobility/admin.grants.tmpl.mobility.html",
+            controller: "adminGrantsMobilityController as ctrl",
+            onEnter: () => {
+                currentContext.set("ADMINISTRATION.GRANTS.GRANTDETAILS.MOBILITY");
+            }
+        });
     }
 
     routeConfig.$inject = ["$stateProvider", "$urlRouterProvider"];

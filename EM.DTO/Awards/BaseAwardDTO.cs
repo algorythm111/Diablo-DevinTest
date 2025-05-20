@@ -92,6 +92,9 @@ namespace EM.DTO.Awards
         public bool DoNotExpense { get; set; }
         public string ExpenseAllocation { get; set; }
         public string StraightLineExpensingMethod { get; set; }
+        public bool MobilityEnabled { get; set; }
+        public int MobilitySetting { get; set; }
+        public IList<MobilityTaxItemDTO> MobilityTaxItems { get; set; }
 
         public BaseAwardDTO()
         {
@@ -103,6 +106,7 @@ namespace EM.DTO.Awards
             VestingSchedules = new List<VestingScheduleDTO>();
             GrantAttributes = new List<GrantAttributeMappingDto>();
             CustomExpensingDates = new List<CustomExpensingDateDTO>();
+            MobilityTaxItems = new List<MobilityTaxItemDTO>();
         }
     }
 }
