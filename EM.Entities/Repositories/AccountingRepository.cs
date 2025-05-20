@@ -220,8 +220,23 @@ namespace EM.Entities.Repositories
                 else
                 {
                     var attributeValues = context.EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING
-                        .Where(x => x.EQUITYHOLDERATTRIBUTEID == attributeId && x.COMPANYID == companyId)
-                        .Select(x => x.EQUITYHOLDERATTRIBUTEVALUE);
+                        .Where(mapping => mapping.EQUITYHOLDERATTRIBUTEID == attributeId && mapping.COMPANYID == companyId)
+                        .Select(mapping => new
+                        {
+                            DirectValue = mapping.EQUITYHOLDERATTRIBUTEVALUE,
+                            FutureValues = mapping.EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA
+                                              .Select(future => future.EQUITYHOLDERATTRIBUTEVALUE),
+                            HistoryValues = mapping.EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_HISTORIES
+                                              .Select(history => history.EQUITYHOLDERATTRIBUTEVALUE)
+                        })
+                        .ToList()
+                        .SelectMany(x =>
+                            new[] { x.DirectValue }
+                            .Concat(x.FutureValues)
+                            .Concat(x.HistoryValues)
+                        )
+                        .Distinct()
+                        .ToList();
 
                     foreach (var value in attributeValues)
                     {
@@ -230,7 +245,7 @@ namespace EM.Entities.Repositories
                             var taxEntityToAdd = new TaxEntity()
                             {
                                 TaxEntityCode = value,
-                                TaxEntityDescription = string.Empty,
+                                TaxEntityDescription = value,
                                 CorporateDefault = false,
                                 companyId = companyId,
                                 LastModUserId = userId
@@ -261,6 +276,19 @@ namespace EM.Entities.Repositories
                 }
 
                 context.SaveChanges();
+
+                var oracleParams = new[]
+                {
+                    new OracleParameter("in_company_id", OracleDbType.Decimal).Value = companyId,
+                    new OracleParameter("in_lastmoduser_id", OracleDbType.Decimal).Value = userId
+                };
+
+                context.Database.ExecuteSqlCommand("BEGIN " +
+                                                   "SP_UPDATE_EQUITYHOLDER_TAX_ENTITY(" +
+                                                   "    in_company_id => :in_company_id," +
+                                                   "    in_lastmoduser_id => :in_lastmoduser_id);" +
+                                                   "END; "
+                                                   , oracleParams);
             }
             catch (Exception ex)
             {

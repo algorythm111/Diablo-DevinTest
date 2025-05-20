@@ -132,9 +132,54 @@ namespace EM.Tests.RepositoryTests
             result.Should().ContainSingle(x => x.Id == 1);
         }
 
+        [Fact]
+        public async Task IsPlanExpired_Return_True_Test()
+        {
+            // Arrange
+            var stockPlan = new BS__EMS_STOCK_OPTION_PLAN
+            {
+                STOCKOPTIONPLANID = 123m,
+                EFFECTIVEDATE = DateTime.UtcNow.AddYears(-5),
+                EXPIRATIONYEARS = 2
+            };
+
+            _dbContextMock.WithMockData(x => x.BS__EMS_STOCK_OPTION_PLANS, stockPlan);
+
+            var sut = CreateSubjectUnderTest(_dbContextMock);
+
+            // Act
+            var result = await sut.isPlanExpired(123m);
+
+            // Assert
+            result.Should().BeTrue();
+        }
+
+        [Fact]
+        public async Task IsPlanExpired_Return_False_Test()
+        {
+            // Arrange
+            var stockPlan = new BS__EMS_STOCK_OPTION_PLAN
+            {
+                STOCKOPTIONPLANID = 123m,
+                EFFECTIVEDATE = DateTime.UtcNow.AddYears(-5),
+                EXPIRATIONYEARS = 7
+            };
+
+            _dbContextMock.WithMockData(x => x.BS__EMS_STOCK_OPTION_PLANS, stockPlan);
+
+            var sut = CreateSubjectUnderTest(_dbContextMock);
+
+            // Act
+            var result = await sut.isPlanExpired(123m);
+
+            // Assert
+            result.Should().BeFalse();
+        }
+
         private static PourOverRepository CreateSubjectUnderTest(IOracleContext oracleContext = null)
         {
             return new PourOverRepository(oracleContext);
         }
+        
     }
 }

@@ -19,6 +19,7 @@ namespace EM.Entities.Repositories
     public class PourOverRepository : SessionInfoRepository, IPourOverRepository
     {
         private const string invalidPourOver = "Invalid plan pour over definition.";
+        private const string notEnoughReserveShares = "Not enough reserve shares in source plan.";
         public PourOverRepository(IOracleContext dbContext) : base(dbContext)
         {
 
@@ -51,6 +52,7 @@ namespace EM.Entities.Repositories
                 var entity = CreateNewEntity(userId, companyId, pourOverToCreate);
                 context.EMS_PLAN_POUR_OVER.Add(entity);
 
+
                 // Deduct same number of shares from source plan
                 var SourceResShare = context.BS__EMS_PLAN_RESERVE_SHARES
                                     .Where(revshare => revshare.STOCKOPTIONPLANID == pourOverToCreate.SourcePlanId &&
@@ -61,6 +63,10 @@ namespace EM.Entities.Repositories
 
                 if (SourceResShare != null && entity.SharesTransfered > 0)
                 {
+                    if(SourceResShare.RESERVESHARES < entity.SharesTransfered)
+                    {
+                        return ResultErrorFactory.GetErrorResult(notEnoughReserveShares);
+                    }
                     SourceResShare.RESERVESHARES -= entity.SharesTransfered;
                 }
                 // Add number of shares to target plan 
