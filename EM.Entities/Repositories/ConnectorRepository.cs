@@ -244,7 +244,7 @@ namespace EM.Entities.Repositories
                     Log.Error("No files are selected for export");
                     result.AddError("No files are selected for export");
                 }
-                else if (!string.IsNullOrEmpty(((OracleString)p13.Value).IsNull? string.Empty : p13.Value.ToString())) 
+                else if (!string.IsNullOrEmpty(((OracleString)p13.Value).IsNull ? string.Empty : p13.Value.ToString()))
                 {
                     result.AddError(p13.Value.ToString());
                 }
@@ -1615,7 +1615,7 @@ namespace EM.Entities.Repositories
         [Trace]
         public ManualHoldExportOption GetOrUpdateManualHold(int companyId)
         {
-            var response = new ManualHoldExportOption();           
+            var response = new ManualHoldExportOption();
 
             try
             {
@@ -1657,7 +1657,7 @@ namespace EM.Entities.Repositories
             }
 
             return response;
-        }        
+        }
 
         [Trace]
         public int GetActiveExportFileCount(int companyId, int connectorId)
@@ -2609,8 +2609,8 @@ namespace EM.Entities.Repositories
         }
 
         private IQueryable<EMS_TRANSFER_QUEUE> QueryTransferQueue(
-            int companyId, 
-            ConnectorType connectorType, 
+            int companyId,
+            ConnectorType connectorType,
             ConnectorInterfaceType connectorInterfaceType,
             int roleId,
             IEnumerable<string> esppPlanAdminFileDataTypes = null)
@@ -2866,7 +2866,7 @@ namespace EM.Entities.Repositories
                 return null;
         }
 
-        public async Task<List<ConnectorCompanyFile>> GetConnectorCompanyFiles(int companyId, int connectorId,string connectorCompanyCode, CancellationToken cancellationToken = default)
+        public async Task<List<ConnectorCompanyFile>> GetConnectorCompanyFiles(int companyId, int connectorId, string connectorCompanyCode, CancellationToken cancellationToken = default)
         {
             var connectorCompanyFiles = new List<ConnectorCompanyFile>();
             try
