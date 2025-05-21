@@ -21,6 +21,7 @@ using EM.Utilities.Extensions;
 using LinqKit;
 using Newtonsoft.Json;
 using Oracle.ManagedDataAccess.Client;
+using Oracle.ManagedDataAccess.Types;
 using System;
 using System.Collections.Generic;
 using System.Collections.Specialized;
@@ -243,7 +244,7 @@ namespace EM.Entities.Repositories
                     Log.Error("No files are selected for export");
                     result.AddError("No files are selected for export");
                 }
-                else if (!string.IsNullOrEmpty(p13.Value.ToString())) 
+                else if (!string.IsNullOrEmpty(((OracleString)p13.Value).IsNull? string.Empty : p13.Value.ToString())) 
                 {
                     result.AddError(p13.Value.ToString());
                 }
