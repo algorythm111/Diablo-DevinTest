@@ -1,13 +1,17 @@
-﻿using EM.Entities.DataAccess.Interfaces;
-using EM.Entities.Enums;
-using EM.Entities.Equityholders;
-using System;
+﻿using System;
+using System.Collections.Generic;
 using System.Linq;
-using Datadog.Trace.Annotations;
 using System.Linq.Expressions;
-using EM.Entities.Functions;
+using Datadog.Trace.Annotations;
+using EM.BusinessLogic.Awards.Overrides;
 using EM.BusinessLogic.Equityholders.Enums;
 using EM.BusinessLogic.Interfaces.Translators;
+using EM.BusinessLogic.Plans.Enums;
+using EM.Entities.DataAccess.Interfaces;
+using EM.Entities.Enums;
+using EM.Entities.Equityholders;
+using EM.Entities.Functions;
+using EM.Entities.Helpers;
 using LinqKit;
 
 namespace EM.Entities.DataAccess
@@ -176,5 +180,33 @@ namespace EM.Entities.DataAccess
         {
             return (x1, x2, x3) => OracleFunctions.F_EMS_EQH_MOST_RECENT_STAT_CHG(x1.EQUITYHOLDERID, x2, x3);
         }
+
+        public static Expression<Func<EMS_EQUITYHOLDER, List<TerminationOverride>>> GetTerminationOverrideQuery()
+        {
+            var awardTypeTranslator = AwardEnumTranslator.GetAwardTypeTranslator();
+
+            Expression<Func<string, TerminationAction?>> terminationActionTranslator = (string t) =>
+                t.ToUpper().Equals("A") ? TerminationAction.Accelerate :
+                t.ToUpper().Equals("V") ? TerminationAction.ContinueVest :
+                t.ToUpper().Equals("F") ? TerminationAction.Forfeit : 
+                default;
+
+            return x => x.EMS_RS_AWARD.SelectMany(y => y.EMS_RS_TERM_OVR).Select(y => new TerminationOverride()
+            {
+                AsOfDate = y.ASOFDATE,
+                AwardType = awardTypeTranslator.Invoke(y.EMS_RS_AWARD.RESTRICTEDSTOCKTYPECODE) ?? default,
+                OptionExpirationDate = null,
+                SharesToCancel = y.SHARESCANCELLED,
+                TerminationAction = terminationActionTranslator.Invoke(y.TERMINATIONACTION),
+            }).Union(x.BS__EMS_OPTION_GRANT.SelectMany(y => y.EMS_OPT_TERM_OVRS).Select(y => new TerminationOverride()
+            {
+                AsOfDate = y.ASOFDATE,
+                AwardType = awardTypeTranslator.Invoke(y.BS__EMS_OPTION_GRANT.OPTIONTYPECODE) ?? default,
+                OptionExpirationDate = y.EXPIRATIONDATE,
+                SharesToCancel = y.SHARESCANCELLED,
+                TerminationAction = terminationActionTranslator.Invoke(y.TERMINATIONACTION),
+            })).ToList();
+        }
+
     }
 }
