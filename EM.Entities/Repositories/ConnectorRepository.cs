@@ -1557,6 +1557,48 @@ namespace EM.Entities.Repositories
                     }
                 }
 
+                // Update EMS_TRANSFER_MANUAL_HOLD table
+                var manualHoldEntity = context.EMS_TRANSFER_MANUAL_HOLDS.FirstOrDefault(x => x.COMPANYID == companyId);
+
+                if (!enabledFileIds.HoldIndefinitely && !enabledFileIds.HoldUntilTime)
+                {
+                    // If no hold option is selected, remove the entry
+                    if (manualHoldEntity != null)
+                    {
+                        context.EMS_TRANSFER_MANUAL_HOLDS.Remove(manualHoldEntity);
+                    }
+                }
+                else
+                {
+                    if (manualHoldEntity == null)
+                    {
+                        // Insert new record if it doesn't exist
+                        manualHoldEntity = new EMS_TRANSFER_MANUAL_HOLD
+                        {
+                            COMPANYID = companyId
+                        };
+                        context.EMS_TRANSFER_MANUAL_HOLDS.Add(manualHoldEntity);
+                    }
+
+                    if (enabledFileIds.HoldUntilTime)
+                    {
+                        // Calculate 8 PM EST in UTC
+                        var easternNow = DateTime.UtcNow.ConvertToTimeZone("UTC", "Eastern Standard Time");
+                        manualHoldEntity.ENDSAT = new DateTime(
+                                                easternNow.Year,
+                                                easternNow.Month,
+                                                easternNow.Day,
+                                                20, 0, 0, DateTimeKind.Unspecified).ConvertToTimeZone("Eastern Standard Time", "UTC");
+                    }
+                    else
+                    {
+                        manualHoldEntity.ENDSAT = null;
+                    }
+
+                    manualHoldEntity.LASTMODDATETIME = DateTime.Now;
+                    manualHoldEntity.LASTMODBYUSERID = userId;
+                }
+
                 result.RecordsChanged += context.SaveChanges();
             }
             catch (Exception ex)
@@ -1567,6 +1609,54 @@ namespace EM.Entities.Repositories
 
             return result;
         }
+
+
+        [Trace]
+        public ManualHoldExportOption GetOrUpdateManualHold(int companyId)
+        {
+            var response = new ManualHoldExportOption();           
+
+            try
+            {
+                var entity = context.EMS_TRANSFER_MANUAL_HOLDS.FirstOrDefault(x => x.COMPANYID == companyId);
+
+                if (entity != null)
+                {
+                    var now = DateTime.UtcNow.ConvertToTimeZone("UTC", "Eastern Standard Time");
+                    var endsAtLocal = entity.ENDSAT.HasValue
+                                        ? entity.ENDSAT.Value.ConvertToTimeZone("UTC", "Eastern Standard Time")
+                                        : (DateTime?)null;
+
+                    if (entity.ENDSAT == null)
+                    {
+                        // EndsAt is null, show "Hold Indefinitely"
+                        response.HoldIndefinitely = true;
+                    }
+                    else if (endsAtLocal.Value.Date == now.Date && now < endsAtLocal.Value)
+                    {
+                        // EndsAt is today, show "Hold Till 8PM"
+                        response.HoldUntilTime = true;
+                    }
+                    else if (endsAtLocal.Value.Date < now.Date)
+                    {
+                        // EndsAt is a previous day, consider it void and remove the entry
+                        if (entity != null)
+                        {
+                            context.EMS_TRANSFER_MANUAL_HOLDS.Remove(entity);
+                            context.SaveChanges(); // Save changes to ensure the entry is removed before adding a new one
+                        }
+                    }
+
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex, "Error while retrieving manual hold entry for CompanyId: {CompanyId}", companyId);
+                throw new InvalidOperationException("An error occurred while retrieving the manual hold entry.", ex);
+            }
+
+            return response;
+        }        
 
         [Trace]
         public int GetActiveExportFileCount(int companyId, int connectorId)

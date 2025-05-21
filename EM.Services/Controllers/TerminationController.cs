@@ -43,6 +43,7 @@ namespace EM.Services.Controllers
         public async Task<HttpResponseMessage> GetTerminationRuleOptions(CancellationToken ct)
         {
             var model = await _terminationRepository.GetTerminationRuleOptionsAsync(SessionVars.CompanyID, ct);
+            if (model is null) return Request.CreateResponse(HttpStatusCode.NotFound);
             var dto = Mapper.Map<TerminationRuleOptionsDTO>(model);
             return Request.CreateResponse(dto);
         }
@@ -71,10 +72,7 @@ namespace EM.Services.Controllers
         public async Task<HttpResponseMessage> GetTerminationRule(int id, CancellationToken ct)
         {
             var model = await _terminationRepository.GetTerminationRuleAsync(SessionVars.CompanyID, id, ct);
-            if (model == null)
-            {
-                return Request.CreateResponse(HttpStatusCode.NotFound);
-            }
+            if (model is null) return Request.CreateResponse(HttpStatusCode.NotFound);
             var dto = Mapper.Map<TerminationRuleDTO>(model);
             return Request.CreateResponse(dto);
         }

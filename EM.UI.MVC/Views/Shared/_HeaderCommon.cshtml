@@ -1,10 +1,5 @@
 ﻿@{
-    // Disable New Relic if CSP is enabled
     string Nonce = Html.CSPNonce().ToString();
-    if (Nonce != null)
-    {
-        NewRelic.Api.Agent.NewRelic.DisableBrowserMonitoring(true);
-    }
 }
 
 <meta name="CSP_NONCE" content="@Nonce" ng-csp>

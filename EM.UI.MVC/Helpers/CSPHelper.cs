@@ -1,7 +1,7 @@
-﻿using System;
+﻿using Datadog.Trace.Annotations;
+using System;
 using System.Configuration;
 using System.Text;
-using Datadog.Trace.Annotations;
 
 namespace EM.UI.MVC.Helpers
 {
@@ -48,8 +48,8 @@ namespace EM.UI.MVC.Helpers
             sb.Append("img-src 'self' https: data: blob:; ");
             sb.AppendFormat("style-src 'self' '{0}' https://maxcdn.bootstrapcdn.com https://cdn.jsdelivr.net https://font.googleapis.com 'report-sample'; ", allowUnsafeAttributes ? "unsafe-inline" : nonce);
             sb.AppendFormat("style-src-elem 'self' '{0}' https://uschat1.contivio.com https://cdnjs.cloudflare.com https://fonts.googleapis.com https://maxcdn.bootstrapcdn.com https://cdn.jsdelivr.net https://font.googleapis.com; ", allowUnsafeAttributes ? "unsafe-inline" : nonce);
-            sb.AppendFormat("script-src 'self' '{0}' https://tracker.totango.com https://bam.nr-data.net https://js-agent.newrelic.com https://cdn.jsdelivr.net https://font.googleapis.com 'report-sample'; ", allowUnsafeAttributes ? "unsafe-eval" : nonce);
-            sb.AppendFormat("script-src-elem 'self' '{0}' https://js-agent.newrelic.com https://tracker.totango.com https://uschat1.contivio.com https://acsbap.com https://acsbapp.com https://bam.nr-data.net https://madcappulse.certent.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://font.googleapis.com https://acsbapp.com; ", allowUnsafeAttributes ? "unsafe-inline" : nonce);
+            sb.AppendFormat("script-src 'self' '{0}' https://tracker.totango.com https://bam.nr-data.net https://cdn.jsdelivr.net https://font.googleapis.com 'report-sample'; ", allowUnsafeAttributes ? "unsafe-eval" : nonce);
+            sb.AppendFormat("script-src-elem 'self' '{0}'  https://tracker.totango.com https://uschat1.contivio.com https://acsbap.com https://acsbapp.com https://bam.nr-data.net https://madcappulse.certent.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://font.googleapis.com https://acsbapp.com; ", allowUnsafeAttributes ? "unsafe-inline" : nonce);
 
             sb.Append("report-uri /em/api/csp/CSPErrorReport");
 
@@ -77,8 +77,8 @@ namespace EM.UI.MVC.Helpers
             sb.AppendFormat("img-src 'self' https: data: blob: {0} {1} {2} https://s3.walkmeusercontent.com https://d3sbxpiag177w8.cloudfront.net; ", wssurl, LogiBaseUrl, walkmeUrls);
             sb.AppendFormat("style-src 'unsafe-inline' 'self' {0} {1} {1}/discovery/embed/embed.css {2} https://maxcdn.bootstrapcdn.com https://cdn.jsdelivr.net https://*.googleapis.com 'report-sample'; ", wssurl, LogiBaseUrl, walkmeUrls);
             sb.AppendFormat("style-src-elem 'unsafe-inline' 'self' {0} {1} {1}/discovery/embed/embed.css {2} https://uschat1.contivio.com https://cdnjs.cloudflare.com https://*.googleapis.com https://maxcdn.bootstrapcdn.com https://cdn.jsdelivr.net https://*.googleapis.com; ", wssurl, LogiBaseUrl, walkmeUrls);
-            sb.AppendFormat("script-src 'unsafe-eval' 'unsafe-inline' 'self' {0} {1} {1}/discovery/embed/embed.js {2} https://tracker.totango.com https://bam.nr-data.net https://js-agent.newrelic.com https://cdn.jsdelivr.net https://*.googleapis.com 'report-sample'; ", wssurl, LogiBaseUrl, walkmeUrls);
-            sb.AppendFormat("script-src-elem 'unsafe-inline' 'self' {0} {1} {1}/discovery/embed/embed.js {2} https://js-agent.newrelic.com https://tracker.totango.com https://uschat1.contivio.com https://acsbap.com https://acsbapp.com https://bam.nr-data.net https://madcappulse.certent.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://*.googleapis.com https://acsbapp.com; ", wssurl, LogiBaseUrl, walkmeUrls);
+            sb.AppendFormat("script-src 'unsafe-eval' 'unsafe-inline' 'self' {0} {1} {1}/discovery/embed/embed.js {2} https://tracker.totango.com https://bam.nr-data.net https://cdn.jsdelivr.net https://*.googleapis.com 'report-sample'; ", wssurl, LogiBaseUrl, walkmeUrls);
+            sb.AppendFormat("script-src-elem 'unsafe-inline' 'self' {0} {1} {1}/discovery/embed/embed.js {2} https://tracker.totango.com https://uschat1.contivio.com https://acsbap.com https://acsbapp.com https://bam.nr-data.net https://madcappulse.certent.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://*.googleapis.com https://acsbapp.com; ", wssurl, LogiBaseUrl, walkmeUrls);
             sb.AppendFormat("worker-src 'self' {0} blob:; ", walkmeUrls);
 
             sb.Append("report-uri /em/api/csp/CSPErrorReport");

@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Globalization;
 using EM.Utilities.Extensions;
+using Moq;
 using Xunit;
 
 namespace EM.Tests.UtilityTests
@@ -37,6 +38,52 @@ namespace EM.Tests.UtilityTests
             Assert.Equal(expectedResult, endDate.GetYearDiff(startDate));
 
         }
+
+        [Fact]
+        [Trait("TestCategory", "UnitTest")]
+        public void ConvertToTimeZone_ValidTimeZone_ShouldConvertSuccessfully()
+        {
+            // Arrange
+            var dateTime = new DateTime(2025, 5, 13, 12, 0, 0, DateTimeKind.Utc); // 12:00 PM UTC
+            var sourceTimeZoneId = "UTC";
+            var destinationTimeZoneId = "Eastern Standard Time";
+
+            // Act
+            var result = dateTime.ConvertToTimeZone(sourceTimeZoneId, destinationTimeZoneId);
+
+            // Assert
+            Assert.Equal(new DateTime(2025, 5, 13, 8, 0, 0), result); // 8:00 AM EST
+        }        
+
+        [Fact]
+        [Trait("TestCategory", "UnitTest")]
+        public void ConvertToTimeZone_InvalidTimeZone_ShouldThrowException()
+        {
+            // Arrange
+            var dateTime = DateTime.UtcNow;
+            var sourceTimeZoneId = "UTC";
+            var invalidTimeZoneId = "Invalid/TimeZone";
+
+            // Act & Assert
+            Assert.Throws<TimeZoneNotFoundException>(() => dateTime.ConvertToTimeZone(sourceTimeZoneId, invalidTimeZoneId));
+        }
+
+        [Fact]
+        [Trait("TestCategory", "UnitTest")]
+        public void ConvertToTimeZone_NullOrEmptyTimeZone_ShouldThrowArgumentNullException()
+        {
+            // Arrange
+            var dateTime = DateTime.UtcNow;
+            var sourceTimeZoneId = "UTC";
+
+            // Act & Assert
+            Assert.Throws<ArgumentNullException>(() => dateTime.ConvertToTimeZone(null, "Eastern Standard Time"));
+            Assert.Throws<ArgumentNullException>(() => dateTime.ConvertToTimeZone(string.Empty, "Eastern Standard Time"));
+            Assert.Throws<ArgumentNullException>(() => dateTime.ConvertToTimeZone(sourceTimeZoneId, null));
+            Assert.Throws<ArgumentNullException>(() => dateTime.ConvertToTimeZone(sourceTimeZoneId, string.Empty));
+        }      
+
+
 
     }
 }

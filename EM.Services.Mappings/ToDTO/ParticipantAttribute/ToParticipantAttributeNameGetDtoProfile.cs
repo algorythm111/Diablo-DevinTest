@@ -1,7 +1,7 @@
 ﻿using AutoMapper;
 using EM.BusinessLogic.ParticipantAttribute;
 using EM.DTO.ParticipantAttribute;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Services.Mappings.ToDTO.ParticipantAttribute
 {

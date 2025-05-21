@@ -464,3 +464,12 @@
     .ui-grid-filter-container .multiselect .ng-binding {
         text-transform: none !important;
     }
+
+.mobility-grid {
+    height: calc(100vh - 525px);
+    min-height: 350px;
+
+    .ui-grid-contents-wrapper {
+        overflow-y: hidden;
+    }
+}

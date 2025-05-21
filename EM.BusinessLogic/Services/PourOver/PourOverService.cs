@@ -1,7 +1,9 @@
 ﻿using Datadog.Trace.Annotations;
+using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Interfaces.PourOver;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.PourOver;
+using EM.DTO.PourOver.Enum;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
@@ -27,6 +29,14 @@ namespace EM.BusinessLogic.Services.PourOver
         [Trace]
         public async Task<ISaveResult> CreatePlanPourOver(PourOverToCreate pourOverToCreate, int companyId, int userId)
         {
+            if (pourOverToCreate.ActivityTypeId == (int)PlanPourOverActivityTypeEnum.RemainingSharesAvailableForGranting)
+            {
+                bool isPlanExpired = await _pourOverRepository.isPlanExpired(pourOverToCreate.SourcePlanId);
+                if (!isPlanExpired)
+                {
+                    return ResultErrorFactory.GetErrorResult("Plan is not expired, cannot transfer remaining shares.");
+                }
+            }
             return await _pourOverRepository.CreatePlanPourOver(pourOverToCreate, companyId, userId);
         }
 

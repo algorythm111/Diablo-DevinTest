@@ -48,17 +48,17 @@
     <Reference Include="Castle.Core, Version=5.0.0.0, Culture=neutral, PublicKeyToken=407dd0808d44fbdc, processorArchitecture=MSIL">
       <HintPath>..\packages\Castle.Core.5.1.1\lib\net462\Castle.Core.dll</HintPath>
     </Reference>
-    <Reference Include="Certent.EM.AppMonitoring, Version=24.4.0.27, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.AppMonitoring.24.4.0.27\lib\net471\Certent.EM.AppMonitoring.dll</HintPath>
+    <Reference Include="Certent.EM.AppMonitoring, Version=25.3.0.4, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.AppMonitoring.25.3.0.4\lib\net471\Certent.EM.AppMonitoring.dll</HintPath>
     </Reference>
-    <Reference Include="Certent.EM.DocumentManagement.Abstractions, Version=24.4.0.5, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.DocumentManagement.Abstractions.24.4.0.5\lib\netstandard2.0\Certent.EM.DocumentManagement.Abstractions.dll</HintPath>
+    <Reference Include="Certent.EM.DocumentManagement.Abstractions, Version=25.3.0.4, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.DocumentManagement.Abstractions.25.3.0.4\lib\netstandard2.0\Certent.EM.DocumentManagement.Abstractions.dll</HintPath>
     </Reference>
-    <Reference Include="Certent.EM.DocumentManagement.ESignGenie, Version=24.4.0.5, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.DocumentManagement.ESignGenie.24.4.0.5\lib\netstandard2.0\Certent.EM.DocumentManagement.ESignGenie.dll</HintPath>
+    <Reference Include="Certent.EM.DocumentManagement.ESignGenie, Version=25.3.0.4, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.DocumentManagement.ESignGenie.25.3.0.4\lib\netstandard2.0\Certent.EM.DocumentManagement.ESignGenie.dll</HintPath>
     </Reference>
-    <Reference Include="Certent.EM.Hangfire.Abstractions, Version=24.4.0.5, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.Hangfire.Abstractions.24.4.0.5\lib\netstandard2.0\Certent.EM.Hangfire.Abstractions.dll</HintPath>
+    <Reference Include="Certent.EM.Hangfire.Abstractions, Version=25.3.0.4, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.Hangfire.Abstractions.25.3.0.4\lib\netstandard2.0\Certent.EM.Hangfire.Abstractions.dll</HintPath>
     </Reference>
     <Reference Include="ComponentSpace.SAML2">
       <HintPath>..\EM.BusinessLogic\Libs\ComponentSpace.SAML2.dll</HintPath>
@@ -184,9 +184,6 @@
       <HintPath>..\packages\Moq.AutoMock.3.5.0\lib\net461\Moq.AutoMock.dll</HintPath>
     </Reference>
     <Reference Include="mscorlib" />
-    <Reference Include="NewRelic.Api.Agent, Version=8.50.0.0, Culture=neutral, PublicKeyToken=06552fced0b33d87, processorArchitecture=MSIL">
-      <HintPath>..\packages\NewRelic.Agent.Api.8.32.0\lib\net45\NewRelic.Api.Agent.dll</HintPath>
-    </Reference>
     <Reference Include="Newtonsoft.Json, Version=13.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
       <HintPath>..\packages\Newtonsoft.Json.13.0.3\lib\net45\Newtonsoft.Json.dll</HintPath>
     </Reference>
@@ -456,6 +453,7 @@
     <Compile Include="APIControllerTests\GrantAttributeControllerTest.cs" />
     <Compile Include="BackgroundJobsTests\LongSharesBackgroundJobsTests.cs" />
     <Compile Include="BusinessLogicTests\BulkAccountingUpdate\Validation\FairValueOverrideAddValidatorTest.cs" />
+    <Compile Include="BusinessLogicTests\PourOver\PourOverServiceTest.cs" />
     <Compile Include="BusinessLogicTests\TransactionAttribute\TransactionAttributeServiceTest.cs" />
     <Compile Include="BusinessLogicTests\TransactionAttribute\Validation\TransactionAttributeCreateValidatorTest.cs" />
     <Compile Include="BusinessObjectTests\Terminations\TerminationRuleValidatorTests.cs" />
@@ -667,6 +665,7 @@
     <Compile Include="RepositoryTests\PartnerItegrationRepositoryTests.cs" />
     <Compile Include="RepositoryTests\FeatureRepositoryTests.cs" />
     <Compile Include="RepositoryTests\PlanValidationRepositoryUnitTests.cs" />
+    <Compile Include="RepositoryTests\PourOverRepositoryTest.cs" />
     <Compile Include="RepositoryTests\ReportRestrictionRepositoryTests.cs" />
     <Compile Include="RepositoryTests\RestrictionRepositoryTests.cs" />
     <Compile Include="RepositoryTests\SeedCapitalRepositoryTests.cs" />

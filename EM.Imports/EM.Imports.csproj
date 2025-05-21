@@ -5,11 +5,10 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Certent.EM.Logging.Abstractions" Version="24.4.0.5" />
+    <PackageReference Include="Certent.EM.Logging.Abstractions" Version="25.3.0.4" />
     <PackageReference Include="Datadog.Trace.Annotations" Version="1.0.0" />
     <PackageReference Include="EntityFramework" Version="6.2.0" />
     <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="8.0.2" />
-    <PackageReference Include="NewRelic.Agent.Api" Version="8.32.0" />
   </ItemGroup>
 
   <ItemGroup>

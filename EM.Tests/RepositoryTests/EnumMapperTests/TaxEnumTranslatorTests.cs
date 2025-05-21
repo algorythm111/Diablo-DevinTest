@@ -122,6 +122,18 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
             code = TaxEventType.RSUVestWithDeferralAfterRetirementEligibility;
             result = translator.TranslateRSTaxEventType(code);
             Assert.Equal("RSUREVestWDef", result);
+            
+            code = TaxEventType.RSARetirementEligibilityDate;
+            result = translator.TranslateRSTaxEventType(code);
+            Assert.Equal("RSAREDate", result);
+
+            code = TaxEventType.RSAVestWithReleaseAfterRetirementEligibility;
+            result = translator.TranslateRSTaxEventType(code);
+            Assert.Equal("RSAREVestWRel", result);
+
+            code = TaxEventType.RSAVestWithDeferralAfterRetirementEligibility;
+            result = translator.TranslateRSTaxEventType(code);
+            Assert.Equal("RSAREVestWDef", result);
         }
 
         [Fact]
@@ -161,6 +173,18 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
             code = "RSUREVestWDef";
             result = translator.TranslateRSTaxEventType(code);
             Assert.Equal(TaxEventType.RSUVestWithDeferralAfterRetirementEligibility, result);
+            
+            code = "RSAREDate";
+            result = translator.TranslateRSTaxEventType(code);
+            Assert.Equal(TaxEventType.RSARetirementEligibilityDate, result);
+
+            code = "RSAREVestWRel";
+            result = translator.TranslateRSTaxEventType(code);
+            Assert.Equal(TaxEventType.RSAVestWithReleaseAfterRetirementEligibility, result);
+
+            code = "RSAREVestWDef";
+            result = translator.TranslateRSTaxEventType(code);
+            Assert.Equal(TaxEventType.RSAVestWithDeferralAfterRetirementEligibility, result);
         }
     }
 }

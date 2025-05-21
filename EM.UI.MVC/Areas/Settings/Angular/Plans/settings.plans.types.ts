@@ -330,6 +330,38 @@
         name: string
     }
 
+    /*Interface for Plan Retirement Eligibility Setting*/
+    export interface IPLanRetirementEligibilitySetting {
+        planId: number;
+        tranchesProRate: TranchesProRate;
+        tranchesProRateType: TranchesToProrateType;
+        prorationType: ProrationRatio;
+        constantRatioOf: number;
+        numeratorRounding: FractionRoundingType;
+        numeratorStartDate: DateBeginWithType;
+        numeratorStartDateType: ProrationFractionDateType;
+        numeratorEndDate: ProrationFractionDateType;
+        denominatorRounding: FractionRoundingType;
+        denominatorStartDate: DateBeginWithType;
+        denominatorStartDateType: ProrationFractionDateType;
+        denominatorEndDate: DateEndWithType;
+        denominatorEndDateType: ProrationFractionDateType;
+    }
+    export interface ISharePoolPourOverPlan {
+        id: number;
+        planName: string;
+    }
+    export interface ISharePoolPourOverActivityType {
+        id: number;
+        activityName: string;
+    }
+    export interface ISharePoolPlanPourOver {
+        id: number;
+        activityType: string;
+        sourcePlanName: string;
+        targetPlanName: string
+    }
+
     export enum PiuDistributionMethod {
         Unspecified = "",
         Cash = "Cash",
@@ -373,5 +405,12 @@
         "Last In First Out (LIFO)" = 1,
         "First In First Out (FIFO)" = 2,
         "Prorated" = 3
+    }
+
+    /** Enum for RE Eligible Shares */
+    export enum TranchesProRate {
+        OnlyOutstanding = "Only Outstanding (Vested Unreleased + Unvested)",
+        OnlyNextVestingDate = "Only Next Vesting Date",
+        Prorated = "Prorated"
     }
 }

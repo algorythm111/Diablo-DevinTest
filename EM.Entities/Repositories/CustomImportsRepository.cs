@@ -76,8 +76,13 @@ namespace EM.Entities.Repositories
                         fileType => fileType.CIMPFILETYPEID,
                         config => config.CIMPFILETYPEID,
                         (fileType, config) => new { fileType, config })
+                    .LeftJoin(context.EMS_CIMP_FILE_TYPE_CATEGORIES,
+                        combined => combined.fileType.CATEGORYID,
+                        category => category.CATEGORYID,
+                        (combined, category) => new { combined.fileType, combined.config, category })
                     .Where(x => x.fileType.LAYOUTTYPE == LayoutType.CustomImport)
                     .GroupBy(x => x.fileType)
+                    .OrderBy(x => x.Key.DISPLAYNAME)
                     .Select(x => new FileType
                     {
                         Id = (int)x.Key.CIMPFILETYPEID,
@@ -89,7 +94,10 @@ namespace EM.Entities.Repositories
                         {
                             ConfigCode = c.config.CONFIGCODE,
                             Enabled = c.config.ENABLED == "Y",
-                        })
+                        }),
+                        CategoryDisplayName = x.Key.EMS_CIMP_FILE_TYPE_CATEGORY != null
+                                                ? x.Key.EMS_CIMP_FILE_TYPE_CATEGORY.DISPLAYNAME : null,
+                        CategoryId = x.Key.CATEGORYID
                     }).ToListAsync();
 
                 return fileTypes;
@@ -264,8 +272,6 @@ namespace EM.Entities.Repositories
         {
             try
             {
-                string commonIssuerConnectorCode = ConnectorEnumTranslator.TranslateConnectorType(ConnectorType.CommonIssuer);
-
                 var configs = await context.EMS_CIMP_FILE_TYPE_CONFIGS.GroupBy(x => x.CIMPFILETYPEID).ToDictionaryAsync(k => k.Key, v => v.Select(c => new FileTypeConfig
                 {
                     ConfigCode = c.CONFIGCODE,

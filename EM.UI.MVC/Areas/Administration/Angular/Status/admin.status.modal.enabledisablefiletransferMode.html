@@ -4,6 +4,13 @@
 </div>
 <div class="modal-body" ng-form="nextGenEableDisableFileTransferForm" ng-style="{'overflow':'auto'}">
     <treasure-overlay-spinner active="!ctrl.initialized">
+        <div class="row" ng-show="ctrl.ExportFileActiveCount">
+            <div class="col-sm-12">
+                <div class="alert alert-danger">
+                    Export Operations Currently Pending
+                </div>
+            </div>
+        </div>
         <div class="row">
             <div class="col-md-12">
                 <div class="form form-group">
@@ -52,8 +59,47 @@
                     </multiselect>
                 </div>
             </div>
+            <div class="row col-sm-12">
+                <div class="col-sm-12">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>HOLD EXPORTS</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    <div class="row">
+                                        <div class="col-sm-3">
+                                            <div class="form form-group">
+                                                <div class="checkbox checkbox-primary">
+                                                    <input type="checkbox" id="holdIndefinitely"
+                                                           name="holdIndefinitely" ng-model="ctrl.holdIndefinitely"
+                                                           ng-change="ctrl.toggleHold('indefinitely')" ng-disabled="ctrl.isCheckboxDisabled('indefinitely')">
+                                                    <label class="control-label" for="holdIndefinitely">Indefinitely</label>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-3">
+                                            <div class="form form-group">
+                                                <div class="checkbox checkbox-primary">
+                                                    <input type="checkbox" id="holdUntilTime"
+                                                           name="holdUntilTime" ng-model="ctrl.holdUntilTime"
+                                                           ng-change="ctrl.toggleHold('till8PM')" ng-disabled="ctrl.isCheckboxDisabled('till8PM')">
+                                                    <label class="control-label" for="holdUntilTime">Till 8PM</label>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
         </div>
-    </treasure-overlay-spinner>
+    </treasure-overlay-spinner>  
 </div>
 <div class="modal-footer">
     <button class="btn btn-primary" type="button" ng-click="ctrl.ok()">

@@ -109,6 +109,9 @@ namespace EM.BusinessLogic.Awards
         public bool DoNotExpense { get; set; }
         public string ExpenseAllocation { get; set; }
         public string StraightLineExpensingMethod { get; set; }
+        public bool MobilityEnabled { get; set; }
+        public int MobilitySetting { get; set; }
+        public IList<MobilityTaxItem> MobilityTaxItems { get; set; }
 
         protected BaseAward()
         {
@@ -121,6 +124,7 @@ namespace EM.BusinessLogic.Awards
             VestingSchedules = new List<VestingSchedule>();
             GrantAttributes = new List<GrantAttributeMappingResult>();
             CustomExpensingDates = new List<CustomExpensingDates>();
+            MobilityTaxItems = new List<MobilityTaxItem>();
         }
 
 

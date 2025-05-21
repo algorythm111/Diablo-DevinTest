@@ -1,12 +1,7 @@
 ﻿using AutoMapper;
+using Datadog.Trace.Annotations;
 using EM.BusinessLogic.Awards;
 using EM.DTO.Awards;
-using NewRelic.Api.Agent;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace EM.Services.Mappings.ToDTO.Awards
 {

@@ -47,8 +47,7 @@ namespace EM.Tests.APIControllerTests
             _random = new Random();
         }
 
-        // unit test commented out due to dependency on a live database.
-        //[Trait("TestCategory", "UnitTest")]
+        [Trait("TestCategory", "IntegrationTest")]
         [Fact]
         public async Task DeleteCompanyLevelPlanRuleAsyncTestWithMock()
         {
@@ -182,8 +181,7 @@ namespace EM.Tests.APIControllerTests
                 .BeTrue();
         }
 
-        // unit test commented out due to dependency on a live database.
-        //[Trait("TestCategory", "UnitTest")]
+        [Trait("TestCategory", "IntegrationTest")]
         [Fact]
         public async Task SetGrantRetirementEligibilityAsyncTestWithMock()
         {
@@ -215,8 +213,7 @@ namespace EM.Tests.APIControllerTests
                 .BeTrue();
         }
 
-        // unit test commented out due to dependency on a live database.
-        //[Trait("TestCategory", "UnitTest")]
+        [Trait("TestCategory", "IntegrationTest")]
         [Fact]
         public void GetDetail_Valid_Test()
         {
@@ -402,11 +399,19 @@ namespace EM.Tests.APIControllerTests
         public async Task SavePlanRule_Test()
         {
             // Arrange
-            var savePlanRuleDto = new SavePlanRuleDTO
+            var savePlanRuleDto = new PlanRuleAndSettingDTO
             {
-                IsToRecalculate = true,
-                StockOptionPlanId = 22038
-
+                SavePlanRuleDTO = new SavePlanRuleDTO
+                {
+                    IsToRecalculate = true,
+                    StockOptionPlanId = 22038
+                },
+                PlanRetirementEligibilitySettingDTO = new PlanRetirementEligibilitySettingDTO
+                {
+                    PlanId = 22038,
+                    ConstantRatioOf = 12,
+                    TranchesProRate = "All"
+                }
             };
 
             // Act

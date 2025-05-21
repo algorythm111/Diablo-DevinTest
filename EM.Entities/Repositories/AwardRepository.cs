@@ -5276,6 +5276,11 @@ namespace EM.Entities.Repositories
                 result.CreatedIds.Add(entity.GRANTID.ToInt());
                 model.Id = result.CreatedIds.First();
 
+                // Mobility
+                entity.MOBILITYENABLED = model.MobilityEnabled ? "Y" : "N";
+                entity.MOBILITYSETTING = model.MobilitySetting;
+                MapAndPersistMobilityTaxItems(entity, model.MobilityTaxItems);
+
                 // update termination configs
                 var termConfigs = FilterTerminationConfigs(companyId, model.PlanProvisionOverride.TerminationOverrides);
                 UpdateTerminationActions(entity, termConfigs);
@@ -5795,6 +5800,11 @@ namespace EM.Entities.Repositories
                          .Where(x => x.VALUE == model.TaxGroup && x.COMPANYID == companyId && x.LOOKUPCATEGORYID == (int)LookupCategory.TaxGroup)
                          .Select(x => (int?)x.LOOKUPID)
                          .FirstOrDefault();
+
+                // Mobility
+                entity.MOBILITYENABLED = model.MobilityEnabled ? "Y" : "N";
+                entity.MOBILITYSETTING = model.MobilitySetting;
+                MapAndPersistMobilityTaxItems(entity, model.MobilityTaxItems);
 
                 entity.FORFEITUREMETHOD = accountingTranslator.TranslateForfeitureMethod(model.ForfeitureMethod) == "Y" ? "" : accountingTranslator.TranslateForfeitureMethod(model.ForfeitureMethod);
                 entity.STRAIGHTLINEMETHOD = model.StraightLineExpensingMethod;
@@ -6354,133 +6364,136 @@ namespace EM.Entities.Repositories
 
             Log.Debug("Building StockOptions query...");
 
-            var entities = context.BS__EMS_OPTION_GRANTS.AsExpandable().Where(predicate).Select(x => new
-            {
-                Id = x.GRANTID,
-                AwardType = x.OPTIONTYPECODE,
-                CompanyId = x.COMPANYID,
-                PlanId = x.STOCKOPTIONPLANID,
-                PlanName = x.BS__EMS_STOCK_OPTION_PLAN.STOCKOPTIONPLANNAME,
-                CancellationExpenseTreatment = x.BS__EMS_STOCK_OPTION_PLAN.CANCELLATIONEXPENSETREATMENT,
-                GrantDate = x.GRANTDATE,
-                VestingScheduleId = x.VESTINGSCHEDULEID,
-                VestingStartDate = x.VESTINGSTARTDATE,
-                VestEndDate = x.VESTINGSTOPDATE,
-                VestingTemplateId = x.VESTINGTEMPLATEID,
-                SharesGranted = x.SHARESGRANTED,
-                ExpirationDate = x.EXPIRATIONDATE,
-                OptionStatus = x.STATUS,
-                ExerciseExpirationDate = x.SHARESEXPIREDDATE,
-                AllowEarlyExercise = x.ALLOWEARLYEXERCISE,
-                RequireExerApproval = x.REQUIREEXERCISEAPPROVAL,
-                AccountingMethodCode = x.ACCOUNTINGMETHODCODE,
-                EquityholderId = x.EQUITYHOLDERID,
-                AwardNumber = x.GRANTNUMBER,
-                PriceAtGrant = x.GRANTPRICE,
-                TaxGroup = x.TaxGroup,
-                StockExchangeCurrency = x.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY,
-                GrantPriceInput = grantPriceInputSelector.Invoke(x),
-                GrantPriceInputCurrency = grantPriceInputCurrencySelector.Invoke(x),
-                ExchangeRate = x.EXCHANGERATE,
-                MarketPriceAtAward = x.MARKETPRICEATAWARD,
-                GrantSetupCode = x.GRANTACTIONSETUPCODE,
-                GrantActionStatusCode = x.GRANTACTIONSTATUSCODE,
-                TransferOut = context.EMS_GRANT_TRANSFERS
+            var entities = context.BS__EMS_OPTION_GRANTS
+                .AsExpandable().Where(predicate)
+                .Include(o => o.EMS_GRANT_MOBILITY_TAXATION.Select(t => t.TaxGroupLookup))
+                .Select(x => new
+                {
+                    Id = x.GRANTID,
+                    AwardType = x.OPTIONTYPECODE,
+                    CompanyId = x.COMPANYID,
+                    PlanId = x.STOCKOPTIONPLANID,
+                    PlanName = x.BS__EMS_STOCK_OPTION_PLAN.STOCKOPTIONPLANNAME,
+                    CancellationExpenseTreatment = x.BS__EMS_STOCK_OPTION_PLAN.CANCELLATIONEXPENSETREATMENT,
+                    GrantDate = x.GRANTDATE,
+                    VestingScheduleId = x.VESTINGSCHEDULEID,
+                    VestingStartDate = x.VESTINGSTARTDATE,
+                    VestEndDate = x.VESTINGSTOPDATE,
+                    VestingTemplateId = x.VESTINGTEMPLATEID,
+                    SharesGranted = x.SHARESGRANTED,
+                    ExpirationDate = x.EXPIRATIONDATE,
+                    OptionStatus = x.STATUS,
+                    ExerciseExpirationDate = x.SHARESEXPIREDDATE,
+                    AllowEarlyExercise = x.ALLOWEARLYEXERCISE,
+                    RequireExerApproval = x.REQUIREEXERCISEAPPROVAL,
+                    AccountingMethodCode = x.ACCOUNTINGMETHODCODE,
+                    EquityholderId = x.EQUITYHOLDERID,
+                    AwardNumber = x.GRANTNUMBER,
+                    PriceAtGrant = x.GRANTPRICE,
+                    TaxGroup = x.TaxGroup,
+                    StockExchangeCurrency = x.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY,
+                    GrantPriceInput = grantPriceInputSelector.Invoke(x),
+                    GrantPriceInputCurrency = grantPriceInputCurrencySelector.Invoke(x),
+                    ExchangeRate = x.EXCHANGERATE,
+                    MarketPriceAtAward = x.MARKETPRICEATAWARD,
+                    GrantSetupCode = x.GRANTACTIONSETUPCODE,
+                    GrantActionStatusCode = x.GRANTACTIONSTATUSCODE,
+                    TransferOut = context.EMS_GRANT_TRANSFERS
                        .Where(t => t.PARENTOPTIONID == x.GRANTID && t.TRANSFERDATE <= asOfDate)
                        .Sum(t => (decimal?)t.SHARESTRANSFERRED + (decimal?)t.DIVIDENDSTRANSFERRED) ?? 0,
 
-                TransferIn = context.EMS_GRANT_TRANSFERS
+                    TransferIn = context.EMS_GRANT_TRANSFERS
                         .Where(t => t.OPTIONID == x.GRANTID)
                         .Sum(t => (decimal?)t.SHARESTRANSFERRED + (decimal?)t.DIVIDENDSTRANSFERRED) ?? 0,
-                GrantActionStatusChangedByLoginId = context.BS__EMS_USERS.Where(y => y.USERID == x.GRANTACTIONCHANGEUSERID).Max(z => z.LOGINID),
-                GrantActionStatusChangedByFirst =
+                    GrantActionStatusChangedByLoginId = context.BS__EMS_USERS.Where(y => y.USERID == x.GRANTACTIONCHANGEUSERID).Max(z => z.LOGINID),
+                    GrantActionStatusChangedByFirst =
                 context.BS__EMS_USERS.Where(y => y.USERID == x.GRANTACTIONCHANGEUSERID)
                     .Max(y => y.BS__EMS_CONTACT_INFO.FIRSTNAME),
-                GrantActionStatusChangedByLast = context.BS__EMS_USERS.Where(y => y.USERID == x.GRANTACTIONCHANGEUSERID)
+                    GrantActionStatusChangedByLast = context.BS__EMS_USERS.Where(y => y.USERID == x.GRANTACTIONCHANGEUSERID)
                     .Max(y => y.BS__EMS_CONTACT_INFO.LASTNAME),
-                GrantActionStatusChangedByName = OracleFunctions.F_EMS_EQUITYHOLDER_NAME(x.EQUITYHOLDERID.Value, "A", null, null),
-                GrantActionStatusChangedByDate = x.GRANTACTIONCHANGEDATETIME,
-                SpecialInstructionsCode = x.SPECIALINSTRUCTIONSCODE,
-                SysEntryDate = x.SYSENTRYDATE,
-                GrantPackageCode =
+                    GrantActionStatusChangedByName = OracleFunctions.F_EMS_EQUITYHOLDER_NAME(x.EQUITYHOLDERID.Value, "A", null, null),
+                    GrantActionStatusChangedByDate = x.GRANTACTIONCHANGEDATETIME,
+                    SpecialInstructionsCode = x.SPECIALINSTRUCTIONSCODE,
+                    SysEntryDate = x.SYSENTRYDATE,
+                    GrantPackageCode =
                 context.BS__LOOKUP_VALUES.Where(y => y.LOOKUPID == x.GRANTPACKAGECODEID).Max(y => y.VALUE),
-                CreateDate = x.CREATEDATE,
-                Comment = x.GRANTCOMMENT,
-                RetireEligDate = x.RETELIGIBILITYDATE,
-                Ruleuid = x.RULEUID,
-                ReRuleName = x.BS__EMS_COMPANY_RULE != null ? x.BS__EMS_COMPANY_RULE.RULEID : null,
-                ExpenseStartDateFlag = x.EXPENSINGSTARTDATEFLAG,
-                MinPerfFactor =
+                    CreateDate = x.CREATEDATE,
+                    Comment = x.GRANTCOMMENT,
+                    RetireEligDate = x.RETELIGIBILITYDATE,
+                    Ruleuid = x.RULEUID,
+                    ReRuleName = x.BS__EMS_COMPANY_RULE != null ? x.BS__EMS_COMPANY_RULE.RULEID : null,
+                    ExpenseStartDateFlag = x.EXPENSINGSTARTDATEFLAG,
+                    MinPerfFactor =
                 (decimal?)context.EMS_PERF_SEGMENT_METRICS.Where(y => y.PERFSCHEDULEID == x.PERFSCHEDULEID.Value)
                     .Max(y => y.MINPERFFACTOR),
-                MaxPerfFactor =
+                    MaxPerfFactor =
                 (decimal?)context.EMS_PERF_SEGMENT_METRICS.Where(y => y.PERFSCHEDULEID == x.PERFSCHEDULEID.Value)
                     .Min(y => y.MAXPERFFACTOR),
-                GrantActionDate = x.GRANTACTIONACCEPTBYDATE,
-                AccelerateCalendarYears = x.ACCELERATEVESTADDITIONALYEARS,
-                AccelerateVesting = x.ACCELERATEVESTOVERRIDE,
-                ShareBalance = OracleFunctions.F_BS__EMS_GRANT_SHARE_BALANCE(x.GRANTID, asOfDate),
-                CancelledShares = OracleFunctions.F_WRAP_OPTION_SHARES_CANCELLED(x.GRANTID, asOfDate, "ALL"),
-                LinkedCancelledGrantId = x.CANCELLEDAWARDID,
-                LinkedRegrantId = x.REGRANTAWARDID,
-                EquityHolder = new
-                {
-                    x.EMS_EQUITYHOLDER.EQUITYHOLDERID,
-                    x.EMS_EQUITYHOLDER.COMPANYID,
-                    x.EMS_EQUITYHOLDER.USERID,
-                    x.EMS_EQUITYHOLDER.FIRSTNAME,
-                    x.EMS_EQUITYHOLDER.MIDDLENAME,
-                    x.EMS_EQUITYHOLDER.LASTNAME,
-                    x.EMS_EQUITYHOLDER.OWNERNAME,
-                    x.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
-                    x.EMS_EQUITYHOLDER.NICKNAME,
-                    x.EMS_EQUITYHOLDER.EMAILADDRESS,
-                    x.EMS_EQUITYHOLDER.REFERENCEFIELD,
-                    x.EMS_EQUITYHOLDER.RETELIGIBILITYDATE,
-                    x.EMS_EQUITYHOLDER.DATEOFBIRTH,
-                    x.EMS_EQUITYHOLDER.TRANSFERAGENTACCOUNTNUMBER,
-                    x.EMS_EQUITYHOLDER.PARTICIPANTCOMMENT,
-                    HireDate = OracleFunctions.F_EMS_EQH_MOST_RECENT_STAT_CHG(x.EMS_EQUITYHOLDER.EQUITYHOLDERID, "A", asOfDate),
-                    StatusCode = OracleFunctions.F_EMS_EQH_LAST_VAL(x.EMS_EQUITYHOLDER.EQUITYHOLDERID, asOfDate, "STATUSCODE")
-                },
-                //ExercisableShares = OracleFunctions.F_EMS_GET_EXERCISABLE_SHARES(x.GRANTID, asOfDate),
-                ExercisableShares = OracleFunctions.F_EMS_GET_EXERCISABLE_SHARES(x.GRANTID, asOfDate, "Y"),
-                SharesPendingExercise = (decimal?)x.BS__EMS_STOCK_OPTION_EXERCISE.Where(
+                    GrantActionDate = x.GRANTACTIONACCEPTBYDATE,
+                    AccelerateCalendarYears = x.ACCELERATEVESTADDITIONALYEARS,
+                    AccelerateVesting = x.ACCELERATEVESTOVERRIDE,
+                    ShareBalance = OracleFunctions.F_BS__EMS_GRANT_SHARE_BALANCE(x.GRANTID, asOfDate),
+                    CancelledShares = OracleFunctions.F_WRAP_OPTION_SHARES_CANCELLED(x.GRANTID, asOfDate, "ALL"),
+                    LinkedCancelledGrantId = x.CANCELLEDAWARDID,
+                    LinkedRegrantId = x.REGRANTAWARDID,
+                    EquityHolder = new
+                    {
+                        x.EMS_EQUITYHOLDER.EQUITYHOLDERID,
+                        x.EMS_EQUITYHOLDER.COMPANYID,
+                        x.EMS_EQUITYHOLDER.USERID,
+                        x.EMS_EQUITYHOLDER.FIRSTNAME,
+                        x.EMS_EQUITYHOLDER.MIDDLENAME,
+                        x.EMS_EQUITYHOLDER.LASTNAME,
+                        x.EMS_EQUITYHOLDER.OWNERNAME,
+                        x.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
+                        x.EMS_EQUITYHOLDER.NICKNAME,
+                        x.EMS_EQUITYHOLDER.EMAILADDRESS,
+                        x.EMS_EQUITYHOLDER.REFERENCEFIELD,
+                        x.EMS_EQUITYHOLDER.RETELIGIBILITYDATE,
+                        x.EMS_EQUITYHOLDER.DATEOFBIRTH,
+                        x.EMS_EQUITYHOLDER.TRANSFERAGENTACCOUNTNUMBER,
+                        x.EMS_EQUITYHOLDER.PARTICIPANTCOMMENT,
+                        HireDate = OracleFunctions.F_EMS_EQH_MOST_RECENT_STAT_CHG(x.EMS_EQUITYHOLDER.EQUITYHOLDERID, "A", asOfDate),
+                        StatusCode = OracleFunctions.F_EMS_EQH_LAST_VAL(x.EMS_EQUITYHOLDER.EQUITYHOLDERID, asOfDate, "STATUSCODE")
+                    },
+                    //ExercisableShares = OracleFunctions.F_EMS_GET_EXERCISABLE_SHARES(x.GRANTID, asOfDate),
+                    ExercisableShares = OracleFunctions.F_EMS_GET_EXERCISABLE_SHARES(x.GRANTID, asOfDate, "Y"),
+                    SharesPendingExercise = (decimal?)x.BS__EMS_STOCK_OPTION_EXERCISE.Where(
                     e => e.EXERCISEDATE > asOfDate
                          && context.EMS_ORDERS.Any(
                              o => o.EXERCISEID == e.EXERCISEID && o.STATUS != "C" && o.STATUS != "X"))
                     .Sum(e => e.SHARESEXERCISED),
-                ExercisedShares =
+                    ExercisedShares =
                 (decimal?)
                 x.BS__EMS_STOCK_OPTION_EXERCISE.Where(y => !badExerCodes.Contains(y.STATUS) && y.TRANSCODE == "EXER")
                     .Sum(y => y.SHARESEXERCISED),
-                //VestedShares = OracleFunctions.F_BS__EMS_GRANT_VESTED_BALANCE(x.GRANTID, asOfDate),
-                SharesVested = OracleFunctions.F_EMS_GET_SHARES_VESTED(x.GRANTID, "O", asOfDate, "Y", "N", "Y"),
-                TermDate = OracleFunctions.F_WRAP_PKG_EQH_TERM_DATE(x.EQUITYHOLDERID.Value, asOfDate),
-                //PerfAwardTypeCode = x., // PNQ is always banking
-                PerfSchedule =
+                    //VestedShares = OracleFunctions.F_BS__EMS_GRANT_VESTED_BALANCE(x.GRANTID, asOfDate),
+                    SharesVested = OracleFunctions.F_EMS_GET_SHARES_VESTED(x.GRANTID, "O", asOfDate, "Y", "N", "Y"),
+                    TermDate = OracleFunctions.F_WRAP_PKG_EQH_TERM_DATE(x.EQUITYHOLDERID.Value, asOfDate),
+                    //PerfAwardTypeCode = x., // PNQ is always banking
+                    PerfSchedule =
                 context.EMS_PERF_SCHEDULES.Where(y => y.PERFSCHEDULEID == x.PERFSCHEDULEID).Max(y => y.SCHEDULENAME),
-                PerfScheduleId = x.PERFSCHEDULEID,
-                PerfTreatmentTypeCode = x.PERFTREATMENTTYPEID,
-                CancSharesPerf = OracleFunctions.F_WRAP_OPTION_SHARES_CANCELLED(x.GRANTID, asOfDate, "CANP"),
-                IncShares = OracleFunctions.F_EMS_PERF_INCREMENTAL_SHARES(companyId, x.GRANTID, "O", asOfDate),
-                MinSegmentPerfFactor =
+                    PerfScheduleId = x.PERFSCHEDULEID,
+                    PerfTreatmentTypeCode = x.PERFTREATMENTTYPEID,
+                    CancSharesPerf = OracleFunctions.F_WRAP_OPTION_SHARES_CANCELLED(x.GRANTID, asOfDate, "CANP"),
+                    IncShares = OracleFunctions.F_EMS_PERF_INCREMENTAL_SHARES(companyId, x.GRANTID, "O", asOfDate),
+                    MinSegmentPerfFactor =
                 x.EMS_RS_AWARD_BANKING.Any() ? x.EMS_RS_AWARD_BANKING.Min(y => (decimal?)y.MINPERFFACTOR) : 0,
-                MaxSegmentPerfFactor =
+                    MaxSegmentPerfFactor =
                 x.EMS_RS_AWARD_BANKING.Any() ? x.EMS_RS_AWARD_BANKING.Max(y => (decimal?)y.MAXPERFFACTOR) : 0,
-                TaxAsNQSO = x.ISOEXERCISETAXEDASNQSOFLAG,
-                UseCustomExpensingDate = x.CUSTOMEXPENSINGDATEFLAG == "Y",
-                DoNotExpense = x.DONOTEXPENSE == "Y",
-                x.SHOWPENDINGONPARTICIPANTPORTAL,
-                x.BS__EMS_STOCK_OPTION_PLAN.GRANTNBRPREFIXLOCATION,
-                x.BS__EMS_STOCK_OPTION_PLAN.GRANTNBRSUFFIXLOCATION,
-                x.BS__EMS_STOCK_OPTION_PLAN.GRANTNBRPREFIX,
-                x.BS__EMS_STOCK_OPTION_PLAN.GRANTNBRSUFFIX,
-                StockProvisionPrefix = context.BS__EMS_STK_OPT_PLAN_PROVISIONS.Where(a => a.STOCKOPTIONPLANID == x.STOCKOPTIONPLANID && a.OPTIONTYPECODE == x.OPTIONTYPECODE).Max(a => a.GRANTNBRPREFIX),
-                StockProvisionSuffix = context.BS__EMS_STK_OPT_PLAN_PROVISIONS.Where(a => a.STOCKOPTIONPLANID == x.STOCKOPTIONPLANID && a.OPTIONTYPECODE == x.OPTIONTYPECODE).Max(a => a.GRANTNBRSUFFIX),
-                ReturnExerciseToBroker = x.RETURNEXERCISESTOBROKERFLAG,
-                OriginalSharesGranted = x.ORIGINALSHARESGRANTED,
-                ForfeitureMethod = OracleFunctions.F_WRAP_GET_FORFEITUREMETHOD(
+                    TaxAsNQSO = x.ISOEXERCISETAXEDASNQSOFLAG,
+                    UseCustomExpensingDate = x.CUSTOMEXPENSINGDATEFLAG == "Y",
+                    DoNotExpense = x.DONOTEXPENSE == "Y",
+                    x.SHOWPENDINGONPARTICIPANTPORTAL,
+                    x.BS__EMS_STOCK_OPTION_PLAN.GRANTNBRPREFIXLOCATION,
+                    x.BS__EMS_STOCK_OPTION_PLAN.GRANTNBRSUFFIXLOCATION,
+                    x.BS__EMS_STOCK_OPTION_PLAN.GRANTNBRPREFIX,
+                    x.BS__EMS_STOCK_OPTION_PLAN.GRANTNBRSUFFIX,
+                    StockProvisionPrefix = context.BS__EMS_STK_OPT_PLAN_PROVISIONS.Where(a => a.STOCKOPTIONPLANID == x.STOCKOPTIONPLANID && a.OPTIONTYPECODE == x.OPTIONTYPECODE).Max(a => a.GRANTNBRPREFIX),
+                    StockProvisionSuffix = context.BS__EMS_STK_OPT_PLAN_PROVISIONS.Where(a => a.STOCKOPTIONPLANID == x.STOCKOPTIONPLANID && a.OPTIONTYPECODE == x.OPTIONTYPECODE).Max(a => a.GRANTNBRSUFFIX),
+                    ReturnExerciseToBroker = x.RETURNEXERCISESTOBROKERFLAG,
+                    OriginalSharesGranted = x.ORIGINALSHARESGRANTED,
+                    ForfeitureMethod = OracleFunctions.F_WRAP_GET_FORFEITUREMETHOD(
                     (long)x.COMPANYID,
                     x.EMS_EQUITYHOLDER.EMS_EQUITYHOLDER_LOOKUP_CATEG
                         .Where(lc => lc.EQUITYHOLDERID == x.EMS_EQUITYHOLDER.EQUITYHOLDERID
@@ -6496,11 +6509,14 @@ namespace EM.Entities.Repositories
                     asOfDate,
                     (long)x.GRANTID,
                     AWARDTYPE_OPTION),
-                StraightLineExpensingMethod = x.STRAIGHTLINEMETHOD,
-                ExpenseAllocation = x.POSTADOPTEXPALLOC,
-                //this properties is only for pnq and is used only for pnq vesting tab under administration -> transaction -> pnq vesting events
-                VestDate = loadVestDateForPnq ? context.BS__EMS_VESTING_SCHED_SEGMENTS.Where(a => a.VESTINGSCHEDULEID == x.VESTINGSCHEDULEID && a.DATEPERFORMANCEFACTORAPPLIED.HasValue && a.ASOFDATE == context.BS__EMS_VESTING_SCHED_SEGMENTS.Where(b => b.VESTINGSCHEDULEID == a.VESTINGSCHEDULEID).Max(b => b.ASOFDATE)).Max(a => a.VESTDATE) : null
-            }).Sort(sortColumn, sortDescending);
+                    StraightLineExpensingMethod = x.STRAIGHTLINEMETHOD,
+                    ExpenseAllocation = x.POSTADOPTEXPALLOC,
+                    //this properties is only for pnq and is used only for pnq vesting tab under administration -> transaction -> pnq vesting events
+                    VestDate = loadVestDateForPnq ? context.BS__EMS_VESTING_SCHED_SEGMENTS.Where(a => a.VESTINGSCHEDULEID == x.VESTINGSCHEDULEID && a.DATEPERFORMANCEFACTORAPPLIED.HasValue && a.ASOFDATE == context.BS__EMS_VESTING_SCHED_SEGMENTS.Where(b => b.VESTINGSCHEDULEID == a.VESTINGSCHEDULEID).Max(b => b.ASOFDATE)).Max(a => a.VESTDATE) : null,
+                    MobilityEnabled = x.MOBILITYENABLED,
+                    MobilitySetting = x.MOBILITYSETTING,
+                    MobilityTaxItemEntities = x.EMS_GRANT_MOBILITY_TAXATION
+                }).Sort(sortColumn, sortDescending);
 
             Log.Debug("Executing StockOptions query...");
 
@@ -6558,9 +6574,8 @@ namespace EM.Entities.Repositories
                 award.VestingStopDate = entity.VestEndDate?.Date;
                 award.VestingTemplateId = entity.VestingTemplateId.ToInt();
                 award.OptionExpirationDate = entity.ExpirationDate.Value;
-
-                award.SharesGranted = entity.SharesGranted.Value;
                 award.GrantPrice = entity.PriceAtGrant.Value;
+
                 if (isMulticurrencyEnabled)
                 {
                     award.StockExchangeCurrency = entity.StockExchangeCurrency;
@@ -6664,7 +6679,11 @@ namespace EM.Entities.Repositories
                 award.PlanProvisionOverride.RequireExerciseApproval = entity.RequireExerApproval == "Y";
 
                 award.ReturnExerciseToBroker = entity.ReturnExerciseToBroker == "Y";
-
+                award.SharesGranted = (entity.SharesGranted.Value == award.TransferIn) ? 0 : entity.SharesGranted.Value;
+                // Mobility
+                award.MobilityEnabled = entity.MobilityEnabled.Equals("Y", StringComparison.OrdinalIgnoreCase);
+                award.MobilitySetting = entity.MobilitySetting;
+                award.MobilityTaxItems = MapMobilityTaxItems(entity.MobilityTaxItemEntities);
 
                 // performance specific items
                 var option = award as IPerformanceStockOption;
@@ -6936,6 +6955,114 @@ namespace EM.Entities.Repositories
             }
 
             return awards;
+        }
+
+        [Trace]
+        private void MapAndPersistMobilityTaxItems(BS__EMS_OPTION_GRANT option, IList<MobilityTaxItem> modelsToPersist)
+        {
+            // Modify existing
+            modelsToPersist.Where(m => m.Id.HasValue)
+                .Join(option.EMS_GRANT_MOBILITY_TAXATION,
+                      m => m.Id.Value,
+                      e => e.ID,
+                      (model, entity) => (model, entity))
+                .ToList()
+                .ForEach(t => MapMobilityTaxItemToEntity(t.model, t.entity));
+
+            // Delete entities not in modelsToPersist
+            option.EMS_GRANT_MOBILITY_TAXATION
+                .Where(e => modelsToPersist.Where(m => m.Id.HasValue).All(m => m.Id.Value != e.ID))
+                .ToList()
+                .ForEach(entity =>
+                {
+                    option.EMS_GRANT_MOBILITY_TAXATION.Remove(entity);
+                    context.EMS_GRANT_MOBILITY_TAXATION.Remove(entity);
+                });
+
+            // Create new entities
+            modelsToPersist.Where(m => !m.Id.HasValue)
+                .ToList()
+                .ForEach(model =>
+                {
+                    var entity = MapMobilityTaxItemToEntity(model);
+                    option.EMS_GRANT_MOBILITY_TAXATION.Add(entity);
+                    context.EMS_GRANT_MOBILITY_TAXATION.Add(entity);
+                });
+        }
+
+        [Trace]
+        private void MapAndPersistMobilityTaxItems(EMS_RS_AWARD award, IList<MobilityTaxItem> modelsToPersist)
+        {
+            // Modify existing
+            modelsToPersist.Where(m => m.Id.HasValue)
+                .Join(award.EMS_GRANT_MOBILITY_TAXATION,
+                      m => m.Id.Value,
+                      e => e.ID,
+                      (model, entity) => (model, entity))
+                .ToList()
+                .ForEach(t => MapMobilityTaxItemToEntity(t.model, t.entity));
+
+            // Delete entities not in modelsToPersist
+            award.EMS_GRANT_MOBILITY_TAXATION
+                .Where(e => modelsToPersist.Where(m => m.Id.HasValue).All(m => m.Id.Value != e.ID))
+                .ToList()
+                .ForEach(entity =>
+                {
+                    award.EMS_GRANT_MOBILITY_TAXATION.Remove(entity);
+                    context.EMS_GRANT_MOBILITY_TAXATION.Remove(entity);
+                });
+
+            // Create new entities
+            modelsToPersist.Where(m => !m.Id.HasValue)
+                .ToList()
+                .ForEach(model =>
+                {
+                    var entity = MapMobilityTaxItemToEntity(model);
+                    award.EMS_GRANT_MOBILITY_TAXATION.Add(entity);
+                    context.EMS_GRANT_MOBILITY_TAXATION.Add(entity);
+                });
+        }
+
+        [Trace]
+        private IList<MobilityTaxItem> MapMobilityTaxItems(IEnumerable<EMS_GRANT_MOBILITY_TAXATION> entities)
+        {
+            return entities.Select(e => new MobilityTaxItem
+            {
+                CalculatedMobility = e.CALCULATEDMOBILITY,
+                FromDate = e.FROMDATE,
+                GrantId = e.GRANTID?.ToInt(),
+                Id = e.ID,
+                ManualMobility = e.MANUALMOBILITY,
+                RsAwardId = e.RSAWARDID?.ToInt(),
+                TaxGroupLookupId = e.TAXGROUPLOOKUPID.ToInt(),
+                TaxGroupName = e.TaxGroupLookup.VALUE,
+                ToDate = e.TODATE
+            })
+                .ToList();
+        }
+
+        [Trace]
+        private EMS_GRANT_MOBILITY_TAXATION MapMobilityTaxItemToEntity(MobilityTaxItem item, EMS_GRANT_MOBILITY_TAXATION entity = null)
+        {
+            if (entity == null)
+            {
+                entity = new EMS_GRANT_MOBILITY_TAXATION();
+            }
+
+            if (item.Id.HasValue)
+            {
+                entity.ID = item.Id.Value;
+            }
+
+            entity.CALCULATEDMOBILITY = item.CalculatedMobility;
+            entity.FROMDATE = item.FromDate;
+            entity.GRANTID = item.GrantId;
+            entity.MANUALMOBILITY = item.ManualMobility;
+            entity.RSAWARDID = item.RsAwardId;
+            entity.TAXGROUPLOOKUPID = item.TaxGroupLookupId;
+            entity.TODATE = item.ToDate;
+
+            return entity;
         }
 
         [Trace]
@@ -7430,165 +7557,168 @@ namespace EM.Entities.Repositories
             var asOfDate = DateTime.Now.Date;
             var isMulticurrencyEnabled = _featureRepository.IsMulticurrencyEnabled(companyId);
 
-            var entities = context.EMS_RS_AWARDS.AsExpandable().Where(predicate).Select(x => new
-            {
-                Id = x.RSAWARDID,
-                AwardType = x.RESTRICTEDSTOCKTYPECODE,
-                PerfAwardTypeCode = x.PERFAWARDTYPEID,
-                CompanyId = x.COMPANYID,
-                AwardDate = x.AWARDDATE,
-                SharesIssues = x.SHARESORUNITSISSUED,
-                PurchasePrice = x.PURCHASEPRICE,
-                MarketPriceAtAward = x.MARKETPRICEATAWARD,
-                StockExchangeCurrency = x.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY,
-                VestingTemplateId = x.VESTINGTEMPLATEID,
-                VestingScheduleId = x.VESTINGSCHEDULEID,
-                ReleaseDate = x.RELEASEDATE,
-                ReleaseAtTerm = x.RELEASEATTERMINATIONFLAG,
-                Take83bElection = x.TAKE83BELECTION,
-                FilingDate83b = x.ELECTION83BFILINGDATE,
-                AwardStatus = x.STATUS,
-                AwardNumber = x.AWARDNUMBER,
-                CreateDate = x.CREATEDATE,
-                PlanId = x.STOCKOPTIONPLANID,
-                PlanName = x.BS__EMS_STOCK_OPTION_PLAN.STOCKOPTIONPLANNAME,
-                CancellationExpenseTreatment = x.BS__EMS_STOCK_OPTION_PLAN.CANCELLATIONEXPENSETREATMENT,
-                VestingStartDate = x.VESTINGSTARTDATE,
-                VestingEndDate = x.VESTINGSTOPDATE,
-                GrantPackageCode =
+            var entities = context.EMS_RS_AWARDS
+                .AsExpandable().Where(predicate)
+                .Include(o => o.EMS_GRANT_MOBILITY_TAXATION.Select(t => t.TaxGroupLookup))
+                .Select(x => new
+                {
+                    Id = x.RSAWARDID,
+                    AwardType = x.RESTRICTEDSTOCKTYPECODE,
+                    PerfAwardTypeCode = x.PERFAWARDTYPEID,
+                    CompanyId = x.COMPANYID,
+                    AwardDate = x.AWARDDATE,
+                    SharesIssues = x.SHARESORUNITSISSUED ?? 0,
+                    PurchasePrice = x.PURCHASEPRICE,
+                    MarketPriceAtAward = x.MARKETPRICEATAWARD,
+                    StockExchangeCurrency = x.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY,
+                    VestingTemplateId = x.VESTINGTEMPLATEID,
+                    VestingScheduleId = x.VESTINGSCHEDULEID,
+                    ReleaseDate = x.RELEASEDATE,
+                    ReleaseAtTerm = x.RELEASEATTERMINATIONFLAG,
+                    Take83bElection = x.TAKE83BELECTION,
+                    FilingDate83b = x.ELECTION83BFILINGDATE,
+                    AwardStatus = x.STATUS,
+                    AwardNumber = x.AWARDNUMBER,
+                    CreateDate = x.CREATEDATE,
+                    PlanId = x.STOCKOPTIONPLANID,
+                    PlanName = x.BS__EMS_STOCK_OPTION_PLAN.STOCKOPTIONPLANNAME,
+                    CancellationExpenseTreatment = x.BS__EMS_STOCK_OPTION_PLAN.CANCELLATIONEXPENSETREATMENT,
+                    VestingStartDate = x.VESTINGSTARTDATE,
+                    VestingEndDate = x.VESTINGSTOPDATE,
+                    GrantPackageCode =
                 context.BS__LOOKUP_VALUES.Where(y => y.LOOKUPID == x.GRANTPACKAGECODEID).Max(y => y.VALUE),
-                GrantSetupCode = x.GRANTACTIONSETUPCODE,
-                SpecialInstructionsCode = x.SPECIALINSTRUCTIONSCODE,
-                GrantActionStatusCode = x.GRANTACTIONSTATUSCODE,
-                TransferOut = context.EMS_GRANT_TRANSFERS
+                    GrantSetupCode = x.GRANTACTIONSETUPCODE,
+                    SpecialInstructionsCode = x.SPECIALINSTRUCTIONSCODE,
+                    GrantActionStatusCode = x.GRANTACTIONSTATUSCODE,
+                    TransferOut = context.EMS_GRANT_TRANSFERS
                        .Where(t => t.PARENTAWARDID == x.RSAWARDID && t.TRANSFERDATE <= asOfDate)
                        .Sum(t => (decimal?)t.SHARESTRANSFERRED + (decimal?)t.DIVIDENDSTRANSFERRED) ?? 0,
 
-                TransferIn = context.EMS_GRANT_TRANSFERS
+                    TransferIn = context.EMS_GRANT_TRANSFERS
                         .Where(t => t.AWARDID == x.RSAWARDID)
                         .Sum(t => (decimal?)t.SHARESTRANSFERRED + (decimal?)t.DIVIDENDSTRANSFERRED) ?? 0,
-                GrantActionStatusChangedByLoginId = context.BS__EMS_USERS.Where(y => y.USERID == x.GRANTACTIONCHANGEUSERID).Max(z => z.LOGINID),
-                GrantActionStatusChangedByFirst =
+                    GrantActionStatusChangedByLoginId = context.BS__EMS_USERS.Where(y => y.USERID == x.GRANTACTIONCHANGEUSERID).Max(z => z.LOGINID),
+                    GrantActionStatusChangedByFirst =
                 context.BS__EMS_USERS.Where(y => y.USERID == x.GRANTACTIONCHANGEUSERID)
                     .Max(y => y.BS__EMS_CONTACT_INFO.FIRSTNAME),
-                GrantActionStatusChangedByLast =
+                    GrantActionStatusChangedByLast =
                 context.BS__EMS_USERS.Where(y => y.USERID == x.GRANTACTIONCHANGEUSERID)
                     .Max(y => y.BS__EMS_CONTACT_INFO.LASTNAME),
-                GrantActionStatusChangedByName = OracleFunctions.F_EMS_EQUITYHOLDER_NAME(x.EQUITYHOLDERID.Value, "A", null, null),
-                GrantActionStatusChangedByDate = x.GRANTACTIONCHANGEDATETIME,
-                DEUCode = x.DIVEQUIV,
-                SysEntryDate = x.SYSENTRYDATE,
-                EquityholderId = x.EQUITYHOLDERID,
-                ExpenseStartDateFlag = x.EXPENSINGSTARTDATEFLAG,
-                Comment = x.AWARDCOMMENT,
-                RetireEligDate = x.RETELIGIBILITYDATE,
-                Ruleuid = x.RULEUID,
-                ReRuleName = x.BS__EMS_COMPANY_RULE_RETIREMENTELIGIBILITY != null ? x.BS__EMS_COMPANY_RULE_RETIREMENTELIGIBILITY.RULEID : null,
-                TaxationREDate = x.TAXATIONREDATE,
-                TaxationRuleuid = x.TAXATIONRULEUID,
-                TaxReRuleName = x.BS__EMS_COMPANY_RULE_TAXATIONRETIREMENTELIGIBILITY != null ? x.BS__EMS_COMPANY_RULE_TAXATIONRETIREMENTELIGIBILITY.RULEID : null,
-                SuspensionTypeFlag = x.SUSPENDVESTPROCESS,
-                SuspendEffectiveDate = x.SUSPENDEFFECTDATE,
-                SuspendReleaseDate = x.SUSPENDRELEASEDATE,
-                AcctMethodCode = x.ACCOUNTINGMETHODCODE,
-                GrantActionDate = x.GRANTACTIONACCEPTBYDATE,
-                //ShareBalance = OracleFunctions.F_EMS_RS_SHARE_BALANCE(x.RSAWARDID, cancellationDate.HasValue ? cancellationDate.Value : asOfDate, "N", "Y"),
-                ShareBalance = OracleFunctions.F_EMS_RS_SHARE_OUTSTANDING(x.RSAWARDID, asOfDate),
-                CancelledShares = OracleFunctions.F_EMS_RS_GET_SHARES_FORF(x.RSAWARDID, x.AWARDDATE.Value, asOfDate),
-                LinkedCancelledGrantId = x.CANCELLEDAWARDID,
-                LinkedRegrantId = x.REGRANTAWARDID,
-                AccelFlag = x.ACCELERATEVESTOVERRIDE,
-                AccelYears = x.ACCELERATEVESTADDITIONALYEARS,
-                ParticipateInEarnings = x.PARTICIPATEINEARNINGS,
-                TaxationRetirementEligible = x.TAXATIONRETIREMENTELIGIBLE,
-                TaxGroup = x.TaxGroup,
-                UseCustomExpensingDate = x.CUSTOMEXPENSINGDATEFLAG == "Y",
-                DoNotExpense = x.DONOTEXPENSE == "Y",
-                DeferRounding = x.ROUNDINGRULETODEFER,
-                DeferPercent = x.PERCENTTODEFER,
-                OriginalSharesAwarded = x.ORIGINALSHARESAWARDED,
-                EquityHolder = new
-                {
-                    x.EMS_EQUITYHOLDER.EQUITYHOLDERID,
-                    x.EMS_EQUITYHOLDER.COMPANYID,
-                    x.EMS_EQUITYHOLDER.USERID,
-                    x.EMS_EQUITYHOLDER.FIRSTNAME,
-                    x.EMS_EQUITYHOLDER.MIDDLENAME,
-                    x.EMS_EQUITYHOLDER.LASTNAME,
-                    x.EMS_EQUITYHOLDER.OWNERNAME,
-                    x.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
-                    x.EMS_EQUITYHOLDER.NICKNAME,
-                    x.EMS_EQUITYHOLDER.EMAILADDRESS,
-                    x.EMS_EQUITYHOLDER.REFERENCEFIELD,
-                    x.EMS_EQUITYHOLDER.RETELIGIBILITYDATE,
-                    x.EMS_EQUITYHOLDER.TAXATIONREDATE,
-                    x.EMS_EQUITYHOLDER.DATEOFBIRTH,
-                    x.EMS_EQUITYHOLDER.TRANSFERAGENTACCOUNTNUMBER,
-                    x.EMS_EQUITYHOLDER.PARTICIPANTCOMMENT,
-                    HireDate = OracleFunctions.F_EMS_EQH_MOST_RECENT_STAT_CHG(x.EMS_EQUITYHOLDER.EQUITYHOLDERID, "A", asOfDate),
-                    StatusCode = OracleFunctions.F_EMS_EQH_LAST_VAL(x.EMS_EQUITYHOLDER.EQUITYHOLDERID, asOfDate, "STATUSCODE")
-                },
-                SharesReleased = (decimal?)OracleFunctions.F_EMS_RS_DIV_EQ_TOTAL_VESTED(x.RSAWARDID, asOfDate),
-                //SharesVested = (decimal?)OracleFunctions.F_EMS_GET_SHARES_VESTED(x.RSAWARDID, "R", asOfDate, "Y", "N", "Y"),
-                SharesVested = (decimal?)OracleFunctions.F_EMS_RS_SHARES_VESTED(x.RSAWARDID, asOfDate),
-                DeferredShares = (decimal?)x.EMS_RSU_DEFERRAL.Sum(y => y.SHARESDEFERRED + y.DESHARESDEFERRED),
-                TermDate = OracleFunctions.F_WRAP_PKG_EQH_TERM_DATE(x.EQUITYHOLDERID.Value, asOfDate),
-                MinimumSegmentMetricId = x.EMS_RS_AWARD_BANKING.Any() ? x.EMS_RS_AWARD_BANKING.Min(y => y.SEGMENTMETRICID) : 0,
-                PerfSchedule =
+                    GrantActionStatusChangedByName = OracleFunctions.F_EMS_EQUITYHOLDER_NAME(x.EQUITYHOLDERID.Value, "A", null, null),
+                    GrantActionStatusChangedByDate = x.GRANTACTIONCHANGEDATETIME,
+                    DEUCode = x.DIVEQUIV,
+                    SysEntryDate = x.SYSENTRYDATE,
+                    EquityholderId = x.EQUITYHOLDERID,
+                    ExpenseStartDateFlag = x.EXPENSINGSTARTDATEFLAG,
+                    Comment = x.AWARDCOMMENT,
+                    RetireEligDate = x.RETELIGIBILITYDATE,
+                    Ruleuid = x.RULEUID,
+                    ReRuleName = x.BS__EMS_COMPANY_RULE_RETIREMENTELIGIBILITY != null ? x.BS__EMS_COMPANY_RULE_RETIREMENTELIGIBILITY.RULEID : null,
+                    TaxationREDate = x.TAXATIONREDATE,
+                    TaxationRuleuid = x.TAXATIONRULEUID,
+                    TaxReRuleName = x.BS__EMS_COMPANY_RULE_TAXATIONRETIREMENTELIGIBILITY != null ? x.BS__EMS_COMPANY_RULE_TAXATIONRETIREMENTELIGIBILITY.RULEID : null,
+                    SuspensionTypeFlag = x.SUSPENDVESTPROCESS,
+                    SuspendEffectiveDate = x.SUSPENDEFFECTDATE,
+                    SuspendReleaseDate = x.SUSPENDRELEASEDATE,
+                    AcctMethodCode = x.ACCOUNTINGMETHODCODE,
+                    GrantActionDate = x.GRANTACTIONACCEPTBYDATE,
+                    //ShareBalance = OracleFunctions.F_EMS_RS_SHARE_BALANCE(x.RSAWARDID, cancellationDate.HasValue ? cancellationDate.Value : asOfDate, "N", "Y"),
+                    ShareBalance = OracleFunctions.F_EMS_RS_SHARE_OUTSTANDING(x.RSAWARDID, asOfDate),
+                    CancelledShares = OracleFunctions.F_EMS_RS_GET_SHARES_FORF(x.RSAWARDID, x.AWARDDATE.Value, asOfDate),
+                    LinkedCancelledGrantId = x.CANCELLEDAWARDID,
+                    LinkedRegrantId = x.REGRANTAWARDID,
+                    AccelFlag = x.ACCELERATEVESTOVERRIDE,
+                    AccelYears = x.ACCELERATEVESTADDITIONALYEARS,
+                    ParticipateInEarnings = x.PARTICIPATEINEARNINGS,
+                    TaxationRetirementEligible = x.TAXATIONRETIREMENTELIGIBLE,
+                    TaxGroup = x.TaxGroup,
+                    UseCustomExpensingDate = x.CUSTOMEXPENSINGDATEFLAG == "Y",
+                    DoNotExpense = x.DONOTEXPENSE == "Y",
+                    DeferRounding = x.ROUNDINGRULETODEFER,
+                    DeferPercent = x.PERCENTTODEFER,
+                    OriginalSharesAwarded = x.ORIGINALSHARESAWARDED,
+                    EquityHolder = new
+                    {
+                        x.EMS_EQUITYHOLDER.EQUITYHOLDERID,
+                        x.EMS_EQUITYHOLDER.COMPANYID,
+                        x.EMS_EQUITYHOLDER.USERID,
+                        x.EMS_EQUITYHOLDER.FIRSTNAME,
+                        x.EMS_EQUITYHOLDER.MIDDLENAME,
+                        x.EMS_EQUITYHOLDER.LASTNAME,
+                        x.EMS_EQUITYHOLDER.OWNERNAME,
+                        x.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
+                        x.EMS_EQUITYHOLDER.NICKNAME,
+                        x.EMS_EQUITYHOLDER.EMAILADDRESS,
+                        x.EMS_EQUITYHOLDER.REFERENCEFIELD,
+                        x.EMS_EQUITYHOLDER.RETELIGIBILITYDATE,
+                        x.EMS_EQUITYHOLDER.TAXATIONREDATE,
+                        x.EMS_EQUITYHOLDER.DATEOFBIRTH,
+                        x.EMS_EQUITYHOLDER.TRANSFERAGENTACCOUNTNUMBER,
+                        x.EMS_EQUITYHOLDER.PARTICIPANTCOMMENT,
+                        HireDate = OracleFunctions.F_EMS_EQH_MOST_RECENT_STAT_CHG(x.EMS_EQUITYHOLDER.EQUITYHOLDERID, "A", asOfDate),
+                        StatusCode = OracleFunctions.F_EMS_EQH_LAST_VAL(x.EMS_EQUITYHOLDER.EQUITYHOLDERID, asOfDate, "STATUSCODE")
+                    },
+                    SharesReleased = (decimal?)OracleFunctions.F_EMS_RS_DIV_EQ_TOTAL_VESTED(x.RSAWARDID, asOfDate),
+                    //SharesVested = (decimal?)OracleFunctions.F_EMS_GET_SHARES_VESTED(x.RSAWARDID, "R", asOfDate, "Y", "N", "Y"),
+                    SharesVested = (decimal?)OracleFunctions.F_EMS_RS_SHARES_VESTED(x.RSAWARDID, asOfDate),
+                    DeferredShares = (decimal?)x.EMS_RSU_DEFERRAL.Sum(y => y.SHARESDEFERRED + y.DESHARESDEFERRED),
+                    TermDate = OracleFunctions.F_WRAP_PKG_EQH_TERM_DATE(x.EQUITYHOLDERID.Value, asOfDate),
+                    MinimumSegmentMetricId = x.EMS_RS_AWARD_BANKING.Any() ? x.EMS_RS_AWARD_BANKING.Min(y => y.SEGMENTMETRICID) : 0,
+                    PerfSchedule =
                 x.PERFSCHEDULEID.HasValue
                     ? context.EMS_PERF_SCHEDULES.Where(y => y.PERFSCHEDULEID == x.PERFSCHEDULEID)
                         .Max(y => y.SCHEDULENAME)
                     : "",
-                PerfScheduleId = x.PERFSCHEDULEID,
-                PerfTreatmentTypeCode = (decimal?)x.PERFTREATMENTTYPEID,
-                CancSharesPerf =
+                    PerfScheduleId = x.PERFSCHEDULEID,
+                    PerfTreatmentTypeCode = (decimal?)x.PERFTREATMENTTYPEID,
+                    CancSharesPerf =
                 (decimal?)OracleFunctions.F_WRAP_RS_SHARES_CANCELLED(x.RSAWARDID, x.VESTINGSTOPDATE ?? asOfDate, "ALL"),
-                IncShares =
+                    IncShares =
                 (decimal?)OracleFunctions.F_EMS_PERF_INCREMENTAL_SHARES(companyId, x.RSAWARDID, "R", asOfDate),
-                SharesWithheldForTaxes =
+                    SharesWithheldForTaxes =
                 x.EMS_RS_TAXABLE_EVENT.Any() ? x.EMS_RS_TAXABLE_EVENT.Sum(y => (decimal?)y.SHARESWITHHELDFORTAXES) : 0,
-                MinPerfFactor = x.MINIMUMPOSSIBLEMULTIPLIER,
-                MaxPerfFactor = x.MAXIMUMPOSSIBLEMULTIPLIER,
-                MinSegmentPerfFactor =
+                    MinPerfFactor = x.MINIMUMPOSSIBLEMULTIPLIER,
+                    MaxPerfFactor = x.MAXIMUMPOSSIBLEMULTIPLIER,
+                    MinSegmentPerfFactor =
                 x.EMS_RS_AWARD_BANKING.Any() ? x.EMS_RS_AWARD_BANKING.Min(y => (decimal?)y.MINPERFFACTOR) : 0,
-                MaxSegmentPerfFactor =
+                    MaxSegmentPerfFactor =
                 x.EMS_RS_AWARD_BANKING.Any() ? x.EMS_RS_AWARD_BANKING.Max(y => (decimal?)y.MAXPERFFACTOR) : 0,
-                DEUsGranted = (decimal?)OracleFunctions.F_WRAP_PKG_DEU_TOTAL_AWARDED(x.RSAWARDID, asOfDate),
-                DEUsIncremental = (decimal?)OracleFunctions.F_WRAP_PKG_DEU_INC_BANKED(x.RSAWARDID, asOfDate),
-                DEUsCancelled = (decimal?)x.EMS_RS_AWARD_BANKING.Sum(y => y.CANCELLEDDEUS + (y.TARGETDEUSFORMETRIC - (y.DATEPROCESSED == null ? y.TARGETDEUSFORMETRIC : y.EVENTDEUSHARES))),
-                DEUsSchedToVest = (decimal?)OracleFunctions.F_WRAP_PKG_DEU_SCHED_VEST(x.RSAWARDID),
-                UnprocessedTargetDEUs =
+                    DEUsGranted = (decimal?)OracleFunctions.F_WRAP_PKG_DEU_TOTAL_AWARDED(x.RSAWARDID, asOfDate),
+                    DEUsIncremental = (decimal?)OracleFunctions.F_WRAP_PKG_DEU_INC_BANKED(x.RSAWARDID, asOfDate),
+                    DEUsCancelled = (decimal?)x.EMS_RS_AWARD_BANKING.Sum(y => y.CANCELLEDDEUS + (y.TARGETDEUSFORMETRIC - (y.DATEPROCESSED == null ? y.TARGETDEUSFORMETRIC : y.EVENTDEUSHARES))),
+                    DEUsSchedToVest = (decimal?)OracleFunctions.F_WRAP_PKG_DEU_SCHED_VEST(x.RSAWARDID),
+                    UnprocessedTargetDEUs =
                 (decimal?)
                 x.EMS_RS_AWARD_BANKING.Where(y => y.DATEPROCESSED == null || y.DATEPROCESSED < asOfDate)
                     .Sum(y => y.TARGETDEUSFORMETRIC),
-                UnprocessedIncrementalDEUs =
+                    UnprocessedIncrementalDEUs =
                 (decimal?)
                 x.EMS_RS_AWARD_BANKING.Where(y => y.DATEPROCESSED == null || y.DATEPROCESSED < asOfDate)
                     .Sum(y => y.INCREMENTALDEUS),
-                UnprocessedCancelledDEUs =
+                    UnprocessedCancelledDEUs =
                 (decimal?)
                 x.EMS_RS_AWARD_BANKING.Where(y => y.DATEPROCESSED == null || y.DATEPROCESSED < asOfDate)
                     .Sum(y => y.CANCELLEDDEUS),
-                AutoGenerated =
+                    AutoGenerated =
                 context.EMS_PERF_SCHEDULES.Where(y => y.PERFSCHEDULEID == x.PERFSCHEDULEID).Max(y => y.AUTOGENERATED),
-                IsHybridModel =
+                    IsHybridModel =
                 context.EMS_PERF_SCHEDULES.Where(y => y.PERFSCHEDULEID == x.PERFSCHEDULEID).Max(y => y.HYBRIDMODEL) == "Y",
-                x.SHOWPENDINGONPARTICIPANTPORTAL,
-                IsPerformanceBased = x.EMS_RS_AWARD_BANKING.Any(),
-                PiuVestingType = x.PIUVESTINGTYPE,
-                PiuDistributionMethod = x.PIUDISTRIBUTIONMETHOD,
-                PiuReq100PctVesting = x.PIUREQ100PCTVESTING,
-                GrantPrice = x.GRANTPRICE,
-                ExitVestTriggerMultiple = x.EXITVESTTRIGGERMULTIPLE,
-                PiuPerformanceTrueUpProcessedDate = context.BS__EMS_VESTING_SCHED_SEGMENTS.Where(y => y.VESTINGSCHEDULEID == x.VESTINGSCHEDULEID).Max(y => y.DATEPERFORMANCETRUEUPPROCESSED),
-                x.BS__EMS_STOCK_OPTION_PLAN.GRANTNBRPREFIXLOCATION,
-                x.BS__EMS_STOCK_OPTION_PLAN.GRANTNBRSUFFIXLOCATION,
-                x.BS__EMS_STOCK_OPTION_PLAN.GRANTNBRPREFIX,
-                x.BS__EMS_STOCK_OPTION_PLAN.GRANTNBRSUFFIX,
-                StockProvisionPrefix = context.BS__EMS_STK_OPT_PLAN_PROVISIONS.Where(a => a.STOCKOPTIONPLANID == x.STOCKOPTIONPLANID && a.OPTIONTYPECODE == x.RESTRICTEDSTOCKTYPECODE).Max(a => a.GRANTNBRPREFIX),
-                StockProvisionSuffix = context.BS__EMS_STK_OPT_PLAN_PROVISIONS.Where(a => a.STOCKOPTIONPLANID == x.STOCKOPTIONPLANID && a.OPTIONTYPECODE == x.RESTRICTEDSTOCKTYPECODE).Max(a => a.GRANTNBRSUFFIX),
-                AwardExpirationDate = x.AWARDEXPIRATIONDATE,
-                ForfeitureMethod = OracleFunctions.F_WRAP_GET_FORFEITUREMETHOD(
+                    x.SHOWPENDINGONPARTICIPANTPORTAL,
+                    IsPerformanceBased = x.EMS_RS_AWARD_BANKING.Any(),
+                    PiuVestingType = x.PIUVESTINGTYPE,
+                    PiuDistributionMethod = x.PIUDISTRIBUTIONMETHOD,
+                    PiuReq100PctVesting = x.PIUREQ100PCTVESTING,
+                    GrantPrice = x.GRANTPRICE,
+                    ExitVestTriggerMultiple = x.EXITVESTTRIGGERMULTIPLE,
+                    PiuPerformanceTrueUpProcessedDate = context.BS__EMS_VESTING_SCHED_SEGMENTS.Where(y => y.VESTINGSCHEDULEID == x.VESTINGSCHEDULEID).Max(y => y.DATEPERFORMANCETRUEUPPROCESSED),
+                    x.BS__EMS_STOCK_OPTION_PLAN.GRANTNBRPREFIXLOCATION,
+                    x.BS__EMS_STOCK_OPTION_PLAN.GRANTNBRSUFFIXLOCATION,
+                    x.BS__EMS_STOCK_OPTION_PLAN.GRANTNBRPREFIX,
+                    x.BS__EMS_STOCK_OPTION_PLAN.GRANTNBRSUFFIX,
+                    StockProvisionPrefix = context.BS__EMS_STK_OPT_PLAN_PROVISIONS.Where(a => a.STOCKOPTIONPLANID == x.STOCKOPTIONPLANID && a.OPTIONTYPECODE == x.RESTRICTEDSTOCKTYPECODE).Max(a => a.GRANTNBRPREFIX),
+                    StockProvisionSuffix = context.BS__EMS_STK_OPT_PLAN_PROVISIONS.Where(a => a.STOCKOPTIONPLANID == x.STOCKOPTIONPLANID && a.OPTIONTYPECODE == x.RESTRICTEDSTOCKTYPECODE).Max(a => a.GRANTNBRSUFFIX),
+                    AwardExpirationDate = x.AWARDEXPIRATIONDATE,
+                    ForfeitureMethod = OracleFunctions.F_WRAP_GET_FORFEITUREMETHOD(
                     (long)x.COMPANYID,
                      x.EMS_EQUITYHOLDER.EMS_EQUITYHOLDER_LOOKUP_CATEG
                         .Where(lc => lc.EQUITYHOLDERID == x.EMS_EQUITYHOLDER.EQUITYHOLDERID
@@ -7604,9 +7734,12 @@ namespace EM.Entities.Repositories
                     asOfDate,
                     (long)x.RSAWARDID,
                     AWARDTYPE_AWARD),
-                StraightLineExpensingMethod = x.STRAIGHTLINEMETHOD,
-                ExpenseAllocation = x.POSTADOPTEXPALLOC,
-            }).Sort(sortColumn, sortDescending);
+                    StraightLineExpensingMethod = x.STRAIGHTLINEMETHOD,
+                    ExpenseAllocation = x.POSTADOPTEXPALLOC,
+                    MobilityEnabled = x.MOBILITYENABLED,
+                    MobilitySetting = x.MOBILITYSETTING,
+                    MobilityTaxItems = x.EMS_GRANT_MOBILITY_TAXATION
+                }).Sort(sortColumn, sortDescending);
 
             var awards = new List<T>();
             var awardTranslator = new AwardEnumTranslator();
@@ -7637,8 +7770,7 @@ namespace EM.Entities.Repositories
                 award.ReleaseAtTermination = entity.ReleaseAtTerm == "Y";
                 award.ReleaseDateAfterDeferral = entity.ReleaseDate?.Date;
                 award.ReleaseDate = entity.ReleaseDate?.Date;
-                award.AwardExpirationDate = entity.AwardExpirationDate;
-                award.SharesGranted = entity.SharesIssues ?? 0;
+                award.AwardExpirationDate = entity.AwardExpirationDate;                
                 award.ExpenseStartType = planTranslator.TranslateExpenseStartType(entity.ExpenseStartDateFlag);
                 award.AwardComment = entity.Comment ?? "";
                 award.AwardNumber = entity.AwardNumber;
@@ -7700,7 +7832,6 @@ namespace EM.Entities.Repositories
                 award.DeferredShares = entity.DeferredShares ?? 0;
                 award.VisibleToParticipant = entity.SHOWPENDINGONPARTICIPANTPORTAL == "Y";
                 award.OriginalSharesAwarded = entity.OriginalSharesAwarded;
-
                 award.EquityHolder.Id = entity.EquityHolder.EQUITYHOLDERID.ToInt();
                 award.EquityHolder.FirstName = entity.EquityHolder.FIRSTNAME ?? "";
                 award.EquityHolder.MiddleName = entity.EquityHolder.MIDDLENAME ?? "";
@@ -7714,6 +7845,7 @@ namespace EM.Entities.Repositories
                 award.TaxationRetirementEligible = entity.TaxationRetirementEligible == "Y";
                 award.EquityHolder.RetirementEligibilityDate = entity.EquityHolder.RETELIGIBILITYDATE?.Date;
                 award.EquityHolder.TaxationREDate = !award.TaxationRetirementEligible ? null : entity.EquityHolder.TAXATIONREDATE?.Date;
+                award.SharesGranted = (entity.TransferIn == entity.SharesIssues) ? 0 : entity.SharesIssues;
                 if (retirementEligibilityRuleEnabled)
                 {
                     award.RetirementEligibilityDate = entity.RetireEligDate?.Date;
@@ -7754,6 +7886,11 @@ namespace EM.Entities.Repositories
 
                 award.StraightLineExpensingMethod = entity.StraightLineExpensingMethod ?? CheckStraightLineExpensingMethodPlanLevel(companyId, award.PlanId);
                 award.ExpenseAllocation = entity.ExpenseAllocation ?? CheckPostAdoptionExpenseAllocationPlanLevel(companyId, award.PlanId, award.AwardType);
+
+                // Mobility
+                award.MobilityEnabled = entity.MobilityEnabled.Equals("Y", StringComparison.OrdinalIgnoreCase);
+                award.MobilitySetting = entity.MobilitySetting;
+                award.MobilityTaxItems = MapMobilityTaxItems(entity.MobilityTaxItems);
 
                 if (award is ISupportsDEU)
                 {
@@ -7816,7 +7953,7 @@ namespace EM.Entities.Repositories
                     perfAward.PerformanceScheduleId = entity.PerfScheduleId.ToInt();
                     perfAward.PerformanceTreatmentType =
                         awardTranslator.TranslatePerformanceTreatmentType(entity.PerfTreatmentTypeCode.ToInt());
-                    perfAward.TargetSharesGranted = entity.SharesIssues ?? 0;
+                    perfAward.TargetSharesGranted = entity.SharesIssues;
                     //perfAward.SharesCancelledDueToPerformance = entity.CancSharesPerf ?? 0;
                     //perfAward.IncrementalShares = entity.IncShares ?? 0;
                     perfAward.SharesWithheldForTaxes = entity.SharesWithheldForTaxes ?? 0;
@@ -8307,8 +8444,7 @@ namespace EM.Entities.Repositories
                             Currency = entity.GrantPriceInputCurrency,
                             Value = entity.GrantPriceInput.Value
                         };
-                    }
-                    stockOption.SharesGranted = entity.SharesGranted.ToDecimal();
+                    }                  
                     stockOption.TransferIn = entity.TransferIn.ToDecimal() == 0 ? (decimal?)null : entity.TransferIn.ToDecimal();
                     stockOption.TransferOut = entity.TransferOut.ToDecimal() == 0 ? (decimal?)null : entity.TransferOut.ToDecimal();
                     stockOption.ExercisedShares = entity.ExercisedShares.ToDecimal();
@@ -8341,11 +8477,11 @@ namespace EM.Entities.Repositories
                     stockOption.MarketPriceAtAward = entity.MarketPriceAtAward;
                     stockOption.OriginalSharesGranted = entity.OriginalSharesGranted;
                     stockOption.CancelledShares = entity.CancelledShares - entity.TransferOut.ToDecimal();
+                    stockOption.SharesGranted = (entity.TransferIn == entity.SharesGranted.ToDecimal()) ? 0 : entity.SharesGranted.ToDecimal();
                 }
                 if (restrictedAward != null)
                 {
-                    restrictedAward.MarketPriceAtAward = entity.MarketPriceAtAward.ToDecimal();
-                    restrictedAward.SharesGranted = entity.SharesGranted.ToDecimal();
+                    restrictedAward.MarketPriceAtAward = entity.MarketPriceAtAward.ToDecimal();            
                     restrictedAward.TransferIn = entity.TransferIn.ToDecimal() == 0 ? (decimal?)null : entity.TransferIn.ToDecimal();
                     restrictedAward.TransferOut = entity.TransferOut.ToDecimal() == 0 ? (decimal?)null : entity.TransferOut.ToDecimal();
                     restrictedAward.SharesReleased = entity.SharesReleased.ToDecimal();
@@ -8358,6 +8494,7 @@ namespace EM.Entities.Repositories
                         restrictedAward.GrantPrice = entity.GrantPrice.ToDecimal();
                     }
                     restrictedAward.CancelledShares = entity.CancelledShares - entity.SharesTransferOut.ToDecimal();
+                    restrictedAward.SharesGranted = (entity.TransferIn == entity.SharesGranted.ToDecimal()) ? 0 : entity.SharesGranted.ToDecimal();
                     //restrictedAward.ShareBalance = Math.Max(0,
                     //    restrictedAward.SharesGranted - restrictedAward.SharesVested.ToDecimal() - restrictedAward.CancelledShares);
                 }

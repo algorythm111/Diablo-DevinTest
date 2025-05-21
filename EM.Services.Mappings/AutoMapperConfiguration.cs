@@ -201,6 +201,8 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToConnectorRelationshipDTOProfile());
                 config.AddProfile(new ToConnectorCompanyFileDTOProfile());
                 config.AddProfile(new ToTransferErrorRowsDTOProfile());
+                config.AddProfile(new ToManualHoldExportOptionDTOProfile());
+
 
                 // common
                 config.AddProfile(new ToDateSensitivePrimitiveDTOProfile());
@@ -470,6 +472,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToPerformanceCycleDTOProfile());
                 config.AddProfile(new ToPerformanceMetricDTOProfile());
                 config.AddProfile(new ToCustomExpensingDateDTOProfile());
+                config.AddProfile(new ToMobilityTaxItemDTOProfile());
 
                 // Bulk Accounting Update
                 config.AddProfile(new ToBulkExpenseOverrideDTOProfile());
@@ -948,6 +951,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromPerformanceCycleDTOProfile());
                 config.AddProfile(new FromPerformanceMetricDTOProfile());
                 config.AddProfile(new FromCustomExpensingDateDTOProfile());
+                config.AddProfile(new FromMobilityTaxItemDTOProfile());
 
                 //user
                 config.AddProfile(new FromUserDTOProfile());
@@ -998,6 +1002,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromReleaseTermDTOProfile());
                 config.AddProfile(new FromRoundingRuleDefinitionDTOProfile());
                 config.AddProfile(new FromStockIncentivePlanDTOProfile());
+                config.AddProfile(new FromPlanRetirementEligibilitySettingDTO());
                 config.AddProfile(new FromAwardTerminationConfigurationDTOProfile());
                 config.AddProfile(new FromTerminationConfigurationDTOProfile());
                 config.AddProfile(new FromReserveSharesDTOProfile());

@@ -10,10 +10,12 @@ using EM.Entities.BatchStatus;
 using EM.Entities.Brokers;
 using EM.Entities.CompanyContacts;
 using EM.Entities.Connectors;
+using EM.Entities.EquityHolderAttribute;
 using EM.Entities.Equityholders;
 using EM.Entities.ESPP;
 using EM.Entities.Exercises;
 using EM.Entities.Features;
+using EM.Entities.GrantAttribute;
 using EM.Entities.Lookups;
 using EM.Entities.Management;
 using EM.Entities.Menus;
@@ -719,5 +721,12 @@ namespace EM.Entities.Companies
         public virtual ICollection<EMS_TERM_RULE> TerminationRules { get; set; } = new HashSet<EMS_TERM_RULE>();
         public virtual ICollection<EMS_TRANSACTION_ATTRIBUTE_OPTION_EXERCISE> EMS_TRANSACTION_ATTRIBUTE_OPTION_EXERCISE { get; set; }
         public virtual ICollection<EMS_TRANSACTION_ATTRIBUTE_RS_EVENT> EMS_TRANSACTION_ATTRIBUTE_RS_EVENT { get; set; }
+
+
+        [InverseProperty(nameof(EMS_GRANT_ATTRIBUTE.BS__EMS_COMPANY))]
+        public virtual ICollection<EMS_GRANT_ATTRIBUTE> EMS_GRANT_ATTRIBUTES { get; set; } = new HashSet<EMS_GRANT_ATTRIBUTE>();
+
+        [InverseProperty(nameof(EMS_EQUITYHOLDER_ATTRIBUTE.BS__EMS_COMPANY))]
+        public virtual ICollection<EMS_EQUITYHOLDER_ATTRIBUTE> EMS_EQUITYHOLDER_ATTRIBUTES { get; set; } = new HashSet<EMS_EQUITYHOLDER_ATTRIBUTE>();
     }
 }

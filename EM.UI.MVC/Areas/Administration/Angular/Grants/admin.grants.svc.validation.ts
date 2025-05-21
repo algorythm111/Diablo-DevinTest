@@ -9,13 +9,15 @@
         transactionsForm: true,
         cancellationsForm: true,
         performanceForm: true,
+        /** mobility tab tax item effective dates overlap if false (invalid) */
+        mobilityEffectiveDates: true,
         isValid: () => this.validationContext.profileForm
             && this.validationContext.customExpensingDateForm
             && this.validationContext.overridesForm
             && this.validationContext.transactionsForm
             && this.validationContext.cancellationsForm
-            && this.validationContext.performanceForm,
-
+            && this.validationContext.performanceForm 
+            && this.validationContext.mobilityEffectiveDates,
         // new Grant
         isValidGranteesTab: false,
         newGrantDetailsForm: false,
