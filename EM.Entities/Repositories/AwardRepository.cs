@@ -5131,7 +5131,7 @@ namespace EM.Entities.Repositories
                 var accountingTranslator = new AccountingEnumTranslator();
                 var stockOptionPlanIdChanged = entity.STOCKOPTIONPLANID != model.PlanId;
                 var awardDateChanged = entity.GRANTDATE != model.GrantDate.Date;
-
+                
                 entity.STOCKOPTIONPLANID = model.PlanId;
                 entity.OPTIONTYPECODE = awardTranslator.TranslateAwardType(model.AwardType, "BS__EMS_OPTION_GRANT");
                 entity.COMPANYID = companyId;
@@ -6680,6 +6680,7 @@ namespace EM.Entities.Repositories
 
                 award.ReturnExerciseToBroker = entity.ReturnExerciseToBroker == "Y";
                 award.SharesGranted = (entity.SharesGranted.Value == award.TransferIn) ? 0 : entity.SharesGranted.Value;
+                
                 // Mobility
                 award.MobilityEnabled = entity.MobilityEnabled.Equals("Y", StringComparison.OrdinalIgnoreCase);
                 award.MobilitySetting = entity.MobilitySetting;
@@ -6687,7 +6688,7 @@ namespace EM.Entities.Repositories
 
                 // performance specific items
                 var option = award as IPerformanceStockOption;
-                if (option != null)
+                if (option != null) 
                 {
                     option.MinimumPerformanceFactor = entity.MinPerfFactor ?? 0;
                     option.MaximumPerformanceFactor = entity.MaxPerfFactor ?? 0;

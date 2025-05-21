@@ -72,13 +72,15 @@
             { url: 'Transactions', route: 'ADMINISTRATION.GRANTS.GRANTDETAILS.TRANSACTIONS' },
             { url: 'Cancellations', route: 'ADMINISTRATION.GRANTS.GRANTDETAILS.CANCELLATIONS' },
             { url: 'Documents', route: 'ADMINISTRATION.GRANTS.GRANTDETAILS.DOCUMENTS' },
-            { url: 'Mobility', route: 'ADMINISTRATION.GRANTS.GRANTDETAILS.MOBILITY' }
+            { url: 'Mobility', route: 'ADMINISTRATION.GRANTS.GRANTDETAILS.MOBILITY', enabled: () => me.isTaxGroupsEnabled() }
         ];
         me.bankingTitle = ($localStorage.userProfileLocal.configCompanyName?.toLowerCase() === "nextgen") ? "" : "Banking";
         me.isLongSharesEnabled = function () {
             return typeof $localStorage.userProfileLocal.enableLongShares === "boolean" &&
                 $localStorage.userProfileLocal.enableLongShares;
         };
+
+        me.isTaxGroupsEnabled = (): boolean => $localStorage.userProfileLocal.enabledTaxGroup;
 
         me.checkMPgoNext = function () {
             // if from was invalid and we never got market price, get it here before moving on. Allow 0 marketPriceAtAward for PIU as it is correct value
