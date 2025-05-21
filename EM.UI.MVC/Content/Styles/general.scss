@@ -18,6 +18,11 @@
     padding-left: 0 !important;
 }
 
+.no-padding-x {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+}
+
 .no-padding-bottom {
     padding-bottom: 0 !important;
 }
@@ -1098,4 +1103,10 @@ div[id="reports.audit"] {
 
 .cursor-default {
     cursor: default;
+}
+
+.row-expanded {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid lighten($panel-default-border, 4%);
 }

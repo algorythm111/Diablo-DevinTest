@@ -1,5 +1,16 @@
-﻿using Datadog.Trace.Annotations;
+﻿using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Data.Entity;
+using System.Globalization;
+using System.Linq;
+using System.Linq.Expressions;
+using System.Text;
+using System.Threading.Tasks;
+using System.Web.UI.WebControls;
+using Datadog.Trace.Annotations;
 using EM.BusinessLogic.Awards.Enums;
+using EM.BusinessLogic.Awards.Helpers;
 using EM.BusinessLogic.Common;
 using EM.BusinessLogic.CompanyContacts;
 using EM.BusinessLogic.Enums;
@@ -12,12 +23,15 @@ using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Validation;
 using EM.BusinessLogic.Lookup;
+using EM.BusinessLogic.Plans;
 using EM.BusinessLogic.Reports;
 using EM.BusinessLogic.Reports.Enums;
 using EM.BusinessLogic.Transactions.Enums;
 using EM.BusinessLogic.Users.Enums;
 using EM.DTO.Documents.Enums;
+using EM.Entities.Awards;
 using EM.Entities.CompanyContacts;
+using EM.Entities.DataAccess;
 using EM.Entities.DataAccess.Interfaces;
 using EM.Entities.Enums;
 using EM.Entities.Equityholders;
@@ -31,20 +45,7 @@ using EM.Utilities.Extensions;
 using LinqKit;
 using Newtonsoft.Json;
 using Oracle.ManagedDataAccess.Client;
-using System;
-using System.Collections.Generic;
-using System.Data;
-using System.Data.Entity;
-using System.Globalization;
-using System.Linq;
-using System.Linq.Expressions;
-using System.Text;
-using System.Threading.Tasks;
-using System.Web.UI.WebControls;
 using Z.EntityFramework.Plus;
-using EM.BusinessLogic.Plans;
-using EM.Entities.Awards;
-using EM.BusinessLogic.Awards.Helpers;
 
 namespace EM.Entities.Repositories
 {
@@ -5448,6 +5449,7 @@ namespace EM.Entities.Repositories
             var companyId = context.EMS_EQUITYHOLDERS.AsExpandable().Where(predicate).FirstOrDefault()?.COMPANYID;
             var isTaxRateDriverEnabled = companyId==null?false:_featureRepo.IsFeatureEnabled(FeatureCode.EnableTaxRateDriver, (decimal)companyId).Enabled;
 
+            var terminationOverrideQuery = EquityHolderQueryFactory.GetTerminationOverrideQuery();
 
             //must use cross joins to figure out max AsOfDate, as Oracle11g does not support APPLY
             var entities = (from e in baseEntities // base table
@@ -5611,6 +5613,8 @@ namespace EM.Entities.Repositories
                                         Value = x1.LOOKUP_VALUE.VALUE,
                                     }
                                 }),
+
+                                TerminationOverrides = terminationOverrideQuery.Invoke(e),
                             }).Sort(sortColumn, sortDescending);
 
             var materializedEntities = entities.Skip(pageSize * (page - 1)).Take(pageSize).ToList();
@@ -5641,7 +5645,7 @@ namespace EM.Entities.Repositories
                 eqh.PreClearanceRequired = !string.IsNullOrWhiteSpace(entity.PreClearanceRequired) &&
                     entity.PreClearanceRequired.Equals("Y", StringComparison.OrdinalIgnoreCase);
                 eqh.AccActivationSetting = entity.AccActivationSetting;
-
+                eqh.TerminationOverrides = entity.TerminationOverrides;
                 eqh.ProhibitEsppLongShares = !string.IsNullOrWhiteSpace(entity.ProhibitEsppLongShares) &&
                     entity.ProhibitEsppLongShares.Equals("Y", StringComparison.OrdinalIgnoreCase);
                 eqh.ProhibitOptionLongShares = !string.IsNullOrWhiteSpace(entity.ProhibitOptionLongShares) &&

@@ -1,8 +1,41 @@
-﻿(function () {
+﻿(() => {
     angular.module('admin.participants').controller('historyController', editEmployeeInfoControllerFn);
 
-    editEmployeeInfoControllerFn.$inject = ["$uibModalInstance", "$q", "gatewaySvc", "$scope", "historicalItems", "availableOptions", "label", "controlType", "forceReadOnly", "$localStorage", "hireDate", "modalAlertService", "participantGatewaySvc", "participantSvc", "uiAlertsService", "$uibModal"];
-    function editEmployeeInfoControllerFn($uibModalInstance, $q, gatewaySvc, $scope, historicalItemsPromise, availableOptions, label, controlType, forceReadOnly, $localStorage, hireDate, modalAlertService, participantGatewaySvc, participantSvc, uiAlertsService, $uibModal) {
+    editEmployeeInfoControllerFn.$inject = [
+        "$uibModalInstance",
+        "$q",
+        "gatewaySvc",
+        "$scope",
+        "historicalItems",
+        "availableOptions",
+        "label",
+        "controlType",
+        "forceReadOnly",
+        "$localStorage",
+        "hireDate",
+        "modalAlertService",
+        "participantGatewaySvc",
+        "participantSvc",
+        "$confirm",
+    ];
+
+    function editEmployeeInfoControllerFn(
+        $uibModalInstance: ng.ui.bootstrap.IModalInstanceService,
+        $q: ng.IQService,
+        gatewaySvc: GatewayService,
+        $scope/*: ng.IScope*/,
+        historicalItemsPromise,
+        availableOptions,
+        label: string,
+        controlType: string,
+        forceReadOnly,
+        $localStorage: LocalStorageService,
+        hireDate: Date,
+        modalAlertService,
+        participantGatewaySvc,
+        participantSvc,
+        $confirm: IConfirmFactory,
+    ) {
 
         modalAlertService.clearAlerts();
         var vm = this;
@@ -150,10 +183,27 @@
             vm.changedItems.push({ asOfDate: item.asOfDate, identifier: item.value.id });
         }
 
+        function showTerminationOverrideWarning(item) {
+            if (item && item.identifier === 'T' && item.value === 'Terminated') {
+                const arr = participantSvc.equityHolder.terminationOverrides as Array<any>;
+                if (Array.isArray(arr) && arr.length) {
+                    return $confirm({
+                        title: 'Warning',
+                        text: 'You are about to remove a termination for this participant. This participant has a grant that was modified due to a termination override. Removing this termination will revert the grant modification. Please ensure this is the intended action.',
+                        ok: 'Proceed',
+                    }, { size: 'sm' });
+                }
+            }
+
+            return $q.resolve();
+        }
+
         vm.delete = function (item) {
-            var index = _.findLastIndex(vm.historicalItems, { asOfDate: item.asOfDate });
-            vm.deletedItems.push(item);
-            vm.historicalItems.splice(index, 1);
+            showTerminationOverrideWarning(item).then(() => {
+                var index = _.findLastIndex(vm.historicalItems, { asOfDate: item.asOfDate });
+                vm.deletedItems.push(item);
+                vm.historicalItems.splice(index, 1);
+            });
         }
 
         vm.save = function () {
