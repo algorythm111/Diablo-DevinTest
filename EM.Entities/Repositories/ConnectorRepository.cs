@@ -234,7 +234,7 @@ namespace EM.Entities.Repositories
                     "in_isdelta => :in_isdelta, " +
                     "in_includeFilters => :in_includeFilters, " +
                     "out_runid => :out_runid, " +
-                    "out_filecount => :out_filecount " +
+                    "out_filecount => :out_filecount, " +
                     "out_errormessages => :out_errormessages " +
                     "); END;", parameters);
 
