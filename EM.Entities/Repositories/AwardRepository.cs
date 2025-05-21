@@ -6688,7 +6688,8 @@ namespace EM.Entities.Repositories
 
                 // performance specific items
                 var option = award as IPerformanceStockOption;
-                if (option != null) {
+                if (option != null) 
+                {
                     option.MinimumPerformanceFactor = entity.MinPerfFactor ?? 0;
                     option.MaximumPerformanceFactor = entity.MaxPerfFactor ?? 0;
                     option.PerformanceAwardType = PerformanceAwardType.Banking; // PNQ is always banking
