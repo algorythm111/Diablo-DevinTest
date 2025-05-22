@@ -1172,6 +1172,7 @@
                     $scope.$broadcast("manualValidation", true);
                 }
             } else {
+                grant.sharesGranted = (grant.transferIn > 0 && grant.sharesGranted === 0) ? grant.transferIn : grant.sharesGranted;
                 uiAlertsService.clearAlerts();
                 // validation before update
                 isValid = me.valService.validationContext.isValid();
