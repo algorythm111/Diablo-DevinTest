@@ -47,7 +47,7 @@
             private readonly valSvc: ValidationService,
             private readonly $localStorage: LocalStorageService,
         ) {
-            this.enableRetirementEligibilityRule = this.$localStorage.userProfileLocal.enableRetirementEligibilityRule;;
+            this.enableRetirementEligibilityRule = this.$localStorage.userProfileLocal.enableRetirementEligibilityRule;
             this.planService.validationContext.activeForm = 'Transactions';
             this.isPlanExercisePackageListDisplayed = userProfile.enabledFeatures.indexOf("PlanExercisePackageForTransaction") < 0;
 
