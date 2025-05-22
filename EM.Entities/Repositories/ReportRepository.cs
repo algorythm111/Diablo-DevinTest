@@ -5605,10 +5605,8 @@ namespace EM.Entities.Repositories
                     result.CreatedIds.Add(batchParam.REPORTBATCHPARAMID.ToInt());
                 }
                 if (param.ParamCode == "TerminationType")
-
                 {
                     var termTypeParam = new EMS_REPORT_BATCH_REPORT_PARAM
-
                     {
                         REPORTBATCHPARAMID = context.Database.SqlQuery<long>("SELECT SEQ_EMS_BATCH_RPT_PARM.NEXTVAL FROM DUAL").FirstOrDefault(),
                         REPORTBATCHENTRYID = batchReportEntryId,
@@ -5619,11 +5617,8 @@ namespace EM.Entities.Repositories
                     };
                     context.EMS_REPORT_BATCH_REPORT_PARAMS.Add(termTypeParam);
                     result.CreatedIds.Add(termTypeParam.REPORTBATCHPARAMID.ToInt());
-
                 }
-
             }
-
             try
             {
                 result.RecordsChanged += context.SaveChanges();
