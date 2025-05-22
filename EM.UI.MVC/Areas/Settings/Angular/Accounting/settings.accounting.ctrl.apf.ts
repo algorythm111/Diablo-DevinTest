@@ -283,6 +283,9 @@
                     if (result.successful) {
                         uiAlertsService.clearAlerts();
                         uiAlertsService.createSavedAlert();
+                        vm.apf = {};
+                        activeForm.$setPristine();
+                        activeForm.$setUntouched();
                         vm.reloadData();
                     }
                 });
