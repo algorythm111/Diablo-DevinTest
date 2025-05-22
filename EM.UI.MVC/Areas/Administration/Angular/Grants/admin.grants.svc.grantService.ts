@@ -707,6 +707,9 @@
             if (this.grant.awardType === 'PIU' && (this.grant.repurchases.length > 0 || (this.grant.taxableEvents.length > 0 && this.grant.taxableEvents.find(x => x.taxEventType != '83b') !== undefined))) {
                 this.isPiuDistributionDisabled = true;
             }
+
+            // Initialize mobility settings
+            this.grant.mobilitySetting = this.grant.mobilitySetting < 1 ? 1 : this.grant.mobilitySetting;
             this.isInitialized.initialized = true;
         });
 
@@ -1012,6 +1015,8 @@
         this.grant.marketPriceAtAward = 0;
         this.grant.minimumPerformanceFactor = 0;
         this.grant.maximumPerformanceFactor = 150;
+        this.grant.mobilityEnabled = false;
+        this.grant.mobilitySetting = 1;
         this.grant.opted83bElection = false;
         this.grant.optionExpirationDate = null;
         this.grant.awardExpirationDate = null;
