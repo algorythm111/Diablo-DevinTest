@@ -149,7 +149,8 @@ namespace EM.Entities.Repositories
             "taxrate",
             "fairvalue",
             "div_aw_nonforf",
-            "div_aw_ff_nonff"
+            "div_aw_ff_nonff",
+            "terminationtype"
             //,
             //"vestingtranche",
             //"postforfrate",
@@ -5603,6 +5604,24 @@ namespace EM.Entities.Repositories
                     context.EMS_REPORT_BATCH_REPORT_PARAMS.Add(batchParam);
                     result.CreatedIds.Add(batchParam.REPORTBATCHPARAMID.ToInt());
                 }
+                if (param.ParamCode == "TerminationType")
+
+                {
+                    var termTypeParam = new EMS_REPORT_BATCH_REPORT_PARAM
+
+                    {
+                        REPORTBATCHPARAMID = context.Database.SqlQuery<long>("SELECT SEQ_EMS_BATCH_RPT_PARM.NEXTVAL FROM DUAL").FirstOrDefault(),
+                        REPORTBATCHENTRYID = batchReportEntryId,
+                        PARAMCODE = param.ParamCode,
+                        LASTMODUSERID = userId,
+                        LASTMODDATETIME = DateTime.Now,
+                        PARAMVALUE = param.ParamId?.ToString() ?? param.ParamValue ?? ""
+                    };
+                    context.EMS_REPORT_BATCH_REPORT_PARAMS.Add(termTypeParam);
+                    result.CreatedIds.Add(termTypeParam.REPORTBATCHPARAMID.ToInt());
+
+                }
+
             }
 
             try
