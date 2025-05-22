@@ -5243,6 +5243,7 @@ namespace EM.Entities.Repositories
                 entity.DONOTEXPENSE = model.DoNotExpense ? "Y" : "N";
                 entity.STRAIGHTLINEMETHOD = model.StraightLineExpensingMethod;
                 entity.POSTADOPTEXPALLOC = model.ExpenseAllocation;
+                entity.ISTRANSFEREDGRANT = model.TransferData != null ? "Y" : "N";
 
                 // Map TaxGroup to TAXGROUPLOOKUPID
                 entity.TAXGROUPLOOKUPID = context.BS__LOOKUP_VALUES
@@ -5809,6 +5810,7 @@ namespace EM.Entities.Repositories
                 entity.FORFEITUREMETHOD = accountingTranslator.TranslateForfeitureMethod(model.ForfeitureMethod) == "Y" ? "" : accountingTranslator.TranslateForfeitureMethod(model.ForfeitureMethod);
                 entity.STRAIGHTLINEMETHOD = model.StraightLineExpensingMethod;
                 entity.POSTADOPTEXPALLOC = model.ExpenseAllocation;
+                entity.ISTRANSFEREDGRANT = model.TransferData != null ? "Y" : "N";
 
                 // performance specific
                 if (model is IPerformanceRestrictedAward performanceModel && model.AwardType.IsPerformance(true))
