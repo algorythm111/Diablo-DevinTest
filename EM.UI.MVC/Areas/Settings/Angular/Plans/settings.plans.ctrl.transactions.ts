@@ -47,7 +47,7 @@
             private readonly valSvc: ValidationService,
             private readonly $localStorage: LocalStorageService,
         ) {
-            this.enableRetirementEligibilityRule = this.$localStorage.userProfileLocal.enableRetirementEligibilityRule;
+            this.enableRetirementEligibilityRule = true;
             this.planService.validationContext.activeForm = 'Transactions';
             this.isPlanExercisePackageListDisplayed = userProfile.enabledFeatures.indexOf("PlanExercisePackageForTransaction") < 0;
 
@@ -130,8 +130,6 @@
 
             return ngOptions;
         };
-
-        isRSUREDate = (typeccode: string) => typeccode == settings.plans.TaxEventType.RSUDSURetirementEligibilityDate;
     }
 
     angular.module("settings.plans").controller("settingsPlansTransactionsController", SettingsPlansTransactionsController);

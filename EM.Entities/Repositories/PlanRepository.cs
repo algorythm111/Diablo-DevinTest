@@ -355,10 +355,6 @@ namespace EM.Entities.Repositories
                                                 .Where(shareDistribiution => shareDistribiution.StockOptionPlanId == planId
                                                         && shareDistribiution.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.COMPANYID == companyId)
                                                 .ToList();
-            var taxItems = context.EMS_TAX_ITEMS.AsExpandable()
-                           .Where(x => x.COMPANYID == companyId)
-                           .Select(tax => new TaxItem { Name = tax.ITEMNAME, Id = (int)tax.TAXITEMID })
-                           .OrderBy(x => x.Name).ToList();
 
             var methods = context.EMS_RS_TAX_PMNT_METHODS.Where(a => a.STOCKOPTIONPLANID == planId).Select(a => new
             {
@@ -429,8 +425,6 @@ namespace EM.Entities.Repositories
                 if (retirementEligibilityFeatureEnabled.Enabled)
                 {
                     def.SharesDistribution = SetShareDistributionForWithholdToCover(shareDistributionListOfPlan, entity);
-                    def.TaxItems = taxItems;
-                    def.WHTCShareTaxItems = GetShareTaxItemsForWithholdToCover(entity.AwardCode, entity.TaxEvent, planId);
                 }
                 try
                 {
@@ -1107,7 +1101,6 @@ namespace EM.Entities.Repositories
                 if (isRERuleFeatureEnabled)
                 {
                     SaveShareDistributionForWithholdToCover(plan, userId, entity);
-                    SaveWhtcShareTaxItems(plan, userId, entity);
                 }
 
                 entity.SECURITYID = plan.Security.Id;
@@ -3104,65 +3097,6 @@ namespace EM.Entities.Repositories
         }
 
         /// <summary>
-        /// Save whtc share Tax items.
-        /// </summary>
-        /// <param name="plan"></param>
-        /// <param name="userId"></param>
-        /// <param name="stockOptionPlan"></param>
-        [Trace]
-        private void SaveWhtcShareTaxItems(StockIncentivePlan plan, int userId, BS__EMS_STOCK_OPTION_PLAN stockOptionPlan)
-        {
-            var systemDate = DateTime.Now;
-            var planId = stockOptionPlan.STOCKOPTIONPLANID;
-            var reTaxPaymentConfiguration = plan.TaxPaymentConfigurations
-                                                .Where(c => string.Equals(_transactionEnumTranslator.TranslateTransactionType(_transactionEnumTranslator.TranslateTransactionType(c.TaxEvent), true), "RSUREDate", StringComparison.OrdinalIgnoreCase))
-                                                .FirstOrDefault();
-            if (reTaxPaymentConfiguration is null)
-            {
-                return;
-            }
-            var existingItems = context.EMS_PLAN_RS_SHARE_TAX_ITEMS
-                    .Where(x => x.StockOptionPlanId == planId)
-                    .ToList();
-            var awardCode = _awardEnumTranslator.TranslateAwardType(reTaxPaymentConfiguration.AwardType);
-            var transactionCode = _transactionEnumTranslator.TranslateTransactionType((TransactionType)_transactionEnumTranslator.TranslateTransactionType(reTaxPaymentConfiguration.TaxEvent), true);
-            var validAwardType = _reAwardCode.Any(a => a.Equals(awardCode, StringComparison.OrdinalIgnoreCase));
-            var validTransactionType = transactionCode.Equals("RSUREDate", StringComparison.OrdinalIgnoreCase);
-
-            if (!validAwardType || !validTransactionType)
-                return;
-
-            var updatedItemIds = reTaxPaymentConfiguration.WHTCShareTaxItems.Select(x => x.Id);
-            var itemsToRemove = existingItems.Where(x => !updatedItemIds.Contains((int)x.TaxItemId)).ToList();
-            foreach (var item in itemsToRemove)
-            {
-                context.EMS_PLAN_RS_SHARE_TAX_ITEMS.Remove(item);
-            }
-            foreach (var itemId in updatedItemIds)
-            {
-                var existingItem = existingItems.FirstOrDefault(x => (int)x.TaxItemId == itemId);
-                if (existingItem == null)
-                {
-                    var newItem = new EMS_PLAN_RS_SHARE_TAX_ITEMS
-                    {
-                        TaxItemId = itemId,
-                        StockOptionPlanId = planId,
-                        RestrictedStockTypeCode = awardCode,
-                        TransactionTypeCode = transactionCode,
-                        LastModDateTime = systemDate,
-                        LastModUserId = userId
-                    };
-                    context.EMS_PLAN_RS_SHARE_TAX_ITEMS.Add(newItem);
-                }
-                else
-                {
-                    existingItem.LastModDateTime = systemDate;
-                    existingItem.LastModUserId = userId;
-                }
-            }
-        }
-
-        /// <summary>
         /// When the retirement eligibility feature is enabled,
         /// share distribution type will be LIFO by default.
         /// If it's not set.
@@ -3185,29 +3119,6 @@ namespace EM.Entities.Repositories
             return validAwardType && validTransactionType && shareDistribution == null
                 ? SharesDistribution.LIFO
                 : (SharesDistribution?)shareDistribution?.ShareDistributionTypeId;
-        }
-
-        [Trace]
-        private List<TaxItem> GetShareTaxItemsForWithholdToCover(string awardCode, string taxEvent, decimal planId)
-        {
-            string transactionTypeCode = _transactionEnumTranslator.TranslateTransactionType((TransactionType)_transactionEnumTranslator.TranslateTransactionType(taxEvent), true);
-            var validAwardType = _reAwardCode.Any(a => a.Equals(awardCode, StringComparison.OrdinalIgnoreCase));
-            var validTransactionType = transactionTypeCode.Equals("RSUREDate", StringComparison.OrdinalIgnoreCase);
-            List<TaxItem> taxItems = new List<TaxItem>();
-
-            if (!validAwardType || !validTransactionType) return taxItems;
-
-            taxItems = (from planTax in context.EMS_PLAN_RS_SHARE_TAX_ITEMS
-                                join tax in context.EMS_TAX_ITEMS on planTax.TaxItemId equals tax.TAXITEMID
-                                where planTax.RestrictedStockTypeCode == awardCode
-                                   && planTax.TransactionTypeCode == transactionTypeCode
-                                   && planTax.StockOptionPlanId == planId
-                                select new TaxItem
-                                {
-                                    Id = (int)tax.TAXITEMID,
-                                    Name = tax.ITEMNAME
-                                }).ToList() ?? new List<TaxItem>();
-            return taxItems;
         }
     }
 }

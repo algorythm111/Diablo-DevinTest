@@ -289,11 +289,6 @@ namespace EM.Entities.Plans.Configurations
                .WithRequired(e => e.BS__EMS_STOCK_OPTION_PLAN)
                .HasForeignKey(e => e.StockOptionPlanId)
                .WillCascadeOnDelete(true);
-
-            HasMany(e => e.EMS_PLAN_RS_SHARE_TAX_ITEMS)
-               .WithRequired(e => e.BS__EMS_STOCK_OPTION_PLAN)
-               .HasForeignKey(e => e.StockOptionPlanId)
-               .WillCascadeOnDelete(true);
         }
     }
 }
