@@ -497,6 +497,9 @@
                     if (result.successful) {
                         uiAlertsService.clearAlerts();
                         uiAlertsService.createSavedAlert();
+                        vm.epf = {};
+                        activeForm.$setPristine();
+                        activeForm.$setUntouched();
                         vm.reloadData();
                     }
                 });

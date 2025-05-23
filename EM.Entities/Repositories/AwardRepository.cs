@@ -5087,12 +5087,34 @@ namespace EM.Entities.Repositories
                 BS__EMS_OPTION_GRANT entity;
                 if (createNew)
                 {
-                    var key =
-                        context.Database.SqlQuery<long>("SELECT SEQ_BS__EMS_OPTION_GRANT.NEXTVAL FROM DUAL")
+                    var key = context.Database.SqlQuery<long>("SELECT SEQ_BS__EMS_OPTION_GRANT.NEXTVAL FROM DUAL")
                             .First()
                             .ToInt();
+
+                    // Query used to determine if the equity holder associated with this grant has mobility
+                    // taxation enabled or not and what tax group they have set as their default (if any)
+                    var query = context.EMS_EQUITYHOLDERS
+                        .AsNoTracking()
+                        .Where(e => e.EQUITYHOLDERID == model.EquityHolder.Id)
+                        .Select(e => new
+                        {
+                            EquityHolderMobilityTaxEnabled = e.EMS_EQUITYHOLDER_DATA
+                                .Where(ed => ed.ASOFDATE <= DateTime.Now)
+                                .OrderByDescending(ed => ed.ASOFDATE)
+                                .Select(ed => ed.FLAGTAXMOBILITYGROUP)
+                                .FirstOrDefault(),
+                            EquityHolderTaxGroupLookupId = e.TAXGROUPLOOKUPID
+                        })
+                        .Single();
+
                     entity = new BS__EMS_OPTION_GRANT();
+                   
                     entity.GRANTID = key;
+                    // Mobility settings - default to equityholder's settings
+                    entity.MOBILITYENABLED = query.EquityHolderMobilityTaxEnabled;
+                    entity.MOBILITYSETTING = 1;
+                    entity.TAXGROUPLOOKUPID = query.EquityHolderTaxGroupLookupId;
+                    
                     entity.PERFTREATMENTTYPEID = 0;
                     entity.SYSENTRYDATE = DateTime.Now;
                     entity.TREATASPERFAWARD = "N";
@@ -5124,6 +5146,16 @@ namespace EM.Entities.Repositories
                         result.Errors.Add("Grant Number already exists.");
                         return result;
                     }
+
+                    // Mobility settings
+                    entity.MOBILITYENABLED = model.MobilityEnabled ? "Y" : "N";
+                    entity.MOBILITYSETTING = model.MobilitySetting;
+                    // Map TaxGroup to TAXGROUPLOOKUPID
+                    entity.TAXGROUPLOOKUPID = context.BS__LOOKUP_VALUES
+                         .Where(x => x.VALUE == model.TaxGroup && x.COMPANYID == companyId && x.LOOKUPCATEGORYID == (int)LookupCategory.TaxGroup)
+                         .Select(x => (int?)x.LOOKUPID)
+                         .FirstOrDefault();
+                    MapAndPersistMobilityTaxItems(entity, model.MobilityTaxItems);
                 }
 
                 var awardTranslator = new AwardEnumTranslator();
@@ -5177,8 +5209,6 @@ namespace EM.Entities.Repositories
                         }
                     }
                 }
-
-
 
                 entity.GRANTPRICE = model.GrantPrice;
 
@@ -5243,12 +5273,7 @@ namespace EM.Entities.Repositories
                 entity.DONOTEXPENSE = model.DoNotExpense ? "Y" : "N";
                 entity.STRAIGHTLINEMETHOD = model.StraightLineExpensingMethod;
                 entity.POSTADOPTEXPALLOC = model.ExpenseAllocation;
-
-                // Map TaxGroup to TAXGROUPLOOKUPID
-                entity.TAXGROUPLOOKUPID = context.BS__LOOKUP_VALUES
-                         .Where(x => x.VALUE == model.TaxGroup && x.COMPANYID == companyId && x.LOOKUPCATEGORYID == (int)LookupCategory.TaxGroup)
-                         .Select(x => (int?)x.LOOKUPID)
-                         .FirstOrDefault();
+                entity.ISTRANSFEREDGRANT = model.TransferData != null ? "Y" : "N";
 
                 // ISO specific
                 string taxNQSOFlag = "N";
@@ -5275,11 +5300,6 @@ namespace EM.Entities.Repositories
                 result.RecordsChanged += context.SaveChanges();
                 result.CreatedIds.Add(entity.GRANTID.ToInt());
                 model.Id = result.CreatedIds.First();
-
-                // Mobility
-                entity.MOBILITYENABLED = model.MobilityEnabled ? "Y" : "N";
-                entity.MOBILITYSETTING = model.MobilitySetting;
-                MapAndPersistMobilityTaxItems(entity, model.MobilityTaxItems);
 
                 // update termination configs
                 var termConfigs = FilterTerminationConfigs(companyId, model.PlanProvisionOverride.TerminationOverrides);
@@ -5632,11 +5652,29 @@ namespace EM.Entities.Repositories
                 EMS_RS_AWARD entity;
                 if (createNew)
                 {
-                    var key =
-                        context.Database.SqlQuery<long>("SELECT SEQ_EMS_RS_AWARD.NEXTVAL FROM DUAL").First().ToInt();
-                    var planOverride =
-                        context.BS__EMS_STOCK_OPTION_PLANS.FirstOrDefault(
-                            x => (int)x.STOCKOPTIONPLANID == model.PlanId);
+                    var key = context.Database.SqlQuery<long>("SELECT SEQ_EMS_RS_AWARD.NEXTVAL FROM DUAL").First().ToInt();
+                    
+                    // Query used to determine if the equity holder associated with this grant has mobility
+                    // taxation enabled or not and what tax group they have set as their default (if any).
+                    // Also used to combine other queries into a single query
+                    var query = context.EMS_EQUITYHOLDERS
+                        .AsNoTracking()
+                        .Where(e => e.EQUITYHOLDERID == model.EquityHolder.Id)
+                        .Select(e => new
+                        {
+                            EquityHolderMobilityTaxEnabled = e.EMS_EQUITYHOLDER_DATA
+                                .Where(ed => ed.ASOFDATE <= DateTime.Now)
+                                .OrderByDescending(ed => ed.ASOFDATE)
+                                .Select(ed => ed.FLAGTAXMOBILITYGROUP)
+                                .FirstOrDefault(),
+                            EquityHolderTaxGroupLookupId = e.TAXGROUPLOOKUPID,
+                            HasRulesMappedToSelectedPlan = context.BS__EMS_PLAN_COMPANY_RULE
+                                .Any(a => a.STOCKOPTIONPLANID == model.PlanId),
+                            PlanOverride = context.BS__EMS_STOCK_OPTION_PLANS
+                                .FirstOrDefault(x => (int)x.STOCKOPTIONPLANID == model.PlanId)
+                        })
+                        .Single();
+
                     entity = new EMS_RS_AWARD();
                     entity.RSAWARDID = key;
                     entity.PERFTREATMENTTYPEID = 0;
@@ -5647,16 +5685,20 @@ namespace EM.Entities.Repositories
                     entity.ORIGINALRSTYPECODE = awardCode;
                     entity.CURRENTTAXELECTION = "C"; // default to cash. can be changed in participant portal.
                     entity.PAYTAXESWITHPROCEEDS = "N"; // default. updated elsewhere
-                    entity.PARTICIPATEINEARNINGS = planOverride != null ? planOverride.PARTICIPATEINEARNINGS : "N";
+                    entity.PARTICIPATEINEARNINGS = query.PlanOverride != null ? query.PlanOverride.PARTICIPATEINEARNINGS : "N";
                     entity.PIUVESTINGTYPE = "U"; //default in DB. updated elsewhere in the function
                     entity.PIUREQ100PCTVESTING = piuReq100PctVesting; //default in DB. updated elsewhere in the function
+
+                    // Mobility settings defaulted to associated equityholder's settings
+                    entity.MOBILITYENABLED = query.EquityHolderMobilityTaxEnabled;
+                    entity.MOBILITYSETTING = 1;
+                    entity.TAXGROUPLOOKUPID = query.EquityHolderTaxGroupLookupId;
+                    
                     context.EMS_RS_AWARDS.Add(entity);
-                    hasRulesMappedToSelectedPlan = context.BS__EMS_PLAN_COMPANY_RULE
-                            .Any(a => a.STOCKOPTIONPLANID == model.PlanId);
+                    hasRulesMappedToSelectedPlan = query.HasRulesMappedToSelectedPlan;
                 }
                 else
                 {
-
                     bool isDuplicateAwardNumber = context.EMS_RS_AWARDS
                         .Include(company => company.BS__EMS_COMPANY.COMPLEVELGRANTNUMGENFLAG)
                         .Any(rsa => rsa.COMPANYID == companyId
@@ -5684,6 +5726,17 @@ namespace EM.Entities.Repositories
                         return result;
                     }
                     entity.PARTICIPATEINEARNINGS = model.PlanProvisionOverride.ParticipateInEarnings ? "Y" : "N";
+
+                    // Mobility settings for existing entities
+                    entity.MOBILITYENABLED = model.MobilityEnabled ? "Y" : "N";
+                    entity.MOBILITYSETTING = model.MobilitySetting;
+                    // Map TaxGroup to TAXGROUPLOOKUPID
+                    entity.TAXGROUPLOOKUPID = context.BS__LOOKUP_VALUES
+                        .AsNoTracking()
+                        .Where(x => x.VALUE == model.TaxGroup && x.COMPANYID == companyId && x.LOOKUPCATEGORYID == (int)LookupCategory.TaxGroup)
+                        .Select(x => (int?)x.LOOKUPID)
+                        .FirstOrDefault();
+                    MapAndPersistMobilityTaxItems(entity, model.MobilityTaxItems);
                 }
 
                 var taxationRetirementEligibleChanged = entity.TAXATIONRETIREMENTELIGIBLE != (model.TaxationRetirementEligible ? "Y" : "N");
@@ -5795,20 +5848,10 @@ namespace EM.Entities.Repositories
                 entity.TAXATIONREDATE = model.TaxationRetirementEligible ? model.TaxationREDate?.Date : null;
                 entity.TAXATIONRULEUID = model.TaxationREDate?.Date != null && model.TaxationRuleUid != 0 ? model.TaxationRuleUid : null;
 
-                // Map TaxGroup to TAXGROUPLOOKUPID
-                entity.TAXGROUPLOOKUPID = context.BS__LOOKUP_VALUES
-                         .Where(x => x.VALUE == model.TaxGroup && x.COMPANYID == companyId && x.LOOKUPCATEGORYID == (int)LookupCategory.TaxGroup)
-                         .Select(x => (int?)x.LOOKUPID)
-                         .FirstOrDefault();
-
-                // Mobility
-                entity.MOBILITYENABLED = model.MobilityEnabled ? "Y" : "N";
-                entity.MOBILITYSETTING = model.MobilitySetting;
-                MapAndPersistMobilityTaxItems(entity, model.MobilityTaxItems);
-
                 entity.FORFEITUREMETHOD = accountingTranslator.TranslateForfeitureMethod(model.ForfeitureMethod) == "Y" ? "" : accountingTranslator.TranslateForfeitureMethod(model.ForfeitureMethod);
                 entity.STRAIGHTLINEMETHOD = model.StraightLineExpensingMethod;
                 entity.POSTADOPTEXPALLOC = model.ExpenseAllocation;
+                entity.ISTRANSFEREDGRANT = model.TransferData != null ? "Y" : "N";
 
                 // performance specific
                 if (model is IPerformanceRestrictedAward performanceModel && model.AwardType.IsPerformance(true))

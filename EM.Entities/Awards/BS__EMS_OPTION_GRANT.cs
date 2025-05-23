@@ -270,6 +270,9 @@ namespace EM.Entities.Awards
         public string MOBILITYENABLED { get; set; }
         public int MOBILITYSETTING { get; set; }
 
+        [StringLength(1)]
+        public string ISTRANSFEREDGRANT { get; set; }
+
         public virtual BS__EMS_COMPANY BS__EMS_COMPANY { get; set; }
 
         public virtual ICollection<EMS_OPTION_FAIR_VALUE_DETAILS> EMS_OPTION_FAIR_VALUE_DETAILS { get; set; }
