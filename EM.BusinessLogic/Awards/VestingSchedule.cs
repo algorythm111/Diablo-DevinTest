@@ -25,7 +25,7 @@ namespace EM.BusinessLogic.Awards
         public bool IsISONonComplicance { get; set; }
         public bool IsAwardLocked { get; set; }
         public bool IsPerformanceStockOptionsLocked { get; set; }
-        public bool LockAll => IsISONonComplicance || IsAwardLocked || IsPerformanceStockOptionsLocked || VestingSegments.Count == VestingSegments.Count(a => a.Processed);
+        public bool LockAll => IsAwardLocked || IsPerformanceStockOptionsLocked || VestingSegments.Count == VestingSegments.Count(a => a.Processed);
         public VestGrantType GrantType { get; set; }
         public List<VestingScheduleSegment> VestingSegments { get; set; }
 
