@@ -19,14 +19,10 @@ namespace EM.BusinessLogic.Taxes
         public int CloseElectionDaysBeforeTaxEvent { get; set; }
         public PiuVestingType PiuVestingType { get; set; }
         public SharesDistribution? SharesDistribution { get; set; }
-        public List<TaxItem> WHTCShareTaxItems { get; set; }
-        public List<TaxItem> TaxItems { get; set; }
 
         public TaxPaymentConfiguration()
         {
             TaxPaymentElectionChoices = new List<TaxPaymentMethod>();
-            WHTCShareTaxItems = new List<TaxItem>();
-            TaxItems = new List<TaxItem>();
         }
     }
 }

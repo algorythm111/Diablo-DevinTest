@@ -180,17 +180,6 @@
                                             ng-options="data.id as data.name for data in ctrl.shareDistribution">
                                     </select>
                                 </div>
-                                <div class="col-sm-2" ng-if="ctrl.isRSUREDate(taxConfig.taxEvent)">
-                                    <label class="control-label col-form-label" for="shareTaxItems">WHTC Shares Tax Items</label>
-                                    <multiselect id="shareTaxItems"
-                                                 name="shareTaxItems" class="multiselect"
-                                                 ng-disabled="!taxConfig.taxItems.length"
-                                                 ng-model="taxConfig.whtcShareTaxItems"
-                                                 options="item.id as item.name for item in taxConfig.taxItems"
-                                                 selected-header="options selected" multiple="true" complex-models="true"
-                                                 enable-filter="true" filter-placeholder="Filter..">
-                                    </multiselect>
-                                 </div>
                             </div>
 
                             <div class="row" ng-show="taxConfig.participantTaxPaymentElectionPermitted">
