@@ -5103,7 +5103,7 @@ namespace EM.Entities.Repositories
                                 .OrderByDescending(ed => ed.ASOFDATE)
                                 .Select(ed => ed.FLAGTAXMOBILITYGROUP)
                                 .FirstOrDefault(),
-                            EquityHolderTaxGroupLookupId = e.TAXGROUPLOOKUPID
+                            EquityHolderTaxGroupLookupId = e.TAXGROUPLOOKUPID == 0 ? null : e.TAXGROUPLOOKUPID 
                         })
                         .Single();
 
