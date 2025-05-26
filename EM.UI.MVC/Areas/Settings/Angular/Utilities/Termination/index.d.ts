@@ -93,7 +93,6 @@ interface Qualification {
 }
 
 interface CriteriaSettings {
-    id: number;
     key: string;
     value: string;
     type: string;

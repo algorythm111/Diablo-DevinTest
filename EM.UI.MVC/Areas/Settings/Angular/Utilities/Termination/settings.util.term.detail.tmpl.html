@@ -123,35 +123,11 @@
                         <div class="col-md-3 form-group">
                             <label for="criteria_{{$parent.$index}}_{{$index}}" class="form-label">Criteria</label>
                             <select id="criteria_{{$parent.$index}}_{{$index}}" ng-model="row.criteria"
-                                    ng-options="criteria.value for criteria in ctrl.options.criterias track by criteria.id" class="form-control input-sm"
+                                    ng-options="criteria.value for criteria in ctrl.options.criterias track by criteria.key" class="form-control input-sm"
                                     ng-change="ctrl.updateFields(row)" required element-modifier="inputValModifier">
                             </select>
                         </div>
                         <div class="col-md-7" ng-switch="row.criteria.type">
-                            <div ng-switch-when="qttRange">
-                                <div class="col-md-4 form-group">
-                                    <label for="operator_{{$parent.$index}}_{{$index}}" class="form-label">Operator</label>
-                                    <select id="operator_{{$parent.$index}}_{{$index}}" ng-model="row.operator" class="form-control input-sm"
-                                            required element-modifier="inputValModifier">
-                                        <option value="<">At Most</option>
-                                        <option value=">">At Least</option>
-                                    </select>
-                                </div>
-                                <div class="col-md-4 form-group">
-                                    <label for="valueNumber_{{$parent.$index}}_{{$index}}" class="form-label">Value</label>
-                                    <input id="valueNumber_{{$parent.$index}}_{{$index}}" type="number" ng-model="row.valueNumber"
-                                           ng-keyup="$event.keyCode == 13 && ctrl.addCriteriaRow(qualification)" ng-min="1" ng-max="40000" integer
-                                           class="form-control input-sm" placeholder="Value" required element-modifier="inputValModifier">
-                                </div>
-                                <div class="col-md-4 form-group">
-                                    <label for="typeRange_{{$parent.$index}}_{{$index}}" class="form-label">Type</label>
-                                    <select id="typeRange_{{$parent.$index}}_{{$index}}" ng-model="row.typeRange"
-                                            ng-options="x.id as x.value for x in row.criteria.qttOptions"
-                                            ng-disabled="row.criteria.qttOptions && row.criteria.qttOptions.length === 1"
-                                            class="form-control input-sm" required element-modifier="inputValModifier">
-                                    </select>
-                                </div>
-                            </div>
                             <div ng-switch-when="dateRange">
                                 <div class="col-md-6 form-group">
                                     <label for="fromDate_{{$parent.$index}}_{{$index}}" class="form-label">From</label>
@@ -233,8 +209,10 @@
                                     <label for="operator_{{$parent.$index}}_{{$index}}" class="form-label">Operator</label>
                                     <select id="operator_{{$parent.$index}}_{{$index}}" ng-model="row.operator" class="form-control input-sm"
                                             required element-modifier="inputValModifier">
-                                        <option value="<">At Most</option>
-                                        <option value=">">At Least</option>
+                                        <option value="<">Less Than</option>
+                                        <option value="<=">At Most</option>
+                                        <option value=">=">At Least</option>
+                                        <option value=">">Greater Than</option>
                                     </select>
                                 </div>
                                 <div class="col-md-6 form-group">
@@ -248,7 +226,7 @@
 
                                 <div class="row">
                                     <div class="col-md-6 form-group">
-                                        <label for="dateFieldA_{{$parent.$index}}_{{$index}}" class="form-label"></label>
+                                        <label for="dateFieldA_{{$parent.$index}}_{{$index}}" class="form-label">&nbsp;</label>
                                         <select id="dateFieldA_{{$parent.$index}}_{{$index}}"
                                                 ng-model="row.dateFieldA"
                                                 ng-options="item.id as item.value for item in ctrl.options.dateFields"
@@ -256,7 +234,7 @@
                                         </select>
                                     </div>
                                     <div class="col-md-6 form-group">
-                                        <label for="dateFieldB_{{$parent.$index}}_{{$index}}" class="form-label"></label>
+                                        <label for="dateFieldB_{{$parent.$index}}_{{$index}}" class="form-label">&nbsp;</label>
                                         <select id="dateFieldB_{{$parent.$index}}_{{$index}}"
                                                 ng-model="row.dateFieldB"
                                                 ng-options="item.id as item.value for item in ctrl.options.dateFields"
@@ -270,8 +248,10 @@
                                         <label for="operator_{{$parent.$index}}_{{$index}}" class="form-label">Operator</label>
                                         <select id="operator_{{$parent.$index}}_{{$index}}" ng-model="row.operator"
                                                 class="form-control input-sm" required element-modifier="inputValModifier">
-                                            <option value="<">At Most</option>
-                                            <option value=">">At Least</option>
+                                            <option value="<">Less Than</option>
+                                            <option value="<=">At Most</option>
+                                            <option value=">=">At Least</option>
+                                            <option value=">">Greater Than</option>
                                         </select>
                                     </div>
                                     <div class="col-md-4 form-group">

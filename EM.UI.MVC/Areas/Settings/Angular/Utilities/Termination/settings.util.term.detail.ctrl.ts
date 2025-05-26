@@ -39,7 +39,6 @@
         static readonly $inject = [
             "$timeout",
             "$confirm",
-            "$localStorage",
             "$state",
             "$stateParams",
             "$q",
@@ -53,7 +52,6 @@
         constructor(
             private readonly $timeout: ng.ITimeoutService,
             private readonly $confirm: IConfirmFactory,
-            private readonly $localStorage: LocalStorageService,
             private readonly $state: ng.ui.IStateService,
             private readonly $stateParams: ng.ui.IStateParamsService,
             private readonly $q: ng.IQService,
@@ -75,10 +73,6 @@
             this.uiAlertsService.clearAlerts();
             if (this.$stateParams.showSavedAlert) {
                 this.uiAlertsService.createSavedAlert();
-            }
-
-            if (this.$localStorage.userProfileLocal.showPIU) {
-                this.options.awardTypes.push("PIU");
             }
 
             const id = +this.$stateParams.id;
