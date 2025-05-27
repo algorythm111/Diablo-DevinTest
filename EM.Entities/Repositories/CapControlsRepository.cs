@@ -20,6 +20,8 @@ using EM.BusinessLogic.CapControls.Enum;
 using static EM.BusinessLogic.CapControls.OutcomeAnalysis.OutcomeScenarioReportResult;
 using EM.Utilities.Extensions;
 using static EM.BusinessLogic.CapControls.PersonalOutcome;
+using System.Security.Cryptography;
+using EM.Utilities.Helpers;
 
 namespace EM.Entities.Repositories
 {
@@ -1034,12 +1036,11 @@ namespace EM.Entities.Repositories
                 SeriesData = new List<SeriesData>()
             }).ToList();
 
-            var rnd = new Random();
             foreach (var item in wfAnalysis)
             {
                 for (var i = 0; i < 50; i++)
                 {
-                    var enterpriseValue = rnd.Next() + rnd.NextDouble();
+                    var enterpriseValue = RandomNumberGeneratorHelper.GetSecureRandomInt(0,int.MaxValue) + RandomNumberGeneratorHelper.GetSecureRandomDouble();
                     item.SeriesData.Add(new SeriesData()
                     {
                         Outcome = i * 1000000,

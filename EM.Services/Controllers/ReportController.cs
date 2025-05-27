@@ -31,6 +31,7 @@ using Datadog.Trace.Annotations;
 using System.Threading.Tasks;
 using System.Web.Script.Serialization;
 using System.Configuration;
+using EM.Utilities.Helpers;
 
 namespace EM.Services.Controllers
 {
@@ -1262,17 +1263,16 @@ namespace EM.Services.Controllers
 
             List<string> extractedParameters = new List<string>();
             Expression expression = new Expression(formula);
-            Random random = new Random();
 
             expression.EvaluateFunction += delegate (string name, FunctionArgs args)
             {
                 args.EvaluateParameters();
-                args.Result = random.Next(1, 100);
+                args.Result = RandomNumberGeneratorHelper.GetSecureRandomInt(1, 100);
             };
             expression.EvaluateParameter += delegate (string name, ParameterArgs args)
             {
                 extractedParameters.Add(name);
-                args.Result = random.Next(1, 100);
+                args.Result = RandomNumberGeneratorHelper.GetSecureRandomInt(1, 100);
             };
             expression.Evaluate();
 
@@ -1346,17 +1346,16 @@ namespace EM.Services.Controllers
                             string formulaWithSampleData = customCol.Formula;
                             List<string> parameters = new List<string>();
                             Expression expression = new Expression(customCol.Formula);
-                            Random random = new Random();
 
                             expression.EvaluateFunction += delegate (string name, FunctionArgs args)
                             {
                                 args.EvaluateParameters();
-                                args.Result = random.Next(1, 100);
+                                args.Result = RandomNumberGeneratorHelper.GetSecureRandomInt(1, 100);
                             };
                             expression.EvaluateParameter += delegate (string name, ParameterArgs args)
                             {
                                 parameters.Add(name);
-                                args.Result = random.Next(1, 100);
+                                args.Result = RandomNumberGeneratorHelper.GetSecureRandomInt(1, 100);
                             };
                             try
                             {
