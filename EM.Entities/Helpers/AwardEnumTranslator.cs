@@ -1,16 +1,18 @@
-﻿using EM.BusinessLogic.Awards.Enums;
+﻿using Datadog.Trace.Annotations;
+using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Interfaces.Translators;
 using EM.BusinessLogic.Transactions.Enums;
 using System;
-using Datadog.Trace.Annotations;
 using System.Collections.Generic;
 using System.Linq.Expressions;
+using static EM.DTO.BulkAccountingUpdate.Enum.BulkAccountingEnum;
 
 namespace EM.Entities.Helpers
 {
     public class AwardEnumTranslator : IAwardEnumTranslator
     {
         public const string CANCELLATION_REASON_CANE = "CANE";
+        public const string CANCELLATION_REASON_TERMINATION = "CANT";
         public Dictionary<AwardType, List<string>> AwardTypeDbValues { get; } = new Dictionary<AwardType, List<string>>()
         {
             {AwardType.ISO, new List<string>(){ "I", "ISO" } },
@@ -656,6 +658,25 @@ namespace EM.Entities.Helpers
             if (code == CancellationReason.Cancellation && expenseTreatment == ExpenseTreatment.ContinuetoExpense) return CANCELLATION_REASON_CANE;
             if (code == CancellationReason.Transfer) return "TRAN";
             throw new ArgumentException("Unsupported value for " + code);
+        }
+
+        [Trace]
+        public string TranslateCancellationReasonCode(CancellationReason? code, ExpenseTreatment? expenseTreatment)
+        {
+            if (code == CancellationReason.Termination && expenseTreatment.HasValue)
+            {
+                switch (expenseTreatment)
+                {
+                    case ExpenseTreatment.Accelerate:
+                        return ExpenseTreatmentCode.A.ToString();
+                    case ExpenseTreatment.Reverse:
+                        return ExpenseTreatmentCode.R.ToString();
+                    case ExpenseTreatment.ContinuetoExpense:
+                        return ExpenseTreatmentCode.C.ToString();
+                }
+            }
+
+            return null;
         }
 
         [Trace]

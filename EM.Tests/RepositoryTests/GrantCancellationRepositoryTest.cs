@@ -1,5 +1,9 @@
-﻿using EM.BusinessLogic.Interfaces.Persistence;
+﻿using EM.BusinessLogic.Features;
+using EM.BusinessLogic.Features.Enums;
+using EM.BusinessLogic.Interfaces.Persistence;
+using EM.BusinessLogic.Interfaces.Translators;
 using EM.Entities;
+using EM.Entities.Accounting;
 using EM.Entities.Awards;
 using EM.Entities.Equityholders;
 using EM.Entities.Plans;
@@ -7,13 +11,9 @@ using EM.Entities.Repositories;
 using FluentAssertions;
 using NSubstitute;
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Xunit;
-using EM.BusinessLogic.Features.Enums;
-using EM.BusinessLogic.Features;
-using EM.Entities.Accounting;
 
 namespace EM.Tests.RepositoryTests
 {
@@ -22,12 +22,14 @@ namespace EM.Tests.RepositoryTests
     {
         private readonly IOracleContext _dbContextMock;
         private readonly IFeatureRepository _featureRepository;
+        private readonly IAwardEnumTranslator _awardEnumTranslator;
         private const int COMPANY_ID = 111751; // AAA Demo Company
 
         public GrantCancellationRepositoryTest()
         {
             _dbContextMock = Substitute.For<IOracleContext>();
             _featureRepository = Substitute.For<IFeatureRepository>();
+            _awardEnumTranslator = Substitute.For<IAwardEnumTranslator>();
         }
 
         [Fact]
@@ -39,7 +41,7 @@ namespace EM.Tests.RepositoryTests
             var systemDate = DateTime.Now;
             var TRAN_CANC = "CANC";
             var TRAN_CANA = "CANA";
-            var sut = CreateSubjectUnderTest(_dbContextMock, _featureRepository);
+            var sut = CreateSubjectUnderTest(_dbContextMock, _featureRepository, _awardEnumTranslator);
             var isPerformanceHybridEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.PerformanceHybridModel, COMPANY_ID)
               .Returns(new IsFeatureEnabledResult(null, true, false, null));
 
@@ -203,9 +205,9 @@ namespace EM.Tests.RepositoryTests
             firstResult.SharesCancelled.Should().Be(54.20M);
         }
 
-        private static GrantCancellationRepository CreateSubjectUnderTest(IOracleContext oracleContext = null, IFeatureRepository featureRepository = null)
+        private static GrantCancellationRepository CreateSubjectUnderTest(IOracleContext oracleContext = null, IFeatureRepository featureRepository = null, IAwardEnumTranslator awardEnumTranslator = null)
         {
-            return new GrantCancellationRepository(oracleContext, featureRepository);
+            return new GrantCancellationRepository(oracleContext, featureRepository, awardEnumTranslator);
         }
 
 

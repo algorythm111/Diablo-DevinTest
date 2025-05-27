@@ -1,9 +1,5 @@
 ﻿using EM.BusinessLogic.Awards.Enums;
-using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.Interfaces.Translators
 {
@@ -16,5 +12,8 @@ namespace EM.BusinessLogic.Interfaces.Translators
         int TranslateGrantActionStatus(GrantActionStatus grantActionStatus);
         PerformanceAwardType TranslatePerformanceAwardType(int code);
         AwardType TranslateBankingToHybridAwardType(AwardType awardType, bool isHybridModel, bool isPerformanceHybridEnabled);
+        CancellationReason TranslateCancellationReason(string code, string comment = null);
+        string TranslateCancellationReason(CancellationReason code, ExpenseTreatment? expenseTreatment = null);
+        string TranslateCancellationReasonCode(CancellationReason? code, ExpenseTreatment? expenseTreatment);
     }
 }

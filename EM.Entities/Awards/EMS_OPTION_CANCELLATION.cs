@@ -38,6 +38,7 @@ namespace EM.Entities.Awards
         public string CANCELLATIONCOMMENT { get; set; }
 
         public DateTime? SYSENTRYDATE { get; set; }
+        public string EXPENSETREATMENTCODE { get; set; }
 
         public virtual BS__EMS_OPTION_GRANT BS__EMS_OPTION_GRANT { get; set; }
     }

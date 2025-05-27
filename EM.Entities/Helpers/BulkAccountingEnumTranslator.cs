@@ -1,10 +1,7 @@
-﻿using System;
-using Datadog.Trace.Annotations;
-using EM.BusinessLogic.Enums;
-using EM.DTO.BulkAccountingUpdate.Enum;
+﻿using Datadog.Trace.Annotations;
+using EM.DTO.Plans.Enums;
 using EM.Utilities.Extensions;
 using static EM.DTO.BulkAccountingUpdate.Enum.BulkAccountingEnum;
-using EM.DTO.Plans.Enums;
 
 namespace EM.Entities.Helpers
 {
@@ -58,7 +55,7 @@ namespace EM.Entities.Helpers
         [Trace]
         public static string TranslateAccountingStandard(AccountingStandard? accountingStandard)
         {
-            switch(accountingStandard)
+            switch (accountingStandard)
             {
                 case AccountingStandard.FAS:
                     return "F";
@@ -72,7 +69,7 @@ namespace EM.Entities.Helpers
         [Trace]
         public static AccountingStandard? TranslateAccountingStandard(string accountingStandard)
         {
-            switch(accountingStandard)
+            switch (accountingStandard)
             {
                 case "F":
                     return AccountingStandard.FAS;
@@ -98,7 +95,6 @@ namespace EM.Entities.Helpers
                     return null;
             }
         }
-
 
         [Trace]
         public static ExpenseStartType? MapExpenseStartType(string expenseStartType)
