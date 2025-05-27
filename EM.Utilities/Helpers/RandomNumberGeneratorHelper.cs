@@ -24,7 +24,7 @@ namespace EM.Utilities.Helpers
                 throw new ArgumentOutOfRangeException(nameof(minValue), "minValue must be less than maxValue");
 
             // Generate a random 4-byte integer
-            byte[] randomBytes = new byte[4];
+            byte[] randomBytes = new byte[8];
             using (var rng = RandomNumberGenerator.Create())
             {
                 rng.GetBytes(randomBytes);
@@ -47,7 +47,7 @@ namespace EM.Utilities.Helpers
         public static double GetSecureRandomDouble()
         {
             // Generate a random 4-byte integer
-            byte[] randomBytes = new byte[4];
+            byte[] randomBytes = new byte[8];
             using (var rng = RandomNumberGenerator.Create())
             {
                 rng.GetBytes(randomBytes);
