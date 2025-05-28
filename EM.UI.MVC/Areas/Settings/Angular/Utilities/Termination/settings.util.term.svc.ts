@@ -15,28 +15,24 @@ class SettingsUtilTermService {
             { id: 'V', value: 'Do Nothing' }, // V: Continue Vest.
         ],
         criterias: [
-            { key: 'quantityOutstandingVested', value: 'Quantity Outstanding Vested', type: 'number' },
-            { key: 'grantDate', value: 'Grant Date', type: 'dateRange' },
-            { key: 'lastVestDate', value: 'Last Vest Date', type: 'dateRange' },
-            { key: 'terminationDate', value: 'Termination Date', type: 'dateRange' },
-            { key: 'hireDate', value: 'Hire Date', type: 'dateRange' },
             { key: 'birthDate', value: 'Birth Date', type: 'dateRange' },
+            { key: 'hireDate', value: 'Hire Date', type: 'dateRange' },
+            { key: 'terminationDate', value: 'Termination Date', type: 'dateRange' },
+            { key: 'countryOfResidence', value: 'Country of Residence', type: 'country' },
             { key: 'customParticipantField', value: 'Participant Attribute', type: 'participant' },
             { key: 'customGrantField', value: 'Grant Attribute', type: 'grant' },
-            { key: 'countryOfResidence', value: 'Country of Residence', type: 'country' },
+            { key: 'grantDate', value: 'Grant Date', type: 'dateRange' },
+            { key: 'sharesGranted', value: 'Shares Granted', type: 'number' },
+            { key: 'quantityOutstandingVested', value: 'Quantity Outstanding Vested', type: 'number' },
+            { key: 'lastVestDate', value: 'Last Vest Date', type: 'dateRange' },
             { key: 'performanceStartDate', value: 'Performance Start Date', type: 'dateRange' },
             { key: 'performanceEndDate', value: 'Performance End Date', type: 'dateRange' },
-            { key: 'sharesGranted', value: 'Shares Granted', type: 'number' },
-            { key: 'dateDifferential', value: 'Date Differential', type: 'dateDiff', qttOptions: [{ id: 'days', value: 'Days' }, { id: 'months', value: 'Months' }, { id: 'years', value: 'Years' }] },
+            { key: 'dateDifferential', value: 'Date Differential', type: 'dateDiff' },
         ],
-        dateFields: [
-            { id: 'grantDate', value: 'Grant Date' },
-            { id: 'lastVestDate', value: 'Last Vest Date' },
-            { id: 'terminationDate', value: 'Termination Date' },
-            { id: 'hireDate', value: 'Hire Date' },
-            { id: 'birthDate', value: 'Birth Date' },
-            { id: 'performanceStartDate', value: 'Performance Start Date' },
-            { id: 'performanceEndDate', value: 'Performance End Date' }
+        periodicUnits: [
+            { id: 'D', value: 'Days' },
+            { id: 'M', value: 'Months' },
+            { id: 'Y', value: 'Years' },
         ],
     };
 
