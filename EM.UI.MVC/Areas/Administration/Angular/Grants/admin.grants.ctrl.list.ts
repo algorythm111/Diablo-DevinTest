@@ -1,6 +1,5 @@
-﻿(function () {
+﻿(() => {
     angular.module('admin.grants').controller('adminGrantListController', ctrlFn);
-
 
     ctrlFn.$inject = [
         "grantGateway",
@@ -18,7 +17,7 @@
     function ctrlFn(
         grantGateway: GrantGateway,
         $q: ng.IQService,
-        $scope,
+        $scope: ng.IScope & any,
         grantService: GrantService,
         uiAlertsService: uic.UiAlertsService,
         $confirm: IConfirmFactory,
@@ -28,7 +27,7 @@
         $localStorage/*: LocalStorageService*/,
         uiMessageProvider: util.interfaces.IUiMessageProvider
     ) {
-        var me = this;
+        const me = this;
         currentContext.set("ADMINISTRATION.GRANTS");
 
         me.gateway = grantGateway;
@@ -41,7 +40,7 @@
         me.callingDataPagerDirFn = null;
         me.grantService = grantService;
         me.storage = $sessionStorage;
-
+        
         if ($localStorage["userProfileLocal"] == null) {
             $localStorage["userProfileLocal"] = {};
         }
@@ -49,6 +48,7 @@
         var readonlyMenus = me.localStorage["readOnlyMenusPerRole"];
         me.showPIU = me.localStorage.showPIU;
         me.readonlyMenu = false;
+        
         if (angular.isDefined(readonlyMenus) &&
             readonlyMenus.length > 0 &&
             readonlyMenus.indexOf("ADMINISTRATION.TRANSACTIONS.TRANSACTIONLIST") > -1 ||
@@ -56,10 +56,12 @@
             readonlyMenus.indexOf("ADMINISTRATION.TRANSACTIONS.TRANSACTIONDETAILS.EXERCISEDETAILS") > -1) {
             me.readonlyMenu = true;
         }
+        
         me.awardTypes = [
             "ISO", "NQSO", "PNQ", "CSAR", "SSAR", "RSA", "RSU", "RSP", "CRSU", "PSSM", "PSSB", "PSUM", "PSUB",
             "CPSUB", "CPSUM"
         ];
+        
         if (me.grantService.showPIU) {
             me.awardTypes.push("PIU");
         }
@@ -622,9 +624,21 @@
             { field: 'piuDistributionMethod', displayName: 'PIU DISTRIBUTION METHOD', visible: false, type: 'number' },
             { field: 'piuSharesRepurchased', displayName: 'PIU SHARES REPURCHASED', visible: false, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: me.grantService.formatShareNumber() },
             { field: 'vestingTemplateName', displayName: 'VESTING SCHEDULE NAME', visible: false },
-            { field: 'exerciseExpirationDate', displayName: 'EXERCISE EXPIRATION DATE', visible: false, cellFilter: "companyDate", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
+            { field: 'exerciseExpirationDate', displayName: 'EXERCISE EXPIRATION DATE', visible: false, cellFilter: "companyDate", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' }
         ] as uiGrid.IColumnDef[];
 
+        if (me.localStorage.enableEnhancedTermination) {
+            me.columnDefs.push({ 
+                cellClass: 'grid-align-number-right',
+                cellFilter: me.grantService.formatShareNumber(),
+                displayName: 'VESTED UNRELEASED',
+                field: 'vestedUnreleased',
+                headerCellClass: 'grid-align-number-right-header',
+                name: 'vestedUnreleased',
+                type: 'number'
+            });
+        }
+        
         if (me.localStorage.enablePeriodEndClose) {
             me.columnDefs.push({ field: 'doNotExpense', displayName: 'DO NOT EXPENSE', visible: false, filter: { type: 'select' }, cellFilter: 'friendlyBoolFilter', filterCellFiltered: true });
         }

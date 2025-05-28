@@ -8525,7 +8525,7 @@ namespace EM.Entities.Repositories
                 }
                 if (restrictedAward != null)
                 {
-                    restrictedAward.MarketPriceAtAward = entity.MarketPriceAtAward.ToDecimal();            
+                    restrictedAward.MarketPriceAtAward = entity.MarketPriceAtAward.ToDecimal();
                     restrictedAward.TransferIn = entity.TransferIn.ToDecimal() == 0 ? (decimal?)null : entity.TransferIn.ToDecimal();
                     restrictedAward.TransferOut = entity.TransferOut.ToDecimal() == 0 ? (decimal?)null : entity.TransferOut.ToDecimal();
                     restrictedAward.SharesReleased = entity.SharesReleased.ToDecimal();
@@ -8533,6 +8533,9 @@ namespace EM.Entities.Repositories
                     restrictedAward.ReleaseAtTermination = entity.ReleaseAtTermination;
                     restrictedAward.Opted83bElection = entity.Opted83bElection;
                     restrictedAward.FilingDate83b = entity.FillingDate83b;
+                    restrictedAward.VestedUnreleased = awardType == AwardType.RSA || awardType == AwardType.RSU
+                        ? entity.SharesVested - entity.SharesReleased
+                        : null;
                     if (entity.GrantPrice != null)
                     {
                         restrictedAward.GrantPrice = entity.GrantPrice.ToDecimal();
