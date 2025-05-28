@@ -632,6 +632,7 @@
                 cellClass: 'grid-align-number-right',
                 cellFilter: me.grantService.formatShareNumber(),
                 displayName: 'VESTED UNRELEASED',
+                enableSorting: false,
                 field: 'vestedUnreleased',
                 headerCellClass: 'grid-align-number-right-header',
                 name: 'vestedUnreleased',
