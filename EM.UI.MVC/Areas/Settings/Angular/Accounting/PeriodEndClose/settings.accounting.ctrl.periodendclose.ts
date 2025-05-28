@@ -328,6 +328,12 @@
 
                 item.accountingStandard = charToAccountingStandard(item.accountingStandard);
             });
+
+            // Sort by startDate descending
+            data.sort(function (a, b) {
+                return new Date(b.runTimeStart).getTime() - new Date(a.runTimeStart).getTime();
+            });
+
             return data;
         }
 
@@ -502,6 +508,23 @@
             }, { size: "sm" })
                 .then(function () { // The user clicked "Yes" (OK)
                     vm.ToggleActive(true);
+                })
+                .catch(function () {// The user clicked "No" (Cancel) or dismissed the modal
+                    //console.log('canceled.');
+                });
+        };
+
+        //Confirm Active
+        vm.confirmActivate = function () {
+            $confirm({
+                text: 'This action will set as ACTIVE this item.\nAre you sure you want to perform this action?',
+                title: 'Confirm Activation',
+                size: "sm",
+                ok: 'Yes',
+                cancel: 'No'
+            }, { size: "sm" })
+                .then(function () { // The user clicked "Yes" (OK)
+                    vm.ToggleActive(false);
                 })
                 .catch(function () {// The user clicked "No" (Cancel) or dismissed the modal
                     //console.log('canceled.');
