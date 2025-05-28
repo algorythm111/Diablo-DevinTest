@@ -4904,9 +4904,9 @@ namespace EM.Entities.Repositories
             if (sortCol == "suffix") sortExpression = x => new { x.Suffix };
             if (sortCol == "vestingTemplateName") sortExpression = x => new { x.VestingTemplateName };
             if (sortCol == "exerciseExpirationDate") sortExpression = x => new { x.ExerciseExpirationDate };
+            if (sortCol == "vestedUnreleased") sortExpression = x => new { x.VestedUnreleased };
 
             return sortExpression;
-
         }
 
         [Trace]
@@ -8488,6 +8488,11 @@ namespace EM.Entities.Repositories
                 award.HasLongSharesLots = longSharesEnabled && entity.HasLongSharesLots;
                 award.StockExchangeCurrency = multicurrencyEnabled ? entity.StockExchangeCurrency : null;
                 award.DoNotExpense = entity.DoNotExpense;
+                // null out any zeros if award type is not RSA or RSU so entries are blank in the UI
+                award.VestedUnreleased = awardType == AwardType.RSA || awardType == AwardType.RSU
+                     ? entity.VestedUnreleased
+                     : null;
+
                 var stockOption = award as IStockOption;
                 var restrictedAward = award as IRestrictedAward;
                 var perfOption = award as IPerformanceStockOption;
@@ -8548,9 +8553,6 @@ namespace EM.Entities.Repositories
                     restrictedAward.ReleaseAtTermination = entity.ReleaseAtTermination;
                     restrictedAward.Opted83bElection = entity.Opted83bElection;
                     restrictedAward.FilingDate83b = entity.FillingDate83b;
-                    restrictedAward.VestedUnreleased = awardType == AwardType.RSA || awardType == AwardType.RSU
-                        ? entity.SharesVested - entity.SharesReleased
-                        : null;
                     if (entity.GrantPrice != null)
                     {
                         restrictedAward.GrantPrice = entity.GrantPrice.ToDecimal();
@@ -8782,7 +8784,9 @@ namespace EM.Entities.Repositories
                         TransactionId = y.TRANSACTIONID,
                         CancellationTranNumber = y.CANCELLATIONTRANNUMBER,
                         ParentOptionId = y.PARENTOPTIONID
-                    }).FirstOrDefault()
+                    }).FirstOrDefault(),
+                    VestedUnreleased = 0m // calculate for all with default of 0 for sorting purposes;
+                                          // null this value when hydrating business object if not RSA, RSU
                 });
             return entities;
         }
@@ -8908,7 +8912,11 @@ namespace EM.Entities.Repositories
                     TransactionId = y.TRANSACTIONID,
                     CancellationTranNumber = y.CANCELLATIONTRANNUMBER,
                     ParentAwardId = y.PARENTAWARDID
-                }).FirstOrDefault()
+                }).FirstOrDefault(),
+                VestedUnreleased = new[] { "A", "U" }.Contains(x.RESTRICTEDSTOCKTYPECODE) // only calc for RSA & RSU
+                    ? OracleFunctions.F_EMS_RS_SHARES_VESTED(x.RSAWARDID, asOfDate) - OracleFunctions.F_EMS_RS_DIV_EQ_TOTAL_VESTED(x.RSAWARDID, asOfDate)
+                    : 0m    // calculate for all with default of 0 for sorting purposes;
+                            // null this value when hydrating business object if not RSA, RSU
             });
             return entities;
         }
