@@ -4305,6 +4305,10 @@ namespace EM.Entities.Repositories
                 var searchItem = filters["vestingTemplateName"].FirstOrDefault().ToLower();
                 predicate = predicate.And(x => context.BS__EMS_VESTING_TEMPLATES.Where(y => y.VESTINGTEMPLATEID == x.VESTINGTEMPLATEID).Select(y => y.VESTINGTEMPLATENAME.ToLower()).Any(y => y.Contains(searchItem)));
             }
+            if (filters.ContainsKey("vestedUnreleased") && filters["vestedUnreleased"].Count > 0)
+            {
+                predicate = PredicateBuilder.False<BS__EMS_OPTION_GRANT>();
+            }
 
             return predicate;
         }
@@ -4803,6 +4807,17 @@ namespace EM.Entities.Repositories
             {
                 var searchItem = filters["vestingTemplateName"].FirstOrDefault().ToLower();
                 predicate = predicate.And(x => context.BS__EMS_VESTING_TEMPLATES.Where(y => y.VESTINGTEMPLATEID == x.VESTINGTEMPLATEID).Select(y => y.VESTINGTEMPLATENAME.ToLower()).Any(y => y.Contains(searchItem)));
+            }
+            if (filters.ContainsKey("vestedUnreleased"))
+            {
+                var searchString = filters["vestedUnreleased"].FirstOrDefault();
+                if (decimal.TryParse(searchString, out decimal searchValue))
+                {
+                    predicate = predicate.And(x => new[] { "A", "U" }.Contains(x.RESTRICTEDSTOCKTYPECODE) &&
+                        searchValue == OracleFunctions.F_EMS_RS_SHARES_VESTED(x.RSAWARDID, asOfDate) -
+                            OracleFunctions.F_EMS_RS_DIV_EQ_TOTAL_VESTED(x.RSAWARDID, asOfDate)
+                    );
+                }
             }
 
             return predicate;
