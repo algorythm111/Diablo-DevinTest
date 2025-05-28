@@ -186,8 +186,8 @@
                         columnContent = `${criteria.valueNumber}`;
                         break;
                     case 'dateDifferential':
-                        const labelA = this.options.dateFields?.find(f => f.id === criteria.dateFieldA)?.value || criteria.dateFieldA;
-                        const labelB = this.options.dateFields?.find(f => f.id === criteria.dateFieldB)?.value || criteria.dateFieldB;
+                        const labelA = this.options.criterias?.find(f => f.key === criteria.dateFieldA)?.value || criteria.dateFieldA;
+                        const labelB = this.options.criterias?.find(f => f.key === criteria.dateFieldB)?.value || criteria.dateFieldB;
                         const operator = criteria.operator === '<' ? 'less than' : criteria.operator === '<=' ? 'at most' :
                             criteria.operator === '>=' ? 'at least' : criteria.operator === '>=' ? 'greater than' : criteria.operator;
                         columnContent = `Difference between ${labelA} and ${labelB} is ${operator} ${criteria.valueNumber} ${criteria.typeRange}`;
