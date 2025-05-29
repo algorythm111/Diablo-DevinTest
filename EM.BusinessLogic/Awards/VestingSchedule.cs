@@ -25,7 +25,8 @@ namespace EM.BusinessLogic.Awards
         public bool IsISONonComplicance { get; set; }
         public bool IsAwardLocked { get; set; }
         public bool IsPerformanceStockOptionsLocked { get; set; }
-        public bool LockAll => IsAwardLocked || IsPerformanceStockOptionsLocked || VestingSegments.Count == VestingSegments.Count(a => a.Processed);
+        public bool IsEnhancedIsoAdjustmentEnabled { get; set; }
+        public bool LockAll => (!IsEnhancedIsoAdjustmentEnabled && IsISONonComplicance) || IsAwardLocked || IsPerformanceStockOptionsLocked || VestingSegments.Count == VestingSegments.Count(a => a.Processed);
         public VestGrantType GrantType { get; set; }
         public List<VestingScheduleSegment> VestingSegments { get; set; }
 
@@ -39,7 +40,7 @@ namespace EM.BusinessLogic.Awards
             =>
                 VestingSegments.Any(a => !a.DatePerformanceFactorApplied.HasValue)
                     ? VestingSegments.Where(a => !a.DatePerformanceFactorApplied.HasValue).Sum(a => a.ApplicableShares)
-                    : 0;
+                    : 0; 
 
         public VestingSchedule()
         {

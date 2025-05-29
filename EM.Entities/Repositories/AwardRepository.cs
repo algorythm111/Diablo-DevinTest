@@ -7,6 +7,7 @@ using EM.BusinessLogic.Common.Enums;
 using EM.BusinessLogic.Companies.Enums;
 using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.Equityholders;
+using EM.BusinessLogic.Features;
 using EM.BusinessLogic.Features.Enums;
 using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Persistence;
@@ -5108,13 +5109,13 @@ namespace EM.Entities.Repositories
                         .Single();
 
                     entity = new BS__EMS_OPTION_GRANT();
-                   
+
                     entity.GRANTID = key;
                     // Mobility settings - default to equityholder's settings
                     entity.MOBILITYENABLED = query.EquityHolderMobilityTaxEnabled;
                     entity.MOBILITYSETTING = 1;
                     entity.TAXGROUPLOOKUPID = query.EquityHolderTaxGroupLookupId;
-                    
+
                     entity.PERFTREATMENTTYPEID = 0;
                     entity.SYSENTRYDATE = DateTime.Now;
                     entity.TREATASPERFAWARD = "N";
@@ -5163,7 +5164,7 @@ namespace EM.Entities.Repositories
                 var accountingTranslator = new AccountingEnumTranslator();
                 var stockOptionPlanIdChanged = entity.STOCKOPTIONPLANID != model.PlanId;
                 var awardDateChanged = entity.GRANTDATE != model.GrantDate.Date;
-                
+
                 entity.STOCKOPTIONPLANID = model.PlanId;
                 entity.OPTIONTYPECODE = awardTranslator.TranslateAwardType(model.AwardType, "BS__EMS_OPTION_GRANT");
                 entity.COMPANYID = companyId;
@@ -5653,7 +5654,7 @@ namespace EM.Entities.Repositories
                 if (createNew)
                 {
                     var key = context.Database.SqlQuery<long>("SELECT SEQ_EMS_RS_AWARD.NEXTVAL FROM DUAL").First().ToInt();
-                    
+
                     // Query used to determine if the equity holder associated with this grant has mobility
                     // taxation enabled or not and what tax group they have set as their default (if any).
                     // Also used to combine other queries into a single query
@@ -5693,7 +5694,7 @@ namespace EM.Entities.Repositories
                     entity.MOBILITYENABLED = query.EquityHolderMobilityTaxEnabled;
                     entity.MOBILITYSETTING = 1;
                     entity.TAXGROUPLOOKUPID = query.EquityHolderTaxGroupLookupId;
-                    
+
                     context.EMS_RS_AWARDS.Add(entity);
                     hasRulesMappedToSelectedPlan = query.HasRulesMappedToSelectedPlan;
                 }
@@ -6723,7 +6724,7 @@ namespace EM.Entities.Repositories
 
                 award.ReturnExerciseToBroker = entity.ReturnExerciseToBroker == "Y";
                 award.SharesGranted = (entity.SharesGranted.Value == award.TransferIn) ? 0 : entity.SharesGranted.Value;
-                
+
                 // Mobility
                 award.MobilityEnabled = entity.MobilityEnabled.Equals("Y", StringComparison.OrdinalIgnoreCase);
                 award.MobilitySetting = entity.MobilitySetting;
@@ -6731,7 +6732,7 @@ namespace EM.Entities.Repositories
 
                 // performance specific items
                 var option = award as IPerformanceStockOption;
-                if (option != null) 
+                if (option != null)
                 {
                     option.MinimumPerformanceFactor = entity.MinPerfFactor ?? 0;
                     option.MaximumPerformanceFactor = entity.MaxPerfFactor ?? 0;
@@ -6976,7 +6977,7 @@ namespace EM.Entities.Repositories
 
                         stockOption.VestingSchedules = GetVestingSchedule(stockOption.VestingScheduleId,
                             VestGrantType.PerformanceStockOptions, awardId.Value, stockOption.AwardType,
-                            stockOption.PerformanceScheduleId);
+                            stockOption.PerformanceScheduleId, companyId);
 
                         var schedule = stockOption.VestingSchedules.FirstOrDefault(a => a.VestingStart == stockOption.VestingSchedules.Max(b => b.VestingStart));
                         if (schedule != null)
@@ -6991,7 +6992,7 @@ namespace EM.Entities.Repositories
                     else
                     {
                         award.VestingSchedules = GetVestingSchedule(award.VestingScheduleId, VestGrantType.StockOptions,
-                            awardId.Value, award.AwardType, null);
+                            awardId.Value, award.AwardType, null, companyId);
                     }
                 }
 
@@ -7814,7 +7815,7 @@ namespace EM.Entities.Repositories
                 award.ReleaseAtTermination = entity.ReleaseAtTerm == "Y";
                 award.ReleaseDateAfterDeferral = entity.ReleaseDate?.Date;
                 award.ReleaseDate = entity.ReleaseDate?.Date;
-                award.AwardExpirationDate = entity.AwardExpirationDate;                
+                award.AwardExpirationDate = entity.AwardExpirationDate;
                 award.ExpenseStartType = planTranslator.TranslateExpenseStartType(entity.ExpenseStartDateFlag);
                 award.AwardComment = entity.Comment ?? "";
                 award.AwardNumber = entity.AwardNumber;
@@ -8234,7 +8235,7 @@ namespace EM.Entities.Repositories
                         performanceRestrictedAward.VestingSchedules =
                             GetVestingSchedule(performanceRestrictedAward.VestingScheduleId,
                                 VestGrantType.PerformanceRestrictedAwards, awardId.Value,
-                                performanceRestrictedAward.AwardType, null);
+                                performanceRestrictedAward.AwardType, null, companyId);
 
                         var schedule = performanceRestrictedAward.VestingSchedules.FirstOrDefault(a => a.VestingStart == performanceRestrictedAward.VestingSchedules.Max(b => b.VestingStart));
                         if (schedule != null)
@@ -8281,7 +8282,7 @@ namespace EM.Entities.Repositories
                     else
                     {
                         award.VestingSchedules = GetVestingSchedule(award.VestingScheduleId,
-                            VestGrantType.RestrictedAwards, awardId.Value, award.AwardType, null);
+                            VestGrantType.RestrictedAwards, awardId.Value, award.AwardType, null, companyId);
                     }
                 }
 
@@ -8488,7 +8489,7 @@ namespace EM.Entities.Repositories
                             Currency = entity.GrantPriceInputCurrency,
                             Value = entity.GrantPriceInput.Value
                         };
-                    }                  
+                    }
                     stockOption.TransferIn = entity.TransferIn.ToDecimal() == 0 ? (decimal?)null : entity.TransferIn.ToDecimal();
                     stockOption.TransferOut = entity.TransferOut.ToDecimal() == 0 ? (decimal?)null : entity.TransferOut.ToDecimal();
                     stockOption.ExercisedShares = entity.ExercisedShares.ToDecimal();
@@ -8525,7 +8526,7 @@ namespace EM.Entities.Repositories
                 }
                 if (restrictedAward != null)
                 {
-                    restrictedAward.MarketPriceAtAward = entity.MarketPriceAtAward.ToDecimal();            
+                    restrictedAward.MarketPriceAtAward = entity.MarketPriceAtAward.ToDecimal();
                     restrictedAward.TransferIn = entity.TransferIn.ToDecimal() == 0 ? (decimal?)null : entity.TransferIn.ToDecimal();
                     restrictedAward.TransferOut = entity.TransferOut.ToDecimal() == 0 ? (decimal?)null : entity.TransferOut.ToDecimal();
                     restrictedAward.SharesReleased = entity.SharesReleased.ToDecimal();
@@ -9960,7 +9961,7 @@ namespace EM.Entities.Repositories
         /// <returns></returns>
         [Trace]
         private List<VestingSchedule> GetVestingSchedule(int vestingScheduleId, VestGrantType vestGrantType, int awardId,
-            AwardType awardType, int? performanceScheduleId)
+            AwardType awardType, int? performanceScheduleId, int companyId)
         {
 
             var vestingSchedules = new List<VestingSchedule>();
@@ -9974,6 +9975,7 @@ namespace EM.Entities.Repositories
 
 
             var isoNonCompliance = false;
+            var isEnhancedIsoAdjustmentEnabled = false;
             if (vestGrantType == VestGrantType.StockOptions)
             {
                 var grants =
@@ -9983,6 +9985,11 @@ namespace EM.Entities.Repositories
                             (a.OPTIONTYPECODE.Equals("N") || a.OPTIONTYPECODE.Equals("I")) && a.ISO422ID != null &&
                             a.ISO422ID > 0);
                 isoNonCompliance = grants.Any();
+            }
+
+            if (isoNonCompliance)
+            {
+                isEnhancedIsoAdjustmentEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.EnhancedIsoAdjustment, companyId).Enabled;
             }
 
 
@@ -10055,6 +10062,7 @@ namespace EM.Entities.Repositories
                     IsOriginal = scheduleItem.ASOFDATE == minAsOfdate,
                     IsGAAPModified = scheduleItem.ASOFDATE != minAsOfdate && scheduleItem.STATUS.Equals("A"),
                     IsISONonComplicance = isoNonCompliance,
+                    IsEnhancedIsoAdjustmentEnabled = isEnhancedIsoAdjustmentEnabled,
                     IsAwardLocked = isAwardLocked,
                     IsPerformanceStockOptionsLocked = isPerformanceStockOptionsLocked,
                     GrantType = vestGrantType,
