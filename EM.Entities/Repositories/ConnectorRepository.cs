@@ -321,7 +321,7 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        public ConnectorCompanyProfile GetConnectorCompanyProfile(int companyId, ConnectorType connectorType)
+        public ConnectorCompanyProfile GetConnectorCompanyProfile(int companyId, ConnectorType connectorType, decimal? connectorId = null)
         {
             //gets the connector for the specified company / broker pairing
             DateTime now = DateTime.Now;
@@ -368,7 +368,7 @@ namespace EM.Entities.Repositories
                         NextAsOfDate = OracleFunctions.F_EMS_GET_NEXT_AS_OF_DATE(now),
                         BrokerImportFileName = OracleFunctions.F_GET_CONNECTOR_COMPANY_PROP(x.CONNECTORID, companyId, "ImportFileName"),
                         ProcessInboundReleases = OracleFunctions.F_GET_CONNECTOR_COMPANY_PROP(x.CONNECTORID, companyId, "ProcessInboundReleases"),
-                    }).FirstOrDefault();
+                    }).Where(x => !connectorId.HasValue || x.CONNECTORID == connectorId.Value).FirstOrDefault();
             if (entity == null) throw new NullReferenceException("Missing company connector");
 
             var profile = new ConnectorCompanyProfile
