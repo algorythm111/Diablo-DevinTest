@@ -198,7 +198,7 @@ namespace EM.Entities.Repositories
                     LASTMODUSERID = userId,
                     APPROVEFLAG = "Y",
                     INCLUDED = "Y",
-                    ENABLED = "N"
+                    ENABLED = "Y"
                 };
 
                 context.EMS_CONNECTOR_COMPANY_FILES.Add(connectorCompanyFile);
