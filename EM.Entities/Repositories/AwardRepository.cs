@@ -5103,7 +5103,7 @@ namespace EM.Entities.Repositories
                                 .OrderByDescending(ed => ed.ASOFDATE)
                                 .Select(ed => ed.FLAGTAXMOBILITYGROUP)
                                 .FirstOrDefault(),
-                            EquityHolderTaxGroupLookupId = e.TAXGROUPLOOKUPID
+                            EquityHolderTaxGroupLookupId = e.TAXGROUPLOOKUPID == 0 ? null : e.TAXGROUPLOOKUPID 
                         })
                         .Single();
 
@@ -5667,7 +5667,7 @@ namespace EM.Entities.Repositories
                                 .OrderByDescending(ed => ed.ASOFDATE)
                                 .Select(ed => ed.FLAGTAXMOBILITYGROUP)
                                 .FirstOrDefault(),
-                            EquityHolderTaxGroupLookupId = e.TAXGROUPLOOKUPID,
+                            EquityHolderTaxGroupLookupId = e.TAXGROUPLOOKUPID == 0  ? null : e.TAXGROUPLOOKUPID,
                             HasRulesMappedToSelectedPlan = context.BS__EMS_PLAN_COMPANY_RULE
                                 .Any(a => a.STOCKOPTIONPLANID == model.PlanId),
                             PlanOverride = context.BS__EMS_STOCK_OPTION_PLANS
@@ -5692,8 +5692,8 @@ namespace EM.Entities.Repositories
                     // Mobility settings defaulted to associated equityholder's settings
                     entity.MOBILITYENABLED = query.EquityHolderMobilityTaxEnabled;
                     entity.MOBILITYSETTING = 1;
-                    entity.TAXGROUPLOOKUPID = query.EquityHolderTaxGroupLookupId;
-
+                    entity.TAXGROUPLOOKUPID = query.EquityHolderTaxGroupLookupId;                  
+                    
                     context.EMS_RS_AWARDS.Add(entity);
                     hasRulesMappedToSelectedPlan = query.HasRulesMappedToSelectedPlan;
                 }

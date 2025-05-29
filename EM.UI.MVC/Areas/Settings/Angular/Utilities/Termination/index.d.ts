@@ -14,7 +14,7 @@ interface ITerminationRuleAction {
     optionExpiration?: number;
     optionExpirationUnit?: 'D' | 'M' | 'Y';
     prorationSettings?: ProrationSettings;
-    useExpiryDate?: boolean;
+    $$useExpiryDate?: boolean;
 }
 
 interface ITerminationListItem extends Omit<ITerminationRule, 'id' | 'qualifications'> {
@@ -39,10 +39,6 @@ interface ITerminationRuleOptions extends ITerminationRuleDetailsOptions {
         value: string;
     }[];
     criterias: CriteriaSettings[];
-    dateFields: {
-        id: string;
-        value: string;
-    }[];
 }
 
 type TerminationActionCode = 'A' | 'F' | 'C' | 'V' | '7';
@@ -93,7 +89,6 @@ interface Qualification {
 }
 
 interface CriteriaSettings {
-    id: number;
     key: string;
     value: string;
     type: string;

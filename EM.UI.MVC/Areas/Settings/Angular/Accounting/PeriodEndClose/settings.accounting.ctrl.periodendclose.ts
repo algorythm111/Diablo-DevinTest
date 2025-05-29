@@ -32,7 +32,8 @@
         vm.gridSelectedItems = [];
         vm.gridSelectedInactiveItems = [];
 
-        vm.activeTab = 1;
+        vm.activeTab = 1;        
+        vm.fasOrIrsfExpenseRewrite = $localStorage.userProfileLocal.fasOrIrsfExpenseRewrite;
 
         vm.safeForReadOnly = !accountingSvc.accessRestrictionConfigurations.readonlyGroups.includes(AccessRestrictionGroupComponents.AccountingPeriodEndAndCloseManagement);
 
@@ -619,6 +620,9 @@
         //on AccontingStandard DropDown Change
         vm.onAccontingStandardDropDownChange = function () {
             vm.updateTemplateName();
+            if (!vm.fasOrIrsfExpenseRewrite) {
+                vm.newPeriodEndClose.accountingStandard = "F";
+            }
         }
 
         //Get Max Future Projection Value

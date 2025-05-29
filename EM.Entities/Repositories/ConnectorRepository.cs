@@ -21,6 +21,7 @@ using EM.Utilities.Extensions;
 using LinqKit;
 using Newtonsoft.Json;
 using Oracle.ManagedDataAccess.Client;
+using Oracle.ManagedDataAccess.Types;
 using System;
 using System.Collections.Generic;
 using System.Collections.Specialized;
@@ -213,11 +214,13 @@ namespace EM.Entities.Repositories
                 var p10 = new OracleParameter("in_includeFilters", includeFilters ? "Y" : "N");
                 var p11 = new OracleParameter("out_runid", OracleDbType.Int32);
                 var p12 = new OracleParameter("out_filecount", OracleDbType.Int32);
+                var p13 = new OracleParameter("out_errormessages", OracleDbType.Varchar2, 4000);
 
                 p11.Direction = ParameterDirection.Output;
                 p12.Direction = ParameterDirection.Output;
+                p13.Direction = ParameterDirection.Output;
 
-                var parameters = new object[] { p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12 };
+                var parameters = new object[] { p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13 };
 
                 context.Database.ExecuteSqlCommand(
                     "BEGIN pkg_ems_connector_interface.sp_export_now(" +
@@ -232,13 +235,18 @@ namespace EM.Entities.Repositories
                     "in_isdelta => :in_isdelta, " +
                     "in_includeFilters => :in_includeFilters, " +
                     "out_runid => :out_runid, " +
-                    "out_filecount => :out_filecount " +
+                    "out_filecount => :out_filecount, " +
+                    "out_errormessages => :out_errormessages " +
                     "); END;", parameters);
 
                 if (p12.Value != null && p12.Value.ToInt() == 0)
                 {
                     Log.Error("No files are selected for export");
                     result.AddError("No files are selected for export");
+                }
+                else if (!string.IsNullOrEmpty(((OracleString)p13.Value).IsNull ? string.Empty : p13.Value.ToString()))
+                {
+                    result.AddError(p13.Value.ToString());
                 }
                 else if (p11.Value != null)
                 {
@@ -1607,7 +1615,7 @@ namespace EM.Entities.Repositories
         [Trace]
         public ManualHoldExportOption GetOrUpdateManualHold(int companyId)
         {
-            var response = new ManualHoldExportOption();           
+            var response = new ManualHoldExportOption();
 
             try
             {
@@ -1649,7 +1657,7 @@ namespace EM.Entities.Repositories
             }
 
             return response;
-        }        
+        }
 
         [Trace]
         public int GetActiveExportFileCount(int companyId, int connectorId)
@@ -2601,8 +2609,8 @@ namespace EM.Entities.Repositories
         }
 
         private IQueryable<EMS_TRANSFER_QUEUE> QueryTransferQueue(
-            int companyId, 
-            ConnectorType connectorType, 
+            int companyId,
+            ConnectorType connectorType,
             ConnectorInterfaceType connectorInterfaceType,
             int roleId,
             IEnumerable<string> esppPlanAdminFileDataTypes = null)
@@ -2858,7 +2866,7 @@ namespace EM.Entities.Repositories
                 return null;
         }
 
-        public async Task<List<ConnectorCompanyFile>> GetConnectorCompanyFiles(int companyId, int connectorId,string connectorCompanyCode, CancellationToken cancellationToken = default)
+        public async Task<List<ConnectorCompanyFile>> GetConnectorCompanyFiles(int companyId, int connectorId, string connectorCompanyCode, CancellationToken cancellationToken = default)
         {
             var connectorCompanyFiles = new List<ConnectorCompanyFile>();
             try

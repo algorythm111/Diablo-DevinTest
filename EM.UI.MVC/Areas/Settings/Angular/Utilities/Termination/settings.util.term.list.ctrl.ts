@@ -14,7 +14,6 @@
                 field: 'terminationReasonText',
                 displayName: 'Termination Reason',
                 visible: true,
-                filterCellFiltered: true,
                 cellTooltip: true,
             },
             {
@@ -37,7 +36,6 @@
                 field: 'qualification.sortOrder',
                 displayName: 'Qualification #',
                 visible: true,
-                filterCellFiltered: true,
                 cellTooltip: true,
                 width: 140,
             },
@@ -45,7 +43,6 @@
                 field: 'terminationActionText',
                 displayName: 'Action',
                 visible: true,
-                filterCellFiltered: true,
                 cellTooltip: true,
             }
         ];
@@ -162,7 +159,7 @@
 
             qualification.criterias?.forEach(criteria => {
                 let columnContent = '';
-                const columnKey = this.options.criterias.find(c => c.id === criteria.criteria.id)?.key;
+                const columnKey = this.options.criterias.find(c => c.key === criteria.criteria.key)?.key;
                 if (!qualification.criteriaColumns[columnKey]) qualification.criteriaColumns[columnKey] = [];
 
                 switch (columnKey) {
@@ -189,12 +186,14 @@
                         columnContent = `${criteria.valueNumber}`;
                         break;
                     case 'dateDifferential':
-                        const labelA = this.options.dateFields?.find(f => f.id === criteria.dateFieldA)?.value || criteria.dateFieldA;
-                        const labelB = this.options.dateFields?.find(f => f.id === criteria.dateFieldB)?.value || criteria.dateFieldB;
-                        columnContent = `Difference between ${labelA} and ${labelB} is ${criteria.operator === '>' ? 'at least' : 'at most'} ${criteria.valueNumber} ${criteria.typeRange}`;
+                        const labelA = this.options.criterias?.find(f => f.key === criteria.dateFieldA)?.value || criteria.dateFieldA;
+                        const labelB = this.options.criterias?.find(f => f.key === criteria.dateFieldB)?.value || criteria.dateFieldB;
+                        const operator = criteria.operator === '<' ? 'less than' : criteria.operator === '<=' ? 'at most' :
+                            criteria.operator === '>=' ? 'at least' : criteria.operator === '>=' ? 'greater than' : criteria.operator;
+                        columnContent = `Difference between ${labelA} and ${labelB} is ${operator} ${criteria.valueNumber} ${criteria.typeRange}`;
                         break;
                     default:
-                        console.warn(`invalid columnKey: ${columnKey}, criteria id: ${criteria.criteria.id}.`);
+                        console.warn(`invalid columnKey: ${columnKey}.`);
                         break;
                 }
 

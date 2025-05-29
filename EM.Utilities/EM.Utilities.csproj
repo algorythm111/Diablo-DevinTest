@@ -156,6 +156,7 @@
     <Compile Include="Extensions\StringExtensions.cs" />
     <Compile Include="Extensions\URLExtensions.cs" />
     <Compile Include="Helpers\PathHelper.cs" />
+    <Compile Include="Helpers\RandomNumberGeneratorHelper.cs" />
     <Compile Include="Helpers\ReportHelper.cs" />
     <Compile Include="Helpers\SUIDGenerator.cs" />
     <Compile Include="Interfaces\IEmConfiguration.cs" />

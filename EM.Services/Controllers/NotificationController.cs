@@ -1,6 +1,5 @@
 ﻿using AutoMapper;
-using Certent.EM.Correlation.Abstractions;
-using Certent.EM.Logging;
+using Datadog.Trace.Annotations;
 using EM.BusinessLogic.Features;
 using EM.BusinessLogic.Features.Enums;
 using EM.BusinessLogic.Features.Interface;
@@ -9,13 +8,11 @@ using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Services;
 using EM.BusinessLogic.Notifications;
-using EM.BusinessLogic.Services;
 using EM.DTO.Notifications;
 using EM.Entities.Helpers;
 using EM.Entities.Results;
 using EM.Utilities.Extensions;
 using Microsoft.Extensions.Logging;
-using Datadog.Trace.Annotations;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -41,7 +38,6 @@ namespace EM.Services.Controllers
         private readonly NotificationEnumTranslator _notificationEnumTranslator;
         private readonly IEmailService _sendgrid;
         private readonly IFeatureService _featureService;
-        private readonly ICorrelationService _correlationService;
         private readonly INotificationService _notificationService;
 
         /// <summary>
@@ -54,8 +50,7 @@ namespace EM.Services.Controllers
             NotificationEnumTranslator notificationEnumTranslator,
             IEmailService sendGrid,
             IFeatureService featureService,
-            INotificationService notificationService,
-            ICorrelationService correlationService)
+            INotificationService notificationService)
         {
             _logger = logger;
             _notificationRepository = notificationRepository;
@@ -65,7 +60,6 @@ namespace EM.Services.Controllers
             _notificationEnumTranslator = notificationEnumTranslator;
             _sendgrid = sendGrid;
             _featureService = featureService;
-            _correlationService = correlationService;
             _notificationService = notificationService;
         }
 
@@ -281,7 +275,6 @@ namespace EM.Services.Controllers
         public HttpResponseMessage EmailStatusWebhook()
         {
             string body = Request.Content.ReadAsStringAsync().Result;
-            _correlationService.CorrelateData(new CorrelatedData(true, $"{nameof(NotificationController)}.{nameof(EmailStatusWebhook)}.Body", body));
 
             _logger.LogDebug("Webhook received (Request URI: {AbsoluteUri})", this.Request?.RequestUri?.AbsoluteUri ?? "null");
             bool auhtorized = _sendgrid.Authorize(this.Request.Headers, body);
