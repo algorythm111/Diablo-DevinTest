@@ -149,11 +149,12 @@ namespace EM.Entities.Repositories
         public int GetTransferJobCount(int companyId, ConnectorType connectorType, ConnectorInterfaceType connectorInterfaceType)
         {
             int count = 0;
-            var connectorCompany = GetConnectorCompany(companyId, connectorType, connectorInterfaceType);
-            if (connectorCompany != null)
+            var companyConnectors = GetCompanyConnectors(companyId, connectorType, connectorInterfaceType);
+            if (companyConnectors.Any())
             {
+                var connectorIdsList = companyConnectors.Select(cc => cc.CONNECTORID).ToList();
                 count = context.EMS_TRANSFER_QUEUE.Count(x => x.EMS_CONNECTOR_COMPANY_FILE.COMPANYID == companyId &&
-                x.EMS_CONNECTOR_COMPANY_FILE.EMS_CONNECTOR_FILE.EMS_CONNECTOR_FILE_TYPE.EMS_CONNECTOR.CONNECTORID == connectorCompany.CONNECTORID &&
+                connectorIdsList.Contains(x.EMS_CONNECTOR_COMPANY_FILE.EMS_CONNECTOR_FILE.EMS_CONNECTOR_FILE_TYPE.EMS_CONNECTOR.CONNECTORID) &&
                 x.QUEUETIMESTAMP.HasValue);
             }
             return count;
@@ -2388,14 +2389,11 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private EMS_CONNECTOR_COMPANY GetConnectorCompany(int companyId, ConnectorType connectorType, ConnectorInterfaceType connectorInterfaceType)
+        private List<EMS_CONNECTOR_COMPANY> GetCompanyConnectors(int companyId, ConnectorType connectorType, ConnectorInterfaceType connectorInterfaceType)
         {
-            var connectorCompany = new EMS_CONNECTOR_COMPANY();
-            connectorCompany = context.EMS_CONNECTOR_COMPANY
-                                      .FirstOrDefault(x => x.COMPANYID == companyId && x.EMS_CONNECTOR.EMS_CONNECTOR_INTERFACE_TYPE.CONNECTORINTERFACETYPECODE == connectorInterfaceType.ToString() &&
-                                                           x.EMS_CONNECTOR.EMS_CONNECTOR_TYPE.CONNECTORTYPECODE == connectorType.ToString());
-
-            return connectorCompany;
+            return context.EMS_CONNECTOR_COMPANY
+                                      .Where(x => x.COMPANYID == companyId && x.EMS_CONNECTOR.EMS_CONNECTOR_INTERFACE_TYPE.CONNECTORINTERFACETYPECODE == connectorInterfaceType.ToString() &&
+                                                           x.EMS_CONNECTOR.EMS_CONNECTOR_TYPE.CONNECTORTYPECODE == connectorType.ToString()).ToList();
         }
 
         [Trace]
@@ -2616,7 +2614,7 @@ namespace EM.Entities.Repositories
             IEnumerable<string> esppPlanAdminFileDataTypes = null)
         {
             IQueryable<EMS_TRANSFER_QUEUE> transfers = new List<EMS_TRANSFER_QUEUE>().AsQueryable();
-            var connectorCompany = GetConnectorCompany(companyId, connectorType, connectorInterfaceType);
+            var companyConnectors = GetCompanyConnectors(companyId, connectorType, connectorInterfaceType);
             if (esppPlanAdminFileDataTypes is null)
             {
                 esppPlanAdminFileDataTypes = new[]
@@ -2631,12 +2629,13 @@ namespace EM.Entities.Repositories
                 };
             }
 
-            if (connectorCompany != null)
+            if (companyConnectors.Any())
             {
+                var connectorIdsList = companyConnectors.Select(cc => cc.CONNECTORID).ToList();
                 var fileDataTypes = roleId == 0 ? Array.Empty<string>() : esppPlanAdminFileDataTypes.ToArray();
 
                 transfers = context.EMS_TRANSFER_QUEUE.Where(x => x.EMS_CONNECTOR_COMPANY_FILE.COMPANYID == companyId &&
-                                    x.EMS_CONNECTOR_COMPANY_FILE.EMS_CONNECTOR_FILE.EMS_CONNECTOR_FILE_TYPE.EMS_CONNECTOR.CONNECTORID == connectorCompany.CONNECTORID &&
+                                    connectorIdsList.Contains(x.EMS_CONNECTOR_COMPANY_FILE.EMS_CONNECTOR_FILE.EMS_CONNECTOR_FILE_TYPE.EMS_CONNECTOR.CONNECTORID) &&
                                     x.QUEUETIMESTAMP.HasValue)
                             .Where(x => roleId == 0
                                         || (roleId == (int)EM.BusinessLogic.Enums.RoleEnum.Stock_Option_Admin
