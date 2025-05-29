@@ -321,7 +321,7 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        public ConnectorCompanyProfile GetConnectorCompanyProfile(int companyId, ConnectorType connectorType)
+        public ConnectorCompanyProfile GetConnectorCompanyProfile(int companyId, ConnectorType connectorType, decimal? connectorId = null)
         {
             //gets the connector for the specified company / broker pairing
             DateTime now = DateTime.Now;
@@ -329,7 +329,7 @@ namespace EM.Entities.Repositories
             var entity =
                 context.EMS_CONNECTOR_COMPANY.Where(
                         x =>
-                            x.COMPANYID == companyId && x.EMS_CONNECTOR.EMS_CONNECTOR_TYPE.CONNECTORTYPECODE == connector)
+                            x.COMPANYID == companyId && x.EMS_CONNECTOR.EMS_CONNECTOR_TYPE.CONNECTORTYPECODE == connector && (!connectorId.HasValue || x.CONNECTORID == connectorId.Value))
                     .Select(x => new
                     {
                         x.CONNECTORID,
