@@ -255,28 +255,31 @@
                                                            input-name="sharePourOverEffectiveDate"></date-picker-input>
                                     </div>
                                 </div>
-                                <div class="col-sm-2  align-center">
+
+                                <div class="col-sm-3">
                                     <div class="form form-group">
-                                        <label></label>
-                                        <div class="checkbox checkbox-primary">
-                                            <input type="checkbox" id="sharePoolPourOver" ng-model="ctrl.sharePoolPourOver">
-                                            <label class="control-label" for="sharePoolPourOver">Pour Over</label>
-                                        </div>
+                                        <label class="control-label" for="sharePoolActivityType">POUR OVER TREATMENT</label>
+                                        <select ng-model="ctrl.sharePoolPourOver" ng-change="ctrl.changeSharePlanPourOver()" class="form-control input-sm" id="sharePoolActivityType" name="pourOverTreatment">
+                                            <option value="Y">Pour Over</option>
+                                            <option value="N" selected>Do Not Pour Over</option>
+                                            <option value="R">Return Shares To Pool</option>
+                                        </select>
                                     </div>
                                 </div>
-                                <div class="col-sm-2">
+
+                                <div class="col-sm-3">
                                     <div class="form form-group">
                                         <label class="control-label" for="sharePoolActivityType">ACTIVITY TYPE</label>
-                                        <select ng-model="ctrl.sharePoolPourOverActivityType" ng-disabled="!ctrl.sharePoolPourOver" class="form-control input-sm" id="sharePoolActivityType" name="sharePoolActivityType"
+                                        <select ng-model="ctrl.sharePoolPourOverActivityType" ng-disabled="ctrl.sharePoolPourOver == 'N'" class="form-control input-sm" id="sharePoolActivityType" name="sharePoolActivityType"
                                                 ng-options="activityType.id as activityType.activityName for activityType in ctrl.sharePoolPourOverActivityTypes">
                                             <option value="" disabled selected>Select</option>
                                         </select>
                                     </div>
                                 </div>
-                                <div class="col-sm-2">
+                                <div class="col-sm-3">
                                     <div class="form form-group">
                                         <label class="control-label" for="sharePoolPlan">PLAN LIST</label>
-                                        <select ng-model="ctrl.sharePoolPourOverPlan" ng-disabled="!ctrl.sharePoolPourOver" class="form-control input-sm" id="sharePoolPlan"
+                                        <select ng-model="ctrl.sharePoolPourOverPlan" ng-disabled="ctrl.sharePoolPourOver != 'Y'" class="form-control input-sm" id="sharePoolPlan"
                                                 ng-options="plan.id as plan.planName for plan in ctrl.sharePoolPourOverPlans">
                                             <option value="" disabled selected>Select</option>
                                         </select>
@@ -284,7 +287,7 @@
                                 </div>
                                 <div class="col-sm-1">
                                     <div class="form form-group p-top-25">
-                                        <button type="button" ng-disabled="(!ctrl.sharePoolPourOver || ctrl.isSharePourOverEffectiveDateError) || (ctrl.sharePoolPourOverActivityType == null || ctrl.sharePoolPourOverPlan == null)" class="form-control input-sm btn btn-primary" id="addSharePoolPourOver" ng-click="ctrl.addSharePoolPourOver()">
+                                        <button type="button" ng-disabled="(ctrl.sharePoolPourOver == 'N' || ctrl.isSharePourOverEffectiveDateError) || (ctrl.sharePoolPourOverActivityType == null || ctrl.sharePoolPourOverPlan == null)" class="form-control input-sm btn btn-primary" id="addSharePoolPourOver" ng-click="ctrl.addSharePoolPourOver()">
                                             ADD
                                         </button>
                                     </div>
@@ -294,10 +297,10 @@
                             <hr />
                             <div class="row" ng-show="ctrl.sharePoolPlanPourOverList.length > 0">
                                 <div class="col-sm-12 detail">
-                                    <div class="detail-header">Shares Poured Over</div>
+                                    <div class="col-sm-12 detail-header"><b>Shares Poured Over</b></div>
                                     <div class="col-sm-12 detail-body">
                                         <div class="detail-item">
-                                            <div class="share-pour-over-grid" ui-grid="ctrl.gridOptions"></div>
+                                            <div class="share-pour-over-grid" style="width: 100%;" ui-grid="ctrl.gridOptions"></div>
                                         </div>
                                     </div>
                                 </div>
