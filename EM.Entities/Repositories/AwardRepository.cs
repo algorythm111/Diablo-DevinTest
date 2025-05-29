@@ -8488,10 +8488,7 @@ namespace EM.Entities.Repositories
                 award.HasLongSharesLots = longSharesEnabled && entity.HasLongSharesLots;
                 award.StockExchangeCurrency = multicurrencyEnabled ? entity.StockExchangeCurrency : null;
                 award.DoNotExpense = entity.DoNotExpense;
-                // null out any zeros if award type is not RSA or RSU so entries are blank in the UI
-                award.VestedUnreleased = awardType == AwardType.RSA || awardType == AwardType.RSU
-                     ? entity.VestedUnreleased
-                     : null;
+                award.VestedUnreleased = entity.VestedUnreleased;
 
                 var stockOption = award as IStockOption;
                 var restrictedAward = award as IRestrictedAward;
@@ -8785,8 +8782,7 @@ namespace EM.Entities.Repositories
                         CancellationTranNumber = y.CANCELLATIONTRANNUMBER,
                         ParentOptionId = y.PARENTOPTIONID
                     }).FirstOrDefault(),
-                    VestedUnreleased = 0m // calculate for all with default of 0 for sorting purposes;
-                                          // null this value when hydrating business object if not RSA, RSU
+                    VestedUnreleased = null
                 });
             return entities;
         }
@@ -8913,10 +8909,8 @@ namespace EM.Entities.Repositories
                     CancellationTranNumber = y.CANCELLATIONTRANNUMBER,
                     ParentAwardId = y.PARENTAWARDID
                 }).FirstOrDefault(),
-                VestedUnreleased = new[] { "A", "U" }.Contains(x.RESTRICTEDSTOCKTYPECODE) // only calc for RSA & RSU
-                    ? OracleFunctions.F_EMS_RS_SHARES_VESTED(x.RSAWARDID, asOfDate) - OracleFunctions.F_EMS_RS_DIV_EQ_TOTAL_VESTED(x.RSAWARDID, asOfDate)
-                    : 0m    // calculate for all with default of 0 for sorting purposes;
-                            // null this value when hydrating business object if not RSA, RSU
+                VestedUnreleased = OracleFunctions.F_EMS_RS_SHARES_VESTED(x.RSAWARDID, asOfDate) - 
+                    OracleFunctions.F_EMS_RS_DIV_EQ_TOTAL_VESTED(x.RSAWARDID, asOfDate)
             });
             return entities;
         }
