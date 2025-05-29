@@ -3,7 +3,6 @@
      * TODO 
      */
     const checkEnd = (term: any, value: any, _: any, __: any): boolean => {
-        debugger;
         term = term.replace(/\\/g, "");
         const now = moment(value);
         if (!value) { return false; }
@@ -14,13 +13,12 @@
      * TODO 
      */
     const checkStart = (term: any, value: any, _: any, __: any): boolean => {
-        debugger;
         term = term.replace(/\\/g, "");
         const now = moment(value);
         if (!value) { return false; }
         return !(term && moment(term).isAfter(now, "day"));
     };
-    
+
     class GrantsMobilityController implements ng.IController {
         static $inject: string[] = [
             '$scope',
@@ -30,7 +28,7 @@
             'grantValidationService',
             'uiAlertsService'
         ];
-        
+
         public gridOptions: uic.UiGridOptions;
         public readonly mobilitySettingOptions = [
             { id: 1, value: 'Use Vest Dates' },
@@ -39,21 +37,21 @@
         public newTaxItem: { fromDate?: Date, manualMobilityPercentage?: number, taxGroup?: LookupValue, toDate?: Date } = {};
         public newTaxItemForm: MobilityTaxationForm;
         public selectedTaxItems: MobilityTaxItem[] = [];
-        
+
         private gridApi: uic.UiGridApi;
         private readonly safeForReadOnly: boolean;
-        
+
         constructor($scope: ng.IScope,
-                    $localStorage: LocalStorageService,
-                    /** grantService must be public **/
-                    public readonly grantService: GrantService,
-                    private readonly validationService: ValidationService,
-                    private readonly grantValidationService: GrantValidationService,
-                    private readonly alertService: uic.UiAlertsService) {
+            $localStorage: LocalStorageService,
+            /** grantService must be public **/
+            public readonly grantService: GrantService,
+            private readonly validationService: ValidationService,
+            private readonly grantValidationService: GrantValidationService,
+            private readonly alertService: uic.UiAlertsService) {
             this.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;
             this.gridOptions = this.createGridOptions();
 
-            $scope.$watch(() => this.grantService.isInitialized.initialized, 
+            $scope.$watch(() => this.grantService.isInitialized.initialized,
                 this.onGrantServiceInitializedChange.bind(this));
             $scope.$watch(() => this.grantValidationService.validationContext.mobilityEffectiveDates,
                 this.onEffectiveDatesValidityChanged.bind(this));
@@ -90,8 +88,22 @@
                 return;
             }
 
+            const fromDate = new Date(this.newTaxItemForm.fromDate.$modelValue);
+            const toDate = new Date(this.newTaxItemForm.toDate.$modelValue);
+            const grantDate = new Date(this.grantService.grant.grantDate);
+            const vestingLastDate = new Date(this.grantService.grantLastVestDate);
+            var vestingStartDate = new Date(this.grantService.schedule.vestingSchedules[0].vestingStart);
+            var startDate = fromDate > grantDate && fromDate < vestingLastDate ? this.newTaxItemForm.fromDate.$modelValue : this.grantService.grant.grantDate;
+            var endDate = toDate > vestingLastDate ? vestingLastDate : this.newTaxItemForm.toDate.$modelValue;
+
+
+            var numarator = this.getDaysBetweenDates(startDate, endDate);
+            var denominator  = this.getVestingSegmentForDate(new Date(this.newTaxItem.toDate), this.grantService.grant.mobilitySetting); 
+
+            var calculatedMobility = this.calculateMobilityPercentage(numarator, denominator);
+
             const newTaxItem: MobilityTaxItem = {
-                calculatedMobility: this.calculateMobilityPercentage(),
+                calculatedMobility: calculatedMobility,
                 fromDate: this.newTaxItemForm.fromDate.$modelValue,
                 grantId: this.grantService.isAward ? null : this.grantService.grant.id,
                 manualMobility: this.newTaxItemForm.manualMobilityPercentage.$modelValue,
@@ -105,16 +117,55 @@
             this.newTaxItem.manualMobilityPercentage = null;
             this.newTaxItem.taxGroup = null;
             this.newTaxItem.toDate = null;
-            
+
             this.gridData.push(newTaxItem);
             this.newTaxItemForm.$setPristine();
         }
 
         public onDeleteSelectedItemsClick(): void {
             this.gridOptions.data = this.gridData.filter(taxItem => this.selectedTaxItems
-                    .every(selectedTaxItem => taxItem !== selectedTaxItem));
+                .every(selectedTaxItem => taxItem !== selectedTaxItem));
             this.selectedTaxItems = [];
             this.grantService.grant.mobilityTaxItems = [...this.gridOptions.data];
+        }
+
+        private getVestingSegmentForDate(givenDate: Date, mobilitySetting : number): any | undefined {
+        
+        const vestingSegments = this.grantService.schedule.vestingSchedules
+            .flatMap(schedule => schedule.vestingSegments)
+            .sort((a, b) => new Date(a.vestDate).getTime() - new Date(b.vestDate).getTime());
+
+            for (let i = 0; i < vestingSegments.length - 1; i++) {
+                const start = new Date(vestingSegments[i].vestDate);
+                const end = new Date(vestingSegments[i + 1].vestDate);
+
+                if (givenDate >= start && givenDate < end) {
+                    const fromDate = mobilitySetting === 1
+                        ? start
+                        : mobilitySetting === 2
+                            ? new Date(this.grantService.grant.grantDate)
+                            : null;
+
+                    return fromDate ? this.getDaysBetweenDates(fromDate, end) : null;
+                }
+            }
+
+        // Optionally handle if the givenDate is on or after the last segment's vestDate
+            const first = mobilitySetting == 2 ? new Date(this.grantService.grant.grantDate) : new Date(vestingSegments[vestingSegments.length - 2].vestDate);
+            const last = new Date(vestingSegments[vestingSegments.length - 1].vestDate);
+        if (givenDate >= last) {
+            return this.getDaysBetweenDates(first, last);
+        }
+
+        return undefined;
+    }
+
+        private getDaysBetweenDates(startDate: Date, endDate: Date): number {
+            const oneDayMs = 1000 * 60 * 60 * 24;
+            const start = new Date(startDate).setHours(0, 0, 0, 0); // normalize time
+            const end = new Date(endDate).setHours(0, 0, 0, 0);
+            const diffMs = end - start;
+            return Math.round(diffMs / oneDayMs);
         }
 
         /**
@@ -122,32 +173,32 @@
          * @param taxItem The tax item to calculate the mobility tax rate for.
          * @returns The calculated mobility tax rate.
          */
-        private calculateMobilityPercentage(taxItem?: MobilityTaxItem): number {
-            // TODO This method was intended to re/calculate the mobility percentage each time there's an inline-edit, add, etc.
-            if (taxItem?.manualMobility === 0) { return 100; }
-            const max = 99.99 * Math.random();
-            const min = 0.99;
-            return Math.random() * (max - min) + min;
+
+        private calculateMobilityPercentage(numerator: number, denominator: number): number {
+            if (denominator === 0) return 0;
+            return Math.min((numerator / denominator) * 100, 100);
         }
-        
+
+
+
         private createGridOptions(): uic.UiGridOptions {
             // NOTE: ui-grid and/or angularjs doesn't like template strings on separate lines (extra '\n' chars)
-            const dateHeaderTemplate = 
+            const dateHeaderTemplate =
                 '<div class="ui-grid-filter-container">' +
                 '<input class="ui-grid-filter-input ui-grid-input-45" ng-model="col.filters[0].term" placeholder="From" type="text" />' +
-                '<input class="ui-grid-filter-input ui-grid-input-50" ng-model="col.filters[1].term" placeholder="To" type="text" />' + 
+                '<input class="ui-grid-filter-input ui-grid-input-50" ng-model="col.filters[1].term" placeholder="To" type="text" />' +
                 '</div>';
-            const editDatePickerCellTemplate = 
+            const editDatePickerCellTemplate =
                 '<form name="editDateForm">' +
-                '<date-picker-inline-edit input-id="editToFromDate" date-model="MODEL_COL_FIELD"></date-picker-inline-edit>' + 
+                '<date-picker-inline-edit input-id="editToFromDate" date-model="MODEL_COL_FIELD"></date-picker-inline-edit>' +
                 '</form>';
-             const editableCellTemplate = this.safeForReadOnly 
-                 ? '<div class="ui-grid-cell-contents ui-grid-cellNav" ng-mouseenter="hover = true" ng-mouseleave="hover = false" title="TOOLTIP">' +
-                   '{{ COL_FIELD CUSTOM_FILTERS }}' +
-                   '<a class="btn btn-small" ng-mouseenter="hover" ng-style="hover ? { display: \'inline\' } : { display: \'none\' }">Edit</a>' +
-                   '</div>'
-                 : 'ui-grid/uiGridCell';
-            
+            const editableCellTemplate = this.safeForReadOnly
+                ? '<div class="ui-grid-cell-contents ui-grid-cellNav" ng-mouseenter="hover = true" ng-mouseleave="hover = false" title="TOOLTIP">' +
+                '{{ COL_FIELD CUSTOM_FILTERS }}' +
+                '<a class="btn btn-small" ng-mouseenter="hover" ng-style="hover ? { display: \'inline\' } : { display: \'none\' }">Edit</a>' +
+                '</div>'
+                : 'ui-grid/uiGridCell';
+
             return {
                 columnDefs: [
                     {
@@ -237,10 +288,10 @@
                 rowHeight: 40,
                 rowTemplate:
                     '<div class="ui-grid-cell" ' +
-                         'ng-class="{ \'ui-grid-row-header-cell\': col.isRowHeader }" ' +
-                         'ng-click="grid.appScope.onClick(row, $event)" ' +
-                         'ng-repeat="(colRenderIndex, col) in colContainer.renderedColumns track by col.colDef.name" ' +
-                         'ui-grid-cell>' +
+                    'ng-class="{ \'ui-grid-row-header-cell\': col.isRowHeader }" ' +
+                    'ng-click="grid.appScope.onClick(row, $event)" ' +
+                    'ng-repeat="(colRenderIndex, col) in colContainer.renderedColumns track by col.colDef.name" ' +
+                    'ui-grid-cell>' +
                     '</div>',
                 selectionRowHeaderWidth: 80
             };
@@ -300,10 +351,11 @@
          * @param oldValue The old value of the cell that was edited.
          */
         private saveInlineEditChanges(row: uic.UiGridRow & MobilityTaxItem, columnDef: uic.UiGridColumnDef, newValue: any, oldValue: any): void {
+          
             if (newValue === oldValue) { return; }
 
             const taxItem = this.grantService.grant.mobilityTaxItems.find(mti => mti === row);
-            taxItem.calculatedMobility = this.calculateMobilityPercentage();
+            taxItem.calculatedMobility = 100;// this.calculatedMobility;
 
             if (columnDef.field === nameof<MobilityTaxItem>("fromDate") || columnDef.field === nameof<MobilityTaxItem>("toDate")) {
                 // TODO figure out validation of all dates on edit; how to highlight the problem; how to revert
@@ -338,7 +390,7 @@
          */
         private validateEffectiveDates(): boolean {
             let result = true;
-            
+
             for (let index = 0; index < this.gridOptions.data.length; index++) {
                 const currentItem = this.gridData[index];
 
@@ -354,9 +406,9 @@
                     // 2. the to date is before the current item's to/from date or after the current item's to/from date
                     result = (
                         (moment(currentItem.fromDate).isBefore(i.fromDate) && moment(currentItem.fromDate).isBefore(i.toDate) ||
-                        (moment(currentItem.fromDate).isAfter(i.fromDate) && moment(currentItem.fromDate).isAfter(i.toDate))) &&
+                            (moment(currentItem.fromDate).isAfter(i.fromDate) && moment(currentItem.fromDate).isAfter(i.toDate))) &&
                         (moment(currentItem.toDate).isBefore(i.fromDate) && moment(currentItem.toDate).isBefore(i.toDate) ||
-                        (moment(currentItem.toDate).isAfter(i.fromDate) && moment(currentItem.toDate).isAfter(i.toDate)))
+                            (moment(currentItem.toDate).isAfter(i.fromDate) && moment(currentItem.toDate).isAfter(i.toDate)))
                     );
 
                     if (!result) { return; }
@@ -368,6 +420,6 @@
             return result;
         }
     }
-    
+
     angular.module('admin.grants').controller('adminGrantsMobilityController', GrantsMobilityController);
 })();
