@@ -32,6 +32,6 @@
         FungibleSharePoolActivityTracking,
         EnhancedTermination = 220,
         EnableCustomExpensingDate = 185,
-        EnhancedIsoAdjustment
+        EnhancedIsoAdjustment = 155,
     }
 }
