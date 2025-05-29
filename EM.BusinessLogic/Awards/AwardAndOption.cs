@@ -104,6 +104,7 @@ namespace EM.BusinessLogic.Awards
         public bool IsPerformanceHybridEnabled { get; set; }
         public bool UseCustomExpensingDate { get; set; }
         public bool DoNotExpense { get; set; }
+        public decimal? VestedUnreleased { get; set; }
 
         public AwardAndOption()
         {
