@@ -1,4 +1,12 @@
-﻿using Datadog.Trace.Annotations;
+﻿using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Data.Entity;
+using System.Linq;
+using System.Linq.Expressions;
+using System.Text;
+using System.Threading.Tasks;
+using Datadog.Trace.Annotations;
 using EM.BusinessLogic.Awards;
 using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Awards.Helpers;
@@ -7,7 +15,6 @@ using EM.BusinessLogic.Common.Enums;
 using EM.BusinessLogic.Companies.Enums;
 using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.Equityholders;
-using EM.BusinessLogic.Features;
 using EM.BusinessLogic.Features.Enums;
 using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Persistence;
@@ -32,14 +39,6 @@ using EM.Entities.Securities;
 using EM.Utilities.Extensions;
 using LinqKit;
 using Oracle.ManagedDataAccess.Client;
-using System;
-using System.Collections.Generic;
-using System.Data;
-using System.Data.Entity;
-using System.Linq;
-using System.Linq.Expressions;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace EM.Entities.Repositories
 {
