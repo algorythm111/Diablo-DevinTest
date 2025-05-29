@@ -526,22 +526,12 @@ namespace EM.Entities.Repositories
             .OrderByDescending(x => x.LastModDateTime)
             .ToListAsync();
 
-        public async Task<decimal?> GetConnectorId(int connectorCompanyFileId)
+        public async Task<decimal?> GetConnectorIdByConnectorCompanyFileId(int connectorCompanyFileId)
         {
-            var result = await context.EMS_CONNECTOR_COMPANY_FILES
-                .Join(context.EMS_CONNECTOR_FILES,
-                    ccf => ccf.CONNECTORFILEID,
-                    cf => cf.CONNECTORFILEID,
-                    (ccf, cf) => new { ccf, cf })
-                .Join(context.EMS_CONNECTOR_FILE_TYPES,
-                    combined => combined.cf.CONNECTORFILETYPEID,
-                    cft => cft.CONNECTORFILETYPEID,
-                    (combined, cft) => new { ConnectorId = cft.CONNECTORID, ConnectorCompanyFileId = combined.ccf.CONNECTORCOMPANYFILEID })
-                .Where(x => x.ConnectorCompanyFileId == connectorCompanyFileId)
-                .Select(x => x.ConnectorId)
-                .FirstOrDefaultAsync();
-
-            return result; 
+            return await context.EMS_CONNECTOR_COMPANY_FILES
+            .Where(x => x.CONNECTORCOMPANYFILEID == connectorCompanyFileId)
+            .Select(x => x.EMS_CONNECTOR_FILE.EMS_CONNECTOR_FILE_TYPE.CONNECTORID)
+            .FirstOrDefaultAsync();
         }
     }
 }

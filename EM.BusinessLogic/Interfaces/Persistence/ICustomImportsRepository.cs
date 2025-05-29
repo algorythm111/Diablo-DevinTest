@@ -19,6 +19,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         Task<ValidateCustomImportLayoutResult> ValidateCustomImportLayoutAsync(CustomImportLayout customImportLayout);
         Task<ISaveResult> UpdateConnectorCompanyFileNameAsync(int companyId, int userId, int connectorCompanyFileId, string fileNameTemplate);
         Task<List<CustomImportLayoutHistoryDTO>> GetCustomImportLayoutHistory(int connectorCompanyFileId, int companyId);
-        Task<decimal?> GetConnectorId(int connectorCompanyFileId);
+        Task<decimal?> GetConnectorIdByConnectorCompanyFileId(int connectorCompanyFileId);
     }
 }
