@@ -6726,8 +6726,8 @@ namespace EM.Entities.Repositories
 
                 award.TaxGroup = entity.TaxGroup?.VALUE;
 
-                award.Prefix = entity.GRANTNBRPREFIXLOCATION.Equals("P") ? entity.GRANTNBRPREFIX ?? string.Empty : entity.StockProvisionPrefix ?? string.Empty;
-                award.Suffix = entity.GRANTNBRSUFFIXLOCATION.Equals("P") ? entity.GRANTNBRSUFFIX ?? string.Empty : entity.StockProvisionSuffix ?? string.Empty;
+                award.Prefix = entity.GRANTNBRPREFIXLOCATION?.Equals("P") == true ? entity.GRANTNBRPREFIX ?? string.Empty : entity.StockProvisionPrefix ?? string.Empty;
+                award.Suffix = entity.GRANTNBRSUFFIXLOCATION?.Equals("P") == true ? entity.GRANTNBRSUFFIX ?? string.Empty : entity.StockProvisionSuffix ?? string.Empty;
 
                 // specific types
                 if (award.AwardType == AwardType.ISO)
