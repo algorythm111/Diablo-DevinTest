@@ -52,8 +52,8 @@
         public sharePourcolumnDefs: uiGrid.IColumnDef[] = [
             { field: 'effectiveDate', displayName: 'EFFECTIVE DATE', visible: true, width: 300, enableColumnMenu: false, enableCellEdit: false, cellFilter: 'date:\'MM/dd/yyyy\'', filterCellFiltered: true },
             {
-                field: 'isPourOver', displayName: 'POUR OVER TREATMENT', visible: true, width: 300, enableColumnMenu: false, enableCellEdit: false,
-                cellTemplate: '<div class="ui-grid-cell-contents">{{ row.entity.isPourOver === "Y" ?"Pour Over" : "Return Shares To Pool" }}</div>'
+                field: 'pourOverTreatment', displayName: 'POUR OVER TREATMENT', visible: true, width: 300, enableColumnMenu: false, enableCellEdit: false,
+                cellTemplate: '<div class="ui-grid-cell-contents">{{ row.entity.pourOverTreatment === "Y" ?"Pour Over" : "Return Shares To Pool" }}</div>'
             },
             { field: 'activityType', displayName: 'ACTIVITY TYPE', visible: true, width: 300, enableColumnMenu: false, enableCellEdit: false },
             { field: 'targetPlanName', displayName: 'PLAN', visible: true, enableColumnMenu: false, width: 300, enableCellEdit: false }
@@ -251,7 +251,7 @@
             this.isSharePoolLoading = true;
             const pourOverToCreate = {
                 effectiveDate: moment(this.sharePourOverEffectiveDate).format('MM/DD/YYYY'),
-                isPourOver: this.sharePoolPourOver,
+                pourOverTreatment: this.sharePoolPourOver,
                 activityTypeId: this.sharePoolPourOverActivityType,
                 sourcePlanId: this.sharePoolPourOverSourcePlanId,
                 targetPlanId: this.sharePoolPourOverPlan

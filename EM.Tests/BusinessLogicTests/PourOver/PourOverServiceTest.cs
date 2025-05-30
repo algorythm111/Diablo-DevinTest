@@ -60,7 +60,7 @@ namespace EM.Tests.BusinessLogicTests.PourOver
                         TargetPlanId = 2,
                         ActivityTypeId = 1,
                         EffectiveDate = DateTime.UtcNow,
-                        IsPourOver = "Y"
+                        PourOverTreatment = "Y"
                     },
                      new PourOverResult
                     {
@@ -72,7 +72,7 @@ namespace EM.Tests.BusinessLogicTests.PourOver
                         TargetPlanId = 4,
                         ActivityTypeId = 5,
                         EffectiveDate = DateTime.UtcNow,
-                        IsPourOver = "Y"
+                        PourOverTreatment = "Y"
                     }
                 });
 
