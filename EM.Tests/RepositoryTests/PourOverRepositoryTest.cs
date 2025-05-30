@@ -75,7 +75,7 @@ namespace EM.Tests.RepositoryTests
                     ActivityTypeId = 1,
                     SourcePlanId = 123,
                     TargetPlanId = 2,
-                    IsPourOver = "Y",
+                    PourOverTreatment = "Y",
                     CompanyId = COMPANY_ID,
                     EMS_PLAN_POUR_OVER_ACTIVITY_TYPE = new EMS_PLAN_POUR_OVER_ACTIVITY_TYPE
                     {
@@ -100,7 +100,7 @@ namespace EM.Tests.RepositoryTests
                     ActivityTypeId = 2,
                     SourcePlanId = 123,
                     TargetPlanId = 3,
-                    IsPourOver = "N",
+                    PourOverTreatment = "N",
                     EMS_PLAN_POUR_OVER_ACTIVITY_TYPE = new EMS_PLAN_POUR_OVER_ACTIVITY_TYPE
                     {
                         Id = 1,

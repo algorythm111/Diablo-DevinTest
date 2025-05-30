@@ -106,7 +106,7 @@ namespace EM.Entities.Repositories
                 {
                     Id = x.Id,
                     EffectiveDate = x.EffectiveDate,
-                    IsPourOver = x.IsPourOver,
+                    PourOverTreatment = x.PourOverTreatment,
                     ActivityTypeId = x.ActivityTypeId,
                     ActivityType = x.EMS_PLAN_POUR_OVER_ACTIVITY_TYPE.ActivityTypeName,
                     SourcePlanId = x.SourcePlanId,
@@ -141,7 +141,7 @@ namespace EM.Entities.Repositories
             return new EMS_PLAN_POUR_OVER
             {
                 EffectiveDate = newPourOver.EffectiveDate,
-                IsPourOver = newPourOver.IsPourOver,
+                PourOverTreatment = newPourOver.PourOverTreatment,
                 ActivityTypeId = newPourOver.ActivityTypeId,
                 SourcePlanId = newPourOver.SourcePlanId,
                 TargetPlanId = newPourOver.TargetPlanId,
