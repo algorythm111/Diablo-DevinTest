@@ -3023,7 +3023,9 @@ namespace EM.Entities.Repositories
                         SharesAwarded = x.NRSHARES,
                         SharesCancelled = OracleFunctions.F_WRAP_DEU_CANCELLED(x.DIVEQUIVALENTSID, null),
                         Unvested = x.UNVESTEDUNITS,
-                        ResidualAmount = x.RESIDUALAMOUNT
+                        ResidualAmount = x.RESIDUALAMOUNT,
+                        PreviousResidualAmount = x.PREVIOUSRESIDUALAMOUNT,
+                        ResidualShare = x.RESIDUALSHARE
                     });
 
             var translator = new AwardEnumTranslator();
@@ -3047,7 +3049,10 @@ namespace EM.Entities.Repositories
                 divequiv.SharesAwarded = entity.SharesAwarded ?? 0;
                 divequiv.SharesCancelled = entity.SharesCancelled;
                 if (enableDividendProcessingNextgen && enableResidualCarryForward)
+                {
                     divequiv.ResidualAmount = entity.ResidualAmount;
+                    divequiv.AccumulatedResidualAmount = entity.ResidualShare > 0 ? entity.ResidualAmount : (entity.ResidualAmount + entity.PreviousResidualAmount);
+                }
                 divequiv.UnvestedAwardSharesOnRecordDate = entity.Unvested ?? 0;
                 divequiv.PaymentRate = divequiv.PayoutType == DividendEquivalentType.Cash || divequiv.PayoutType == DividendEquivalentType.CashAccrued
                     ? entity.CashPayRate.ToDecimal()
