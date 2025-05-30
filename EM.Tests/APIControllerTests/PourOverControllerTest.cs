@@ -121,7 +121,7 @@ namespace EM.Tests.APIControllerTests
             var planId = 111;
             var pourOverList = new List<PourOverResult>
             {
-                new PourOverResult { Id = 1, EffectiveDate = DateTime.UtcNow, ActivityTypeId = 1, ActivityType = "Unvested Cancel", IsPourOver = "Y", SourcePlanId = 111, SourcePlanName= "Source Plan", TargetPlanId = 123, TargetPlanName = "Target Plan" }
+                new PourOverResult { Id = 1, EffectiveDate = DateTime.UtcNow, ActivityTypeId = 1, ActivityType = "Unvested Cancel", PourOverTreatment = "Y", SourcePlanId = 111, SourcePlanName= "Source Plan", TargetPlanId = 123, TargetPlanName = "Target Plan" }
             };
             _pourOverService.GetPlanPourOver(Arg.Any<int>(), Arg.Any<int>())
                 .Returns(pourOverList);
@@ -171,7 +171,7 @@ namespace EM.Tests.APIControllerTests
             var createDto = new PourOverCreateDto
             {
                 EffectiveDate = DateTime.UtcNow,
-                IsPourOver = "Y",
+                PourOverTreatment = "Y",
                 ActivityTypeId = 1,
                 SourcePlanId = 111,
                 TargetPlanId = 222
@@ -200,7 +200,7 @@ namespace EM.Tests.APIControllerTests
                 yield return new PourOverCreateDto
                 {
                     EffectiveDate = date,
-                    IsPourOver = "Y",
+                    PourOverTreatment = "Y",
                     ActivityTypeId = 9,
                     SourcePlanId = 23825,
                     TargetPlanId = 76738//22038

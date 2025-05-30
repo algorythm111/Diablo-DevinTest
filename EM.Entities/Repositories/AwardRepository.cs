@@ -3023,7 +3023,9 @@ namespace EM.Entities.Repositories
                         SharesAwarded = x.NRSHARES,
                         SharesCancelled = OracleFunctions.F_WRAP_DEU_CANCELLED(x.DIVEQUIVALENTSID, null),
                         Unvested = x.UNVESTEDUNITS,
-                        ResidualAmount = x.RESIDUALAMOUNT
+                        ResidualAmount = x.RESIDUALAMOUNT,
+                        PreviousResidualAmount = x.PREVIOUSRESIDUALAMOUNT,
+                        ResidualShare = x.RESIDUALSHARE
                     });
 
             var translator = new AwardEnumTranslator();
@@ -3047,7 +3049,10 @@ namespace EM.Entities.Repositories
                 divequiv.SharesAwarded = entity.SharesAwarded ?? 0;
                 divequiv.SharesCancelled = entity.SharesCancelled;
                 if (enableDividendProcessingNextgen && enableResidualCarryForward)
+                {
                     divequiv.ResidualAmount = entity.ResidualAmount;
+                    divequiv.AccumulatedResidualAmount = entity.ResidualShare > 0 ? entity.ResidualAmount : (entity.ResidualAmount + entity.PreviousResidualAmount);
+                }
                 divequiv.UnvestedAwardSharesOnRecordDate = entity.Unvested ?? 0;
                 divequiv.PaymentRate = divequiv.PayoutType == DividendEquivalentType.Cash || divequiv.PayoutType == DividendEquivalentType.CashAccrued
                     ? entity.CashPayRate.ToDecimal()
@@ -4305,6 +4310,10 @@ namespace EM.Entities.Repositories
                 var searchItem = filters["vestingTemplateName"].FirstOrDefault().ToLower();
                 predicate = predicate.And(x => context.BS__EMS_VESTING_TEMPLATES.Where(y => y.VESTINGTEMPLATEID == x.VESTINGTEMPLATEID).Select(y => y.VESTINGTEMPLATENAME.ToLower()).Any(y => y.Contains(searchItem)));
             }
+            if (filters.ContainsKey("vestedUnreleased") && filters["vestedUnreleased"].Count > 0)
+            {
+                predicate = PredicateBuilder.False<BS__EMS_OPTION_GRANT>();
+            }
 
             return predicate;
         }
@@ -4804,6 +4813,17 @@ namespace EM.Entities.Repositories
                 var searchItem = filters["vestingTemplateName"].FirstOrDefault().ToLower();
                 predicate = predicate.And(x => context.BS__EMS_VESTING_TEMPLATES.Where(y => y.VESTINGTEMPLATEID == x.VESTINGTEMPLATEID).Select(y => y.VESTINGTEMPLATENAME.ToLower()).Any(y => y.Contains(searchItem)));
             }
+            if (filters.ContainsKey("vestedUnreleased"))
+            {
+                var searchString = filters["vestedUnreleased"].FirstOrDefault();
+                if (decimal.TryParse(searchString, out decimal searchValue))
+                {
+                    predicate = predicate.And(x => new[] { "A", "U" }.Contains(x.RESTRICTEDSTOCKTYPECODE) &&
+                        searchValue == OracleFunctions.F_EMS_RS_SHARES_VESTED(x.RSAWARDID, asOfDate) -
+                            OracleFunctions.F_EMS_RS_DIV_EQ_TOTAL_VESTED(x.RSAWARDID, asOfDate)
+                    );
+                }
+            }
 
             return predicate;
         }
@@ -4889,9 +4909,9 @@ namespace EM.Entities.Repositories
             if (sortCol == "suffix") sortExpression = x => new { x.Suffix };
             if (sortCol == "vestingTemplateName") sortExpression = x => new { x.VestingTemplateName };
             if (sortCol == "exerciseExpirationDate") sortExpression = x => new { x.ExerciseExpirationDate };
+            if (sortCol == "vestedUnreleased") sortExpression = x => new { x.VestedUnreleased };
 
             return sortExpression;
-
         }
 
         [Trace]
@@ -8473,6 +8493,8 @@ namespace EM.Entities.Repositories
                 award.HasLongSharesLots = longSharesEnabled && entity.HasLongSharesLots;
                 award.StockExchangeCurrency = multicurrencyEnabled ? entity.StockExchangeCurrency : null;
                 award.DoNotExpense = entity.DoNotExpense;
+                award.VestedUnreleased = entity.VestedUnreleased;
+
                 var stockOption = award as IStockOption;
                 var restrictedAward = award as IRestrictedAward;
                 var perfOption = award as IPerformanceStockOption;
@@ -8764,7 +8786,8 @@ namespace EM.Entities.Repositories
                         TransactionId = y.TRANSACTIONID,
                         CancellationTranNumber = y.CANCELLATIONTRANNUMBER,
                         ParentOptionId = y.PARENTOPTIONID
-                    }).FirstOrDefault()
+                    }).FirstOrDefault(),
+                    VestedUnreleased = null
                 });
             return entities;
         }
@@ -8890,7 +8913,9 @@ namespace EM.Entities.Repositories
                     TransactionId = y.TRANSACTIONID,
                     CancellationTranNumber = y.CANCELLATIONTRANNUMBER,
                     ParentAwardId = y.PARENTAWARDID
-                }).FirstOrDefault()
+                }).FirstOrDefault(),
+                VestedUnreleased = OracleFunctions.F_EMS_RS_SHARES_VESTED(x.RSAWARDID, asOfDate) - 
+                    OracleFunctions.F_EMS_RS_DIV_EQ_TOTAL_VESTED(x.RSAWARDID, asOfDate)
             });
             return entities;
         }

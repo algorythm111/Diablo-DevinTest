@@ -525,5 +525,13 @@ namespace EM.Entities.Repositories
             })
             .OrderByDescending(x => x.LastModDateTime)
             .ToListAsync();
+
+        public async Task<decimal?> GetConnectorIdByConnectorCompanyFileId(int connectorCompanyFileId)
+        {
+            return await context.EMS_CONNECTOR_COMPANY_FILES
+            .Where(x => x.CONNECTORCOMPANYFILEID == connectorCompanyFileId)
+            .Select(x => x.EMS_CONNECTOR_FILE.EMS_CONNECTOR_FILE_TYPE.CONNECTORID)
+            .FirstOrDefaultAsync();
+        }
     }
 }
