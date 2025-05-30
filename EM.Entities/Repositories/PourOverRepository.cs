@@ -52,35 +52,43 @@ namespace EM.Entities.Repositories
                 var entity = CreateNewEntity(userId, companyId, pourOverToCreate);
                 context.EMS_PLAN_POUR_OVER.Add(entity);
 
+                if(entity.SharesTransfered > 0)
+                {
+                    //If it is return shares to the same pool at that time we dont want to deduct the shares from source plan
+                    if(pourOverToCreate.SourcePlanId != pourOverToCreate.TargetPlanId)
+                    {
+                    // Deduct same number of shares from source plan
+                        var SourceResShare = context.BS__EMS_PLAN_RESERVE_SHARES
+                                            .Where(revshare => revshare.STOCKOPTIONPLANID == pourOverToCreate.SourcePlanId &&
+                                            revshare.RESERVEDATE == context.BS__EMS_PLAN_RESERVE_SHARES
+                                                .Where(maxdate => maxdate.STOCKOPTIONPLANID == revshare.STOCKOPTIONPLANID && maxdate.RESERVEDATE <= DateTime.UtcNow)
+                                                .Max(maxdate => (DateTime?)maxdate.RESERVEDATE))
+                                                .FirstOrDefault();
 
-                // Deduct same number of shares from source plan
-                var SourceResShare = context.BS__EMS_PLAN_RESERVE_SHARES
-                                    .Where(revshare => revshare.STOCKOPTIONPLANID == pourOverToCreate.SourcePlanId &&
+                        if (SourceResShare != null)
+                        {
+                            if (SourceResShare.RESERVESHARES < entity.SharesTransfered)
+                            {
+                                return ResultErrorFactory.GetErrorResult(notEnoughReserveShares);
+                            }
+                            SourceResShare.RESERVESHARES -= entity.SharesTransfered;
+                        }
+                    }
+                   
+                    // Add number of shares to target plan 
+                    var TargetResShare = context.BS__EMS_PLAN_RESERVE_SHARES
+                                    .Where(revshare => revshare.STOCKOPTIONPLANID == pourOverToCreate.TargetPlanId &&
                                     revshare.RESERVEDATE == context.BS__EMS_PLAN_RESERVE_SHARES
                                         .Where(maxdate => maxdate.STOCKOPTIONPLANID == revshare.STOCKOPTIONPLANID && maxdate.RESERVEDATE <= DateTime.UtcNow)
-                                        .Max(maxdate => (DateTime?)maxdate.RESERVEDATE)) 
+                                        .Max(maxdate => (DateTime?)maxdate.RESERVEDATE)) // use nullable to prevent exceptions
                                         .FirstOrDefault();
 
-                if (SourceResShare != null && entity.SharesTransfered > 0)
-                {
-                    if(SourceResShare.RESERVESHARES < entity.SharesTransfered)
+                    if (TargetResShare != null)
                     {
-                        return ResultErrorFactory.GetErrorResult(notEnoughReserveShares);
+                        TargetResShare.RESERVESHARES += entity.SharesTransfered;
                     }
-                    SourceResShare.RESERVESHARES -= entity.SharesTransfered;
                 }
-                // Add number of shares to target plan 
-                var TargetResShare = context.BS__EMS_PLAN_RESERVE_SHARES
-                                .Where(revshare => revshare.STOCKOPTIONPLANID == pourOverToCreate.TargetPlanId &&
-                                revshare.RESERVEDATE == context.BS__EMS_PLAN_RESERVE_SHARES
-                                    .Where(maxdate => maxdate.STOCKOPTIONPLANID == revshare.STOCKOPTIONPLANID && maxdate.RESERVEDATE <= DateTime.UtcNow)
-                                    .Max(maxdate => (DateTime?)maxdate.RESERVEDATE)) // use nullable to prevent exceptions
-                                    .FirstOrDefault();
-
-                if (TargetResShare != null && entity.SharesTransfered > 0)
-                {
-                    TargetResShare.RESERVESHARES += entity.SharesTransfered;
-                }
+               
                 int recordsChanged = await context.SaveChangesAsync();
                 transaction.Commit();
                 return new SaveResult(recordsChanged, (int)entity.Id);
