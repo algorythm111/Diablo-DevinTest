@@ -3191,7 +3191,7 @@ namespace EM.Tests.RepositoryTests
                 Assert.True(schedule.VestingSegments.Any());
                 Assert.Equal(schedule.Shares, schedule.VestingSegments.Sum(a => a.Shares));
                 Assert.True(schedule.IsISONonComplicance);
-                Assert.False(schedule.LockAll);
+                Assert.True(schedule.LockAll);
             });
         }
 
