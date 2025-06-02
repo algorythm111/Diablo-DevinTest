@@ -627,7 +627,7 @@
             { field: 'exerciseExpirationDate', displayName: 'EXERCISE EXPIRATION DATE', visible: false, cellFilter: "companyDate", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' }
         ] as uiGrid.IColumnDef[];
 
-        if (me.localStorage.enableEnhancedTermination) {
+        if (me.localStorage.grantTransfersEnabled) {
             me.columnDefs.push({ 
                 cellClass: 'grid-align-number-right',
                 cellFilter: me.grantService.formatShareNumber(),
