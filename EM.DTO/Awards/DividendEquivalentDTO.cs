@@ -17,5 +17,6 @@ namespace EM.DTO.Awards
         public decimal SharesAwarded { get; set; }
         public decimal SharesCancelled { get; set; }
         public decimal? ResidualAmount { get; set; }
+        public decimal? AccumulatedResidualAmount { get; set; }
     }
 }

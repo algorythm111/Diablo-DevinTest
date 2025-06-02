@@ -8,7 +8,7 @@ namespace EM.Entities.PourOver.Configuration
         private const string DefaultTableName = "EMS_PLAN_POUR_OVER";
         private const string Id = "PLANPOUROVERID";
         private const string EffectiveDate = "EFFECTIVEDATE";
-        private const string IsPourOver = "ISPOUROVER";
+        private const string PourOverTreatment = "POUROVERTREATMENT";
         private const string ActivityTypeId = "ACTIVITYTYPEID";
         private const string SourcePlanId = "SOURCEPLANID";
         private const string TargetPlanId = "TARGETPLANID";
@@ -34,8 +34,8 @@ namespace EM.Entities.PourOver.Configuration
                 .HasColumnName(EffectiveDate)
                 .IsRequired();
 
-            Property(v => v.IsPourOver)
-                .HasColumnName(IsPourOver)
+            Property(v => v.PourOverTreatment)
+                .HasColumnName(PourOverTreatment)
                 .HasMaxLength(1)
                 .IsRequired();
 
