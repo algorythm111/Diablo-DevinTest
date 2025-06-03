@@ -72,6 +72,9 @@ namespace EM.BusinessLogic.Users
         [Trace]
         public SSOSignInResult SAMLSignIn(XmlElement samlResponseXml, string ipAddress, int ssoLogId = -1)
         {
+            //Log the saml
+            Log.Information("[SSOSession], PostSAML: {PostSAML}", samlResponseXml.OuterXml);
+            
             // deserialize xml to a response object
             SAMLResponse samlResponse;
 

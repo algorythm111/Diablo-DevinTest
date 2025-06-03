@@ -27,6 +27,15 @@
                     rule.applicableAwardTypes = rule.companyRuleGrantTypeMappings.map(y => y.awardTypeName).sort().join(', ');
                     rule.applyToFRRE = rule.applyToFRRE;
                     rule.applyToTaxationRE = rule.applyToTaxationRE;
+                    if (rule.participantAttributes && rule.participantAttributes.length > 0) {
+                        rule.participantAttributesAndValues = rule.participantAttributes.map(attr => {
+                            const name = attr.participantAttributeName || '';
+                            const values = (attr.participantAttributeValues || []).join(', ');
+                            return `${name}: ${values}`;
+                        }).join('; ');
+                    } else {
+                        rule.participantAttributesAndValues = '';
+                    }
                     if (rule.ageRangeType) rule.ageRangeType = (rule.ageRangeType == 'Y' ? ' Years' : (rule.ageRangeType == 'M' ? ' Months' : ' Days'));
                     if (rule.yearsOfServiceType) rule.yearsOfServiceType = (rule.yearsOfServiceType == 'Y' ? ' Years' : (rule.yearsOfServiceType == 'M' ? ' Months' : ' Days'));
                     if (rule.grantHoldingPeriodType) rule.grantHoldingPeriodType = (rule.grantHoldingPeriodType == 'Y' ? ' Years' : (rule.grantHoldingPeriodType == 'M' ? ' Months' : ' Days'));
@@ -71,7 +80,8 @@
                 { field: 'grantHoldingPeriodDerivation', displayName: 'GRANT HOLDING PERIOD DERIVATION', visible: true, filterCellFiltered: true, cellFilter: 'suffix:(row.entity.grantHoldingPeriodTypeDerivation || entity.grantHoldingPeriodTypeDerivation)' },
                 { field: 'grantHoldingPeriodTypeDerivation', displayName: 'GRANT HOLDING PERIOD DERIVATION UNIT', visible: false },
                 { field: 'grantDateSelectionType', displayName: 'GRANT DATE SELECTION TYPE', visible: true, filterCellFiltered: true, cellFilter: 'suffix:(row.entity.grantDate || entity.grantDate)' },
-                { field: 'grantDate', displayName: 'GRANT DATE', visible: false }
+                { field: 'grantDate', displayName: 'GRANT DATE', visible: false },
+                { field: 'participantAttributesAndValues', displayName: 'PARTICIPANT ATTRIBUTES AND VALUES', visible: true }
             ];
 
             this.utilitiesMainService.isInitialized.intialized = true;

@@ -76,6 +76,8 @@
         me.capTableAnalyticsEnabled = $localStorage["userProfileLocal"].capTableAnalyticsEnabled;
         me.isCurrentProfileReadOnly = $localStorage["userProfileLocal"].securityLevel === 1;
         me.isEnhancedTerminationEnabled = $localStorage["userProfileLocal"].enableEnhancedTermination;
+        
+        me.showVestedUnreleasedField = (): boolean => ['CPSU', 'CRSU', 'PSS', 'PSUB', 'PSUH', 'PSUM', 'RSA', 'RSP', 'RSU'].includes(me.grantService.grant.awardType);
 
         me.isCustomExpensingDateEnabled = function () {
             return $localStorage["userProfileLocal"].enableCustomExpensingDate || me.grantService.grant.useCustomExpensingDate;

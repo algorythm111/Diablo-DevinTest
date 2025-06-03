@@ -256,6 +256,9 @@ namespace EM.Entities.Awards
         
         public int MOBILITYSETTING { get; set; }
 
+        [StringLength(1)]
+        public string ISTRANSFEREDGRANT { get; set; }
+
         public virtual BS__EMS_COMPANY BS__EMS_COMPANY { get; set; }
 
         public virtual ICollection<BS__EMS_SECURITY_ISSUE> BS__EMS_SECURITY_ISSUE { get; set; }

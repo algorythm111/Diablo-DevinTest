@@ -1,7 +1,6 @@
 ﻿using Certent.EM.AppMonitoring;
 using Certent.EM.AppMonitoring.Enrichment;
 using Certent.EM.AppMonitoring.Enrichment.Interfaces;
-using Certent.EM.Correlation.Abstractions;
 using Certent.EM.DocumentManagement.Abstractions;
 using Certent.EM.DocumentManagement.Abstractions.Models;
 using Certent.EM.DocumentManagement.ESignGenie;
@@ -556,7 +555,6 @@ namespace EM.Services
             #endregion
 
             collection.AddScoped<IDocumentManagementNotificationRepository, DocumentManagementNotificationRepository>();
-            collection.AddScoped<ICorrelationService, CorrelationService>();
 
             #region Investor View
 

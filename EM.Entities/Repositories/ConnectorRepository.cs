@@ -21,6 +21,7 @@ using EM.Utilities.Extensions;
 using LinqKit;
 using Newtonsoft.Json;
 using Oracle.ManagedDataAccess.Client;
+using Oracle.ManagedDataAccess.Types;
 using System;
 using System.Collections.Generic;
 using System.Collections.Specialized;
@@ -148,11 +149,12 @@ namespace EM.Entities.Repositories
         public int GetTransferJobCount(int companyId, ConnectorType connectorType, ConnectorInterfaceType connectorInterfaceType)
         {
             int count = 0;
-            var connectorCompany = GetConnectorCompany(companyId, connectorType, connectorInterfaceType);
-            if (connectorCompany != null)
+            var companyConnectors = GetCompanyConnectors(companyId, connectorType, connectorInterfaceType);
+            if (companyConnectors.Any())
             {
+                var connectorIdsList = companyConnectors.Select(cc => cc.CONNECTORID).ToList();
                 count = context.EMS_TRANSFER_QUEUE.Count(x => x.EMS_CONNECTOR_COMPANY_FILE.COMPANYID == companyId &&
-                x.EMS_CONNECTOR_COMPANY_FILE.EMS_CONNECTOR_FILE.EMS_CONNECTOR_FILE_TYPE.EMS_CONNECTOR.CONNECTORID == connectorCompany.CONNECTORID &&
+                connectorIdsList.Contains(x.EMS_CONNECTOR_COMPANY_FILE.EMS_CONNECTOR_FILE.EMS_CONNECTOR_FILE_TYPE.EMS_CONNECTOR.CONNECTORID) &&
                 x.QUEUETIMESTAMP.HasValue);
             }
             return count;
@@ -213,11 +215,13 @@ namespace EM.Entities.Repositories
                 var p10 = new OracleParameter("in_includeFilters", includeFilters ? "Y" : "N");
                 var p11 = new OracleParameter("out_runid", OracleDbType.Int32);
                 var p12 = new OracleParameter("out_filecount", OracleDbType.Int32);
+                var p13 = new OracleParameter("out_errormessages", OracleDbType.Varchar2, 4000);
 
                 p11.Direction = ParameterDirection.Output;
                 p12.Direction = ParameterDirection.Output;
+                p13.Direction = ParameterDirection.Output;
 
-                var parameters = new object[] { p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12 };
+                var parameters = new object[] { p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13 };
 
                 context.Database.ExecuteSqlCommand(
                     "BEGIN pkg_ems_connector_interface.sp_export_now(" +
@@ -232,13 +236,18 @@ namespace EM.Entities.Repositories
                     "in_isdelta => :in_isdelta, " +
                     "in_includeFilters => :in_includeFilters, " +
                     "out_runid => :out_runid, " +
-                    "out_filecount => :out_filecount " +
+                    "out_filecount => :out_filecount, " +
+                    "out_errormessages => :out_errormessages " +
                     "); END;", parameters);
 
                 if (p12.Value != null && p12.Value.ToInt() == 0)
                 {
                     Log.Error("No files are selected for export");
                     result.AddError("No files are selected for export");
+                }
+                else if (!string.IsNullOrEmpty(((OracleString)p13.Value).IsNull ? string.Empty : p13.Value.ToString()))
+                {
+                    result.AddError(p13.Value.ToString());
                 }
                 else if (p11.Value != null)
                 {
@@ -313,7 +322,7 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        public ConnectorCompanyProfile GetConnectorCompanyProfile(int companyId, ConnectorType connectorType)
+        public ConnectorCompanyProfile GetConnectorCompanyProfile(int companyId, ConnectorType connectorType, decimal? connectorId = null)
         {
             //gets the connector for the specified company / broker pairing
             DateTime now = DateTime.Now;
@@ -321,7 +330,7 @@ namespace EM.Entities.Repositories
             var entity =
                 context.EMS_CONNECTOR_COMPANY.Where(
                         x =>
-                            x.COMPANYID == companyId && x.EMS_CONNECTOR.EMS_CONNECTOR_TYPE.CONNECTORTYPECODE == connector)
+                            x.COMPANYID == companyId && x.EMS_CONNECTOR.EMS_CONNECTOR_TYPE.CONNECTORTYPECODE == connector && (!connectorId.HasValue || x.CONNECTORID == connectorId.Value))
                     .Select(x => new
                     {
                         x.CONNECTORID,
@@ -1607,7 +1616,7 @@ namespace EM.Entities.Repositories
         [Trace]
         public ManualHoldExportOption GetOrUpdateManualHold(int companyId)
         {
-            var response = new ManualHoldExportOption();           
+            var response = new ManualHoldExportOption();
 
             try
             {
@@ -1649,7 +1658,7 @@ namespace EM.Entities.Repositories
             }
 
             return response;
-        }        
+        }
 
         [Trace]
         public int GetActiveExportFileCount(int companyId, int connectorId)
@@ -2380,14 +2389,11 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private EMS_CONNECTOR_COMPANY GetConnectorCompany(int companyId, ConnectorType connectorType, ConnectorInterfaceType connectorInterfaceType)
+        private List<EMS_CONNECTOR_COMPANY> GetCompanyConnectors(int companyId, ConnectorType connectorType, ConnectorInterfaceType connectorInterfaceType)
         {
-            var connectorCompany = new EMS_CONNECTOR_COMPANY();
-            connectorCompany = context.EMS_CONNECTOR_COMPANY
-                                      .FirstOrDefault(x => x.COMPANYID == companyId && x.EMS_CONNECTOR.EMS_CONNECTOR_INTERFACE_TYPE.CONNECTORINTERFACETYPECODE == connectorInterfaceType.ToString() &&
-                                                           x.EMS_CONNECTOR.EMS_CONNECTOR_TYPE.CONNECTORTYPECODE == connectorType.ToString());
-
-            return connectorCompany;
+            return context.EMS_CONNECTOR_COMPANY
+                                      .Where(x => x.COMPANYID == companyId && x.EMS_CONNECTOR.EMS_CONNECTOR_INTERFACE_TYPE.CONNECTORINTERFACETYPECODE == connectorInterfaceType.ToString() &&
+                                                           x.EMS_CONNECTOR.EMS_CONNECTOR_TYPE.CONNECTORTYPECODE == connectorType.ToString()).ToList();
         }
 
         [Trace]
@@ -2601,14 +2607,14 @@ namespace EM.Entities.Repositories
         }
 
         private IQueryable<EMS_TRANSFER_QUEUE> QueryTransferQueue(
-            int companyId, 
-            ConnectorType connectorType, 
+            int companyId,
+            ConnectorType connectorType,
             ConnectorInterfaceType connectorInterfaceType,
             int roleId,
             IEnumerable<string> esppPlanAdminFileDataTypes = null)
         {
             IQueryable<EMS_TRANSFER_QUEUE> transfers = new List<EMS_TRANSFER_QUEUE>().AsQueryable();
-            var connectorCompany = GetConnectorCompany(companyId, connectorType, connectorInterfaceType);
+            var companyConnectors = GetCompanyConnectors(companyId, connectorType, connectorInterfaceType);
             if (esppPlanAdminFileDataTypes is null)
             {
                 esppPlanAdminFileDataTypes = new[]
@@ -2623,12 +2629,13 @@ namespace EM.Entities.Repositories
                 };
             }
 
-            if (connectorCompany != null)
+            if (companyConnectors.Any())
             {
+                var connectorIdsList = companyConnectors.Select(cc => cc.CONNECTORID).ToList();
                 var fileDataTypes = roleId == 0 ? Array.Empty<string>() : esppPlanAdminFileDataTypes.ToArray();
 
                 transfers = context.EMS_TRANSFER_QUEUE.Where(x => x.EMS_CONNECTOR_COMPANY_FILE.COMPANYID == companyId &&
-                                    x.EMS_CONNECTOR_COMPANY_FILE.EMS_CONNECTOR_FILE.EMS_CONNECTOR_FILE_TYPE.EMS_CONNECTOR.CONNECTORID == connectorCompany.CONNECTORID &&
+                                    connectorIdsList.Contains(x.EMS_CONNECTOR_COMPANY_FILE.EMS_CONNECTOR_FILE.EMS_CONNECTOR_FILE_TYPE.EMS_CONNECTOR.CONNECTORID) &&
                                     x.QUEUETIMESTAMP.HasValue)
                             .Where(x => roleId == 0
                                         || (roleId == (int)EM.BusinessLogic.Enums.RoleEnum.Stock_Option_Admin
@@ -2858,7 +2865,7 @@ namespace EM.Entities.Repositories
                 return null;
         }
 
-        public async Task<List<ConnectorCompanyFile>> GetConnectorCompanyFiles(int companyId, int connectorId,string connectorCompanyCode, CancellationToken cancellationToken = default)
+        public async Task<List<ConnectorCompanyFile>> GetConnectorCompanyFiles(int companyId, int connectorId, string connectorCompanyCode, CancellationToken cancellationToken = default)
         {
             var connectorCompanyFiles = new List<ConnectorCompanyFile>();
             try

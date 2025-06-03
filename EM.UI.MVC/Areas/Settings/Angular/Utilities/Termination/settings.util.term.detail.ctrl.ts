@@ -39,7 +39,6 @@
         static readonly $inject = [
             "$timeout",
             "$confirm",
-            "$localStorage",
             "$state",
             "$stateParams",
             "$q",
@@ -53,7 +52,6 @@
         constructor(
             private readonly $timeout: ng.ITimeoutService,
             private readonly $confirm: IConfirmFactory,
-            private readonly $localStorage: LocalStorageService,
             private readonly $state: ng.ui.IStateService,
             private readonly $stateParams: ng.ui.IStateParamsService,
             private readonly $q: ng.IQService,
@@ -77,10 +75,6 @@
                 this.uiAlertsService.createSavedAlert();
             }
 
-            if (this.$localStorage.userProfileLocal.showPIU) {
-                this.options.awardTypes.push("PIU");
-            }
-
             const id = +this.$stateParams.id;
 
             this.utilitiesMainSvc.isInitialized.intialized = false;
@@ -95,17 +89,14 @@
                 if (x[1]) {
                     // existing term rule
                     this.termRule = x[1];
-                    this.termRule.action.useExpiryDate = this.termRule.action.optionExpirationUnit && this.termRule.action.optionExpiration ? true : false;
+                    this.termRule.action.$$useExpiryDate = !!this.termRule.action.optionExpiration;
                     this.termRule.qualifications.forEach(q => {
-                        // TODO: Storing criteria in JSON format is a temporary solution.
-                        // In the future, we will store criteria in a form of expression that can be
-                        // evaluated by PL/SQL and can be parsed/serialized by JavaScript or C#.
                         q.criterias = angular.fromJson(q.expression);
                         q.criterias.forEach(c => {
                             angular.isString(c.fromDate) && (c.fromDate = new Date(c.fromDate.slice(0, -1)));
                             angular.isString(c.toDate) && (c.toDate = new Date(c.toDate.slice(0, -1)));
                         });
-                        q.action.useExpiryDate = q.action.optionExpirationUnit && q.action.optionExpiration ? true : false;
+                        q.action.$$useExpiryDate = !!q.action.optionExpiration;
                     });
                 } else {
                     // new term rule
@@ -125,11 +116,11 @@
 
         public showGracePeriodFields = (action: ITerminationRuleAction) => {
             return ['A', 'F'].some((value: TerminationActionCode) => action?.terminationAction === value);
-        }
+        };
 
         public isAddCriteriaRowDisabled(qualification: Qualification) {
             return !this.isRowFilled(qualification.criterias[qualification.criterias.length - 1])
-        }
+        };
 
         public updateFields = (row) => {
             const clearFields = ['operator', 'valueNumber', 'valueText', 'typeRange', 'fromDate', 'toDate', 'dateFieldA', 'dateFieldB'];
@@ -173,13 +164,19 @@
 
         public validateDateRange = (row: Criteria, i: number, j: number) => {
             this.$timeout(() => {
-                if (!row.fromDate || !row.toDate) {
-                    return;
-                }
-
-                const valid = row.fromDate <= row.toDate;
+                const valid = !row.fromDate || !row.toDate || row.fromDate <= row.toDate;
                 const field = this.termRuleDetailsForm[`toDate_${i}_${j}`];
-                field.$setValidity("invalidRangeDate", valid);
+                field?.$setValidity("invalidRangeDate", valid);
+            });
+        };
+
+        public validateDateDiff = (row: Criteria, i: number, j: number) => {
+            this.$timeout(() => {
+                const valid = !row.dateFieldA || !row.dateFieldB || row.dateFieldA !== row.dateFieldB;
+                const fieldA = this.termRuleDetailsForm[`dateFieldA_${i}_${j}`];
+                const fieldB = this.termRuleDetailsForm[`dateFieldB_${i}_${j}`];
+                fieldA?.$setValidity("sameDatesNotAllowed", valid);
+                fieldB?.$setValidity("sameDatesNotAllowed", valid);
             });
         };
 
@@ -223,14 +220,7 @@
             if (!action?.gracePeriodUnit) {
                 delete action.gracePeriod;
             }
-        }
-
-        public onExpiryDateChange = (action: ITerminationRuleAction) => {
-            if (!action?.useExpiryDate) {
-                action.optionExpirationUnit = null;
-                action.optionExpiration = null;
-            }
-        }
+        };
 
         private isRowFilled = (row) => {
             if (!row.criteria) {
@@ -279,9 +269,7 @@
             }
 
             this.termRule.qualifications.forEach((q, i) => {
-                // TODO storing criterias in JSON format is a temporary solution
                 q.expression = angular.toJson(q.criterias);
-
                 this.cleanAction(q.action);
             });
 
@@ -357,7 +345,9 @@
             if (!action) return;
 
             // Clear out the proration settings if the termination action is not '7' (Prorate)
-            if (action.terminationAction !== '7') delete action.prorationSettings;
+            if (action.terminationAction !== '7') {
+                delete action.prorationSettings;
+            }
 
             // Remove the GracePeriod for unsupported actions
             if (!this.showGracePeriodFields(action)) {
@@ -368,13 +358,20 @@
             if (action.gracePeriod == null /* null or undefined */) {
                 delete action.gracePeriodUnit;
             }
-        }
+
+            // Remove optionExpiration if user deselected the useExpiryDate checkbox
+            if (!action.$$useExpiryDate) {
+                delete action.optionExpiration;
+                delete action.optionExpirationUnit;
+            }
+        };
     }
 
     angular.module("settings.util").controller("settingsUtilTermDetailController", SettingsUtilTermDetailController)
         .run(['defaultErrorMessageResolver', defaultErrorMessageResolver => {
             defaultErrorMessageResolver.getErrorMessages().then(errorMessages => {
                 errorMessages['prorationSettings'] = 'Proration settings required. Click the Proration Settings button to configure.';
+                errorMessages['sameDatesNotAllowed'] = 'The selected dates can\'t be the same.';
             });
         }]);
 

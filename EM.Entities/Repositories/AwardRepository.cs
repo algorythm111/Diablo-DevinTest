@@ -1,4 +1,12 @@
-﻿using Datadog.Trace.Annotations;
+﻿using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Data.Entity;
+using System.Linq;
+using System.Linq.Expressions;
+using System.Text;
+using System.Threading.Tasks;
+using Datadog.Trace.Annotations;
 using EM.BusinessLogic.Awards;
 using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Awards.Helpers;
@@ -31,14 +39,6 @@ using EM.Entities.Securities;
 using EM.Utilities.Extensions;
 using LinqKit;
 using Oracle.ManagedDataAccess.Client;
-using System;
-using System.Collections.Generic;
-using System.Data;
-using System.Data.Entity;
-using System.Linq;
-using System.Linq.Expressions;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace EM.Entities.Repositories
 {
@@ -3023,7 +3023,9 @@ namespace EM.Entities.Repositories
                         SharesAwarded = x.NRSHARES,
                         SharesCancelled = OracleFunctions.F_WRAP_DEU_CANCELLED(x.DIVEQUIVALENTSID, null),
                         Unvested = x.UNVESTEDUNITS,
-                        ResidualAmount = x.RESIDUALAMOUNT
+                        ResidualAmount = x.RESIDUALAMOUNT,
+                        PreviousResidualAmount = x.PREVIOUSRESIDUALAMOUNT,
+                        ResidualShare = x.RESIDUALSHARE
                     });
 
             var translator = new AwardEnumTranslator();
@@ -3047,7 +3049,10 @@ namespace EM.Entities.Repositories
                 divequiv.SharesAwarded = entity.SharesAwarded ?? 0;
                 divequiv.SharesCancelled = entity.SharesCancelled;
                 if (enableDividendProcessingNextgen && enableResidualCarryForward)
+                {
                     divequiv.ResidualAmount = entity.ResidualAmount;
+                    divequiv.AccumulatedResidualAmount = entity.ResidualShare > 0 ? entity.ResidualAmount : (entity.ResidualAmount + entity.PreviousResidualAmount);
+                }
                 divequiv.UnvestedAwardSharesOnRecordDate = entity.Unvested ?? 0;
                 divequiv.PaymentRate = divequiv.PayoutType == DividendEquivalentType.Cash || divequiv.PayoutType == DividendEquivalentType.CashAccrued
                     ? entity.CashPayRate.ToDecimal()
@@ -4305,6 +4310,10 @@ namespace EM.Entities.Repositories
                 var searchItem = filters["vestingTemplateName"].FirstOrDefault().ToLower();
                 predicate = predicate.And(x => context.BS__EMS_VESTING_TEMPLATES.Where(y => y.VESTINGTEMPLATEID == x.VESTINGTEMPLATEID).Select(y => y.VESTINGTEMPLATENAME.ToLower()).Any(y => y.Contains(searchItem)));
             }
+            if (filters.ContainsKey("vestedUnreleased") && filters["vestedUnreleased"].Count > 0)
+            {
+                predicate = PredicateBuilder.False<BS__EMS_OPTION_GRANT>();
+            }
 
             return predicate;
         }
@@ -4804,6 +4813,17 @@ namespace EM.Entities.Repositories
                 var searchItem = filters["vestingTemplateName"].FirstOrDefault().ToLower();
                 predicate = predicate.And(x => context.BS__EMS_VESTING_TEMPLATES.Where(y => y.VESTINGTEMPLATEID == x.VESTINGTEMPLATEID).Select(y => y.VESTINGTEMPLATENAME.ToLower()).Any(y => y.Contains(searchItem)));
             }
+            if (filters.ContainsKey("vestedUnreleased"))
+            {
+                var searchString = filters["vestedUnreleased"].FirstOrDefault();
+                if (decimal.TryParse(searchString, out decimal searchValue))
+                {
+                    predicate = predicate.And(x => new[] { "A", "U" }.Contains(x.RESTRICTEDSTOCKTYPECODE) &&
+                        searchValue == OracleFunctions.F_EMS_RS_SHARES_VESTED(x.RSAWARDID, asOfDate) -
+                            OracleFunctions.F_EMS_RS_DIV_EQ_TOTAL_VESTED(x.RSAWARDID, asOfDate)
+                    );
+                }
+            }
 
             return predicate;
         }
@@ -4889,9 +4909,9 @@ namespace EM.Entities.Repositories
             if (sortCol == "suffix") sortExpression = x => new { x.Suffix };
             if (sortCol == "vestingTemplateName") sortExpression = x => new { x.VestingTemplateName };
             if (sortCol == "exerciseExpirationDate") sortExpression = x => new { x.ExerciseExpirationDate };
+            if (sortCol == "vestedUnreleased") sortExpression = x => new { x.VestedUnreleased };
 
             return sortExpression;
-
         }
 
         [Trace]
@@ -5087,12 +5107,34 @@ namespace EM.Entities.Repositories
                 BS__EMS_OPTION_GRANT entity;
                 if (createNew)
                 {
-                    var key =
-                        context.Database.SqlQuery<long>("SELECT SEQ_BS__EMS_OPTION_GRANT.NEXTVAL FROM DUAL")
+                    var key = context.Database.SqlQuery<long>("SELECT SEQ_BS__EMS_OPTION_GRANT.NEXTVAL FROM DUAL")
                             .First()
                             .ToInt();
+
+                    // Query used to determine if the equity holder associated with this grant has mobility
+                    // taxation enabled or not and what tax group they have set as their default (if any)
+                    var query = context.EMS_EQUITYHOLDERS
+                        .AsNoTracking()
+                        .Where(e => e.EQUITYHOLDERID == model.EquityHolder.Id)
+                        .Select(e => new
+                        {
+                            EquityHolderMobilityTaxEnabled = e.EMS_EQUITYHOLDER_DATA
+                                .Where(ed => ed.ASOFDATE <= DateTime.Now)
+                                .OrderByDescending(ed => ed.ASOFDATE)
+                                .Select(ed => ed.FLAGTAXMOBILITYGROUP)
+                                .FirstOrDefault(),
+                            EquityHolderTaxGroupLookupId = e.TAXGROUPLOOKUPID == 0 ? null : e.TAXGROUPLOOKUPID 
+                        })
+                        .Single();
+
                     entity = new BS__EMS_OPTION_GRANT();
+
                     entity.GRANTID = key;
+                    // Mobility settings - default to equityholder's settings
+                    entity.MOBILITYENABLED = query.EquityHolderMobilityTaxEnabled;
+                    entity.MOBILITYSETTING = 1;
+                    entity.TAXGROUPLOOKUPID = query.EquityHolderTaxGroupLookupId;
+
                     entity.PERFTREATMENTTYPEID = 0;
                     entity.SYSENTRYDATE = DateTime.Now;
                     entity.TREATASPERFAWARD = "N";
@@ -5124,6 +5166,16 @@ namespace EM.Entities.Repositories
                         result.Errors.Add("Grant Number already exists.");
                         return result;
                     }
+
+                    // Mobility settings
+                    entity.MOBILITYENABLED = model.MobilityEnabled ? "Y" : "N";
+                    entity.MOBILITYSETTING = model.MobilitySetting;
+                    // Map TaxGroup to TAXGROUPLOOKUPID
+                    entity.TAXGROUPLOOKUPID = context.BS__LOOKUP_VALUES
+                         .Where(x => x.VALUE == model.TaxGroup && x.COMPANYID == companyId && x.LOOKUPCATEGORYID == (int)LookupCategory.TaxGroup)
+                         .Select(x => (int?)x.LOOKUPID)
+                         .FirstOrDefault();
+                    MapAndPersistMobilityTaxItems(entity, model.MobilityTaxItems);
                 }
 
                 var awardTranslator = new AwardEnumTranslator();
@@ -5131,7 +5183,7 @@ namespace EM.Entities.Repositories
                 var accountingTranslator = new AccountingEnumTranslator();
                 var stockOptionPlanIdChanged = entity.STOCKOPTIONPLANID != model.PlanId;
                 var awardDateChanged = entity.GRANTDATE != model.GrantDate.Date;
-                
+
                 entity.STOCKOPTIONPLANID = model.PlanId;
                 entity.OPTIONTYPECODE = awardTranslator.TranslateAwardType(model.AwardType, "BS__EMS_OPTION_GRANT");
                 entity.COMPANYID = companyId;
@@ -5177,8 +5229,6 @@ namespace EM.Entities.Repositories
                         }
                     }
                 }
-
-
 
                 entity.GRANTPRICE = model.GrantPrice;
 
@@ -5243,12 +5293,7 @@ namespace EM.Entities.Repositories
                 entity.DONOTEXPENSE = model.DoNotExpense ? "Y" : "N";
                 entity.STRAIGHTLINEMETHOD = model.StraightLineExpensingMethod;
                 entity.POSTADOPTEXPALLOC = model.ExpenseAllocation;
-
-                // Map TaxGroup to TAXGROUPLOOKUPID
-                entity.TAXGROUPLOOKUPID = context.BS__LOOKUP_VALUES
-                         .Where(x => x.VALUE == model.TaxGroup && x.COMPANYID == companyId && x.LOOKUPCATEGORYID == (int)LookupCategory.TaxGroup)
-                         .Select(x => (int?)x.LOOKUPID)
-                         .FirstOrDefault();
+                entity.ISTRANSFEREDGRANT = model.TransferData != null ? "Y" : "N";
 
                 // ISO specific
                 string taxNQSOFlag = "N";
@@ -5275,11 +5320,6 @@ namespace EM.Entities.Repositories
                 result.RecordsChanged += context.SaveChanges();
                 result.CreatedIds.Add(entity.GRANTID.ToInt());
                 model.Id = result.CreatedIds.First();
-
-                // Mobility
-                entity.MOBILITYENABLED = model.MobilityEnabled ? "Y" : "N";
-                entity.MOBILITYSETTING = model.MobilitySetting;
-                MapAndPersistMobilityTaxItems(entity, model.MobilityTaxItems);
 
                 // update termination configs
                 var termConfigs = FilterTerminationConfigs(companyId, model.PlanProvisionOverride.TerminationOverrides);
@@ -5632,11 +5672,29 @@ namespace EM.Entities.Repositories
                 EMS_RS_AWARD entity;
                 if (createNew)
                 {
-                    var key =
-                        context.Database.SqlQuery<long>("SELECT SEQ_EMS_RS_AWARD.NEXTVAL FROM DUAL").First().ToInt();
-                    var planOverride =
-                        context.BS__EMS_STOCK_OPTION_PLANS.FirstOrDefault(
-                            x => (int)x.STOCKOPTIONPLANID == model.PlanId);
+                    var key = context.Database.SqlQuery<long>("SELECT SEQ_EMS_RS_AWARD.NEXTVAL FROM DUAL").First().ToInt();
+
+                    // Query used to determine if the equity holder associated with this grant has mobility
+                    // taxation enabled or not and what tax group they have set as their default (if any).
+                    // Also used to combine other queries into a single query
+                    var query = context.EMS_EQUITYHOLDERS
+                        .AsNoTracking()
+                        .Where(e => e.EQUITYHOLDERID == model.EquityHolder.Id)
+                        .Select(e => new
+                        {
+                            EquityHolderMobilityTaxEnabled = e.EMS_EQUITYHOLDER_DATA
+                                .Where(ed => ed.ASOFDATE <= DateTime.Now)
+                                .OrderByDescending(ed => ed.ASOFDATE)
+                                .Select(ed => ed.FLAGTAXMOBILITYGROUP)
+                                .FirstOrDefault(),
+                            EquityHolderTaxGroupLookupId = e.TAXGROUPLOOKUPID == 0  ? null : e.TAXGROUPLOOKUPID,
+                            HasRulesMappedToSelectedPlan = context.BS__EMS_PLAN_COMPANY_RULE
+                                .Any(a => a.STOCKOPTIONPLANID == model.PlanId),
+                            PlanOverride = context.BS__EMS_STOCK_OPTION_PLANS
+                                .FirstOrDefault(x => (int)x.STOCKOPTIONPLANID == model.PlanId)
+                        })
+                        .Single();
+
                     entity = new EMS_RS_AWARD();
                     entity.RSAWARDID = key;
                     entity.PERFTREATMENTTYPEID = 0;
@@ -5647,16 +5705,20 @@ namespace EM.Entities.Repositories
                     entity.ORIGINALRSTYPECODE = awardCode;
                     entity.CURRENTTAXELECTION = "C"; // default to cash. can be changed in participant portal.
                     entity.PAYTAXESWITHPROCEEDS = "N"; // default. updated elsewhere
-                    entity.PARTICIPATEINEARNINGS = planOverride != null ? planOverride.PARTICIPATEINEARNINGS : "N";
+                    entity.PARTICIPATEINEARNINGS = query.PlanOverride != null ? query.PlanOverride.PARTICIPATEINEARNINGS : "N";
                     entity.PIUVESTINGTYPE = "U"; //default in DB. updated elsewhere in the function
                     entity.PIUREQ100PCTVESTING = piuReq100PctVesting; //default in DB. updated elsewhere in the function
+
+                    // Mobility settings defaulted to associated equityholder's settings
+                    entity.MOBILITYENABLED = query.EquityHolderMobilityTaxEnabled;
+                    entity.MOBILITYSETTING = 1;
+                    entity.TAXGROUPLOOKUPID = query.EquityHolderTaxGroupLookupId;                  
+                    
                     context.EMS_RS_AWARDS.Add(entity);
-                    hasRulesMappedToSelectedPlan = context.BS__EMS_PLAN_COMPANY_RULE
-                            .Any(a => a.STOCKOPTIONPLANID == model.PlanId);
+                    hasRulesMappedToSelectedPlan = query.HasRulesMappedToSelectedPlan;
                 }
                 else
                 {
-
                     bool isDuplicateAwardNumber = context.EMS_RS_AWARDS
                         .Include(company => company.BS__EMS_COMPANY.COMPLEVELGRANTNUMGENFLAG)
                         .Any(rsa => rsa.COMPANYID == companyId
@@ -5684,6 +5746,17 @@ namespace EM.Entities.Repositories
                         return result;
                     }
                     entity.PARTICIPATEINEARNINGS = model.PlanProvisionOverride.ParticipateInEarnings ? "Y" : "N";
+
+                    // Mobility settings for existing entities
+                    entity.MOBILITYENABLED = model.MobilityEnabled ? "Y" : "N";
+                    entity.MOBILITYSETTING = model.MobilitySetting;
+                    // Map TaxGroup to TAXGROUPLOOKUPID
+                    entity.TAXGROUPLOOKUPID = context.BS__LOOKUP_VALUES
+                        .AsNoTracking()
+                        .Where(x => x.VALUE == model.TaxGroup && x.COMPANYID == companyId && x.LOOKUPCATEGORYID == (int)LookupCategory.TaxGroup)
+                        .Select(x => (int?)x.LOOKUPID)
+                        .FirstOrDefault();
+                    MapAndPersistMobilityTaxItems(entity, model.MobilityTaxItems);
                 }
 
                 var taxationRetirementEligibleChanged = entity.TAXATIONRETIREMENTELIGIBLE != (model.TaxationRetirementEligible ? "Y" : "N");
@@ -5795,20 +5868,10 @@ namespace EM.Entities.Repositories
                 entity.TAXATIONREDATE = model.TaxationRetirementEligible ? model.TaxationREDate?.Date : null;
                 entity.TAXATIONRULEUID = model.TaxationREDate?.Date != null && model.TaxationRuleUid != 0 ? model.TaxationRuleUid : null;
 
-                // Map TaxGroup to TAXGROUPLOOKUPID
-                entity.TAXGROUPLOOKUPID = context.BS__LOOKUP_VALUES
-                         .Where(x => x.VALUE == model.TaxGroup && x.COMPANYID == companyId && x.LOOKUPCATEGORYID == (int)LookupCategory.TaxGroup)
-                         .Select(x => (int?)x.LOOKUPID)
-                         .FirstOrDefault();
-
-                // Mobility
-                entity.MOBILITYENABLED = model.MobilityEnabled ? "Y" : "N";
-                entity.MOBILITYSETTING = model.MobilitySetting;
-                MapAndPersistMobilityTaxItems(entity, model.MobilityTaxItems);
-
                 entity.FORFEITUREMETHOD = accountingTranslator.TranslateForfeitureMethod(model.ForfeitureMethod) == "Y" ? "" : accountingTranslator.TranslateForfeitureMethod(model.ForfeitureMethod);
                 entity.STRAIGHTLINEMETHOD = model.StraightLineExpensingMethod;
                 entity.POSTADOPTEXPALLOC = model.ExpenseAllocation;
+                entity.ISTRANSFEREDGRANT = model.TransferData != null ? "Y" : "N";
 
                 // performance specific
                 if (model is IPerformanceRestrictedAward performanceModel && model.AwardType.IsPerformance(true))
@@ -6663,8 +6726,8 @@ namespace EM.Entities.Repositories
 
                 award.TaxGroup = entity.TaxGroup?.VALUE;
 
-                award.Prefix = entity.GRANTNBRPREFIXLOCATION.Equals("P") ? entity.GRANTNBRPREFIX ?? string.Empty : entity.StockProvisionPrefix ?? string.Empty;
-                award.Suffix = entity.GRANTNBRSUFFIXLOCATION.Equals("P") ? entity.GRANTNBRSUFFIX ?? string.Empty : entity.StockProvisionSuffix ?? string.Empty;
+                award.Prefix = entity.GRANTNBRPREFIXLOCATION?.Equals("P") == true ? entity.GRANTNBRPREFIX ?? string.Empty : entity.StockProvisionPrefix ?? string.Empty;
+                award.Suffix = entity.GRANTNBRSUFFIXLOCATION?.Equals("P") == true ? entity.GRANTNBRSUFFIX ?? string.Empty : entity.StockProvisionSuffix ?? string.Empty;
 
                 // specific types
                 if (award.AwardType == AwardType.ISO)
@@ -6680,7 +6743,7 @@ namespace EM.Entities.Repositories
 
                 award.ReturnExerciseToBroker = entity.ReturnExerciseToBroker == "Y";
                 award.SharesGranted = (entity.SharesGranted.Value == award.TransferIn) ? 0 : entity.SharesGranted.Value;
-                
+
                 // Mobility
                 award.MobilityEnabled = entity.MobilityEnabled.Equals("Y", StringComparison.OrdinalIgnoreCase);
                 award.MobilitySetting = entity.MobilitySetting;
@@ -6688,7 +6751,7 @@ namespace EM.Entities.Repositories
 
                 // performance specific items
                 var option = award as IPerformanceStockOption;
-                if (option != null) 
+                if (option != null)
                 {
                     option.MinimumPerformanceFactor = entity.MinPerfFactor ?? 0;
                     option.MaximumPerformanceFactor = entity.MaxPerfFactor ?? 0;
@@ -6933,7 +6996,7 @@ namespace EM.Entities.Repositories
 
                         stockOption.VestingSchedules = GetVestingSchedule(stockOption.VestingScheduleId,
                             VestGrantType.PerformanceStockOptions, awardId.Value, stockOption.AwardType,
-                            stockOption.PerformanceScheduleId);
+                            stockOption.PerformanceScheduleId, companyId);
 
                         var schedule = stockOption.VestingSchedules.FirstOrDefault(a => a.VestingStart == stockOption.VestingSchedules.Max(b => b.VestingStart));
                         if (schedule != null)
@@ -6948,7 +7011,7 @@ namespace EM.Entities.Repositories
                     else
                     {
                         award.VestingSchedules = GetVestingSchedule(award.VestingScheduleId, VestGrantType.StockOptions,
-                            awardId.Value, award.AwardType, null);
+                            awardId.Value, award.AwardType, null, companyId);
                     }
                 }
 
@@ -7771,7 +7834,7 @@ namespace EM.Entities.Repositories
                 award.ReleaseAtTermination = entity.ReleaseAtTerm == "Y";
                 award.ReleaseDateAfterDeferral = entity.ReleaseDate?.Date;
                 award.ReleaseDate = entity.ReleaseDate?.Date;
-                award.AwardExpirationDate = entity.AwardExpirationDate;                
+                award.AwardExpirationDate = entity.AwardExpirationDate;
                 award.ExpenseStartType = planTranslator.TranslateExpenseStartType(entity.ExpenseStartDateFlag);
                 award.AwardComment = entity.Comment ?? "";
                 award.AwardNumber = entity.AwardNumber;
@@ -8191,7 +8254,7 @@ namespace EM.Entities.Repositories
                         performanceRestrictedAward.VestingSchedules =
                             GetVestingSchedule(performanceRestrictedAward.VestingScheduleId,
                                 VestGrantType.PerformanceRestrictedAwards, awardId.Value,
-                                performanceRestrictedAward.AwardType, null);
+                                performanceRestrictedAward.AwardType, null, companyId);
 
                         var schedule = performanceRestrictedAward.VestingSchedules.FirstOrDefault(a => a.VestingStart == performanceRestrictedAward.VestingSchedules.Max(b => b.VestingStart));
                         if (schedule != null)
@@ -8238,7 +8301,7 @@ namespace EM.Entities.Repositories
                     else
                     {
                         award.VestingSchedules = GetVestingSchedule(award.VestingScheduleId,
-                            VestGrantType.RestrictedAwards, awardId.Value, award.AwardType, null);
+                            VestGrantType.RestrictedAwards, awardId.Value, award.AwardType, null, companyId);
                     }
                 }
 
@@ -8430,6 +8493,8 @@ namespace EM.Entities.Repositories
                 award.HasLongSharesLots = longSharesEnabled && entity.HasLongSharesLots;
                 award.StockExchangeCurrency = multicurrencyEnabled ? entity.StockExchangeCurrency : null;
                 award.DoNotExpense = entity.DoNotExpense;
+                award.VestedUnreleased = entity.VestedUnreleased;
+
                 var stockOption = award as IStockOption;
                 var restrictedAward = award as IRestrictedAward;
                 var perfOption = award as IPerformanceStockOption;
@@ -8445,7 +8510,7 @@ namespace EM.Entities.Repositories
                             Currency = entity.GrantPriceInputCurrency,
                             Value = entity.GrantPriceInput.Value
                         };
-                    }                  
+                    }
                     stockOption.TransferIn = entity.TransferIn.ToDecimal() == 0 ? (decimal?)null : entity.TransferIn.ToDecimal();
                     stockOption.TransferOut = entity.TransferOut.ToDecimal() == 0 ? (decimal?)null : entity.TransferOut.ToDecimal();
                     stockOption.ExercisedShares = entity.ExercisedShares.ToDecimal();
@@ -8482,7 +8547,7 @@ namespace EM.Entities.Repositories
                 }
                 if (restrictedAward != null)
                 {
-                    restrictedAward.MarketPriceAtAward = entity.MarketPriceAtAward.ToDecimal();            
+                    restrictedAward.MarketPriceAtAward = entity.MarketPriceAtAward.ToDecimal();
                     restrictedAward.TransferIn = entity.TransferIn.ToDecimal() == 0 ? (decimal?)null : entity.TransferIn.ToDecimal();
                     restrictedAward.TransferOut = entity.TransferOut.ToDecimal() == 0 ? (decimal?)null : entity.TransferOut.ToDecimal();
                     restrictedAward.SharesReleased = entity.SharesReleased.ToDecimal();
@@ -8721,7 +8786,8 @@ namespace EM.Entities.Repositories
                         TransactionId = y.TRANSACTIONID,
                         CancellationTranNumber = y.CANCELLATIONTRANNUMBER,
                         ParentOptionId = y.PARENTOPTIONID
-                    }).FirstOrDefault()
+                    }).FirstOrDefault(),
+                    VestedUnreleased = null
                 });
             return entities;
         }
@@ -8847,7 +8913,9 @@ namespace EM.Entities.Repositories
                     TransactionId = y.TRANSACTIONID,
                     CancellationTranNumber = y.CANCELLATIONTRANNUMBER,
                     ParentAwardId = y.PARENTAWARDID
-                }).FirstOrDefault()
+                }).FirstOrDefault(),
+                VestedUnreleased = OracleFunctions.F_EMS_RS_SHARES_VESTED(x.RSAWARDID, asOfDate) - 
+                    OracleFunctions.F_EMS_RS_DIV_EQ_TOTAL_VESTED(x.RSAWARDID, asOfDate)
             });
             return entities;
         }
@@ -9917,7 +9985,7 @@ namespace EM.Entities.Repositories
         /// <returns></returns>
         [Trace]
         private List<VestingSchedule> GetVestingSchedule(int vestingScheduleId, VestGrantType vestGrantType, int awardId,
-            AwardType awardType, int? performanceScheduleId)
+            AwardType awardType, int? performanceScheduleId, int companyId)
         {
 
             var vestingSchedules = new List<VestingSchedule>();
@@ -9931,6 +9999,7 @@ namespace EM.Entities.Repositories
 
 
             var isoNonCompliance = false;
+            var isEnhancedIsoAdjustmentEnabled = false;
             if (vestGrantType == VestGrantType.StockOptions)
             {
                 var grants =
@@ -9940,6 +10009,11 @@ namespace EM.Entities.Repositories
                             (a.OPTIONTYPECODE.Equals("N") || a.OPTIONTYPECODE.Equals("I")) && a.ISO422ID != null &&
                             a.ISO422ID > 0);
                 isoNonCompliance = grants.Any();
+            }
+
+            if (isoNonCompliance)
+            {
+                isEnhancedIsoAdjustmentEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.EnhancedIsoAdjustment, companyId).Enabled;
             }
 
 
@@ -10012,6 +10086,7 @@ namespace EM.Entities.Repositories
                     IsOriginal = scheduleItem.ASOFDATE == minAsOfdate,
                     IsGAAPModified = scheduleItem.ASOFDATE != minAsOfdate && scheduleItem.STATUS.Equals("A"),
                     IsISONonComplicance = isoNonCompliance,
+                    IsEnhancedIsoAdjustmentEnabled = isEnhancedIsoAdjustmentEnabled,
                     IsAwardLocked = isAwardLocked,
                     IsPerformanceStockOptionsLocked = isPerformanceStockOptionsLocked,
                     GrantType = vestGrantType,
