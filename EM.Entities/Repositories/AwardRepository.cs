@@ -7080,7 +7080,13 @@ namespace EM.Entities.Repositories
                 RsAwardId = e.RSAWARDID?.ToInt(),
                 TaxGroupLookupId = e.TAXGROUPLOOKUPID.ToInt(),
                 TaxGroupName = e.TaxGroupLookup.VALUE,
-                ToDate = e.TODATE
+                ToDate = e.TODATE,
+                SegmentNumber = e.SEGMENTNUMBER,
+                VestDate = e.VESTDATES,
+                Numerator= e.NUMERATOR,
+                Denominator = e.DENOMINATOR,
+                MobilitySettingType = e.MOBILITYSETTINGTYPE
+
             })
                 .ToList();
         }
@@ -7105,6 +7111,11 @@ namespace EM.Entities.Repositories
             entity.RSAWARDID = item.RsAwardId;
             entity.TAXGROUPLOOKUPID = item.TaxGroupLookupId;
             entity.TODATE = item.ToDate;
+            entity.SEGMENTNUMBER = item.SegmentNumber;
+            entity.VESTDATES = item.VestDate;
+            entity.NUMERATOR = item.Numerator;
+            entity.DENOMINATOR = item.Denominator;
+            entity.MOBILITYSETTINGTYPE = item.MobilitySettingType;
 
             return entity;
         }

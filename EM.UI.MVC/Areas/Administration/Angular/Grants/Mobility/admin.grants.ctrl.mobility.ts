@@ -96,31 +96,57 @@
             var startDate = fromDate > grantDate && fromDate < vestingLastDate ? this.newTaxItemForm.fromDate.$modelValue : this.grantService.grant.grantDate;
             var endDate = toDate > vestingLastDate ? vestingLastDate : this.newTaxItemForm.toDate.$modelValue;
 
+            const segments = this.grantService.schedule.vestingSchedules
+                .flatMap(schedule => schedule.vestingSegments)
+                .sort((a, b) => new Date(a.vestDate).getTime() - new Date(b.vestDate).getTime());
 
-            var numarator = this.getDaysBetweenDates(startDate, endDate);
-            var denominator  = this.getVestingSegmentForDate(new Date(this.newTaxItem.toDate), this.grantService.grant.mobilitySetting); 
+            for (let i = 0; i < segments.length; i++) {
+                const currentVestDate = new Date(segments[i].vestDate);
+                const prevVestDate = i === 0 ? grantDate : new Date(segments[i - 1].vestDate);
 
-            var calculatedMobility = this.calculateMobilityPercentage(numarator, denominator);
+                const segmentStart =  prevVestDate;
+                const segmentEnd = currentVestDate;
 
-            const newTaxItem: MobilityTaxItem = {
-                calculatedMobility: calculatedMobility,
-                fromDate: this.newTaxItemForm.fromDate.$modelValue,
-                grantId: this.grantService.isAward ? null : this.grantService.grant.id,
-                manualMobility: this.newTaxItemForm.manualMobilityPercentage.$modelValue,
-                rsAwardId: this.grantService.isAward ? this.grantService.grant.id : null,
-                taxGroupLookupId: this.newTaxItemForm.taxGroup.$modelValue.id,
-                taxGroupName: this.newTaxItemForm.taxGroup.$modelValue.value,
-                toDate: this.newTaxItemForm.toDate.$modelValue
-            };
+                // Denominator: Total days in the vesting period
+                const denominator = this.getDaysBetweenDates(this.grantService.grant.mobilitySetting == 1 ? prevVestDate : grantDate, segmentEnd);
 
-            this.newTaxItem.fromDate = null;
-            this.newTaxItem.manualMobilityPercentage = null;
-            this.newTaxItem.taxGroup = null;
-            this.newTaxItem.toDate = null;
+                // Numerator: Overlapping days with (startDate, endDate)
+                const overlapStart = startDate > segmentStart ? startDate : segmentStart;
+                const overlapEnd = endDate < segmentEnd ? endDate : segmentEnd;
 
-            this.gridData.push(newTaxItem);
+                const numerator = overlapEnd >= overlapStart ? this.getDaysBetweenDates(overlapStart, overlapEnd) : 0;
+                const calculatedMobility = this.calculateMobilityPercentage(numerator, denominator);
+                 
+                if (calculatedMobility > 0) {
+
+                    const newTaxItem: MobilityTaxItem = {
+                        segmentNumber: segments[i].segmentNumber,
+                        calculatedMobility: calculatedMobility,
+                        fromDate: this.newTaxItemForm.fromDate.$modelValue,
+                        grantId: this.grantService.isAward ? null : this.grantService.grant.id,
+                        manualMobility: this.newTaxItemForm.manualMobilityPercentage.$modelValue,
+                        rsAwardId: this.grantService.isAward ? this.grantService.grant.id : null,
+                        taxGroupLookupId: this.newTaxItemForm.taxGroup.$modelValue.id,
+                        taxGroupName: this.newTaxItemForm.taxGroup.$modelValue.value,
+                        toDate: this.newTaxItemForm.toDate.$modelValue,
+                        vestDate: ` ${segmentStart.toISOString().split('T')[0]} to ${segmentEnd.toISOString().split('T')[0]}`,
+                        numerator: numerator,
+                        denominator: denominator,
+                        mobilitySettingType : this.grantService.grant.mobilitySetting
+                    };
+
+                    this.newTaxItem.fromDate = null;
+                    this.newTaxItem.manualMobilityPercentage = null;
+                    this.newTaxItem.taxGroup = null;
+                    this.newTaxItem.toDate = null;
+
+                    this.gridData.push(newTaxItem);
+                }
+            }
             this.newTaxItemForm.$setPristine();
         }
+
+      
 
         public onDeleteSelectedItemsClick(): void {
             this.gridOptions.data = this.gridData.filter(taxItem => this.selectedTaxItems
@@ -129,44 +155,74 @@
             this.grantService.grant.mobilityTaxItems = [...this.gridOptions.data];
         }
 
-        private getVestingSegmentForDate(givenDate: Date, mobilitySetting : number): any | undefined {
-        
-        const vestingSegments = this.grantService.schedule.vestingSchedules
-            .flatMap(schedule => schedule.vestingSegments)
-            .sort((a, b) => new Date(a.vestDate).getTime() - new Date(b.vestDate).getTime());
+        private getVestingSegmentForDate(givenDate: Date, mobilitySetting: number): any | undefined {
 
-            for (let i = 0; i < vestingSegments.length - 1; i++) {
-                const start = new Date(vestingSegments[i].vestDate);
-                const end = new Date(vestingSegments[i + 1].vestDate);
+            const vestingSegments = this.grantService.schedule.vestingSchedules
+                .flatMap(schedule => schedule.vestingSegments)
+                .sort((a, b) => new Date(a.vestDate).getTime() - new Date(b.vestDate).getTime());
 
-                if (givenDate >= start && givenDate < end) {
-                    const fromDate = mobilitySetting === 1
-                        ? start
-                        : mobilitySetting === 2
-                            ? new Date(this.grantService.grant.grantDate)
-                            : null;
+            const last = new Date(vestingSegments[vestingSegments.length - 1].vestDate);
+            if (vestingSegments.length == 1) {
+                return this.getDaysBetweenDates(givenDate, last);
+            }
+            else {
+                for (let i = 0; i < vestingSegments.length - 1; i++) {
+                    const start = new Date(vestingSegments[i].vestDate);
+                    const end = new Date(vestingSegments[i + 1].vestDate);
 
-                    return fromDate ? this.getDaysBetweenDates(fromDate, end) : null;
+                    if (givenDate >= start && givenDate < end) {
+                        const fromDate = mobilitySetting === 1
+                            ? start
+                            : mobilitySetting === 2
+                                ? new Date(this.grantService.grant.grantDate)
+                                : null;
+
+                        return fromDate ? this.getDaysBetweenDates(fromDate, end) : null;
+                    }
+                }
+
+                // Optionally handle if the givenDate is on or after the last segment's vestDate
+
+                const first = (vestingSegments.length == 1) ? last : mobilitySetting == 2 ? new Date(this.grantService.grant.grantDate) : new Date(vestingSegments[vestingSegments.length - 2].vestDate);
+
+                if (givenDate >= last) {
+                    return this.getDaysBetweenDates(first, last);
                 }
             }
 
-        // Optionally handle if the givenDate is on or after the last segment's vestDate
-            const first = mobilitySetting == 2 ? new Date(this.grantService.grant.grantDate) : new Date(vestingSegments[vestingSegments.length - 2].vestDate);
-            const last = new Date(vestingSegments[vestingSegments.length - 1].vestDate);
-        if (givenDate >= last) {
-            return this.getDaysBetweenDates(first, last);
+            return undefined;
         }
 
-        return undefined;
-    }
 
         private getDaysBetweenDates(startDate: Date, endDate: Date): number {
+
             const oneDayMs = 1000 * 60 * 60 * 24;
-            const start = new Date(startDate).setHours(0, 0, 0, 0); // normalize time
+            const start = new Date(startDate).setHours(0, 0, 0, 0);
             const end = new Date(endDate).setHours(0, 0, 0, 0);
             const diffMs = end - start;
-            return Math.round(diffMs / oneDayMs);
+            const totalDays = Math.round(diffMs / oneDayMs);
+
+            // Count leap days (Feb 29)
+            let leapDays = 0;
+            const startYear = new Date(startDate).getFullYear();
+            const endYear = new Date(endDate).getFullYear();
+
+            for (let year = startYear; year <= endYear; year++) {
+                if (this.isLeapYear(year)) {
+                    const leapDay = new Date(year, 1, 29); // Feb 29
+                    if (leapDay >= startDate && leapDay <= endDate) {
+                        leapDays++;
+                    }
+                }
+            }
+
+            return totalDays ;
         }
+
+        private isLeapYear(year: number): boolean {
+            return (year % 4 === 0 && year % 100 !== 0) || (year % 400 === 0);
+        }
+
 
         /**
          * Calculates a mobility tax rate for the specified tax item.
@@ -211,28 +267,28 @@
                         enableCellEdit: false,
                         enableColumnMenu: false,
                         field: 'taxGroupName',
-                        minWidth: 150,
+                        minWidth: 100,
                         name: 'taxGroup',
                         type: 'string'
                     },
                     {
                         cellClass: 'grid-align-center text-subdued',
-                        displayName: 'Calculated Mobility Percentage',
+                        displayName: 'Calculated %',
                         enableCellEdit: false,
                         enableColumnMenu: false,
                         field: 'calculatedMobility',
-                        minWidth: 240,
+                        minWidth: 100,
                         name: 'calculatedMobilityPercentage',
                         type: 'number'
                     },
                     {
                         cellClass: 'grid-align-left',
                         cellTemplate: editableCellTemplate,
-                        displayName: 'Manual Mobility Percentage',
+                        displayName: 'Manual %',
                         enableCellEdit: this.safeForReadOnly,
                         enableColumnMenu: false,
                         field: 'manualMobility',
-                        minWidth: 180,
+                        minWidth: 100,
                         name: 'manualMobilityPercentage',
                         type: 'number'
                     },
@@ -248,7 +304,7 @@
                         filterCellFiltered: true,
                         filterHeaderTemplate: dateHeaderTemplate,
                         filters: [{ condition: checkStart }, { condition: checkEnd }],
-                        minWidth: 200,
+                        minWidth: 150,
                         name: 'fromDate',
                         type: 'date'
                     },
@@ -264,9 +320,52 @@
                         filterCellFiltered: true,
                         filterHeaderTemplate: dateHeaderTemplate,
                         filters: [{ condition: checkStart }, { condition: checkEnd }],
-                        minWidth: 200,
+                        minWidth: 150,
                         name: 'toDate',
                         type: 'date'
+                    },
+                    {
+                        cellClass: 'grid-align-left',
+                        cellFilter: 'date:"MM/dd/yyyy"',
+                        cellTemplate: 'ui-grid/uiGridCell',
+                        displayName: 'Vest Date',
+                        editableCellTemplate: 'ui-grid/uiGridCell',
+                        enableCellEdit:false,
+                       // enableColumnMenu: false,
+                        field: 'vestDate',
+                        filterCellFiltered: true,
+                        filterHeaderTemplate: dateHeaderTemplate,
+                        filters: [{ condition: checkStart }, { condition: checkEnd }],
+                        minWidth: 250,
+                        name: 'vestDate',
+                        type: 'date'
+                    },
+                    {
+                        displayName: 'Segment #',
+                        enableCellEdit: false,
+                        enableColumnMenu: false,
+                        field: 'segmentNumber',
+                        minWidth: 25,
+                        name: 'segmentNumber',
+                        type: 'string'
+                    },
+                    {
+                        displayName: 'Numerator',
+                        enableCellEdit: false,
+                        enableColumnMenu: false,
+                        field: 'numerator',
+                        minWidth: 25,
+                        name: 'numerator',
+                        type: 'number'
+                    },
+                    {
+                        displayName: 'Denominator',
+                        enableCellEdit: false,
+                        enableColumnMenu: false,
+                        field: 'denominator',
+                        minWidth: 25,
+                        name: 'denominator',
+                        type: 'number'
                     },
                     {
                         field: 'grantId',
@@ -351,7 +450,7 @@
          * @param oldValue The old value of the cell that was edited.
          */
         private saveInlineEditChanges(row: uic.UiGridRow & MobilityTaxItem, columnDef: uic.UiGridColumnDef, newValue: any, oldValue: any): void {
-          
+
             if (newValue === oldValue) { return; }
 
             const taxItem = this.grantService.grant.mobilityTaxItems.find(mti => mti === row);

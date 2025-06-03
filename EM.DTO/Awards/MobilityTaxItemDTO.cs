@@ -13,5 +13,12 @@ namespace EM.DTO.Awards
         public int TaxGroupLookupId { get; set; }
         public string TaxGroupName { get; set; }
         public DateTime ToDate { get; set; }
+        public int? SegmentNumber { get; set; }
+        public string VestDate { get; set; }
+        public int? Numerator { get; set; }
+
+        public int? Denominator { get; set; }
+
+        public int? MobilitySettingType { get; set; }
     }
 }

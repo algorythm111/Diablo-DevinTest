@@ -21,9 +21,15 @@ namespace EM.Entities.Awards.Configurations
             Property(e => e.RSAWARDID).IsOptional();
             Property(e => e.TAXGROUPLOOKUPID).IsRequired();
             Property(e => e.TODATE).IsRequired();
+            Property(e => e.SEGMENTNUMBER).IsRequired();
+            Property(e => e.VESTDATES).IsRequired();
 
-            // Navigation properties
-            HasOptional(e => e.Grant)
+            Property(e => e.NUMERATOR).IsRequired();
+            Property(e => e.DENOMINATOR).IsRequired();
+            Property(e => e.MOBILITYSETTINGTYPE).IsRequired();
+             
+        // Navigation properties
+        HasOptional(e => e.Grant)
                 .WithMany(g => g.EMS_GRANT_MOBILITY_TAXATION)
                 .HasForeignKey(e => e.GRANTID);
             HasOptional(e => e.RsAward)
