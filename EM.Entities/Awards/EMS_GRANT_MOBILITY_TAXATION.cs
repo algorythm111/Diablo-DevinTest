@@ -15,6 +15,14 @@ namespace EM.Entities.Awards
         public decimal TAXGROUPLOOKUPID { get; set; }
         public DateTime TODATE { get; set; }
         
+        public int? SEGMENTNUMBER { get; set; }
+        public string VESTDATES { get; set; }
+
+        public int? NUMERATOR { get; set; }
+
+        public int? DENOMINATOR { get; set; }
+
+        public int? MOBILITYSETTINGTYPE { get; set; }
         public virtual BS__EMS_OPTION_GRANT Grant { get; set; }
         public virtual EMS_RS_AWARD RsAward { get; set; }
         public virtual BS__LOOKUP_VALUE TaxGroupLookup { get; set; }

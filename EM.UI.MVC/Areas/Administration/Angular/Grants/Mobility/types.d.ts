@@ -1,5 +1,6 @@
 ﻿declare interface MobilityTaxItem {
     id?: number;
+    segmentNumber: number;
     calculatedMobility?: number;
     fromDate?: Date;
     grantId?: number;
@@ -8,6 +9,10 @@
     taxGroupLookupId?: number;
     taxGroupName?: string;
     toDate?: Date;
+    vestDate?: string;
+    numerator?: number;
+    denominator?: number;
+    mobilitySettingType?: number;
 }
 
 declare interface MobilityTaxationForm extends ng.IFormController {
