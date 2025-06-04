@@ -636,12 +636,16 @@ namespace EM.Entities.Helpers
         }
 
         [Trace]
-        public ExpenseTreatment? TranslateExpenseTreatment(string code)
+        public ExpenseTreatment? TranslateExpenseTreatment(string code, string expenseTreatmentCode = null)
         {
-            if (code.ToUpper().Trim() == "CANT" || code.ToUpper().Trim() == "CANP" || code.ToUpper().Trim() == "EXP" || code.ToUpper().Trim() == "MOD" || code.ToUpper().Trim() == "TRAN") return null;
+            if (code.ToUpper().Trim() == "CANP" || code.ToUpper().Trim() == "EXP" || code.ToUpper().Trim() == "MOD" || code.ToUpper().Trim() == "TRAN") return null;
             if (code.ToUpper().Trim() == "CANA") return ExpenseTreatment.Accelerate;
             if (code.ToUpper().Trim() == "CANC") return ExpenseTreatment.Reverse;
             if (code.ToUpper().Trim() == CANCELLATION_REASON_CANE) return ExpenseTreatment.ContinuetoExpense;
+            if (code.ToUpper().Trim() == "CANT")
+            {
+                return TranslateCancellationReason(CancellationReason.Termination, expenseTreatmentCode);
+            }
             throw new ArgumentException("Cannot translate " + code + " to a ExpenseTreatment enum");
         }
 
@@ -658,6 +662,25 @@ namespace EM.Entities.Helpers
             if (code == CancellationReason.Cancellation && expenseTreatment == ExpenseTreatment.ContinuetoExpense) return CANCELLATION_REASON_CANE;
             if (code == CancellationReason.Transfer) return "TRAN";
             throw new ArgumentException("Unsupported value for " + code);
+        }
+
+        [Trace]
+        public ExpenseTreatment? TranslateCancellationReason(CancellationReason code, string expenseTreatmentCode)
+        {
+            if (code == CancellationReason.Termination && !string.IsNullOrWhiteSpace(expenseTreatmentCode))
+            {
+                switch (expenseTreatmentCode)
+                {
+                    case "A":
+                        return ExpenseTreatment.Accelerate;
+                    case "R":
+                        return ExpenseTreatment.Reverse;
+                    case "C":
+                        return ExpenseTreatment.ContinuetoExpense;
+                }
+            }
+
+            return null;
         }
 
         [Trace]

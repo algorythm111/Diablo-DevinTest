@@ -1,9 +1,9 @@
 ﻿using AutoMapper;
 using Datadog.Trace.Annotations;
-using EM.DTO.BulkAccountingUpdate.Override;
-using EM.BusinessLogic.BulkAccountingUpdate.Override.CancellationExpenseTreatment;
-using EM.Entities.Helpers;
 using EM.BusinessLogic.Awards.Enums;
+using EM.BusinessLogic.BulkAccountingUpdate.Override.CancellationExpenseTreatment;
+using EM.DTO.BulkAccountingUpdate.Override;
+using EM.Entities.Helpers;
 using EM.Utilities.Extensions;
 
 namespace EM.Services.Mappings.ToDTO.BulkAccountingUpdate.Override
@@ -27,7 +27,7 @@ namespace EM.Services.Mappings.ToDTO.BulkAccountingUpdate.Override
                 })
                 .ForMember(dest => dest.ExpenseTreatment, opt =>
                 {
-                    opt.PreCondition(c => HasValidCancellationData(c));
+                    opt.PreCondition(c => HasValidCancellationData(c) && GetTranslatedExpenseTreatment(c) != null);
                     opt.MapFrom(src => GetTranslatedExpenseTreatment(src).GetDescription());
                 })
 
@@ -82,7 +82,7 @@ namespace EM.Services.Mappings.ToDTO.BulkAccountingUpdate.Override
         private ExpenseTreatment? GetTranslatedExpenseTreatment(CancellationExpenseTreatment src)
         {
             var reasonToUse = !string.IsNullOrWhiteSpace(src.TransactionCode) ? src.TransactionCode : src.CancellationReason.ToString();
-            return new AwardEnumTranslator().TranslateExpenseTreatment(reasonToUse);
+            return new AwardEnumTranslator().TranslateExpenseTreatment(reasonToUse, src.ExpenseTreatmentCode);
 
         }
 
