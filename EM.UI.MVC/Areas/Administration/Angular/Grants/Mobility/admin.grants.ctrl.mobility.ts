@@ -100,7 +100,7 @@
                 const grantDate = new Date(this.grantService.grant.grantDate);
                 const vestingLastDate = new Date(this.grantService.grantLastVestDate);
                 var vestingStartDate = new Date(this.grantService.schedule.vestingSchedules[0].vestingStart);
-                var startDate = fromDate > grantDate && fromDate < vestingLastDate ? unique.fromDate : this.grantService.grant.grantDate;
+                var startDate = new Date(fromDate > grantDate && fromDate < vestingLastDate ? unique.fromDate : this.grantService.grant.grantDate);
                 var endDate = toDate > vestingLastDate ? vestingLastDate : unique.toDate;
 
                 if (fromDate > vestingLastDate) {
@@ -120,8 +120,10 @@
                     // Denominator: Total days in the vesting period
                     const denominator = this.getDaysBetweenDates(this.grantService.grant.mobilitySetting == 1 ? prevVestDate : grantDate, segmentEnd);
 
+                    const overlapStart1 = this.grantService.grant.mobilitySetting == 1 ? segmentStart : grantDate;
+
                     // Numerator: Overlapping days with (startDate, endDate)
-                    const overlapStart = startDate > segmentStart ? startDate : segmentStart;
+                    const overlapStart = startDate >= overlapStart1 ? startDate : segmentStart;
                     const overlapEnd = endDate < segmentEnd ? endDate : segmentEnd;
 
                     const numerator = overlapEnd >= overlapStart ? this.getDaysBetweenDates(overlapStart, overlapEnd) : 0;
@@ -184,7 +186,7 @@
             const grantDate = new Date(this.grantService.grant.grantDate);
             const vestingLastDate = new Date(this.grantService.grantLastVestDate);
             var vestingStartDate = new Date(this.grantService.schedule.vestingSchedules[0].vestingStart);
-            var startDate = fromDate > grantDate && fromDate < vestingLastDate ? this.newTaxItemForm.fromDate.$modelValue : this.grantService.grant.grantDate;
+            var startDate = new Date(fromDate > grantDate && fromDate < vestingLastDate ? this.newTaxItemForm.fromDate.$modelValue : this.grantService.grant.grantDate);
             var endDate = toDate > vestingLastDate ? vestingLastDate : this.newTaxItemForm.toDate.$modelValue;
             if (fromDate > vestingLastDate) {
                 return;
@@ -204,8 +206,10 @@
                 // Denominator: Total days in the vesting period
                 const denominator = this.getDaysBetweenDates(this.grantService.grant.mobilitySetting == 1 ? prevVestDate : grantDate, segmentEnd);
 
+                const overlapStart1 = this.grantService.grant.mobilitySetting == 1 ? segmentStart : grantDate;
+
                 // Numerator: Overlapping days with (startDate, endDate)
-                const overlapStart = startDate > segmentStart ? startDate : segmentStart;
+                const overlapStart = startDate >= overlapStart1 ? startDate : segmentStart;
                 const overlapEnd = endDate < segmentEnd ? endDate : segmentEnd;
 
                 const numerator = overlapEnd >= overlapStart ? this.getDaysBetweenDates(overlapStart, overlapEnd) : 0;
