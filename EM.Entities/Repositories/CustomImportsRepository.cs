@@ -501,15 +501,13 @@ namespace EM.Entities.Repositories
             if (!string.IsNullOrEmpty(fileNameTemplate))
             {
                 return await context.EMS_CONNECTOR_COMPANY_FILES
-                .Join(context.EMS_CIMP_FILE_TYPES,
+                .LeftJoin(context.EMS_CIMP_FILE_TYPES,
                     ccf => ccf.EMS_CONNECTOR_FILE.CONNECTORFILEID,
                     cft => cft.CONNECTORFILEID,
                     (ccf, cft) => new { ccf, cft })
-                .AnyAsync(combined => combined.ccf.COMPANYID == companyId && combined.ccf.FILENAME == fileNameTemplate &&
-                                      (connectorCompanyFileId == null ||
-                                       combined.ccf.CONNECTORCOMPANYFILEID != connectorCompanyFileId) &&
-                                      (combined.cft.LAYOUTTYPE == "F" ||
-                                       combined.ccf.EMS_CIMP_LAYOUTS.Any(ecl => ecl.ISACTIVE == "Y")));
+                .AnyAsync(combined => combined.ccf.COMPANYID == companyId && combined.ccf.FILENAME == fileNameTemplate
+                                      && (connectorCompanyFileId == null ||combined.ccf.CONNECTORCOMPANYFILEID != connectorCompanyFileId) 
+                                      && (combined.cft == null || combined.cft.LAYOUTTYPE == "F" || combined.ccf.EMS_CIMP_LAYOUTS.Any(ecl => ecl.ISACTIVE == "Y")));
             }
             return false;
         }
