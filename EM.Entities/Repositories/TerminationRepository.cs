@@ -191,21 +191,8 @@ namespace EM.Entities.Repositories
             entity.TERMREASONLOOKUPID = termReasonId;
             entity.LASTMODDATETIME = DateTime.Now;
             entity.LASTMODUSERID = userId;
-            entity.EMS_TERM_RULE_ACTION.TERMINATIONACTION = model.Action.TerminationAction;
-            entity.EMS_TERM_RULE_ACTION.GRACEPERIOD = model.Action.GracePeriod;
-            entity.EMS_TERM_RULE_ACTION.GRACEPERIODUNIT = CommonEnumTranslator.MapCommonDateType(model.Action.GracePeriodUnit);
-            entity.EMS_TERM_RULE_ACTION.OPTIONEXPIRATION = model.Action.OptionExpiration;
-            entity.EMS_TERM_RULE_ACTION.OPTIONEXPIRATIONUNIT = CommonEnumTranslator.MapCommonDateType(model.Action.OptionExpirationUnit);
 
-            if (model.Action.ProrationSettings != null)
-            {
-                if (entity.EMS_TERM_RULE_ACTION.EMS_TERM_RULE_PRORATION == null)
-                {
-                    entity.EMS_TERM_RULE_ACTION.EMS_TERM_RULE_PRORATION = new EMS_TERM_RULE_PRORATION();
-                }
-
-                UpdateProrationSettings(entity.EMS_TERM_RULE_ACTION.EMS_TERM_RULE_PRORATION, model.Action.ProrationSettings, userId);
-            }
+            UpdateTerminationAction(entity.EMS_TERM_RULE_ACTION, model.Action, userId);
 
             // Update many-to-many relationships
             UpdateQualifications(entity, model, userId);
@@ -263,28 +250,7 @@ namespace EM.Entities.Repositories
                     qualificationEntity.EMS_TERM_RULE_ACTION = new EMS_TERM_RULE_ACTION();
                 }
 
-                qualificationEntity.EMS_TERM_RULE_ACTION.TERMINATIONACTION = mq.Action.TerminationAction?.Substring(0, 1).ToUpper();
-                qualificationEntity.EMS_TERM_RULE_ACTION.GRACEPERIOD = mq.Action.GracePeriod;
-                qualificationEntity.EMS_TERM_RULE_ACTION.GRACEPERIODUNIT = CommonEnumTranslator.MapCommonDateType(mq.Action.GracePeriodUnit);
-                qualificationEntity.EMS_TERM_RULE_ACTION.OPTIONEXPIRATION = mq.Action.OptionExpiration;
-                qualificationEntity.EMS_TERM_RULE_ACTION.OPTIONEXPIRATIONUNIT = CommonEnumTranslator.MapCommonDateType(mq.Action.OptionExpirationUnit);
-
-                if (mq.Action.ProrationSettings is null)
-                {
-                    if (qualificationEntity.EMS_TERM_RULE_ACTION.EMS_TERM_RULE_PRORATION != null)
-                    {
-                        context.Entry(qualificationEntity.EMS_TERM_RULE_ACTION.EMS_TERM_RULE_PRORATION).State = EntityState.Deleted;
-                    }
-                }
-                else
-                {
-                    if (qualificationEntity.EMS_TERM_RULE_ACTION.EMS_TERM_RULE_PRORATION == null)
-                    {
-                        qualificationEntity.EMS_TERM_RULE_ACTION.EMS_TERM_RULE_PRORATION = new EMS_TERM_RULE_PRORATION();
-                    }
-
-                    UpdateProrationSettings(qualificationEntity.EMS_TERM_RULE_ACTION.EMS_TERM_RULE_PRORATION, mq.Action.ProrationSettings, userId);
-                }
+                UpdateTerminationAction(qualificationEntity.EMS_TERM_RULE_ACTION, mq.Action, userId);
             }
         }
 
@@ -444,6 +410,33 @@ namespace EM.Entities.Repositories
             }
 
             await context.SaveChangesAsync(ct);
+        }
+
+        [Trace]
+        private void UpdateTerminationAction(EMS_TERM_RULE_ACTION entity, TerminationRuleAction action, int userId)
+        {
+            entity.TERMINATIONACTION = action.TerminationAction?.Substring(0, 1).ToUpper();
+            entity.GRACEPERIOD = action.GracePeriod;
+            entity.GRACEPERIODUNIT = CommonEnumTranslator.MapCommonDateType(action.GracePeriodUnit);
+            entity.OPTIONEXPIRATION = action.OptionExpiration;
+            entity.OPTIONEXPIRATIONUNIT = CommonEnumTranslator.MapCommonDateType(action.OptionExpirationUnit);
+
+            if (action.ProrationSettings is null)
+            {
+                if (entity.EMS_TERM_RULE_PRORATION != null)
+                {
+                    context.Entry(entity.EMS_TERM_RULE_PRORATION).State = EntityState.Deleted;
+                }
+            }
+            else
+            {
+                if (entity.EMS_TERM_RULE_PRORATION == null)
+                {
+                    entity.EMS_TERM_RULE_PRORATION = new EMS_TERM_RULE_PRORATION();
+                }
+
+                UpdateProrationSettings(entity.EMS_TERM_RULE_PRORATION, action.ProrationSettings, userId);
+            }
         }
 
         [Trace]
