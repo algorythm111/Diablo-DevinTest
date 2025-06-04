@@ -7015,23 +7015,14 @@ namespace EM.Entities.Repositories
 
             // Delete entities not in modelsToPersist
             option.EMS_GRANT_MOBILITY_TAXATION
-                .Where(e => modelsToPersist.Where(m => m.Id.HasValue).All(m => m.Id.Value != e.ID))
+                .Where(e => modelsToPersist.All(m => m.Id.HasValue && m.Id.Value != e.ID))
                 .ToList()
-                .ForEach(entity =>
-                {
-                    option.EMS_GRANT_MOBILITY_TAXATION.Remove(entity);
-                    context.EMS_GRANT_MOBILITY_TAXATION.Remove(entity);
-                });
+                .ForEach(entity => context.EMS_GRANT_MOBILITY_TAXATION.Remove(entity));
 
             // Create new entities
             modelsToPersist.Where(m => !m.Id.HasValue)
                 .ToList()
-                .ForEach(model =>
-                {
-                    var entity = MapMobilityTaxItemToEntity(model);
-                    option.EMS_GRANT_MOBILITY_TAXATION.Add(entity);
-                    context.EMS_GRANT_MOBILITY_TAXATION.Add(entity);
-                });
+                .ForEach(model => context.EMS_GRANT_MOBILITY_TAXATION.Add(MapMobilityTaxItemToEntity(model)));
         }
 
         [Trace]
@@ -7048,23 +7039,14 @@ namespace EM.Entities.Repositories
 
             // Delete entities not in modelsToPersist
             award.EMS_GRANT_MOBILITY_TAXATION
-                .Where(e => modelsToPersist.Where(m => m.Id.HasValue).All(m => m.Id.Value != e.ID))
+                .Where(e => modelsToPersist.All(m => m.Id.HasValue && m.Id.Value != e.ID))
                 .ToList()
-                .ForEach(entity =>
-                {
-                    award.EMS_GRANT_MOBILITY_TAXATION.Remove(entity);
-                    context.EMS_GRANT_MOBILITY_TAXATION.Remove(entity);
-                });
+                .ForEach(entity => context.EMS_GRANT_MOBILITY_TAXATION.Remove(entity));
 
             // Create new entities
             modelsToPersist.Where(m => !m.Id.HasValue)
                 .ToList()
-                .ForEach(model =>
-                {
-                    var entity = MapMobilityTaxItemToEntity(model);
-                    award.EMS_GRANT_MOBILITY_TAXATION.Add(entity);
-                    context.EMS_GRANT_MOBILITY_TAXATION.Add(entity);
-                });
+                .ForEach(model => context.EMS_GRANT_MOBILITY_TAXATION.Add(MapMobilityTaxItemToEntity(model)));
         }
 
         [Trace]
