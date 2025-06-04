@@ -84,7 +84,7 @@
 
             // Step 3: Loop through data and construct a unique key from the 4 columns
             for (const record of data) {
-                const key = `${record.taxGroupName}|${record.manualMobility}|${record.fromDate}|${record.toDate}`;
+                const key = `${record.taxGroupName}|${record.manualMobility}|${record.fromDate}|${record.toDate}|${record.taxGroupLookupId}`;
 
                 if (!seenKeys.has(key)) {
                     seenKeys.add(key);
@@ -111,7 +111,7 @@
                     .sort((a, b) => new Date(a.vestDate).getTime() - new Date(b.vestDate).getTime());
 
                 for (let i = 0; i < segments.length; i++) {
-                    const currentVestDate = new Date(segments[i].vestDate);
+                    const currentVestDate = new Date(new Date(segments[i].vestDate).setDate(new Date(segments[i].vestDate).getDate() - 1));
                     const prevVestDate = i === 0 ? grantDate : new Date(segments[i - 1].vestDate);
 
                     const segmentStart = prevVestDate;
@@ -136,10 +136,10 @@
                             grantId: this.grantService.isAward ? null : this.grantService.grant.id,
                             manualMobility: unique.manualMobilityPercentage,
                             rsAwardId: this.grantService.isAward ? this.grantService.grant.id : null,
-                            taxGroupLookupId: 4971002,//this.newTaxItemForm.taxGroup.$modelValue.id,
+                            taxGroupLookupId: unique.taxGroupLookupId,
                             taxGroupName: unique.taxGroupName,
                             toDate: unique.toDate,
-                            vestDate: ` ${segmentStart.toISOString().split('T')[0]} to ${segmentEnd.toISOString().split('T')[0]}`,
+                            vestDate: `${this.formatDateToMMDDYYYY(segmentStart)} to ${this.formatDateToMMDDYYYY(segmentEnd)}`,
                             numerator: numerator,
                             denominator: denominator,
                             mobilitySettingType: this.grantService.grant.mobilitySetting
@@ -156,6 +156,13 @@
             }
 
         }
+        private formatDateToMMDDYYYY(date: Date): string {
+            const mm = String(date.getMonth() + 1).padStart(2, '0'); // Months are 0-based
+            const dd = String(date.getDate()).padStart(2, '0');
+            const yyyy = date.getFullYear();
+            return `${mm}/${dd}/${yyyy}`;
+        }
+         
 
         public onAddNewTaxItemClick(): void {
             this.alertService.clearAlerts();
@@ -188,7 +195,7 @@
 
             for (let i = 0; i < segments.length; i++) {
                  
-                const currentVestDate = new Date(segments[i].vestDate);
+                const currentVestDate = new Date(new Date(segments[i].vestDate).setDate(new Date(segments[i].vestDate).getDate() - 1));
                 const prevVestDate = i === 0 ? grantDate : new Date(segments[i - 1].vestDate);
 
                 const segmentStart =  prevVestDate;
@@ -216,7 +223,7 @@
                         taxGroupLookupId: this.newTaxItemForm.taxGroup.$modelValue.id,
                         taxGroupName: this.newTaxItemForm.taxGroup.$modelValue.value,
                         toDate: this.newTaxItemForm.toDate.$modelValue,
-                        vestDate: ` ${segmentStart.toISOString().split('T')[0]} to ${segmentEnd.toISOString().split('T')[0]}`,
+                        vestDate: `${this.formatDateToMMDDYYYY(segmentStart)} to ${this.formatDateToMMDDYYYY(segmentEnd)}`,
                         numerator: numerator,
                         denominator: denominator,
                         mobilitySettingType : this.grantService.grant.mobilitySetting
@@ -382,9 +389,9 @@
                     {
                         cellClass: 'grid-align-left',
                         cellFilter: 'date:"MM/dd/yyyy"',
-                        cellTemplate: editableCellTemplate,
+                        cellTemplate: 'ui-grid/uiGridCell',
                         displayName: 'Effective Begin Date',
-                        editableCellTemplate: editDatePickerCellTemplate,
+                        editableCellTemplate: 'ui-grid/uiGridCell',
                         enableCellEdit: this.safeForReadOnly,
                         enableColumnMenu: false,
                         field: 'fromDate',
@@ -398,9 +405,9 @@
                     {
                         cellClass: 'grid-align-left',
                         cellFilter: 'date:"MM/dd/yyyy"',
-                        cellTemplate: editableCellTemplate,
+                        cellTemplate: 'ui-grid/uiGridCell',
                         displayName: 'Effective End Date',
-                        editableCellTemplate: editDatePickerCellTemplate,
+                        editableCellTemplate: 'ui-grid/uiGridCell',
                         enableCellEdit: this.safeForReadOnly,
                         enableColumnMenu: false,
                         field: 'toDate',
@@ -462,6 +469,11 @@
                     {
                         field: 'rsAwardId',
                         name: 'rsAwardId',
+                        visible: false
+                    },
+                    {
+                        field: 'taxGroupLookupId',
+                        name: 'taxGroupLookupId',
                         visible: false
                     }
                 ],
