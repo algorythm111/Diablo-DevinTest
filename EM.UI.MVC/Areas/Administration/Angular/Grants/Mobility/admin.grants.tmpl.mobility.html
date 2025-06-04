@@ -9,7 +9,8 @@
               <div class="form-group">
                 <label class="control-label" for="mobilitySettings">Mobility Settings:</label>
                 <select class="form-control" id="mobilitySettings" ng-model="ctrl.grantService.grant.mobilitySetting"
-                        ng-options="setting.id as setting.value for setting in ctrl.mobilitySettingOptions">
+                        ng-options="setting.id as setting.value for setting in ctrl.mobilitySettingOptions"
+                        ng-change="ctrl.onMobilitySettingChange(ctrl.grantService.grant.mobilitySetting)">
                 </select>
               </div>
             </div>
