@@ -505,7 +505,7 @@ namespace EM.Entities.Repositories
                     ccf => ccf.EMS_CONNECTOR_FILE.CONNECTORFILEID,
                     cft => cft.CONNECTORFILEID,
                     (ccf, cft) => new { ccf, cft })
-                .AnyAsync(combined => combined.ccf.COMPANYID == companyId && combined.ccf.FILENAME == fileNameTemplate
+                .AnyAsync(combined => combined.ccf.COMPANYID == companyId && combined.ccf.FILENAME.ToLower() == fileNameTemplate.ToLower()
                                       && (connectorCompanyFileId == null ||combined.ccf.CONNECTORCOMPANYFILEID != connectorCompanyFileId) 
                                       && (combined.cft == null || combined.cft.LAYOUTTYPE == "F" || combined.ccf.EMS_CIMP_LAYOUTS.Any(ecl => ecl.ISACTIVE == "Y")));
             }
