@@ -1,6 +1,5 @@
-﻿using System;
-using System.Collections.Generic;
-using EM.BusinessLogic.Awards.Enums;
+﻿using EM.BusinessLogic.Awards.Enums;
+using System;
 
 namespace EM.BusinessLogic.BulkAccountingUpdate.Override.CancellationExpenseTreatment
 {
@@ -11,6 +10,7 @@ namespace EM.BusinessLogic.BulkAccountingUpdate.Override.CancellationExpenseTrea
     {
         public decimal? CancellationId { get; set; }
         public string TransactionCode { get; set; }
+        public string ExpenseTreatmentCode { get; set; }
         public string ClientSequenceNumber { get; set; }
         public DateTime? CancellationDate { get; set; }
         public decimal? SharesCancelled { get; set; }

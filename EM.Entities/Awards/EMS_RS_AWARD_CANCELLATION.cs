@@ -1,8 +1,8 @@
-﻿using System;
+﻿using EM.Entities.Plans;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
-using EM.Entities.Plans;
 
 namespace EM.Entities.Awards
 {
@@ -47,9 +47,10 @@ namespace EM.Entities.Awards
 
         [StringLength(1000)]
         public string CANCELLATIONCOMMENT { get; set; }
-        
+
         [StringLength(1)]
         public string DEUISSUEDPOSTPERFEVENT { get; set; }
+        public string EXPENSETREATMENTCODE { get; set; }
 
         public virtual ICollection<EMS_DEU_CANCELLATION> EMS_DEU_CANCELLATION { get; set; }
 

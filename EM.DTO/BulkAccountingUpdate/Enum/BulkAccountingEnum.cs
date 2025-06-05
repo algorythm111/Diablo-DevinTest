@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace EM.DTO.BulkAccountingUpdate.Enum
+﻿namespace EM.DTO.BulkAccountingUpdate.Enum
 {
     public class BulkAccountingEnum
     {
@@ -22,12 +18,18 @@ namespace EM.DTO.BulkAccountingUpdate.Enum
         {
             StraightLine,
             Graded
-        } 
-        
+        }
+
         public enum AccountingStandard
         {
             FAS,
             IFRS
+        }
+        public enum ExpenseTreatmentCode
+        {
+            A,
+            R,
+            C
         }
     }
 }

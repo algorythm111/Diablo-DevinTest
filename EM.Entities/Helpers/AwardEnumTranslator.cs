@@ -1,16 +1,18 @@
-﻿using EM.BusinessLogic.Awards.Enums;
+﻿using Datadog.Trace.Annotations;
+using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Interfaces.Translators;
 using EM.BusinessLogic.Transactions.Enums;
 using System;
-using Datadog.Trace.Annotations;
 using System.Collections.Generic;
 using System.Linq.Expressions;
+using static EM.DTO.BulkAccountingUpdate.Enum.BulkAccountingEnum;
 
 namespace EM.Entities.Helpers
 {
     public class AwardEnumTranslator : IAwardEnumTranslator
     {
         public const string CANCELLATION_REASON_CANE = "CANE";
+        public const string CANCELLATION_REASON_TERMINATION = "CANT";
         public Dictionary<AwardType, List<string>> AwardTypeDbValues { get; } = new Dictionary<AwardType, List<string>>()
         {
             {AwardType.ISO, new List<string>(){ "I", "ISO" } },
@@ -634,12 +636,16 @@ namespace EM.Entities.Helpers
         }
 
         [Trace]
-        public ExpenseTreatment? TranslateExpenseTreatment(string code)
+        public ExpenseTreatment? TranslateExpenseTreatment(string code, string expenseTreatmentCode = null)
         {
-            if (code.ToUpper().Trim() == "CANT" || code.ToUpper().Trim() == "CANP" || code.ToUpper().Trim() == "EXP" || code.ToUpper().Trim() == "MOD" || code.ToUpper().Trim() == "TRAN") return null;
+            if (code.ToUpper().Trim() == "CANP" || code.ToUpper().Trim() == "EXP" || code.ToUpper().Trim() == "MOD" || code.ToUpper().Trim() == "TRAN") return null;
             if (code.ToUpper().Trim() == "CANA") return ExpenseTreatment.Accelerate;
             if (code.ToUpper().Trim() == "CANC") return ExpenseTreatment.Reverse;
             if (code.ToUpper().Trim() == CANCELLATION_REASON_CANE) return ExpenseTreatment.ContinuetoExpense;
+            if (code.ToUpper().Trim() == "CANT")
+            {
+                return TranslateCancellationReason(CancellationReason.Termination, expenseTreatmentCode);
+            }
             throw new ArgumentException("Cannot translate " + code + " to a ExpenseTreatment enum");
         }
 
@@ -656,6 +662,44 @@ namespace EM.Entities.Helpers
             if (code == CancellationReason.Cancellation && expenseTreatment == ExpenseTreatment.ContinuetoExpense) return CANCELLATION_REASON_CANE;
             if (code == CancellationReason.Transfer) return "TRAN";
             throw new ArgumentException("Unsupported value for " + code);
+        }
+
+        [Trace]
+        public ExpenseTreatment? TranslateCancellationReason(CancellationReason code, string expenseTreatmentCode)
+        {
+            if (code == CancellationReason.Termination && !string.IsNullOrWhiteSpace(expenseTreatmentCode))
+            {
+                switch (expenseTreatmentCode)
+                {
+                    case "A":
+                        return ExpenseTreatment.Accelerate;
+                    case "R":
+                        return ExpenseTreatment.Reverse;
+                    case "C":
+                        return ExpenseTreatment.ContinuetoExpense;
+                }
+            }
+
+            return null;
+        }
+
+        [Trace]
+        public string TranslateCancellationReasonCode(CancellationReason? code, ExpenseTreatment? expenseTreatment)
+        {
+            if (code == CancellationReason.Termination && expenseTreatment.HasValue)
+            {
+                switch (expenseTreatment)
+                {
+                    case ExpenseTreatment.Accelerate:
+                        return ExpenseTreatmentCode.A.ToString();
+                    case ExpenseTreatment.Reverse:
+                        return ExpenseTreatmentCode.R.ToString();
+                    case ExpenseTreatment.ContinuetoExpense:
+                        return ExpenseTreatmentCode.C.ToString();
+                }
+            }
+
+            return null;
         }
 
         [Trace]
