@@ -1,6 +1,7 @@
 ﻿using System;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using EM.Entities.Accounting;
 using EM.Entities.Awards;
 
 namespace EM.Entities.Taxes
@@ -76,10 +77,13 @@ namespace EM.Entities.Taxes
 
         public decimal? DIVEQUIVALENTSID { get; set; }
         public decimal? RETIREMENTELIGIBLESHARES { get; set; }
+        public decimal? TRANCHEID { get; set; }
 
         public virtual EMS_RS_AWARD EMS_RS_AWARD { get; set; }
 
         public virtual EMS_RSU_DEFERRAL EMS_RSU_DEFERRAL { get; set; }
+
+        public virtual BS__EMS_VESTING_SCHED_SEGMENT BS__EMS_VESTING_SCHED_SEGMENT { get; set; }
 
         //public virtual ICollection<CDI_EXPORT_INDICATOR> CDI_EXPORT_INDICATOR { get; set; }
     }

@@ -101,6 +101,10 @@ namespace EM.Entities.Taxes.Configurations
                 Property(e => e.RETIREMENTELIGIBLESHARES)
                 .HasPrecision(38, 0);
 
+                HasOptional(e => e.BS__EMS_VESTING_SCHED_SEGMENT)
+                .WithMany()
+                .HasForeignKey(e => e.TRANCHEID);
+
             //HasMany(e => e.CDI_EXPORT_INDICATOR)
             //.WithOptional(e => e.EMS_RS_TAXABLE_EVENT)
             //.WillCascadeOnDelete();
