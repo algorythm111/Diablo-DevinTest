@@ -378,7 +378,7 @@
                         </div>
 
                         <!-- RE Shares -->
-                        <div class="form-group col-sm-3">
+                        <div class="form-group col-sm-3" ng-if="ctrl.transactionSvc.enableRetirementEligibilityRule">
                             <label for="reShares" class="form-label">RE SHARES</label>
                             <input type="text" name="reShares" id="reShares"
                                    class="form-control input-sm text-right" readonly

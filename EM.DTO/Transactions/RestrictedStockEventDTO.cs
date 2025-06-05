@@ -18,7 +18,7 @@ namespace EM.DTO.Transactions
         public DateTime? ProcessedEventDate { get; set; }
         public DateTime? ScheduledDate { get; set; }
         public decimal EventShares { get; set; }
-        public decimal REShares { get; set; }
+        public decimal? REShares { get; set; }
         public decimal DividendEquivalentShares { get; set; }
         public string TaxPaymentMethod { get; set; } // enum
         public string ShareElectionMethod { get; set; } // enum

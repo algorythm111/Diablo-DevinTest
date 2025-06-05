@@ -28,7 +28,7 @@ namespace EM.BusinessLogic.Transactions
         public DateTime? ProcessedEventDate { get; set; }
         public DateTime? ScheduledDate { get; set; }
         public decimal EventShares { get; set; }
-        public decimal REShares { get; set; }
+        public decimal? REShares { get; set; }
         public decimal DividendEquivalentShares { get; set; }
         public TaxPaymentMethod TaxPaymentMethod { get; set; }
         public ShareElectionMethod ShareElectionMethod { get; set; }
