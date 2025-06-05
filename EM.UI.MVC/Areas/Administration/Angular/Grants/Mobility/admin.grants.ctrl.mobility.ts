@@ -237,7 +237,7 @@
                     this.newTaxItem.manualMobilityPercentage = null;
                     this.newTaxItem.taxGroup = null;
                     this.newTaxItem.toDate = null;
-
+                    
                     this.gridData.push(newTaxItem);
                 }
             }
@@ -247,10 +247,11 @@
       
 
         public onDeleteSelectedItemsClick(): void {
-            this.gridOptions.data = this.gridData.filter(taxItem => this.selectedTaxItems
-                .every(selectedTaxItem => taxItem !== selectedTaxItem));
+            this.selectedTaxItems.forEach((sti: MobilityTaxItem) => {
+                const index = this.gridData.indexOf(sti);
+                this.gridData.splice(index, 1);
+            });
             this.selectedTaxItems = [];
-            this.grantService.grant.mobilityTaxItems = [...this.gridOptions.data];
         }
 
         private getVestingSegmentForDate(givenDate: Date, mobilitySetting: number): any | undefined {
