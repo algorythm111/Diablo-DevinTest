@@ -57,7 +57,10 @@
                 this.onEffectiveDatesValidityChanged.bind(this));
             // ng-init directive is used elsewhere in admin/grants;
             // $onInit won't be called by the runtime as a result
+           
             this.$onInit();
+
+          
         }
 
         public get disableDeleteButton(): boolean {
@@ -72,9 +75,16 @@
             this.gridOptions.data = angular.isArray(this.grantService.grant.mobilityTaxItems)
                 ? this.grantService.grant.mobilityTaxItems
                 : [];
+
+           // this.reLoadDefaultValues();
         }
         public onMobilitySettingChange(selectedSetting: number): void {
             // Step 1: Extract data
+         
+            this.reLoadDefaultValues();
+        }
+
+        private reLoadDefaultValues() {
             const data = this.gridOptions.data;
             this.gridOptions.data = [];
 
@@ -101,7 +111,7 @@
                 const vestingLastDate = new Date(this.grantService.grantLastVestDate);
                 var vestingStartDate = new Date(this.grantService.schedule.vestingSchedules[0].vestingStart);
                 var startDate = new Date(fromDate > grantDate && fromDate < vestingLastDate ? unique.fromDate : this.grantService.grant.grantDate);
-                var endDate = toDate > vestingLastDate ? vestingLastDate : unique.toDate;
+                var endDate = new Date(toDate > vestingLastDate ? vestingLastDate : unique.toDate);
 
                 if (fromDate > vestingLastDate) {
                     return;
@@ -109,7 +119,7 @@
                 const segments = this.grantService.schedule.vestingSchedules
                     .flatMap(schedule => schedule.vestingSegments)
                     .sort((a, b) => new Date(a.vestDate).getTime() - new Date(b.vestDate).getTime());
-
+                let numerator1 = 0;
                 for (let i = 0; i < segments.length; i++) {
                     const currentVestDate = new Date(new Date(segments[i].vestDate).setDate(new Date(segments[i].vestDate).getDate() - 1));
                     const prevVestDate = i === 0 ? grantDate : new Date(segments[i - 1].vestDate);
@@ -126,8 +136,14 @@
                     const overlapStart = startDate >= overlapStart1 ? startDate : segmentStart;
                     const overlapEnd = endDate < segmentEnd ? endDate : segmentEnd;
 
-                    const numerator = overlapEnd >= overlapStart ? this.getDaysBetweenDates(overlapStart, overlapEnd) : 0;
+                    const numerator = overlapEnd >= overlapStart ? this.getDaysBetweenDates(overlapStart, overlapEnd) + 1 : 0;
                     const calculatedMobility = this.calculateMobilityPercentage(numerator, denominator);
+
+                    if (numerator1 == numerator && this.grantService.grant.mobilitySetting == 2) {
+                        return;
+                    }
+                        numerator1 = numerator;
+                   
 
                     if (calculatedMobility > 0) {
 
@@ -156,7 +172,7 @@
                     }
                 }
             }
-
+            this.grantService.grant.mobilityTaxItems = this.gridOptions.data;
         }
         private formatDateToMMDDYYYY(date: Date): string {
             const mm = String(date.getMonth() + 1).padStart(2, '0'); // Months are 0-based
@@ -179,7 +195,7 @@
                 this.validationService.setFormDirty(this.newTaxItemForm);
                 return;
             }
-            
+           
 
             const fromDate = new Date(this.newTaxItemForm.fromDate.$modelValue);
             const toDate = new Date(this.newTaxItemForm.toDate.$modelValue);
@@ -187,14 +203,14 @@
             const vestingLastDate = new Date(this.grantService.grantLastVestDate);
             var vestingStartDate = new Date(this.grantService.schedule.vestingSchedules[0].vestingStart);
             var startDate = new Date(fromDate > grantDate && fromDate < vestingLastDate ? this.newTaxItemForm.fromDate.$modelValue : this.grantService.grant.grantDate);
-            var endDate = toDate > vestingLastDate ? vestingLastDate : this.newTaxItemForm.toDate.$modelValue;
+            var endDate = new Date( toDate > vestingLastDate ? vestingLastDate : this.newTaxItemForm.toDate.$modelValue);
             if (fromDate > vestingLastDate) {
                 return;
             }
             const segments = this.grantService.schedule.vestingSchedules
                 .flatMap(schedule => schedule.vestingSegments)
                 .sort((a, b) => new Date(a.vestDate).getTime() - new Date(b.vestDate).getTime());
-
+            let numerator1 = 0;
             for (let i = 0; i < segments.length; i++) {
                  
                 const currentVestDate = new Date(new Date(segments[i].vestDate).setDate(new Date(segments[i].vestDate).getDate() - 1));
@@ -212,8 +228,13 @@
                 const overlapStart = startDate >= overlapStart1 ? startDate : segmentStart;
                 const overlapEnd = endDate < segmentEnd ? endDate : segmentEnd;
 
-                const numerator = overlapEnd >= overlapStart ? this.getDaysBetweenDates(overlapStart, overlapEnd) : 0;
+                const numerator = overlapEnd >= overlapStart ? this.getDaysBetweenDates(overlapStart, overlapEnd) + 1 : 0;
                 const calculatedMobility = this.calculateMobilityPercentage(numerator, denominator);
+
+                if (numerator1 == numerator && this.grantService.grant.mobilitySetting == 2) {
+                    return;
+                }
+                numerator1 = numerator;
                  
                 if (calculatedMobility > 0) {
 
@@ -242,6 +263,9 @@
                 }
             }
             this.newTaxItemForm.$setPristine();
+             
+           
+            this.grantService.grant.mobilityTaxItems = this.gridData;
         }
 
       
