@@ -276,6 +276,8 @@
                 this.gridData.splice(index, 1);
             });
             this.selectedTaxItems = [];
+
+            this.grantService.grant.mobilityTaxItems = this.gridData;
         }
 
         private getVestingSegmentForDate(givenDate: Date, mobilitySetting: number): any | undefined {
