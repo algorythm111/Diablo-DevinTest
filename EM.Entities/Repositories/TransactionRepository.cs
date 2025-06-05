@@ -3623,6 +3623,7 @@ namespace EM.Entities.Repositories
                 x.EVENTSCHEDULEDDATE,
                 x.SHARESTAXED,
                 x.DESHARESTAXED,
+                RetirementEligibleShares = x.BS__EMS_VESTING_SCHED_SEGMENT.RETIREMENTELIGIBLESHARES,
                 x.TAXPAYMENTMETHOD,
                 x.SHAREELECTION,
                 x.MARKETPRICEATTAXABLEEVENT,
@@ -3685,6 +3686,7 @@ namespace EM.Entities.Repositories
                 evt.ScheduledDate = entity.EVENTSCHEDULEDDATE;
                 evt.EventShares = entity.SHARESTAXED ?? 0;
                 evt.DividendEquivalentShares = entity.DESHARESTAXED ?? 0;
+                evt.REShares = entity.RetirementEligibleShares ?? 0;
                 evt.TaxPaymentMethod = taxTrans.TranslateTaxPaymentMethod(entity.TAXPAYMENTMETHOD ?? "");
                 evt.ShareElectionMethod = awardTrans.TranslateShareElectionMethod(entity.SHAREELECTION ?? "");
                 evt.FMVonEventDate = entity.MARKETPRICEATTAXABLEEVENT ?? 0;

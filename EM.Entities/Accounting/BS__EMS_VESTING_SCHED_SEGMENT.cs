@@ -51,6 +51,8 @@ namespace EM.Entities.Accounting
         [DatabaseGeneratedAttribute(DatabaseGeneratedOption.Identity)]
         public decimal TRANCHEID { get; set; }
 
+        public decimal? RETIREMENTELIGIBLESHARES { get; set; }
+
         public virtual BS__EMS_VESTING_SCHEDULE BS__EMS_VESTING_SCHEDULE { get; set; }
     }
 }
