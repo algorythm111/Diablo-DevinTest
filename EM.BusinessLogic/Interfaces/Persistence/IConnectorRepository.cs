@@ -20,15 +20,16 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         List<ConnectorRelationship> GetConnectorRelationships();
         List<TransferJob> GetTransferJobs(int companyId, ConnectorType connectorType, ConnectorInterfaceType connectorInterfaceType, int pageSize, int page);
         IQueryable<ImportStatusLogQueryResult> QueryCImpStatusLogs(int companyId, int roleId);
-        List<TransferJob> GetTransferJobsByRole(int companyId, ConnectorType connectorType, ConnectorInterfaceType connectorInterfaceType, int pageSize, int page, int role, IEnumerable<string> esppPlanAdminFileDataTypes = null);
+        List<TransferJob> GetTransferJobsByRole(int companyId, ConnectorType connectorType, ConnectorInterfaceType connectorInterfaceType, int pageSize, int page, int role, IEnumerable<string> esppPlanAdminFileDataTypes = null, bool? esppFile = false);
         int GetTransferJobCount(int companyId, ConnectorType connectorType, ConnectorInterfaceType connectorInterfaceType);
-        ISaveResult ExportData(int companyId, ExportType exportType, int connectorId, int brokerId, int userId, DateTime asOfDate, bool includePrevious, DateTime? startDate = null, DateTime? endDate = null, bool isDelta = false, bool includeFilters = true);
+        ISaveResult ExportData(int companyId, ExportType exportType, int connectorId, int brokerId, int userId, DateTime asOfDate, bool includePrevious, DateTime? startDate = null, DateTime? endDate = null, bool isDelta = false, bool includeFilters = true, bool? esppFile = false, int? selectedFileTypeId = null);
         ISaveResult ExportDataByFileIds(List<int> fileIds, int companyId, ExportType exportType, int connectorId, int brokerId, int userId, DateTime asOfDate, bool includePrevious, DateTime? startDate = null, DateTime? endDate = null);
         ConnectorCompanyProfile GetConnectorCompanyProfile(int companyId, ConnectorType connectorType, decimal? connectorId = null);
         ConnectorCompanyProfile GetConnectorCompanyProfile(int companyId, ConnectorType connectorType, ConnectorInterfaceType connectorInterfaceType);
         ISaveResult UpdateConnectorCompanyProfile(int companyId, int userId, ConnectorType connectorType, ConnectorCompanyProfile profile);
         ISaveResult SetTransferApproval(int companyId, int userId, int connectorId, bool isApproved);
         Dictionary<int, string> GetImportFileTypes(int companyId, int connectorId);
+        Dictionary<int, string> GetEsppExportFileTypes(int companyId, int connectorId);
         ISaveResult ImportFile(int companyId, int userId, ConnectorCompanyProfile connector, int fileTypeId, byte[] file, string fileName = "", int? layoutId = null);
         List<TransferJobError> GetTransferErrors(int companyId, int transferId, int connectorFileId, ConnectorType connectorType);
         Task<ISaveResult> StageImportDataAsync(int companyId, int userId, int transferId, TransferEdit transferEdit, CancellationToken cancellationToken);
@@ -36,7 +37,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         Task<ISaveResult> CancelActiveTransferEditValidationRequest(int companyId, int transferId);
         Task<bool> CheckActiveEditTransfer(int companyId, int transferId, CancellationToken cancellationToken = default);
         List<ConnectorFile> GetConnectorFiles(int connectorId, int companyId, string transferTypeCode);
-        List<ConnectorCompanyFile> GetConnectorCompanyFiles(int connectorId, int companyId, bool includeConfigurablesOnly);
+        List<ConnectorCompanyFile> GetConnectorCompanyFiles(int connectorId, int companyId, bool includeConfigurablesOnly, bool esppFile);
         ISaveResult EnableDisableCompanyFiles(int connectorId, int companyId, string transferTypeCode, int userId, int[] enabledFileIds);
         ISaveResult UpdateConnectorFilesTransferMode(int connectorId, int companyId, int userId, CompanyFileTransferModeDTO enabledFileIds);
         int GetActiveExportFileCount(int companyId, int connectorId);

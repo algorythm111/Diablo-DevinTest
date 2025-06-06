@@ -28,7 +28,7 @@
                     name: x.fileID ? x.fileID : x.fileTypeName
                 };})
             : [];
-        
+
 
         if (!me.profile.releaseLookbackDays) {
             me.profile.releaseLookbackDays = 0;
@@ -44,7 +44,8 @@
 
         me.loadFilterData = function () {
             const includeConfigurablesOnly = false;
-            var getConnectorFilesPromise = me.statusGateway.getConnectorFiles(me.profile.connectorId, "P", includeConfigurablesOnly);
+            const esppFile = false;
+            var getConnectorFilesPromise = me.statusGateway.getConnectorFiles(me.profile.connectorId, "P", includeConfigurablesOnly, esppFile);
             var getEsppPlansPromise = me.statusGateway.getEsppPlans();
             var getOfferingPeriodsPromise = me.statusGateway.getEsppOfferingPeriods();
             var getPurchasePeriodsPromise = me.statusGateway.getEsppPurchasePeriods();

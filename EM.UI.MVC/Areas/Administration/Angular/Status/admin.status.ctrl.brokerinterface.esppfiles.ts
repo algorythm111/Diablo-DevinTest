@@ -16,8 +16,9 @@
         me.includePrevious = false;
         me.loadcomplete = false;
         me.includeConfigurablesOnly = false;
+        me.esppFile = false;
         me.loadData = function () {
-            var getConnectorFilesPromise = me.statusGateway.getConnectorFiles(me.profile.connectorId, "X", me.includeConfigurablesOnly);
+            var getConnectorFilesPromise = me.statusGateway.getConnectorFiles(me.profile.connectorId, "X", me.includeConfigurablesOnly, me.esppFile);
             var getEsppPlansPromise = me.statusGateway.getEsppPlans();
             var getOfferingPeriodsPromise = me.statusGateway.getEsppOfferingPeriods();
             var getPurchasePeriodsPromise = me.statusGateway.getEsppPurchasePeriods();
@@ -49,10 +50,10 @@
 
             if (currentPlanId) {
                 me.esppOptions.offeringPeriodsMaster.forEach(function (op) {
-                   if (op.plan.id === currentPlanId) {
-                       op.sortDate = Date.parse(op.beginDate);
-                       op.offeringPeriodId = op.id;
-                       possibleOfferingPeriods.push(op);
+                    if (op.plan.id === currentPlanId) {
+                        op.sortDate = Date.parse(op.beginDate);
+                        op.offeringPeriodId = op.id;
+                        possibleOfferingPeriods.push(op);
                     }
                 });
 
