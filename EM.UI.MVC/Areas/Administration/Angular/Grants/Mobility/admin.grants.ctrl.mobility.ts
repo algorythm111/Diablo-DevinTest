@@ -114,7 +114,7 @@
                 var endDate = new Date(toDate > vestingLastDate ? vestingLastDate : unique.toDate);
 
                 if (fromDate > vestingLastDate) {
-                    return;
+                    continue;
                 }
                 const segments = this.grantService.schedule.vestingSchedules
                     .flatMap(schedule => schedule.vestingSegments)
@@ -128,7 +128,7 @@
                     const segmentEnd = currentVestDate;
 
                     // Denominator: Total days in the vesting period
-                    const denominator = this.getDaysBetweenDates(this.grantService.grant.mobilitySetting == 1 ? prevVestDate : grantDate, segmentEnd);
+                   
 
                     const overlapStart1 = this.grantService.grant.mobilitySetting == 1 ? segmentStart : grantDate;
 
@@ -136,15 +136,15 @@
                     const overlapStart = startDate >= overlapStart1 ? startDate : segmentStart;
                     const overlapEnd = endDate < segmentEnd ? endDate : segmentEnd;
 
-                    const numerator = overlapEnd >= overlapStart ? this.getDaysBetweenDates(overlapStart, overlapEnd) + 1 : 0;
-                    const calculatedMobility = this.calculateMobilityPercentage(numerator, denominator);
-
-                    if (numerator1 == numerator && this.grantService.grant.mobilitySetting == 2) {
-                        return;
-                    }
-                        numerator1 = numerator;
+                    const numerator = overlapEnd >= overlapStart ? this.getDaysBetweenDates(overlapStart, overlapEnd) : 0;
                    
 
+                    if (numerator1 == numerator && this.grantService.grant.mobilitySetting == 2) {
+                        continue;
+                    }
+                        numerator1 = numerator;
+                    const denominator = this.getDaysBetweenDates(this.grantService.grant.mobilitySetting == 1 ? prevVestDate : grantDate, segmentEnd);
+                    const calculatedMobility = this.calculateMobilityPercentage(numerator, denominator);
                     if (calculatedMobility > 0) {
 
                         const newTaxItem: MobilityTaxItem = {
@@ -228,7 +228,7 @@
                 const overlapStart = startDate >= overlapStart1 ? startDate : segmentStart;
                 const overlapEnd = endDate < segmentEnd ? endDate : segmentEnd;
 
-                const numerator = overlapEnd >= overlapStart ? this.getDaysBetweenDates(overlapStart, overlapEnd) + 1 : 0;
+                const numerator = overlapEnd >= overlapStart ? this.getDaysBetweenDates(overlapStart, overlapEnd)  : 0;
                 const calculatedMobility = this.calculateMobilityPercentage(numerator, denominator);
 
                 if (numerator1 == numerator && this.grantService.grant.mobilitySetting == 2) {
@@ -341,7 +341,7 @@
                 }
             }
 
-            return totalDays ;
+            return totalDays + 1;
         }
 
         private isLeapYear(year: number): boolean {
