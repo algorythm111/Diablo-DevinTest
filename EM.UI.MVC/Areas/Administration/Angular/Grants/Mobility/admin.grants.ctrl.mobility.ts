@@ -232,7 +232,7 @@
                 const calculatedMobility = this.calculateMobilityPercentage(numerator, denominator);
 
                 if (numerator1 == numerator && this.grantService.grant.mobilitySetting == 2) {
-                    return;
+                    continue;
                 }
                 numerator1 = numerator;
                  
