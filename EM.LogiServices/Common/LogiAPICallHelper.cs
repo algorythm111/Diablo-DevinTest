@@ -4,6 +4,7 @@ using System.Net;
 using System.Net.Http;
 using System.Text;
 using System.Threading.Tasks;
+using System.Web;
 using EM.DTO.Logi;
 using EM.DTO.Logi.Enums;
 using Newtonsoft.Json;
@@ -118,7 +119,7 @@ namespace EM.LogiServices.Common
             {
                 AddHeaders(headers, _httpClient);
             }
-            string url = GetAppBaseUrl(serviceType) + resourcePath;
+            string url = GetAppBaseUrl(serviceType) + HttpUtility.UrlPathEncode(resourcePath);
             log.Information($"Calling Logi Post API, AbsolutePath : {url},  payload: {JsonConvert.SerializeObject(postData)}" );
 
             using (var response = await _httpClient.PostAsync(url, httpContent))
@@ -145,7 +146,7 @@ namespace EM.LogiServices.Common
             {
                 AddHeaders(headers, _httpClient);
             }
-            string url = GetAppBaseUrl(serviceType) + resourcePath;
+            string url = GetAppBaseUrl(serviceType) + HttpUtility.UrlPathEncode(resourcePath);
             log.Information($"Calling Logi Get API, AbsolutePath : {url}");
 
             using (httpResponse = await _httpClient.GetAsync(url))
@@ -176,7 +177,7 @@ namespace EM.LogiServices.Common
             {
                 AddHeaders(headers, _httpClient);
             }
-            string url = GetAppBaseUrl(serviceType) + resourcePath;
+            string url = GetAppBaseUrl(serviceType) + HttpUtility.UrlPathEncode(resourcePath);
             log.Information($"Calling Logi Put API, AbsolutePath : {url}");
 
             using (httpResponse = await _httpClient.PutAsync(url, httpContent))
@@ -205,7 +206,7 @@ namespace EM.LogiServices.Common
             {
                 AddHeaders(headers, _httpClient);
             }
-            string url = GetAppBaseUrl(serviceType) + resourcePath;
+            string url = GetAppBaseUrl(serviceType) + HttpUtility.UrlPathEncode(resourcePath);
             log.Information($"Calling Logi Delete API, AbsolutePath : {url}");
 
             using (httpResponse = await _httpClient.DeleteAsync(url))
