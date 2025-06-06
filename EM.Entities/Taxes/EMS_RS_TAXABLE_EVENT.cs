@@ -78,6 +78,7 @@ namespace EM.Entities.Taxes
         public decimal? DIVEQUIVALENTSID { get; set; }
         public decimal? RETIREMENTELIGIBLESHARES { get; set; }
         public decimal? TRANCHEID { get; set; }
+        public DateTime? VESTINGSCHEDULEASOFDATE { get; set; }
 
         public virtual EMS_RS_AWARD EMS_RS_AWARD { get; set; }
 
