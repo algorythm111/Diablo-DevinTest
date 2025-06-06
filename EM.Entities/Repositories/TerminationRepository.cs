@@ -113,7 +113,6 @@ namespace EM.Entities.Repositories
 
         }
 
-
         [Trace]
         public async Task<ISaveResult> DeleteTerminationRuleAsync(int terminationRuleId, int companyId, CancellationToken ct = default)
         {
@@ -160,13 +159,6 @@ namespace EM.Entities.Repositories
                 {
                     return ResultErrorFactory.GetErrorResult("Unable to find an entity to update.");
                 }
-
-                // Clean up previous state if switching types
-                if (model.Action.ProrationSettings?.ConstantProrationOf != null && entity.EMS_TERM_RULE_ACTION.EMS_TERM_RULE_PRORATION?.EMS_TERM_RULE_PRORATION_LINEAR != null)
-                {
-                    context.EMS_TERM_RULE_PRORATION_LINEAR.Remove(entity.EMS_TERM_RULE_ACTION.EMS_TERM_RULE_PRORATION.EMS_TERM_RULE_PRORATION_LINEAR);
-                    entity.EMS_TERM_RULE_ACTION.EMS_TERM_RULE_PRORATION.EMS_TERM_RULE_PRORATION_LINEAR = null;
-                }
             }
             else
             {
@@ -176,15 +168,6 @@ namespace EM.Entities.Repositories
                     EMS_TERM_RULE_ACTION = new EMS_TERM_RULE_ACTION(),
                 };
 
-                if (model.Action.ProrationSettings != null)
-                {
-                    entity.EMS_TERM_RULE_ACTION.EMS_TERM_RULE_PRORATION = new EMS_TERM_RULE_PRORATION();
-
-                    if (!model.Action.ProrationSettings.ConstantProrationOf.HasValue)
-                    {
-                        entity.EMS_TERM_RULE_ACTION.EMS_TERM_RULE_PRORATION.EMS_TERM_RULE_PRORATION_LINEAR = new EMS_TERM_RULE_PRORATION_LINEAR();
-                    }
-                }
                 context.EMS_TERM_RULE.Add(entity);
             }
 
@@ -193,9 +176,6 @@ namespace EM.Entities.Repositories
             entity.LASTMODUSERID = userId;
 
             UpdateTerminationAction(entity.EMS_TERM_RULE_ACTION, model.Action, userId);
-
-            // Update many-to-many relationships
-            UpdateQualifications(entity, model, userId);
 
             UpdateAwardTypes(entity, model);
             if (entity.AwardTypes.Count == 0)
@@ -209,18 +189,22 @@ namespace EM.Entities.Repositories
                 return ResultErrorFactory.GetErrorResult("Termination rule must be associated with a plan.");
             }
 
-            var recordsChanged = await context.SaveChangesAsync(ct);
+            int recordsChanged = 0;
+            using (var tr = context.BeginTransaction())
+            {
+                recordsChanged += await UpdateQualifications(entity, model, userId, ct);
+                recordsChanged += await context.SaveChangesAsync(ct);
+                tr.Commit();
+            }
 
             return new SaveResult(recordsChanged, (int)entity.TERMRULEID);
         }
 
         [Trace]
-        private void UpdateQualifications(EMS_TERM_RULE entity, TerminationRule model, int userId)
+        private async Task<int> UpdateQualifications(EMS_TERM_RULE entity, TerminationRule model, int userId, CancellationToken ct)
         {
-            var existing = entity.Qualifications.ToList();
-
             // Delete the ones not present
-            foreach (var q in existing)
+            foreach (var q in entity.Qualifications.ToList())
             {
                 if (!model.Qualifications.Any(mq => mq.Id == q.QUALIFICATIONID))
                 {
@@ -228,11 +212,14 @@ namespace EM.Entities.Repositories
                 }
             }
 
+            // need to save to pass unique index constraint on SORTORDER, TERMRULEID.
+            var recordsChanged = await context.SaveChangesAsync(ct);
+
             // Update existing or add new ones
             for (int i = 0; i < model.Qualifications.Count; i++)
             {
                 var mq = model.Qualifications[i];
-                var qualificationEntity = existing.FirstOrDefault(eq => eq.QUALIFICATIONID == mq.Id);
+                var qualificationEntity = entity.Qualifications.FirstOrDefault(eq => eq.QUALIFICATIONID == mq.Id);
                 if (qualificationEntity is null)
                 {
                     qualificationEntity = new EMS_TERM_RULE_QLF()
@@ -252,6 +239,8 @@ namespace EM.Entities.Repositories
 
                 UpdateTerminationAction(qualificationEntity.EMS_TERM_RULE_ACTION, mq.Action, userId);
             }
+
+            return recordsChanged;
         }
 
         [Trace]
@@ -415,6 +404,9 @@ namespace EM.Entities.Repositories
         [Trace]
         private void UpdateTerminationAction(EMS_TERM_RULE_ACTION entity, TerminationRuleAction action, int userId)
         {
+            if (action is null) throw new ArgumentNullException(nameof(action));
+            if (entity is null) throw new ArgumentNullException(nameof(entity));
+
             entity.TERMINATIONACTION = action.TerminationAction?.Substring(0, 1).ToUpper();
             entity.GRACEPERIOD = action.GracePeriod;
             entity.GRACEPERIODUNIT = CommonEnumTranslator.MapCommonDateType(action.GracePeriodUnit);
@@ -442,8 +434,8 @@ namespace EM.Entities.Repositories
         [Trace]
         private void UpdateProrationSettings(EMS_TERM_RULE_PRORATION entity, ProrationSettings model, int userId)
         {
-            if (model == null) throw new ArgumentNullException(nameof(model));
-            if (entity == null) throw new ArgumentNullException(nameof(entity));
+            if (model is null) throw new ArgumentNullException(nameof(model));
+            if (entity is null) throw new ArgumentNullException(nameof(entity));
 
             // Update main fields
             entity.CONSTANTRATIOOF = model.ConstantProrationOf;
@@ -456,9 +448,17 @@ namespace EM.Entities.Repositories
             entity.LASTMODDATETIME = DateTime.UtcNow;
             entity.LASTMODUSERID = userId;
 
-            // Handle linear fields
-            if (!model.ConstantProrationOf.HasValue)
+            if (model.ConstantProrationOf.HasValue)
             {
+                if (entity.EMS_TERM_RULE_PRORATION_LINEAR != null)
+                {
+                    // Clean up previous state if switching types
+                    context.Entry(entity.EMS_TERM_RULE_PRORATION_LINEAR).State = EntityState.Deleted;
+                }
+            }
+            else
+            {
+                // Handle linear fields
                 if (entity.EMS_TERM_RULE_PRORATION_LINEAR is null)
                 {
                     entity.EMS_TERM_RULE_PRORATION_LINEAR = new EMS_TERM_RULE_PRORATION_LINEAR();
