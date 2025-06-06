@@ -125,8 +125,8 @@
                     cellFilter: 'companyDeu'
                 },
                 {
-                    field: "residualAmount",
-                    displayName: "Current Residual Amount",
+                    field: "accumulatedResidualAmount",
+                    displayName: "Accumulated Residual Amount",
                     enableColumnMenu: false,
                     enableCellEdit: false,
                     type: "number",
@@ -137,8 +137,8 @@
                         && this.grantService.showResidualsForDEU(),
                 },
                 {
-                    field: "accumulatedResidualAmount",
-                    displayName: "Accumulated Residual Amount",
+                    field: "residualAmount",
+                    displayName: "Current Residual Amount",
                     enableColumnMenu: false,
                     enableCellEdit: false,
                     type: "number",
