@@ -76,7 +76,6 @@ namespace EM.Entities.Taxes
         public decimal? TRANSACTIONREFERENCEID { get; set; }
 
         public decimal? DIVEQUIVALENTSID { get; set; }
-        public decimal? RETIREMENTELIGIBLESHARES { get; set; }
         public decimal? TRANCHEID { get; set; }
         public DateTime? VESTINGSCHEDULEASOFDATE { get; set; }
 
