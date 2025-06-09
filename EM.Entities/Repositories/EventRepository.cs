@@ -852,8 +852,8 @@ namespace EM.Entities.Repositories
                     //get the counts for tax events, rsu deferrals, and security issues
                     var taxEventCount = context.EMS_RS_TAXABLE_EVENTS.Count();
                     var rsuDeferralCount = context.EMS_RSU_DEFERRALS.Count();
-                    var securityIssueCount = context.BS__EMS_SECURITY_ISSUES.Count();
-
+                    var securityIssueCount = context.BS__EMS_SECURITY_ISSUES.Count(); 
+                    
                     //build the sql
                     var sql = new StringBuilder();
                     sql.AppendLine("BEGIN");
@@ -1057,6 +1057,19 @@ namespace EM.Entities.Repositories
             var p3 = new OracleParameter("intaxableeventid", taxableEventId);
 
             var parameters = new object[] { p1, p2, p3 };
+
+            //get taxableeventtypecode 
+            var rstypecode = context.EMS_RS_TAXABLE_EVENTS.Where(x=> x.RSTAXABLEEVENTID == taxableEventId).Select(x => new { x.RSTAXEVENTTYPECODE, x.VESTINGSCHEDULEASOFDATE, x.RSAWARDID}).FirstOrDefault();
+
+            //if rstypecode is RSUREDate or RSUREDate, then delete the associated vesting schedule
+            if(rstypecode.RSTAXEVENTTYPECODE == "RSUREDate" || rstypecode.RSTAXEVENTTYPECODE == "RSAREDate")
+            {
+                var vestingScheduleid = context.EMS_RS_AWARDS.Where(x=> x.RSAWARDID == rstypecode.RSAWARDID).Select(x => x.VESTINGSCHEDULEID).FirstOrDefault();
+                if (vestingScheduleid != null)
+                {
+                    _awardRepository.DeleteVestingSchedule((int)vestingScheduleid, (DateTime)rstypecode.VESTINGSCHEDULEASOFDATE, userId);
+                }
+            }
 
             var sql = @"begin
                           SP_EMS_DEL_TAXABLE_EVENTS(incompanyid => :incompanyid, inuserid => :inuserid, intaxableeventid => :intaxableeventid);
