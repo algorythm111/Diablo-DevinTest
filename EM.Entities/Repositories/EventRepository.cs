@@ -1065,7 +1065,7 @@ namespace EM.Entities.Repositories
             if(rstypecode.RSTAXEVENTTYPECODE == "RSUREDate" || rstypecode.RSTAXEVENTTYPECODE == "RSAREDate")
             {
                 var vestingScheduleid = context.EMS_RS_AWARDS.Where(x=> x.RSAWARDID == rstypecode.RSAWARDID).Select(x => x.VESTINGSCHEDULEID).FirstOrDefault();
-                if (vestingScheduleid != null)
+                if (vestingScheduleid != null && rstypecode.VESTINGSCHEDULEASOFDATE != null)
                 {
                     _awardRepository.DeleteVestingSchedule((int)vestingScheduleid, (DateTime)rstypecode.VESTINGSCHEDULEASOFDATE, userId);
                 }
