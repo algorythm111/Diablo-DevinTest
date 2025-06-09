@@ -293,14 +293,14 @@
                         // set up shares granted / original shares granted string
                         me.grantService.grant.sharesOriginalGrantedLabel = "";
                         if (me.grantService.isOptionGrant(model.AwardType)) {
-                            if (me.grantService.grant.sharesGranted !== me.grantService.grant.originalSharesGranted) {
+                            if (me.grantService.grant.originalSharesGranted && me.grantService.grant.sharesGranted !== me.grantService.grant.originalSharesGranted) {
                                 me.grantService.grant.sharesOriginalGrantedLabel =
                                     parseFloat(me.grantService.grant.sharesGranted).toFixed(me.grantService.sharePrecision).toLocaleString() +
                                     " / " +
                                     parseFloat(me.grantService.grant.originalSharesGranted).toFixed(me.grantService.sharePrecision).toLocaleString();
                             }
                         } else {
-                            if (me.grantService.grant.sharesGranted !== me.grantService.grant.originalSharesAwarded) {
+                            if (me.grantService.grant.originalSharesAwarded && me.grantService.grant.sharesGranted !== me.grantService.grant.originalSharesAwarded) {
                                 me.grantService.grant.sharesOriginalGrantedLabel =
                                     parseFloat(me.grantService.grant.sharesGranted).toFixed(me.grantService.sharePrecision).toLocaleString() +
                                     " / " +
