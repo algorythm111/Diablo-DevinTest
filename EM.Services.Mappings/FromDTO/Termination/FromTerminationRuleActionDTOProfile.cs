@@ -2,7 +2,6 @@
 using Datadog.Trace.Annotations;
 using EM.BusinessLogic.Termination;
 using EM.DTO.Termination;
-using EM.Entities.Helpers;
 
 namespace EM.Services.Mappings.FromDTO.Termination
 {
@@ -12,18 +11,8 @@ namespace EM.Services.Mappings.FromDTO.Termination
         protected override void Configure()
         {
             Mapper.CreateMap<TerminationRuleActionDTO, TerminationRuleAction>()
-                .ForMember(tr => tr.GracePeriodUnit,
-                    options =>
-                    {
-                        options.Condition(dto => dto.GracePeriodUnit != null);
-                        options.ResolveUsing(dto => CommonEnumTranslator.MapCommonDateType(dto.GracePeriodUnit));
-                    })
-                .ForMember(tr => tr.OptionExpirationUnit,
-                    options =>
-                    {
-                        options.Condition(dto => dto.OptionExpirationUnit != null);
-                        options.ResolveUsing(dto => CommonEnumTranslator.MapCommonDateType(dto.OptionExpirationUnit));
-                    });
+                .ForMember(tr => tr.GracePeriodUnit, o => o.Condition(dto => !string.IsNullOrEmpty(dto.GracePeriodUnit)))
+                .ForMember(tr => tr.OptionExpirationUnit, o => o.Condition(dto => !string.IsNullOrEmpty(dto.OptionExpirationUnit)));
         }
     }
 }

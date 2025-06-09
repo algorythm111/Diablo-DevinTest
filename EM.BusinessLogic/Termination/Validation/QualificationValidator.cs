@@ -6,8 +6,9 @@ namespace EM.BusinessLogic.Termination.Validation
     {
         public QualificationValidator()
         {
-            RuleFor(x => x.Expression).NotEmpty();
             RuleFor(x => x.Action).SetValidator(new TerminationRuleActionValidator());
+            RuleFor(x => x.Conditions).NotEmpty();
+            RuleForEach(x => x.Conditions).SetValidator(new QualificationConditionValidator());
         }
     }
 }

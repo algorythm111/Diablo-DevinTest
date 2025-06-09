@@ -5,13 +5,13 @@
         public spinnerStatus = { active: false };
         public refreshAfterDelDirFn = angular.noop;
         public dataSource: IPromise<DataResponse<ITerminationListItem[]>>;
-        public isInitialized = false;
-        private options: ITerminationRuleOptions;
+
+        private options = {} as ITerminationRuleOptions & IStaticTerminationRuleOptions;
         private callingDataSourcePromiseFunction: (newPromise: IPromise<any>) => void;
 
         columnDefs: uiGrid.IColumnDef[] = [
             {
-                field: 'terminationReasonText',
+                field: 'terminationReason',
                 displayName: 'Termination Reason',
                 visible: true,
                 cellTooltip: true,
@@ -33,14 +33,14 @@
                 cellTooltip: true,
             },
             {
-                field: 'qualification.sortOrder',
+                field: 'qualificationNumber',
                 displayName: 'Qualification #',
                 visible: true,
                 cellTooltip: true,
                 width: 140,
             },
             {
-                field: 'terminationActionText',
+                field: 'terminationAction',
                 displayName: 'Action',
                 visible: true,
                 cellTooltip: true,
@@ -69,6 +69,7 @@
             'settingsUtilTermService',
             'suffixFilter',
             'companyDateFilter',
+            'comparisonOperatorFilter',
         ];
 
         constructor(
@@ -80,16 +81,31 @@
             private readonly settingsUtilTermService: SettingsUtilTermService,
             private readonly suffixFilter: IFilterSuffix,
             private readonly companyDateFilter: IFilterCompanyDate,
+            private readonly comparisonOperatorFilter: IFilterComparisonOperator,
         ) {
-            this.dataSource = this.settingsUtilTermService.getTerminationRulesList().then(this.normalizeData);
-            this.utilitiesMainSvc.isInitialized.intialized = true;
             this.uiAlertsService.clearAlerts();
-            this.initializeAsync();
-        }
+            this.spinnerStatus.active = true;
+            this.settingsUtilTermService.getTerminaionRuleOptions().then(options => {
+                angular.extend(this.options, this.settingsUtilTermService.getOptions(), options);
 
-        private async initializeAsync() {
-            this.options = await this.settingsUtilTermService.getOptions();
-            this.addCriteriaColumns();
+                options.criteriaMetadata.forEach(c => this.columnDefs.push({
+                    field: `conditions.${c.criteriaKey}`,
+                    displayName: c.displayValue,
+                    visible: false,
+                    cellFilter: "join",
+                    enableFiltering: true,
+                    enableSorting: false,
+                    cellTooltip: true,
+                }));
+
+                this.dataSource = this.getDataSourcePromise();
+
+            }).catch(err => {
+                this.uiAlertsService.clearAlerts();
+                this.uiAlertsService.createErrorAlert(err);
+            }).finally(() => {
+                this.spinnerStatus.active = false;
+            });
         }
 
         setCallingDataSourcePromiseFunction(directiveFn: (newPromise: IPromise<any>) => void) {
@@ -100,109 +116,85 @@
             this.refreshAfterDelDirFn = directiveFn;
         };
 
-        public onClickRow = (row) => {
+        public onClickRow = (row: ITerminationListItem) => {
             const targetId = row.id.split('/')[0];
             window.location.href = '/em/Settings/Utilities/Index#/Termination/' + targetId;
-        }
-
-        private addCriteriaColumns = () => {
-            this.options.criterias.forEach(c => this.columnDefs.push({
-                field: `qualification.criteriaColumns.${c.key}`,
-                displayName: c.value,
-                visible: false,
-                cellFilter: "join",
-                enableFiltering: true,
-                enableSorting: false,
-                cellTooltip: true,
-            }));
-        }
-
-        // Show use one qualification per line, if not qualifications, show only the term rule
-        private normalizeData = (res: DataResponse<ITerminationRule[]>) => {
-            const data: ITerminationListItem[] = res.data.flatMap(({ qualifications, ...rest }) =>
-                qualifications.length ? qualifications.map(q => ({ ...rest, qualification: q })) : [{ ...rest }]
-            );
-
-            data.forEach(r => {
-                r.terminationReasonText = this.suffixFilter(r.terminationReason.value, r.terminationReason.description, ' - ');
-                r.qualification = this.normalizeQualification(r);
-                r.terminationActionText = this.normalizeAction(r);
-                r.id = `${r.id}/${r.qualification?.id || 0}`;
-            });
-
-            return { ...res, data };
         };
 
-        private getDateRangeText = (criteria: Criteria) => {
-            return [criteria.fromDate, criteria.toDate]
-                .filter(Boolean)
-                .map(this.companyDateFilter)
-                .join(' - ');
-        }
+        private getDataSourcePromise = () => {
+            return this.settingsUtilTermService.getTerminationRulesList().then(x => {
+                const listItems = x.data.flatMap((rule) => {
+                    const list = rule.qualifications.map((qlf, idx) => {
+                        let item = {
+                            id: rule.id + '/' + idx,
+                            awardTypes: rule.awardTypes,
+                            plans: rule.plans,
+                            terminationReason: this.suffixFilter(rule.terminationReason.value, rule.terminationReason.description, ' - '),
+                            terminationAction: this.options.terminationActions.find(t => t.id === qlf.action.terminationAction)?.value,
+                            qualificationNumber: idx + 1,
+                            conditions: {},
+                        } as ITerminationListItem;
 
-        private normalizeAction = (termRule: ITerminationListItem): string => {
-            const actionId = termRule.qualification?.action.terminationAction || termRule.action.terminationAction;
-            return this.options.terminationActions.find(t => t.id === actionId)?.value;
-        }
+                        qlf.conditions.forEach((cond) => {
+                            const content = this.getConditionColumnContent(cond);
+                            if (!angular.isArray(item.conditions[cond.criteria.criteriaKey])) {
+                                item.conditions[cond.criteria.criteriaKey] = [];
+                            }
+                            item.conditions[cond.criteria.criteriaKey].push(content);
+                        });
 
-        private normalizeQualification = (termRule: ITerminationListItem): ITerminationListItem["qualification"] => {
-            if (!termRule.qualification) {
-                return null;
-            }
+                        return item;
+                    });
 
-            const qualification: Qualification = {
-                ...termRule.qualification,
-                criteriaColumns: {},
-                sortOrder: (termRule.qualification.sortOrder || 0) + 1,
-                criterias: angular.fromJson(termRule.qualification.expression),
-            };
+                    return list;
+                });
 
-            qualification.criterias?.forEach(criteria => {
-                let columnContent = '';
-                const columnKey = this.options.criterias.find(c => c.key === criteria.criteria.key)?.key;
-                if (!qualification.criteriaColumns[columnKey]) qualification.criteriaColumns[columnKey] = [];
+                x.data.forEach((rule) => {
+                    listItems.push({
+                        awardTypes: rule.awardTypes,
+                        id: rule.id.toString(10),
+                        plans: rule.plans,
+                        terminationReason: this.suffixFilter(rule.terminationReason.value, rule.terminationReason.description, ' - '),
+                        terminationAction: this.options.terminationActions.find(t => t.id === rule.action.terminationAction)?.value,
+                    } as ITerminationListItem);
+                });
 
-                switch (columnKey) {
-                    case 'quantityOutstandingVested':
-                        columnContent = `${criteria.valueNumber}`;
-                        break;
-                    case 'grantDate':
-                    case 'lastVestDate':
-                    case 'terminationDate':
-                    case 'hireDate':
-                    case 'birthDate':
-                    case 'performanceStartDate':
-                    case 'performanceEndDate':
-                        columnContent = this.getDateRangeText(criteria);
-                        break;
-                    case 'customParticipantField':
-                    case 'customGrantField':
-                        columnContent = `${criteria.selectedItem.description}: ${criteria.valueText}`;
-                        break;
-                    case 'countryOfResidence':
-                        columnContent = `${criteria.selectedItem?.description || ''}`;
-                        break;
-                    case 'sharesGranted':
-                        columnContent = `${criteria.valueNumber}`;
-                        break;
-                    case 'dateDifferential':
-                        const labelA = this.options.criterias?.find(f => f.key === criteria.dateFieldA)?.value || criteria.dateFieldA;
-                        const labelB = this.options.criterias?.find(f => f.key === criteria.dateFieldB)?.value || criteria.dateFieldB;
-                        const operator = criteria.operator === '<' ? 'less than' : criteria.operator === '<=' ? 'at most' :
-                            criteria.operator === '>=' ? 'at least' : criteria.operator === '>=' ? 'greater than' : criteria.operator;
-                        columnContent = `Difference between ${labelA} and ${labelB} is ${operator} ${criteria.valueNumber} ${criteria.typeRange}`;
-                        break;
-                    default:
-                        console.warn(`invalid columnKey: ${columnKey}.`);
-                        break;
-                }
+                listItems.sort((a, b) => a.terminationReason.localeCompare(b.terminationReason) || a.id.localeCompare(b.id));
 
-                qualification.criteriaColumns[columnKey].push(columnContent);
+                return { data: listItems } as DataResponse<ITerminationListItem[]>;
             });
+        };
 
-            return qualification;
-        }
+        private getConditionColumnContent = (condition: QualificationCondition) => {
+            switch (condition.criteria.dataType) {
+                case 'number':
+                    return `${condition.numberValue}`;
+                case 'dateRange':
+                    return [condition.dateAValue, condition.dateBValue].filter(Boolean).map(this.companyDateFilter).join(' - ');
+                case 'participant':
+                    const label1 = this.options.equityHolderAttributes
+                        .find(f => f.id === condition.equityHolderAttributeId)?.name || condition.equityHolderAttributeId;
+                    return `${label1}: ${condition.textValue}`;
+                case 'grant':
+                    const label2 = this.options.grantAttributes
+                        .find(f => f.id === condition.grantAttributeId)?.name || condition.grantAttributeId;
+                    return `${label2}: ${condition.textValue}`;
+                case 'country':
+                    return `${condition.textValue}`;
+                case 'dateDiff':
+                    const labelA = this.getCriteriaDisplayValue(condition.funcArguments[0].criteriaKey);
+                    const labelB = this.getCriteriaDisplayValue(condition.funcArguments[1].criteriaKey);
+                    const operator = this.comparisonOperatorFilter(condition.operator);
+                    return `Difference between ${labelA} and ${labelB} is ${operator} ${condition.numberValue} ${condition.numberValueUnit}`;
+                default:
+                    console.warn(`invalid dataType: ${condition.criteria.dataType}.`);
+                    break;
+            }
+        };
 
+        private getCriteriaDisplayValue = (criteriaKey: string) => {
+            return this.options.criteriaMetadata?.find(f => f.criteriaKey === criteriaKey)?.displayValue || criteriaKey;
+        };
 
         private deleteSelected = () => {
             if (!this.selectedItems.length) return;
@@ -212,6 +204,7 @@
                 ok: 'Delete Selected'
             }, { size: 'sm' }).then(() => {
                 this.spinnerStatus.active = true;
+                this.uiAlertsService.info('Deleting termination rules\u2026');
                 const promises = this.selectedItems.map(x => {
                     const [termRuleId, qualificationId] = x.id.split('/');
                     return this.settingsUtilTermService.deleteTerminationRule(termRuleId, qualificationId);
@@ -219,12 +212,13 @@
                 this.$q.all(promises).then(saveResults => {
                     this.uiAlertsService.success(`Successfully deleted ${saveResults.length} termination rule(s).`);
                     this.callingDataSourcePromiseFunction(
-                        this.settingsUtilTermService.getTerminationRulesList().then(this.normalizeData)
+                        this.getDataSourcePromise().finally(() => {
+                            this.spinnerStatus.active = false;
+                        })
                     );
                 }).catch(e => {
-                    this.uiAlertsService.danger('Failed to delete some termination rules.');
-                }).finally(() => {
                     this.spinnerStatus.active = false;
+                    this.uiAlertsService.danger('Failed to delete some termination rules.');
                 });
             });
         };

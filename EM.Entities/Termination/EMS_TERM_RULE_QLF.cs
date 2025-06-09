@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace EM.Entities.Termination
@@ -15,8 +16,6 @@ namespace EM.Entities.Termination
 
         public int SORTORDER { get; set; }
 
-        public string EXPRESSION { get; set; }
-
         public long ACTIONID { get; set; }
 
 
@@ -24,5 +23,8 @@ namespace EM.Entities.Termination
 
         [ForeignKey(nameof(ACTIONID))]
         public virtual EMS_TERM_RULE_ACTION EMS_TERM_RULE_ACTION { get; set; }
-   }
+
+        [InverseProperty(nameof(EMS_TERM_RULE_QLF_COND.Qualification))]
+        public virtual ICollection<EMS_TERM_RULE_QLF_COND> Conditions { get; set; } = new HashSet<EMS_TERM_RULE_QLF_COND>();
+    }
 }

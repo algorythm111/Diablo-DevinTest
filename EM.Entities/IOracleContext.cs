@@ -713,6 +713,7 @@ namespace EM.Entities
         #endregion
 
         DbSet<EMS_TERM_RULE> EMS_TERM_RULE { get; set; }
+        DbSet<EMS_TERM_RULE_QLF_CRIT> EMS_TERM_RULE_QLF_CRIT { get; set; }
         DbSet<EMS_GRANT_MOBILITY_TAXATION> EMS_GRANT_MOBILITY_TAXATION { get; set; }
 
         DbSet<LOCKDOWN_MASTER> LOCKDOWN_MASTERS { get; set; }

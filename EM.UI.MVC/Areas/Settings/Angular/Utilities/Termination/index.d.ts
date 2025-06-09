@@ -8,40 +8,41 @@ interface ITerminationRule {
 }
 
 interface ITerminationRuleAction {
-    terminationAction: TerminationActionCode;
+    terminationAction: ComplexTerminationAction;
     gracePeriod?: number;
-    gracePeriodUnit?: 'D' | 'M' | 'Y';
+    gracePeriodUnit?: CommonDateType;
     optionExpiration?: number;
-    optionExpirationUnit?: 'D' | 'M' | 'Y';
+    optionExpirationUnit?: CommonDateType;
     prorationSettings?: ProrationSettings;
     $$useExpiryDate?: boolean;
 }
 
-interface ITerminationListItem extends Omit<ITerminationRule, 'id' | 'qualifications'> {
-    id: number | string;
-    qualification?: Qualification;
-    terminationReasonText?: string;
-    terminationActionText?: string;
+interface ITerminationListItem {
+    id: string;
+    plans: LookupValue[];
+    awardTypes: string[];
+    terminationReason: string;
+    terminationAction: string;
+    qualificationNumber?: number;
+    conditions: { [key: string]: string[] };
 }
 
-interface ITerminationRuleDetailsOptions {
+interface ITerminationRuleOptions {
     plans: LookupValue[];
     terminationReasons: LookupValue[];
-    userCodes: LookupValue[];
     countries: LookupValue[];
-    grantCodes: LookupValue[];
+    equityHolderAttributes: any[];
+    grantAttributes: any[];
+    criteriaMetadata: CriteriaMetadata[];
 }
 
-interface ITerminationRuleOptions extends ITerminationRuleDetailsOptions {
+interface IStaticTerminationRuleOptions {
     awardTypes: string[];
-    terminationActions: {
-        id: string;
-        value: string;
-    }[];
-    criterias: CriteriaSettings[];
+    terminationActions: { id: ComplexTerminationAction; value: string; }[];
+    periodicUnits: { id: CommonDateType; value: string; }[];
 }
 
-type TerminationActionCode = 'A' | 'F' | 'C' | 'V' | '7';
+type ComplexTerminationAction = 'A' | 'F' | 'C' | 'V' | '7';
 type DateBeginWithType = 'JanFirstOfGrantYear' | 'GrantDate' | 'LastVestDate' | 'VestStartDate';
 type DateEndWithType = 'IndividualVest' | 'LastVestDate' | 'LastDayOfYearPrior';
 type FractionRoundingType = 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G' | 'H';
@@ -49,6 +50,10 @@ type ProrationFractionDateType = 'Exact' | 'FirstDate' | 'LastDate';
 type ProrationRatio = 'Constant' | 'Linear';
 type TranchesToProrateType = 'Current' | 'FutureUnvested' | 'GrantLevelAll';
 type VestingOnProratedSharesType = 'A' | 'V';
+
+type CommonDateType = 'days' | 'months' | 'years'; // 'quarters' not supported by term rules.
+type LogicalOperator = 'AND' | 'OR';
+type ComparisonOperator = '<' | '<=' | '>' | '>=' | '=' | '<>' | 'BETWEEN';
 
 interface ProrationNumerator {
     endDateType: ProrationFractionDateType;
@@ -80,54 +85,35 @@ interface ProrationSettings {
 }
 
 interface Qualification {
-    id?: number;
-    criteriaColumns?: CriteriaColumns;
-    criterias?: Criteria[];
+    conditions: QualificationCondition[];
     action: ITerminationRuleAction;
-    expression?: string;
-    sortOrder?: number;
 }
 
-interface CriteriaSettings {
-    key: string;
-    value: string;
-    type: string;
-    qttOptions?: {
-        id: string;
-        value: string;
-    }[];
+interface QualificationCondition {
+    logic?: LogicalOperator;
+    criteria?: CriteriaMetadata;
+    operator?: ComparisonOperator;
+    dateAValue?: Date;
+    dateBValue?: Date;
+    numberValue?: number;
+    numberValueUnit?: CommonDateType;
+    textValue?: string;
+    equityHolderAttributeId?: number;
+    grantAttributeId?: number;
+    funcArguments?: CriteriaMetadata[];
 }
 
-interface Criteria {
-    criteria?: CriteriaSettings;
-    operator?: string;
-    valueNumber?: number;
-    valueText?: string;
-    typeRange?: string;
-    fromDate?: Date | string;
-    toDate?: Date | string;
-    selectedItem?: {
-        id: number | string;
-        value: string;
-        description: string;
-    }
-    logic?: string;
-    dateFieldA?: string;
-    dateFieldB?: string;
+interface CriteriaMetadata {
+    criteriaKey: string;
+    displayValue?: string;
+    dataType?: 'number' | 'dateDiff' | 'dateRange' | 'participant' | 'grant' | 'country';
 }
 
-interface CriteriaColumns {
-    quantityOutstandingVested?: string[];
-    grantDate?: string[];
-    lastVestDate?: string[];
-    terminationDate?: string[];
-    hireDate?: string[];
-    birthDate?: string[];
-    performanceStartDate?: string[];
-    performanceEndDate?: string[];
-    customParticipantField?: string[];
-    customGrantField?: string[];
-    countryOfResidence?: string[];
-    awardsGranted?: string[];
-    dateDifferential?: string[];
+interface IFilterComparisonOperator {
+    /**
+     * Renders comparison operator symbols (<, <=, >=, >) as user-friendly text for display.
+     * Unmatched inputs are returned as is.
+     * @param input The operator symbol.
+     */
+    (input: string): string;
 }

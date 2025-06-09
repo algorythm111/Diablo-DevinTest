@@ -239,6 +239,8 @@
     <Compile Include="FromDTO\PourOver\FromPourOverCreateDto.cs" />
     <Compile Include="FromDTO\Plans\FromPlanRetirementEligibilitySettingDTO.cs" />
     <Compile Include="FromDTO\Termination\FromProrationSettingsDTOProfile.cs" />
+    <Compile Include="FromDTO\Termination\FromCriteriaMetadataDTOProfile.cs" />
+    <Compile Include="FromDTO\Termination\FromQualificationConditionDTOProfile.cs" />
     <Compile Include="FromDTO\Termination\FromQualificationDTOProfile.cs" />
     <Compile Include="FromDTO\Termination\FromTerminationRuleActionDTOProfile.cs" />
     <Compile Include="FromDTO\Termination\FromTerminationRuleDTOProfile.cs" />
@@ -985,6 +987,8 @@
     <Compile Include="ToDTO\Taxes\ToTaxPaymentConfigurationDTOProfile.cs" />
     <Compile Include="ToDTO\Taxes\ToTaxWithholdingDTOProfile.cs" />
     <Compile Include="ToDTO\Termination\ToProrationSettingsDTOProfile.cs" />
+    <Compile Include="ToDTO\Termination\ToCriteriaMetadataDTOProfile.cs" />
+    <Compile Include="ToDTO\Termination\ToQualificationConditionDTOProfile.cs" />
     <Compile Include="ToDTO\Termination\ToQualificationDTOProfile.cs" />
     <Compile Include="ToDTO\Termination\ToTerminationRuleActionDTOProfile.cs" />
     <Compile Include="ToDTO\Termination\ToTerminationRuleDTOProfile.cs" />

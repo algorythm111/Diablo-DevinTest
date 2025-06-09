@@ -1,23 +1,29 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Data.Entity;
+using System.Data.Entity.Validation;
 using System.Linq;
 using System.Linq.Expressions;
 using System.Threading;
 using System.Threading.Tasks;
 using Datadog.Trace.Annotations;
 using EM.BusinessLogic.DomainServices;
+using EM.BusinessLogic.EquityHolderAttribute;
+using EM.BusinessLogic.GrantAttribute;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Lookup;
 using EM.BusinessLogic.Plans.Enums;
 using EM.BusinessLogic.Termination;
+using EM.DTO.GrantAttribute.Enums;
 using EM.Entities.DataAccess.Interfaces;
 using EM.Entities.Enums;
 using EM.Entities.Helpers;
 using EM.Entities.Results;
 using EM.Entities.Termination;
+using FluentValidation;
 using LinqKit;
+using Medallion.Threading;
 
 namespace EM.Entities.Repositories
 {
@@ -25,10 +31,16 @@ namespace EM.Entities.Repositories
     {
         private readonly ILookupDal _lookupDal;
         private readonly AwardEnumTranslator _awardEnumTranslator = new AwardEnumTranslator();
+        private readonly IDistributedLockProvider _synchronizationProvider;
 
-        public TerminationRepository(IOracleContext dbContext, ILookupDal lookupDal) : base(dbContext)
+        public TerminationRepository(
+            IOracleContext dbContext,
+            ILookupDal lookupDal,
+            IDistributedLockProvider synchronizationProvider
+            ) : base(dbContext)
         {
             _lookupDal = lookupDal;
+            _synchronizationProvider = synchronizationProvider;
         }
 
         [Trace]
@@ -60,22 +72,45 @@ namespace EM.Entities.Repositories
                         .OrderBy(y => y.VALUE.ToUpper())
                         .Select(y => lookupValSelector.Invoke(y)).ToList(),
 
-                    UserCodes = x.EMS_EQUITYHOLDER_ATTRIBUTES
-                        .OrderBy(a => a.ID)
-                        .Select(a => new LookupValueDomain
+                    EquityHolderAttributes = x.EMS_EQUITYHOLDER_ATTRIBUTES
+                        .OrderBy(a => a.DISPLAYORDER)
+                        .Select(a => new EquityHolderAttributeResult()
                         {
-                            Id = (int)a.ID,
-                            Value = a.ID.ToString(),
-                            Description = a.ATTRIBUTENAME,
+                            Id = a.ID,
+                            Description = a.DESCRIPTION,
+                            Name = a.ATTRIBUTENAME,
+                            Disable = a.DISABLE.ToUpper().Equals("Y"),
+                            IsTracked = a.ISTRACKED.ToUpper().Equals("Y"),
+                            SecurityMatrixEnabled = a.SECURITYMATRIXENABLED.ToUpper().Equals("Y"),
                         }).ToList(),
 
-                    GrantCodes = x.EMS_GRANT_ATTRIBUTES
-                        .OrderBy(a => a.Id)
-                        .Select(a => new LookupValueDomain
+                    GrantAttributes = x.EMS_GRANT_ATTRIBUTES
+                        .OrderBy(a => a.DisplayOrder)
+                        .Select(a => new GrantAttributeResult()
                         {
-                            Id = (int)a.Id,
-                            Value = a.Id.ToString(),
-                            Description = a.AttributeName,
+                            Id = a.Id,
+                            Name = a.AttributeName,
+                            Description = a.Description,
+                            DataTypeId = (GrantAttributeDataType)a.EMS_GRANT_ATTRIBUTE_DATATYPE.Id,
+                            Disable = a.Disable.ToUpper().Equals("Y"),
+                            ListValue = a.ListValue.ToUpper().Equals("Y"),
+                            ListOfValues = a.EMS_GRANT_ATTRIBUTE_LIST_VALUE
+                                .Select(val => new GrantAttributeListValueResult
+                                {
+                                    Id = val.Id,
+                                    Value = val.Value,
+                                })
+                                .OrderBy(y => y.Value.ToUpper()).ThenBy(o => o.Value)
+                                .ToList()
+                        }).ToList(),
+
+                    CriteriaMetadata = context.EMS_TERM_RULE_QLF_CRIT
+                        .OrderBy(m => m.DISPLAYVALUE.ToUpper())
+                        .Select(m => new CriteriaMetadata()
+                        {
+                            CriteriaKey = m.CRITERIAKEY,
+                            DisplayValue = m.DISPLAYVALUE,
+                            DataType = m.DATATYPE,
                         }).ToList(),
                 });
 
@@ -97,29 +132,52 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        public async Task<ISaveResult> HandleQualificationDeletionAsync(int terminationRuleId, int qualificationId, int companyId, CancellationToken ct = default)
+        public async Task<ISaveResult> DeleteTerminationRuleAsync(int companyId, int terminationRuleId, int? qualificationIndex, CancellationToken ct = default)
         {
-            // Delete qualification and check if rule was deleted
-            var (recordsChanged, isRuleDeleted) = await DeleteQualificationAsync(
-                terminationRuleId, companyId, qualificationId, ct
-            );
+            var result = new SaveResult();
 
-            // Only reorder if the termination rule still exists
-            if (!isRuleDeleted)
+            using (await _synchronizationProvider.AcquireLockAsync($"EMS_TERM_RULE-{terminationRuleId}", null, ct))
+            using (var transaction = context.Database.BeginTransaction())
             {
-                await ReorderQualificationsAsync(terminationRuleId, companyId, ct);
+                var entity = await context.EMS_TERM_RULE
+                    .Include(x => x.Qualifications)
+                    .Where(x => x.TERMRULEID == terminationRuleId && x.COMPANYID == companyId)
+                    .FirstOrDefaultAsync(ct);
+
+                if (entity == null) return result;
+
+                if (qualificationIndex.HasValue)
+                {
+                    var qualificationToDelete = entity.Qualifications
+                        .FirstOrDefault(q => q.SORTORDER == qualificationIndex.Value);
+
+                    if (qualificationToDelete != null)
+                    {
+                        context.Entry(qualificationToDelete).State = EntityState.Deleted;
+
+                        var qualificationsToReorder = entity.Qualifications
+                            .Where(q => q.SORTORDER > qualificationToDelete.SORTORDER)
+                            .ToList();
+
+                        result.RecordsChanged += await context.SaveChangesAsync(ct);
+
+                        foreach (var q in qualificationsToReorder)
+                        {
+                            q.SORTORDER--; // Decrement the SORTORDER for subsequent items
+                        }
+                    }
+                }
+                else
+                {
+                    context.EMS_TERM_RULE.Remove(entity);
+                }
+
+                result.RecordsChanged += await context.SaveChangesAsync(ct);
+
+                transaction.Commit();
             }
-            return new SaveResult(recordsChanged);
 
-        }
-
-        [Trace]
-        public async Task<ISaveResult> DeleteTerminationRuleAsync(int terminationRuleId, int companyId, CancellationToken ct = default)
-        {
-            var query = context.EMS_TERM_RULE.Where(x => x.TERMRULEID == terminationRuleId && x.COMPANYID == companyId);
-            var recordsChanged = await query.DeleteFromQueryAsync(ct);
-
-            return new SaveResult(recordsChanged);
+            return result;
         }
 
         [Trace]
@@ -132,115 +190,203 @@ namespace EM.Entities.Repositories
             // Validate duplicate award types, plans, and termination reason.
             var awardTypeCodes = model.AwardTypes.Select(x => _awardEnumTranslator.TranslateAwardType(x)).ToList();
             var planIds = model.Plans.Select(x => Convert.ToDecimal(x.Id)).ToList();
-            var termReasonId = model.TerminationReason.Id;
-            if (await dupeQuery.AnyAsync(
-                x => x.AwardTypes.Any(y => awardTypeCodes.Contains(y.AWARDTYPECODE))
-                  && x.Plans.Any(y => planIds.Contains(y.STOCKOPTIONPLANID))
-                  && x.TERMREASONLOOKUPID == termReasonId, ct))
-            {
-                return ResultErrorFactory.GetErrorResult("Termination rule with the same award type, plan, and termination reason already exists.");
-            }
 
-            if (!await context.BS__LOOKUP_VALUES.AnyAsync(
-                    x => x.COMPANYID == companyId
-                      && x.LOOKUPID == termReasonId
-                      && x.LOOKUPCATEGORYID == (int)LookupCategory.TerminationReason, ct))
+            using (await _synchronizationProvider.AcquireLockAsync($"EMS_TERM_RULE-{model.Id}", null, ct))
             {
-                return ResultErrorFactory.GetErrorResult("The termination reason you selected is invalid.");
-            }
-
-            EMS_TERM_RULE entity;
-            if (model.Id > 0)
-            {
-                entity = await context.EMS_TERM_RULE.FirstOrDefaultAsync(
-                    x => x.TERMRULEID == model.Id && x.COMPANYID == companyId, ct);
-
-                if (entity == null)
+                if (await dupeQuery.AnyAsync(
+                    x => x.AwardTypes.Any(y => awardTypeCodes.Contains(y.AWARDTYPECODE))
+                      && x.Plans.Any(y => planIds.Contains(y.STOCKOPTIONPLANID))
+                      && x.TERMREASONLOOKUPID == model.TerminationReason.Id, ct))
                 {
-                    return ResultErrorFactory.GetErrorResult("Unable to find an entity to update.");
+                    return ResultErrorFactory.GetErrorResult("Termination rule with the same award type, plan, and termination reason already exists.");
                 }
-            }
-            else
-            {
-                entity = new EMS_TERM_RULE()
+
+                if (!await context.BS__LOOKUP_VALUES.AnyAsync(
+                        x => x.COMPANYID == companyId
+                          && x.LOOKUPID == model.TerminationReason.Id
+                          && x.LOOKUPCATEGORYID == (int)LookupCategory.TerminationReason, ct))
                 {
-                    COMPANYID = companyId,
-                    EMS_TERM_RULE_ACTION = new EMS_TERM_RULE_ACTION(),
-                };
+                    return ResultErrorFactory.GetErrorResult("The termination reason you selected is invalid.");
+                }
 
-                context.EMS_TERM_RULE.Add(entity);
+                EMS_TERM_RULE entity;
+                if (model.Id > 0)
+                {
+                    entity = await context.EMS_TERM_RULE.FirstOrDefaultAsync(
+                        x => x.TERMRULEID == model.Id && x.COMPANYID == companyId, ct);
+
+                    if (entity == null)
+                    {
+                        return ResultErrorFactory.GetErrorResult("Unable to find an entity to update.");
+                    }
+                }
+                else
+                {
+                    entity = new EMS_TERM_RULE()
+                    {
+                        COMPANYID = companyId,
+                        EMS_TERM_RULE_ACTION = new EMS_TERM_RULE_ACTION(),
+                    };
+
+                    context.EMS_TERM_RULE.Add(entity);
+                }
+
+                entity.TERMREASONLOOKUPID = model.TerminationReason.Id;
+                entity.LASTMODDATETIME = DateTime.Now;
+                entity.LASTMODUSERID = userId;
+
+                UpdateTerminationAction(entity.EMS_TERM_RULE_ACTION, model.Action, userId);
+
+                UpdateAwardTypes(entity, model);
+                if (entity.AwardTypes.Count == 0)
+                {
+                    return ResultErrorFactory.GetErrorResult("Termination rule must be associated with an award type.");
+                }
+
+                await UpdatePlans(entity, model, ct);
+                if (entity.Plans.Count == 0)
+                {
+                    return ResultErrorFactory.GetErrorResult("Termination rule must be associated with a plan.");
+                }
+
+                // Build a lookup for criteria keys to IDs to avoid repeated DB calls
+                var criteriaKeyToId = await context.EMS_TERM_RULE_QLF_CRIT.AsNoTracking()
+                    .ToDictionaryAsync(r => r.CRITERIAKEY, r => r.CRITERIAID, ct);
+
+                UpdateQualifications(entity, model, userId, criteriaKeyToId);
+
+                var recordsChanged = await context.SaveChangesAsync(ct);
+
+                return new SaveResult(recordsChanged, (int)entity.TERMRULEID);
             }
-
-            entity.TERMREASONLOOKUPID = termReasonId;
-            entity.LASTMODDATETIME = DateTime.Now;
-            entity.LASTMODUSERID = userId;
-
-            UpdateTerminationAction(entity.EMS_TERM_RULE_ACTION, model.Action, userId);
-
-            UpdateAwardTypes(entity, model);
-            if (entity.AwardTypes.Count == 0)
-            {
-                return ResultErrorFactory.GetErrorResult("Termination rule must be associated with an award type.");
-            }
-
-            await UpdatePlans(entity, model, ct);
-            if (entity.Plans.Count == 0)
-            {
-                return ResultErrorFactory.GetErrorResult("Termination rule must be associated with a plan.");
-            }
-
-            int recordsChanged = 0;
-            using (var tr = context.BeginTransaction())
-            {
-                recordsChanged += await UpdateQualifications(entity, model, userId, ct);
-                recordsChanged += await context.SaveChangesAsync(ct);
-                tr.Commit();
-            }
-
-            return new SaveResult(recordsChanged, (int)entity.TERMRULEID);
         }
 
         [Trace]
-        private async Task<int> UpdateQualifications(EMS_TERM_RULE entity, TerminationRule model, int userId, CancellationToken ct)
+        private void UpdateQualifications(EMS_TERM_RULE entity, TerminationRule model, int userId, Dictionary<string, long> criteriaKeyToId)
         {
-            // Delete the ones not present
-            foreach (var q in entity.Qualifications.ToList())
+            // Identify qualifications to remove
+            var modelQualificationSortOrders = new HashSet<int>(
+                model.Qualifications.Select((q, idx) => idx)
+            );
+            var qualificationsToRemove = entity.Qualifications
+                .Where(q => q.QUALIFICATIONID != 0 && !modelQualificationSortOrders.Contains(q.SORTORDER))
+                .ToList();
+
+            foreach (var q in qualificationsToRemove)
             {
-                if (!model.Qualifications.Any(mq => mq.Id == q.QUALIFICATIONID))
-                {
-                    context.Entry(q).State = EntityState.Deleted;
-                }
+                context.Entry(q).State = EntityState.Deleted;
             }
 
-            // need to save to pass unique index constraint on SORTORDER, TERMRULEID.
-            var recordsChanged = await context.SaveChangesAsync(ct);
+            // Prepare a dictionary for fast lookup of existing qualifications.
+            var entityQualificationsBySortOrder = entity.Qualifications
+                .Where(q => context.Entry(q).State != EntityState.Deleted)
+                .ToDictionary(q => q.SORTORDER);
 
-            // Update existing or add new ones
             for (int i = 0; i < model.Qualifications.Count; i++)
             {
-                var mq = model.Qualifications[i];
-                var qualificationEntity = entity.Qualifications.FirstOrDefault(eq => eq.QUALIFICATIONID == mq.Id);
-                if (qualificationEntity is null)
+                var modelQualification = model.Qualifications[i];
+                if (!entityQualificationsBySortOrder.TryGetValue(i, out var qualificationEntity))
                 {
-                    qualificationEntity = new EMS_TERM_RULE_QLF()
-                    {
-                        EMS_TERM_RULE = entity
-                    };
+                    qualificationEntity = new EMS_TERM_RULE_QLF() { SORTORDER = i };
                     entity.Qualifications.Add(qualificationEntity);
                 }
 
-                qualificationEntity.SORTORDER = i;
-                qualificationEntity.EXPRESSION = mq.Expression;
-
-                if (qualificationEntity.EMS_TERM_RULE_ACTION is null)
+                if (qualificationEntity.EMS_TERM_RULE_ACTION == null)
                 {
                     qualificationEntity.EMS_TERM_RULE_ACTION = new EMS_TERM_RULE_ACTION();
                 }
+                UpdateTerminationAction(qualificationEntity.EMS_TERM_RULE_ACTION, modelQualification.Action, userId);
 
-                UpdateTerminationAction(qualificationEntity.EMS_TERM_RULE_ACTION, mq.Action, userId);
+                // Identify conditions to remove from the current qualificationEntity
+                var modelConditionSortOrders = new HashSet<int>(
+                    modelQualification.Conditions.Select((c, idx) => idx)
+                );
+                var conditionsToRemove = qualificationEntity.Conditions
+                    .Where(c => c.CONDITIONID != 0 && !modelConditionSortOrders.Contains(c.SORTORDER))
+                    .ToList();
+
+                foreach (var c in conditionsToRemove)
+                {
+                    context.Entry(c).State = EntityState.Deleted;
+                }
+
+                // Prepare a dictionary for fast lookup of existing conditions by SORTORDER
+                var conditionEntitiesBySortOrder = qualificationEntity.Conditions
+                    .Where(c => context.Entry(c).State != EntityState.Deleted)
+                    .ToDictionary(c => c.SORTORDER);
+
+                for (int j = 0; j < modelQualification.Conditions.Count; j++)
+                {
+                    var modelCondition = modelQualification.Conditions[j];
+
+                    if (!criteriaKeyToId.TryGetValue(modelCondition.Criteria.CriteriaKey, out var criteriaId))
+                    {
+                        throw new InvalidOperationException(
+                            $"Criteria key '{modelCondition.Criteria.CriteriaKey}' " +
+                            $"within condition at sort order {j} of qualification at sort order {i} not found."
+                        );
+                    }
+
+                    if (!conditionEntitiesBySortOrder.TryGetValue(j, out var conditionEntity))
+                    {
+                        conditionEntity = new EMS_TERM_RULE_QLF_COND() { SORTORDER = j };
+                        qualificationEntity.Conditions.Add(conditionEntity);
+                    }
+
+                    conditionEntity.CRITERIAID = criteriaId;
+                    conditionEntity.LOGICOPERATOR = modelCondition.Logic;
+                    conditionEntity.OPERATOR = modelCondition.Operator;
+                    conditionEntity.NUMBERVALUE = modelCondition.NumberValue;
+                    conditionEntity.NUMBERVALUEUNIT = CommonEnumTranslator.MapCommonDateType(modelCondition.NumberValueUnit);
+                    conditionEntity.DATEAVALUE = modelCondition.DateAValue;
+                    conditionEntity.DATEBVALUE = modelCondition.DateBValue;
+                    conditionEntity.TEXTVALUE = modelCondition.TextValue;
+                    conditionEntity.EQUITYHOLDERATTRIBUTEID = modelCondition.EquityHolderAttributeId;
+                    conditionEntity.GRANTATTRIBUTEID = modelCondition.GrantAttributeId;
+
+                    // Identify arguments to remove from the current conditionEntity
+                    var modelArgumentSortOrders = new HashSet<int>(
+                        modelCondition.FuncArguments?.Select((a, idx) => idx) ?? Enumerable.Empty<int>()
+                    );
+                    var argumentsToRemove = conditionEntity.Arguments
+                        .Where(a => a.ARGUMENTID != 0 && !modelArgumentSortOrders.Contains(a.SORTORDER))
+                        .ToList();
+
+                    foreach (var a in argumentsToRemove)
+                    {
+                        context.Entry(a).State = EntityState.Deleted;
+                    }
+
+                    // Prepare a dictionary for fast lookup of existing arguments by SORTORDER
+                    var argumentEntitiesBySortOrder = conditionEntity.Arguments
+                        .Where(a => context.Entry(a).State != EntityState.Deleted)
+                        .ToDictionary(a => a.SORTORDER);
+
+                    if (modelCondition.FuncArguments != null)
+                    {
+                        for (int k = 0; k < modelCondition.FuncArguments.Count; k++)
+                        {
+                            var modelArgument = modelCondition.FuncArguments[k];
+                            if (!criteriaKeyToId.TryGetValue(modelArgument.CriteriaKey, out var argCriteriaId))
+                            {
+                                throw new InvalidOperationException(
+                                    $"Criteria key '{modelArgument.CriteriaKey}' for argument at index {k} " +
+                                    $"within condition at sort order {j} of qualification at sort order {i} not found."
+                                );
+                            }
+
+                            if (!argumentEntitiesBySortOrder.TryGetValue(k, out var argumentEntity))
+                            {
+                                argumentEntity = new EMS_TERM_RULE_QLF_COND_ARG();
+                                conditionEntity.Arguments.Add(argumentEntity);
+                            }
+
+                            argumentEntity.SORTORDER = k;
+                            argumentEntity.CRITERIAID = argCriteriaId;
+                        }
+                    }
+                }
             }
-
-            return recordsChanged;
         }
 
         [Trace]
@@ -324,6 +470,13 @@ namespace EM.Entities.Repositories
                         : default,
                 };
 
+            Expression<Func<EMS_TERM_RULE_QLF_CRIT, CriteriaMetadata>> criteriaMetadataSelector =
+                x => new CriteriaMetadata()
+                {
+                    CriteriaKey = x.CRITERIAKEY,
+                    DataType = x.DATATYPE,
+                };
+
             var predicate = PredicateBuilder.True<EMS_TERM_RULE>().And(x => x.COMPANYID == companyId);
             if (terminationRuleId.HasValue)
             {
@@ -336,69 +489,45 @@ namespace EM.Entities.Repositories
                     Id = (int)x.TERMRULEID,
                     AwardTypes = x.AwardTypes.Select(y => awardTypeSelector.Invoke(y.AWARDTYPECODE).Value).ToList(),
                     Action = actionSelector.Invoke(x.EMS_TERM_RULE_ACTION),
-                    Plans = x.Plans.OrderBy(y => y.BS__EMS_STOCK_OPTION_PLAN.SEQUENCENUM).Select(y => new LookupValueDomain()
-                    {
-                        Id = (int)y.STOCKOPTIONPLANID,
-                        Value = y.BS__EMS_STOCK_OPTION_PLAN.STOCKOPTIONPLANNAME,
-                        Description = y.BS__EMS_STOCK_OPTION_PLAN.CLIENTPLANNAME,
-                    }).ToList(),
-                    TerminationReason = new LookupValueDomain
+                    TerminationReason = new LookupValueDomain()
                     {
                         Id = (int)x.TERMREASONLOOKUPID,
                         Value = x.BS__LOOKUP_VALUE.VALUE,
                         Description = x.BS__LOOKUP_VALUE.DESCRIPTION
                     },
-                    Qualifications = x.Qualifications.OrderBy(y => y.SORTORDER).Select(y => new Qualification()
-                    {
-                        Id = (int)y.QUALIFICATIONID,
-                        Expression = y.EXPRESSION,
-                        SortOrder = y.SORTORDER,
-                        Action = actionSelector.Invoke(y.EMS_TERM_RULE_ACTION),
-                    }).ToList(),
-                }).OrderBy(x => x.Id);
+                    Plans = x.Plans.OrderBy(y => y.BS__EMS_STOCK_OPTION_PLAN.SEQUENCENUM)
+                        .Select(y => new LookupValueDomain()
+                        {
+                            Id = (int)y.STOCKOPTIONPLANID,
+                            Value = y.BS__EMS_STOCK_OPTION_PLAN.STOCKOPTIONPLANNAME,
+                            Description = y.BS__EMS_STOCK_OPTION_PLAN.CLIENTPLANNAME,
+                        }).ToList(),
+                    Qualifications = x.Qualifications.OrderBy(y => y.SORTORDER)
+                        .Select(y => new Qualification()
+                        {
+                            Id = (int)y.QUALIFICATIONID,
+                            Action = actionSelector.Invoke(y.EMS_TERM_RULE_ACTION),
+                            Conditions = y.Conditions.OrderBy(c => c.SORTORDER)
+                                .Select(c => new QualificationCondition
+                                {
+                                    Logic = c.LOGICOPERATOR,
+                                    Criteria = criteriaMetadataSelector.Invoke(c.Criteria),
+                                    Operator = c.OPERATOR,
+                                    TextValue = c.TEXTVALUE,
+                                    NumberValue = c.NUMBERVALUE,
+                                    NumberValueUnit = commonDateSelector.Invoke(c.NUMBERVALUEUNIT),
+                                    DateAValue = c.DATEAVALUE,
+                                    DateBValue = c.DATEBVALUE,
+                                    EquityHolderAttributeId = c.EquityHolderAttribute.ID,
+                                    GrantAttributeId = c.GrantAttribute.Id,
+                                    FuncArguments = c.Arguments
+                                        .Select(a => criteriaMetadataSelector.Invoke(a.Criteria))
+                                        .ToList(),
+                                }).ToList(),
+                        }).ToList(),
+                }).OrderBy(x => x.TerminationReason.Value);
 
             return query;
-        }
-
-        [Trace]
-        private async Task<(int RecordsChanged, bool IsTerminationRuleDeleted)> DeleteQualificationAsync(int terminationRuleId, int companyId, int qualificationId, CancellationToken ct)
-        {
-            var qualifications = context.EMS_TERM_RULE
-                .Where(x => x.TERMRULEID == terminationRuleId && x.COMPANYID == companyId)
-                .SelectMany(x => x.Qualifications);
-
-            // Check if pre-deletion count < 2 (original logic)
-            if (await qualifications.CountAsync(ct) < 2)
-            {
-                // Delete the entire termination rule
-                await DeleteTerminationRuleAsync(terminationRuleId, companyId, ct);
-                return (0, true); // Rule deleted; no qualifications remain
-            }
-
-            // Delete the specific qualification
-            var deletedCount = await qualifications
-                .Where(x => x.QUALIFICATIONID == qualificationId)
-                .DeleteFromQueryAsync(ct);
-
-            return (deletedCount, false); // Rule still exists
-        }
-
-        [Trace]
-        private async Task ReorderQualificationsAsync(int terminationRuleId, int companyId, CancellationToken ct)
-        {
-            var qualifications = await context.EMS_TERM_RULE
-                .Where(x => x.TERMRULEID == terminationRuleId && x.COMPANYID == companyId)
-                .SelectMany(x => x.Qualifications)
-                .OrderBy(q => q.SORTORDER)
-                .ToListAsync(ct);
-
-            // Reassign sort orders (0, 1, 2...)
-            for (int i = 0; i < qualifications.Count; i++)
-            {
-                qualifications[i].SORTORDER = i;
-            }
-
-            await context.SaveChangesAsync(ct);
         }
 
         [Trace]

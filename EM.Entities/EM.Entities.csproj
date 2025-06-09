@@ -1440,9 +1440,13 @@
     <Compile Include="Repositories\TerminationRepository.cs" />
     <Compile Include="Repositories\TransactionAttributeMappingRepository.cs" />
     <Compile Include="Repositories\TransactionAttributeRepository.cs" />
+    <Compile Include="Termination\Configurations\EMS_TERM_RULE_QLF_COND_ARG_Configuration.cs" />
+    <Compile Include="Termination\EMS_TERM_RULE_QLF_COND.cs" />
+    <Compile Include="Termination\EMS_TERM_RULE_QLF_COND_ARG.cs" />
     <Compile Include="Termination\EMS_TERM_RULE_ACTION.cs" />
     <Compile Include="Termination\EMS_TERM_RULE_PRORATION.cs" />
     <Compile Include="Termination\EMS_TERM_RULE_PRORATION_LINEAR.cs" />
+    <Compile Include="Termination\EMS_TERM_RULE_QLF_CRIT.cs" />
     <Compile Include="Termination\EMS_TERM_RULE_QLF.cs" />
     <Compile Include="Termination\EMS_TERM_RULE.cs" />
     <Compile Include="Termination\EMS_TERM_RULE_AWARDTYPE.cs" />

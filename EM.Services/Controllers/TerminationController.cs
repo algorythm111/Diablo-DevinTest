@@ -130,24 +130,24 @@ namespace EM.Services.Controllers
         [SaveResultErrorHandlerFilter]
         public async Task<HttpResponseMessage> DeleteTerminationRule(int id, CancellationToken ct)
         {
-            var result = await _terminationRepository.DeleteTerminationRuleAsync(id, SessionVars.CompanyID, ct);
+            var result = await _terminationRepository.DeleteTerminationRuleAsync(SessionVars.CompanyID, id, null, ct);
             return Request.CreateResponse(result);
         }
 
         /// <summary>
-        /// Delete the qualification.
+        /// Delete termination rule's qualification by its index.
         /// </summary>
         /// <param name="id"></param>
-        /// <param name="qualificationId"></param>
+        /// <param name="qualificationIndex"></param>
         /// <param name="ct"></param>
         /// <returns></returns>
         [HttpDelete]
-        [Route("rules/{id:int}/{qualificationId:int}")]
+        [Route("rules/{id:int}/{qualificationIndex:int}")]
         [ResponseType(typeof(ISaveResult))]
         [SaveResultErrorHandlerFilter]
-        public async Task<HttpResponseMessage> DeleteTerminationRule(int id, int qualificationId, CancellationToken ct)
+        public async Task<HttpResponseMessage> DeleteTerminationRule(int id, int qualificationIndex, CancellationToken ct)
         {
-            var result = await _terminationRepository.HandleQualificationDeletionAsync(id, qualificationId, SessionVars.CompanyID, ct);
+            var result = await _terminationRepository.DeleteTerminationRuleAsync(SessionVars.CompanyID, id, qualificationIndex, ct);
             return Request.CreateResponse(result);
         }
     }

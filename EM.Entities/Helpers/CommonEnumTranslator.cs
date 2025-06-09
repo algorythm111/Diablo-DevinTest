@@ -28,26 +28,6 @@ namespace EM.Entities.Helpers
         }
 
         /// <summary>
-        /// Maps the specified string to its <see cref="CommonDateType?"/> equivalent. 
-        /// </summary>
-        /// <param name="code">A <see cref="string"/> representing the common data type to map.</param>
-        /// <returns>The associated <see cref="CommonDateType"/> value if the map succeeds; 
-        /// otherwise <c>null</c>.</returns>
-        [Trace]
-        public static CommonDateType? MapCommonDateType(string code)
-        {
-            if (string.IsNullOrWhiteSpace(code)) return null;
-            switch (code.Trim().ToUpper())
-            {
-                case "D": return CommonDateType.Days;
-                case "M": return CommonDateType.Months;
-                case "Q": return CommonDateType.Quarters;
-                case "Y": return CommonDateType.Years;
-                default: return null;
-            }
-        }
-
-        /// <summary>
         /// 
         /// </summary>
         /// <param name="value"></param>

@@ -34,7 +34,8 @@
             },
         ];
 
-        public options: ITerminationRuleOptions;
+        public options: ITerminationRuleOptions | IStaticTerminationRuleOptions
+            = this.settingsUtilTermService.getOptions();
 
         static readonly $inject = [
             "$timeout",
@@ -61,11 +62,6 @@
             private readonly validationService: ValidationService,
             private readonly settingsUtilTermService: SettingsUtilTermService,
         ) {
-            this.initializeAsync();
-        }
-
-        private async initializeAsync() {
-            this.options = await this.settingsUtilTermService.getOptions();
             this.$onInit();
         }
 
@@ -91,10 +87,9 @@
                     this.termRule = x[1];
                     this.termRule.action.$$useExpiryDate = !!this.termRule.action.optionExpiration;
                     this.termRule.qualifications.forEach(q => {
-                        q.criterias = angular.fromJson(q.expression);
-                        q.criterias.forEach(c => {
-                            angular.isString(c.fromDate) && (c.fromDate = new Date(c.fromDate.slice(0, -1)));
-                            angular.isString(c.toDate) && (c.toDate = new Date(c.toDate.slice(0, -1)));
+                        q.conditions.forEach(c => {
+                            angular.isString(c.dateAValue) && (c.dateAValue = new Date(c.dateAValue));
+                            angular.isString(c.dateBValue) && (c.dateBValue = new Date(c.dateBValue));
                         });
                         q.action.$$useExpiryDate = !!q.action.optionExpiration;
                     });
@@ -115,36 +110,44 @@
         }
 
         public showGracePeriodFields = (action: ITerminationRuleAction) => {
-            return ['A', 'F'].some((value: TerminationActionCode) => action?.terminationAction === value);
+            return ['A', 'F'].some((value: ComplexTerminationAction) => action?.terminationAction === value);
         };
 
         public isAddCriteriaRowDisabled(qualification: Qualification) {
-            return !this.isRowFilled(qualification.criterias[qualification.criterias.length - 1])
+            return !this.isRowFilled(qualification.conditions[qualification.conditions.length - 1])
         };
 
-        public updateFields = (row) => {
-            const clearFields = ['operator', 'valueNumber', 'valueText', 'typeRange', 'fromDate', 'toDate', 'dateFieldA', 'dateFieldB'];
-            clearFields.forEach(field => row[field] = undefined);
+        public updateFields = (row: QualificationCondition) => {
+            ['operator', 'numberValue', 'textValue', 'numberValueUnit', 'dateAValue', 'dateBValue', 'equityHolderAttributeId', 'grantAttributeId', 'funcArguments']
+                .forEach(x => delete row[x]);
 
-            if (['participant', 'grant', 'country'].includes(row.criteria.type)) {
-                row.operator = '=';
-            } else if (['number', 'dateDiff'].includes(row.criteria.type)) {
-                row.operator = '<';
+            switch (row.criteria.dataType) {
+                case 'participant':
+                case 'grant':
+                case 'country':
+                    row.operator = '=';
+                    break;
+                case 'number':
+                case 'dateDiff':
+                    row.operator = '<';
+                    row.funcArguments = [{ criteriaKey: null }, { criteriaKey: null }];
+                    break;
+                case 'dateRange':
+                    row.operator = 'BETWEEN';
+                    break;
             }
 
-            if (row.criteria.qttOptions?.length) {
-                row.typeRange = row.criteria.qttOptions[0].id;
-            }
+            if (row.criteria.dataType !== 'dateDiff') delete row.funcArguments;
         };
 
         public addCriteriaRow = (qualification: Qualification) => {
             if (!this.isAddCriteriaRowDisabled(qualification)) {
-                qualification.criterias?.push({ logic: 'AND' });
+                qualification.conditions?.push({ logic: 'AND' });
             }
         };
 
         public removeCriteriaRow = (qualification: Qualification, index: number) => {
-            qualification.criterias?.splice(index, 1);
+            qualification.conditions?.splice(index, 1);
             this.termRuleDetailsForm.$setDirty();
         };
 
@@ -152,7 +155,7 @@
             if (!Array.isArray(this.termRule.qualifications)) {
                 this.termRule.qualifications = [];
             }
-            this.termRule.qualifications.push({ criterias: [{}], action: { terminationAction: 'V' } });
+            this.termRule.qualifications.push({ action: { terminationAction: 'V' }, conditions: [{}] });
         };
 
         public deleteQualification = (index: number) => {
@@ -162,21 +165,23 @@
             }
         };
 
-        public validateDateRange = (row: Criteria, i: number, j: number) => {
+        public validateDateRange = (row: QualificationCondition, i: number, j: number) => {
             this.$timeout(() => {
-                const valid = !row.fromDate || !row.toDate || row.fromDate <= row.toDate;
-                const field = this.termRuleDetailsForm[`toDate_${i}_${j}`];
-                field?.$setValidity("invalidRangeDate", valid);
+                const isValid = !row.dateAValue || !row.dateBValue || row.dateAValue <= row.dateBValue;
+                const field = this.termRuleDetailsForm[`toDate_${i}_${j}`] as ng.INgModelController;
+                field?.$setValidity("invalidRangeDate", isValid);
             });
         };
 
-        public validateDateDiff = (row: Criteria, i: number, j: number) => {
+        public validateDateDiff = (row: QualificationCondition, i: number, j: number) => {
             this.$timeout(() => {
-                const valid = !row.dateFieldA || !row.dateFieldB || row.dateFieldA !== row.dateFieldB;
-                const fieldA = this.termRuleDetailsForm[`dateFieldA_${i}_${j}`];
-                const fieldB = this.termRuleDetailsForm[`dateFieldB_${i}_${j}`];
-                fieldA?.$setValidity("sameDatesNotAllowed", valid);
-                fieldB?.$setValidity("sameDatesNotAllowed", valid);
+                const arg0 = row.funcArguments && row.funcArguments[0] ? row.funcArguments[0].criteriaKey : undefined;
+                const arg1 = row.funcArguments && row.funcArguments[1] ? row.funcArguments[1].criteriaKey : undefined;
+                const isValid = !arg0 || !arg1 || arg0 !== arg1;
+                const fieldA = this.termRuleDetailsForm[`dateField0_${i}_${j}`] as ng.INgModelController;
+                const fieldB = this.termRuleDetailsForm[`dateField1_${i}_${j}`] as ng.INgModelController;
+                fieldA?.$setValidity("sameDatesNotAllowed", isValid);
+                fieldB?.$setValidity("sameDatesNotAllowed", isValid);
             });
         };
 
@@ -222,29 +227,26 @@
             }
         };
 
-        private isRowFilled = (row) => {
+        private isRowFilled = (row: QualificationCondition) => {
             if (!row.criteria) {
                 return false;
             }
 
-            switch (row.criteria.type) {
-                case 'qttRange':
-                    return row.operator && row.valueNumber && row.typeRange;
+            switch (row.criteria.dataType) {
                 case 'number':
-                    return row.operator && row.valueNumber;
-                case 'years':
-                    return row.operator && row.valueNumber;
+                    return row.operator && row.numberValue;
                 case 'dateRange':
-                    return (row.fromDate && row.toDate) && (row.fromDate <= row.toDate);
+                    return (row.dateAValue && row.dateBValue) && (row.dateAValue <= row.dateBValue);
                 case 'participant':
+                    return row.operator && row.equityHolderAttributeId && row.textValue;
                 case 'grant':
-                    return row.operator && row.selectedItem?.value && row.valueText;
+                    return row.operator && row.grantAttributeId && row.textValue;
                 case 'country':
-                    return row.operator && row.selectedItem?.id;
-                case 'awardsGranted':
-                    return row.operator && row.valueText;
+                    return row.operator && row.textValue;
                 case 'dateDiff':
-                    return row.dateFieldA && row.dateFieldB && row.operator && row.valueNumber && row.typeRange;
+                    const arg0 = row.funcArguments && row.funcArguments[0] ? row.funcArguments[0].criteriaKey : undefined;
+                    const arg1 = row.funcArguments && row.funcArguments[1] ? row.funcArguments[1].criteriaKey : undefined;
+                    return arg0 && arg1 && row.operator && row.numberValue && row.numberValueUnit;
                 default:
                     return false;
             }
@@ -269,7 +271,6 @@
             }
 
             this.termRule.qualifications.forEach((q, i) => {
-                q.expression = angular.toJson(q.criterias);
                 this.cleanAction(q.action);
             });
 
@@ -312,6 +313,7 @@
                     .then(r => {
                         if (!r.successful) throw r;
 
+                        this.termRuleDetailsForm.$setPristine();
                         this.uiAlertsService.success("Termination rule deleted successfully.");
                         this.exit();
                     })

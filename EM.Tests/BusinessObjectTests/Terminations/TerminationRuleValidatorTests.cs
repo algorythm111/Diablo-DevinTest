@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Common.Enums;
 using EM.BusinessLogic.Lookup;
@@ -41,13 +42,13 @@ namespace EM.Tests.BusinessObjectTests.Terminations
         [InlineData("A", null, CommonDateType.Days)]
         [InlineData("A", null, CommonDateType.Months)]
         [InlineData("A", null, CommonDateType.Years)]
-        public void TerminationRuleValidatorShouldNotValidateInvalidObject(string termAction, 
+        public void TerminationRuleValidatorShouldNotValidateInvalidObject(string termAction,
             int? gracePeriod, CommonDateType? gracePeriodUnit)
         {
             // Arrange
             var validator = new TerminationRuleValidator();
             var termRule = CreateTermRule(termAction, gracePeriod, gracePeriodUnit, termAction.Equals("7"));
-            
+
             // Act
             var result = validator.Validate(termRule);
 
@@ -66,15 +67,10 @@ namespace EM.Tests.BusinessObjectTests.Terminations
         [InlineData("A", 1, CommonDateType.Months)]
         [InlineData("A", 1, CommonDateType.Years)]
         [InlineData("C", null, null)]
-        [InlineData("5", null, null)]
-        [InlineData("6", null, null)]
         [InlineData("7", null, null)]
-        [InlineData("L", null, null)]
-        [InlineData("9", null, null)]
-        [InlineData("0", null, null)]
         [InlineData("V", null, null)]
         [InlineData("A", null, null)]
-        public void TerminationRuleValidatorShouldValidateValidObject(string termAction, 
+        public void TerminationRuleValidatorShouldValidateValidObject(string termAction,
             int? gracePeriod, CommonDateType? gracePeriodUnit)
         {
             // Arrange
@@ -122,20 +118,33 @@ namespace EM.Tests.BusinessObjectTests.Terminations
 
             var qualification = new Qualification
             {
-                Expression = "test-expression",
                 Id = 99,
                 IsValid = true,
-                SortOrder = 1,
                 Action = new TerminationRuleAction()
                 {
                     TerminationAction = termAction,
                     ProrationSettings = includeValidProrationSettings ? prorationSettings : null
-                }
+                },
+                Conditions = new List<QualificationCondition>()
+                {
+                    new QualificationCondition
+                    {
+                        Operator = "BETWEEN",
+                        Logic = "AND",
+                        Criteria = new CriteriaMetadata
+                        {
+                            CriteriaKey = "hireDate",
+                            DataType = "dateRange",
+                        },
+                        DateAValue = DateTime.Today,
+                        DateBValue = DateTime.Today,
+                    }
+                },
             };
 
             return new TerminationRule
             {
-                AwardTypes = new List<AwardType>(new [] { AwardType.ISO, AwardType.RSU }),
+                AwardTypes = new List<AwardType>(new[] { AwardType.ISO, AwardType.RSU }),
                 Action = new TerminationRuleAction()
                 {
                     TerminationAction = termAction,
@@ -144,8 +153,8 @@ namespace EM.Tests.BusinessObjectTests.Terminations
                     ProrationSettings = includeValidProrationSettings ? prorationSettings : null,
                 },
                 Id = 1,
-                Plans = new List<LookupValueDomain>(new [] { plan }),
-                Qualifications = new List<Qualification>(new [] { qualification }),
+                Plans = new List<LookupValueDomain>(new[] { plan }),
+                Qualifications = new List<Qualification>(new[] { qualification }),
                 TerminationReason = termReason
             };
         }

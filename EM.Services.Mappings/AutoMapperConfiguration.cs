@@ -1251,11 +1251,15 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToTerminationRuleDTOProfile());
                 config.AddProfile(new ToTerminationRuleActionDTOProfile());
                 config.AddProfile(new ToQualificationDTOProfile());
+                config.AddProfile(new ToQualificationConditionDTOProfile());
+                config.AddProfile(new ToCriteriaMetadataDTOProfile());
                 config.AddProfile(new ToProrationSettingsDTOProfile());
                 config.AddProfile(new FromTerminationRuleDTOProfile());
                 config.AddProfile(new FromTerminationRuleActionDTOProfile());
                 config.AddProfile(new FromTerminationRuleOptionsDTOProfile());
                 config.AddProfile(new FromQualificationDTOProfile());
+                config.AddProfile(new FromQualificationConditionDTOProfile());
+                config.AddProfile(new FromCriteriaMetadataDTOProfile());
                 config.AddProfile(new FromProrationSettingsDTOProfile());
 
                 // Pour Over

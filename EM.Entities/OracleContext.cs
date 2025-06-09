@@ -93,6 +93,7 @@ using EM.Entities.Securities.Configurations;
 using EM.Entities.Taxes;
 using EM.Entities.Taxes.Configurations;
 using EM.Entities.Termination;
+using EM.Entities.Termination.Configurations;
 using EM.Entities.TokenStore;
 using EM.Entities.TokenStore.Configurations;
 using EM.Entities.TransactionAttribute;
@@ -1000,6 +1001,7 @@ namespace EM.Entities
         public DbSet<EMS_CIMP_STAGING_ROW_DETAIL> EMS_CIMP_STAGING_ROW_DETAILS { get; set; }
         #endregion
         public DbSet<EMS_TERM_RULE> EMS_TERM_RULE { get; set; }
+        public DbSet<EMS_TERM_RULE_QLF_CRIT> EMS_TERM_RULE_QLF_CRIT { get; set; }
         public DbSet<EMS_GRANT_MOBILITY_TAXATION> EMS_GRANT_MOBILITY_TAXATION { get; set; }
 
         public DbSet<BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_PROCESS> BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_PROCESS { get; set; }
@@ -1030,6 +1032,8 @@ namespace EM.Entities
         protected override void OnModelCreating(DbModelBuilder modelBuilder)
         {
             modelBuilder.HasDefaultSchema(DefaultSchema);
+
+            modelBuilder.Configurations.Add(new EMS_TERM_RULE_QLF_COND_ARG_Configuration());
 
             modelBuilder.Configurations.Add(new EmsEquityHolderAttributeConfiguration());
             modelBuilder.Configurations.Add(new EmsEquityHolderAttributeMappingConfiguration());
