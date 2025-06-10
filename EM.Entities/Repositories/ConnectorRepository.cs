@@ -1456,7 +1456,7 @@ namespace EM.Entities.Repositories
                 var predicate = PredicateBuilder.True<EMS_CONNECTOR_COMPANY_FILE>();
                 predicate = predicate.And(x => x.COMPANYID == companyId);
                 predicate = predicate.And(x => x.EMS_CONNECTOR_FILE.EMS_CONNECTOR_FILE_TYPE.CONNECTORID == connectorId);
-                predicate = predicate.And(x => x.EMS_CONNECTOR_FILE.ESPPFILE == "Y" && esppFile == true || x.EMS_CONNECTOR_FILE.ESPPFILE == "N" && esppFile != true);
+                predicate = predicate.And(x => (x.EMS_CONNECTOR_FILE.ESPPFILE == "Y") == esppFile);
                 if (includeConfigurablesOnly)
                 {
                     predicate = predicate.And(x => x.EMS_CONNECTOR_FILE.ISTRANSFERMODECONFIGURABLE == "Y");
@@ -1562,7 +1562,7 @@ namespace EM.Entities.Repositories
                     x.COMPANYID == companyId
                     && x.EMS_CONNECTOR_FILE.EMS_CONNECTOR_FILE_TYPE.CONNECTORID == connectorId
                     && x.EMS_CONNECTOR_FILE.ISTRANSFERMODECONFIGURABLE == "Y"
-                    && (x.EMS_CONNECTOR_FILE.ESPPFILE == "Y" && enabledFileIds.EsppFile == true || x.EMS_CONNECTOR_FILE.ESPPFILE == "N" && enabledFileIds.EsppFile != true));
+                    && ((x.EMS_CONNECTOR_FILE.ESPPFILE == "Y") == enabledFileIds.EsppFile));
 
                 foreach (var entity in entities)
                 {
