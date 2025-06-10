@@ -24,6 +24,7 @@
         uiAlertsService.clearAlerts();
 
         // initialize our profile
+        var loadBrokerProfilePromise = vm.gateway.getBrokerProfile();
         var profilePromise = vm.profileState.reload();
         profilePromise.then(function () {
 
@@ -34,7 +35,6 @@
             promises.push(esppCompanyFileFiltersPromise);
 
             // initialize broker profile
-            var loadBrokerProfilePromise = vm.gateway.getBrokerProfile();
             promises.push(loadBrokerProfilePromise);
 
             loadBrokerProfilePromise.then(function (result) {
@@ -121,53 +121,57 @@
 
         vm.dataPager = function (pageSize, pageNum, theDate) {
             var deferredValue = $q.defer();
-            var promises = {
-                transfers: vm.gateway.getEsppTransfers(vm.connectorCompanyId, pageSize, pageNum)
-            };
 
-            $q.all(promises).then(function (results) {
-                var combined = { data: [], totalResults: results.transfers.totalResults };
+            loadBrokerProfilePromise.then(function () {
+                var promises = {
+                    transfers: vm.gateway.getEsppTransfersByConnectorCompanyId(vm.connectorCompanyId, pageSize, pageNum)
+                };
 
-                results.transfers.data.forEach(function (item) {
-                    if (item.scheduleTime) {
-                        item.scheduleTime = new Date(item.scheduleTime);
-                    }
-                    if (item.lastAttemptedTime) {
-                        item.lastAttemptedTime = new Date(item.lastAttemptedTime);
-                    }
+                $q.all(promises).then(function (results) {
+                    var combined = { data: [], totalResults: results.transfers.totalResults };
 
-                    var today = new Date();
-                    today.setHours(0, 0, 0, 0);
-                    var compareDate = new Date(item.scheduleTime);
-                    compareDate.setHours(0, 0, 0, 0);
-                    var day1 = today.getDate();
-                    var mon1 = today.getMonth();
-                    var year1 = today.getFullYear();
-                    var day2 = compareDate.getDate();
-                    var mon2 = compareDate.getMonth();
-                    var year2 = compareDate.getFullYear();
-
-                    if (item.status === 'Pending') {
-                        if (day1 === day2 && mon1 === mon2 && year1 === year2) {
-                            vm.hidePending = false;
-                            vm.todayPendingCount = vm.todayPendingCount + 1;
+                    results.transfers.data.forEach(function (item) {
+                        if (item.scheduleTime) {
+                            item.scheduleTime = new Date(item.scheduleTime);
                         }
-                    }
-                    if (item.status === 'Active' || item.status === 'Retrying') {
-                        if (day1 === day2 && mon1 === mon2 && year1 === year2) {
-                            vm.todayActiveCount = vm.todayActiveCount + 1;
+                        if (item.lastAttemptedTime) {
+                            item.lastAttemptedTime = new Date(item.lastAttemptedTime);
                         }
-                    }
-                    if (item.isApproved) {
-                        if (day1 === day2 && mon1 === mon2 && year1 === year2) {
-                            vm.todayApprovalCount = vm.todayApprovalCount + 1;
-                        }
-                    }
 
-                    combined.data.push(item);
+                        var today = new Date();
+                        today.setHours(0, 0, 0, 0);
+                        var compareDate = new Date(item.scheduleTime);
+                        compareDate.setHours(0, 0, 0, 0);
+                        var day1 = today.getDate();
+                        var mon1 = today.getMonth();
+                        var year1 = today.getFullYear();
+                        var day2 = compareDate.getDate();
+                        var mon2 = compareDate.getMonth();
+                        var year2 = compareDate.getFullYear();
+
+                        if (item.status === 'Pending') {
+                            if (day1 === day2 && mon1 === mon2 && year1 === year2) {
+                                vm.hidePending = false;
+                                vm.todayPendingCount = vm.todayPendingCount + 1;
+                            }
+                        }
+                        if (item.status === 'Active' || item.status === 'Retrying') {
+                            if (day1 === day2 && mon1 === mon2 && year1 === year2) {
+                                vm.todayActiveCount = vm.todayActiveCount + 1;
+                            }
+                        }
+                        if (item.isApproved) {
+                            if (day1 === day2 && mon1 === mon2 && year1 === year2) {
+                                vm.todayApprovalCount = vm.todayApprovalCount + 1;
+                            }
+                        }
+
+                        combined.data.push(item);
+                    });
+                    deferredValue.resolve(combined);
                 });
-                deferredValue.resolve(combined);
             });
+
             return deferredValue.promise;
         }
 

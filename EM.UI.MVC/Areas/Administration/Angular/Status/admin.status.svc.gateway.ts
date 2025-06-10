@@ -167,7 +167,7 @@
             return esppResource.set(angular.toJson(fileIds)).$promise;
         };
 
-        me.getEsppTransfers = function (connectorCompanyId, pageSize, pageNum) {
+        me.getEsppTransfersByConnectorCompanyId = function (connectorCompanyId, pageSize, pageNum) {
             var esppResource = gatewaySvc.createResourceWithParams('/em/api/connector/:connectorCompanyId/espp/transfers', { connectorCompanyId: connectorCompanyId, pageSize: pageSize, page: pageNum });
             return esppResource.query().$promise;
         };
