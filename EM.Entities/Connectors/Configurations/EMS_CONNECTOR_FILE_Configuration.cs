@@ -41,6 +41,9 @@ namespace EM.Entities.Connectors.Configurations
             Property(e => e.TRANSFERPARMS)
                 .IsUnicode(false);
 
+            Property(e => e.ESPPFILE)
+                .IsUnicode(false);
+
             HasMany(e => e.EMS_CONNECTOR_FILE_DEPENDENCY)
                 .WithRequired(e => e.EMS_CONNECTOR_FILE)
                 .HasForeignKey(e => e.PARENTFILEID);

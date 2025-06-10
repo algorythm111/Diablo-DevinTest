@@ -50,9 +50,6 @@ namespace EM.Entities.Connectors.Configurations
             Property(e => e.LASTRUNDATETIME)
                 .IsOptional();
 
-            Property(e => e.ESPPFILE)
-                .IsUnicode(false);
-
             HasMany(e => e.EMS_CONNECTOR_COMPANY_APPROVE)
                 .WithRequired(e => e.EMS_CONNECTOR_COMPANY_FILE)
                 .HasForeignKey(e => e.BROKERCOMPANYFILEID);

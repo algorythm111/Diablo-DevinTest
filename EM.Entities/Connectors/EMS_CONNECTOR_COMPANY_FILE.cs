@@ -58,9 +58,6 @@ namespace EM.Entities.Connectors
         [StringLength(1)]
         public string ENABLED { get; set; }
 
-        [StringLength(1)]
-        public string ESPPFILE { get; set; }
-
         public virtual ICollection<EMS_CONNECTOR_COMPANY_APPROVE> EMS_CONNECTOR_COMPANY_APPROVE { get; set; }
 
         public virtual EMS_CONNECTOR_FILE EMS_CONNECTOR_FILE { get; set; }

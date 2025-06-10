@@ -924,7 +924,7 @@ namespace EM.Entities.Repositories
             predicate = predicate.And(x => x.EMS_CONNECTOR_FILE.EMS_CONNECTOR_FILE_TYPE.CONNECTORID == connectorId);
             predicate = predicate.And(x => x.EMS_CONNECTOR_FILE.TRANSFERTYPECODE == "P");
             predicate = predicate.And(x => x.INCLUDEDINMANUAL == "Y");
-            predicate = predicate.And(x => x.ESPPFILE == "Y");
+            predicate = predicate.And(x => x.EMS_CONNECTOR_FILE.ESPPFILE == "Y");
 
             var entities = context.EMS_CONNECTOR_COMPANY_FILES.AsExpandable().Where(predicate);
 
@@ -1456,7 +1456,7 @@ namespace EM.Entities.Repositories
                 var predicate = PredicateBuilder.True<EMS_CONNECTOR_COMPANY_FILE>();
                 predicate = predicate.And(x => x.COMPANYID == companyId);
                 predicate = predicate.And(x => x.EMS_CONNECTOR_FILE.EMS_CONNECTOR_FILE_TYPE.CONNECTORID == connectorId);
-                predicate = predicate.And(x => x.ESPPFILE == "Y" && esppFile == true || x.ESPPFILE == "N" && esppFile != true);
+                predicate = predicate.And(x => x.EMS_CONNECTOR_FILE.ESPPFILE == "Y" && esppFile == true || x.EMS_CONNECTOR_FILE.ESPPFILE == "N" && esppFile != true);
                 if (includeConfigurablesOnly)
                 {
                     predicate = predicate.And(x => x.EMS_CONNECTOR_FILE.ISTRANSFERMODECONFIGURABLE == "Y");
@@ -1562,7 +1562,7 @@ namespace EM.Entities.Repositories
                     x.COMPANYID == companyId
                     && x.EMS_CONNECTOR_FILE.EMS_CONNECTOR_FILE_TYPE.CONNECTORID == connectorId
                     && x.EMS_CONNECTOR_FILE.ISTRANSFERMODECONFIGURABLE == "Y"
-                    && (x.ESPPFILE == "Y" && enabledFileIds.EsppFile == true || x.ESPPFILE == "N" && enabledFileIds.EsppFile != true));
+                    && (x.EMS_CONNECTOR_FILE.ESPPFILE == "Y" && enabledFileIds.EsppFile == true || x.EMS_CONNECTOR_FILE.ESPPFILE == "N" && enabledFileIds.EsppFile != true));
 
                 foreach (var entity in entities)
                 {
@@ -2663,7 +2663,7 @@ namespace EM.Entities.Repositories
                 transfers = context.EMS_TRANSFER_QUEUE.Where(x => x.EMS_CONNECTOR_COMPANY_FILE.COMPANYID == companyId &&
                                     connectorIdsList.Contains(x.EMS_CONNECTOR_COMPANY_FILE.EMS_CONNECTOR_FILE.EMS_CONNECTOR_FILE_TYPE.EMS_CONNECTOR.CONNECTORID) &&
                                     x.QUEUETIMESTAMP.HasValue &&
-                                    (esppFile.HasValue && esppFile.Value == true || x.EMS_CONNECTOR_COMPANY_FILE.ESPPFILE == "N"))
+                                    (esppFile.HasValue && esppFile.Value == true || x.EMS_CONNECTOR_COMPANY_FILE.EMS_CONNECTOR_FILE.ESPPFILE == "N"))
                             .Where(x => roleId == 0
                                         || (roleId == (int)EM.BusinessLogic.Enums.RoleEnum.Stock_Option_Admin
                                         || !fileDataTypes.Any()
