@@ -101,7 +101,7 @@
                     uniqueRecords.push(record);
                 }
             }
-
+            var vestingSchedulesLength =  this.grantService.schedule.vestingSchedules.length;
             // Step 4: Loop through the unique records
             for (const unique of uniqueRecords) {
 
@@ -109,16 +109,19 @@
                 const toDate = new Date(unique.toDate);
                 const grantDate = new Date(this.grantService.grant.grantDate);
                 const vestingLastDate = new Date(this.grantService.grantLastVestDate);
-                var vestingStartDate = new Date(this.grantService.schedule.vestingSchedules[0].vestingStart);
+                var vestingStartDate = new Date(this.grantService.schedule.vestingSchedules[vestingSchedulesLength - 1].vestingStart);
                 var startDate = new Date(fromDate > grantDate && fromDate < vestingLastDate ? unique.fromDate : this.grantService.grant.grantDate);
                 var endDate = new Date(toDate > vestingLastDate ? vestingLastDate : unique.toDate);
 
                 if (fromDate > vestingLastDate) {
                     continue;
                 }
-                const segments = this.grantService.schedule.vestingSchedules
-                    .flatMap(schedule => schedule.vestingSegments)
-                    .sort((a, b) => new Date(a.vestDate).getTime() - new Date(b.vestDate).getTime());
+                const lastSchedule = this.grantService.schedule.vestingSchedules.at(-1);
+
+                const segments = lastSchedule?.vestingSegments
+                    ?.slice()
+                    .sort((a, b) => new Date(a.vestDate).getTime() - new Date(b.vestDate).getTime()) || [];
+
                 let numerator1 = 0;
                 for (let i = 0; i < segments.length; i++) {
                     const currentVestDate = new Date(new Date(segments[i].vestDate).setDate(new Date(segments[i].vestDate).getDate() - 1));
@@ -195,21 +198,27 @@
                 this.validationService.setFormDirty(this.newTaxItemForm);
                 return;
             }
-           
+            var vestingSchedulesLength = this.grantService.schedule.vestingSchedules.length;
 
             const fromDate = new Date(this.newTaxItemForm.fromDate.$modelValue);
             const toDate = new Date(this.newTaxItemForm.toDate.$modelValue);
             const grantDate = new Date(this.grantService.grant.grantDate);
             const vestingLastDate = new Date(this.grantService.grantLastVestDate);
-            var vestingStartDate = new Date(this.grantService.schedule.vestingSchedules[0].vestingStart);
+            var vestingStartDate = new Date(this.grantService.schedule.vestingSchedules[vestingSchedulesLength - 1].vestingStart);
             var startDate = new Date(fromDate > grantDate && fromDate < vestingLastDate ? this.newTaxItemForm.fromDate.$modelValue : this.grantService.grant.grantDate);
             var endDate = new Date( toDate > vestingLastDate ? vestingLastDate : this.newTaxItemForm.toDate.$modelValue);
             if (fromDate > vestingLastDate) {
                 return;
             }
-            const segments = this.grantService.schedule.vestingSchedules
-                .flatMap(schedule => schedule.vestingSegments)
-                .sort((a, b) => new Date(a.vestDate).getTime() - new Date(b.vestDate).getTime());
+            //const segments = this.grantService.schedule.vestingSchedules
+            //    .flatMap(schedule => schedule.vestingSegments)
+            //    .sort((a, b) => new Date(a.vestDate).getTime() - new Date(b.vestDate).getTime());
+
+            const lastSchedule = this.grantService.schedule.vestingSchedules.at(-1);
+
+            const segments = lastSchedule?.vestingSegments
+                ?.slice()
+                .sort((a, b) => new Date(a.vestDate).getTime() - new Date(b.vestDate).getTime()) || [];
             let numerator1 = 0;
             for (let i = 0; i < segments.length; i++) {
                  
@@ -282,9 +291,15 @@
 
         private getVestingSegmentForDate(givenDate: Date, mobilitySetting: number): any | undefined {
 
-            const vestingSegments = this.grantService.schedule.vestingSchedules
-                .flatMap(schedule => schedule.vestingSegments)
-                .sort((a, b) => new Date(a.vestDate).getTime() - new Date(b.vestDate).getTime());
+            //const vestingSegments = this.grantService.schedule.vestingSchedules
+            //    .flatMap(schedule => schedule.vestingSegments)
+            //    .sort((a, b) => new Date(a.vestDate).getTime() - new Date(b.vestDate).getTime());
+
+            const lastSchedule = this.grantService.schedule.vestingSchedules.at(-1);
+
+            const vestingSegments = lastSchedule?.vestingSegments
+                ?.slice()
+                .sort((a, b) => new Date(a.vestDate).getTime() - new Date(b.vestDate).getTime()) || [];
 
             const last = new Date(vestingSegments[vestingSegments.length - 1].vestDate);
             if (vestingSegments.length == 1) {

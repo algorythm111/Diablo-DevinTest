@@ -7035,7 +7035,7 @@ namespace EM.Entities.Repositories
 
             // 3. Create new entities for models without IDs
             var newModels = modelsToPersist
-                .Where(m => !m.Id.HasValue)
+                .Where(m => m.GrantId.HasValue)
                 .ToList();
 
             foreach (var model in newModels)
@@ -7050,30 +7050,46 @@ namespace EM.Entities.Repositories
         [Trace]
         private void MapAndPersistMobilityTaxItems(EMS_RS_AWARD award, IList<MobilityTaxItem> modelsToPersist)
         {
-            // Update existing entities
-            modelsToPersist.Where(m => m.Id.HasValue)
+            // 1. Update existing records
+            var modelsWithId = modelsToPersist.Where(m => m.Id.HasValue).ToList();
+
+            var matchedEntities = modelsWithId
                 .Join(award.EMS_GRANT_MOBILITY_TAXATION,
-                      m => m.Id.Value,
-                      e => e.ID,
-                      (model, entity) => (model, entity))
-                .ToList()
-                .ForEach(t => MapMobilityTaxItemToEntity(t.model, t.entity));
+                      model => model.Id.Value,
+                      entity => entity.ID,
+                      (model, entity) => new { model, entity });
 
-            // Delete entities not in modelsToPersist based on composite key
-            award.EMS_GRANT_MOBILITY_TAXATION
-                .Where(e => !modelsToPersist.Any(m =>
-                    m.RsAwardId == e.RSAWARDID &&
-                    m.TaxGroupLookupId == e.TAXGROUPLOOKUPID &&
-                    m.FromDate == e.FROMDATE &&
-                    m.ToDate == e.TODATE &&
-                    m.SegmentNumber == e.SEGMENTNUMBER))
-                .ToList()
-                .ForEach(entity => context.EMS_GRANT_MOBILITY_TAXATION.Remove(entity));
+            foreach (var pair in matchedEntities)
+            {
+                MapMobilityTaxItemToEntity(pair.model, pair.entity);
+            }
 
-            // Create new entities
-            modelsToPersist.Where(m => !m.Id.HasValue)
-                .ToList()
-                .ForEach(model => context.EMS_GRANT_MOBILITY_TAXATION.Add(MapMobilityTaxItemToEntity(model)));
+            // 2. Delete entities missing in modelsToPersist (based on composite key)
+            var existingEntities = award.EMS_GRANT_MOBILITY_TAXATION.ToList();
+
+            var entitiesToDelete = existingEntities
+                .Where(entity => modelsToPersist.Any(model =>
+                    model.RsAwardId == entity.RSAWARDID &&
+                    model.TaxGroupLookupId == entity.TAXGROUPLOOKUPID &&
+                    model.FromDate == entity.FROMDATE &&
+                    model.ToDate == entity.TODATE &&
+                    model.SegmentNumber == entity.SEGMENTNUMBER))
+                .ToList();
+
+            foreach (var entity in entitiesToDelete)
+            {
+                context.EMS_GRANT_MOBILITY_TAXATION.Remove(entity);
+            }
+
+            // 3. Add new entities (no ID present)
+            var newModels = modelsToPersist.Where(m => m.RsAwardId.HasValue).ToList();
+
+            foreach (var model in newModels)
+            {
+                var newEntity = MapMobilityTaxItemToEntity(model);
+                context.EMS_GRANT_MOBILITY_TAXATION.Add(newEntity);
+            }
+
         }
 
         [Trace]
