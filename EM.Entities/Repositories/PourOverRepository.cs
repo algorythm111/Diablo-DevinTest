@@ -133,7 +133,15 @@ namespace EM.Entities.Repositories
 
             return false;
         }
-
+        [Trace]
+        public async Task<bool> isDuplicateActivityTypeForSameEffectiveDate(int companyId, decimal sourcePlanId, int activityTypeId, DateTime effectiveDate)
+        {
+            return await context.EMS_PLAN_POUR_OVER
+                .AsNoTracking()
+                .AsExpandable()
+                .AnyAsync(x => x.CompanyId == companyId && x.SourcePlanId == sourcePlanId &&
+                               x.ActivityTypeId == activityTypeId && x.EffectiveDate == effectiveDate);
+        }
         [Trace]
         private EMS_PLAN_POUR_OVER CreateNewEntity(int userId, int companyId,
           PourOverToCreate newPourOver)
