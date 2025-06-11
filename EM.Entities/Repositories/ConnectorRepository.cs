@@ -65,7 +65,7 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        public List<TransferJob> GetTransferJobsByRole(int companyId, ConnectorType connectorType, ConnectorInterfaceType connectorInterfaceType, int pageSize, int page, int roleId, IEnumerable<string> esppPlanAdminFileDataTypes = null, bool? esppFile = false)
+        public List<TransferJob> GetTransferJobsByRole(int companyId, ConnectorType connectorType, ConnectorInterfaceType connectorInterfaceType, int pageSize, int page, int roleId, IEnumerable<string> esppPlanAdminFileDataTypes = null, bool esppFile = false)
         {
             var transfers = new List<TransferJob>();
 
@@ -161,7 +161,7 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        public ISaveResult ExportData(int companyId, ExportType exportType, int connectorId, int brokerId, int userId, DateTime asOfDate, bool includePrevious, DateTime? startDate = null, DateTime? endDate = null, bool isDelta = false, bool includeFilters = true, bool? esppFile = false, int? selectedFileTypeId = null)
+        public ISaveResult ExportData(int companyId, ExportType exportType, int connectorId, int brokerId, int userId, DateTime asOfDate, bool includePrevious, DateTime? startDate = null, DateTime? endDate = null, bool isDelta = false, bool includeFilters = true, bool esppFile = false, int? selectedFileTypeId = null)
         {
             const int exportRestrictTime = 30;
             var now = DateTime.Now;
@@ -213,7 +213,7 @@ namespace EM.Entities.Repositories
                 var p8 = new OracleParameter("in_exportsentitems", (includePrevious) ? "Y" : "N");
                 var p9 = new OracleParameter("in_isdelta", isDelta ? "Y" : "N");
                 var p10 = new OracleParameter("in_includeFilters", includeFilters ? "Y" : "N");
-                var p11 = new OracleParameter("in_esppfile", esppFile.HasValue && esppFile.Value ? "Y" : "N");
+                var p11 = new OracleParameter("in_esppfile", esppFile ? "Y" : "N");
                 var p12 = new OracleParameter("in_selectedfiletypeid", selectedFileTypeId);
                 var p13 = new OracleParameter("out_runid", OracleDbType.Int32);
                 var p14 = new OracleParameter("out_filecount", OracleDbType.Int32);
@@ -2637,7 +2637,7 @@ namespace EM.Entities.Repositories
             ConnectorInterfaceType connectorInterfaceType,
             int roleId,
             IEnumerable<string> esppPlanAdminFileDataTypes = null,
-            bool? esppFile = false)
+            bool esppFile = false)
         {
             IQueryable<EMS_TRANSFER_QUEUE> transfers = new List<EMS_TRANSFER_QUEUE>().AsQueryable();
             var companyConnectors = GetCompanyConnectors(companyId, connectorType, connectorInterfaceType);
@@ -2663,12 +2663,13 @@ namespace EM.Entities.Repositories
                 transfers = context.EMS_TRANSFER_QUEUE.Where(x => x.EMS_CONNECTOR_COMPANY_FILE.COMPANYID == companyId &&
                                     connectorIdsList.Contains(x.EMS_CONNECTOR_COMPANY_FILE.EMS_CONNECTOR_FILE.EMS_CONNECTOR_FILE_TYPE.EMS_CONNECTOR.CONNECTORID) &&
                                     x.QUEUETIMESTAMP.HasValue &&
-                                    (esppFile.HasValue && esppFile.Value == true || x.EMS_CONNECTOR_COMPANY_FILE.EMS_CONNECTOR_FILE.ESPPFILE == "N"))
+                                    (esppFile == true || x.EMS_CONNECTOR_COMPANY_FILE.EMS_CONNECTOR_FILE.ESPPFILE == "N"))
                             .Where(x => roleId == 0
                                         || (roleId == (int)EM.BusinessLogic.Enums.RoleEnum.Stock_Option_Admin
                                         || !fileDataTypes.Any()
                                         || (roleId == (int)EM.BusinessLogic.Enums.RoleEnum.ESPP_Plan_Admin
-                                        && fileDataTypes.Contains(x.EMS_CONNECTOR_COMPANY_FILE.EMS_CONNECTOR_FILE.EMS_CONNECTOR_FILE_TYPE.EMS_CONNECTOR_FILE_DATATYPE.CODE))));
+                                        && (fileDataTypes.Contains(x.EMS_CONNECTOR_COMPANY_FILE.EMS_CONNECTOR_FILE.EMS_CONNECTOR_FILE_TYPE.EMS_CONNECTOR_FILE_DATATYPE.CODE)
+                                            || esppFile == true && x.EMS_CONNECTOR_COMPANY_FILE.EMS_CONNECTOR_FILE.ESPPFILE == "Y"))));
             }
 
             return transfers;

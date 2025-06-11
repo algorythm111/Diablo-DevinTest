@@ -11,7 +11,7 @@ namespace EM.DTO.Connectors
         public int[] ImportFileIds { get; set; }
         public bool HoldIndefinitely { get; set; }
         public bool HoldUntilTime { get; set; }
-        public bool? EsppFile { get; set; } = false;
+        public bool EsppFile { get; set; } = false;
 
         public IEnumerable<TransferMode> GetEnabledTransferModes(int fileId)
         {

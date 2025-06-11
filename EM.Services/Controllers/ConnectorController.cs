@@ -170,7 +170,7 @@ namespace EM.Services.Controllers
         [Route("{connectorId:int}/export")]
         [ResponseType(typeof(ISaveResult))]
         [Trace]
-        public HttpResponseMessage ExportNow(int brokerId, string exportType, DateTime asOfDate, bool includePrevious, DateTime? startDate, DateTime? endDate, bool isDelta, bool includeFilters, bool? esppFile = false, int? selectedFileTypeId = null)
+        public HttpResponseMessage ExportNow(int brokerId, string exportType, DateTime asOfDate, bool includePrevious, DateTime? startDate, DateTime? endDate, bool isDelta, bool includeFilters, bool esppFile = false, int? selectedFileTypeId = null)
         {
             var exportCode = ConnectorEnumTranslator.TranslateExportType(exportType);
             var connector = _connectorRepository.GetConnectorCompanyProfile(SessionVars.CompanyID, ConnectorType.Broker);
@@ -500,7 +500,7 @@ namespace EM.Services.Controllers
         {
             const ConnectorType connectorType = ConnectorType.Broker;
             var bo = _connectorRepository.GetConnectorCompanyProfile(SessionVars.CompanyID, connectorType);
-            var jobs = _connectorRepository.GetTransferJobsByRole(SessionVars.CompanyID, connectorType, bo.ConnectorInterfaceType, pageSize, page, SessionVars.RoleID, new[] { "ESPPPurchase", "ESPPPurchaseCorrection", "ESPPLongShareBalance" }, true);
+            var jobs = _connectorRepository.GetTransferJobsByRole(SessionVars.CompanyID, connectorType, bo.ConnectorInterfaceType, pageSize, page, SessionVars.RoleID, new[] { "ESPPPurchase", "ESPPPurchaseCorrection" }, true);
             var dtos = Mapper.Map<List<TransferJobDTO>>(jobs);
             return Request.CreateResponseMessage(dtos, jobs.Count);
         }
