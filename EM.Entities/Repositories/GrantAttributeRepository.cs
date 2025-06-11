@@ -114,10 +114,12 @@ namespace EM.Entities.Repositories
                     var grantAttributeOptionMapping = oldGrantAttribute.EMS_GRANT_ATTRIBUTE_OPTION_GRANT.
                         Any(x => x.EMS_GRANT_ATTRIBUTE.Disable.ToUpper().Equals("N"));
 
+                    var termRuleConditionsExist = oldGrantAttribute.EMS_TERM_RULE_QLF_COND.Any();
+
                     var grantAttributeListValuesMapping = oldGrantAttribute.EMS_GRANT_ATTRIBUTE_LIST_VALUE.
                     Any(x => x.EMS_GRANT_ATTRIBUTE.Disable.ToUpper().Equals("N"));
 
-                    if (grantAttributeAwardMapping || grantAttributeOptionMapping)
+                    if (grantAttributeAwardMapping || grantAttributeOptionMapping | termRuleConditionsExist)
                         return ResultErrorFactory.GetErrorResult(GrantAttributeDataTypeCantUpdate);
 
                     if (grantAttributeListValuesMapping)

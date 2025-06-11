@@ -73,7 +73,8 @@ namespace EM.Entities.Repositories
                         .Select(y => lookupValSelector.Invoke(y)).ToList(),
 
                     EquityHolderAttributes = x.EMS_EQUITYHOLDER_ATTRIBUTES
-                        .OrderBy(a => a.DISPLAYORDER)
+                        .OrderBy(a => a.DISABLE.ToUpper().Equals("Y"))
+                        .ThenBy(a => a.DISPLAYORDER)
                         .Select(a => new EquityHolderAttributeResult()
                         {
                             Id = a.ID,
@@ -85,7 +86,8 @@ namespace EM.Entities.Repositories
                         }).ToList(),
 
                     GrantAttributes = x.EMS_GRANT_ATTRIBUTES
-                        .OrderBy(a => a.DisplayOrder)
+                        .OrderBy(a => a.Disable.ToUpper().Equals("Y"))
+                        .ThenBy(a => a.DisplayOrder)
                         .Select(a => new GrantAttributeResult()
                         {
                             Id = a.Id,
@@ -95,11 +97,7 @@ namespace EM.Entities.Repositories
                             Disable = a.Disable.ToUpper().Equals("Y"),
                             ListValue = a.ListValue.ToUpper().Equals("Y"),
                             ListOfValues = a.EMS_GRANT_ATTRIBUTE_LIST_VALUE
-                                .Select(val => new GrantAttributeListValueResult
-                                {
-                                    Id = val.Id,
-                                    Value = val.Value,
-                                })
+                                .Select(val => new GrantAttributeListValueResult { Value = val.Value })
                                 .OrderBy(y => y.Value.ToUpper()).ThenBy(o => o.Value)
                                 .ToList()
                         }).ToList(),

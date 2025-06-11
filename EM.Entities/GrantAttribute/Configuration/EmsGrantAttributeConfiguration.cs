@@ -111,6 +111,10 @@ namespace EM.Entities.GrantAttribute.Configuration
             HasMany(e => e.EMS_GRANT_ATTRIBUTE_RS_AWARD)
                 .WithRequired(r => r.EMS_GRANT_ATTRIBUTE)
                 .HasForeignKey(k => k.GrantAttributeId);
+
+            HasMany(e => e.EMS_TERM_RULE_QLF_COND)
+                .WithRequired(c => c.GrantAttribute)
+                .HasForeignKey(c => c.GRANTATTRIBUTEID);
         }
     }
 }

@@ -1,13 +1,13 @@
-interface ITerminationRule {
-    id: number;
-    plans: LookupValue[];
+interface TerminationRule {
+    readonly id: number;
+    readonly plans: LookupValue[];
     qualifications: Qualification[];
     terminationReason: LookupValue;
-    awardTypes: string[];
-    action: ITerminationRuleAction;
+    readonly awardTypes: string[];
+    readonly action: TerminationRuleAction;
 }
 
-interface ITerminationRuleAction {
+interface TerminationRuleAction {
     terminationAction: ComplexTerminationAction;
     gracePeriod?: number;
     gracePeriodUnit?: CommonDateType;
@@ -18,28 +18,46 @@ interface ITerminationRuleAction {
 }
 
 interface ITerminationListItem {
-    id: string;
-    plans: LookupValue[];
-    awardTypes: string[];
-    terminationReason: string;
-    terminationAction: string;
-    qualificationNumber?: number;
-    conditions: { [key: string]: string[] };
+    readonly id: string;
+    readonly plans: LookupValue[];
+    readonly awardTypes: string[];
+    readonly terminationReason: string;
+    readonly terminationAction: string;
+    readonly qualificationNumber?: number; // 1-based index, e.g. 1, 2, 3...
+    readonly conditions: { [K in CriteriaMetadata['criteriaKey']]: string[] };
 }
 
 interface ITerminationRuleOptions {
-    plans: LookupValue[];
-    terminationReasons: LookupValue[];
-    countries: LookupValue[];
-    equityHolderAttributes: any[];
-    grantAttributes: any[];
-    criteriaMetadata: CriteriaMetadata[];
+    readonly plans: LookupValue[];
+    readonly terminationReasons: LookupValue[];
+    readonly countries: LookupValue[];
+    readonly equityHolderAttributes: EquityHolderAttributeDefinition[];
+    readonly grantAttributes: GrantAttributeDefinition[];
+    readonly criteriaMetadata: CriteriaMetadata[];
+}
+
+interface AttributeDefinitionBase {
+    readonly id: number;
+    readonly name: string;
+    readonly description: string;
+    readonly disable: boolean;
+    readonly securityMatrixEnabled: boolean; // not used in term rules
+}
+
+interface EquityHolderAttributeDefinition extends AttributeDefinitionBase {
+    readonly isTracked: boolean;
+}
+
+interface GrantAttributeDefinition extends AttributeDefinitionBase {
+    readonly dataTypeId: 1 /* Date */ | 2 /* Number */ | 3 /* Text */;
+    readonly listValue: boolean;
+    readonly listOfValues: { value: string; }[];
 }
 
 interface IStaticTerminationRuleOptions {
-    awardTypes: string[];
-    terminationActions: { id: ComplexTerminationAction; value: string; }[];
-    periodicUnits: { id: CommonDateType; value: string; }[];
+    readonly awardTypes: string[];
+    readonly terminationActions: { id: ComplexTerminationAction; value: string; }[];
+    readonly periodicUnits: { id: CommonDateType; value: string; }[];
 }
 
 type ComplexTerminationAction = 'A' | 'F' | 'C' | 'V' | '7';
@@ -51,6 +69,7 @@ type ProrationRatio = 'Constant' | 'Linear';
 type TranchesToProrateType = 'Current' | 'FutureUnvested' | 'GrantLevelAll';
 type VestingOnProratedSharesType = 'A' | 'V';
 
+type CriteriaDataType = 'number' | 'dateDiff' | 'dateRange' | 'participant' | 'grant' | 'country';
 type CommonDateType = 'days' | 'months' | 'years'; // 'quarters' not supported by term rules.
 type LogicalOperator = 'AND' | 'OR';
 type ComparisonOperator = '<' | '<=' | '>' | '>=' | '=' | '<>' | 'BETWEEN';
@@ -85,8 +104,8 @@ interface ProrationSettings {
 }
 
 interface Qualification {
-    conditions: QualificationCondition[];
-    action: ITerminationRuleAction;
+    readonly conditions: QualificationCondition[];
+    readonly action: TerminationRuleAction;
 }
 
 interface QualificationCondition {
@@ -100,13 +119,14 @@ interface QualificationCondition {
     textValue?: string;
     equityHolderAttributeId?: number;
     grantAttributeId?: number;
+    $$grantAttribute?: GrantAttributeDefinition; // UI only, not sent to the server.
     funcArguments?: CriteriaMetadata[];
 }
 
 interface CriteriaMetadata {
-    criteriaKey: string;
-    displayValue?: string;
-    dataType?: 'number' | 'dateDiff' | 'dateRange' | 'participant' | 'grant' | 'country';
+    readonly criteriaKey: string;
+    readonly displayValue?: string;
+    readonly dataType?: CriteriaDataType;
 }
 
 interface IFilterComparisonOperator {

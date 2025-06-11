@@ -39,11 +39,11 @@ class SettingsUtilTermService {
     };
 
     getTerminationRulesList = () => {
-        return this.$http.get<DataResponse<ITerminationRule[]>>('/em/api/termination/rules').then(x => x.data);
+        return this.$http.get<DataResponse<TerminationRule[]>>('/em/api/termination/rules').then(x => x.data);
     };
 
     getTerminationRule = (ruleId: number) => {
-        return this.$http.get<ITerminationRule>(`/em/api/termination/rules/${ruleId}`).then(x => x.data);
+        return this.$http.get<TerminationRule>(`/em/api/termination/rules/${ruleId}`).then(x => x.data);
     };
 
     deleteTerminationRule = (ruleId: number | string, qualificationId?: number | string) => {
@@ -51,17 +51,17 @@ class SettingsUtilTermService {
         return this.$http.delete<ISaveResult>(`/em/api/termination/rules/${params}`).then(x => x.data);
     };
 
-    persistTerminationRule = (rule: ITerminationRule) => {
+    persistTerminationRule = (rule: TerminationRule) => {
         return rule.id
             ? this.updateTerminationRule(rule)
             : this.createTerminationRule(rule);
     };
 
-    private createTerminationRule = (rule: ITerminationRule) => {
+    private createTerminationRule = (rule: TerminationRule) => {
         return this.$http.post<ISaveResult>('/em/api/termination/rules', rule).then(x => x.data);
     };
 
-    private updateTerminationRule = (rule: ITerminationRule) => {
+    private updateTerminationRule = (rule: TerminationRule) => {
         return this.$http.put<ISaveResult>(`/em/api/termination/rules/${rule.id}`, rule).then(x => x.data);
     };
 }

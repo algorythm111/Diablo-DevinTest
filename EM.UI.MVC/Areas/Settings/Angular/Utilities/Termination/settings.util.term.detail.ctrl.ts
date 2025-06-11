@@ -6,7 +6,7 @@
         public termRule = {
             qualifications: [],
             action: {},
-        } as ITerminationRule;
+        } as TerminationRule;
 
         public actionList: Readonly<uic.types.ICallbackAction[]> = [
             {
@@ -34,8 +34,7 @@
             },
         ];
 
-        public options: ITerminationRuleOptions | IStaticTerminationRuleOptions
-            = this.settingsUtilTermService.getOptions();
+        public options = this.settingsUtilTermService.getOptions() as ITerminationRuleOptions & IStaticTerminationRuleOptions;
 
         static readonly $inject = [
             "$timeout",
@@ -48,6 +47,7 @@
             "utilitiesMainSvc",
             "validationService",
             "settingsUtilTermService",
+            "dateFilter",
         ];
 
         constructor(
@@ -61,6 +61,7 @@
             private readonly utilitiesMainSvc: settings.utilities.MainUtilitiesService,
             private readonly validationService: ValidationService,
             private readonly settingsUtilTermService: SettingsUtilTermService,
+            private readonly dateFilter: ng.IFilterDate,
         ) {
             this.$onInit();
         }
@@ -82,6 +83,18 @@
             this.$q.all(promises).then(x => {
                 angular.extend(this.options, x[0]);
 
+                // Remove 'Participant Attribute' criteria if no attributes created.
+                if (!this.options.equityHolderAttributes?.length) {
+                    const idx = this.options.criteriaMetadata.findIndex(c => c.dataType === 'participant');
+                    if (idx !== -1) this.options.criteriaMetadata.splice(idx, 1);
+                }
+
+                // Remove 'Grant Attribute' criteria if no attributes created.
+                if (!this.options.grantAttributes?.length) {
+                    const idx = this.options.criteriaMetadata.findIndex(c => c.dataType === 'grant');
+                    if (idx !== -1) this.options.criteriaMetadata.splice(idx, 1);
+                }
+
                 if (x[1]) {
                     // existing term rule
                     this.termRule = x[1];
@@ -90,6 +103,20 @@
                         q.conditions.forEach(c => {
                             angular.isString(c.dateAValue) && (c.dateAValue = new Date(c.dateAValue));
                             angular.isString(c.dateBValue) && (c.dateBValue = new Date(c.dateBValue));
+                            if (c.grantAttributeId) {
+                                const attr = this.options.grantAttributes.find(a => a.id === c.grantAttributeId);
+                                if (attr) {
+                                    c.$$grantAttribute = attr
+                                    if (attr.dataTypeId === 1 /* Date */) {
+                                        c.dateAValue = this.parseMMddYYYY(c.textValue);
+                                    }
+                                    if (attr.listValue && c.textValue) {
+                                        if (!attr.listOfValues.some(a => a.value === c.textValue)) {
+                                            attr.listOfValues.push({ value: c.textValue });
+                                        }
+                                    }
+                                };
+                            }
                         });
                         q.action.$$useExpiryDate = !!q.action.optionExpiration;
                     });
@@ -109,7 +136,7 @@
             return this.termRule.qualifications?.length >= 3;
         }
 
-        public showGracePeriodFields = (action: ITerminationRuleAction) => {
+        public showGracePeriodFields = (action: TerminationRuleAction) => {
             return ['A', 'F'].some((value: ComplexTerminationAction) => action?.terminationAction === value);
         };
 
@@ -195,7 +222,8 @@
                 keyboard: true,
                 size: 'proration', //'xl-auto',
                 resolve: {
-                    prorationSettings: () => qualification ? qualification.action.prorationSettings : this.termRule.action.prorationSettings,
+                    prorationSettings: () => qualification ? qualification.action.prorationSettings
+                        : this.termRule.action.prorationSettings,
                     retirementElgibilityOptionDisabled: () => true
                 },
             });
@@ -204,10 +232,12 @@
                 if (qualification) {
                     qualification.action.prorationSettings = result;
                     const idx = this.termRule.qualifications.indexOf(qualification);
-                    this.termRuleDetailsForm[`qualificationAction__${idx}`].$setValidity("prorationSettings", true);
+                    const actionField = this.termRuleDetailsForm[`qualificationAction__${idx}`] as ng.INgModelController;
+                    actionField?.$setValidity("prorationSettings", true);
                 } else {
                     this.termRule.action.prorationSettings = result;
-                    this.termRuleDetailsForm['elseAction'].$setValidity("prorationSettings", true);
+                    const elseActionField = this.termRuleDetailsForm['elseAction'] as ng.INgModelController;
+                    elseActionField?.$setValidity("prorationSettings", true);
                 }
                 this.termRuleDetailsForm.$setDirty();
             });
@@ -221,10 +251,17 @@
             }
         };
 
-        public onGracePeriodUnitChange = (action: ITerminationRuleAction) => {
+        public onGracePeriodUnitChange = (action: TerminationRuleAction) => {
             if (!action?.gracePeriodUnit) {
                 delete action.gracePeriod;
             }
+        };
+
+        public handleGrantAttributeChange = (row: QualificationCondition) => {
+            row.grantAttributeId = row.$$grantAttribute.id;
+            row.textValue = null;
+            row.dateAValue = null;
+            row.dateBValue = null;
         };
 
         private isRowFilled = (row: QualificationCondition) => {
@@ -270,8 +307,14 @@
                 return;
             }
 
-            this.termRule.qualifications.forEach((q, i) => {
+            this.termRule.qualifications.forEach((q) => {
                 this.cleanAction(q.action);
+
+                q.conditions.forEach((c) => {
+                    if (c.$$grantAttribute?.dataTypeId === 1 /* Date */) {
+                        c.textValue = this.formatMMddYYYY(c.dateAValue);
+                    }
+                });
             });
 
             this.cleanAction(this.termRule.action);
@@ -343,7 +386,7 @@
             }
         };
 
-        private cleanAction = (action: ITerminationRuleAction) => {
+        private cleanAction = (action: TerminationRuleAction) => {
             if (!action) return;
 
             // Clear out the proration settings if the termination action is not '7' (Prorate)
@@ -367,6 +410,32 @@
                 delete action.optionExpirationUnit;
             }
         };
+
+        private formatMMddYYYY = (date: Date) => {
+            return this.dateFilter(date, 'MM/dd/yyyy');
+        };
+
+        private parseMMddYYYY = (dateString: string) => {
+            if (!dateString) {
+                return null;
+            }
+
+            const parts = dateString.split('/'); // Splits into ["06", "11", "2025"]
+            if (parts.length === 3) {
+                const month = parseInt(parts[0], 10) - 1; // Month is 0-indexed (0-11)
+                const day = parseInt(parts[1], 10);
+                const year = parseInt(parts[2], 10);
+
+                // Create a new Date object. This will be in the local time zone.
+                const parsedDate = new Date(year, month, day);
+
+                // Validate the date to ensure it matches the input
+                if (parsedDate.getFullYear() === year && parsedDate.getMonth() === month && parsedDate.getDate() === day) {
+                    return parsedDate;
+                }
+            }
+            return null; // Return null if the format doesn't match or is invalid
+        };
     }
 
     angular.module("settings.util").controller("settingsUtilTermDetailController", SettingsUtilTermDetailController)
@@ -375,6 +444,11 @@
                 errorMessages['prorationSettings'] = 'Proration settings required. Click the Proration Settings button to configure.';
                 errorMessages['sameDatesNotAllowed'] = 'The selected dates can\'t be the same.';
             });
-        }]);
+        }])
+        .filter('attributeDisplayValue', () => {
+            return (input: AttributeDefinitionBase) => {
+                return input.disable ? `${input.name} (Disabled)` : input.name;
+            };
+        });
 
 })();

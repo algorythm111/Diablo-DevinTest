@@ -1,5 +1,6 @@
 ﻿using EM.DTO.GrantAttribute.Enums;
 using EM.Entities.Companies;
+using EM.Entities.Termination;
 using EM.Entities.Users;
 using System;
 using System.Collections.Generic;
@@ -37,5 +38,6 @@ namespace EM.Entities.GrantAttribute
         public virtual ICollection<EMS_GRANT_ATTRIBUTE_LIST_VALUE> EMS_GRANT_ATTRIBUTE_LIST_VALUE { get; set; }
         public virtual ICollection<EMS_GRANT_ATTRIBUTE_OPTION_GRANT> EMS_GRANT_ATTRIBUTE_OPTION_GRANT { get; set; }
         public virtual ICollection<EMS_GRANT_ATTRIBUTE_RS_AWARD> EMS_GRANT_ATTRIBUTE_RS_AWARD { get; set; }
+        public virtual ICollection<EMS_TERM_RULE_QLF_COND> EMS_TERM_RULE_QLF_COND { get; set; }
     }
 }

@@ -146,7 +146,7 @@
                                 <div class="col-md-4 form-group">
                                     <label for="selectedItem_{{$parent.$parent.$index}}_{{$parent.$index}}" class="form-label">Attribute Name</label>
                                     <select id="selectedItem_{{$parent.$parent.$index}}_{{$parent.$index}}" ng-model="row.equityHolderAttributeId"
-                                            ng-options="+(item.id) as item.name for item in ctrl.options.equityHolderAttributes"
+                                            ng-options="+(item.id) as (item | attributeDisplayValue) for item in ctrl.options.equityHolderAttributes"
                                             class="form-control input-sm" required element-modifier="inputValModifier"></select>
                                 </div>
                                 <div class="col-md-4 form-group">
@@ -168,8 +168,9 @@
                             <div ng-switch-when="grant">
                                 <div class="col-md-4 form-group">
                                     <label for="selectedItem_{{$parent.$parent.$index}}_{{$parent.$index}}" class="form-label">Attribute Name</label>
-                                    <select id="selectedItem_{{$parent.$parent.$index}}_{{$parent.$index}}" ng-model="row.grantAttributeId"
-                                            ng-options="+(item.id) as item.name for item in ctrl.options.grantAttributes"
+                                    <select id="selectedItem_{{$parent.$parent.$index}}_{{$parent.$index}}" ng-model="row.$$grantAttribute"
+                                            ng-options="item as (item | attributeDisplayValue) for item in ctrl.options.grantAttributes track by item.id"
+                                            ng-change="ctrl.handleGrantAttributeChange(row)"
                                             class="form-control input-sm" required element-modifier="inputValModifier"></select>
                                 </div>
                                 <div class="col-md-4 form-group">
@@ -180,12 +181,43 @@
                                         <option value="<>">Is Not</option>
                                     </select>
                                 </div>
-                                <div class="col-md-4 form-group">
+                                <div class="col-md-4 form-group" ng-switch="row.$$grantAttribute.dataTypeId" disable-animate>
                                     <label for="valueText_{{$parent.$parent.$index}}_{{$parent.$index}}" class="form-label">Value</label>
-                                    <input id="valueText_{{$parent.$parent.$index}}_{{$parent.$index}}" type="text" ng-model="row.textValue"
-                                           class="form-control input-sm" placeholder="Value" required ng-maxlength="100"
-                                           ng-keyup="$event.keyCode == 13 && ctrl.addCriteriaRow(qualification)"
-                                           element-modifier="inputValModifier">
+                                    <!-- Date -->
+                                    <date-picker-input ng-switch-when="1"
+                                                       input-id="valueText_{{$parent.$parent.$index}}_{{$parent.$index}}"
+                                                       input-name="valueText_{{$parent.$parent.$index}}_{{$parent.$index}}"
+                                                       date-model="row.dateAValue"></date-picker-input>
+                                    <!-- Number -->
+                                    <div ng-switch-when="2" ng-switch="row.$$grantAttribute.listValue">
+                                        <input ng-switch-when="false"
+                                               type="text" ng-pattern="/^-?\d+(\.\d+)?$/" pattern-err-type="numericOnly"
+                                               id="valueText_{{$parent.$parent.$index}}_{{$parent.$index}}"
+                                               name="valueText_{{$parent.$parent.$index}}_{{$parent.$index}}"
+                                               class="form-control input-sm" ng-maxlength="100"
+                                               ng-model="row.textValue" element-modifier="inputValModifier" />
+                                        <select ng-switch-when="true"
+                                                id="valueText_{{$parent.$parent.$index}}_{{$parent.$index}}"
+                                                name="valueText_{{$parent.$parent.$index}}_{{$parent.$index}}"
+                                                ng-model="row.textValue" class="form-control input-sm" element-modifier="inputValModifier"
+                                                ng-options="item.value as item.value for item in row.$$grantAttribute.listOfValues">
+                                        </select>
+                                    </div>
+                                    <!-- Text -->
+                                    <div ng-switch-when="3" ng-switch="row.$$grantAttribute.listValue">
+                                        <input ng-switch-when="false"
+                                               id="valueText_{{$parent.$parent.$index}}_{{$parent.$index}}" type="text" ng-model="row.textValue"
+                                               class="form-control input-sm" required ng-maxlength="100"
+                                               ng-keyup="$event.keyCode == 13 && ctrl.addCriteriaRow(qualification)"
+                                               element-modifier="inputValModifier">
+                                        <select ng-switch-when="true"
+                                                id="valueText_{{$parent.$parent.$index}}_{{$parent.$index}}"
+                                                name="valueText_{{$parent.$parent.$index}}_{{$parent.$index}}"
+                                                class="form-control input-sm" required
+                                                ng-model="row.textValue" element-modifier="inputValModifier"
+                                                ng-options="item.value as item.value for item in row.$$grantAttribute.listOfValues | orderBy:'value'">
+                                        </select>
+                                    </div>
                                 </div>
                             </div>
                             <div ng-switch-when="country">
