@@ -164,15 +164,17 @@ namespace EM.Services.Controllers
         /// <param name="includeFilters"></param>
         /// <param name="startDate">Begin date range of exported data. Default to As Of Date if omitted.</param>
         /// <param name="endDate">End date range of exported data. Default to As Of Date if omitted.</param>
+        /// <param name="esppFile">Filters export data based on esppFile flag</param>
+        /// <param name="selectedFileTypeId">Filters export data based on selectedFileTypeId</param>
         [HttpPost]
         [Route("{connectorId:int}/export")]
         [ResponseType(typeof(ISaveResult))]
         [Trace]
-        public HttpResponseMessage ExportNow(int brokerId, string exportType, DateTime asOfDate, bool includePrevious, DateTime? startDate, DateTime? endDate, bool isDelta, bool includeFilters)
+        public HttpResponseMessage ExportNow(int brokerId, string exportType, DateTime asOfDate, bool includePrevious, DateTime? startDate, DateTime? endDate, bool isDelta, bool includeFilters, bool esppFile = false, int? selectedFileTypeId = null)
         {
             var exportCode = ConnectorEnumTranslator.TranslateExportType(exportType);
             var connector = _connectorRepository.GetConnectorCompanyProfile(SessionVars.CompanyID, ConnectorType.Broker);
-            var result = _connectorRepository.ExportData(SessionVars.CompanyID, exportCode, connector.ConnectorId, brokerId, SessionVars.UserID, asOfDate, includePrevious, startDate, endDate, isDelta, includeFilters);
+            var result = _connectorRepository.ExportData(SessionVars.CompanyID, exportCode, connector.ConnectorId, brokerId, SessionVars.UserID, asOfDate, includePrevious, startDate, endDate, isDelta, includeFilters, esppFile, selectedFileTypeId);
             return CreateResponseFromResult(result);
         }
 
@@ -239,16 +241,17 @@ namespace EM.Services.Controllers
         /// <param name="connectorId">Connector ID to fetch connector files.</param> 
         /// <param name="transferTypeCode">To filter connector files based on transferTypeCode.</param>
         /// <param name="includeConfigurablesOnly">Filters connector files based on IsTransferModeConfigurable flag</param>
+        /// <param name="esppFile">Filters connector files based on esppFile flag</param>
         [HttpGet]
-        [Route("{connectorId:int}/files/{transferTypeCode}/{includeConfigurablesOnly:bool}")]
+        [Route("{connectorId:int}/files/{transferTypeCode}/{includeConfigurablesOnly:bool}/{esppFile:bool}")]
         [ResponseType(typeof(MetaData<List<ConnectorFileDTO>>))]
         [SkipURLCheck]
         [Trace]
-        public HttpResponseMessage GetConnectorFiles(int connectorId, string transferTypeCode, bool includeConfigurablesOnly)
+        public HttpResponseMessage GetConnectorFiles(int connectorId, string transferTypeCode, bool includeConfigurablesOnly, bool esppFile)
         {
             if (transferTypeCode == "ALL")
             {
-                var companyFiles = _connectorRepository.GetConnectorCompanyFiles(connectorId, SessionVars.CompanyID, includeConfigurablesOnly);
+                var companyFiles = _connectorRepository.GetConnectorCompanyFiles(connectorId, SessionVars.CompanyID, includeConfigurablesOnly, esppFile);
                 var dtos = Mapper.Map<List<ConnectorCompanyFileDTO>>(companyFiles);
                 return Request.CreateResponseMessage(dtos);
             }
@@ -497,7 +500,7 @@ namespace EM.Services.Controllers
         {
             const ConnectorType connectorType = ConnectorType.Broker;
             var bo = _connectorRepository.GetConnectorCompanyProfile(SessionVars.CompanyID, connectorType);
-            var jobs = _connectorRepository.GetTransferJobsByRole(SessionVars.CompanyID, connectorType, bo.ConnectorInterfaceType, pageSize, page, SessionVars.RoleID, new[] { "ESPPPurchase", "ESPPPurchaseCorrection" });
+            var jobs = _connectorRepository.GetTransferJobsByRole(SessionVars.CompanyID, connectorType, bo.ConnectorInterfaceType, pageSize, page, SessionVars.RoleID, new[] { "ESPPPurchase", "ESPPPurchaseCorrection" }, true);
             var dtos = Mapper.Map<List<TransferJobDTO>>(jobs);
             return Request.CreateResponseMessage(dtos, jobs.Count);
         }
@@ -704,6 +707,23 @@ namespace EM.Services.Controllers
                 .ThenBy(x => x.FileID ?? x.FileTypeName);
             var dtos = Mapper.Map<List<FilterConfigurationDTO>>(fileFilters);
             return Request.CreateResponseMessage(dtos);
+        }
+
+        /// <summary>
+        /// Gets the available espp export file types for the currently logged in company
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token.</response>
+        [HttpGet]
+        [Route("espp/{connectorId:int}/export")]
+        [ResponseType(typeof(MetaData<Dictionary<int, string>>))]
+        [Trace]
+        public HttpResponseMessage GetEsppExportFileTypes(int connectorId)
+        {
+            var connector = _connectorRepository.GetConnectorCompanyProfile(SessionVars.CompanyID, ConnectorType.Broker, ConnectorInterfaceType.BDBI);
+            var filetypes = _connectorRepository.GetEsppExportFileTypes(SessionVars.CompanyID, connector.ConnectorId);
+            return Request.CreateResponseMessage(filetypes);
         }
 
         /// <summary>

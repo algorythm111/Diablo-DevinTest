@@ -16,14 +16,15 @@
         me.scheduledExportFiles = [];
         me.importFiles = [];
         me.transferTypeCode = "ALL";
-        me.includeConfigurablesOnly = true; 
+        me.includeConfigurablesOnly = true;
+        me.esppFile = false;
 
         // Initialize hold options
         me.holdIndefinitely = false;
         me.holdUntilTime = false;
         uiAlertsService.clearAlerts();
 
-        var companyFilesPromise = me.statusGateway.getConnectorFiles(me.profile.connectorId, me.transferTypeCode, me.includeConfigurablesOnly);
+        var companyFilesPromise = me.statusGateway.getConnectorFiles(me.profile.connectorId, me.transferTypeCode, me.includeConfigurablesOnly, me.esppFile);
 
         companyFilesPromise.then(function (result) {
             me.files = result.data;
@@ -61,10 +62,10 @@
                         me.importSelectedFileIds.push({ id: item.connectorCompanyFileId });
                     }
                 }
-            });           
+            });
 
             me.initialized = true;
-        });     
+        });
 
         // Fetch the hold option from the server
         me.statusGateway.enableDisableFilesHoldExportOptions().then(function (response) {
@@ -74,39 +75,39 @@
         }).catch(function (err) {
             uiAlertsService.clearAlerts();
             uiAlertsService.createErrorAlert(err);
-        });       
+        });
 
 
         me.toggleHold = function (option) {
 
-            me.statusGateway.checkActiveExports(me.profile.connectorId).then(function (result) { 
+            me.statusGateway.checkActiveExports(me.profile.connectorId).then(function (result) {
                 me.ExportFileActiveCount = 0;
                 if (result.value > 0) {
                     me.ExportFileActiveCount = result.value;
-                        return;
+                    return;
                 }
-                }).catch(function (err) {
-                    uiAlertsService.clearAlerts();
-                    uiAlertsService.createErrorAlert(err);
-                });
+            }).catch(function (err) {
+                uiAlertsService.clearAlerts();
+                uiAlertsService.createErrorAlert(err);
+            });
 
-                if (option === 'indefinitely') {
-                    if (me.holdIndefinitely) {
-                        // Select "Indefinitely" and deselect "Till 8PM"
-                        me.holdUntilTime = false;
-                    } else {
-                        // Deselect "Indefinitely"
-                        me.holdIndefinitely = false;
-                    }
-                } else if (option === 'till8PM') {
-                    if (me.holdUntilTime) {
-                        // Select "Till 8PM" and deselect "Indefinitely"
-                        me.holdIndefinitely = false;
-                    } else {
-                        // Deselect "Till 8PM"
-                        me.holdUntilTime = false;
-                    }
-                }                
+            if (option === 'indefinitely') {
+                if (me.holdIndefinitely) {
+                    // Select "Indefinitely" and deselect "Till 8PM"
+                    me.holdUntilTime = false;
+                } else {
+                    // Deselect "Indefinitely"
+                    me.holdIndefinitely = false;
+                }
+            } else if (option === 'till8PM') {
+                if (me.holdUntilTime) {
+                    // Select "Till 8PM" and deselect "Indefinitely"
+                    me.holdIndefinitely = false;
+                } else {
+                    // Deselect "Till 8PM"
+                    me.holdUntilTime = false;
+                }
+            }
         };
 
         me.isCheckboxDisabled = function (option) {
@@ -133,12 +134,12 @@
                     return true;
                 }
             }
-            return false;            
-        };        
+            return false;
+        };
 
         me.ok = function () {
 
-           if (me.ExportFileActiveCount > 0) { return; }
+            if (me.ExportFileActiveCount > 0) { return; }
 
             var manualExportFileIds = [];
             var scheduledExportFileIds = [];

@@ -3,8 +3,8 @@
 
     angular.module("admin.status").controller("esppNGIntegrationsController", esppNGIntegrationsController);
 
-    esppNGIntegrationsController.$inject = ["$scope", "statusGateway", "$uibModal", "$q", "profileState", "uiAlertsService"];
-    function esppNGIntegrationsController($scope, statusGateway, $uibModal, $q, profileState, uiAlertsService) {
+    esppNGIntegrationsController.$inject = ["$scope", "statusGateway", "$uibModal", "$q", "profileState", "uiAlertsService", "$window"];
+    function esppNGIntegrationsController($scope, statusGateway, $uibModal, $q, profileState, uiAlertsService, $window) {
         var vm = this;
         vm.gateway = statusGateway;
         vm.profileState = profileState;
@@ -179,10 +179,109 @@
             });
         }
 
+        vm.exportNow = function () {
+            uiAlertsService.clearAlerts();
+            var modalInstance = $uibModal.open({
+                templateUrl: "/em/Areas/Administration/Angular/Status/admin.status.modal.esppngbrokerexport.html",
+                controller: 'statusEsppNGBrokerExportModalController',
+                controllerAs: 'ctrl',
+                size: 'sm',
+                scope: $scope,
+                // feed these into the controller
+                resolve: {
+                    profile: function () {
+                        return vm.esppProfile;
+                    }
+                }
+            });
+            modalInstance.result.then(function (result) {
+                uiAlertsService.addInfo("Submitting Export...");
+                var connectorId = result.connectorId;
+                var exportType = result.exportType;
+                var asOfDate = result.asOfDate;
+                var startDate = result.exportStart;
+                var endDate = result.exportEnd;
+                var includePrevious = result.includePrevious;
+                var isDelta = result.isDelta;
+                var includeFilters = result.includeFilters;
+                var esppFile = true;
+                var selectedFileTypeId = result.selectedFileType.id;
+
+                var exportPromise = vm.gateway.brokerExport(connectorId, vm.profileState.brokerId, exportType, asOfDate, includePrevious, startDate, endDate, isDelta, includeFilters, esppFile, selectedFileTypeId);
+                exportPromise.then(function () {
+                    $window.location.reload();
+                })
+                    .catch(function (err) {
+                        uiAlertsService.clearAlerts();
+                        uiAlertsService.createErrorAlert(err);
+                    });
+                return;
+            });
+        }
+
+        vm.enableDisableFileTransfer = () => {
+            uiAlertsService.clearAlerts();
+
+            var modalInstance = $uibModal.open({
+                templateUrl: "/em/Areas/Administration/Angular/Status/admin.status.modal.enableDisableEsppNGFileTransferMode.html",
+                controller: 'statusEnableDisableEsppNGFileTransferModeModalController',
+                controllerAs: 'ctrl',
+                size: 'multiselect',
+                scope: $scope,
+                resolve: {
+                    profile: () => vm.esppProfile
+                }
+            });
+
+            modalInstance.result.then(function (result) {
+                uiAlertsService.info("Updating company file status...");
+
+                var connectorId = result.connectorId;
+
+                if (vm.esppProfile.connectorCompanyName === 'NextGen') {
+                    const data: Record<string, any> = {};
+                    if (result.scheduledExportSelectedFileIds != null) {
+                        data.scheduledExportFileIds = result.scheduledExportSelectedFileIds;
+                    }
+
+                    if (result.manualExportSelectedFileIds != null) {
+                        data.manualExportFileIds = result.manualExportSelectedFileIds;
+                    }
+
+                    // Add hold export options to the data payload
+                    data.holdIndefinitely = result.holdIndefinitely;
+                    data.holdUntilTime = result.holdUntilTime;
+
+                    data.esppFile = true;
+
+                    var enableDisableFilePromise = vm.gateway.enableDisableFilesTransferMode(connectorId, data);
+                }
+                enableDisableFilePromise.then(function () {
+                    uiAlertsService.success("Update Successful");
+                    $window.location.reload();
+                })
+                    .catch(function (err) {
+                        uiAlertsService.clearAlerts();
+                        uiAlertsService.createErrorAlert(err);
+                    });
+                return;
+            });
+        };
+
         vm.actionList = [
             {
                 displayName: 'Schedule Export',
                 action: vm.scheduleExport,
+                hide: vm.esppProfileLoading
+            },
+            {
+                displayName: 'Export Now',
+                action: vm.exportNow,
+                hide: vm.esppProfileLoading
+            },
+            {
+                displayName: 'Enable/Disable File Transfer',
+                action: vm.enableDisableFileTransfer,
                 hide: vm.esppProfileLoading
             },
         ];
@@ -191,6 +290,8 @@
             return vm.esppProfileLoading;
         }, function () {
             vm.actionList[0].hide = vm.esppProfileLoading;
+            vm.actionList[1].hide = vm.esppProfileLoading;
+            vm.actionList[2].hide = vm.esppProfileLoading;
         });
     }
 

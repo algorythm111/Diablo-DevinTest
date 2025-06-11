@@ -122,6 +122,11 @@
             return brokerResource.set().$promise;
         };
 
+        me.brokerExport = function (connectorId, brokerId, exportType, asOfDate, includePrevious, startDate, endDate, isDelta, includeFilters, esppFile, selectedFileTypeId) {
+            var brokerResource = gatewaySvc.createResourceWithParams('/em/api/connector/:connectorId/export', { connectorId: connectorId, brokerId: brokerId, exportType: exportType, asOfDate: asOfDate, includePrevious: includePrevious, startDate: startDate, endDate: endDate, isDelta: isDelta, includeFilters: includeFilters, esppFile: esppFile, selectedFileTypeId: selectedFileTypeId });
+            return brokerResource.set().$promise;
+        };
+
         me.brokerImport = function (connectorId, brokerId, fileTypeId, file) {
             var brokerResource = gatewaySvc.basicFilePostResource('/em/api/connector/:connectorId/import/:fileTypeId', { connectorId: connectorId, brokerId: brokerId, fileTypeId: fileTypeId });
             return brokerResource.set(file).$promise;
@@ -175,6 +180,11 @@
         me.getEsppExportFileActiveCount = function (connectorCompanyId) {
             var esppResource = gatewaySvc.createResourceWithParams('/em/api/connector/espp/:connectorCompanyId/export/activecount', { connectorCompanyId: connectorCompanyId });
             return esppResource.query().$promise;
+        };
+
+        me.getEsppExportFileTypes = function (connectorId) {
+            var brokerResource = gatewaySvc.createResourceWithParams('/em/api/connector/espp/:connectorId/export', { connectorId: connectorId });
+            return brokerResource.query().$promise;
         };
 
         me.getEsppCompanyFileFilters = function () {
@@ -252,9 +262,9 @@
             }).$promise;
         };
 
-        me.getConnectorFiles = function (connectorId, fileType, includeConfigurablesOnly) {
-            var connectorResource = gatewaySvc.createResourceWithParams('/em/api/connector/:connectorId/files/:fileType/:includeConfigurablesOnly',
-                { connectorId: connectorId, fileType: fileType, includeConfigurablesOnly: includeConfigurablesOnly });
+        me.getConnectorFiles = function (connectorId, fileType, includeConfigurablesOnly, esppFile) {
+            var connectorResource = gatewaySvc.createResourceWithParams('/em/api/connector/:connectorId/files/:fileType/:includeConfigurablesOnly/:esppFile',
+                { connectorId: connectorId, fileType: fileType, includeConfigurablesOnly: includeConfigurablesOnly, esppFile });
             return connectorResource.query().$promise;
         };
 
@@ -276,7 +286,7 @@
         me.checkActiveExports = function (connectorId) {
             var connectorResource = gatewaySvc.createResourceWithParams('/em/api/connector/:connectorId/activeExports', { connectorId: connectorId });
             return connectorResource.query().$promise;
-        };       
+        };
 
         me.getEsppPlans = function () {
             var esppPlanResource = gatewaySvc.createResourceWithParams('/em/api/espp/plans', {});

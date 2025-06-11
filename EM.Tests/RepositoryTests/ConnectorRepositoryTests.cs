@@ -22,8 +22,8 @@ namespace EM.Tests.RepositoryTests
     {
 
         private readonly Fixture _fixture;
-        public ConnectorRepositoryTests() 
-        { 
+        public ConnectorRepositoryTests()
+        {
             _fixture = AutoFixtureHelper.GetFixture();
         }
 
@@ -181,7 +181,7 @@ namespace EM.Tests.RepositoryTests
             var connectorType = ConnectorType.Broker;
             var userId = SessionScaffolder.GetUserId("ENGR");
 
-            
+
             var profile = ConnectorRepository.GetConnectorCompanyProfile(companyId, connectorType);
 
             //ASSERT
@@ -255,9 +255,10 @@ namespace EM.Tests.RepositoryTests
             var connectorType = ConnectorType.Broker;
             var connector = ConnectorRepository.GetConnectorCompanyProfile(companyId, connectorType);
             var includeConfigurablesOnly = true;
+            var esppFile = false;
 
             //ACT
-            var result = ConnectorRepository.GetConnectorCompanyFiles(companyId, connector.ConnectorId, includeConfigurablesOnly);
+            var result = ConnectorRepository.GetConnectorCompanyFiles(companyId, connector.ConnectorId, includeConfigurablesOnly, esppFile);
 
             //ASSERT
             Assert.NotEmpty(result);
@@ -271,9 +272,10 @@ namespace EM.Tests.RepositoryTests
             var companyId = 101025; // Invacare Corporation
             ConnectorCompanyProfile connector = _fixture.Build<ConnectorCompanyProfile>().Create();
             var includeConfigurablesOnly = false;
+            var esppFile = false;
 
             //ACT
-            var result = ConnectorRepository.GetConnectorCompanyFiles(companyId, connector.ConnectorId, includeConfigurablesOnly);
+            var result = ConnectorRepository.GetConnectorCompanyFiles(companyId, connector.ConnectorId, includeConfigurablesOnly, esppFile);
 
             //ASSERT
             Assert.Empty(result);
@@ -304,7 +306,7 @@ namespace EM.Tests.RepositoryTests
             // ARRANGE
             var companyId = 101025; // Example company ID
             var connectorRepository = ConnectorRepository;
-            
+
             // ACT
             var result = connectorRepository.GetOrUpdateManualHold(companyId);
 

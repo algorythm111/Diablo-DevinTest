@@ -65,11 +65,11 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        public List<TransferJob> GetTransferJobsByRole(int companyId, ConnectorType connectorType, ConnectorInterfaceType connectorInterfaceType, int pageSize, int page, int roleId, IEnumerable<string> esppPlanAdminFileDataTypes = null)
+        public List<TransferJob> GetTransferJobsByRole(int companyId, ConnectorType connectorType, ConnectorInterfaceType connectorInterfaceType, int pageSize, int page, int roleId, IEnumerable<string> esppPlanAdminFileDataTypes = null, bool esppFile = false)
         {
             var transfers = new List<TransferJob>();
 
-            var entities = QueryTransferQueue(companyId, connectorType, connectorInterfaceType, roleId, esppPlanAdminFileDataTypes)
+            var entities = QueryTransferQueue(companyId, connectorType, connectorInterfaceType, roleId, esppPlanAdminFileDataTypes, esppFile)
                     .Select(x => new
                     {
                         x.TRANSFERQUEUEID,
@@ -161,7 +161,7 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        public ISaveResult ExportData(int companyId, ExportType exportType, int connectorId, int brokerId, int userId, DateTime asOfDate, bool includePrevious, DateTime? startDate = null, DateTime? endDate = null, bool isDelta = false, bool includeFilters = true)
+        public ISaveResult ExportData(int companyId, ExportType exportType, int connectorId, int brokerId, int userId, DateTime asOfDate, bool includePrevious, DateTime? startDate = null, DateTime? endDate = null, bool isDelta = false, bool includeFilters = true, bool esppFile = false, int? selectedFileTypeId = null)
         {
             const int exportRestrictTime = 30;
             var now = DateTime.Now;
@@ -213,15 +213,17 @@ namespace EM.Entities.Repositories
                 var p8 = new OracleParameter("in_exportsentitems", (includePrevious) ? "Y" : "N");
                 var p9 = new OracleParameter("in_isdelta", isDelta ? "Y" : "N");
                 var p10 = new OracleParameter("in_includeFilters", includeFilters ? "Y" : "N");
-                var p11 = new OracleParameter("out_runid", OracleDbType.Int32);
-                var p12 = new OracleParameter("out_filecount", OracleDbType.Int32);
-                var p13 = new OracleParameter("out_errormessages", OracleDbType.Varchar2, 4000);
+                var p11 = new OracleParameter("in_esppfile", esppFile ? "Y" : "N");
+                var p12 = new OracleParameter("in_selectedfiletypeid", selectedFileTypeId);
+                var p13 = new OracleParameter("out_runid", OracleDbType.Int32);
+                var p14 = new OracleParameter("out_filecount", OracleDbType.Int32);
+                var p15 = new OracleParameter("out_errormessages", OracleDbType.Varchar2, 4000);
 
-                p11.Direction = ParameterDirection.Output;
-                p12.Direction = ParameterDirection.Output;
                 p13.Direction = ParameterDirection.Output;
+                p14.Direction = ParameterDirection.Output;
+                p15.Direction = ParameterDirection.Output;
 
-                var parameters = new object[] { p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13 };
+                var parameters = new object[] { p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14, p15 };
 
                 context.Database.ExecuteSqlCommand(
                     "BEGIN pkg_ems_connector_interface.sp_export_now(" +
@@ -235,23 +237,25 @@ namespace EM.Entities.Repositories
                     "in_exportsentitems => :in_exportsentitems, " +
                     "in_isdelta => :in_isdelta, " +
                     "in_includeFilters => :in_includeFilters, " +
+                    "in_esppfile => :in_esppfile, " +
+                    "in_selectedfiletypeid => :in_selectedfiletypeid, " +
                     "out_runid => :out_runid, " +
                     "out_filecount => :out_filecount, " +
                     "out_errormessages => :out_errormessages " +
                     "); END;", parameters);
 
-                if (p12.Value != null && p12.Value.ToInt() == 0)
+                if (p14.Value != null && p14.Value.ToInt() == 0)
                 {
                     Log.Error("No files are selected for export");
                     result.AddError("No files are selected for export");
                 }
-                else if (!string.IsNullOrEmpty(((OracleString)p13.Value).IsNull ? string.Empty : p13.Value.ToString()))
+                else if (!string.IsNullOrEmpty(((OracleString)p15.Value).IsNull ? string.Empty : p15.Value.ToString()))
                 {
-                    result.AddError(p13.Value.ToString());
+                    result.AddError(p15.Value.ToString());
                 }
-                else if (p11.Value != null)
+                else if (p13.Value != null)
                 {
-                    result.CreatedIds.Add(p11.Value.ToInt());
+                    result.CreatedIds.Add(p13.Value.ToInt());
                     if (result.CreatedIds.First() == 0) result.AddError("Import/Export Operations Currently Pending");
                 }
 
@@ -913,6 +917,26 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
+        public Dictionary<int, string> GetEsppExportFileTypes(int companyId, int connectorId)
+        {
+            var predicate = PredicateBuilder.True<EMS_CONNECTOR_COMPANY_FILE>();
+            predicate = predicate.And(x => x.COMPANYID == companyId);
+            predicate = predicate.And(x => x.EMS_CONNECTOR_FILE.EMS_CONNECTOR_FILE_TYPE.CONNECTORID == connectorId);
+            predicate = predicate.And(x => x.EMS_CONNECTOR_FILE.TRANSFERTYPECODE == "P");
+            predicate = predicate.And(x => x.INCLUDEDINMANUAL == "Y");
+            predicate = predicate.And(x => x.EMS_CONNECTOR_FILE.ESPPFILE == "Y");
+
+            var entities = context.EMS_CONNECTOR_COMPANY_FILES.AsExpandable().Where(predicate);
+
+            var results = new Dictionary<int, string>();
+            foreach (var entity in entities)
+            {
+                results.Add(entity.CONNECTORCOMPANYFILEID.ToInt(), entity.EMS_CONNECTOR_FILE.DISPLAYNAME);
+            }
+            return results;
+        }
+
+        [Trace]
         public ISaveResult ImportFile(int companyId, int userId, ConnectorCompanyProfile connector, int fileTypeId, byte[] file, string fileName = "", int? layoutId = null)
         {
             var result = new SaveResult();
@@ -1423,7 +1447,7 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        public List<ConnectorCompanyFile> GetConnectorCompanyFiles(int connectorId, int companyId, bool includeConfigurablesOnly)
+        public List<ConnectorCompanyFile> GetConnectorCompanyFiles(int connectorId, int companyId, bool includeConfigurablesOnly, bool esppFile = false)
         {
             List<ConnectorCompanyFile> connectorCompanyFiles = new List<ConnectorCompanyFile>();
             try
@@ -1432,7 +1456,7 @@ namespace EM.Entities.Repositories
                 var predicate = PredicateBuilder.True<EMS_CONNECTOR_COMPANY_FILE>();
                 predicate = predicate.And(x => x.COMPANYID == companyId);
                 predicate = predicate.And(x => x.EMS_CONNECTOR_FILE.EMS_CONNECTOR_FILE_TYPE.CONNECTORID == connectorId);
-
+                predicate = predicate.And(x => (x.EMS_CONNECTOR_FILE.ESPPFILE == "Y") == esppFile);
                 if (includeConfigurablesOnly)
                 {
                     predicate = predicate.And(x => x.EMS_CONNECTOR_FILE.ISTRANSFERMODECONFIGURABLE == "Y");
@@ -1537,7 +1561,8 @@ namespace EM.Entities.Repositories
                 var entities = context.EMS_CONNECTOR_COMPANY_FILES.Where(x =>
                     x.COMPANYID == companyId
                     && x.EMS_CONNECTOR_FILE.EMS_CONNECTOR_FILE_TYPE.CONNECTORID == connectorId
-                    && x.EMS_CONNECTOR_FILE.ISTRANSFERMODECONFIGURABLE == "Y");
+                    && x.EMS_CONNECTOR_FILE.ISTRANSFERMODECONFIGURABLE == "Y"
+                    && ((x.EMS_CONNECTOR_FILE.ESPPFILE == "Y") == enabledFileIds.EsppFile));
 
                 foreach (var entity in entities)
                 {
@@ -2611,7 +2636,8 @@ namespace EM.Entities.Repositories
             ConnectorType connectorType,
             ConnectorInterfaceType connectorInterfaceType,
             int roleId,
-            IEnumerable<string> esppPlanAdminFileDataTypes = null)
+            IEnumerable<string> esppPlanAdminFileDataTypes = null,
+            bool esppFile = false)
         {
             IQueryable<EMS_TRANSFER_QUEUE> transfers = new List<EMS_TRANSFER_QUEUE>().AsQueryable();
             var companyConnectors = GetCompanyConnectors(companyId, connectorType, connectorInterfaceType);
@@ -2636,12 +2662,14 @@ namespace EM.Entities.Repositories
 
                 transfers = context.EMS_TRANSFER_QUEUE.Where(x => x.EMS_CONNECTOR_COMPANY_FILE.COMPANYID == companyId &&
                                     connectorIdsList.Contains(x.EMS_CONNECTOR_COMPANY_FILE.EMS_CONNECTOR_FILE.EMS_CONNECTOR_FILE_TYPE.EMS_CONNECTOR.CONNECTORID) &&
-                                    x.QUEUETIMESTAMP.HasValue)
+                                    x.QUEUETIMESTAMP.HasValue &&
+                                    (esppFile == true || x.EMS_CONNECTOR_COMPANY_FILE.EMS_CONNECTOR_FILE.ESPPFILE == "N"))
                             .Where(x => roleId == 0
                                         || (roleId == (int)EM.BusinessLogic.Enums.RoleEnum.Stock_Option_Admin
                                         || !fileDataTypes.Any()
                                         || (roleId == (int)EM.BusinessLogic.Enums.RoleEnum.ESPP_Plan_Admin
-                                        && fileDataTypes.Contains(x.EMS_CONNECTOR_COMPANY_FILE.EMS_CONNECTOR_FILE.EMS_CONNECTOR_FILE_TYPE.EMS_CONNECTOR_FILE_DATATYPE.CODE))));
+                                        && (fileDataTypes.Contains(x.EMS_CONNECTOR_COMPANY_FILE.EMS_CONNECTOR_FILE.EMS_CONNECTOR_FILE_TYPE.EMS_CONNECTOR_FILE_DATATYPE.CODE)
+                                            || esppFile == true && x.EMS_CONNECTOR_COMPANY_FILE.EMS_CONNECTOR_FILE.ESPPFILE == "Y"))));
             }
 
             return transfers;
