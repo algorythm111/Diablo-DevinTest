@@ -1112,7 +1112,7 @@ namespace EM.Entities.Repositories
                     cancelEntity.DESHARESCANCELLED = 0;
                     var cancellationReason = awardEnumTranslator.TranslateCancellationReason(c.CancellationReason ?? CancellationReason.Termination, c.ExpenseTreatment);
                     cancelEntity.CANCELLATIONREASON = cancellationReason;
-                    cancelEntity.EXPENSETREATMENTCODE = awardEnumTranslator.TranslateCancellationReasonCode(c.CancellationReason, c.ExpenseTreatment);
+                    cancelEntity.EXPENSETREATMENTCODE = _featureRepository.IsFeatureEnabled(FeatureCode.EnhancedAccounting, companyId).Enabled ? awardEnumTranslator.TranslateCancellationReasonCode(c.CancellationReason, c.ExpenseTreatment) : null;
                     cancelEntity.ENTRYDATE = cancellation.EffectiveDate.Date;
                     cancelEntity.CLIENTSEQUENCENO = null;
                     cancelEntity.LASTMODDATETIME = DateTime.Now;
