@@ -143,7 +143,7 @@ namespace EM.Tests.RepositoryTests
             orderRepository.CreateOrder(webserviceHost, Arg.Any<decimal>(), Convert.ToDecimal(numberOfSharesToSell),
                 limitPrice, orderActionType, Arg.Any<DateTime>(), suid, brokerId, Arg.Any<decimal>(),
                 advisorId, Arg.Any<string>(), accountNumber, Convert.ToDecimal(companyId),
-                Convert.ToDecimal(equityHolderId), Convert.ToDecimal(userId), Arg.Any<double?>())
+                Convert.ToDecimal(equityHolderId), Convert.ToDecimal(userId), Arg.Any<double?>(), Arg.Any<string>())
                 .Returns((orderId, createOrderErrors));
 
             transactionRepository.GetOrdersForStcOrSdsByExerciseDate(companyId, equityHolderId, Arg.Any<DateTime>()).Returns(new List<BusinessLogic.Transactions.Order>());
@@ -160,7 +160,7 @@ namespace EM.Tests.RepositoryTests
                     .CreateOrder(webserviceHost, Arg.Any<decimal>(), Convert.ToDecimal(numberOfSharesToSell),
                         limitPrice, orderActionType, Arg.Any<DateTime>(), suid, brokerId, Arg.Any<decimal>(),
                         advisorId, Arg.Any<string>(), accountNumber, Convert.ToDecimal(companyId),
-                        Convert.ToDecimal(equityHolderId), Convert.ToDecimal(userId), Arg.Any<double?>());
+                        Convert.ToDecimal(equityHolderId), Convert.ToDecimal(userId), Arg.Any<double?>(), Arg.Any<string>());
             }
             else
             {
@@ -168,7 +168,7 @@ namespace EM.Tests.RepositoryTests
                     .CreateOrder(webserviceHost, Arg.Any<decimal>(), Convert.ToDecimal(numberOfSharesToSell),
                         limitPrice, orderActionType, Arg.Any<DateTime>(), suid, brokerId, Arg.Any<decimal>(),
                         advisorId, Arg.Any<string>(), accountNumber, Convert.ToDecimal(companyId),
-                        Convert.ToDecimal(equityHolderId), Convert.ToDecimal(userId), Arg.Any<double?>());
+                        Convert.ToDecimal(equityHolderId), Convert.ToDecimal(userId), Arg.Any<double?>(), Arg.Any<string>());
             }
             if (expectCheckBalanceToBeCalled)
             {
@@ -268,7 +268,7 @@ namespace EM.Tests.RepositoryTests
                 .CreateOrder(Arg.Any<string>(), Arg.Any<decimal>(), Arg.Any<decimal>(), Arg.Any<decimal?>(),
                     Arg.Any<OrderActionType>(), Arg.Any<DateTime>(), Arg.Any<string>(), Arg.Any<decimal>(),
                     Arg.Any<decimal>(), Arg.Any<decimal>(), Arg.Any<string>(), Arg.Any<string>(),
-                    Arg.Any<decimal>(), Arg.Any<decimal>(), Arg.Any<decimal>(), Arg.Any<double?>());
+                    Arg.Any<decimal>(), Arg.Any<decimal>(), Arg.Any<decimal>(), Arg.Any<double?>(), Arg.Any<string>());
 
             if (expectSuccess)
             {
@@ -380,7 +380,7 @@ namespace EM.Tests.RepositoryTests
                 .CreateOrder(Arg.Any<string>(), Arg.Any<decimal>(), Arg.Any<decimal>(), Arg.Any<decimal?>(),
                     Arg.Any<OrderActionType>(), Arg.Any<DateTime>(), Arg.Any<string>(), Arg.Any<decimal>(),
                     Arg.Any<decimal>(), Arg.Any<decimal>(), Arg.Any<string>(), Arg.Any<string>(),
-                    Arg.Any<decimal>(), Arg.Any<decimal>(), Arg.Any<decimal>(), Arg.Any<double?>());
+                    Arg.Any<decimal>(), Arg.Any<decimal>(), Arg.Any<decimal>(), Arg.Any<double?>(), Arg.Any<string>());
 
             if (string.IsNullOrEmpty(expectedError))
             {
@@ -458,7 +458,7 @@ namespace EM.Tests.RepositoryTests
             orderRepository.CreateOrder(webserviceHost, Arg.Any<decimal>(), 10m, null, orderActionType,
                 Arg.Do<DateTime>(d => calculatedExpDate = d),
                 suid, brokerId, Arg.Any<decimal>(), advisorId, Arg.Any<string>(), accountNumber, Convert.ToDecimal(companyId),
-                Convert.ToDecimal(equityHolderId), Convert.ToDecimal(userId), Arg.Any<double?>())
+                Convert.ToDecimal(equityHolderId), Convert.ToDecimal(userId), Arg.Any<double?>(), Arg.Any<string>())
                 .Returns((orderId, Enumerable.Empty<string>()));
 
 
@@ -472,7 +472,7 @@ namespace EM.Tests.RepositoryTests
             Assert.NotNull(result);
             orderRepository.Received(1).CreateOrder(webserviceHost, Arg.Any<decimal>(), 10m, null, orderActionType,
                 Arg.Any<DateTime>(), suid, brokerId, Arg.Any<decimal>(), advisorId, Arg.Any<string>(), accountNumber,
-                Convert.ToDecimal(companyId), Convert.ToDecimal(equityHolderId), Convert.ToDecimal(userId), Arg.Any<double?>());
+                Convert.ToDecimal(companyId), Convert.ToDecimal(equityHolderId), Convert.ToDecimal(userId), Arg.Any<double?>(), Arg.Any<string>());
             Assert.Equal(dayDifference, Math.Truncate((calculatedExpDate - DateTime.Today).TotalDays));
         }
 

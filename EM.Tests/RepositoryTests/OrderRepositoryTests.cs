@@ -1087,14 +1087,14 @@ namespace EM.Tests.RepositoryTests
             fixSvcSub.CreateFIXOrder(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<decimal>(), Arg.Any<string>(), Arg.Any<string>(),
                 Arg.Any<decimal>(), Arg.Any<decimal>(),
                 Arg.Do<DateTime>(d => expDate = d),
-                Arg.Any<FixOrderType>(), Arg.Any<FixTimeInForce>(), Arg.Any<FixTransactionType>(), Arg.Any<string>()).Returns((-1, null));
+                Arg.Any<FixOrderType>(), Arg.Any<FixTimeInForce>(), Arg.Any<FixTransactionType>(), Arg.Any<string>(), Arg.Any<string>()).Returns((-1, null));
 
             // act
-            uut.CreateOrder("host", 123, 123, limitPrice, orderActionType, DateTime.Today, "suid", 123, 123, 123, "ticker", "123", 123, 123, 123, 123);
+            uut.CreateOrder("host", 123, 123, limitPrice, orderActionType, DateTime.Today, "suid", 123, 123, 123, "ticker", "123", 123, 123, 123, 123, "JSmith");
 
             fixSvcSub.Received(1).CreateFIXOrder(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<decimal>(), Arg.Any<string>(), Arg.Any<string>(),
                 Arg.Any<decimal>(), Arg.Any<decimal>(), Arg.Any<DateTime>(), Arg.Any<FixOrderType>(), Arg.Any<FixTimeInForce>(),
-                Arg.Any<FixTransactionType>(), Arg.Any<string>());
+                Arg.Any<FixTransactionType>(), Arg.Any<string>(), Arg.Any<string>());
 
             Assert.Equal(expectDifferentExpDate, Math.Truncate((expDate - DateTime.Today).TotalDays) > 0);
         }

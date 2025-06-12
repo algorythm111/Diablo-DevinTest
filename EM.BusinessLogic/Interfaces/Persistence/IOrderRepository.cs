@@ -27,7 +27,8 @@ namespace EM.BusinessLogic.Interfaces.Persistence
             decimal companyId,
             decimal equityHolderId,
             decimal userId,
-            double? fmv);
+            double? fmv,
+            string traderName);
 
         CancelOrderResult CancelOrder(
             decimal orderId, decimal companyId, decimal equityHolderId, RoleEnum role, ExerciseCancellationReason reason);
