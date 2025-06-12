@@ -80,7 +80,7 @@
                     field: 'asOfDate',
                     displayName: 'Effective Date',
                     enableColumnMenu: false,
-                    cellFilter: 'date:"MM/dd/yyyy"',
+                    cellFilter: 'companyDate',
                     filterCellFiltered: true,
                     type: 'date',
                     enableCellEdit: vm.safeForReadOnly,

@@ -152,7 +152,7 @@
             },
             {
                 cellClass: "grid-align-center",
-                cellFilter: "date:'MM/dd/yyyy'",
+                cellFilter: "companyDate",
                 displayName: "HIRE DATE",
                 field: "equityHolderCompanyInfo.hireDate",
                 name: "equityHolderCompanyInfo.hireDate",
@@ -229,7 +229,7 @@
             },
             {
                 cellClass: "grid-align-center",
-                cellFilter: "date:'MM/dd/yyyy'",
+                cellFilter: "companyDate",
                 displayName: "DATE OF BIRTH",
                 field: "dateOfBirth",
                 filterCellFiltered: true,
@@ -240,7 +240,7 @@
             },
             {
                 cellClass: "grid-align-center",
-                cellFilter: "date:'MM/dd/yyyy'",
+                cellFilter: "companyDate",
                 displayName: "RETIREMENT ELIGIBILITY DATE",
                 field: "retirementEligibilityDate",
                 filterCellFiltered: true,
@@ -337,7 +337,7 @@
             },
             {
                 cellClass: "grid-align-center",
-                cellFilter: "date:'MM/dd/yyyy'",
+                cellFilter: "companyDate",
                 displayName: "TERMINATION DATE",
                 field: "equityHolderCompanyInfo.terminationDate",
                 filterCellFiltered: true,

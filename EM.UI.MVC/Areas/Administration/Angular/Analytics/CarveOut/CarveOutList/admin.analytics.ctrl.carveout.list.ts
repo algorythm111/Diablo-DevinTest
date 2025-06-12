@@ -13,7 +13,7 @@
             {
                 field: nameof<IManagementCarveOut>('createDate'),
                 displayName: 'CREATE DATE',
-                cellFilter: "date:'MM/dd/yyyy'",
+                cellFilter: "companyDate",
                 filterCellFiltered: true,
                 type: 'date',
                 cellClass: 'grid-align-center',

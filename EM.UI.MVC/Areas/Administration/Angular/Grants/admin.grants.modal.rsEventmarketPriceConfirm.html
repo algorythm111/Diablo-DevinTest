@@ -13,7 +13,7 @@
                 <div ng-repeat="marketZeroPriceDate in ctrl.marketPriceZeroDates | orderBy:marketZeroPriceDate">
                     <div class="clearfix" ng-if="$index % 3 == 0"></div>
                     <div class="col-sm-4">
-                        {{marketZeroPriceDate | date:'MM/dd/yyyy'}}
+                        {{marketZeroPriceDate | companyDate}}
                     </div>
                 </div>
             </div>

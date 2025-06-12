@@ -75,7 +75,7 @@
                                     <div class="form form-group">
                                         <label class="control-label" for="grantDate">GRANT DATE</label>
                                         <input type="text" id="grantDate" class="form-control input-sm" name="terminationDate" readonly
-                                               ng-value="ctrl.grantService.grant.grantDate | date: 'MM/dd/yyyy'" />
+                                               ng-value="ctrl.grantService.grant.grantDate | companyDate" />
                                         <!--<date-picker-input input-id="grantDate" input-name="grantDate" date-model="ctrl.grantService.grant.grantDate" is-readonly="true"></date-picker-input>-->
                                     </div>
                                 </div>
@@ -97,7 +97,7 @@
                                     <div class="form form-group">
                                         <label class="control-label" for="terminationDate">TERMINATION DATE</label>
                                         <input type="text" id="terminationDate" class="form-control input-sm" name="terminationDate" readonly
-                                               ng-value="ctrl.grantService.grant.equityHolder.equityHolderCompanyInfo.terminationDate | date: 'MM/dd/yyyy'" />
+                                               ng-value="ctrl.grantService.grant.equityHolder.equityHolderCompanyInfo.terminationDate | companyDate" />
                                         <!--<date-picker-input input-id="terminationDate" input-name="terminationDate"
                                         date-model="ctrl.grantService.grant.equityHolder.equityHolderCompanyInfo.terminationDate" is-readonly="true"></date-picker-input>-->
                                     </div>

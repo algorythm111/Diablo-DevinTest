@@ -55,7 +55,7 @@ namespace settings.utilities {
                 field: nameof<UserAccount>("lastLogin"),
                 displayName: 'LAST LOGIN',
                 visible: true,
-                cellFilter: "date:'MM/dd/yyyy'",
+                cellFilter: "companyDate",
                 filterCellFiltered: true,
                 type: 'date',
                 cellClass: 'grid-align-center',

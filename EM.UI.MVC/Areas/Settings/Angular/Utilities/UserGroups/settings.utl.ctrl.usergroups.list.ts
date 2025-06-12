@@ -49,9 +49,9 @@
                 columndefs: [
                     { displayName: 'GROUP HEAD', field: nameOfChain<IEquityHolderGroupDto>().prop('headEquityHolder').chain('displayName').name, visible: true },
                     { displayName: 'PARTICIPANT ID', field: nameOfChain<IEquityHolderGroupDto>().prop('headEquityHolder').chain('equityHolderCode').name, visible: true },
-                    { displayName: 'GROUP CREATION DATE', field: nameof<IEquityHolderGroupDto>('creationDateTime'), visible: true, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
+                    { displayName: 'GROUP CREATION DATE', field: nameof<IEquityHolderGroupDto>('creationDateTime'), visible: true, cellFilter: "companyDate", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
                     { displayName: 'CREATED BY', field: nameOfChain<IEquityHolderGroupDto>().prop('createdBy').chain('loginId').name, visible: true },
-                    { displayName: 'GROUP LAST MODIFIED', field: nameof<IEquityHolderGroupDto>('lastModDateTime'), visible: true, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
+                    { displayName: 'GROUP LAST MODIFIED', field: nameof<IEquityHolderGroupDto>('lastModDateTime'), visible: true, cellFilter: "companyDate", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
                 ],
                 selectedrows: [],
                 refreshAfterDelFn: this.callRefreshAfterDelFn,

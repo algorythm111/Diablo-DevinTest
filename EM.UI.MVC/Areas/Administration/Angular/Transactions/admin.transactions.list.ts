@@ -116,7 +116,7 @@
             { field: 'grantNumber', displayName: 'GRANT NUMBER', visible: true },
             { field: 'awardType', displayName: 'GRANT TYPE', filter: { type: 'select' }, visible: true },
             { field: "clientSequenceNumber", displayName: "CLIENT EXERCISE ID", visible: false },
-            { field: 'grantDate', displayName: 'GRANT DATE', type: 'date', cellFilter: 'date:"MM/dd/yyyy"', filterCellFiltered: true, visible: true, cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
+            { field: 'grantDate', displayName: 'GRANT DATE', type: 'date', cellFilter: 'companyDate', filterCellFiltered: true, visible: true, cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
             { field: 'grantPriceInput.value', displayName: 'GRANT PRICE INPUT', visible: true, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'customCurrency | suffix:(row.entity.grantPriceInput.currency || entity.grantPriceInput.currency)', filterCellFiltered: true },
             { field: 'grantPriceInput.currency', displayName: 'GRANT PRICE INPUT CURRENCY', visible: false, }, // for export
             { field: 'grantPrice', displayName: 'GRANT PRICE', visible: true, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'customCurrency | suffix:(row.entity.stockExchangeCurrency || entity.stockExchangeCurrency)', filterCellFiltered: true },
@@ -124,7 +124,7 @@
             { field: 'sharesGranted', displayName: 'SHARES GRANTED', cellFilter: vm.transactionSvc.formatShareNumber(), cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', visible: true },
             { field: 'transactionType', minWidth: 200, displayName: 'EVENT TYPE', filter: { type: 'select' }, visible: true },
             { field: 'exerciseStatus', displayName: 'STATUS', filter: { type: 'select' }, visible: true },
-            { field: 'eventDate', displayName: 'EVENT DATE', cellFilter: 'date:"MM/dd/yyyy"', filterCellFiltered: true, visible: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
+            { field: 'eventDate', displayName: 'EVENT DATE', cellFilter: 'companyDate', filterCellFiltered: true, visible: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
             { field: 'eventShares', displayName: 'EVENT SHARES', cellFilter: vm.transactionSvc.formatShareNumber(), cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', visible: true },
             { field: "transactionReferenceId", displayName: "TRANSACTION ID", visible: false },
             { field: "awardPaymentMethod", displayName: "GRANT PRICE PAYMENT METHOD", filter: { type: 'select' }, visible: false },

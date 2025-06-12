@@ -152,7 +152,7 @@
                 { field: 'enterpriseValue', displayName: 'ENTERPRISE VALUE', cellFilter: 'customCurrency', visible: true },
                 { field: 'exitDate', displayName: 'EXIT DATE', visible: true },
                 { field: 'createUser', displayName: 'CREATED BY', visible: true },
-                { field: 'createDate', displayName: 'CREATED DATE', enableColumnMenu: false, cellFilter: 'date: MM/dd/yyyy', enableCellEdit: false, visible: true },
+                { field: 'createDate', displayName: 'CREATED DATE', enableColumnMenu: false, cellFilter: 'companyDate', enableCellEdit: false, visible: true },
             ];
             if (this.piuScenarioAvailable) {
                 colDefs.push(

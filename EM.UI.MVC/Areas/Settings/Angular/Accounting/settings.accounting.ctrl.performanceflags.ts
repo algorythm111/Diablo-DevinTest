@@ -97,7 +97,7 @@
                     editDropdownOptionsArray: me.perfFlags, filter: { type: 'select' }
                 },
                 {
-                    field: 'grantDate', displayName: 'Grant Date', filterCellFiltered: true, enableColumnMenu: false, enableCellEdit: me.safeForReadOnly, type: 'date', cellFilter: 'date:"MM/dd/yyyy"', cellClass: 'grid-align-center',
+                    field: 'grantDate', displayName: 'Grant Date', filterCellFiltered: true, enableColumnMenu: false, enableCellEdit: me.safeForReadOnly, type: 'date', cellFilter: 'companyDate', cellClass: 'grid-align-center',
                     editableCellTemplate:
                         "<div><form name=\"inputForm\">" +
                         "<date-picker-inline-edit input-id=\"grantDate\" input-name=\"grantDate\" date-model=\"MODEL_COL_FIELD\"></date-picker-inline-edit>" +
@@ -105,7 +105,7 @@
                         "</div>"
                 },
                 {
-                    field: 'asOfDate', displayName: 'As Of Date', filterCellFiltered: true, enableColumnMenu: false, enableCellEdit: me.safeForReadOnly, type: 'date', cellFilter: 'date:"MM/dd/yyyy"', cellClass: 'grid-align-center',
+                    field: 'asOfDate', displayName: 'As Of Date', filterCellFiltered: true, enableColumnMenu: false, enableCellEdit: me.safeForReadOnly, type: 'date', cellFilter: 'companyDate', cellClass: 'grid-align-center',
                     editableCellTemplate:
                         "<div><form name=\"inputForm\">" +
                         "<date-picker-inline-edit input-id=\"asOfDate\" input-name=\"asOfDate\" date-model=\"MODEL_COL_FIELD\"></date-picker-inline-edit>" +
@@ -118,7 +118,7 @@
         if (me.isPerformanceHybridEnabled) {
             me.gridOptions.columnDefs.push(
                 {
-                    field: 'cycledate', displayName: 'Vesting Date', filterCellFiltered: true, enableColumnMenu: false, enableCellEdit: me.safeForReadOnly, type: 'date', cellFilter: 'date:"MM/dd/yyyy"', cellClass: 'grid-align-center',
+                    field: 'cycledate', displayName: 'Vesting Date', filterCellFiltered: true, enableColumnMenu: false, enableCellEdit: me.safeForReadOnly, type: 'date', cellFilter: 'companyDate', cellClass: 'grid-align-center',
                     editableCellTemplate:
                         "<div><form name=\"inputForm\">" +
                         "<date-picker-inline-edit input-id=\"cycledate\" input-name=\"cycledate\" date-model=\"MODEL_COL_FIELD\"></date-picker-inline-edit>" +

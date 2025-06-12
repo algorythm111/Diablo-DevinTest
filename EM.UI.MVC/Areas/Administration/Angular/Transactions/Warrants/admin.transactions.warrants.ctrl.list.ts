@@ -12,8 +12,8 @@
             { displayName: "OWNER NAME", field: "ownerName", visible: true },
             { displayName: "UNDERLYING SECURITY", field: "underlyingSecurityName", visible: true },
             { displayName: "SHARES", field: "numberOfShares", cellFilter: vm.transactionSvc.formatShareNumber(), cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', type: "number", visible: true },
-            { displayName: "ISSUE DATE", field: "issueDate", cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center', visible: true },
-            { displayName: "EXPIRATION DATE", field: "expirationDate", cellFilter: "date: 'MM/dd/yyyy'", filterCellFilter: true, cellClass: 'grid-align-center', headerCellClass: 'grid-align-center', type: "date", visible: true },
+            { displayName: "ISSUE DATE", field: "issueDate", cellFilter: "companyDate", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center', visible: true },
+            { displayName: "EXPIRATION DATE", field: "expirationDate", cellFilter: "companyDate", filterCellFilter: true, cellClass: 'grid-align-center', headerCellClass: 'grid-align-center', type: "date", visible: true },
             { displayName: "STATUS", field: "warrantStatus", visible: true }
         ];
 

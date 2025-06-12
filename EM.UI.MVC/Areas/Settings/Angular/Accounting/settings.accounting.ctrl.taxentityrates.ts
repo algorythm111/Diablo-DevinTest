@@ -19,7 +19,7 @@
 
         vm.gridOptions.columnDefs = [
             {
-                field: 'asOfDate', name: 'asOfDate', displayName: 'As Of Date', enableColumnMenu: false, enableCellEdit: !vm.isTabReadOnly(), type: 'date', filterCellFiltered: true, cellFilter: 'date:"MM/dd/yyyy"', cellClass: 'grid-align-center',
+                field: 'asOfDate', name: 'asOfDate', displayName: 'As Of Date', enableColumnMenu: false, enableCellEdit: !vm.isTabReadOnly(), type: 'date', filterCellFiltered: true, cellFilter: 'companyDate', cellClass: 'grid-align-center',
                 editableCellTemplate:
                     "<div><form name=\"inputForm\">" +
                     "<date-picker-inline-edit input-id=\"asOfDate\" input-name=\"asOfDate\" date-model=\"MODEL_COL_FIELD\"></date-picker-inline-edit>" +

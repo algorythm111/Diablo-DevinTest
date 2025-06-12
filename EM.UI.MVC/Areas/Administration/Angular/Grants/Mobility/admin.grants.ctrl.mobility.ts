@@ -436,7 +436,7 @@
                     },
                     {
                         cellClass: 'grid-align-left',
-                        cellFilter: 'date:"MM/dd/yyyy"',
+                        cellFilter: 'companyDate',
                         cellTemplate: 'ui-grid/uiGridCell',
                         displayName: 'Effective Begin Date',
                         editableCellTemplate: 'ui-grid/uiGridCell',
@@ -452,7 +452,7 @@
                     },
                     {
                         cellClass: 'grid-align-left',
-                        cellFilter: 'date:"MM/dd/yyyy"',
+                        cellFilter: 'companyDate',
                         cellTemplate: 'ui-grid/uiGridCell',
                         displayName: 'Effective End Date',
                         editableCellTemplate: 'ui-grid/uiGridCell',
@@ -468,7 +468,7 @@
                     },
                     {
                         cellClass: 'grid-align-left',
-                        cellFilter: 'date:"MM/dd/yyyy"',
+                        cellFilter: 'companyDate',
                         cellTemplate: 'ui-grid/uiGridCell',
                         displayName: 'Vest Date',
                         editableCellTemplate: 'ui-grid/uiGridCell',

@@ -34,7 +34,7 @@
                     enableColumnMenu: false,
                     filterCellFiltered: true,
                     type: "date",
-                    cellFilter: "date:'MM/dd/yyyy'",
+                    cellFilter: "companyDate",
                     cellClass: "grid-align-center",
                     enableCellEdit: vm.safeForReadOnly,
                     editableCellTemplate:

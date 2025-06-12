@@ -31,21 +31,21 @@
                         field: nameof<IDividendEquivalentCashAccruedDTO>("recordDate"),
                         displayName: "Record Date",
                         type: "date",
-                        cellFilter: "date: MM/dd/yyyy",
+                        cellFilter: "companyDate",
                         minWidth: 100
                     },
                     {
                         field: nameof<IDividendEquivalentCashAccruedDTO>("paymentDate"),
                         displayName: "Payment Date",
                         type: "date",
-                        cellFilter: "date: MM/dd/yyyy",
+                        cellFilter: "companyDate",
                         minWidth: 100
                     },
                     {
                         field: nameof<IDividendEquivalentCashAccruedDTO>("vestDate"),
                         displayName: "Vest Date​",
                         type: "date",
-                        cellFilter: "date: MM/dd/yyyy",
+                        cellFilter: "companyDate",
                         minWidth: 100
                     },
                     {

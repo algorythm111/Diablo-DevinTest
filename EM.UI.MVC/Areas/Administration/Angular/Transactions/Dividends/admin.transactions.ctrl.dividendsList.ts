@@ -127,8 +127,8 @@
         vm.columnDefs = [
             { displayName: "DIV/DE IDENTIFIER", field: "identifier", visible: true },
             { displayName: "PLAN", field: "planName", visible: true },
-            { displayName: "RECORD DATE", field: "recordDate", visible: true, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center', sort: { direction: uiGridConstants.DESC } },
-            { displayName: "PAYMENT DATE", field: "paymentDate", visible: true, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
+            { displayName: "RECORD DATE", field: "recordDate", visible: true, cellFilter: "companyDate", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center', sort: { direction: uiGridConstants.DESC } },
+            { displayName: "PAYMENT DATE", field: "paymentDate", visible: true, cellFilter: "companyDate", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
             { displayName: "SECURITY/GRANT TYPE", field: "awardOrSecurityType", visible: true, filter: { type: 'select' } },
             { displayName: "CASH OR STOCK", field: "paymentMethod", visible: true, filter: { type: 'select' } },
             { displayName: "PAYMENT RATE", field: "dividendRate", visible: true },

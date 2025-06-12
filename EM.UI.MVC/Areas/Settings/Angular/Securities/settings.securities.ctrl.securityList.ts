@@ -230,7 +230,7 @@
                     displayName: "DATE CREATED",
                     visible: true,
                     enableColumnMenu: false,
-                    cellFilter: "date:'MM/dd/yyyy'",
+                    cellFilter: "companyDate",
                     filterCellFiltered: true,
                     type: "date",
                     cellClass: "grid-align-center",

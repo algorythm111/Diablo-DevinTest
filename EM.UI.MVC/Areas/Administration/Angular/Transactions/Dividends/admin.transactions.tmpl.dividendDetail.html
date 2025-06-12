@@ -42,14 +42,14 @@
                     <div class="col-sm-2">
                         <div class="form-group">
                             <label class="form-label" for="recordDate">RECORD DATE</label>
-                            <input type="text" readonly ng-value="ctrl.dividend.recordDate | date: 'MM/dd/yyyy'" class="form-control input-sm" id="recordDate" />
+                            <input type="text" readonly ng-value="ctrl.dividend.recordDate | companyDate" class="form-control input-sm" id="recordDate" />
                         </div>
                     </div>
                     <div class="col-sm-2">
                         <div class="form-group">
                             <label class="form-label" for="paymentDate">PAYMENT DATE</label>
-                            <input type="text" ng-if="ctrl.divOrDe === 'DE'" readonly ng-value="ctrl.dividend.paymentDate | date: 'MM/dd/yyyy'" class="form-control input-sm" id="paymentDate" />
-                            <input type="text" readonly ng-value="ctrl.dividend.paymentDate | date: 'MM/dd/yyyy'" class="form-control input-sm" id="paymentDate"
+                            <input type="text" ng-if="ctrl.divOrDe === 'DE'" readonly ng-value="ctrl.dividend.paymentDate | companyDate" class="form-control input-sm" id="paymentDate" />
+                            <input type="text" readonly ng-value="ctrl.dividend.paymentDate | companyDate" class="form-control input-sm" id="paymentDate"
                                    ng-if="ctrl.divOrDe !== 'DE'" />
                         </div>
                     </div>

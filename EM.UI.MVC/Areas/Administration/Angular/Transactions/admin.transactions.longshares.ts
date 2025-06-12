@@ -26,7 +26,7 @@
             { field: "sharessold", displayName: "SHARES SOLD", visible: true, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: this.transactionSvc.formatShareNumber() },
             { field: "availableshares", displayName: "SHARES OUTSTANDING", visible: true, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: this.transactionSvc.formatShareNumber() },
             { field: "costbasis", displayName: "COST BASIS", visible: true, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'customCurrency' },
-            { field: "lotdate", displayName: "ISSUE DATE", visible: true, cellClass: 'grid-align-center', headerCellClass: 'grid-align-center', cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date' },
+            { field: "lotdate", displayName: "ISSUE DATE", visible: true, cellClass: 'grid-align-center', headerCellClass: 'grid-align-center', cellFilter: "companyDate", filterCellFiltered: true, type: 'date' },
             { field: "status", displayName: "STATUS", visible: true, filter: { type: 'select' } },
             { field: "sourceevent", displayName: "SOURCE TYPE", visible: true, filter: { type: 'select' } },
             { field: "sourceid", displayName: "SOURCE ID", visible: true },

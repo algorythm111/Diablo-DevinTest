@@ -30,21 +30,21 @@
             { field: 'exerciseSequenceNumber', displayName: 'EXERCISE SEQ NUM', visible: true },
             { field: 'participantName', displayName: 'NAME', visible: true },
             { field: 'participantCode', displayName: 'PARTICIPANT ID', visible: true },
-            { field: 'exerciseDate', displayName: 'EXERCISE DATE', cellFilter: 'date:"MM/dd/yyyy"', type: 'date', filterCellFiltered: true, visible: true, cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
+            { field: 'exerciseDate', displayName: 'EXERCISE DATE', cellFilter: 'companyDate', type: 'date', filterCellFiltered: true, visible: true, cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
             { field: 'exercisedShares', displayName: 'SHARES EXERCISED', visible: true, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: me.formatShareNumber() },
             { field: 'requestedShares', displayName: 'SHARES REQUESTED', visible: true, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: me.formatShareNumber() },
             { field: 'orderActionType', displayName: 'ORDER ACTION TYPE', visible: true, filter: { type: 'select' } },
             { field: 'orderStatus', displayName: 'ORDER STATUS', visible: true, filter: { type: 'select' } },
             { field: 'exerciseStatus', displayName: 'EXERCISE STATUS', visible: true, filter: { type: 'select' } },
-            { field: 'lastOrderStatusUpdate', displayName: 'LAST STATUS UPDATE', cellFilter: 'date:"MM/dd/yyyy"', type: 'date', filterCellFiltered: true, visible: true, cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
+            { field: 'lastOrderStatusUpdate', displayName: 'LAST STATUS UPDATE', cellFilter: 'companyDate', type: 'date', filterCellFiltered: true, visible: true, cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
             { field: 'orderCancellationReason', displayName: 'ORDER CANCELLATION REASON', visible: true, filter: { type: 'select' } },
 
             { field: 'brokerNameAtOrder', displayName: 'BROKER', visible: false },
             { field: 'brokerOrderId', displayName: 'BROKER ORDER ID', visible: false },
             { field: 'brokerStatus', displayName: 'BROKER STATUS', visible: false },
             { field: 'statusMessage', displayName: 'STATUS MESSAGE', visible: false },
-            { field: 'orderSubmission', displayName: 'ORDER SUBMISSION', cellFilter: 'date:"MM/dd/yyyy"', type: 'date', filterCellFiltered: true, visible: false, cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
-            { field: 'orderExpiration', displayName: 'ORDER EXPIRATION', cellFilter: 'date:"MM/dd/yyyy"', type: 'date', filterCellFiltered: true, visible: false, cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
+            { field: 'orderSubmission', displayName: 'ORDER SUBMISSION', cellFilter: 'companyDate', type: 'date', filterCellFiltered: true, visible: false, cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
+            { field: 'orderExpiration', displayName: 'ORDER EXPIRATION', cellFilter: 'companyDate', type: 'date', filterCellFiltered: true, visible: false, cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
             { field: 'advisorNameAtOrder ', displayName: 'ADVISOR', visible: false },
             { field: 'ticker', displayName: 'TICKER', visible: false },
             { field: 'requestedLimitPrice', displayName: 'REQUESTED LIMIT PRICE', visible: false, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'customCurrency' },
@@ -60,7 +60,7 @@
             { field: 'destinationAccountNumber', displayName: 'ACCOUNT NUMBER', visible: false },
             { field: 'orderComments', displayName: 'ORDER COMMENTS', visible: false },
             { field: 'clientExerciseId', displayName: 'CLIENT EXERCISE ID', visible: false },
-            { field: 'systemEntryDate', displayName: 'ORDER CREATION DATE', cellFilter: 'date:"MM/dd/yyyy"', type: 'date', filterCellFiltered: true, visible: false, cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' }
+            { field: 'systemEntryDate', displayName: 'ORDER CREATION DATE', cellFilter: 'companyDate', type: 'date', filterCellFiltered: true, visible: false, cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' }
         ];
 
         // transforms the list page data after it has been received by the list page directive

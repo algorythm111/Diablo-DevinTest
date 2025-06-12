@@ -623,7 +623,7 @@
                                 {{::profile.service.issuance.securityTransaction.sharesIssued}}
                             </div>
                             <div class="col-sm-1">
-                                {{::profile.service.issuance.securityTransaction.issueDate | date: "MM/dd/yyyy"}}
+                                {{::profile.service.issuance.securityTransaction.issueDate | companyDate}}
                             </div>
                             <div class="col-sm-1">
                                 {{::profile.service.issuance.securityTransaction.sharePrice | currency}}

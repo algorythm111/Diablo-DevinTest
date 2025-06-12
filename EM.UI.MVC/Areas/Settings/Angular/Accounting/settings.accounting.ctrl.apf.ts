@@ -71,7 +71,7 @@
                     editDropdownOptionsFunction: vm.getAwardTypeOptions, filter: { type: 'select' }, width: 120
                 },
                 {
-                    field: 'grantDate', displayName: 'Grant Date', filterCellFiltered: true, enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', type: 'date', enableCellEdit: vm.safeForReadOnly, cellClass: 'grid-align-center',
+                    field: 'grantDate', displayName: 'Grant Date', filterCellFiltered: true, enableColumnMenu: false, cellFilter: 'companyDate', type: 'date', enableCellEdit: vm.safeForReadOnly, cellClass: 'grid-align-center',
                     editableCellTemplate:
                         "<div><form name=\"inputForm\">" +
                         "<date-picker-inline-edit input-id=\"grantDate\" input-name=\"grantDate\" date-model=\"MODEL_COL_FIELD\"></date-picker-inline-edit>" +
@@ -98,7 +98,7 @@
         if (vm.isPerformanceHybridEnabled) {
             vm.gridOptions.columnDefs.push(
                 {
-                    field: 'vestingDate', displayName: 'Vesting Date', filterCellFiltered: true, enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', type: 'date', enableCellEdit: vm.safeForReadOnly, cellClass: 'grid-align-center',
+                    field: 'vestingDate', displayName: 'Vesting Date', filterCellFiltered: true, enableColumnMenu: false, cellFilter: 'companyDate', type: 'date', enableCellEdit: vm.safeForReadOnly, cellClass: 'grid-align-center',
                     editableCellTemplate:
                         '<div>' +
                         '<form name="inputForm">' +

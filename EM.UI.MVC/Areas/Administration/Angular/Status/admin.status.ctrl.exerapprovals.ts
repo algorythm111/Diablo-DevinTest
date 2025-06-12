@@ -96,7 +96,7 @@
             {
                 field: 'exerciseDate',
                 displayName: 'EXERCISE DATE',
-                cellFilter: 'date:"MM/dd/yyyy"',
+                cellFilter: 'companyDate',
                 type: 'date',
                 filterCellFiltered: true,
                 visible: true,

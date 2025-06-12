@@ -146,12 +146,12 @@
         me.columnDefs = [
             { field: 'participant', displayName: 'PARTICIPANT', visible: true },
             { field: 'formType', displayName: 'FORM TYPE', visible: true, filter: { type: 'select' } },
-            { field: 'transactionDate', displayName: 'TRANSACTION DATE', cellFilter: 'date:"MM/dd/yyyy"', type: 'date', filterCellFiltered: true, visible: true, cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
+            { field: 'transactionDate', displayName: 'TRANSACTION DATE', cellFilter: 'companyDate', type: 'date', filterCellFiltered: true, visible: true, cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
             { field: 'transactionType', displayName: 'TRANSACTION TYPE', visible: true, filter: { type: 'select' } },
             { field: 'transactionId', displayName: 'TRANSACTION ID', visible: true },
             { field: 'sharesTransacted', displayName: 'SHARES TRANSACTED', visible: true, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: me.formatShareNumber() },
             { field: 'transactionPrice', displayName: 'TRANSACTION PRICE', visible: true, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'customCurrency' },
-            { field: 'filingDate', displayName: 'FILING DATE', cellFilter: 'date:"MM/dd/yyyy"', type: 'date', filterCellFiltered: true, visible: true, cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' }
+            { field: 'filingDate', displayName: 'FILING DATE', cellFilter: 'companyDate', type: 'date', filterCellFiltered: true, visible: true, cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' }
         ];
 
         // transforms the list page data after it has been received by the list page directive

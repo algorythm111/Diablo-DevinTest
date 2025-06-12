@@ -27,7 +27,7 @@
             { field: 'destinationFolder', displayName: 'DESTINATION FOLDER', visible: true, enableColumnMenu: false },
             { field: 'schedule.scheduleStatus', displayName: 'SCHEDULE STATUS', visible: true, enableColumnMenu: false },
             { field: 'schedule.scheduleFrequency', displayName: 'SCHEDULE FREQUENCY', visible: true, enableColumnMenu: false },
-            { field: 'schedule.scheduleNextRuntime', displayName: 'NEXT RUNTIME', visible: true, enableColumnMenu: false, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' }
+            { field: 'schedule.scheduleNextRuntime', displayName: 'NEXT RUNTIME', visible: true, enableColumnMenu: false, cellFilter: "companyDate", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' }
         ];
         
         var dataPromise = vm.batchReportSvc.getBatchReportsList();

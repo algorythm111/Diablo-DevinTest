@@ -18,7 +18,7 @@
                         <div class="master-body">
                             <div ng-repeat="schedule in ctrl.grantService.schedule.vestingSchedules">
                                 <div class="master-item" ng-class="{'selected-item': ctrl.selectedScheduleIndex == $index}" ng-click="ctrl.loadVestingScheduleDetail($index)">
-                                    <span>{{schedule.vestingStart | date:'MM/dd/yyyy'}}</span>
+                                    <span>{{schedule.vestingStart | companyDate}}</span>
                                     <span class="pull-right" ng-if="schedule.isGAAPModified">
                                         GAAP MODIFICATION: YES
                                     </span>

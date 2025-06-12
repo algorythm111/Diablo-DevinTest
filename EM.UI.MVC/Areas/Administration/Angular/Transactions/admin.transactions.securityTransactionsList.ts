@@ -20,7 +20,7 @@
             { field: "registeredOwner.equityHolderCode", displayName: "PARTICIPANT ID", visible: true },
             { field: "certificateNumber", displayName: "CERTIFICATE NUMBER", visible: true },
             { field: "issueType", displayName: "ISSUE TYPE", filter: { type: "select" }, visible: true },
-            { field: "issueDate", displayName: "ISSUE DATE", cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center', visible: true },
+            { field: "issueDate", displayName: "ISSUE DATE", cellFilter: "companyDate", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center', visible: true },
             { field: "sharePrice", displayName: "ISSUE PRICE", cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'customCurrency | suffix:(row.entity.security.stockExchangeCurrency || entity.security.stockExchangeCurrency)', visible: true, filterCellFiltered: true },
             { field: 'security.stockExchangeCurrency', displayName: 'ISSUE PRICE CURRENCY', visible: false }, // for export
             { field: "sharesIssued", displayName: "SHARES ISSUED", cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', visible: true, cellFilter: vm.transactionSvc.formatShareNumber() },

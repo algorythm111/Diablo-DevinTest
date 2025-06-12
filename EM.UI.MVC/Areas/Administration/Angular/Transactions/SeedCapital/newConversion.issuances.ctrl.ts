@@ -116,7 +116,7 @@
             },
             {
                 cellClass: "grid-align-center",
-                cellFilter: "date:'MM/dd/yyyy'",
+                cellFilter: "companyDate",
                 displayName: "ISSUE DATE",
                 field: "issueDate",
                 name: "issueDate",
@@ -152,7 +152,7 @@
             },
             {
                 cellClass: "grid-align-center",
-                cellFilter: "date:'MM/dd/yyyy'",
+                cellFilter: "companyDate",
                 displayName: "INTEREST START DATE",
                 field: "interestStartDate",
                 name: "interestStartDate",
@@ -279,7 +279,7 @@
             },
             {
                 cellClass: "grid-align-center",
-                cellFilter: "date:'MM/dd/yyyy'",
+                cellFilter: "companyDate",
                 displayName: "EVENT DATE",
                 field: "conversion.createdDate",
                 name: "eventDate",

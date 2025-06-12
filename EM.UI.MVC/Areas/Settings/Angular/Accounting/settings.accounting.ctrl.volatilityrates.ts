@@ -80,7 +80,7 @@
                     displayName: 'Effective Date',
                     filterCellFiltered: true,
                     enableColumnMenu: false,
-                    cellFilter: 'date:"MM/dd/yyyy"',
+                    cellFilter: 'companyDate',
                     enableCellEdit: vm.safeForReadOnly,
                     type: 'date',
                     cellClass: 'grid-align-center',

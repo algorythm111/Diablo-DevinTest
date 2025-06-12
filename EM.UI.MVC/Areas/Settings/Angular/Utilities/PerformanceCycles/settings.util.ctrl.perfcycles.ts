@@ -27,7 +27,7 @@
             { field: 'cycleScheduleName', displayName: 'SCHEDULE NAME', visible: true, enableColumnMenu: false },
             { field: 'performanceAwardType', displayName: 'TYPE', visible: true, enableColumnMenu: false },
             { field: 'useGrantDateForCycleStartFlag', displayName: 'GRANT DATE USED FOR CYCLE START DATE', visible: true, enableColumnMenu: false, type: 'text' },
-            { field: 'cycleStartDate', displayName: 'CYCLE START DATE', visible: true, enableColumnMenu: false, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' }
+            { field: 'cycleStartDate', displayName: 'CYCLE START DATE', visible: true, enableColumnMenu: false, cellFilter: "companyDate", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' }
         ];
 
         vm.datasourcePromise = getDataSourcePromise();

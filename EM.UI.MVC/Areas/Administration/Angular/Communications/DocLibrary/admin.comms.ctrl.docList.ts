@@ -46,9 +46,9 @@
             { field: "category.category", displayName: "CATEGORY", visible: true, enableColumnMenu: false },
             { field: "documentName", displayName: "DOCUMENT NAME", visible: true, enableColumnMenu: false },
             { field: "fileName", displayName: "FILE NAME", visible: true, enableColumnMenu: false },
-            { field: "effectiveDate", displayName: "EFFECTIVE DATE", visible: true, enableColumnMenu: false, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
+            { field: "effectiveDate", displayName: "EFFECTIVE DATE", visible: true, enableColumnMenu: false, cellFilter: "companyDate", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
             { field: "linkedTo", displayName: "LINKED TO", visible: true, enableColumnMenu: false, maxWidth: 200, cellTemplate: '<div popover-class="comms-doc-linkedTo-popover" class="top-buffer5" uib-popover="{{grid.getCellValue(row, col)}}" popover-placement="auto left" popover-append-to-body="true" popover-trigger="mouseenter">{{grid.getCellValue(row, col) | removeHTMLTags | limitTo: 25 }}<span ng-if="grid.getCellValue(row, col).length > 48">&hellip;</span></div>' }, // html tag is 23 characters, 48 - 23 = 25
-            { field: "lastModified", displayName: "LAST MODIFIED", visible: true, enableColumnMenu: false, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' }
+            { field: "lastModified", displayName: "LAST MODIFIED", visible: true, enableColumnMenu: false, cellFilter: "companyDate", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' }
         ];
 
         var dataPromise = me.docLibSvc.getDocList();

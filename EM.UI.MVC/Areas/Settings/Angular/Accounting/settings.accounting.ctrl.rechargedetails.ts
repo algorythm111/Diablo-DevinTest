@@ -22,7 +22,7 @@
             open: true,
             columnDefs: [
                 { field: 'description', displayName: 'COUNTRY', visible: true, enableColumnMenu: false },
-                { field: 'effectiveDate', displayName: 'EFFECTIVE DATE', visible: true, enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', type: 'date', cellClass: 'grid-align-center' },
+                { field: 'effectiveDate', displayName: 'EFFECTIVE DATE', visible: true, enableColumnMenu: false, cellFilter: 'companyDate', type: 'date', cellClass: 'grid-align-center' },
                 { field: 'marketValueDisplay', displayName: 'EXERCISE MARKET VALUE', visible: true, enableColumnMenu: false, type: "number", cellClass: 'grid-align-right' }
             ],
             dataPager: function (pageSize, pageNum, theDate, filters, sort) {

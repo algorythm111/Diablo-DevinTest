@@ -110,7 +110,7 @@
                 field: "awardType", displayName: "GRANT TYPE", enableColumnMenu: false, enableCellEdit: false, type: "text", minWidth: 150
             },
             {
-                field: "grantDate", displayName: "GRANT DATE", enableColumnMenu: false, cellFilter: "date: MM/dd/yyyy", enableCellEdit: false,
+                field: "grantDate", displayName: "GRANT DATE", enableColumnMenu: false, cellFilter: "companyDate", enableCellEdit: false,
                 type: "date", cellClass: 'grid-align-center', headerCellClass: 'grid-align-center', filterCellFiltered: true, minWidth: 150
             },
             {

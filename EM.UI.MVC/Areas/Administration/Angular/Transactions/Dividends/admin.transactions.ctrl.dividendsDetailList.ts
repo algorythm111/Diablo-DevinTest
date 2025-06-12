@@ -20,7 +20,7 @@
         vm.columnDefs = [
             { field: "name", displayName: "NAME", enableColumnMenu: false, minWidth: 150, visible: true, maskColumns: 'f_FIRST NAME|f_LAST NAME' },
             { field: "equityHolderCode", displayName: "PARTICIPANT ID", enableColumnMenu: false, minWidth: 150, visible: true, maskColumns: 'f_PARTICIPANT ID' },
-                { field: "awardDate", displayName: "GRANT DATE", enableColumnMenu: false, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center', minWidth: 150 , visible: true },
+                { field: "awardDate", displayName: "GRANT DATE", enableColumnMenu: false, cellFilter: "companyDate", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center', minWidth: 150 , visible: true },
                 { field: "awardNumber", displayName: "GRANT NUMBER", enableColumnMenu: false, minWidth: 150 , visible: true },
                 { field: "sequenceNumber", displayName: "SEQUENCE NUMBER", enableColumnMenu: false, minWidth: 150 , visible: true },
                 { field: "sharesHeld", displayName: "SHARES/UNITS HELD", enableColumnMenu: false, minWidth: 150, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', type: "number", cellFilter: formatNumber(), visible: true },

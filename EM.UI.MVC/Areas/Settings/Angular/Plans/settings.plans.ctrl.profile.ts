@@ -50,7 +50,7 @@
         rspRoundingChoiceOptions = ["Down", "Standard 5/4", "Up"];
         gridOptions: uiGrid.IGridOptionsOf<any>;
         public sharePourcolumnDefs: uiGrid.IColumnDef[] = [
-            { field: 'effectiveDate', displayName: 'EFFECTIVE DATE', visible: true, width: 300, enableColumnMenu: false, enableCellEdit: false, cellFilter: 'date:\'MM/dd/yyyy\'', filterCellFiltered: true },
+            { field: 'effectiveDate', displayName: 'EFFECTIVE DATE', visible: true, width: 300, enableColumnMenu: false, enableCellEdit: false, cellFilter: 'companyDate', filterCellFiltered: true },
             {
                 field: 'pourOverTreatment', displayName: 'POUR OVER TREATMENT', visible: true, width: 300, enableColumnMenu: false, enableCellEdit: false,
                 cellTemplate: '<div class="ui-grid-cell-contents">{{ row.entity.pourOverTreatment === "Y" ?"Pour Over" : "Return Shares To Pool" }}</div>'

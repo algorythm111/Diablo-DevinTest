@@ -108,7 +108,7 @@
             {
                 field: 'preclearancEndDate',
                 displayName: 'PRECLEARANCE END DATE',
-                cellFilter: 'date:"MM/dd/yyyy"',
+                cellFilter: 'companyDate',
                 type: 'date',
                 filterCellFiltered: true,
                 visible: true,

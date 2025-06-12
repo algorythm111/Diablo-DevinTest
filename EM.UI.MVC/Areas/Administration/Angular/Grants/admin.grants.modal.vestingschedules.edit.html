@@ -14,7 +14,7 @@
     </div>
     <div class="card card-default" ng-form="adminGrantVestingScheduleModificationForm">
         <div class="card-header">
-            Vesting Schedule as of {{ctrl.data.schedule.vestingStart | date:'MM/dd/yyyy'}}
+            Vesting Schedule as of {{ctrl.data.schedule.vestingStart | companyDate}}
         </div>
         <div class="card-header grant-card-header-message" ng-if="ctrl.data.schedule.lockAll">
             <span ng-if="ctrl.data.schedule.isISONonComplicance">THIS IS AN ISO/NQSO SPLIT GRANT. MODIFICATION OF THE VESTING SCHEDULE IS PROHIBITED.</span>

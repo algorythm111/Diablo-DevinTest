@@ -50,7 +50,7 @@
                 },
                 {
                     cellClass: "grid-align-center",
-                    cellFilter: "date: 'MM/dd/yyyy'",
+                    cellFilter: "companyDate",
                     displayName: "CREATED",
                     field: "linkCreated",
                     headerCellClass: "grid-align-center",
@@ -67,7 +67,7 @@
                 },
                 {
                     cellClass: "grid-align-center",
-                    cellFilter: "date: 'MM/dd/yyyy'",
+                    cellFilter: "companyDate",
                     displayName: "LAST MODIFIED",
                     field: "linkModified",
                     headerCellClass: "grid-align-center",

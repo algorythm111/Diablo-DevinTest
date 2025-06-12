@@ -225,7 +225,7 @@
                                     <div ng-repeat="marketZeroPriceDate in ctrl.noMarketPriceErrorList | orderBy:marketZeroPriceDate">
                                         <div class="clearfix" ng-if="$index % 12 == 0"></div>
                                         <div class="col-sm-1 grant-body-market-price-zero-message">
-                                            {{marketZeroPriceDate | date:'MM/dd/yyyy'}}
+                                            {{marketZeroPriceDate | companyDate}}
                                         </div>
                                     </div>
                                 </div>

@@ -11,7 +11,7 @@
             <div class="col-sm-6">
                 <div class="form-group">
                     <label class="control-label" for="vestDate">VEST DATE</label>
-                    <input type="text" name="vestDate" id="vestDate" class="form-control input-sm" readonly ng-value="ctrl.cancellationInfo.cancellationDetail.vestDate | date:'MM/dd/yyyy'" />
+                    <input type="text" name="vestDate" id="vestDate" class="form-control input-sm" readonly ng-value="ctrl.cancellationInfo.cancellationDetail.vestDate | companyDate" />
                 </div>
             </div>
             <!--</div>
@@ -19,7 +19,7 @@
             <div class="col-sm-6">
                 <div class="form form-group">
                     <label class="control-label" for="cancellationDate">CANCELLATION DATE</label>
-                    <input type="text" id="cancellationDate" name="cancellationDate" class="form-control input-sm" readonly ng-value="ctrl.cancellationInfo.cancellationDetail.cancellationDate | date:'MM/dd/yyyy'" />
+                    <input type="text" id="cancellationDate" name="cancellationDate" class="form-control input-sm" readonly ng-value="ctrl.cancellationInfo.cancellationDetail.cancellationDate | companyDate" />
                 </div>
             </div>
         </div>

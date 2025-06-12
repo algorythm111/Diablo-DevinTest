@@ -25,14 +25,14 @@
             columnDefs: [
                 { field: 'fiscalPeriodCode', displayName: 'FISCAL PERIOD CODE', enableColumnMenu: false, enableCellEdit: vm.safeForReadOnly },
                 {
-                    field: 'startDate', displayName: 'FISCAL PERIOD START DATE', enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', filterCellFiltered: true, type: 'date', enableCellEdit: vm.safeForReadOnly, cellClass: 'grid-align-center',
+                    field: 'startDate', displayName: 'FISCAL PERIOD START DATE', enableColumnMenu: false, cellFilter: 'companyDate', filterCellFiltered: true, type: 'date', enableCellEdit: vm.safeForReadOnly, cellClass: 'grid-align-center',
                     editableCellTemplate:
                         "<div><form name=\"inputForm\">" +
                         "<date-picker-inline-edit input-id=\"startDate\" input-name=\"startDate\" date-model=\"MODEL_COL_FIELD\"></date-picker-inline-edit>" +
                         "</form></div>"
                 },
                 {
-                    field: 'endDate', displayName: 'FISCAL PERIOD END DATE', enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', filterCellFiltered: true, type: 'date', enableCellEdit: vm.safeForReadOnly, cellClass: 'grid-align-center',
+                    field: 'endDate', displayName: 'FISCAL PERIOD END DATE', enableColumnMenu: false, cellFilter: 'companyDate', filterCellFiltered: true, type: 'date', enableCellEdit: vm.safeForReadOnly, cellClass: 'grid-align-center',
                     editableCellTemplate:
                         "<div><form name=\"inputForm\">" +
                         "<date-picker-inline-edit input-id=\"endDate\" input-name=\"endDate\" date-model=\"MODEL_COL_FIELD\"></date-picker-inline-edit>" +

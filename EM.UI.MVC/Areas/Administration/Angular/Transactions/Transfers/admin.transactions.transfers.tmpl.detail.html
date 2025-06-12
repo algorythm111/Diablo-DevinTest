@@ -43,7 +43,7 @@
                                         <div class="form form-group">
                                             <label class="control-label" for="transferDate">TRANSFER DATE</label>
                                             <input type="text" class="form-control input-sm" name="transferDate" id="transferDate"
-                                                   ng-model="ctrl.transferDetails.transferData.transferDate" ng-value="ctrl.transferDetails.transferData.transferDate | date: 'MM/dd/yyyy'" readonly />
+                                                   ng-model="ctrl.transferDetails.transferData.transferDate" ng-value="ctrl.transferDetails.transferData.transferDate | companyDate" readonly />
                                         </div>
                                     </div>
                                     <div class="col-sm-3">
@@ -139,7 +139,7 @@
                                         <div class="form form-group">
                                             <label class="control-label" for="grantDate">GRANT DATE</label>
                                             <input type="text" class="form-control input-sm" name="grantDate" id="grantDate"
-                                                   ng-model="ctrl.transferDetails.parentGrant.grantDate" ng-value="ctrl.transferDetails.parentGrant.grantDate | date: 'MM/dd/yyyy'" readonly />
+                                                   ng-model="ctrl.transferDetails.parentGrant.grantDate" ng-value="ctrl.transferDetails.parentGrant.grantDate | companyDate" readonly />
                                         </div>
                                     </div>
                                     <div class="col-sm-3">

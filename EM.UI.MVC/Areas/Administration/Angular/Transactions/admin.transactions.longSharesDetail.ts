@@ -51,7 +51,7 @@
             { field: "fixorderid",        displayName: "ORDER ID",          visible: true },
             { field: "transactiontype",   displayName: "TRANSACTION TYPE",  visible: true },
             { field: "transactionshares", displayName: "SHARES SOLD",       visible: true, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: vm.transactionSvc.formatShareNumber() },
-            { field: "transactiondate",   displayName: "SALE DATE",         visible: true, cellClass: 'grid-align-center',       headerCellClass: 'grid-align-center',              cellFilter: "date:'MM/dd/yyyy'", type: 'date' },
+            { field: "transactiondate",   displayName: "SALE DATE",         visible: true, cellClass: 'grid-align-center',       headerCellClass: 'grid-align-center',              cellFilter: "companyDate", type: 'date' },
             { field: "marketprice",       displayName: "SALE PRICE",        visible: true, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'customCurrency' },
             { field: "status",            displayName: "STATUS",            visible: true }
         ];

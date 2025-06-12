@@ -18,8 +18,8 @@
             ...(!vm.maskingRestrictions.includes('f_PARTICIPANT ID') ? [{ field: 'equityHolder.equityHolderCode', displayName: 'PARTICIPANT ID', visible: true }] : []),
             { field: 'awardNumber', displayName: 'GRANT NUMBER', visible: true },
             { field: 'planName', displayName: 'PLAN', visible: true, type: 'text' },
-            { field: 'grantDate', displayName: 'GRANT DATE', visible: true, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
-            { field: 'vestDate', displayName: 'VEST DATE', visible: true, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
+            { field: 'grantDate', displayName: 'GRANT DATE', visible: true, cellFilter: "companyDate", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
+            { field: 'vestDate', displayName: 'VEST DATE', visible: true, cellFilter: "companyDate", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
             { field: 'sharesGranted', displayName: 'SHARES GRANTED', visible: true, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: vm.pnqVestEventService.formatShareNumber() },
             { field: 'performanceIncrementalShares', displayName: 'INCREMENTAL SHARES', visible: true, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: vm.pnqVestEventService.formatShareNumber() },
             { field: 'performanceCancelledShares', displayName: 'PERFORMANCE CANCELLED SHARES', visible: true, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: vm.pnqVestEventService.formatShareNumber() }

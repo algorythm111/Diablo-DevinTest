@@ -79,11 +79,11 @@
                     <label class="control-label visible-xs visible-sm">CONVERSION DATE</label>
                     <date-picker-input custom-class="new-conversion-date-picker" date-change="details.onConversionDateChange(issuance, $index)"
                                        date-model="issuance.conversionDate" input-name="conversionDate-{{::$index}}" is-required="true"
-                                       validation-max="issuance.debtMaturityDate | date : 'MM/dd/yyyy'" validation-min="issuance.interestStartDate | date : 'MM/dd/yyyy'"></date-picker-input>
+                                       validation-max="issuance.debtMaturityDate | companyDate" validation-min="issuance.interestStartDate | companyDate"></date-picker-input>
                     <i class="ri-information-line" ng-show="issuance.conversionDate < issuance.interestStartDate"
-                       title="The conversion date must be greater than the interest start date '{{issuance.interestStartDate | date : 'MM/dd/yyyy'}}'"></i>
+                       title="The conversion date must be greater than the interest start date '{{issuance.interestStartDate | companyDate}}'"></i>
                     <i class="ri-information-line" ng-show="issuance.conversionDate > issuance.debtMaturityDate"
-                       title="The conversion date must be less than the debt maturity date '{{issuance.debtMaturityDate | date : 'MM/dd/yyyy'}}'"></i>
+                       title="The conversion date must be less than the debt maturity date '{{issuance.debtMaturityDate | companyDate}}'"></i>
                     </div>
                 </div>
 

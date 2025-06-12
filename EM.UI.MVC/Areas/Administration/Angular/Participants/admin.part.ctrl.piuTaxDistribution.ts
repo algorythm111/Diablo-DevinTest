@@ -54,7 +54,7 @@
                                 direction: uiGridConstants.ASC
                             },
                             type: "date",
-                            cellFilter: "date:'MM/dd/yyyy'",
+                            cellFilter: "companyDate",
                             enableColumnMenu: false
                         },
                         {

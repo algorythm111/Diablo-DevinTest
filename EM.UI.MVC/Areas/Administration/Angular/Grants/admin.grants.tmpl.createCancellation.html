@@ -48,7 +48,7 @@
                     <div class="form form-group">
                         <label class="control-label" for="hireDate">HIRE DATE</label>
                         <input type="text" id="hireDate" class="form-control input-sm" name="hireDate" readonly
-                               ng-value="ctrl.grantService.grant.equityHolder.equityHolderCompanyInfo.hireDate | date: 'MM/dd/yyyy'" />
+                               ng-value="ctrl.grantService.grant.equityHolder.equityHolderCompanyInfo.hireDate | companyDate" />
                     </div>
                 </div>
                 <div class="col-sm-3">
@@ -71,7 +71,7 @@
                     <div class="form form-group">
                         <label class="control-label" for="grantDate">GRANT DATE</label>
                         <input type="text" id="grantDate" class="form-control input-sm" name="grantDate" readonly
-                               ng-value="ctrl.grantService.grant.grantDate | date: 'MM/dd/yyyy'" />
+                               ng-value="ctrl.grantService.grant.grantDate | companyDate" />
                     </div>
                 </div>
                 <div class="col-sm-3">
@@ -118,7 +118,7 @@
         </div>
         <div class="card-section">
             <div class="card-header">
-                Grant Cancellation For Vesting Schedule As Of {{ctrl.cancellation.vestingAsOfdate | date: 'MM/dd/yyyy'}}
+                Grant Cancellation For Vesting Schedule As Of {{ctrl.cancellation.vestingAsOfdate | companyDate}}
             </div>
             <div class="card-body">
                 <div class="row">
@@ -169,7 +169,7 @@
                     <div class="col-lg-12">
                         <div class="col-sm-1 grant-col-sm-1-8">
                             <div class="form form-group">
-                                <input class="form-control input-sm" type="text" ng-value="segment.vestDate | date: 'MM/dd/yyyy'" disabled id="vestDate-{{$index}}" />
+                                <input class="form-control input-sm" type="text" ng-value="segment.vestDate | companyDate" disabled id="vestDate-{{$index}}" />
                             </div>
                         </div>
                         <div class="col-sm-1 grant-col-sm-7-8">
@@ -225,7 +225,7 @@
             </div>
             <div class="card-section" ng-repeat="deu in ctrl.cancellation.deuCancellations track by $index">
                 <div class="card-header">
-                    DEU Cancellation For Record Date {{deu.recordDate | date:'MM/dd/yyyy'}}
+                    DEU Cancellation For Record Date {{deu.recordDate | companyDate}}
                 </div>
                 <div class="card-body" ng-if="deu.cashOrStockDeu === 'stock'">
                     <div class="row">
@@ -266,7 +266,7 @@
                         <div class="col-lg-12">
                             <div class="col-sm-2">
                                 <div class="form form-group">
-                                    <input class="form-control input-sm" type="text" ng-value="segment.vestDate | date: 'MM/dd/yyyy'" disabled id="vestDate-{{deu.id + $index}}" />
+                                    <input class="form-control input-sm" type="text" ng-value="segment.vestDate | companyDate" disabled id="vestDate-{{deu.id + $index}}" />
                                 </div>
                             </div>
                             <div class="col-sm-2">
@@ -337,7 +337,7 @@
                         <div class="col-lg-12">
                             <div class="col-sm-2">
                                 <div class="form form-group">
-                                    <input class="form-control input-sm" type="text" ng-value="segment.vestDate | date: 'MM/dd/yyyy'" disabled id="vestDate-{{deu.id + $index}}" />
+                                    <input class="form-control input-sm" type="text" ng-value="segment.vestDate | companyDate" disabled id="vestDate-{{deu.id + $index}}" />
                                 </div>
                             </div>
                             <div class="col-sm-2">

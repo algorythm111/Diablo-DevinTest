@@ -20,8 +20,8 @@
         vm.gridOptions = {
             columnDefs:
             [
-                { field: 'fromDate', enableColumnMenu: false, displayName: 'From', filterCellFiltered: true, cellFilter: 'date:"MM/dd/yyyy"'},
-                { field: 'toDate', enableColumnMenu: false, displayName: 'To', filterCellFiltered: true, cellFilter: 'date:"MM/dd/yyyy"'}
+                { field: 'fromDate', enableColumnMenu: false, displayName: 'From', filterCellFiltered: true, cellFilter: 'companyDate'},
+                { field: 'toDate', enableColumnMenu: false, displayName: 'To', filterCellFiltered: true, cellFilter: 'companyDate'}
             ]
         };
         vm.gridOptions.selectionRowHeaderWidth = 80;
