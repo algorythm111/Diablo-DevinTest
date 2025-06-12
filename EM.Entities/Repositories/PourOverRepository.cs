@@ -54,8 +54,9 @@ namespace EM.Entities.Repositories
 
                 if(entity.SharesTransfered > 0)
                 {
+                    
                     //If it is return shares to the same pool at that time we dont want to deduct the shares from source plan
-                    if(pourOverToCreate.SourcePlanId != pourOverToCreate.TargetPlanId)
+                    if (pourOverToCreate.SourcePlanId != pourOverToCreate.TargetPlanId)
                     {
                     // Deduct same number of shares from source plan
                         var SourceResShare = context.BS__EMS_PLAN_RESERVE_SHARES
@@ -65,9 +66,12 @@ namespace EM.Entities.Repositories
                                                 .Max(maxdate => (DateTime?)maxdate.RESERVEDATE))
                                                 .FirstOrDefault();
 
+                        // Check Source PlanId has enough shares available for pour over
+                        var remainingShareAtSourcePlan = GetCountFromActivityType((int)PlanPourOverActivityTypeEnum.RemainingSharesAvailableForGranting, companyId, pourOverToCreate.SourcePlanId, pourOverToCreate.EffectiveDate);
+
                         if (SourceResShare != null)
                         {
-                            if (SourceResShare.RESERVESHARES < entity.SharesTransfered)
+                            if (remainingShareAtSourcePlan < entity.SharesTransfered)
                             {
                                 return ResultErrorFactory.GetErrorResult(notEnoughReserveShares);
                             }
@@ -133,7 +137,15 @@ namespace EM.Entities.Repositories
 
             return false;
         }
-
+        [Trace]
+        public async Task<bool> isDuplicateActivityTypeForSameEffectiveDate(int companyId, decimal sourcePlanId, int activityTypeId, DateTime effectiveDate)
+        {
+            return await context.EMS_PLAN_POUR_OVER
+                .AsNoTracking()
+                .AsExpandable()
+                .AnyAsync(x => x.CompanyId == companyId && x.SourcePlanId == sourcePlanId &&
+                               x.ActivityTypeId == activityTypeId && x.EffectiveDate == effectiveDate);
+        }
         [Trace]
         private EMS_PLAN_POUR_OVER CreateNewEntity(int userId, int companyId,
           PourOverToCreate newPourOver)

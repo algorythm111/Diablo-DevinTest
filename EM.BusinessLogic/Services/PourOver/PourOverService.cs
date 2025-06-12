@@ -12,6 +12,7 @@ namespace EM.BusinessLogic.Services.PourOver
     public class PourOverService : IPourOverService
     {
         private readonly IPourOverRepository _pourOverRepository;
+        private readonly string effectiveError = "Can not create same Activity Type for same Effective date";
 
         public PourOverService(IPourOverRepository pourOverRepository)
         {
@@ -36,6 +37,11 @@ namespace EM.BusinessLogic.Services.PourOver
                 {
                     return ResultErrorFactory.GetErrorResult("Plan is not expired, cannot transfer remaining shares.");
                 }
+            }
+
+            if (await _pourOverRepository.isDuplicateActivityTypeForSameEffectiveDate(companyId, pourOverToCreate.SourcePlanId, pourOverToCreate.ActivityTypeId, pourOverToCreate.EffectiveDate))
+            {
+                return ResultErrorFactory.GetErrorResult(effectiveError);
             }
             return await _pourOverRepository.CreatePlanPourOver(pourOverToCreate, companyId, userId);
         }

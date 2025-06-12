@@ -35,5 +35,10 @@ namespace EM.BusinessLogic.Interfaces.PourOver
         /// Check source plan is expired or not to pour over remaining share
         /// </summary>
         Task<bool> isPlanExpired(decimal planId);
+
+        /// <summary>
+        /// Check if there is a duplicate activity type for the same effective date.
+        /// </summary>
+        Task<bool> isDuplicateActivityTypeForSameEffectiveDate(int companyId, decimal sourcePlanId, int activityTypeId, DateTime effectiveDate);
     }
 }
