@@ -54,8 +54,6 @@ namespace EM.Entities.Repositories
 
                 if(entity.SharesTransfered > 0)
                 {
-                    // Check Source PlanId has enough shares available for pour over
-                    var remainingShareAtSourcePlan = GetCountFromActivityType(pourOverToCreate.ActivityTypeId, companyId, pourOverToCreate.SourcePlanId, pourOverToCreate.EffectiveDate)
                     
                     //If it is return shares to the same pool at that time we dont want to deduct the shares from source plan
                     if (pourOverToCreate.SourcePlanId != pourOverToCreate.TargetPlanId)
@@ -67,6 +65,9 @@ namespace EM.Entities.Repositories
                                                 .Where(maxdate => maxdate.STOCKOPTIONPLANID == revshare.STOCKOPTIONPLANID && maxdate.RESERVEDATE <= DateTime.UtcNow)
                                                 .Max(maxdate => (DateTime?)maxdate.RESERVEDATE))
                                                 .FirstOrDefault();
+
+                        // Check Source PlanId has enough shares available for pour over
+                        var remainingShareAtSourcePlan = GetCountFromActivityType((int)PlanPourOverActivityTypeEnum.RemainingSharesAvailableForGranting, companyId, pourOverToCreate.SourcePlanId, pourOverToCreate.EffectiveDate);
 
                         if (SourceResShare != null)
                         {
