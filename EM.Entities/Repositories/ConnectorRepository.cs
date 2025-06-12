@@ -123,7 +123,7 @@ namespace EM.Entities.Repositories
                     {
                         Id = x.TRANSFERQUEUEID,
                         StartTime = x.QUEUETIMESTAMP,
-                        EndTime = x.COMPLETIONTIMESTAMP ?? x.LASTMODDATETIME,
+                        EndTime = x.COMPLETIONTIMESTAMP,
                         FileName = context.CONTIMP_FILES.FirstOrDefault(y => y.QUEUEID == x.TRANSFERQUEUEID).SOURCEFILENAME,
                         FileType = x.EMS_CONNECTOR_COMPANY_FILE.EMS_CONNECTOR_FILE.DISPLAYNAME,
                         RecordsReadFromFile = x.RECORDSREAD,
