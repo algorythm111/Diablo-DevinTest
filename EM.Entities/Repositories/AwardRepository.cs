@@ -1101,6 +1101,8 @@ namespace EM.Entities.Repositories
 
                 //vesting segment
                 var awardEnumTranslator = new AwardEnumTranslator();
+                var isEnhancedAccountingFeatureEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.EnhancedAccounting, companyId).Enabled;
+
                 cancellation.VestingSegments.Where(a => a.CancelShares > 0).OrderBy(a => a.VestDate).ToList().ForEach(c =>
                 {
                     var key = context.GetSequence("seq_ems_rs_award_cancellation").GetNextVal();
@@ -1112,6 +1114,7 @@ namespace EM.Entities.Repositories
                     cancelEntity.DESHARESCANCELLED = 0;
                     var cancellationReason = awardEnumTranslator.TranslateCancellationReason(c.CancellationReason ?? CancellationReason.Termination, c.ExpenseTreatment);
                     cancelEntity.CANCELLATIONREASON = cancellationReason;
+                    cancelEntity.EXPENSETREATMENTCODE = isEnhancedAccountingFeatureEnabled ? awardEnumTranslator.TranslateCancellationReasonCode(c.CancellationReason, c.ExpenseTreatment) : null;
                     cancelEntity.ENTRYDATE = cancellation.EffectiveDate.Date;
                     cancelEntity.CLIENTSEQUENCENO = null;
                     cancelEntity.LASTMODDATETIME = DateTime.Now;
@@ -1727,6 +1730,7 @@ namespace EM.Entities.Repositories
 
                 cancellations.ForEach(cancellation =>
                 {
+                    cancellation.CLIENTSEQUENCENO = basicCancellation.ClientSequenceNumber;
                     cancellation.ENTRYDATE = basicCancellation.EffectiveDate;
                     cancellation.LASTMODDATETIME = DateTime.Now;
                     cancellation.LASTMODUSERID = userId;
@@ -1855,7 +1859,8 @@ namespace EM.Entities.Repositories
                         x.VESTASOFDATE,
                         x.VESTDATE,
                         DESHARESCANCELLED = x.EMS_DEU_CANCELLATION,
-                        x.CANCELLATIONREASON
+                        x.CANCELLATIONREASON,
+                        x.EXPENSETREATMENTCODE,
                     }).OrderBy(a => a.CANCELLATIONDATE).ThenBy(a => a.VESTDATE).ToList();
 
             var cancellations = new List<RestrictedAwardCancellation>();
@@ -1878,7 +1883,7 @@ namespace EM.Entities.Repositories
                 cancel.DEUsCancelled = (awardSubType == "PSUB" || awardSubType == "PSUH") && entity.CANCELLATIONCOMMENT != "Manual Cancellation" ? (isPerformanceHybridEnabled ? deusCancelled : 0) : deusCancelled;
                 cancel.DEUsCashCancelled = entity.DESHARESCANCELLED.Any(a => a.CASHDEUCANCELLED > 0 || a.DEUINTERESTCANCELLED > 0) ? entity.DESHARESCANCELLED.Sum(a => a.CASHDEUCANCELLED + a.DEUINTERESTCANCELLED) : 0;
                 cancel.CancellationReason = trans.TranslateCancellationReason(entity.CANCELLATIONREASON);
-                cancel.ExpenseTreatment = trans.TranslateExpenseTreatment(entity.CANCELLATIONREASON);
+                cancel.ExpenseTreatment = trans.TranslateExpenseTreatment(entity.CANCELLATIONREASON, entity.EXPENSETREATMENTCODE);
 
                 if (cancel.CancellationReason == CancellationReason.Performance)
                 {
