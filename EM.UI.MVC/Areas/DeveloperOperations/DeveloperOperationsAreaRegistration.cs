@@ -34,6 +34,8 @@ namespace EM.UI.MVC.Areas.DeveloperOperations
                 .IncludeDirectory("~/Areas/DeveloperOperations/Angular/PerformanceMonitor", "*.js", true)
                         .Include("~/Areas/DeveloperOperations/Angular/AuditTable/devops.audittable.module.js")
                 .IncludeDirectory("~/Areas/DeveloperOperations/Angular/AuditTable", "*.js", true)
+                        .Include("~/Areas/DeveloperOperations/Angular/ApplicationLogs/devops.applicationLogs.module.js")
+                .IncludeDirectory("~/Areas/DeveloperOperations/Angular/ApplicationLogs", "*.js", true)
                         .Include("~/Areas/DeveloperOperations/Angular/CompanyInformation/devops.companyinformation.module.js")
                 .IncludeDirectory("~/Areas/DeveloperOperations/Angular/CompanyInformation", "*.js", true)
                         .Include("~/Areas/DeveloperOperations/Angular/SchemaProperties/devops.schemaproperties.module.js")

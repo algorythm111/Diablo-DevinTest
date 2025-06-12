@@ -347,12 +347,24 @@ namespace EM.UI.MVC.Controllers
                 ElementId = "devToolsNavItem"
             };
 
+             var applicationLogs = new NavigationLinkViewModel
+            {
+                Caption = "Application Logs",
+                SortOrder = 6,
+                IsVisible = true,
+                Controller = "ApplicationLogs",
+                Action = "Index",
+                Area = "DeveloperOperations",
+                ElementId = "applicationLogsNavItem"
+            };
+
             developerOperatons.SubLinks.Add(performanceMonitor);
             developerOperatons.SubLinks.Add(auditTables);
             developerOperatons.SubLinks.Add(schemaProperties);
             developerOperatons.SubLinks.Add(companyInformation);
             developerOperatons.SubLinks.Add(tfsDashboard);
             developerOperatons.SubLinks.Add(tools);
+            developerOperatons.SubLinks.Add(applicationLogs);
 
             // Administration
             var administration = new NavigationLinkViewModel

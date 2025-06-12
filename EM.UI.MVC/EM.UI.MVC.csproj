@@ -2016,6 +2016,10 @@
     <TypeScriptCompile Include="Areas\DeveloperOperations\Angular\AuditTable\devops.auditTable.svc.auditTableService.ts" />
     <TypeScriptCompile Include="Areas\DeveloperOperations\Angular\AuditTable\devops.auditTable.svc.gateway.ts" />
     <TypeScriptCompile Include="Areas\DeveloperOperations\Angular\AuditTable\devops.auditTable.module.ts" />
+    <TypeScriptCompile Include="Areas\DeveloperOperations\Angular\ApplicationLogs\devops.applicationLogs.ctrl.list.ts" />
+    <TypeScriptCompile Include="Areas\DeveloperOperations\Angular\ApplicationLogs\devops.applicationLogs.module.ts" />
+    <TypeScriptCompile Include="Areas\DeveloperOperations\Angular\ApplicationLogs\devops.applicationLogs.svc.applicationLogsService.ts" />
+    <TypeScriptCompile Include="Areas\DeveloperOperations\Angular\ApplicationLogs\devops.applicationLogs.svc.gateway.ts" />
     <TypeScriptCompile Include="Areas\DeveloperOperations\Angular\PerformanceMonitor\developerOperations.ctrl.dailyGraphs.ts" />
     <Content Include="Areas\DeveloperOperations\Angular\PerformanceMonitor\developerOperations.PM.tmpl.dailyGraphs.html" />
     <TypeScriptCompile Include="Areas\DeveloperOperations\Angular\PerformanceMonitor\developerOperationsDisabledButton.ts" />
@@ -2793,6 +2797,7 @@
     <Compile Include="Areas\Administration\Controllers\TransactionsController.cs" />
     <Compile Include="Areas\Administration\Models\GrantDetailViewModel.cs" />
     <Compile Include="Areas\DeveloperOperations\Controllers\AuditTableController.cs" />
+    <Compile Include="Areas\DeveloperOperations\Controllers\ApplicationLogsController.cs" />
     <Compile Include="Areas\DeveloperOperations\Controllers\CompanyInformationController.cs" />
     <Compile Include="Areas\DeveloperOperations\Controllers\PerformanceMonitorController.cs" />
     <Compile Include="Areas\DeveloperOperations\Controllers\DeveloperOperationsController.cs" />

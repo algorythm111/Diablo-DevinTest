@@ -1360,6 +1360,7 @@
     <Compile Include="Interfaces\Persistence\ICompanyContactRepository.cs" />
     <Compile Include="Interfaces\Persistence\IContactInfoRepository.cs" />
     <Compile Include="Interfaces\Persistence\IDocumentManagementRepository.cs" />
+    <Compile Include="Interfaces\Persistence\IDeveloperOperationsRepository.cs" />
     <Compile Include="Interfaces\Persistence\IFeatureFilterRepository.cs" />
     <Compile Include="Interfaces\Persistence\ILongSharesLotRepository.cs" />
     <Compile Include="Interfaces\Persistence\IPersistenceHelper.cs" />

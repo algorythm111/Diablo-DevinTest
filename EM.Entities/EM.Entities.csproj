@@ -1440,6 +1440,8 @@
     <Compile Include="Repositories\TerminationRepository.cs" />
     <Compile Include="Repositories\TransactionAttributeMappingRepository.cs" />
     <Compile Include="Repositories\TransactionAttributeRepository.cs" />
+    <Compile Include="DeveloperOperations\APPLICATION_LOG.cs" />
+    <Compile Include="DeveloperOperations\APPLICATION_LOG_PROPERTIES.cs" />
     <Compile Include="Termination\Configurations\EMS_TERM_RULE_QLF_COND_ARG_Configuration.cs" />
     <Compile Include="Termination\EMS_TERM_RULE_QLF_COND.cs" />
     <Compile Include="Termination\EMS_TERM_RULE_QLF_COND_ARG.cs" />
@@ -1495,6 +1497,7 @@
     <Compile Include="Repositories\DocumentManagementMigrationRepository.cs" />
     <Compile Include="Repositories\DocumentManagementNotificationRepository.cs" />
     <Compile Include="Repositories\DocumentManagementRepository.cs" />
+    <Compile Include="Repositories\DeveloperOperationsRepository.cs" />
     <Compile Include="Repositories\EquityHolderGroupRepository.cs" />
     <Compile Include="Repositories\FeatureFilterRepository.cs" />
     <Compile Include="Repositories\FxRateRepository.cs" />

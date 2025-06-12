@@ -45,6 +45,7 @@ using EM.Entities.Section16;
 using EM.Entities.Securities;
 using EM.Entities.Taxes;
 using EM.Entities.Termination;
+using EM.Entities.DeveloperOperations;
 using EM.Entities.TokenStore;
 using EM.Entities.TransactionAttribute;
 using EM.Entities.TransferAgent;
@@ -564,6 +565,7 @@ namespace EM.Entities
         DbSet<PARTINT_NOTIFICATION_SCHEDULE> PARTINT_NOTIFICATION_SCHEDULES { get; set; }
         DbSet<PARTINT_PARTNER> PARTINT_PARTNERS { get; set; }
         DbSet<EMS_LONG_SHARES_LOT> EMS_LONG_SHARES_LOTS { get; set; }
+        DbSet<APPLICATION_LOG> APPLICATION_LOG { get; set; }
         DbSet<EMS_LONG_SHARES_TRANSACTION> EMS_LONG_SHARES_TRANSACTIONS { get; set; }
         DbSet<EMS_LONG_SHARES_EVENT_ERROR> EMS_LONG_SHARES_EVENT_ERRORS { get; set; }
         DbSet<EMS_LONG_SHARES_EVENT_LOG> EMS_LONG_SHARES_EVENT_LOG { get; set; }

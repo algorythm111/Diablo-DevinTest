@@ -1,4 +1,5 @@
-﻿using AutoMapper;
+﻿using System;
+using AutoMapper;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Notifications;
 using EM.DTO;
@@ -25,18 +26,22 @@ namespace EM.Services.Controllers
     {
         private readonly INotificationRepository _notificationRepository;
         private readonly IDocumentManagementRepository _documentManagementRepository;
+        private readonly IDeveloperOperationsRepository _developerOperationsRepository;
 
         /// <summary>
         /// default constructor
         /// </summary>
         /// <param name="notificationRepository"></param>
+        /// <param name="developerOperationsRepository"></param>
         /// <param name="documentManagementRepository"></param>
         public DevOpsController(
             INotificationRepository notificationRepository,
+            IDeveloperOperationsRepository developerOperationsRepository,
             IDocumentManagementRepository documentManagementRepository)
         {
             _notificationRepository = notificationRepository;
             _documentManagementRepository = documentManagementRepository;
+            _developerOperationsRepository = developerOperationsRepository;
         }
 
         /// <summary>
@@ -98,6 +103,28 @@ namespace EM.Services.Controllers
             var data = await _documentManagementRepository.GetEnvelopeReleaseQueue(null, cancellationToken);
             var dto = Mapper.Map<List<ReleaseQueueItemDTO>>(data);
             return Request.CreateResponseMessage(dto);
+        }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("applicationlogs")]
+        [ResponseType(typeof(MetaData<List<dynamic>>))]
+        [Trace]
+        public HttpResponseMessage GetApplicationLogRecords(int pageSize, int page, DateTime asOfDate, [FromUri]string filters = "", [FromUri]string sort = null)
+        {
+            var companyId = SessionVars.CompanyID;
+            var sortDto = !string.IsNullOrWhiteSpace(sort) ? JsonConvert.DeserializeObject<SortDTO>(sort) : new SortDTO();
+            var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ?? new Dictionary<string, List<string>>();
+
+            var developerOperationss = _developerOperationsRepository.GetApplicationLogs(companyId, pageSize, page, asOfDate, sortDto.SortColumn, sortDto.SortDescending);
+            var count = _developerOperationsRepository.GetApplicationLogsCount(companyId, asOfDate);
+
+            var dtos = Mapper.Map<List<dynamic>>(developerOperationss);
+            var response = Request.CreateResponseMessage(dtos, count);
+            return response;
         }
     }
 }

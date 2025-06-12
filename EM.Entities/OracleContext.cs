@@ -94,6 +94,7 @@ using EM.Entities.Taxes;
 using EM.Entities.Taxes.Configurations;
 using EM.Entities.Termination;
 using EM.Entities.Termination.Configurations;
+using EM.Entities.DeveloperOperations;
 using EM.Entities.TokenStore;
 using EM.Entities.TokenStore.Configurations;
 using EM.Entities.TransactionAttribute;
@@ -1002,6 +1003,7 @@ namespace EM.Entities
         #endregion
         public DbSet<EMS_TERM_RULE> EMS_TERM_RULE { get; set; }
         public DbSet<EMS_TERM_RULE_QLF_CRIT> EMS_TERM_RULE_QLF_CRIT { get; set; }
+        public DbSet<APPLICATION_LOG> APPLICATION_LOG { get; set; }
         public DbSet<EMS_GRANT_MOBILITY_TAXATION> EMS_GRANT_MOBILITY_TAXATION { get; set; }
 
         public DbSet<BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_PROCESS> BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_PROCESS { get; set; }

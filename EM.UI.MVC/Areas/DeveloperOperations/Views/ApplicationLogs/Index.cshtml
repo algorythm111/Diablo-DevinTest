@@ -1,0 +1,21 @@
+﻿@{
+    ViewBag.Title = "Application Logs";
+    Layout = "~/Areas/DeveloperOperations/Views/Shared/_DeveloperOperationsLayout.cshtml";
+}
+
+<div id="devops.applicationLogs">
+    <div ng-controller="devopsApplicationLogsListController as ctrl">
+
+        @* Directive controls list page *@
+        <list-page name="{{ctrl.pageName}}"
+                   enableDatePicker="true"
+                   datapager="ctrl.dataPager"
+                   columndefs="ctrl.columnDefs"
+                   hideActionButtons="true"
+                   disableColumnChooser="true"
+                   disableFilterPicker="true"
+                   preventRowSelection="true"
+                   preventRowClick="false">
+        </list-page>
+    </div>
+</div>
