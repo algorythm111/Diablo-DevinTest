@@ -54,8 +54,11 @@ namespace EM.Entities.Repositories
 
                 if(entity.SharesTransfered > 0)
                 {
+                    // Check Source PlanId has enough shares available for pour over
+                    var remainingShareAtSourcePlan = GetCountFromActivityType(pourOverToCreate.ActivityTypeId, companyId, pourOverToCreate.SourcePlanId, pourOverToCreate.EffectiveDate)
+                    
                     //If it is return shares to the same pool at that time we dont want to deduct the shares from source plan
-                    if(pourOverToCreate.SourcePlanId != pourOverToCreate.TargetPlanId)
+                    if (pourOverToCreate.SourcePlanId != pourOverToCreate.TargetPlanId)
                     {
                     // Deduct same number of shares from source plan
                         var SourceResShare = context.BS__EMS_PLAN_RESERVE_SHARES
@@ -67,7 +70,7 @@ namespace EM.Entities.Repositories
 
                         if (SourceResShare != null)
                         {
-                            if (SourceResShare.RESERVESHARES < entity.SharesTransfered)
+                            if (remainingShareAtSourcePlan < entity.SharesTransfered)
                             {
                                 return ResultErrorFactory.GetErrorResult(notEnoughReserveShares);
                             }
