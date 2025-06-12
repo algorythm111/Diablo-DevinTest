@@ -112,6 +112,7 @@
                 var vestingStartDate = new Date(this.grantService.schedule.vestingSchedules[vestingSchedulesLength - 1].vestingStart);
                 var startDate = new Date(fromDate > grantDate && fromDate < vestingLastDate ? unique.fromDate : this.grantService.grant.grantDate);
                 var endDate = new Date(toDate > vestingLastDate ? vestingLastDate : unique.toDate);
+                var id = unique.Id;
 
                 if (fromDate > vestingLastDate) {
                     continue;
@@ -151,6 +152,7 @@
                     if (calculatedMobility > 0) {
 
                         const newTaxItem: MobilityTaxItem = {
+                            id: id,
                             segmentNumber: segments[i].segmentNumber,
                             calculatedMobility: calculatedMobility,
                             fromDate: unique.fromDate,
