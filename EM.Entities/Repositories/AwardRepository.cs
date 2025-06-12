@@ -1101,6 +1101,8 @@ namespace EM.Entities.Repositories
 
                 //vesting segment
                 var awardEnumTranslator = new AwardEnumTranslator();
+                var isEnhancedAccountingFeatureEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.EnhancedAccounting, companyId).Enabled;
+
                 cancellation.VestingSegments.Where(a => a.CancelShares > 0).OrderBy(a => a.VestDate).ToList().ForEach(c =>
                 {
                     var key = context.GetSequence("seq_ems_rs_award_cancellation").GetNextVal();
@@ -1112,7 +1114,7 @@ namespace EM.Entities.Repositories
                     cancelEntity.DESHARESCANCELLED = 0;
                     var cancellationReason = awardEnumTranslator.TranslateCancellationReason(c.CancellationReason ?? CancellationReason.Termination, c.ExpenseTreatment);
                     cancelEntity.CANCELLATIONREASON = cancellationReason;
-                    cancelEntity.EXPENSETREATMENTCODE = _featureRepository.IsFeatureEnabled(FeatureCode.EnhancedAccounting, companyId).Enabled ? awardEnumTranslator.TranslateCancellationReasonCode(c.CancellationReason, c.ExpenseTreatment) : null;
+                    cancelEntity.EXPENSETREATMENTCODE = isEnhancedAccountingFeatureEnabled ? awardEnumTranslator.TranslateCancellationReasonCode(c.CancellationReason, c.ExpenseTreatment) : null;
                     cancelEntity.ENTRYDATE = cancellation.EffectiveDate.Date;
                     cancelEntity.CLIENTSEQUENCENO = null;
                     cancelEntity.LASTMODDATETIME = DateTime.Now;
