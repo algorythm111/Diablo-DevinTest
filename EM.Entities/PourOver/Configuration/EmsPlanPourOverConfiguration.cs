@@ -67,7 +67,8 @@ namespace EM.Entities.PourOver.Configuration
             Property(v => v.LastModUserId)
                 .HasColumnName(LastModUserId);
 
-            Ignore(i => i.TriggerSource);
+            Property(i => i.TriggerSource)
+                .HasColumnName(TriggerSource);
 
             // Foreign key mappings
             HasRequired(e => e.BS__EMS_COMPANY)
