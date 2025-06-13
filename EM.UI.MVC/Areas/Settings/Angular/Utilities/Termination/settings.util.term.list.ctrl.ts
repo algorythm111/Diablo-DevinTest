@@ -4,7 +4,7 @@
         public selectedItems = [];
         public spinnerStatus = { active: false };
         public refreshAfterDelDirFn = angular.noop;
-        public dataSource: IPromise<DataResponse<ITerminationListItem[]>>;
+        public dataSource: IPromise<ITerminationListItem[]>;
 
         private options = {} as ITerminationRuleOptions & IStaticTerminationRuleOptions;
         private callingDataSourcePromiseFunction: (newPromise: IPromise<any>) => void;
@@ -161,7 +161,7 @@
 
                 listItems.sort((a, b) => a.terminationReason.localeCompare(b.terminationReason) || a.id.localeCompare(b.id));
 
-                return { data: listItems } as DataResponse<ITerminationListItem[]>;
+                return listItems as ITerminationListItem[];
             });
         };
 
