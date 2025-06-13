@@ -2672,6 +2672,7 @@
     <Content Include="Areas\Settings\Views\ESPPPlan\PlanDetail.cshtml" />
     <Content Include="Areas\Administration\Views\ESPPDispositions\Index.cshtml" />
     <Content Include="Areas\Administration\Views\ESPPDispositions\DispositionDetail.cshtml" />
+    <Content Include="Areas\DeveloperOperations\Views\ApplicationLogs\Index.cshtml" />
     <Content Include="Areas\DeveloperOperations\Views\AuditTable\Index.cshtml" />
     <Content Include="Areas\DeveloperOperations\Views\SchemaProperties\Index.cshtml" />
     <Content Include="Areas\DeveloperOperations\Views\CompanyInformation\Index.cshtml" />

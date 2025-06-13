@@ -8,6 +8,7 @@
         var me = this;
     
         me.getApplicationLogRecords = function (pageSize, page, asOfDate, sort) {
+            asOfDate && asOfDate.setHours(0, 0, 0, 0);
             var resource = gatewaySvc.createResourceWithParams('/em/api/devops/applicationlogs', { page, pageSize, asOfDate, sort });
             var promise = resource.query().$promise;
             return promise;
