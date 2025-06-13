@@ -105,7 +105,7 @@ namespace EM.Entities.Repositories
             var result = await context.EMS_PLAN_POUR_OVER
                 .AsNoTracking()
                 .AsExpandable()
-                .Where(x => x.CompanyId == companyId && x.SourcePlanId == planId)
+                .Where(x => x.CompanyId == companyId && x.SourcePlanId == planId && x.TriggerSource == "USER")
                 .Select(x => new PourOverResult
                 {
                     Id = x.Id,
@@ -161,6 +161,7 @@ namespace EM.Entities.Repositories
                 CompanyId = companyId,
                 LastModUserId = userId,
                 LastModDateTime = DateTime.UtcNow,
+                TriggerSource = "USER"
             };
         }
 
