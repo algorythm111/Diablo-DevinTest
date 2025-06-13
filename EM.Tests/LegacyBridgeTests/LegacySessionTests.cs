@@ -47,8 +47,9 @@ namespace EM.Tests.LegacyBridgeTests
 
         }
 
-        [Fact]
+        
         [Trait("TestCategory", "UnitTest")]
+        [Fact]
         public void EncryptDecryptTest()
         {
             var input = DateTime.Now.ToString();
