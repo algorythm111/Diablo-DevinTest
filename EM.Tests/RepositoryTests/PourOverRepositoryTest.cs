@@ -77,6 +77,7 @@ namespace EM.Tests.RepositoryTests
                     TargetPlanId = 2,
                     PourOverTreatment = "Y",
                     CompanyId = COMPANY_ID,
+                    TriggerSource = "USER",
                     EMS_PLAN_POUR_OVER_ACTIVITY_TYPE = new EMS_PLAN_POUR_OVER_ACTIVITY_TYPE
                     {
                         Id = 1,
@@ -101,6 +102,7 @@ namespace EM.Tests.RepositoryTests
                     SourcePlanId = 123,
                     TargetPlanId = 3,
                     PourOverTreatment = "N",
+                    TriggerSource = "USER",
                     EMS_PLAN_POUR_OVER_ACTIVITY_TYPE = new EMS_PLAN_POUR_OVER_ACTIVITY_TYPE
                     {
                         Id = 1,
