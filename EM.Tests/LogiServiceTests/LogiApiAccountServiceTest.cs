@@ -14,7 +14,7 @@ using Xunit;
 
 namespace EM.Tests.LogiServiceTests
 {
-    [Trait("TestCategory", "UnitTest")]
+   
     public class LogiAPIAccountServiceTest : BaseTest
     {
         private readonly ILogiAPICallHelper _logiAPICallHelper;
@@ -86,7 +86,7 @@ namespace EM.Tests.LogiServiceTests
                 { "Accept", new List<string> { "application/xml" } }
             };
         }
-
+        [Trait("TestCategory", "UnitTest")]
         [Fact]
         public async Task CreateAccountSuccess()
         {
@@ -117,7 +117,7 @@ namespace EM.Tests.LogiServiceTests
             // Assert
             Assert.True(result.IsSuccess);
         }
-
+        [Trait("TestCategory", "UnitTest")]
         [Fact]
         public async Task GetAccountByNameSuccess()
         {
@@ -144,6 +144,7 @@ namespace EM.Tests.LogiServiceTests
         }
 
         #region Logi Composer related Test Cases
+        [Trait("TestCategory", "UnitTest")]
         [Fact]
         public async Task GetLogiComposerByName_Success()
         {
@@ -173,7 +174,7 @@ namespace EM.Tests.LogiServiceTests
         }
         #endregion
 
-
+        [Trait("TestCategory", "UnitTest")]
         [Fact]
         public async Task GetAllProjectsSuccess()
         {
@@ -195,7 +196,7 @@ namespace EM.Tests.LogiServiceTests
             Assert.True(result.IsSuccess);
             Assert.Equal(_projects, result.Result);
         }
-
+        [Trait("TestCategory", "UnitTest")]
         [Fact]
         public async Task SetDefaultProjectToUserSuccess()
         {
