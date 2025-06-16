@@ -7089,9 +7089,7 @@ namespace EM.Entities.Repositories
             var entitiesToDelete = award.EMS_GRANT_MOBILITY_TAXATION
                 .Where(entity => !modelsToPersist.Any(model =>
                     model.RsAwardId == entity.RSAWARDID &&
-                    model.TaxGroupLookupId == entity.TAXGROUPLOOKUPID &&
-                    model.FromDate == entity.FROMDATE &&
-                    model.ToDate == entity.TODATE &&
+                    model.Id == entity.ID && 
                     model.SegmentNumber == entity.SEGMENTNUMBER))
                 .ToList();
 
