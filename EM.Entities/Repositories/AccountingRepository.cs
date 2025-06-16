@@ -2563,6 +2563,8 @@ namespace EM.Entities.Repositories
                     VestDate = x.VESTDATE,
                     Metric = x.METRIC,
                     PerfCycle = x.PERFSCHEDULEID,
+                    MinimumPerformanceFactor = context.EMS_PERF_SEGMENT_METRICS.Where(m => m.UNIQUEMETRICID == x.METRIC && x.PERFSCHEDULEID == m.PERFSCHEDULEID).Select(m => m.MINPERFFACTOR).FirstOrDefault(),
+                    MaximumPerformanceFactor = context.EMS_PERF_SEGMENT_METRICS.Where(m => m.UNIQUEMETRICID == x.METRIC && x.PERFSCHEDULEID == m.PERFSCHEDULEID).Select(m => m.MAXPERFFACTOR).FirstOrDefault(),
                     PerfCycleName = context.EMS_PERF_SCHEDULES.Where(sc => sc.PERFSCHEDULEID == x.PERFSCHEDULEID).FirstOrDefault().SCHEDULENAME,
                     MetricSortDetails = context.EMS_PERF_SEGMENT_METRICS.Where(m => m.UNIQUEMETRICID == x.METRIC && x.PERFSCHEDULEID == m.PERFSCHEDULEID).Select(m => new { MetricName = m.METRICNAME, MetricNumber = m.UNIQUEMETRICID }).FirstOrDefault(),
                     MetricName = context.EMS_PERF_SEGMENT_METRICS.Where(m => m.UNIQUEMETRICID == x.METRIC && x.PERFSCHEDULEID == m.PERFSCHEDULEID).Select(m => m.UNIQUEMETRICID + "-" + m.METRICNAME).FirstOrDefault(),
@@ -2618,6 +2620,8 @@ namespace EM.Entities.Repositories
                 EVFPerformanceFactor.PerfCycle = entity.PerfCycle;
                 EVFPerformanceFactor.PerfCycleName = entity.PerfCycleName;
                 EVFPerformanceFactor.MetricName = entity.MetricName;
+                EVFPerformanceFactor.MinimumPerformanceFactor = entity.MinimumPerformanceFactor.ToDecimal();
+                EVFPerformanceFactor.MaximumPerformanceFactor = entity.MaximumPerformanceFactor.ToDecimal();
 
                 var paMapping = new List<EquityHolderAttributeDTO>();
                 foreach (var pa in entity.ParticipantAttributes)
@@ -3033,6 +3037,8 @@ namespace EM.Entities.Repositories
                         VestDate = x.VESTDATE,
                         Metric = x.METRIC,
                         PerfCycle = x.PERFSCHEDULEID,
+                        MinimumPerformanceFactor = context.EMS_PERF_SEGMENT_METRICS.Where(m => m.UNIQUEMETRICID == x.METRIC && x.PERFSCHEDULEID == m.PERFSCHEDULEID).Select(m => m.MINPERFFACTOR).FirstOrDefault(),
+                        MaximumPerformanceFactor = context.EMS_PERF_SEGMENT_METRICS.Where(m => m.UNIQUEMETRICID == x.METRIC && x.PERFSCHEDULEID == m.PERFSCHEDULEID).Select(m => m.MAXPERFFACTOR).FirstOrDefault(),
                         PerfCycleName = context.EMS_PERF_SCHEDULES.Where(sc => sc.PERFSCHEDULEID == x.PERFSCHEDULEID).FirstOrDefault().SCHEDULENAME,
                         MetricSortDetails = context.EMS_PERF_SEGMENT_METRICS.Where(m => m.UNIQUEMETRICID == x.METRIC && x.PERFSCHEDULEID == m.PERFSCHEDULEID).Select(m => new { MetricName = m.METRICNAME, MetricNumber = m.UNIQUEMETRICID }).FirstOrDefault(),
                         MetricName = context.EMS_PERF_SEGMENT_METRICS.Where(m => m.UNIQUEMETRICID == x.METRIC && x.PERFSCHEDULEID == m.PERFSCHEDULEID).Select(m => m.UNIQUEMETRICID + "-" + m.METRICNAME).FirstOrDefault(),
@@ -3089,6 +3095,8 @@ namespace EM.Entities.Repositories
                 performanceFactor.PerfCycle = entity.PerfCycle;
                 performanceFactor.PerfCycleName = entity.PerfCycleName;
                 performanceFactor.MetricName = entity.MetricName;
+                performanceFactor.MinimumPerformanceFactor = entity.MinimumPerformanceFactor.ToDecimal();
+                performanceFactor.MaximumPerformanceFactor = entity.MaximumPerformanceFactor.ToDecimal();
 
                 var paMapping = new List<EquityHolderAttributeDTO>();
                 foreach (var pa in entity.ParticipantAttributes)

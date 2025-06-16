@@ -1213,7 +1213,7 @@ namespace EM.Services.Controllers
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
             }
             factor.CompanyId = SessionVars.CompanyID;
-            var result = factor.Save(_accountingRepository,SessionVars.UserID);
+            var result = factor.Save(_accountingRepository, _accValidationRepository, SessionVars.UserID);
 
             if (!result.Successful)
             {
@@ -1248,7 +1248,7 @@ namespace EM.Services.Controllers
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
             }
             factor.CompanyId = SessionVars.CompanyID;
-            var result = factor.Save(_accountingRepository, SessionVars.UserID);
+            var result = factor.Save(_accountingRepository, _accValidationRepository, SessionVars.UserID);
 
             if (!result.Successful)
             {
