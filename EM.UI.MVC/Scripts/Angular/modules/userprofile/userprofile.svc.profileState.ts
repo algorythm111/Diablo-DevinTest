@@ -94,6 +94,7 @@
     public compLevelGrantNumGenFlag = false;
     public enableEnhancedTermination = false;
     public enableCustomExpensingDate = false;
+    public enableEnhancedIsoAdjustment = false;
 
     private userSession = {} as UserSession;
 
@@ -209,6 +210,7 @@
         this.compLevelGrantNumGenFlag = false;
         this.enableEnhancedTermination = false;
         this.enableCustomExpensingDate = false;
+        this.enableEnhancedIsoAdjustment = false;
     }
 
     public reload(forceReload: boolean) {
@@ -336,6 +338,7 @@
                 this.compLevelGrantNumGenFlag = result.company.compLevelGrantNumGenFlag;
                 this.enableEnhancedTermination = result.enableEnhancedTermination;
                 this.enableCustomExpensingDate = result.enableCustomExpensingDate;
+                this.enableEnhancedIsoAdjustment = result.enableEnhancedIsoAdjustment;
 
                 this.saveToCache();
                 this.initializing = false;
@@ -430,6 +433,7 @@
         this.compLevelGrantNumGenFlag = this.storage["compLevelGrantNumGenFlag"];
         this.enableEnhancedTermination = this.storage["enableEnhancedTermination"];
         this.enableCustomExpensingDate = this.storage["enableCustomExpensingDate"];
+        this.enableEnhancedIsoAdjustment = this.storage["enableEnhancedIsoAdjustment"];
     }
 
     public saveToCache() {
@@ -519,6 +523,7 @@
         this.storage["compLevelGrantNumGenFlag"] = this.compLevelGrantNumGenFlag;
         this.storage["enableEnhancedTermination"] = this.enableEnhancedTermination;
         this.storage["enableCustomExpensingDate"] = this.enableCustomExpensingDate;
+        this.storage["enableEnhancedIsoAdjustment"] = this.enableEnhancedIsoAdjustment;
     }
 
     public getUserSession() {
