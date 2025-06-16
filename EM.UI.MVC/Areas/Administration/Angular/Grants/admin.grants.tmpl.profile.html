@@ -752,6 +752,18 @@
                                 </div>
                             </div>
 
+                            <!-- TERMINATION ACTION -->
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <label class="control-label" for="terminationAction">TERMINATION ACTION</label>
+                                    <select name="terminationAction" id="terminationAction" class="form-control input-sm"
+                                            ng-model="ctrl.grantService.grant.terminationAction"
+                                            ng-options="item as item for item in ctrl.grantService.awardOptions.terminationActions"
+                                            ng-disabled="ctrl.grantService.isFieldReadonly('TERMINATION_ACTION')">
+                                    </select>
+                                </div>
+                            </div>
+
                         </div>
 
                     </div>

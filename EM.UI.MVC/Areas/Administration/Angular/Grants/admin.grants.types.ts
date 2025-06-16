@@ -280,6 +280,7 @@
         targetSharesGranted: number,
         taxableEvents: Array<any>;
         taxationREDate: string | Date,
+        terminationAction: string;
         treatmentOfUnvestedSharesOnTerm: any;
         useCustomExpensingDate: boolean;
         doNotExpense: boolean;
