@@ -23,22 +23,22 @@
             columnDefs: [
                 { field: 'taxEntityCode', displayName: 'Tax Entity Code', enableColumnMenu: false, enableCellEdit: !vm.isTabReadOnly() },
                 { field: 'taxEntityDescription', displayName: 'Tax Entity Description', enableColumnMenu: false, enableCellEdit: !vm.isTabReadOnly() },
-                {
+                ...(!vm.enabledTaxRateDriver ? [{
                     field: 'corporateDefault', displayName: 'Corporate Default', enableColumnMenu: false, enableCellEdit: !vm.isTabReadOnly(),
                     cellClass: 'grid-align-center', headerCellClass: 'grid-align-center',
                     cellTemplate: '<div class="checkbox">' +
-                                    '<input disabled type="checkbox" ng-model="row.entity.corporateDefault" ng-checked="{{COL_FIELD}}"/>' +
-                                    '<label></label>' +
-                                  '</div>',
+                        '<input disabled type="checkbox" ng-model="row.entity.corporateDefault" ng-checked="{{COL_FIELD}}"/>' +
+                        '<label></label>' +
+                        '</div>',
                     editableCellTemplate:
-                            "<div class=\"p-0\"><form name=\"inputForm\">" +
-                                "<div class=\"checkbox grid-checkbox-wrap\">" +
-                                "<input class=\"grid-checkbox\" type=\"checkbox\" ng-class=\"'colt' + col.uid\" ui-grid-edit-dropdown " +
-                                "ng-model=\"MODEL_COL_FIELD\">" +
-                                "<label></label>" +
-                                "</form>" +
-                                "</div>" +
-                            "</div>",
+                        "<div class=\"p-0\"><form name=\"inputForm\">" +
+                        "<div class=\"checkbox grid-checkbox-wrap\">" +
+                        "<input class=\"grid-checkbox\" type=\"checkbox\" ng-class=\"'colt' + col.uid\" ui-grid-edit-dropdown " +
+                        "ng-model=\"MODEL_COL_FIELD\">" +
+                        "<label></label>" +
+                        "</form>" +
+                        "</div>" +
+                        "</div>",
                     cellFilter: 'friendlyBoolFilter',
                     filter: {
                         term: '1',
@@ -46,7 +46,7 @@
                         selectOptions: [{ value: 'Yes', label: 'Yes' }, { value: 'No', label: 'No' }]
                     },
                     filterCellFiltered: true
-                },
+                }] : []),
                 {
                     field: 'action', displayName: 'Action', enableColumnMenu: false, enableCellEdit: false,
                     cellTemplate: '<button ng-click="grid.appScope.vm.rowActionFn(row.entity.id)" class="btn btn-primary input-sm">ADD, VIEW, EDIT TAX RATES</button>',

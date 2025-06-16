@@ -40,7 +40,7 @@
 
 
                 <div class="col-sm-2">
-                    <div class="form form-group">
+                    <div class="form form-group" ng-if="!ctrl.enabledTaxRateDriver">
                         <label for="taxEntityDescription">CORPORATE DEFAULT</label>
                         <div class="checkbox">
                             <input type="checkbox" id="corporateDefault" ng-model="ctrl.taxEntity.corporateDefault" />
