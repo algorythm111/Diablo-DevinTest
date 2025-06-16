@@ -29,6 +29,7 @@
             vm.enhancedAccountingEnabled = localStorage.userProfileLocal?.enhancedAccountingEnabled;
             vm.grantService = grantService;
             vm.constants = grantConstants;
+            vm.isPerformanceHybridEnabled = $localStorage.userProfileLocal.enabledHybridModel;
 
             vm.isExpenseTreatmentReadonly = () => {
                 return vm.grantService.isFieldReadonly(AccessRestrictionFieldComponents.GrantDetailsCancellationExpenseTreatment);
@@ -101,7 +102,11 @@
                         } else if (cancel && !apply) {
                             item.continueToVest = availableShares - item.cancelShares;
                         } else if (!cancel && apply) {
-                            item.cancelShares = Math.round((availableShares) * this.enteredCancellationPercentage / 100);
+                            if (vm.isPerformanceHybridEnabled) {
+                                item.cancelShares = availableShares;
+                            } else {
+                                item.cancelShares = Math.round((availableShares) * this.enteredCancellationPercentage / 100);
+                            }                            
                             item.continueToVest = availableShares - item.cancelShares;
                             setCancellationReason(item);
                         }
