@@ -169,7 +169,7 @@
                 return;
             }
             
-            $confirm({ text: 'New Tax Entity Code will be created based on the value from selected Participant Attribute. Participant Attribute will be Tax Rate Driver for Corporate Tax Entities. Participant Tax Entity Code will be aligned with the selected Tax Rate Driver. This process is expected to take longer.'}, { size: 'sm' }).then(
+            $confirm({ title: 'WARNING', text: 'New Tax Entity Code will be created based on the value from selected Participant Attribute. Participant Attribute will be Tax Rate Driver for Corporate Tax Entities. Participant Tax Entity Code will be aligned with the selected Tax Rate Driver. This process is expected to take longer. Are you sure you want to do this?'}, { size: 'sm' }).then(
                 function () {
                     vm.taxRateDriver = vm.newTaxRateDriver;
                     vm.saveTaxRateDriver();
