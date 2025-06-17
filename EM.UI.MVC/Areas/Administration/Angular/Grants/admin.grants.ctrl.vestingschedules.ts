@@ -1,11 +1,9 @@
-﻿import UiAlertsService = uic.UiAlertsService;
-
-(() => {
+﻿(() => {
 
     angular.module('admin.grants').controller('adminGrantsVestingSchedulesController', ctrlFn);
-
     ctrlFn.$inject = ["grantService", "$scope", "uiAlertsService", "$uibModal", "validationService", "$confirm", "$localStorage"];
-    function ctrlFn(grantService: GrantService, $scope: ng.IScope, uiAlertsService: UiAlertsService, $uibModal: ng.ui.bootstrap.IModalService, 
+
+    function ctrlFn(grantService: GrantService, $scope: ng.IScope, uiAlertsService: uic.UiAlertsService, $uibModal: ng.ui.bootstrap.IModalService, 
                     validationService: ValidationService, $confirm: IConfirmFactory, $localStorage: LocalStorageService) {
         const vm = this;
         vm.grantService = grantService;
@@ -29,12 +27,12 @@
             columnDefs: columnDefs,
             enableSelectAll: false,
             enableCellEditOnFocus: false,
-            onRegisterApi: function (gridApi) {
+            onRegisterApi: (gridApi: uiGrid.IGridApi) => {
                 vm.gridApi = gridApi;
             }
         };
 
-        vm.loadVestingScheduleDetail = function (index) {
+        vm.loadVestingScheduleDetail = (index: number) => {
             if (typeof vm.grantService.schedule.vestingSchedules !== 'undefined') {
                 vm.selectedScheduleIndex = index;
                 var schedule = vm.grantService.schedule.vestingSchedules[index];
@@ -53,26 +51,26 @@
                 size: "RS-delete-events"
             });
 
-            modalNotification.result.then(function() {
+            modalNotification.result.then(() => {
                 var modalInstance = $uibModal.open({
                     templateUrl: '/em/Areas/Administration/Angular/Grants/admin.grants.modal.vestingschedules.edit.html',
                     controller: 'adminGrantsVestingScheduleEditController',
                     controllerAs: 'ctrl',
                     size: 'grant-vestingschedule',
                     resolve: {
-                        param: function () {
+                        param: () => {
                             return { 'awardNumber': vm.grantService.schedule.awardNumber, 'vestingStartDate': new Date(vm.grantService.schedule.vestingSchedules[0].vestingStart), 'schedule': vm.grantService.schedule.vestingSchedules[vm.selectedScheduleIndex] };
                         }
                     }
                 });
 
-                modalInstance.result.then(function (results) {
+                modalInstance.result.then((results: any) => {
                     vm.grantService.isInitialized.initialized = false;
                     uiAlertsService.clearAlerts();
                     uiAlertsService.createSavingAlert();
                     //send notification to the target group
                     var modifyPromise = vm.grantService.modifyVestingSchedule(results.schedule);
-                    modifyPromise.then(function (resp) {
+                    modifyPromise.then((resp: any) => {
                         if (!resp.successful) {
                             uiAlertsService.createErrorAlert(resp.errors[0]);
                             return;
@@ -86,7 +84,7 @@
 
                         $scope.$emit('finishUpdatingInGrantsIndependentTab', true);
                     });
-                    modifyPromise.catch(function (err) {
+                    modifyPromise.catch((err: any) => {
                         uiAlertsService.clearAlerts();
                         uiAlertsService.createErrorAlert(err);
                         if (err.data.errors.indexOf('Error modifying Vesting Schedule.') < 0) {
@@ -100,7 +98,7 @@
             });
         };
 
-        vm.newSchedule = function () {
+        vm.newSchedule = () => {
             // Don't allow new vesting schedules if enhanced ISO $100K feature flag is enabled
             if (grantService.grant.awardType === "ISO" && storage.enableEnhancedIsoAdjustment) {
                 return;
@@ -111,7 +109,7 @@
 
             if (vm.grantService.schedule.vestingSchedules.length > 0) {
 
-                vm.grantService.schedule.vestingSchedules.forEach(function(item) {
+                vm.grantService.schedule.vestingSchedules.forEach((item: any) => {
                     dates.push(new Date(item.vestingStart).setHours(0, 0, 0, 0));
                 });
 
@@ -121,13 +119,13 @@
                     controllerAs: 'ctrl',
                     windowClass: 'grant-vestingschedule',
                     resolve: {
-                        dates: function() {
+                        dates: () => {
                             return dates;
                         }
                     }
                 });
 
-                modalInstance.result.then((asOf) => {
+                modalInstance.result.then((asOf: any) => {
                     vm.grantService.isInitialized.initialized = false;
                     uiAlertsService.clearAlerts();
                     uiAlertsService.createSavingAlert();
@@ -135,7 +133,7 @@
                     var schedule = angular.copy(vm.grantService.schedule.vestingSchedules[vm.grantService.schedule.vestingSchedules.length - 1]);
                     schedule.vestingStart = asOf;
                     var createSchedulePromise = vm.grantService.createNewVestingSchedule(schedule);
-                    createSchedulePromise.then(function(resp) {
+                    createSchedulePromise.then((resp: any) => {
                         
                         if (!resp.successful) {
                             uiAlertsService.createErrorAlert(resp.errors[0]);
@@ -151,7 +149,7 @@
 
                         $scope.$emit('finishUpdatingInGrantsIndependentTab', true);
                     });
-                    createSchedulePromise.catch(function (err: any) {
+                    createSchedulePromise.catch((err: any) => {
                         uiAlertsService.clearAlerts();
                         uiAlertsService.createErrorAlert(err);
                         vm.grantService.isInitialized.initialized = true;
@@ -160,11 +158,11 @@
             }
         };
 
-        vm.deleteSelected = function() {
+        vm.deleteSelected = () => {
             uiAlertsService.clearAlerts();
             $confirm({ text: 'Deleting Vesting Schedule and associated Vesting Schedule Segments is permanent and cannot be undone.' },
                 { size: 'sm' })
-                .then(function () {
+                .then(() => {
                     vm.grantService.isInitialized.initialized = false;
                     const alert: IAlert = {
                         type: 'info',
@@ -173,7 +171,7 @@
                     uiAlertsService.addNewAlert(alert);
                     const schedule = vm.grantService.schedule.vestingSchedules[vm.selectedScheduleIndex];
                     const promise = vm.grantService.deleteVestingSchedule(schedule.id, new Date(schedule.vestingStart));
-                    promise.then(function () {
+                    promise.then(() => {
                         uiAlertsService.clearAlerts();
                         const alert: IAlert = {
                             type: 'success',
@@ -182,7 +180,7 @@
                         uiAlertsService.addNewAlert(alert);
                         $scope.$emit('finishUpdatingInGrantsIndependentTab', true);
                     });
-                    promise.catch(function (err: any) {
+                    promise.catch((err: any) => {
                         uiAlertsService.clearAlerts();
                         uiAlertsService.createErrorAlert(err);
                         vm.grantService.isInitialized.initialized = true;
@@ -226,7 +224,7 @@
             return defaultValue;
         };
 
-        $scope.$on('grantDataReady', function () {
+        $scope.$on('grantDataReady', () => {
             vm.selectedScheduleIndex = vm.grantService.schedule.vestingSchedules.length - 1;
             vm.loadVestingScheduleDetail(vm.selectedScheduleIndex);
             vm.grantService.isInitialized.initialized = true;
