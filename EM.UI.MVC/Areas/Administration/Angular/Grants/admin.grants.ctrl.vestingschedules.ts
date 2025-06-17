@@ -1,21 +1,21 @@
-﻿(function () {
+﻿import UiAlertsService = uic.UiAlertsService;
 
-    'use strict';
+(() => {
 
     angular.module('admin.grants').controller('adminGrantsVestingSchedulesController', ctrlFn);
 
     ctrlFn.$inject = ["grantService", "$scope", "uiAlertsService", "$uibModal", "validationService", "$confirm", "$localStorage"];
-    function ctrlFn(grantService, $scope, uiAlertsService, $uibModal, validationService, $confirm, $localStorage) {
-        var vm = this;
+    function ctrlFn(grantService: GrantService, $scope: ng.IScope, uiAlertsService: UiAlertsService, $uibModal: ng.ui.bootstrap.IModalService, 
+                    validationService: ValidationService, $confirm: IConfirmFactory, $localStorage: LocalStorageService) {
+        const vm = this;
         vm.grantService = grantService;
         vm.valSvc = validationService;
 
-        var storage = $localStorage["userProfileLocal"];
+        const storage: UserProfileLocalStorage  = $localStorage["userProfileLocal"];
 
         vm.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;
 
         vm.selectedScheduleIndex = -1;
-
 
         // column definitions to be passed into the list page directive
         var columnDefs = [
@@ -24,11 +24,6 @@
             { field: 'vestFrequency', displayName: 'FREQUENCY', visible: true, enableColumnMenu: false, enableCellEdit: false },
             { field: 'vestDate', displayName: 'VEST DATE', visible: true, enableColumnMenu: false, enableCellEdit: false, cellFilter: 'companyDate', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center', filterCellFiltered: true }
         ];
-
-
-        //vm.gridOptions = {
-        //    columnDefs: columnDefs
-        //};
 
         vm.gridOptions = {
             columnDefs: columnDefs,
@@ -47,9 +42,7 @@
             }
         };
 
-        //vm.loadVestingScheduleDetail(vm.selectedScheduleIndex);
-
-        vm.editSchedule = function () {
+        vm.editSchedule = () => {
             uiAlertsService.clearAlerts();
 
             var modalNotification = $uibModal.open({
@@ -108,7 +101,11 @@
         };
 
         vm.newSchedule = function () {
-
+            // Don't allow new vesting schedules if enhanced ISO $100K feature flag is enabled
+            if (grantService.grant.awardType === "ISO" && storage.enableEnhancedIsoAdjustment) {
+                return;
+            }
+            
             uiAlertsService.clearAlerts();
             var dates = [];
 
@@ -130,7 +127,7 @@
                     }
                 });
 
-                modalInstance.result.then(function(asOf) {
+                modalInstance.result.then((asOf) => {
                     vm.grantService.isInitialized.initialized = false;
                     uiAlertsService.clearAlerts();
                     uiAlertsService.createSavingAlert();
@@ -154,7 +151,7 @@
 
                         $scope.$emit('finishUpdatingInGrantsIndependentTab', true);
                     });
-                    createSchedulePromise.catch(function (err) {
+                    createSchedulePromise.catch(function (err: any) {
                         uiAlertsService.clearAlerts();
                         uiAlertsService.createErrorAlert(err);
                         vm.grantService.isInitialized.initialized = true;
@@ -169,23 +166,23 @@
                 { size: 'sm' })
                 .then(function () {
                     vm.grantService.isInitialized.initialized = false;
-                    var alert = {
+                    const alert: IAlert = {
                         type: 'info',
                         message: 'Deleting ...'
                     };
                     uiAlertsService.addNewAlert(alert);
-                    var schedule = vm.grantService.schedule.vestingSchedules[vm.selectedScheduleIndex];
-                    var promise = vm.grantService.deleteVestingSchedule(schedule.id, new Date(schedule.vestingStart));
+                    const schedule = vm.grantService.schedule.vestingSchedules[vm.selectedScheduleIndex];
+                    const promise = vm.grantService.deleteVestingSchedule(schedule.id, new Date(schedule.vestingStart));
                     promise.then(function () {
                         uiAlertsService.clearAlerts();
-                        var alert = {
+                        const alert: IAlert = {
                             type: 'success',
                             message: 'Deleted ...'
                         };
                         uiAlertsService.addNewAlert(alert);
                         $scope.$emit('finishUpdatingInGrantsIndependentTab', true);
                     });
-                    promise.catch(function (err) {
+                    promise.catch(function (err: any) {
                         uiAlertsService.clearAlerts();
                         uiAlertsService.createErrorAlert(err);
                         vm.grantService.isInitialized.initialized = true;
@@ -198,7 +195,6 @@
             {
                 displayName: "MODIFY VESTING SCHEDULE",
                 action: vm.editSchedule,
-                //disabled: $localStorage.userProfileLocal.securityLevel < 2
                 disabled: angular.isDefined(storage) &&
                     angular.isDefined(storage["readOnlyMenusPerRole"]) &&
                     storage["readOnlyMenusPerRole"].length > 0 &&
@@ -207,7 +203,7 @@
             }, {
                 displayName: "NEW VESTING SCHEDULE",
                 action: vm.newSchedule,
-                disabled: false,
+                disabled: grantService.grant.awardType === 'ISO' && storage.enableEnhancedIsoAdjustment,
                 safeForReadOnly: false
             }, {
                 displayName: "DELETE SCHEDULE",
@@ -217,61 +213,57 @@
             }
         ];
 
+        /**
+         * Utility function that determines if the specified action menu item should be disabled.
+         * @param actionItem The action item object to check.
+         * @param defaultValue A boolean value that defaults to false that is used if no other conditions are met.
+         */
+        const shouldDisableActionItem = (actionItem: any, defaultValue = false): boolean => {
+            if (grantService.grant.awardType === "ISO" &&  actionItem.displayName === "NEW VESTING SCHEDULE") {
+                return storage.enableEnhancedIsoAdjustment;
+            }
+            
+            return defaultValue;
+        };
+
         $scope.$on('grantDataReady', function () {
             vm.selectedScheduleIndex = vm.grantService.schedule.vestingSchedules.length - 1;
             vm.loadVestingScheduleDetail(vm.selectedScheduleIndex);
             vm.grantService.isInitialized.initialized = true;
         });
-
-        $scope.$watch(function () {
-            return vm.selectedScheduleIndex;
-        },
-            function () {
-
+        
+        
+        $scope.$watch(() => vm.selectedScheduleIndex,
+            () => {
                 if (angular.isDefined(storage) &&
                     angular.isDefined(storage["readOnlyMenusPerRole"]) &&
                     storage["readOnlyMenusPerRole"].length > 0 &&
                     storage["readOnlyMenusPerRole"].indexOf(window.currentContext.get()) > -1 ||
                     $localStorage.userProfileLocal.securityLevel < 2) return;
 
-                if (typeof vm.grantService.schedule.vestingSchedules === 'undefined') {
-                    vm.actionList.forEach(function (item) {
-                        item.disabled = true;
-                    });
-                    return;
-                }
-
                 if (vm.grantService.grant.isHybridModel) {
-                    vm.actionList.forEach(function (item) {
+                    vm.actionList.forEach((item: any) => {
                         if (item.displayName === "NEW VESTING SCHEDULE") {
-                            item.disabled = false;
+                            item.disabled = shouldDisableActionItem(item);
                         } else {
                             item.disabled = true;
                         }
                     });
-                }
-                else if (vm.grantService.schedule.vestingSchedules.length === 1) {
-                    vm.actionList.forEach(function (item) {
+                } else if (vm.grantService.schedule.vestingSchedules.length === 1) {
+                    vm.actionList.forEach((item: any) => {
                         if (item.displayName === "DELETE SCHEDULE") {
                             item.disabled = true;
-                        } else {
-                            item.disabled = false;
                         }
                     });
-                }
-                else if (vm.selectedScheduleIndex === vm.grantService.schedule.vestingSchedules.length - 1) {
-                    vm.actionList.forEach(function (item) {
+                } else if (vm.selectedScheduleIndex === vm.grantService.schedule.vestingSchedules.length - 1) {
+                    vm.actionList.forEach((item: any) => {
                         if (item.displayName === "DELETE SCHEDULE") {
                             var segment = _.find(vm.grantService.schedule.vestingSchedules[vm.selectedScheduleIndex - 1]
                                 .vestingSegments,
-                                function (seg) {
-                                    if (seg.datePerformanceFactorApplied) {
-                                        return true;
-                                    } else {
-                                        return false;
-                                    }
+                                (seg) => {
+                                    return !!seg.datePerformanceFactorApplied;
                                 });
-                            
+
                             if (segment && segment.vestDate > new Date(vm.grantService.schedule.vestingSchedules[vm.selectedScheduleIndex].vestingStart)) {
                                 item.disabled = true;
                             } else {
@@ -279,14 +271,13 @@
                             }
 
                         } else {
-                            item.disabled = false;
+                            item.disabled = shouldDisableActionItem(item);
                         }
                     });
-                }
-                else {
-                    vm.actionList.forEach(function (item) {
+                } else {
+                    vm.actionList.forEach((item: any) => {
                         if (item.displayName === "NEW VESTING SCHEDULE") {
-                            item.disabled = false;
+                            item.disabled = shouldDisableActionItem(item);
                         } else {
                             item.disabled = true;
                         }
@@ -294,24 +285,20 @@
                 }
             });
 
-        var watchInitialize =
-            $scope.$watch(function () {
-                return vm.grantService.isInitialized.initialized;
-            },
-            function () {
-                if (vm.grantService.isInitialized.initialized) {
-                    if (typeof vm.grantService.schedule.vestingSchedules !== 'undefined') {
-                        vm.selectedScheduleIndex = vm.grantService.schedule.vestingSchedules.length - 1;
-                        vm.loadVestingScheduleDetail(vm.selectedScheduleIndex);
-                        watchInitialize();
-                    } else {
-                        vm.selectedScheduleIndex = 0;
+        const watchInitialize = 
+            $scope.$watch(() => vm.grantService.isInitialized.initialized,
+                () => {
+                    if (vm.grantService.isInitialized.initialized) {
+                        if (typeof vm.grantService.schedule.vestingSchedules !== 'undefined') {
+                            vm.selectedScheduleIndex = vm.grantService.schedule.vestingSchedules.length - 1;
+                        } else {
+                            vm.selectedScheduleIndex = 0;
+                        }
+
                         vm.loadVestingScheduleDetail(vm.selectedScheduleIndex);
                         watchInitialize();
                     }
                 }
-            });
-
-    };
-
+            );
+    }
 })();
