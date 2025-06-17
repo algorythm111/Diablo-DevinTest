@@ -496,13 +496,12 @@
                 let segment = this.cancellation.vestingSegments[index];
                 if (segment &&
                     [
-                        this.constants.cancellationReason.expiration, this.constants.cancellationReason.performance,
-                        this.constants.cancellationReason.termination
+                        this.constants.cancellationReason.expiration, this.constants.cancellationReason.performance
                     ].indexOf(segment.cancellationReason) >=
                     0) {
                     segment.expenseTreatment = null;
                 }
-                else if (vm.enhancedAccountingEnabled && segment && segment.cancellationReason === this.constants.cancellationReason.cancellation) {
+                else if (vm.enhancedAccountingEnabled && segment && (segment.cancellationReason === this.constants.cancellationReason.cancellation || segment.cancellationReason === this.constants.cancellationReason.termination)) {
                     segment.expenseTreatment = vm.grantEnumDetailLookup.cancellationExpenseTreatment[vm.grantService.grant.cancellationExpenseTreatment]?.description;
                 }
             };
