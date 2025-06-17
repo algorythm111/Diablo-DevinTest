@@ -191,7 +191,7 @@
                                 <div class="col-sm-3 no-padding-right">
                                     <div class="form form-group">
                                         <label class="control-label" for="evf">EXPENSE PERFORMANCE FACTOR (%)</label>
-                                        <input ng-model="ctrl.evf.expectedVestFactor" class="form-control input-sm" id="evf" name="evf" type="text" element-modifier="inputValModifier" required />
+                                        <input ng-model="ctrl.evf.expectedVestFactor" class="form-control input-sm" id="evf" name="evf" type="number" element-modifier="inputValModifier" required min="0" min-err-type="notNegative" />
                                     </div>
                                 </div>
 
@@ -235,7 +235,7 @@
                                 <div class="col-sm-2 no-padding-right" ng-if="ctrl.isPerformanceHybridEnabled && ctrl.isHybridAwardSelected()">
                                     <div class="form form-group">
                                         <label class="control-label" for="metricNumber">METRIC</label>
-                                        <select ng-model="ctrl.evf.metricId" class="form-control input-sm" id="metricId" name="metricId" ng-change="forms.evfForm.metricId.$setDirty()"
+                                        <select ng-model="ctrl.evf.metricId" class="form-control input-sm" id="metricId" name="metricId" ng-change="forms.evfForm.metricId.$setDirty(); ctrl.assignPerformanceFactor()"
                                                 ng-options="m.metricNumber as m.metricNumber+' - '+m.metricName for m in ctrl.metrices track by m.id"
                                                 ng-disabled="ctrl.metrices.length == 0"
                                                 ng-required="ctrl.isHybridAwardSelected() && ctrl.evf.perfCycle">
@@ -349,7 +349,7 @@
                                     <div class="col-sm-3 no-padding-right">
                                         <div class="form form-group">
                                             <label class="control-label" for="epf">EPS PERFORMANCE FACTOR (%)</label>
-                                            <input ng-model="ctrl.epf.performanceFactor" class="form-control input-sm" id="epf" name="epf" type="text" element-modifier="inputValModifier" required />
+                                            <input ng-model="ctrl.epf.performanceFactor" class="form-control input-sm" id="epf" name="epf" type="number" element-modifier="inputValModifier" required min="0" min-err-type="notNegative" />
                                         </div>
                                     </div>
 
@@ -394,7 +394,7 @@
                                     <div class="col-sm-2 no-padding-right" ng-if="ctrl.isPerformanceHybridEnabled && ctrl.isHybridAwardSelected()">
                                         <div class="form form-group">
                                             <label class="control-label" for="metricNumber">METRIC</label>
-                                            <select ng-model="ctrl.epf.metricId" class="form-control input-sm" id="metricId" name="metricId" ng-change="forms.epfForm.metricId.$setDirty()"
+                                            <select ng-model="ctrl.epf.metricId" class="form-control input-sm" id="metricId" name="metricId" ng-change="forms.epfForm.metricId.$setDirty(); ctrl.assignPerformanceFactor()"
                                                     ng-options="m.metricNumber as m.metricNumber+' - '+m.metricName for m in ctrl.metrices track by m.id"
                                                     ng-disabled="ctrl.metrices.length == 0"
                                                     ng-required="ctrl.isHybridAwardSelected() && ctrl.epf.perfCycle">
