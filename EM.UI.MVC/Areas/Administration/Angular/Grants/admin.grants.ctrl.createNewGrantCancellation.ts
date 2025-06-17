@@ -103,10 +103,12 @@
                             item.continueToVest = availableShares - item.cancelShares;
                         } else if (!cancel && apply) {
                             if (vm.isPerformanceHybridEnabled) {
-                                item.cancelShares = availableShares;
-                            } else {
-                                item.cancelShares = Math.round((availableShares) * this.enteredCancellationPercentage / 100);
-                            }                            
+                                if (vm.perfAwardTypes.indexOf(this.grantService.grant.awardType) >= 0) {
+                                    item.cancelShares = Math.round((availableShares) * this.enteredCancellationPercentage / 100);
+                                } else {
+                                    item.cancelShares = availableShares;
+                                }                                
+                            }
                             item.continueToVest = availableShares - item.cancelShares;
                             setCancellationReason(item);
                         }
