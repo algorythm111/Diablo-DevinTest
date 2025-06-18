@@ -355,7 +355,6 @@ namespace EM.Entities.Repositories
                                       x.TAXITEMPAIDAMOUNT,
                                       ApplyTo = context.EMS_TAX_ITEMS.Where(a => a.COMPANYID == companyId && a.ITEMNAME == x.TAXITEMNAME).Max(a => a.APPLYTO),
                                       x.ADDITIONALTAX,
-                                      Cost = OracleFunctions.F_EMS_TRANSACTION_TAXITEM_COST(x.TRANSACTIONID, x.TRANSACTIONTYPECODE, x.SEQUENCENUM, taxableGain)
                                   });
 
             var trans = new TransactionEnumTranslator();
@@ -370,7 +369,7 @@ namespace EM.Entities.Repositories
                 tax.AnnualSalaryLimit = entity.ANNUALSALARYLIMIT;
                 tax.IsRate = entity.RATEORAMOUNTCODE == "R";
                 tax.Rate = entity.RATEORAMOUNT;
-                tax.Cost = entity.Cost ?? 0;
+                tax.Cost = GetTaxItemCost(transactionId, entity.TRANSACTIONTYPECODE, entity.SEQUENCENUM, taxableGain) ?? 0;
                 tax.AdditionalTax = entity.ADDITIONALTAX ?? 0;
                 tax.TaxItemDueAmount = entity.TAXITEMDUEAMOUNT ?? 0;
                 tax.TaxItemResidualAmount = entity.TAXITEMRESIDUALAMOUNT ?? 0;
@@ -705,6 +704,28 @@ namespace EM.Entities.Repositories
         private string ShouldAppendToString(string toAppend, bool appendComma = true)
         {
             return string.IsNullOrEmpty(toAppend) ? string.Empty : toAppend.Trim() + (appendComma ? ", " : String.Empty);
+        }
+
+        [Trace]
+        private decimal? GetTaxItemCost(decimal TRANSACTIONID, string TRANSACTIONTYPECODE, decimal SEQUENCENUM, decimal taxableGain)
+        {
+            var taxEvent = context.EMS_RS_TAXABLE_EVENTS.FirstOrDefault(x => x.RSTAXABLEEVENTID == TRANSACTIONID);
+            decimal inTaxableGain = taxEvent == null || taxEvent.RSTAXEVENTTYPECODE == TRANSACTIONTYPECODE ? taxableGain : (taxEvent.NONRETAXABLECOMP ?? 0);
+            // Build the SQL query to call the function
+            string sql = "SELECT F_EMS_TRANSACTION_TAXITEM_COST(:TRANSACTIONID, :TRANSACTIONTYPECODE, :SEQUENCENUM, :TAXABLEGAIN, :INCLUDEADDITIONALTAX, :SKIPTAXABLEGAIN) FROM DUAL";
+
+            // Call the function using Database.SqlQuery
+            var result = context.Database.SqlQuery<decimal?>(
+                sql,
+                new Oracle.ManagedDataAccess.Client.OracleParameter("TRANSACTIONID", TRANSACTIONID),
+                new Oracle.ManagedDataAccess.Client.OracleParameter("TRANSACTIONTYPECODE", TRANSACTIONTYPECODE),
+                new Oracle.ManagedDataAccess.Client.OracleParameter("SEQUENCENUM", SEQUENCENUM),
+                new Oracle.ManagedDataAccess.Client.OracleParameter("TAXABLEGAIN", inTaxableGain),
+                new Oracle.ManagedDataAccess.Client.OracleParameter("INCLUDEADDITIONALTAX", "Y"),
+                new Oracle.ManagedDataAccess.Client.OracleParameter("SKIPTAXABLEGAIN", inTaxableGain <= 0 ? "N" : "Y")
+            ).FirstOrDefault();
+
+            return result;
         }
     }
 }
