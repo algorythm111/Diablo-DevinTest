@@ -5128,7 +5128,7 @@ namespace EM.Entities.Repositories
                                 .OrderByDescending(ed => ed.ASOFDATE)
                                 .Select(ed => ed.FLAGTAXMOBILITYGROUP)
                                 .FirstOrDefault(),
-                            EquityHolderTaxGroupLookupId = e.TAXGROUPLOOKUPID == 0 ? null : e.TAXGROUPLOOKUPID 
+                            EquityHolderTaxGroupLookupId = e.TAXGROUPLOOKUPID == 0 ? null : e.TAXGROUPLOOKUPID
                         })
                         .Single();
 
@@ -5692,7 +5692,7 @@ namespace EM.Entities.Repositories
                                 .OrderByDescending(ed => ed.ASOFDATE)
                                 .Select(ed => ed.FLAGTAXMOBILITYGROUP)
                                 .FirstOrDefault(),
-                            EquityHolderTaxGroupLookupId = e.TAXGROUPLOOKUPID == 0  ? null : e.TAXGROUPLOOKUPID,
+                            EquityHolderTaxGroupLookupId = e.TAXGROUPLOOKUPID == 0 ? null : e.TAXGROUPLOOKUPID,
                             HasRulesMappedToSelectedPlan = context.BS__EMS_PLAN_COMPANY_RULE
                                 .Any(a => a.STOCKOPTIONPLANID == model.PlanId),
                             PlanOverride = context.BS__EMS_STOCK_OPTION_PLANS
@@ -5717,8 +5717,8 @@ namespace EM.Entities.Repositories
                     // Mobility settings defaulted to associated equityholder's settings
                     entity.MOBILITYENABLED = query.EquityHolderMobilityTaxEnabled;
                     entity.MOBILITYSETTING = 1;
-                    entity.TAXGROUPLOOKUPID = query.EquityHolderTaxGroupLookupId;                  
-                    
+                    entity.TAXGROUPLOOKUPID = query.EquityHolderTaxGroupLookupId;
+
                     context.EMS_RS_AWARDS.Add(entity);
                     hasRulesMappedToSelectedPlan = query.HasRulesMappedToSelectedPlan;
                 }
@@ -7056,7 +7056,7 @@ namespace EM.Entities.Repositories
             {
                 context.EMS_GRANT_MOBILITY_TAXATION.Remove(entity);
             }
- 
+
 
             // 3. Create new entities for models without IDs
             var newModels = modelsToPersist
@@ -7094,7 +7094,7 @@ namespace EM.Entities.Repositories
             var entitiesToDelete = award.EMS_GRANT_MOBILITY_TAXATION
                 .Where(entity => !modelsToPersist.Any(model =>
                     model.RsAwardId == entity.RSAWARDID &&
-                    model.Id == entity.ID && 
+                    model.Id == entity.ID &&
                     model.SegmentNumber == entity.SEGMENTNUMBER))
                 .ToList();
 
@@ -7131,7 +7131,7 @@ namespace EM.Entities.Repositories
                 ToDate = e.TODATE,
                 SegmentNumber = e.SEGMENTNUMBER,
                 VestDate = e.VESTDATES,
-                Numerator= e.NUMERATOR,
+                Numerator = e.NUMERATOR,
                 Denominator = e.DENOMINATOR,
                 MobilitySettingType = e.MOBILITYSETTINGTYPE
 
@@ -8953,7 +8953,7 @@ namespace EM.Entities.Repositories
                     CancellationTranNumber = y.CANCELLATIONTRANNUMBER,
                     ParentAwardId = y.PARENTAWARDID
                 }).FirstOrDefault(),
-                VestedUnreleased = OracleFunctions.F_EMS_RS_SHARES_VESTED(x.RSAWARDID, asOfDate) - 
+                VestedUnreleased = OracleFunctions.F_EMS_RS_SHARES_VESTED(x.RSAWARDID, asOfDate) -
                     OracleFunctions.F_EMS_RS_DIV_EQ_TOTAL_VESTED(x.RSAWARDID, asOfDate)
             });
             return entities;
@@ -10252,7 +10252,9 @@ namespace EM.Entities.Repositories
                         context.BS__EMS_VESTING_SCHED_SEGMENTS.Add(entity);
                     });
 
-                    var vestingStopDate = vestingSchedule.VestingSegments.Max(a => a.VestDate.Date);
+                    DateTime? vestingStopDate = null;
+                    if (vestingSchedule.VestingSegments.Any())
+                        vestingStopDate = vestingSchedule.VestingSegments.Max(a => a.VestDate.Date);
 
                     switch (vestingSchedule.GrantType)
                     {
@@ -10295,7 +10297,7 @@ namespace EM.Entities.Repositories
                             throw new ArgumentOutOfRangeException();
                     }
 
-                    var diffInYears = vestingStopDate.GetYearDiff(vestingSchedule.VestingStart);
+                    var diffInYears = vestingStopDate?.GetYearDiff(vestingSchedule.VestingStart) ?? 0;
                     var schedule =
                         context.BS__EMS_VESTING_SCHEDULES.FirstOrDefault(
                             a => a.VESTINGSCHEDULEID == vestingSchedule.Id && a.ASOFDATE == vestingSchedule.VestingStart);
