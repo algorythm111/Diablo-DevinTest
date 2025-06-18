@@ -170,7 +170,7 @@
                                 </div>
                             </div>
 
-                            <div class="row" ng-if="ctrl.enableRetirementEligibilityRule && taxConfig.sharesDistribution" ng-class="{ 'row-bottom-padding': taxConfig.participantTaxPaymentElectionPermitted }">
+                            <div class="row" ng-if="ctrl.enableRetirementEligibilityRule && taxConfig.sharesDistribution && taxConfig.taxEvent && (taxConfig.taxEvent === 'RSU/ DSU -  Retirement Eligibility Date' || taxConfig.taxEvent === 'RSA - Retirement Eligibility Date')" ng-class="{ 'row-bottom-padding': taxConfig.participantTaxPaymentElectionPermitted }">
                                 <div class="col-sm-offset-4 col-sm-2">
                                     <label class="control-label col-form-label" for="shareDistribution">WHTC Shares Distribution</label>
                                     <select class="form-control input-sm"
