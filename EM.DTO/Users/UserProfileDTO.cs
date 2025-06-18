@@ -67,6 +67,10 @@ namespace EM.DTO.Users
         public bool EnabledTaxRateDriver { get; set; }
         public bool EnableRetirementEligibilityRule { get; set; }
         public bool EnableEnhancedTermination { get; set; }
+        /// <summary>
+        /// Whether or not the enhanced ISO $100K split feature is enabled.
+        /// </summary>
+        public bool EnableEnhancedIsoAdjustment { get; set; }
         [JsonProperty(ItemConverterType = typeof(StringEnumConverter))]
         public List<UserProfileFeatures> EnabledFeatures { get; set; }
         public List<string> MaskingRestrictions { get; set; }

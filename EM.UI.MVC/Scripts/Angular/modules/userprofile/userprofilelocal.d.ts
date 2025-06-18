@@ -94,6 +94,7 @@ interface UserProfileDTO {
     accessRestrictionConfigurations: any;
     enableEnhancedTermination: boolean;
     enableCustomExpensingDate: boolean;
+    enableEnhancedIsoAdjustment: boolean;
 }
 
 /** EM.DTO.Companies.BasicCompanyDTO */
