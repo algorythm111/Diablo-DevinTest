@@ -24,6 +24,7 @@ namespace EM.Entities.Awards
         public decimal? FAIRVALUEPERSHARE { get; set; }
 
         public decimal? EVF { get; set; }
+        public decimal? ESTFORFEITURERATE { get; set; }
 
         public virtual BS__EMS_COMPANY BS__EMS_COMPANY { get; set; }
     }

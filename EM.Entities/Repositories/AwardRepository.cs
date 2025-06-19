@@ -12504,6 +12504,7 @@ namespace EM.Entities.Repositories
                 item.FairValuePerShare = entity.FAIRVALUEPERSHARE;
                 item.SharesToExpense = entity.SHARESTOEXPENSE;
                 item.Evf = entity.EVF;
+                item.EstForfeitureRate = entity.ESTFORFEITURERATE;
 
                 customExpensingDates.Add(item);
             }
@@ -12541,6 +12542,7 @@ namespace EM.Entities.Repositories
             entity.FAIRVALUEPERSHARE = customExpensingDates.FairValuePerShare;
             entity.SHARESTOEXPENSE = customExpensingDates.SharesToExpense;
             entity.EVF = customExpensingDates.Evf;
+            entity.ESTFORFEITURERATE = customExpensingDates.EstForfeitureRate;
 
             context.EMS_CUSTOM_EXPENSING_DATES.Add(entity);
             context.SaveChanges();
