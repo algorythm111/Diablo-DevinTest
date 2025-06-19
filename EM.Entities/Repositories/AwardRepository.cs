@@ -39,7 +39,6 @@ using EM.Entities.Securities;
 using EM.Utilities.Extensions;
 using LinqKit;
 using Oracle.ManagedDataAccess.Client;
-using Syncfusion.DocIO.DLS;
 
 namespace EM.Entities.Repositories
 {
@@ -728,6 +727,7 @@ namespace EM.Entities.Repositories
 
                 var awardEnumTranslator = new AwardEnumTranslator();
 
+                var isEnhancedAccountingFeatureEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.EnhancedAccounting, companyId).Enabled;
                 //vesting segment
                 cancellation.VestingSegments.Where(a => a.CancelShares > 0).OrderBy(a => a.VestDate).ToList().ForEach(c =>
                 {
@@ -739,7 +739,7 @@ namespace EM.Entities.Repositories
                     cancelEntity.SHARESTRANSACTED = c.CancelShares;
                     cancelEntity.TRANSACTIONCODE = cancellation.CancellationDate >= c.VestDate ? "EXP" : awardEnumTranslator.TranslateCancellationReason(c.CancellationReason ?? CancellationReason.Termination, c.ExpenseTreatment);
                     cancelEntity.TRANSACTIONCODE = c.CancellationReason == CancellationReason.Transfer ? awardEnumTranslator.TranslateCancellationReason(CancellationReason.Transfer) : cancelEntity.TRANSACTIONCODE;                   // Prioritizing Transfers over other forms of cancellation
-                    cancelEntity.EXPENSETREATMENTCODE = awardEnumTranslator.TranslateCancellationReasonCode(c.CancellationReason, c.ExpenseTreatment);
+                    cancelEntity.EXPENSETREATMENTCODE = isEnhancedAccountingFeatureEnabled ? awardEnumTranslator.TranslateCancellationReasonCode(c.CancellationReason, c.ExpenseTreatment) : null;
                     cancelEntity.ENTRYDATE = cancellation.EffectiveDate.Date;
                     cancelEntity.CLIENTSEQUENCENO = null;
                     cancelEntity.LASTMODDATETIME = DateTime.Now;
