@@ -355,6 +355,7 @@ namespace EM.Entities.Repositories
                                       x.TAXITEMPAIDAMOUNT,
                                       ApplyTo = context.EMS_TAX_ITEMS.Where(a => a.COMPANYID == companyId && a.ITEMNAME == x.TAXITEMNAME).Max(a => a.APPLYTO),
                                       x.ADDITIONALTAX,
+                                      Cost = OracleFunctions.F_EMS_TRANSACTION_TAXITEM_COST(x.TRANSACTIONID, x.TRANSACTIONTYPECODE, x.SEQUENCENUM, taxableGain)
                                   });
 
             var trans = new TransactionEnumTranslator();
@@ -369,7 +370,9 @@ namespace EM.Entities.Repositories
                 tax.AnnualSalaryLimit = entity.ANNUALSALARYLIMIT;
                 tax.IsRate = entity.RATEORAMOUNTCODE == "R";
                 tax.Rate = entity.RATEORAMOUNT;
-                tax.Cost = GetTaxItemCost(transactionId, entity.TRANSACTIONTYPECODE, entity.SEQUENCENUM, taxableGain) ?? 0;
+
+                var NonRETaxCost = GetNonRETaxItemCost(transactionId,entity.TRANSACTIONTYPECODE, entity.SEQUENCENUM);
+                tax.Cost = NonRETaxCost != 0 ? NonRETaxCost : (entity.Cost ?? 0);
                 tax.AdditionalTax = entity.ADDITIONALTAX ?? 0;
                 tax.TaxItemDueAmount = entity.TAXITEMDUEAMOUNT ?? 0;
                 tax.TaxItemResidualAmount = entity.TAXITEMRESIDUALAMOUNT ?? 0;
@@ -707,10 +710,10 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private decimal? GetTaxItemCost(decimal TRANSACTIONID, string TRANSACTIONTYPECODE, decimal SEQUENCENUM, decimal taxableGain)
+        private decimal GetNonRETaxItemCost(decimal TRANSACTIONID, string TRANSACTIONTYPECODE, decimal SEQUENCENUM)
         {
             var taxEvent = context.EMS_RS_TAXABLE_EVENTS.FirstOrDefault(x => x.RSTAXABLEEVENTID == TRANSACTIONID);
-            decimal inTaxableGain = taxEvent == null || taxEvent.RSTAXEVENTTYPECODE == TRANSACTIONTYPECODE ? taxableGain : (taxEvent.NONRETAXABLECOMP ?? 0);
+            decimal inTaxableGain = taxEvent == null || taxEvent.RSTAXEVENTTYPECODE == TRANSACTIONTYPECODE ? 0 : (taxEvent.NONRETAXABLECOMP ?? 0);
             // Build the SQL query to call the function
             string sql = "SELECT F_EMS_TRANSACTION_TAXITEM_COST(:TRANSACTIONID, :TRANSACTIONTYPECODE, :SEQUENCENUM, :TAXABLEGAIN, :INCLUDEADDITIONALTAX, :SKIPTAXABLEGAIN) FROM DUAL";
 
@@ -722,8 +725,8 @@ namespace EM.Entities.Repositories
                 new Oracle.ManagedDataAccess.Client.OracleParameter("SEQUENCENUM", SEQUENCENUM),
                 new Oracle.ManagedDataAccess.Client.OracleParameter("TAXABLEGAIN", inTaxableGain),
                 new Oracle.ManagedDataAccess.Client.OracleParameter("INCLUDEADDITIONALTAX", "Y"),
-                new Oracle.ManagedDataAccess.Client.OracleParameter("SKIPTAXABLEGAIN", inTaxableGain <= 0 ? "N" : "Y")
-            ).FirstOrDefault();
+                new Oracle.ManagedDataAccess.Client.OracleParameter("SKIPTAXABLEGAIN", "Y")
+            ).FirstOrDefault() ?? 0;
 
             return result;
         }
