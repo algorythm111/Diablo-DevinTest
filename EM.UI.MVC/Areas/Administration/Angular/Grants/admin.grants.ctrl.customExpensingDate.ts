@@ -172,8 +172,7 @@
                     enableColumnMenu: false,
                     enableCellEdit: false,
                     type: "number",
-                    minWidth: 150,
-                    cellFilter: "number"
+                    minWidth: 150
                 }
             ] as uiGrid.IColumnDef[];
         }
