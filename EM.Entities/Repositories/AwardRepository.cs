@@ -39,6 +39,7 @@ using EM.Entities.Securities;
 using EM.Utilities.Extensions;
 using LinqKit;
 using Oracle.ManagedDataAccess.Client;
+using Syncfusion.DocIO.DLS;
 
 namespace EM.Entities.Repositories
 {
@@ -738,6 +739,7 @@ namespace EM.Entities.Repositories
                     cancelEntity.SHARESTRANSACTED = c.CancelShares;
                     cancelEntity.TRANSACTIONCODE = cancellation.CancellationDate >= c.VestDate ? "EXP" : awardEnumTranslator.TranslateCancellationReason(c.CancellationReason ?? CancellationReason.Termination, c.ExpenseTreatment);
                     cancelEntity.TRANSACTIONCODE = c.CancellationReason == CancellationReason.Transfer ? awardEnumTranslator.TranslateCancellationReason(CancellationReason.Transfer) : cancelEntity.TRANSACTIONCODE;                   // Prioritizing Transfers over other forms of cancellation
+                    cancelEntity.EXPENSETREATMENTCODE = awardEnumTranslator.TranslateCancellationReasonCode(c.CancellationReason, c.ExpenseTreatment);
                     cancelEntity.ENTRYDATE = cancellation.EffectiveDate.Date;
                     cancelEntity.CLIENTSEQUENCENO = null;
                     cancelEntity.LASTMODDATETIME = DateTime.Now;
@@ -884,7 +886,8 @@ namespace EM.Entities.Repositories
                         x.CANCTRANSACTIONNUMBER,
                         x.VESTASOFDATE,
                         x.VESTDATE,
-                        x.TRANSACTIONCODE
+                        x.TRANSACTIONCODE,
+                        x.EXPENSETREATMENTCODE,
                     }).OrderBy(a => a.TRANSACTIONDATE).ThenBy(a => a.VESTDATE).ToList();
 
             var cancellations = new List<StockOptionCancellation>();
@@ -904,7 +907,7 @@ namespace EM.Entities.Repositories
                 cancel.VestDateAsOfDateForCancelledShares = entity.VESTASOFDATE;
                 cancel.VestDateForCancelledShares = entity.VESTDATE;
                 cancel.CancellationReason = trans.TranslateCancellationReason(entity.TRANSACTIONCODE, entity.CANCELLATIONCOMMENT);
-                cancel.ExpenseTreatment = trans.TranslateExpenseTreatment(entity.TRANSACTIONCODE);
+                cancel.ExpenseTreatment = trans.TranslateExpenseTreatment(entity.TRANSACTIONCODE, entity.EXPENSETREATMENTCODE);
                 cancellations.Add(cancel);
             });
             return cancellations;
