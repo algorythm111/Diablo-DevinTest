@@ -114,7 +114,7 @@
         private setupCustomExpensingDate() {
             this.customExpensingDateGrid.columnDefs = this.getCustomExpensingDateGridColumnDefs();
 
-            this.customExpensingDateGrid.data = this.grantService.grant.customExpensingDates;
+            this.customExpensingDateGrid.data = this.grantService.grant?.customExpensingDates || [];
         }
 
         // custom expensing date grid option
