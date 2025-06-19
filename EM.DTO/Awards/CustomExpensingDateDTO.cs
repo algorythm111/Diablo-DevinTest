@@ -12,5 +12,6 @@ namespace EM.DTO.Awards
         public decimal? SharesToExpense { get; set; }
         public decimal? FairValuePerShare { get; set; }
         public decimal? Evf { get; set; }
+        public decimal? EstForfeitureRate { get; set; }
     }
 }

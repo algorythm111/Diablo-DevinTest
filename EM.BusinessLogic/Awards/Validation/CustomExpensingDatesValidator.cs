@@ -11,6 +11,7 @@ namespace EM.BusinessLogic.Awards.Validation
         private const string InvalidAmortizationStartDate = "Amortization Start Date needs to be before the Amortization End Date.";
         private const string InvalidAmortizationEndDate = "Amortization End Date cannot be before the Amortization Start Date.";
         private const string InvalidAmortizationEndDateLastVestingdate = "Amortization End Date cannot be past the original last vesting date.";
+        private const string InvalidEstForfeitureRate = "Estimated Forfeiture Rate must be between 0 and 100.";
 
         public CustomExpensingDatesValidator(List<VestingScheduleSegment> vestingSegments, decimal? sharesVested, bool useCustomSharesExpenseEnabled)
         {
@@ -33,6 +34,10 @@ namespace EM.BusinessLogic.Awards.Validation
                 RuleFor(x => x.AmortizationEndDate)
                     .LessThanOrEqualTo(grantLastVestDate)
                     .WithMessage(InvalidAmortizationEndDateLastVestingdate);
+
+                RuleFor(x => x.EstForfeitureRate)
+                    .Must(rate => !rate.HasValue || (rate >= 0 && rate <= 100))
+                    .WithMessage(InvalidEstForfeitureRate);
             }
         }
 
