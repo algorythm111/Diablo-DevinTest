@@ -6,6 +6,7 @@ namespace EM.DTO.Awards
     {
         public int CedId { get; set; }
         public int AwarId { get; set; }
+        public int GrantId { get; set; }
         public int CompanyId { get; set; }
         public DateTime AmortizationStartDate { get; set; }
         public DateTime AmortizationEndDate { get; set; }        

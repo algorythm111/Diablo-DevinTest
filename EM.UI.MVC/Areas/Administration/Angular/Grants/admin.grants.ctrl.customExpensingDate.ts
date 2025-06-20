@@ -22,8 +22,17 @@
             private readonly validationService: ValidationService,
             private readonly uiGridConstants: uiGrid.IUiGridConstants,
             private readonly $localStorage: LocalStorageService,
-        ) {
+        ) {            
+            this.grantService.grant.customExpensingDates = this.grantService.grant.customExpensingDates || [];
             this.setupCustomExpensingDate();
+
+            // Observar mudanças em grantService.grant
+            this.$scope.$watch(() => this.grantService.grant, (newGrant) => {
+                if (newGrant) {
+                    this.grantService.grant.customExpensingDates = newGrant.customExpensingDates || [];
+                    this.setupCustomExpensingDate();
+                }
+            }, true);
         }
 
         public selectedCustomExpensingDateValues = [];
