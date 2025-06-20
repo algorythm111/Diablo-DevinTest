@@ -126,5 +126,7 @@ namespace EM.DTO
         HomeCellPhone,
         HomeAddressLine2,
         EmailAddress,
+        ExcludeFICATax,
+        AwardTypes,
     }
 }

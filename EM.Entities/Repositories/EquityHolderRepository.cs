@@ -3203,7 +3203,7 @@ namespace EM.Entities.Repositories
                 UpdateTerminationOverridesForOptionGrants(entity, equityHolder, userId);
                 UpdateTerminationOverridesForRsAwards(entity, equityHolder, userId);
                 context.SaveChanges();
-                
+
                 userParams = new[]
                 {
                     new OracleParameter("IN_TABLE_CODE", OracleDbType.Varchar2).Value = "D",
@@ -3299,7 +3299,7 @@ namespace EM.Entities.Repositories
 
             //check for min as of date as validation
 
-            
+
             using (var trans = context.Database.BeginTransaction())
             {
                 EMS_EQUITYHOLDER entity;
@@ -3385,6 +3385,25 @@ namespace EM.Entities.Repositories
                 entity.PROHIBITOPTIONLONGSHARES = equityHolder.ProhibitOptionLongShares ? "Y" : "N";
                 entity.PROHIBITRSLONGSHARES = equityHolder.ProhibitRsLongShares ? "Y" : "N";
                 entity.ACCACTIVATIONSETTING = equityHolder.AccActivationSetting;
+
+                entity.EXCLUDEFICATAX = equityHolder.EquityHolderInfo.ExcludeFICATax ? "Y" : "N";
+
+                var existingTaxAwards =
+                   context.EMS_EQUITYHOLDER_FICA_TAX_AWARDS.Where(x => x.EQUITYHOLDERID == entity.EQUITYHOLDERID);
+                context.EMS_EQUITYHOLDER_FICA_TAX_AWARDS.RemoveRange(existingTaxAwards);
+
+                foreach (var award in equityHolder.EquityHolderInfo.AwardTypes)
+                {
+                    var newTaxAwards = new EMS_EQUITYHOLDER_FICA_TAX_AWARDS();
+
+                    newTaxAwards.EQUITYHOLDERID = entity.EQUITYHOLDERID;
+                    newTaxAwards.AWARDTYPECODE = award;
+                    newTaxAwards.LASTMODDATETIME = DateTime.Now;
+                    newTaxAwards.LASTMODUSERID = userId;
+                   
+                    context.EMS_EQUITYHOLDER_FICA_TAX_AWARDS.Add(newTaxAwards);
+                }
+
 
                 if (createNew) entity.SYSENTRYDATE = DateTime.Now;
                 entity.TRANSFERAGENTACCOUNTNUMBER = equityHolder.TransferAgentAccountNumber;
@@ -3560,6 +3579,16 @@ namespace EM.Entities.Repositories
             }
 
             return result;
+        }
+
+
+        [Trace]
+        private List<string> GetAwardTypesByEquityHolderId(int? equityHolderId)
+        {
+            return context.EMS_EQUITYHOLDER_FICA_TAX_AWARDS
+                          .Where(award => award.EQUITYHOLDERID == equityHolderId)
+                          .Select(award => award.AWARDTYPECODE)
+                          .ToList();
         }
 
         private void CheckRetirementEligibilityWarnings(int companyId, SaveEquityHolderResult result, int equityHolderId)
@@ -3965,7 +3994,7 @@ namespace EM.Entities.Repositories
                     existingEntity.COMPENSATIONSOURCECOUNTRYCODE = priorEntity.COMPENSATIONSOURCECOUNTRYCODE;
                     existingEntity.HOMECOUNTRYLOOKUPID = priorEntity.HOMECOUNTRYLOOKUPID;
                     existingEntity.HOSTCOUNTRYLOOKUPID = priorEntity.HOSTCOUNTRYLOOKUPID;
-                
+
                     existingEntity.LASTMODUSERID = userId;
                     existingEntity.LASTMODDATETIME = DateTime.Now;
 
@@ -4128,7 +4157,7 @@ namespace EM.Entities.Repositories
                 {
                     decimal? settingValue = ReverseGeneralLookup(equityHolder.EquityHolderInfo.HostCountry, LookupCategory.Country, false, companyId).Select(x => (int)x.LOOKUPID).FirstOrDefault();
                     UpdateLookupColumnForEquityholder(settingValue, hasRollfwd, ref existingEntity, ref rollForward, "HOSTCOUNTRYLOOKUPID", userId);
-                } 
+                }
 
                 hasRollfwd = rollForward.ANNUALSALARY != -2 && rollForward.ANNUALSALARY != -1;
                 if (equityHolder.EquityHolderInfo.AnnualSalaryAsOf.Date == comparisonDate || hasRollfwd)
@@ -5447,13 +5476,13 @@ namespace EM.Entities.Repositories
             var baseEntities = context.EMS_EQUITYHOLDERS.AsExpandable().Where(predicate);
 
             var companyId = context.EMS_EQUITYHOLDERS.AsExpandable().Where(predicate).FirstOrDefault()?.COMPANYID;
-            var isTaxRateDriverEnabled = companyId==null?false:_featureRepo.IsFeatureEnabled(FeatureCode.EnableTaxRateDriver, (decimal)companyId).Enabled;
+            var awardTypes = GetAwardTypesByEquityHolderId(equityholderId);
+            var isTaxRateDriverEnabled = companyId == null ? false : _featureRepo.IsFeatureEnabled(FeatureCode.EnableTaxRateDriver, (decimal)companyId).Enabled;
 
             var terminationOverrideQuery = EquityHolderQueryFactory.GetTerminationOverrideQuery();
 
             //must use cross joins to figure out max AsOfDate, as Oracle11g does not support APPLY
             var entities = (from e in baseEntities // base table
-                                                   //from t in e.EMS_EQUITYHOLDER_TAX_ENTITY.Where(y => y.ASOFDATE == context.EMS_EQUITYHOLDER_TAX_ENTITIES.Where(x => x.ASOFDATE <= comparisonDate).Max(x => x.ASOFDATE)).DefaultIfEmpty()//tax entity
                             select new
                             {
                                 Id = e.EQUITYHOLDERID,
@@ -5481,15 +5510,17 @@ namespace EM.Entities.Repositories
                                 ValidBrokerageAccounts = OracleFunctions.F_PART_BROKERAGE_ACCT_COUNT(e.COMPANYID, e.EQUITYHOLDERID),
                                 AccActivationSetting = e.ACCACTIVATIONSETTING,
                                 TaxGroupName = (from lookup in context.BS__LOOKUP_VALUES
-                                                    where lookup.LOOKUPCATEGORYID == 38 &&
-                                                          lookup.LOOKUPID == (from ems in context.EMS_EQUITYHOLDERS
-                                                                              where ems.EQUITYHOLDERID == equityholderId
-                                                                              select ems.TAXGROUPLOOKUPID).FirstOrDefault()
-                                                    select lookup.VALUE).FirstOrDefault(),
+                                                where lookup.LOOKUPCATEGORYID == 38 &&
+                                                      lookup.LOOKUPID == (from ems in context.EMS_EQUITYHOLDERS
+                                                                          where ems.EQUITYHOLDERID == equityholderId
+                                                                          select ems.TAXGROUPLOOKUPID).FirstOrDefault()
+                                                select lookup.VALUE).FirstOrDefault(),
 
 
+                                ExcludeFICATax = e.EXCLUDEFICATAX,
 
-                               // e.TAXGROUPLOOKUPID,
+                                AwardTypes = awardTypes,
+                                // e.TAXGROUPLOOKUPID,
 
                                 //sub components of an equityholder
                                 HomeCountry = OracleFunctions.F_EMS_EQH_LAST_VAL_LOOKUP(e.EQUITYHOLDERID, comparisonDate, "HOMECOUNTRYLOOKUPID", "N"),
@@ -5563,16 +5594,16 @@ namespace EM.Entities.Repositories
                                                 .ThenByDescending(x => x.ASOFDATE <= comparisonDate)
                                                 .Select(x => x.TAXENTITYID)
                                                 .FirstOrDefault() : 0),
-                                                                     
+
                                 TaxEntityIDAsOf = isTaxRateDriverEnabled ? (context.EMS_EQUITYHOLDER_TAX_ENTITIES
                                                                             .Where(x => x.EQUITYHOLDERID == e.EQUITYHOLDERID && (x.ASOFDATE <= comparisonDate))
-                                                                            .Max(x => (DateTime?)x.ASOFDATE) ?? 
+                                                                            .Max(x => (DateTime?)x.ASOFDATE) ??
                                                                             context.EMS_EQUITYHOLDER_TAX_ENTITIES
                                                                             .Where(x => x.EQUITYHOLDERID == e.EQUITYHOLDERID)
                                                                             .OrderBy(x => Math.Abs(DbFunctions.DiffDays(x.ASOFDATE, comparisonDate).Value)) // Order by closest ASOFDATE
                                                                             .ThenByDescending(x => x.ASOFDATE <= comparisonDate)
                                                                             .Select(x => x.ASOFDATE)
-                                                                            .FirstOrDefault() )
+                                                                            .FirstOrDefault())
                                                                          : context.EMS_EQUITYHOLDER_TAX_ENTITIES
                                                                             .Where(x => x.EQUITYHOLDERID == e.EQUITYHOLDERID && (x.ASOFDATE <= comparisonDate))
                                                                             .Max(x => (DateTime?)x.ASOFDATE),
@@ -5703,6 +5734,9 @@ namespace EM.Entities.Repositories
                 eqh.EquityHolderInfo.SecurityHolderCategoryAsOf = comparisonDate;
                 eqh.EquityHolderInfo.TaxGroup = entity.TaxGroupName; // "Tax Group LV";
                 eqh.EquityHolderInfo.AnnualSalary = entity.Salary.ToDecimal();
+                eqh.EquityHolderInfo.ExcludeFICATax = entity.ExcludeFICATax == "Y" ? true : false;
+                eqh.EquityHolderInfo.AwardTypes = entity.AwardTypes; // "Tax Group LV";
+
                 var annualSalary = GetAnnualSalaryHistory(eqh.Id, eqh.CompanyId).LastOrDefault();
                 if (annualSalary != null)
                 {
@@ -5710,7 +5744,7 @@ namespace EM.Entities.Repositories
                 }
                 eqh.EquityHolderInfo.CompensationSource = entity.CompensationSource ?? "--None--";
                 eqh.EquityHolderInfo.Is10b51 = entity.Is10b51 == "Y";
-               
+
                 var lastIs10b51 = GetLatestAsOf10b51(eqh.Id, eqh.CompanyId, DateTime.Now);
                 if (lastIs10b51 != null)
                 {
