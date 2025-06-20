@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 
 namespace EM.DTO.Equityholders
 {
@@ -53,5 +54,12 @@ namespace EM.DTO.Equityholders
         public bool IsMobileTaxGroup { get; set; }
         [MaskAttribute(PropertyName = MaskableProperty.IsMobileTaxGroupAsOfDate)]
         public DateTime IsMobileTaxGroupAsOf { get; set; }
+
+        [MaskAttribute(PropertyName = MaskableProperty.ExcludeFICATax)]
+        public bool ExcludeFICATax { get; set; }
+        
+        [MaskAttribute(PropertyName = MaskableProperty.AwardTypes)]
+
+        public List<string> AwardTypes { get; set; }
     }
 }

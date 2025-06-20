@@ -62,7 +62,7 @@ namespace EM.BusinessLogic.Equityholders
         public bool ProhibitEsppLongShares { get; set; }
         public bool ProhibitOptionLongShares { get; set; }
         public bool ProhibitRsLongShares { get; set; }
-
+        public bool ExcludeFICATax { get; set; }
         #endregion
 
         public EquityHolderInfo EquityHolderInfo { get; set; }

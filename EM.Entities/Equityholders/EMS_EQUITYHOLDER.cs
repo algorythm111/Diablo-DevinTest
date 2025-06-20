@@ -128,6 +128,8 @@ namespace EM.Entities.Equityholders
         public string PROHIBITOPTIONLONGSHARES { get; set; }
         public string PROHIBITRSLONGSHARES { get; set; }
 
+        public string EXCLUDEFICATAX { get; set; }
+
         [ForeignKey(nameof(TaxGroup))]
         public decimal? TAXGROUPLOOKUPID { get; set; }
         public string PRECLEARANCEREQD { get; set; }

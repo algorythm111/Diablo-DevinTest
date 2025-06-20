@@ -26,6 +26,11 @@
         vm.isNewParticipant = isNaN(equityholderId) || !(equityholderId > 0);
         vm.datasourcepromise;
         vm.AutoCompleteResult;
+        
+        vm.participantService.grantTypes = ['ISO', 'NQSO', 'CSAR', 'SSAR', 'RSA', 'RSU', 'CRSU', 'PSUB', 'PSUM', 'PSUH', 'CPSU', 'CPSUB', 'CPSUM'];
+        vm.showVestedUnreleasedField = (): boolean => ['CPSU', 'CPSUB', 'CPSUM', 'CRSU', 'PSS', 'PSSB', 'PSSM', 'PSUB', 'PSUH', 'PSUM', 'RSA', 'RSP', 'RSU']
+            .includes(vm.participantService.grant.awardType);
+             
 
         if (!vm.participantService.isnewppt && $localStorage.userProfileLocal.hideEqhCode === 'Y' &&
             ($localStorage.userProfileLocal.roleId === roleEnum.ESPP_Plan_Admin || $localStorage.userProfileLocal.roleId === roleEnum.ESPP_ACCOUNTING_ADMIN)) {
@@ -67,7 +72,8 @@
             }
             return taxIdToReturn;
         };
-
+        
+        
         vm.isMulticurrencyEnabled = function () {
             return $localStorage.userProfileLocal.foreignExchangeRateEnabled
                 && $localStorage.userProfileLocal.companyCurrencySettings.allowMultiCurrency
