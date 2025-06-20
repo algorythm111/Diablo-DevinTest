@@ -331,7 +331,8 @@ namespace EM.BusinessLogic.Equityholders
         [Trace]
         private void SetEntityCode(IAccountingRepository accountingRepository, IEquityHolderRepository equityHolderRepository, int companyId, int userId)
         {
-            var taxRateDriverAttributeId = accountingRepository.GetTaxRateDriver(companyId)?.TaxRateDriver;
+            var driver = accountingRepository.GetTaxRateDriver(companyId);
+            var taxRateDriverAttributeId = driver?.TaxRateDriver;
             if (!taxRateDriverAttributeId.HasValue) return;
 
             var taxRateDriverValue = EquityHolderAttributes.Where(x => x.AttributeId == taxRateDriverAttributeId.Value).FirstOrDefault();
@@ -361,7 +362,7 @@ namespace EM.BusinessLogic.Equityholders
                     var taxEntityToAdd = new TaxEntity()
                     {
                         TaxEntityCode = attr.Value,
-                        TaxEntityDescription = attr.Value,
+                        TaxEntityDescription = driver?.TaxRateDriverName,
                         CorporateDefault = false,
                         companyId = companyId,
                         LastModUserId = userId

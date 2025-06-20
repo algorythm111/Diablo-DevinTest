@@ -839,6 +839,11 @@
                     this.planRules = finalRules;
                     this.planRulesCopy = JSON.parse(JSON.stringify(finalRules));
                     this.planRetirementEligibilitySetting = result.retirementEligibilitySetting;
+                    if (!this.planRetirementEligibilitySetting || !("tranchesProRate" in this.planRetirementEligibilitySetting)) {
+                        this.planRetirementEligibilitySetting = {
+                            tranchesProRate: "OnlyOutstanding" as TranchesProRate
+                        } as IPLanRetirementEligibilitySetting;
+                    }
                     this.planRetirementEligibilitySettingCopy = JSON.parse(JSON.stringify(result.retirementEligibilitySetting));
                     this.mapRESettingToProrationSetting();
                 });

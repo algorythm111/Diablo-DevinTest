@@ -370,7 +370,9 @@ namespace EM.Entities.Repositories
                 tax.AnnualSalaryLimit = entity.ANNUALSALARYLIMIT;
                 tax.IsRate = entity.RATEORAMOUNTCODE == "R";
                 tax.Rate = entity.RATEORAMOUNT;
-                tax.Cost = entity.Cost ?? 0;
+
+                var NonRETaxCost = GetNonRETaxItemCost(transactionId,entity.TRANSACTIONTYPECODE, entity.SEQUENCENUM);
+                tax.Cost = NonRETaxCost != 0 ? NonRETaxCost : (entity.Cost ?? 0);
                 tax.AdditionalTax = entity.ADDITIONALTAX ?? 0;
                 tax.TaxItemDueAmount = entity.TAXITEMDUEAMOUNT ?? 0;
                 tax.TaxItemResidualAmount = entity.TAXITEMRESIDUALAMOUNT ?? 0;
@@ -705,6 +707,28 @@ namespace EM.Entities.Repositories
         private string ShouldAppendToString(string toAppend, bool appendComma = true)
         {
             return string.IsNullOrEmpty(toAppend) ? string.Empty : toAppend.Trim() + (appendComma ? ", " : String.Empty);
+        }
+
+        [Trace]
+        private decimal GetNonRETaxItemCost(decimal TRANSACTIONID, string TRANSACTIONTYPECODE, decimal SEQUENCENUM)
+        {
+            var taxEvent = context.EMS_RS_TAXABLE_EVENTS.FirstOrDefault(x => x.RSTAXABLEEVENTID == TRANSACTIONID);
+            decimal inTaxableGain = taxEvent == null || taxEvent.RSTAXEVENTTYPECODE == TRANSACTIONTYPECODE ? 0 : (taxEvent.NONRETAXABLECOMP ?? 0);
+            // Build the SQL query to call the function
+            string sql = "SELECT F_EMS_TRANSACTION_TAXITEM_COST(:TRANSACTIONID, :TRANSACTIONTYPECODE, :SEQUENCENUM, :TAXABLEGAIN, :INCLUDEADDITIONALTAX, :SKIPTAXABLEGAIN) FROM DUAL";
+
+            // Call the function using Database.SqlQuery
+            var result = context.Database.SqlQuery<decimal?>(
+                sql,
+                new Oracle.ManagedDataAccess.Client.OracleParameter("TRANSACTIONID", TRANSACTIONID),
+                new Oracle.ManagedDataAccess.Client.OracleParameter("TRANSACTIONTYPECODE", TRANSACTIONTYPECODE),
+                new Oracle.ManagedDataAccess.Client.OracleParameter("SEQUENCENUM", SEQUENCENUM),
+                new Oracle.ManagedDataAccess.Client.OracleParameter("TAXABLEGAIN", inTaxableGain),
+                new Oracle.ManagedDataAccess.Client.OracleParameter("INCLUDEADDITIONALTAX", "Y"),
+                new Oracle.ManagedDataAccess.Client.OracleParameter("SKIPTAXABLEGAIN", "Y")
+            ).FirstOrDefault() ?? 0;
+
+            return result;
         }
     }
 }

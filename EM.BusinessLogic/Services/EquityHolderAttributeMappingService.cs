@@ -81,7 +81,8 @@ namespace EM.BusinessLogic.Services
 
             if(_accountingRepository == null || _equityHolderRepository == null) return;
 
-            var taxRateDriverAttributeId = _accountingRepository.GetTaxRateDriver(companyId)?.TaxRateDriver;
+            var driver = _accountingRepository.GetTaxRateDriver(companyId);
+            var taxRateDriverAttributeId = driver?.TaxRateDriver;
             if (!taxRateDriverAttributeId.HasValue) return;
 
             decimal equityHolderId = _equityHolderAttributeMappingRepo.GetEquityHolderIdFromMappingId(mappingId);
@@ -105,7 +106,7 @@ namespace EM.BusinessLogic.Services
                     var taxEntityToAdd = new TaxEntity()
                     {
                         TaxEntityCode = attr.Value,
-                        TaxEntityDescription = attr.Value,
+                        TaxEntityDescription = driver?.TaxRateDriverName,
                         CorporateDefault = false,
                         companyId = companyId,
                         LastModUserId = userId

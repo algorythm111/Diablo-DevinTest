@@ -29,6 +29,7 @@
             vm.enhancedAccountingEnabled = localStorage.userProfileLocal?.enhancedAccountingEnabled;
             vm.grantService = grantService;
             vm.constants = grantConstants;
+            vm.isPerformanceHybridEnabled = $localStorage.userProfileLocal.enabledHybridModel;
 
             vm.isExpenseTreatmentReadonly = () => {
                 return vm.grantService.isFieldReadonly(AccessRestrictionFieldComponents.GrantDetailsCancellationExpenseTreatment);
@@ -101,7 +102,13 @@
                         } else if (cancel && !apply) {
                             item.continueToVest = availableShares - item.cancelShares;
                         } else if (!cancel && apply) {
-                            item.cancelShares = Math.round((availableShares) * this.enteredCancellationPercentage / 100);
+                            if (vm.isPerformanceHybridEnabled) {
+                                if (vm.perfAwardTypes.indexOf(this.grantService.grant.awardType) >= 0) {
+                                    item.cancelShares = Math.round((availableShares) * this.enteredCancellationPercentage / 100);
+                                } else {
+                                    item.cancelShares = availableShares;
+                                }                                
+                            }
                             item.continueToVest = availableShares - item.cancelShares;
                             setCancellationReason(item);
                         }
@@ -496,13 +503,12 @@
                 let segment = this.cancellation.vestingSegments[index];
                 if (segment &&
                     [
-                        this.constants.cancellationReason.expiration, this.constants.cancellationReason.performance,
-                        this.constants.cancellationReason.termination
+                        this.constants.cancellationReason.expiration, this.constants.cancellationReason.performance
                     ].indexOf(segment.cancellationReason) >=
                     0) {
                     segment.expenseTreatment = null;
                 }
-                else if (vm.enhancedAccountingEnabled && segment && segment.cancellationReason === this.constants.cancellationReason.cancellation) {
+                else if (vm.enhancedAccountingEnabled && segment && (segment.cancellationReason === this.constants.cancellationReason.cancellation || segment.cancellationReason === this.constants.cancellationReason.termination)) {
                     segment.expenseTreatment = vm.grantEnumDetailLookup.cancellationExpenseTreatment[vm.grantService.grant.cancellationExpenseTreatment]?.description;
                 }
             };

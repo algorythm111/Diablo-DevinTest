@@ -87,6 +87,17 @@
 
         }
 
+        vm.assignPerformanceFactor = () => {
+            const selectedMetric = vm.metrices.find(metric => metric.metricNumber === vm.evf.metricId);
+            if (selectedMetric) {
+                vm.evf.minimumPerformanceFactor = selectedMetric.minimumPerformanceFactor;
+                vm.evf.maximumPerformanceFactor = selectedMetric.maximumPerformanceFactor;
+            } else {
+                vm.evf.minimumPerformanceFactor = null;
+                vm.evf.maximumPerformanceFactor = null;
+            }
+        }
+
         vm.getPerfCyclesForEdit = (rowEntity, colDef) => (rowEntity.awardType == 'PSSH' || rowEntity.awardType == 'PSUH' || rowEntity.awardType == 'CPSUH') ? vm.perfCycles : null;
         vm.getMetricesForEdit = (rowEntity, colDef) => accountingSvc.hybridMetrices.filter(m => m.performanceScheduleId == rowEntity.perfCycle);
 
@@ -202,6 +213,8 @@
                         '</div>'
                 },
                 { field: 'awardNumber', displayName: 'Award Number', enableColumnMenu: false, enableCellEdit: vm.safeForReadOnly },
+                { field: 'minimumPerformanceFactor', displayName: 'Minimum Performance Factor', visible: false, removeFromAvailable: true },
+                { field: 'maximumPerformanceFactor', displayName: 'Maximum Performance Factor', visible: false, removeFromAvailable: true },
                 { field: 'expectedVestFactor', displayName: 'Expense Performance Factor', enableColumnMenu: false, enableCellEdit: vm.safeForReadOnly, type: 'number' },
                 {
                     field: 'planName', displayName: 'Plan', enableColumnMenu: false, enableCellEdit: vm.safeForReadOnly,
@@ -483,6 +496,8 @@
             if (!vm.isHybridAwardSelected()) {
                 vm.evf.perfCycle = null;
                 vm.evf.metricId = null;
+                vm.evf.minimumPerformanceFactor = null;
+                vm.evf.maximumPerformanceFactor = null;
             }
 
             if (activeForm.$invalid) {
@@ -601,8 +616,8 @@
         }
 
         vm.setDirtyByPlan = function () {
-            $scope.forms.epfForm.grantDate.$setDirty();
-            $scope.forms.epfForm.awardType.$setDirty();
+            $scope.forms.evfForm.grantDate.$setDirty();
+            $scope.forms.evfForm.awardType.$setDirty();
         }
 
         vm.exportSelected = function() {
