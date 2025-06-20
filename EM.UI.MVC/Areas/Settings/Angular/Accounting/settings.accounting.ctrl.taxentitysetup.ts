@@ -19,10 +19,11 @@
         vm.taxRateDriver;
         vm.newTaxRateDriver;
         vm.availableDriver = [];
+        vm.defaultTaxEntity = {};
         vm.gridOptions = {
             columnDefs: [
-                { field: 'taxEntityCode', displayName: 'Tax Entity Code', enableColumnMenu: false, enableCellEdit: !vm.isTabReadOnly() },
-                { field: 'taxEntityDescription', displayName: 'Tax Entity Description', enableColumnMenu: false, enableCellEdit: !vm.isTabReadOnly() },
+                { field: 'taxEntityCode', displayName: 'Tax Entity Code', enableColumnMenu: false, enableCellEdit: (!vm.isTabReadOnly() && !vm.enabledTaxRateDriver) },
+                { field: 'taxEntityDescription', displayName: 'Tax Entity Description', enableColumnMenu: false, enableCellEdit: (!vm.isTabReadOnly() && !vm.enabledTaxRateDriver) },
                 ...(!vm.enabledTaxRateDriver ? [{
                     field: 'corporateDefault', displayName: 'Corporate Default', enableColumnMenu: false, enableCellEdit: !vm.isTabReadOnly(),
                     cellClass: 'grid-align-center', headerCellClass: 'grid-align-center',
@@ -214,6 +215,10 @@
         vm.reloadData = function() {
             var dataPromise = accountingSvc.getTaxEntities();
             dataPromise.then(function (data) {
+                if (vm.enabledTaxRateDriver) {
+                    vm.defaultTaxEntity = data.find(d => d.corporateDefault);
+                    data = data.filter(d => !d.corporateDefault);
+                }
                 vm.gridOptions.data = data;
             });
 
@@ -226,6 +231,11 @@
             accountingSvc.getTaxEntities(),
             accountingSvc.getTaxRateDriver()
         ]).then(function (results) {
+            if (vm.enabledTaxRateDriver) {
+                vm.defaultTaxEntity = results[0].find(d => d.corporateDefault);
+                console.log("Default Tax Entity: ", vm.defaultTaxEntity);
+                results[0] = results[0].filter(d => !d.corporateDefault);
+            }
             vm.gridOptions.data = results[0];
             vm.taxRateDriver = results[1].data.taxRateDriver;
             vm.newTaxRateDriver = vm.taxRateDriver;
