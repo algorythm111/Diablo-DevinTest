@@ -176,23 +176,22 @@ namespace EM.Entities.Repositories
         [Trace]
         public TaxRateDriverDTO GetTaxRateDriver(int companyId)
         {
-            var TaxRateDriver = context.EMS_EQUITYHOLDER_ATTRIBUTE_MAPPING
+            var taxRateDriver = context.EMS_EQUITYHOLDER_ATTRIBUTE_MAPPING
                     .Where(x => x.COMPANYID == companyId && x.ENTITYID == 1)
-                    .FirstOrDefault()?
-                    .ATTRIBUTEID;
-            var AvailableTaxRateDriver = context.EMS_EQUITYHOLDER_ATTRIBUTE
+                    .FirstOrDefault()?.ATTRIBUTEID;
+            string taxRateDriverName = 
+                taxRateDriver == null ? "Name" : 
+                context.EMS_EQUITYHOLDER_ATTRIBUTE.Where(x => x.ID == taxRateDriver && x.COMPANYID == companyId).FirstOrDefault().ATTRIBUTENAME;
+
+            var availableTaxRateDriver = context.EMS_EQUITYHOLDER_ATTRIBUTE
                     .Where(x => x.COMPANYID == companyId && x.ISTRACKED.ToUpper().Equals("Y") && x.DISABLE.ToUpper().Equals("N"))
                     .ToDictionary(x => x.ID, x => x.ATTRIBUTENAME);
 
             return new TaxRateDriverDTO()
             {
-                TaxRateDriver = context.EMS_EQUITYHOLDER_ATTRIBUTE_MAPPING
-                    .Where(x => x.COMPANYID == companyId && x.ENTITYID == 1)
-                    .FirstOrDefault()?
-                    .ATTRIBUTEID,
-                AvailableTaxRateDriver = context.EMS_EQUITYHOLDER_ATTRIBUTE
-                    .Where(x => x.COMPANYID == companyId && x.ISTRACKED.ToUpper().Equals("Y") && x.DISABLE.ToUpper().Equals("N"))
-                    .ToDictionary(x => x.ID, x => x.ATTRIBUTENAME)
+                TaxRateDriver = taxRateDriver,
+                TaxRateDriverName = taxRateDriverName,
+                AvailableTaxRateDriver = availableTaxRateDriver
             };
         }
 
@@ -203,16 +202,16 @@ namespace EM.Entities.Repositories
 
             try
             {
-                var attributeExists = context.EMS_EQUITYHOLDER_ATTRIBUTE
-                    .Any(x => x.ID == attributeId && x.COMPANYID == companyId && x.ISTRACKED.ToUpper().Equals("Y") && x.DISABLE.ToUpper().Equals("N"));
+                var attribute = context.EMS_EQUITYHOLDER_ATTRIBUTE
+                    .FirstOrDefault(x => x.ID == attributeId && x.COMPANYID == companyId && x.ISTRACKED.ToUpper().Equals("Y") && x.DISABLE.ToUpper().Equals("N"));
 
                 var existingDriver = context.EMS_EQUITYHOLDER_ATTRIBUTE_MAPPING
                     .Where(x => x.COMPANYID == companyId)
                     .FirstOrDefault();
 
-                var existingTaxEntityCode = QueryTaxEntity(companyId, null);
+                var existingTaxEntityCodes = QueryTaxEntity(companyId, null);
 
-                if (!attributeExists)
+                if (attribute == null)
                 {
                     saveResult.Errors.Add("Selected Attribute is Invalid.");
                     return saveResult;
@@ -240,18 +239,25 @@ namespace EM.Entities.Repositories
 
                     foreach (var value in attributeValues)
                     {
-                        if (!existingTaxEntityCode.Any(x => x.TaxEntityCode == value))
+                        var existingTaxEntityCode = existingTaxEntityCodes.FirstOrDefault(x => x.TaxEntityCode == value);
+                        if (existingTaxEntityCode == null)
                         {
                             var taxEntityToAdd = new TaxEntity()
                             {
                                 TaxEntityCode = value,
-                                TaxEntityDescription = value,
+                                TaxEntityDescription = attribute.ATTRIBUTENAME,
                                 CorporateDefault = false,
                                 companyId = companyId,
                                 LastModUserId = userId
                             };
 
                             SaveTaxEntity(taxEntityToAdd, companyId, true);
+                        }
+                        else
+                        {
+                            existingTaxEntityCode.TaxEntityDescription = attribute.ATTRIBUTENAME;
+
+                            SaveTaxEntity(existingTaxEntityCode, companyId, false);
                         }
                     }
                 }
