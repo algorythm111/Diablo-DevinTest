@@ -113,7 +113,8 @@
                                                         <select id="futureProjection" ng-model="ctrl.newPeriodEndClose.futureProjection" class="form-control input-sm"
                                                                 element-modifier="inputValModifier"
                                                                 ng-required="true"
-                                                                name="futureProjection">
+                                                                name="futureProjection"
+                                                                ng-disabled="ctrl.newPeriodEndClose.lifeToDate == 'true'">
                                                             <option value="true">YES</option>
                                                             <option value="false">NO</option>
                                                         </select>
@@ -122,14 +123,13 @@
 
                                                 <!-- Input Field will only show when YES is selected -->
                                                 <div class="col-lg-2" ng-show="true">
-                                                    <div class="form form-group">
+                                                    <div class="form form-group" ng-show="ctrl.newPeriodEndClose.futureProjection == 'true'">
                                                         <label class="control-label" for="futureProjectionValue">MAXIMUM NO. OF FUTURE PROJECTIONS</label>
                                                         <input type="number" id="futureProjectionValue"
                                                                class="form-control input-sm"
                                                                ng-model="ctrl.newPeriodEndClose.numberOfFutureProjections"
                                                                ng-required="ctrl.newPeriodEndClose.futureProjection == 'true'"
-                                                               placeholder="Enter Future Projection Value"
-                                                               ng-disabled="ctrl.newPeriodEndClose.futureProjection == 'false'"
+                                                               placeholder="Enter Future Projection Value"                                                               
                                                                min="1"
                                                                ng-max="ctrl.getMaxNumberOfFutureProjections()">
                                                     </div>
