@@ -13,6 +13,8 @@ namespace EM.Entities.Awards
 
         public decimal? AWARDID { get; set; }
 
+        public decimal? GRANTID { get; set; }
+
         public decimal? COMPANYID { get; set; }
 
         public DateTime? AMORTIZATIONSTARTDATE { get; set; }

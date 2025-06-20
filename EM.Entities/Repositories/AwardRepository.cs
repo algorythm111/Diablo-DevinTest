@@ -5478,6 +5478,22 @@ namespace EM.Entities.Repositories
 
                         #endregion override updates
 
+                        #region Ems Custom Expensing Dates
+                        //get custom expensing dates for delete
+                        var existingEmsCustomExpensingDatesIds = GetCustomExpensingDatesIdsForDeleteOption(model.Id,
+                            model.CustomExpensingDates.Where(a => a.CedId > 0).Select(a => (decimal)a.CedId).ToList());
+                        //deleting - custom expensing dates
+                        foreach (var id in existingEmsCustomExpensingDatesIds)
+                        {
+                            DeleteCustomExpensingDates(id, companyId);
+                        }
+                        //add - custom expensing dates
+                        foreach (var ced in model.CustomExpensingDates.Where(c => c.CedId == 0))
+                        {
+                            CreateCustomExpensingDatesOption(companyId, model.Id, ced);
+                        }
+                        #endregion Ems Custom Expensing Dates
+
 
                     }
                     catch (Exception ex)
@@ -6311,7 +6327,7 @@ namespace EM.Entities.Repositories
 
                         #region Ems Custom Expensing Dates
                         //get custom expensing dates for delete
-                        var existingEmsCustomExpensingDatesIds = GetCustomExpensingDatesIdsForDelete(model.Id,
+                        var existingEmsCustomExpensingDatesIds = GetCustomExpensingDatesIdsForDeleteAward(model.Id,
                             model.CustomExpensingDates.Where(a => a.CedId > 0).Select(a => (decimal)a.CedId).ToList());
                         //deleting - custom expensing dates
                         foreach (var id in existingEmsCustomExpensingDatesIds)
@@ -6321,7 +6337,7 @@ namespace EM.Entities.Repositories
                         //add - custom expensing dates
                         foreach (var ced in model.CustomExpensingDates.Where(c => c.CedId == 0))
                         {
-                            CreateCustomExpensingDates(companyId, model.Id, ced);
+                            CreateCustomExpensingDatesAward(companyId, model.Id, ced);
                         }
                         #endregion Ems Custom Expensing Dates
                     }
@@ -6992,6 +7008,8 @@ namespace EM.Entities.Repositories
                     award.TerminationOverrides = GetTerminationOverridesForOptionGrant(companyId, awardId.Value);
 
                     award.PlanProvisionOverride.TerminationOverrides = GetStockOptionTermConfigs(awardId.Value, award.PlanId, companyId, entity.AwardType);
+
+                    award.CustomExpensingDates = GetCustomExpensingDatesOption(companyId, awardId.ToInt());
 
                     var stockOption = award as IPerformanceStockOption;
                     if (stockOption != null)
@@ -8275,7 +8293,7 @@ namespace EM.Entities.Repositories
                     award.PlanProvisionOverride.TerminationOverrides = GetAwardTerminationSettings(awardId.ToInt(), entity.PlanId.ToInt(), award.AwardType, companyId);
                     award.Cancellations = GetRestrictedAwardCancellationDetails(companyId, awardId.Value);
                     award.Repurchases = GetRestrictedAwardRepurchases(companyId, awardId.Value);
-                    award.CustomExpensingDates = GetCustomExpensingDates(companyId, awardId.ToInt());
+                    award.CustomExpensingDates = GetCustomExpensingDatesAward(companyId, awardId.ToInt());
                     //adding DEU cancelled to the total shares cancelled if the cancellation date <= asofdate.
                     for (int ii = 0; ii < award.Cancellations.Count; ii++)
                     {
@@ -12487,7 +12505,7 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private List<CustomExpensingDates> GetCustomExpensingDates(int companyId, int awardId)
+        private List<CustomExpensingDates> GetCustomExpensingDatesAward(int companyId, int awardId)
         {
             var customExpensingDates = new List<CustomExpensingDates>();
             var entities = context.EMS_CUSTOM_EXPENSING_DATES.Where(x => x.AWARDID == awardId && x.COMPANYID == companyId)
@@ -12512,10 +12530,44 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private List<int> GetCustomExpensingDatesIdsForDelete(int awardId, List<decimal> customExpensingDatesIds)
+        private List<CustomExpensingDates> GetCustomExpensingDatesOption(int companyId, int grantId)
+        {
+            var customExpensingDates = new List<CustomExpensingDates>();
+            var entities = context.EMS_CUSTOM_EXPENSING_DATES.Where(x => x.GRANTID == grantId && x.COMPANYID == companyId)
+                                                             .OrderBy(x => x.AMORTIZATIONSTARTDATE)
+                                                             .ToList();
+            foreach (var entity in entities)
+            {
+                var item = new CustomExpensingDates();
+                item.CedId = entity.CEDID.ToInt();
+                item.GrantId = entity.GRANTID.ToInt();
+                item.CompanyId = entity.COMPANYID.ToInt();
+                item.AmortizationStartDate = entity.AMORTIZATIONSTARTDATE;
+                item.AmortizationEndDate = entity.AMORTIZATIONENDDATE;
+                item.FairValuePerShare = entity.FAIRVALUEPERSHARE;
+                item.SharesToExpense = entity.SHARESTOEXPENSE;
+                item.Evf = entity.EVF;
+                item.EstForfeitureRate = entity.ESTFORFEITURERATE;
+
+                customExpensingDates.Add(item);
+            }
+            return customExpensingDates;
+        }
+
+        [Trace]
+        private List<int> GetCustomExpensingDatesIdsForDeleteAward(int awardId, List<decimal> customExpensingDatesIds)
         {
             var customExpensingDatesIdsForDelete = context.EMS_CUSTOM_EXPENSING_DATES
                 .Where(x => x.AWARDID == awardId && !customExpensingDatesIds.Contains(x.CEDID)).Select(x => (int)x.CEDID)
+                .ToList();
+            return customExpensingDatesIdsForDelete;
+        }
+
+        [Trace]
+        private List<int> GetCustomExpensingDatesIdsForDeleteOption(int grantId, List<decimal> customExpensingDatesIds)
+        {
+            var customExpensingDatesIdsForDelete = context.EMS_CUSTOM_EXPENSING_DATES
+                .Where(x => x.GRANTID == grantId && !customExpensingDatesIds.Contains(x.CEDID)).Select(x => (int)x.CEDID)
                 .ToList();
             return customExpensingDatesIdsForDelete;
         }
@@ -12531,11 +12583,29 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private void CreateCustomExpensingDates(int companyId, int awardId, CustomExpensingDates customExpensingDates)
+        private void CreateCustomExpensingDatesAward(int companyId, int awardId, CustomExpensingDates customExpensingDates)
         {
             var entity = new EMS_CUSTOM_EXPENSING_DATES();
 
             entity.AWARDID = awardId;
+            entity.COMPANYID = companyId;
+            entity.AMORTIZATIONSTARTDATE = customExpensingDates.AmortizationStartDate;
+            entity.AMORTIZATIONENDDATE = customExpensingDates.AmortizationEndDate;
+            entity.FAIRVALUEPERSHARE = customExpensingDates.FairValuePerShare;
+            entity.SHARESTOEXPENSE = customExpensingDates.SharesToExpense;
+            entity.EVF = customExpensingDates.Evf;
+            entity.ESTFORFEITURERATE = customExpensingDates.EstForfeitureRate;
+
+            context.EMS_CUSTOM_EXPENSING_DATES.Add(entity);
+            context.SaveChanges();
+        }
+
+        [Trace]
+        private void CreateCustomExpensingDatesOption(int companyId, int grantId, CustomExpensingDates customExpensingDates)
+        {
+            var entity = new EMS_CUSTOM_EXPENSING_DATES();
+
+            entity.GRANTID = grantId;
             entity.COMPANYID = companyId;
             entity.AMORTIZATIONSTARTDATE = customExpensingDates.AmortizationStartDate;
             entity.AMORTIZATIONENDDATE = customExpensingDates.AmortizationEndDate;

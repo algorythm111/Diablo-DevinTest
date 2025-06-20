@@ -7,6 +7,7 @@ namespace EM.BusinessLogic.Awards
     {
         public int CedId { get; set; }
         public int AwardId { get; set; }
+        public int GrantId { get; set; }
         public int CompanyId { get; set; }
         public DateTime? AmortizationStartDate { get; set; }
         public DateTime? AmortizationEndDate { get; set; }
