@@ -3739,7 +3739,7 @@ namespace EM.Entities.Repositories
                     }
                     else
                     {
-                        evt.TaxItems = _taxRepo.GetTaxItemsForTransaction(companyId, evt.Id, 0).Where(k => retirementEligibilityTypes.Contains(k.TransactionType)).ToList();
+                        evt.TaxItems = _taxRepo.GetTaxItemsForTransaction(companyId, evt.Id, evt.OrdinaryIncome).Where(k => retirementEligibilityTypes.Contains(k.TransactionType)).ToList();
                     }
                 }
 
