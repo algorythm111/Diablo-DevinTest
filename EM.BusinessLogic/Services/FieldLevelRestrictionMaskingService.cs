@@ -1,18 +1,17 @@
-﻿using EM.BusinessLogic.DomainServices;
-using EM.BusinessLogic.FieldLevelRestriction;
+﻿using Datadog.Trace.Annotations;
+using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.FieldLevelRestriction.Validation;
+using EM.BusinessLogic.Interfaces.Logi;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Services;
 using EM.BusinessLogic.Interfaces.Validation;
-using EM.BusinessLogic.EquityHolderAttribute;
 using EM.DTO.FieldLevelRestriction;
+using EM.DTO.Logi;
+using EM.Utilities.Extensions;
 using FluentValidation;
-using Datadog.Trace.Annotations;
-using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.Services
@@ -24,13 +23,21 @@ namespace EM.BusinessLogic.Services
     {
         private readonly IFieldLevelRestrictionMaskingRepository _fieldLevelRestrictionRepo;
         private readonly IMaskEntitiesValidationRepository _maskEntitiesValidationRepository;
+        private readonly ILogiAccountService _logiAccountService;
+        private readonly ILogiReportService _logiReportService;
         private const string MaskEntityNotFound = "Could not find the mask entity to delete.";
         private const string EntityCanNotBeDeleted = "Entity cannot be deleted.";
 
-        public FieldLevelRestrictionMaskingService(IFieldLevelRestrictionMaskingRepository fieldLevelRestrictionRepo, IMaskEntitiesValidationRepository maskEntitiesValidationRepository)
+        private const string DataCubeFolderMemberType = "D";
+        private const decimal DatacubeFolderParentMemberId = 1164;
+
+        public FieldLevelRestrictionMaskingService(IFieldLevelRestrictionMaskingRepository fieldLevelRestrictionRepo, IMaskEntitiesValidationRepository maskEntitiesValidationRepository,
+                ILogiAccountService logiAccountService, ILogiReportService logiReportService)
         {
             _fieldLevelRestrictionRepo = fieldLevelRestrictionRepo;
             _maskEntitiesValidationRepository = maskEntitiesValidationRepository;
+            _logiAccountService = logiAccountService;
+            _logiReportService = logiReportService;
         }
         public async Task<ISaveResult> CreateEntity(MaskEntitiesDTO maskEntitiesDTO, int userId)
         {
@@ -63,9 +70,38 @@ namespace EM.BusinessLogic.Services
         }
 
         [Trace]
-        public async Task<IList<MaskMemberDTO>> GetMaskMembers(decimal maskId, int companyId)
+        public async Task<IList<MaskMemberDTO>> GetMaskMembers(decimal maskId, int companyId, string logiSessionId)
         {
-            return await _fieldLevelRestrictionRepo.GetMaskMembers(maskId, companyId);
+
+            // 1. Get default project details
+            LogiProjectDataDto projectData = await _logiAccountService.GetDefaultProject();
+
+            // 2. Get project detail
+            var datacubes = await _logiReportService.GetDatacubeFoldersFromManagedDashboard(new LogiProjectDTO(projectData.Id), logiSessionId);
+            
+            var maskedMembersFromRepo = await _fieldLevelRestrictionRepo.GetMaskMembers(maskId, companyId);
+            var maskedMembers = maskedMembersFromRepo.ToList();
+
+            datacubes.Result?.ForEach(datacube =>
+            {
+                datacube.Folders?.ForEach(folder =>
+                {
+                    var g = new MaskMemberDTO
+                    {
+                        //MemberId = folder.Id,
+                        DisplayName = folder.Name,
+                        MemberType = DataCubeFolderMemberType,
+                        ParentMemberId = DatacubeFolderParentMemberId,
+                        //IsSelected = grp.Selected,
+                        //IsChildrenSelectable = grp.ShowIndividualFields == "Y",
+                        //RestrictionDefined = grp.RestrictionDefined,
+                        //RestrictionValue = grp.RestrictioValue
+                    };
+                    maskedMembers.Add(g);
+                });
+            });
+
+            return maskedMembers;
         }
 
         [Trace]

@@ -11,22 +11,25 @@ using EM.Services.Controllers;
 using System.Collections.Generic;
 using System;
 using EM.Entities.Results;
+using EM.BusinessLogic.Interfaces.Logi;
 
 namespace EM.Tests.APIControllerTests
 {
     public class FieldLevelRestrictionMaskingControllerTest
     {
         private Mock<IFieldLevelRestrictionMaskingService> _mockService;
+        private Mock<ILogiAccountService> _logiAccountService;
         private FieldLevelRestrictionMaskingController _controller;
 
         public FieldLevelRestrictionMaskingControllerTest()
         {
             _mockService = new Mock<IFieldLevelRestrictionMaskingService>();
+            _logiAccountService = new Mock<ILogiAccountService>();
         }
 
         private void SetupController()
         {
-            _controller = new FieldLevelRestrictionMaskingController(_mockService.Object);
+            _controller = new FieldLevelRestrictionMaskingController(_mockService.Object, _logiAccountService.Object);
 
             // Mock SessionVars
             _controller.Request = new HttpRequestMessage();

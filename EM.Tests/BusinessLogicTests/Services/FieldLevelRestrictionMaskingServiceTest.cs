@@ -1,4 +1,5 @@
 ﻿using EM.BusinessLogic.FieldLevelRestriction.Validation;
+using EM.BusinessLogic.Interfaces.Logi;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Validation;
@@ -17,13 +18,18 @@ namespace EM.Tests.BusinessLogicTests.Services
     {
         private readonly Mock<IFieldLevelRestrictionMaskingRepository> _mockRepo;
         private readonly Mock<IMaskEntitiesValidationRepository> _mockValidationRepo;
+        private readonly Mock<ILogiAccountService> _mockLogiAccountService;
+        private readonly Mock<ILogiReportService> _mockLogiReportService;
         private readonly FieldLevelRestrictionMaskingService _service;
 
         public FieldLevelRestrictionMaskingServiceTest()
         {
             _mockRepo = new Mock<IFieldLevelRestrictionMaskingRepository>();
+            _mockLogiAccountService = new Mock<ILogiAccountService>();
             _mockValidationRepo = new Mock<IMaskEntitiesValidationRepository>();
-            _service = new FieldLevelRestrictionMaskingService(_mockRepo.Object, _mockValidationRepo.Object);
+            _service = new FieldLevelRestrictionMaskingService(_mockRepo.Object, _mockValidationRepo.Object,
+                _mockLogiAccountService.Object, _mockLogiReportService.Object);
+            
         }
 
         [Fact]
