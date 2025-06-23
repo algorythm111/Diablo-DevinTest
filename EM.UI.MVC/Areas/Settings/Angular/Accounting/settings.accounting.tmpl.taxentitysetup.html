@@ -40,7 +40,7 @@
 
 
                 <div class="col-sm-2">
-                    <div class="form form-group">
+                    <div class="form form-group" ng-if="!ctrl.enabledTaxRateDriver">
                         <label for="taxEntityDescription">CORPORATE DEFAULT</label>
                         <div class="checkbox">
                             <input type="checkbox" id="corporateDefault" ng-model="ctrl.taxEntity.corporateDefault" />
@@ -64,17 +64,36 @@
                     </div>
                 </div>
             </div>
-        </div>
+            <hr ng-if="ctrl.enabledTaxRateDriver" />
+            <div class="row" ng-if="ctrl.enabledTaxRateDriver">
+                <div class="col-sm-2">
+                    <div class="form form-group">
+                        <label class="control-label" for="taxEntityCode">DEFAULT TAX ENTITY CODE</label>
+                        <input ng-model="ctrl.defaultTaxEntity.taxEntityCode" class="form-control input-sm" disabled />
+                    </div>
+                </div>
+                <div class="col-sm-4">
+                    <div class="form form-group">
+                        <label for="taxEntityDescription">DEFAULT TAX ENTITY DESCRIPTION</label>
+                        <input ng-model="ctrl.defaultTaxEntity.taxEntityDescription" class="form-control input-sm" disabled />
+                    </div>
+                </div>
+                <div class="col-sm-2"></div>
+                <div class="col-sm-2">
+                    <label></label>
+                    <button ng-click="ctrl.showTaxEntityRatesModal(ctrl.defaultTaxEntity.id)" class="form-control input-sm btn btn-primary">ADD, VIEW, EDIT DEFAULT TAX RATES</button>
+                </div>
+            </div>
     </div>
 
 
         <!-- card body -->
-        <div class="card-body">
-            <div class="row">
-                <div class="col-sm-12">
-                    <accounting-list options="ctrl.gridOptions" selected="ctrl.selectedRows" savechanges="ctrl.saveChangesFn" rowactionfn="ctrl.showTaxEntityRatesModal"></accounting-list>
-                </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-sm-12">
+                <accounting-list options="ctrl.gridOptions" selected="ctrl.selectedRows" savechanges="ctrl.saveChangesFn" rowactionfn="ctrl.showTaxEntityRatesModal"></accounting-list>
             </div>
         </div>
+    </div>
 
 </div>
