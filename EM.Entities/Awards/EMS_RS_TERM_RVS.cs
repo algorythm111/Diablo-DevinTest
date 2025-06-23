@@ -9,9 +9,11 @@ namespace EM.Entities.Awards
     public partial class EMS_RS_TERM_RVS
     {
         [Key]
+        public decimal TERMID { get; set; }
+
         public decimal RSAWARDID { get; set; }
 
-        public DateTime? TERMINATIONDATE { get; set; }
+        public DateTime TERMINATIONDATE { get; set; }
 
         public decimal TERMINATIONTYPELOOKUPID { get; set; }
 
@@ -34,9 +36,10 @@ namespace EM.Entities.Awards
 
         public decimal? LASTMODUSERID { get; set; }
 
+        [ForeignKey(nameof(RSAWARDID))]
         public virtual EMS_RS_AWARD EMS_RS_AWARD { get; set; }
 
         [ForeignKey(nameof(TERMINATIONTYPELOOKUPID))]
-        public virtual BS__LOOKUP_VALUE BS__LOOKUP_VALUE { get; set; }
+        public virtual BS__LOOKUP_VALUE TERMINATION_TYPE { get; set; }
     }
 }
