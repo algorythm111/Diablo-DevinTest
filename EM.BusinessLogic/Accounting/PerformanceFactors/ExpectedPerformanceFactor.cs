@@ -9,6 +9,7 @@ using FluentValidation.Results;
 using Datadog.Trace.Annotations;
 using EM.DTO.Companies;
 using System.Collections.Generic;
+using EM.BusinessLogic.Interfaces.Validation;
 
 namespace EM.BusinessLogic.Accounting.PerformanceFactors
 {
@@ -28,31 +29,33 @@ namespace EM.BusinessLogic.Accounting.PerformanceFactors
         public decimal? MetricNumber { get; set; }
         public decimal? MetricId { get; set; }
         public decimal? PerfCycle { get; set; }
+        public decimal? MinimumPerformanceFactor { get; set; }
+        public decimal? MaximumPerformanceFactor { get; set; }
         public string MetricName { get; set; }
         public string PerfCycleName { get; set; }
         public List<EquityHolderAttributeDTO> ParticipantAttributes { get; set; }
 
         [Trace]
-        private ValidationResult Validate()
+        private ValidationResult Validate(IAccountingValidationRepository validationRepo)
         {
-            var validator = new ExpectedPerformanceFactorValidator();
+            var validator = new ExpectedPerformanceFactorValidator(validationRepo);
             var result = validator.Validate(this);
             IsValid = result.IsValid;
             return result;
         }
 
         [Trace]
-        public ISaveResult Save(IAccountingRepository accountingRepository,int userId=0)
+        public ISaveResult Save(IAccountingRepository accountingRepository, IAccountingValidationRepository validationRepo, int userId=0)
         {
             if (IsValid)
             {
                 return accountingRepository.SaveExpectedPerformanceFactor(this, userId);
             }
 
-            var result = Validate();
+            var result = Validate(validationRepo);
             if (result.IsValid)
             {
-                return Save(accountingRepository, userId);
+                return Save(accountingRepository, validationRepo, userId);
             }
 
             var errFac = new ResultErrorFactory();

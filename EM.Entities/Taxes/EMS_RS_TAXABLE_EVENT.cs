@@ -79,6 +79,8 @@ namespace EM.Entities.Taxes
         public decimal? TRANCHEID { get; set; }
         public DateTime? VESTINGSCHEDULEASOFDATE { get; set; }
 
+        public decimal? NONRETAXABLECOMP { get; set; }
+
         public virtual EMS_RS_AWARD EMS_RS_AWARD { get; set; }
 
         public virtual EMS_RSU_DEFERRAL EMS_RSU_DEFERRAL { get; set; }

@@ -1039,6 +1039,7 @@ namespace EM.Services.Controllers
             dto.EnableEnhancedTermination = features.Contains(FeatureCode.EnhancedTermination);
             dto.EnableCustomExpensingDate = features.Contains(FeatureCode.EnableCustomExpensingDate);
             dto.FungibleSharePoolActivityTracking= features.Contains(FeatureCode.FungibleSharePoolActivityTracking);
+            dto.EnableEnhancedIsoAdjustment = features.Contains(FeatureCode.EnhancedIsoAdjustment);
             dto.ShowPIU = features.Contains(FeatureCode.ProfitInterestUnits) && _schemaPropertiesRepository
                 .GetSchemaPropertyValueByName("ENABLE_PRIVATE_MARKET")
                 .Equals("ON", StringComparison.OrdinalIgnoreCase);

@@ -7,6 +7,7 @@ namespace EM.DTO.Taxes
     public class TaxRateDriverDTO
     {
         public long? TaxRateDriver { get; set; }
+        public string TaxRateDriverName { get; set; }
         public Dictionary<long, string> AvailableTaxRateDriver { get; set; }
     }
 }

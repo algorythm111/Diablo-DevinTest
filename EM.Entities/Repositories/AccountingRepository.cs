@@ -176,23 +176,22 @@ namespace EM.Entities.Repositories
         [Trace]
         public TaxRateDriverDTO GetTaxRateDriver(int companyId)
         {
-            var TaxRateDriver = context.EMS_EQUITYHOLDER_ATTRIBUTE_MAPPING
+            var taxRateDriver = context.EMS_EQUITYHOLDER_ATTRIBUTE_MAPPING
                     .Where(x => x.COMPANYID == companyId && x.ENTITYID == 1)
-                    .FirstOrDefault()?
-                    .ATTRIBUTEID;
-            var AvailableTaxRateDriver = context.EMS_EQUITYHOLDER_ATTRIBUTE
+                    .FirstOrDefault()?.ATTRIBUTEID;
+            string taxRateDriverName = 
+                taxRateDriver == null ? "Name" : 
+                context.EMS_EQUITYHOLDER_ATTRIBUTE.Where(x => x.ID == taxRateDriver && x.COMPANYID == companyId).FirstOrDefault().ATTRIBUTENAME;
+
+            var availableTaxRateDriver = context.EMS_EQUITYHOLDER_ATTRIBUTE
                     .Where(x => x.COMPANYID == companyId && x.ISTRACKED.ToUpper().Equals("Y") && x.DISABLE.ToUpper().Equals("N"))
                     .ToDictionary(x => x.ID, x => x.ATTRIBUTENAME);
 
             return new TaxRateDriverDTO()
             {
-                TaxRateDriver = context.EMS_EQUITYHOLDER_ATTRIBUTE_MAPPING
-                    .Where(x => x.COMPANYID == companyId && x.ENTITYID == 1)
-                    .FirstOrDefault()?
-                    .ATTRIBUTEID,
-                AvailableTaxRateDriver = context.EMS_EQUITYHOLDER_ATTRIBUTE
-                    .Where(x => x.COMPANYID == companyId && x.ISTRACKED.ToUpper().Equals("Y") && x.DISABLE.ToUpper().Equals("N"))
-                    .ToDictionary(x => x.ID, x => x.ATTRIBUTENAME)
+                TaxRateDriver = taxRateDriver,
+                TaxRateDriverName = taxRateDriverName,
+                AvailableTaxRateDriver = availableTaxRateDriver
             };
         }
 
@@ -203,16 +202,16 @@ namespace EM.Entities.Repositories
 
             try
             {
-                var attributeExists = context.EMS_EQUITYHOLDER_ATTRIBUTE
-                    .Any(x => x.ID == attributeId && x.COMPANYID == companyId && x.ISTRACKED.ToUpper().Equals("Y") && x.DISABLE.ToUpper().Equals("N"));
+                var attribute = context.EMS_EQUITYHOLDER_ATTRIBUTE
+                    .FirstOrDefault(x => x.ID == attributeId && x.COMPANYID == companyId && x.ISTRACKED.ToUpper().Equals("Y") && x.DISABLE.ToUpper().Equals("N"));
 
                 var existingDriver = context.EMS_EQUITYHOLDER_ATTRIBUTE_MAPPING
                     .Where(x => x.COMPANYID == companyId)
                     .FirstOrDefault();
 
-                var existingTaxEntityCode = QueryTaxEntity(companyId, null);
+                var existingTaxEntityCodes = QueryTaxEntity(companyId, null);
 
-                if (!attributeExists)
+                if (attribute == null)
                 {
                     saveResult.Errors.Add("Selected Attribute is Invalid.");
                     return saveResult;
@@ -240,18 +239,25 @@ namespace EM.Entities.Repositories
 
                     foreach (var value in attributeValues)
                     {
-                        if (!existingTaxEntityCode.Any(x => x.TaxEntityCode == value))
+                        var existingTaxEntityCode = existingTaxEntityCodes.FirstOrDefault(x => x.TaxEntityCode == value);
+                        if (existingTaxEntityCode == null)
                         {
                             var taxEntityToAdd = new TaxEntity()
                             {
                                 TaxEntityCode = value,
-                                TaxEntityDescription = value,
+                                TaxEntityDescription = attribute.ATTRIBUTENAME,
                                 CorporateDefault = false,
                                 companyId = companyId,
                                 LastModUserId = userId
                             };
 
                             SaveTaxEntity(taxEntityToAdd, companyId, true);
+                        }
+                        else
+                        {
+                            existingTaxEntityCode.TaxEntityDescription = attribute.ATTRIBUTENAME;
+
+                            SaveTaxEntity(existingTaxEntityCode, companyId, false);
                         }
                     }
                 }
@@ -2563,6 +2569,8 @@ namespace EM.Entities.Repositories
                     VestDate = x.VESTDATE,
                     Metric = x.METRIC,
                     PerfCycle = x.PERFSCHEDULEID,
+                    MinimumPerformanceFactor = context.EMS_PERF_SEGMENT_METRICS.Where(m => m.UNIQUEMETRICID == x.METRIC && x.PERFSCHEDULEID == m.PERFSCHEDULEID).Select(m => m.MINPERFFACTOR).FirstOrDefault(),
+                    MaximumPerformanceFactor = context.EMS_PERF_SEGMENT_METRICS.Where(m => m.UNIQUEMETRICID == x.METRIC && x.PERFSCHEDULEID == m.PERFSCHEDULEID).Select(m => m.MAXPERFFACTOR).FirstOrDefault(),
                     PerfCycleName = context.EMS_PERF_SCHEDULES.Where(sc => sc.PERFSCHEDULEID == x.PERFSCHEDULEID).FirstOrDefault().SCHEDULENAME,
                     MetricSortDetails = context.EMS_PERF_SEGMENT_METRICS.Where(m => m.UNIQUEMETRICID == x.METRIC && x.PERFSCHEDULEID == m.PERFSCHEDULEID).Select(m => new { MetricName = m.METRICNAME, MetricNumber = m.UNIQUEMETRICID }).FirstOrDefault(),
                     MetricName = context.EMS_PERF_SEGMENT_METRICS.Where(m => m.UNIQUEMETRICID == x.METRIC && x.PERFSCHEDULEID == m.PERFSCHEDULEID).Select(m => m.UNIQUEMETRICID + "-" + m.METRICNAME).FirstOrDefault(),
@@ -2618,6 +2626,8 @@ namespace EM.Entities.Repositories
                 EVFPerformanceFactor.PerfCycle = entity.PerfCycle;
                 EVFPerformanceFactor.PerfCycleName = entity.PerfCycleName;
                 EVFPerformanceFactor.MetricName = entity.MetricName;
+                EVFPerformanceFactor.MinimumPerformanceFactor = entity.MinimumPerformanceFactor.ToDecimal();
+                EVFPerformanceFactor.MaximumPerformanceFactor = entity.MaximumPerformanceFactor.ToDecimal();
 
                 var paMapping = new List<EquityHolderAttributeDTO>();
                 foreach (var pa in entity.ParticipantAttributes)
@@ -3033,6 +3043,8 @@ namespace EM.Entities.Repositories
                         VestDate = x.VESTDATE,
                         Metric = x.METRIC,
                         PerfCycle = x.PERFSCHEDULEID,
+                        MinimumPerformanceFactor = context.EMS_PERF_SEGMENT_METRICS.Where(m => m.UNIQUEMETRICID == x.METRIC && x.PERFSCHEDULEID == m.PERFSCHEDULEID).Select(m => m.MINPERFFACTOR).FirstOrDefault(),
+                        MaximumPerformanceFactor = context.EMS_PERF_SEGMENT_METRICS.Where(m => m.UNIQUEMETRICID == x.METRIC && x.PERFSCHEDULEID == m.PERFSCHEDULEID).Select(m => m.MAXPERFFACTOR).FirstOrDefault(),
                         PerfCycleName = context.EMS_PERF_SCHEDULES.Where(sc => sc.PERFSCHEDULEID == x.PERFSCHEDULEID).FirstOrDefault().SCHEDULENAME,
                         MetricSortDetails = context.EMS_PERF_SEGMENT_METRICS.Where(m => m.UNIQUEMETRICID == x.METRIC && x.PERFSCHEDULEID == m.PERFSCHEDULEID).Select(m => new { MetricName = m.METRICNAME, MetricNumber = m.UNIQUEMETRICID }).FirstOrDefault(),
                         MetricName = context.EMS_PERF_SEGMENT_METRICS.Where(m => m.UNIQUEMETRICID == x.METRIC && x.PERFSCHEDULEID == m.PERFSCHEDULEID).Select(m => m.UNIQUEMETRICID + "-" + m.METRICNAME).FirstOrDefault(),
@@ -3089,6 +3101,8 @@ namespace EM.Entities.Repositories
                 performanceFactor.PerfCycle = entity.PerfCycle;
                 performanceFactor.PerfCycleName = entity.PerfCycleName;
                 performanceFactor.MetricName = entity.MetricName;
+                performanceFactor.MinimumPerformanceFactor = entity.MinimumPerformanceFactor.ToDecimal();
+                performanceFactor.MaximumPerformanceFactor = entity.MaximumPerformanceFactor.ToDecimal();
 
                 var paMapping = new List<EquityHolderAttributeDTO>();
                 foreach (var pa in entity.ParticipantAttributes)

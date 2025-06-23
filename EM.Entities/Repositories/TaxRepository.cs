@@ -4,6 +4,7 @@ using System.Linq;
 using System.Linq.Expressions;
 using Datadog.Trace.Annotations;
 using EM.BusinessLogic.DomainServices;
+using EM.BusinessLogic.Features.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.LongShares.Enums;
@@ -339,6 +340,8 @@ namespace EM.Entities.Repositories
         [Trace]
         public List<ExerciseTaxItem> GetTaxItemsForTransaction(int companyId, int transactionId, decimal taxableGain)
         {
+            bool isRetirementEligibilityRuleEnabled = featureRepository.IsFeatureEnabled(FeatureCode.EnableRetirementEligibilityRule, companyId).Enabled;
+
             var entities = context.EMS_TRANSACTION_TAX_LISTS
                                   .Where(x => x.COMPANYID == companyId
                                            && x.TRANSACTIONID == transactionId)
@@ -370,7 +373,9 @@ namespace EM.Entities.Repositories
                 tax.AnnualSalaryLimit = entity.ANNUALSALARYLIMIT;
                 tax.IsRate = entity.RATEORAMOUNTCODE == "R";
                 tax.Rate = entity.RATEORAMOUNT;
-                tax.Cost = entity.Cost ?? 0;
+
+                var NonRETaxCost = isRetirementEligibilityRuleEnabled ? GetNonRETaxItemCost(transactionId,entity.TRANSACTIONTYPECODE, entity.SEQUENCENUM) : 0;
+                tax.Cost = NonRETaxCost != 0 ? NonRETaxCost : (entity.Cost ?? 0);
                 tax.AdditionalTax = entity.ADDITIONALTAX ?? 0;
                 tax.TaxItemDueAmount = entity.TAXITEMDUEAMOUNT ?? 0;
                 tax.TaxItemResidualAmount = entity.TAXITEMRESIDUALAMOUNT ?? 0;
@@ -705,6 +710,28 @@ namespace EM.Entities.Repositories
         private string ShouldAppendToString(string toAppend, bool appendComma = true)
         {
             return string.IsNullOrEmpty(toAppend) ? string.Empty : toAppend.Trim() + (appendComma ? ", " : String.Empty);
+        }
+
+        [Trace]
+        private decimal GetNonRETaxItemCost(decimal TRANSACTIONID, string TRANSACTIONTYPECODE, decimal SEQUENCENUM)
+        {
+            var taxEvent = context.EMS_RS_TAXABLE_EVENTS.FirstOrDefault(x => x.RSTAXABLEEVENTID == TRANSACTIONID);
+            decimal inTaxableGain = taxEvent == null || taxEvent.RSTAXEVENTTYPECODE == TRANSACTIONTYPECODE ? 0 : (taxEvent.NONRETAXABLECOMP ?? 0);
+            // Build the SQL query to call the function
+            string sql = "SELECT F_EMS_TRANSACTION_TAXITEM_COST(:TRANSACTIONID, :TRANSACTIONTYPECODE, :SEQUENCENUM, :TAXABLEGAIN, :INCLUDEADDITIONALTAX, :SKIPTAXABLEGAIN) FROM DUAL";
+
+            // Call the function using Database.SqlQuery
+            var result = context.Database.SqlQuery<decimal?>(
+                sql,
+                new Oracle.ManagedDataAccess.Client.OracleParameter("TRANSACTIONID", TRANSACTIONID),
+                new Oracle.ManagedDataAccess.Client.OracleParameter("TRANSACTIONTYPECODE", TRANSACTIONTYPECODE),
+                new Oracle.ManagedDataAccess.Client.OracleParameter("SEQUENCENUM", SEQUENCENUM),
+                new Oracle.ManagedDataAccess.Client.OracleParameter("TAXABLEGAIN", inTaxableGain),
+                new Oracle.ManagedDataAccess.Client.OracleParameter("INCLUDEADDITIONALTAX", "Y"),
+                new Oracle.ManagedDataAccess.Client.OracleParameter("SKIPTAXABLEGAIN", "Y")
+            ).FirstOrDefault() ?? 0;
+
+            return result;
         }
     }
 }

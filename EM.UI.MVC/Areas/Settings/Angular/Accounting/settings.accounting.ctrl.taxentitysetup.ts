@@ -19,26 +19,27 @@
         vm.taxRateDriver;
         vm.newTaxRateDriver;
         vm.availableDriver = [];
+        vm.defaultTaxEntity = {};
         vm.gridOptions = {
             columnDefs: [
-                { field: 'taxEntityCode', displayName: 'Tax Entity Code', enableColumnMenu: false, enableCellEdit: !vm.isTabReadOnly() },
-                { field: 'taxEntityDescription', displayName: 'Tax Entity Description', enableColumnMenu: false, enableCellEdit: !vm.isTabReadOnly() },
-                {
+                { field: 'taxEntityCode', displayName: 'Tax Entity Code', enableColumnMenu: false, enableCellEdit: (!vm.isTabReadOnly() && !vm.enabledTaxRateDriver) },
+                { field: 'taxEntityDescription', displayName: 'Tax Entity Description', enableColumnMenu: false, enableCellEdit: (!vm.isTabReadOnly() && !vm.enabledTaxRateDriver) },
+                ...(!vm.enabledTaxRateDriver ? [{
                     field: 'corporateDefault', displayName: 'Corporate Default', enableColumnMenu: false, enableCellEdit: !vm.isTabReadOnly(),
                     cellClass: 'grid-align-center', headerCellClass: 'grid-align-center',
                     cellTemplate: '<div class="checkbox">' +
-                                    '<input disabled type="checkbox" ng-model="row.entity.corporateDefault" ng-checked="{{COL_FIELD}}"/>' +
-                                    '<label></label>' +
-                                  '</div>',
+                        '<input disabled type="checkbox" ng-model="row.entity.corporateDefault" ng-checked="{{COL_FIELD}}"/>' +
+                        '<label></label>' +
+                        '</div>',
                     editableCellTemplate:
-                            "<div class=\"p-0\"><form name=\"inputForm\">" +
-                                "<div class=\"checkbox grid-checkbox-wrap\">" +
-                                "<input class=\"grid-checkbox\" type=\"checkbox\" ng-class=\"'colt' + col.uid\" ui-grid-edit-dropdown " +
-                                "ng-model=\"MODEL_COL_FIELD\">" +
-                                "<label></label>" +
-                                "</form>" +
-                                "</div>" +
-                            "</div>",
+                        "<div class=\"p-0\"><form name=\"inputForm\">" +
+                        "<div class=\"checkbox grid-checkbox-wrap\">" +
+                        "<input class=\"grid-checkbox\" type=\"checkbox\" ng-class=\"'colt' + col.uid\" ui-grid-edit-dropdown " +
+                        "ng-model=\"MODEL_COL_FIELD\">" +
+                        "<label></label>" +
+                        "</form>" +
+                        "</div>" +
+                        "</div>",
                     cellFilter: 'friendlyBoolFilter',
                     filter: {
                         term: '1',
@@ -46,7 +47,7 @@
                         selectOptions: [{ value: 'Yes', label: 'Yes' }, { value: 'No', label: 'No' }]
                     },
                     filterCellFiltered: true
-                },
+                }] : []),
                 {
                     field: 'action', displayName: 'Action', enableColumnMenu: false, enableCellEdit: false,
                     cellTemplate: '<button ng-click="grid.appScope.vm.rowActionFn(row.entity.id)" class="btn btn-primary input-sm">ADD, VIEW, EDIT TAX RATES</button>',
@@ -214,6 +215,10 @@
         vm.reloadData = function() {
             var dataPromise = accountingSvc.getTaxEntities();
             dataPromise.then(function (data) {
+                if (vm.enabledTaxRateDriver) {
+                    vm.defaultTaxEntity = data.find(d => d.corporateDefault);
+                    data = data.filter(d => !d.corporateDefault);
+                }
                 vm.gridOptions.data = data;
             });
 
@@ -226,6 +231,11 @@
             accountingSvc.getTaxEntities(),
             accountingSvc.getTaxRateDriver()
         ]).then(function (results) {
+            if (vm.enabledTaxRateDriver) {
+                vm.defaultTaxEntity = results[0].find(d => d.corporateDefault);
+                console.log("Default Tax Entity: ", vm.defaultTaxEntity);
+                results[0] = results[0].filter(d => !d.corporateDefault);
+            }
             vm.gridOptions.data = results[0];
             vm.taxRateDriver = results[1].data.taxRateDriver;
             vm.newTaxRateDriver = vm.taxRateDriver;

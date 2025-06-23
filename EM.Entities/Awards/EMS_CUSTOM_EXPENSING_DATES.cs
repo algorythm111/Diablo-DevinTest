@@ -13,6 +13,8 @@ namespace EM.Entities.Awards
 
         public decimal? AWARDID { get; set; }
 
+        public decimal? GRANTID { get; set; }
+
         public decimal? COMPANYID { get; set; }
 
         public DateTime? AMORTIZATIONSTARTDATE { get; set; }
@@ -24,6 +26,7 @@ namespace EM.Entities.Awards
         public decimal? FAIRVALUEPERSHARE { get; set; }
 
         public decimal? EVF { get; set; }
+        public decimal? ESTFORFEITURERATE { get; set; }
 
         public virtual BS__EMS_COMPANY BS__EMS_COMPANY { get; set; }
     }

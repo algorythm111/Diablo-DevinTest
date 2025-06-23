@@ -7,16 +7,19 @@ using System.Collections.Generic;
 using EM.BusinessLogic.Interfaces.Persistence;
 using System.Text;
 using EM.BusinessLogic.Accounting.PerformanceFactors;
+using EM.BusinessLogic.Features.Enums;
 
 namespace EM.Entities.Repositories.Validation
 {
     public class AccountingValidationRepository : SessionInfoRepository, IAccountingValidationRepository
     {
         private readonly IAccountingRepository _accountingRepository;
+        private readonly IFeatureRepository _featureRepository;
 
-        public AccountingValidationRepository(IOracleContext dbContext, IAccountingRepository accountingRepository) : base(dbContext)
+        public AccountingValidationRepository(IOracleContext dbContext, IAccountingRepository accountingRepository, IFeatureRepository featureRepository) : base(dbContext)
         {
             _accountingRepository = accountingRepository;
+            _featureRepository = featureRepository;
         }
 
         [Trace]
@@ -58,6 +61,18 @@ namespace EM.Entities.Repositories.Validation
             }
 
             return true;
+        }
+
+        /// <summary>
+        /// Checks if the Performance Hybrid Model feature is enabled for the specified company.
+        /// </summary>
+        /// <param name="companyId"></param>
+        /// <returns></returns>
+        [Trace]
+        public bool IsPerformanceHybridModelEnabled(int companyId)
+        {
+            var feature = _featureRepository.IsFeatureEnabled(FeatureCode.PerformanceHybridModel, companyId);
+            return feature != null && feature.Enabled;
         }
 
         [Trace]

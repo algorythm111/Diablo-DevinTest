@@ -8,6 +8,7 @@ using EM.BusinessLogic.Connectors.Enums;
 using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.Equityholders;
+using EM.BusinessLogic.Features.Enums;
 using EM.BusinessLogic.Helpers;
 using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Persistence;
@@ -3614,6 +3615,9 @@ namespace EM.Entities.Repositories
         private List<RestrictedStockEvent> QueryRSEvents(int companyId, int pageSize, int page,
             Expression<Func<EMS_RS_TAXABLE_EVENT, bool>> predicate, string sortColumn = "Id", bool sortDescending = false)
         {
+            List<TransactionType> retirementEligibilityTypes = new List<TransactionType> { TransactionType.RSUREVestWRel, TransactionType.RSUREVestWDef, TransactionType.RSAREVestWRel, TransactionType.RSAREDate, TransactionType.RSUREDate };
+            bool isRetirementEligibilityRuleEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.EnableRetirementEligibilityRule, companyId).Enabled;
+
             // see option_exercise_tax_items20.ascx.vb line 213 (the name is all wrong, but that's par for the course in legacy)
             var entities = context.EMS_RS_TAXABLE_EVENTS.AsExpandable().Where(predicate).Select(x => new
             {
@@ -3731,7 +3735,14 @@ namespace EM.Entities.Repositories
                 if (pageSize == 1)
                 {
                     // 83b Enum has underscore which needs to be removed before comparison.
-                    evt.TaxItems = _taxRepo.GetTaxItemsForTransaction(companyId, evt.Id, evt.OrdinaryIncome).Where(k => k.TransactionType.ToString().Replace("_", "") == transCode).ToList();
+                    if(!isRetirementEligibilityRuleEnabled || !retirementEligibilityTypes.Contains(transTrans.TranslateTransactionType(transCode, true)))
+                    { 
+                        evt.TaxItems = _taxRepo.GetTaxItemsForTransaction(companyId, evt.Id, evt.OrdinaryIncome).Where(k => k.TransactionType.ToString().Replace("_", "") == transCode).ToList();
+                    }
+                    else
+                    {
+                        evt.TaxItems = _taxRepo.GetTaxItemsForTransaction(companyId, evt.Id, evt.OrdinaryIncome).Where(k => retirementEligibilityTypes.Contains(k.TransactionType)).ToList();
+                    }
                 }
 
                 events.Add(evt);

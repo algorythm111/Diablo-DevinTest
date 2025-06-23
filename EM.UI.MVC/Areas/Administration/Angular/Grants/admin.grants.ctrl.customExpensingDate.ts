@@ -22,8 +22,17 @@
             private readonly validationService: ValidationService,
             private readonly uiGridConstants: uiGrid.IUiGridConstants,
             private readonly $localStorage: LocalStorageService,
-        ) {
+        ) {            
+            this.grantService.grant.customExpensingDates = this.grantService.grant.customExpensingDates || [];
             this.setupCustomExpensingDate();
+
+            // Observar mudanças em grantService.grant
+            this.$scope.$watch(() => this.grantService.grant, (newGrant) => {
+                if (newGrant) {
+                    this.grantService.grant.customExpensingDates = newGrant.customExpensingDates || [];
+                    this.setupCustomExpensingDate();
+                }
+            }, true);
         }
 
         public selectedCustomExpensingDateValues = [];
@@ -36,7 +45,8 @@
                 amortizationEndDate: null as Date,
                 sharesToExpense: null,
                 fairValuePerShare: null,
-                evf: null
+                evf: null,
+                estForfeitureRate: null
             };
         }
 
@@ -56,7 +66,8 @@
                     newOverrideKey.amortizationEndDate === existingOverrideKey.amortizationEndDate &&
                     newOverrideKey.sharesToExpense === existingOverrideKey.sharesToExpense &&
                     newOverrideKey.fairValuePerShare === existingOverrideKey.fairValuePerShare &&
-                    newOverrideKey.evf === existingOverrideKey.evf
+                    newOverrideKey.evf === existingOverrideKey.evf && 
+                    newOverrideKey.estForfeitureRate === existingOverrideKey.estForfeitureRate
                 ) {
                     this.uiAlertsService.warning("An override already exists for that date. The existing record must be deleted to add a new record for that date.");
                     return;
@@ -97,6 +108,7 @@
                 sharesToExpense: overrideData.sharesToExpense ?? null,
                 fairValuePerShare: overrideData.fairValuePerShare ?? null,
                 evf: overrideData.evf ?? null,
+                estForfeitureRate: overrideData.estForfeitureRate ?? null,
             }
         }
 
@@ -111,7 +123,7 @@
         private setupCustomExpensingDate() {
             this.customExpensingDateGrid.columnDefs = this.getCustomExpensingDateGridColumnDefs();
 
-            this.customExpensingDateGrid.data = this.grantService.grant.customExpensingDates;
+            this.customExpensingDateGrid.data = this.grantService.grant?.customExpensingDates || [];
         }
 
         // custom expensing date grid option
@@ -162,6 +174,14 @@
                     enableCellEdit: false,
                     type: "number",
                     minWidth: 150,
+                },
+                {
+                    field: "estForfeitureRate",
+                    displayName: "Estimated Forfeiture Rate",
+                    enableColumnMenu: false,
+                    enableCellEdit: false,
+                    type: "number",
+                    minWidth: 150
                 }
             ] as uiGrid.IColumnDef[];
         }

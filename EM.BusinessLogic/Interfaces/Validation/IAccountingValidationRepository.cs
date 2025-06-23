@@ -10,5 +10,6 @@ namespace EM.BusinessLogic.Interfaces.Validation
         bool IsUniqueEVF(EVFPerformanceFactor performanceFactor);
 
         bool IsUniqueAnalyticsPerformanceFactor(AnalyticsPerformanceFactor performanceFactor);
+        bool IsPerformanceHybridModelEnabled(int companyId);
     }
 }

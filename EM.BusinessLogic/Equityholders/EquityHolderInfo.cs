@@ -31,6 +31,9 @@ namespace EM.BusinessLogic.Equityholders
         public bool IsMobileTaxGroup { get; set; }
         public DateTime IsMobileTaxGroupAsOf { get; set; }
 
-        
+        public bool ExcludeFICATax { get; set; }
+        public List<string> AwardTypes { get; set; }
+
+
     }
 }

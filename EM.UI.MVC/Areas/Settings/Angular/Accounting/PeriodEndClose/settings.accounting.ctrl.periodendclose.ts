@@ -319,7 +319,7 @@
                     item.reported = 'NO';
                 }
 
-                if (item.futureProjection == true) {
+                if (item.futureProjection == true) {                    
                     item.futureProjection = 'YES';
                 }
                 else {
@@ -635,6 +635,7 @@
                 vm.loadDropDownFiscalPeriodWithAll();
                 vm.isDropdownLifeToDateDisabled = true;
                 vm.newPeriodEndClose.lifeToDate = "true";
+                vm.newPeriodEndClose.futureProjection = "false";
             }
 
             vm.updateDropDownLockDown(vm.newPeriodEndClose.prevSnapShot.id);  
