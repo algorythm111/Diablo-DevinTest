@@ -185,7 +185,7 @@ namespace EM.Services.Controllers
         {
             try
             {
-                var members = await _fieldLevelRestrictionMaskingService.SaveMasking(masking, SessionVars.UserID);
+                var members = await _fieldLevelRestrictionMaskingService.SaveMasking(masking, SessionVars.UserID, SessionVars.CompanyID);
                 return Request.CreateResponseMessage(members);
             }
             catch (Exception ex)

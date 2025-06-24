@@ -1,4 +1,5 @@
 ﻿using Datadog.Trace.Annotations;
+using EM.BusinessLogic.com.netsuite.webservices;
 using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.FieldLevelRestriction.Validation;
 using EM.BusinessLogic.Interfaces.Logi;
@@ -8,8 +9,12 @@ using EM.BusinessLogic.Interfaces.Services;
 using EM.BusinessLogic.Interfaces.Validation;
 using EM.DTO.FieldLevelRestriction;
 using EM.DTO.Logi;
+using EM.DTO.Logi.Enums;
+using EM.LogiServices.Report.Interfaces;
 using EM.Utilities.Extensions;
 using FluentValidation;
+using SendGrid;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -25,6 +30,8 @@ namespace EM.BusinessLogic.Services
         private readonly IMaskEntitiesValidationRepository _maskEntitiesValidationRepository;
         private readonly ILogiAccountService _logiAccountService;
         private readonly ILogiReportService _logiReportService;
+        private readonly ILogiUserRepository _logiUserRepository;
+        private readonly ILogiApiReportService _logiApiReportService;
         private const string MaskEntityNotFound = "Could not find the mask entity to delete.";
         private const string EntityCanNotBeDeleted = "Entity cannot be deleted.";
 
@@ -32,12 +39,14 @@ namespace EM.BusinessLogic.Services
         private const decimal DatacubeFolderParentMemberId = 1164;
 
         public FieldLevelRestrictionMaskingService(IFieldLevelRestrictionMaskingRepository fieldLevelRestrictionRepo, IMaskEntitiesValidationRepository maskEntitiesValidationRepository,
-                ILogiAccountService logiAccountService, ILogiReportService logiReportService)
+                ILogiAccountService logiAccountService, ILogiReportService logiReportService, ILogiUserRepository logiUserRepository, ILogiApiReportService logiApiReportService)
         {
             _fieldLevelRestrictionRepo = fieldLevelRestrictionRepo;
             _maskEntitiesValidationRepository = maskEntitiesValidationRepository;
             _logiAccountService = logiAccountService;
             _logiReportService = logiReportService;
+            _logiUserRepository = logiUserRepository;
+            _logiApiReportService = logiApiReportService;
         }
         public async Task<ISaveResult> CreateEntity(MaskEntitiesDTO maskEntitiesDTO, int userId)
         {
@@ -78,7 +87,7 @@ namespace EM.BusinessLogic.Services
 
             // 2. Get project detail
             var datacubes = await _logiReportService.GetDatacubeFoldersFromManagedDashboard(new LogiProjectDTO(projectData.Id), logiSessionId);
-            
+
             var maskedMembersFromRepo = await _fieldLevelRestrictionRepo.GetMaskMembers(maskId, companyId);
             var maskedMembers = maskedMembersFromRepo.ToList();
 
@@ -88,13 +97,12 @@ namespace EM.BusinessLogic.Services
                 {
                     var g = new MaskMemberDTO
                     {
-                        //MemberId = folder.Id,
+                        LogiGuid = folder.Id.ToString("D"),
                         DisplayName = folder.Name,
                         MemberType = DataCubeFolderMemberType,
                         ParentMemberId = DatacubeFolderParentMemberId,
-                        //IsSelected = grp.Selected,
-                        //IsChildrenSelectable = grp.ShowIndividualFields == "Y",
-                        //RestrictionDefined = grp.RestrictionDefined,
+                        IsSelected = true,// need make this dynamic, this is test only
+                        RestrictionDefined = "r",
                         //RestrictionValue = grp.RestrictioValue
                     };
                     maskedMembers.Add(g);
@@ -104,10 +112,60 @@ namespace EM.BusinessLogic.Services
             return maskedMembers;
         }
 
-        [Trace]
-        public async Task<ISaveResult> SaveMasking(SaveMaskingDTO masking, int userId)
+        private async System.Threading.Tasks.Task ApplyMaskingOnLogiForAllUsers()
         {
-            return await _fieldLevelRestrictionRepo.SaveMasking(masking, userId);
+
+        }
+
+        private async System.Threading.Tasks.Task ApplyMaskingOnLogi(SaveMaskingDTO masking, int companyId)
+        {
+            var datacubeMasking = masking?.MaskMembers.Where(member => member.MemberType == DataCubeFolderMemberType).ToList();
+            if (datacubeMasking != null && datacubeMasking.Any())
+            {
+                // 1. get all user associated with maskid
+                var userIds = await _fieldLevelRestrictionRepo.GetUserIdsForMaskId(masking.MaskId, companyId);
+                // 2. get id of Read previlege
+                var privileges = await _logiApiReportService.GetPrivileges();
+                var readPrivilege = privileges.Result.FirstOrDefault(p => p.DisplayName == "Read");
+                if (readPrivilege != null)
+                {
+                    foreach (var userId in userIds)
+                    {
+                        // 3. Get the dandas user id for the user
+                        var logiId = await _logiUserRepository.GetLogiAccountId((int)userId);
+                        foreach (var maskingItem in datacubeMasking)
+                        {
+                            // 4. update previlege for the user
+                            var privilegeOptions = new LogiSetPrivilegesOptionsDto()
+                            {
+                                PrivilegeAssignments =
+                                [
+                                    new LogiPrivilegeAssignmentDataDto
+                                    {
+                                        Assignee = new LogiGetMemberInfoDto
+                                        {
+                                            Id = logiId,
+                                        },
+                                        AssignmentKind = maskingItem.IsSelected ? LogiPrivilegeAssignmentKind.Deny : LogiPrivilegeAssignmentKind.Grant,
+                                        AssigneeKind = LogiPrivilegeAssigneeKind.Account,
+                                        PrivilegeId = readPrivilege.Id,
+                                    }
+                                ],
+                                PrivilegeInheritanceBehavior = LogiPrivilegeInheritanceBehavior.DoNotInherit,
+                                PrivilegePropagationBehavior = LogiPrivilegePropagationBehavior.None
+                            };
+                            await _logiApiReportService.AssignRolePrivileges(privilegeOptions, maskingItem.LogiGuid);
+                        }
+                    }
+                }
+            }
+        }
+
+        [Trace]
+        public async Task<ISaveResult> SaveMasking(SaveMaskingDTO masking, int loggedInUserId, int companyId)
+        {
+            await ApplyMaskingOnLogi(masking, companyId);
+            return await _fieldLevelRestrictionRepo.SaveMasking(masking, loggedInUserId);
         }
 
         public async Task<ISaveResult> DeleteMaskEntities(int companyId, int userId, List<int> maskIds)

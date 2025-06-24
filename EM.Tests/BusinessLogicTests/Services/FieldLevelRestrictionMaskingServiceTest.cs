@@ -6,6 +6,7 @@ using EM.BusinessLogic.Interfaces.Validation;
 using EM.BusinessLogic.Services;
 using EM.DTO.FieldLevelRestriction;
 using EM.Entities.Results;
+using EM.LogiServices.Report.Interfaces;
 using FluentValidation.Results;
 using Moq;
 using System.Collections.Generic;
@@ -20,6 +21,8 @@ namespace EM.Tests.BusinessLogicTests.Services
         private readonly Mock<IMaskEntitiesValidationRepository> _mockValidationRepo;
         private readonly Mock<ILogiAccountService> _mockLogiAccountService;
         private readonly Mock<ILogiReportService> _mockLogiReportService;
+        private readonly Mock<ILogiApiReportService> _mockLogiApiReportService;
+        private readonly Mock<ILogiUserRepository> _mockLogiUserRepository;
         private readonly FieldLevelRestrictionMaskingService _service;
 
         public FieldLevelRestrictionMaskingServiceTest()
@@ -28,7 +31,7 @@ namespace EM.Tests.BusinessLogicTests.Services
             _mockLogiAccountService = new Mock<ILogiAccountService>();
             _mockValidationRepo = new Mock<IMaskEntitiesValidationRepository>();
             _service = new FieldLevelRestrictionMaskingService(_mockRepo.Object, _mockValidationRepo.Object,
-                _mockLogiAccountService.Object, _mockLogiReportService.Object);
+                _mockLogiAccountService.Object, _mockLogiReportService.Object, _mockLogiUserRepository.Object, _mockLogiApiReportService.Object);
             
         }
 

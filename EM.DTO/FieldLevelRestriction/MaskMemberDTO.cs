@@ -14,5 +14,6 @@ namespace EM.DTO.FieldLevelRestriction
         public bool IsChildrenSelectable { get; set; }
         public string RestrictionDefined {  get; set; }
         public string RestrictionValue { get; set; }
+        public string LogiGuid { get; set; }
     }
 }
