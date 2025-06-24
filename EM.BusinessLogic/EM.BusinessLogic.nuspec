@@ -17,11 +17,11 @@
     <tags>EM BusinessLogic</tags>
     <dependencies>
       <dependency id="AutoMapper" version="4.1.1" />
-      <dependency id="Certent.EM.AppMonitoring" version="24.4.0.27" />
-      <dependency id="Certent.EM.DocumentManagement.Abstractions" version="24.4.0.5" />
-      <dependency id="Certent.EM.Logging.Abstractions" version="24.4.0.27" />
+      <dependency id="Certent.EM.AppMonitoring" version="25.3.0.4" />
+      <dependency id="Certent.EM.DocumentManagement.Abstractions" version="25.3.0.4" />
+      <dependency id="Certent.EM.Logging.Abstractions" version="25.3.0.4" />
       <dependency id="EntityFramework" version="6.2.0" />
-      <dependency id="FluentValidation" version="11.1.0" />
+      <dependency id="FluentValidation" version="11.10.0" />
       <dependency id="Hangfire.Core" version="1.8.17" />
       <dependency id="Microsoft.AspNet.WebApi.Client" version="5.2.9" />
       <dependency id="Microsoft.Extensions.Http" version="3.1.5" />
@@ -35,7 +35,7 @@
       <dependency id="Serilog" version="4.0.2" />
       <dependency id="System.ComponentModel.Annotations" version="4.7.0" />
       <dependency id="System.Formats.Asn1" version="8.0.1" />
-	  <dependency id="Datadog.Trace.Annotations" version="1.0.0" />
+      <dependency id="Datadog.Trace.Annotations" version="1.0.0" />
     </dependencies>
   </metadata>
   <files>
