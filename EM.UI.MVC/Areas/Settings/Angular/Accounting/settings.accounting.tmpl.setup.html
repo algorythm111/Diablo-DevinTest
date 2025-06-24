@@ -301,7 +301,9 @@
                         </label>
                         <select name="participantAttributesFRCalculation" id="participantAttributesFRCalculation" class="input-sm form-control" element-modifier="inputValModifier"
                                 ng-model="ctrl.setup.participantAttributesFRCalculation"
-                                ng-options="name for name in ctrl.participantAttributesFRCalculation"></select>
+                                ng-options="name for name in ctrl.participantAttributesFRCalculation"
+                                ng-change="ctrl.onParticipantAttributeChange()">
+                        </select>
                     </div>
                 </div>
             </div>

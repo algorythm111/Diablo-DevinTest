@@ -35,6 +35,7 @@ namespace EM.BusinessLogic.Accounting.ValuationAssumptions
         [NotMapped]
         public bool IsPerformanceHybridEnabled { get; set; }
         public ForfeitureMethod ForfeitureMethod { get; set; }
+        public string ParticipantAttributesFRCalculation { get; set; }
 
         [Trace]
         public ISaveResult Save(IAccountingRepository accountingRepository)

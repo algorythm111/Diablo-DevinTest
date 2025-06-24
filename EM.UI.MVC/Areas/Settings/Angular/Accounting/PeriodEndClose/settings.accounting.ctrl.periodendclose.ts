@@ -3,9 +3,9 @@
 
     angular.module('settings.accounting').controller('periodEndCloseController', controllerFn);
 
-    controllerFn.$inject = ["accountingSvc", "accountingGatewaySvc", "uiAlertsService", "$q", "$scope", "validationService", "$confirm", "deleteService", "$localStorage"];
+    controllerFn.$inject = ["accountingSvc", "accountingGatewaySvc", "uiAlertsService", "$q", "$scope", "validationService", "$confirm", "deleteService", "$localStorage", "equityHolderAttributeSvc"];
 
-    function controllerFn(accountingSvc, accountingGatewaySvc, uiAlertsService, $q, $scope, validationService, $confirm, deleteService, $localStorage) {
+    function controllerFn(accountingSvc, accountingGatewaySvc, uiAlertsService, $q, $scope, validationService, $confirm, deleteService, $localStorage, equityHolderAttributeSvc) {
 
         $scope.forms = {};
         var vm = this;
@@ -37,6 +37,7 @@
 
         vm.safeForReadOnly = !accountingSvc.accessRestrictionConfigurations.readonlyGroups.includes(AccessRestrictionGroupComponents.AccountingPeriodEndAndCloseManagement);
 
+        vm.participantAttributesFRCalculation = [];
         
         //Functions
         vm.updateTemplateName = function () {
@@ -660,6 +661,13 @@
 
             return 60; // Default value if no match found
         };
+
+        var getEquityHolderAttributesPromise = equityHolderAttributeSvc.getEquityHolderAttributes();
+        getEquityHolderAttributesPromise.then(({ data }) => {
+            vm.participantAttributesFRCalculation = data
+                ?.filter(attr => attr.isTracked)
+                .map(attr => attr.name) || [];
+        });
 
     }
 })();

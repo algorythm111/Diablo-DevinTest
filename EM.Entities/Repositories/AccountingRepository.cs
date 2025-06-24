@@ -3571,7 +3571,8 @@ namespace EM.Entities.Repositories
                     AsuAdoptionDate = x.ASU201609ADOPTIONDATE,
                     Asu201807Date = x.ASU201807ADOPTIONDATE,
                     IntrinsicValueForAwardValuation = x.INTRINSICVAL4LIABAWARDS,
-                    ForfeitureMethod = x.USEHYPERBOLICFORFCALC
+                    ForfeitureMethod = x.USEHYPERBOLICFORFCALC,
+                    ParticipantId = x.PARTICIPANTID
                 }).FirstOrDefault();
             if (entity != null)
             {
@@ -3605,7 +3606,10 @@ namespace EM.Entities.Repositories
                 accountingSetup.AsuAdoptionDate = entity.AsuAdoptionDate;
                 accountingSetup.Asu201807Date = entity.Asu201807Date;
                 accountingSetup.IntrinsicValueForAwardValuation = entity.IntrinsicValueForAwardValuation == "Y";
-
+                accountingSetup.ParticipantAttributesFRCalculation = context.EMS_EQUITYHOLDER_ATTRIBUTE
+                    .Where(x => x.COMPANYID == companyId && x.ID == entity.ParticipantId)
+                    .Select(x => x.ATTRIBUTENAME)
+                    .FirstOrDefault();
             }
 
             return accountingSetup;
@@ -3643,6 +3647,10 @@ namespace EM.Entities.Repositories
             entity.INTRINSICVAL4LIABAWARDS = accountingSetupDetails.IntrinsicValueForAwardValuation ? "Y" : "N";
             entity.ASU201609ADOPTIONDATE = accountingSetupDetails.AsuAdoptionDate;
             entity.ASU201807ADOPTIONDATE = accountingSetupDetails.Asu201807Date;
+            entity.PARTICIPANTID = context.EMS_EQUITYHOLDER_ATTRIBUTE.Where(
+                            x => x.COMPANYID == accountingSetupDetails.CompanyId && x.ATTRIBUTENAME == accountingSetupDetails.ParticipantAttributesFRCalculation)
+                            .Select(x => x.ID)
+                            .FirstOrDefault().ToInt();
 
             try
             {
