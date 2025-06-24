@@ -51,7 +51,6 @@
 
         private taxItemId: number;
         private isEnableTaxGroup = false;
-        private isNextGen = false;
 
         private taxItemOptions = {
             states: [] as LookupValue[],
@@ -97,7 +96,6 @@
         ) {
             this.taxItemId = this.$stateParams.id;
             this.showBrokerJurisdiction = !!this.$localStorage.userProfileLocal?.showBrokerJurisdiction;
-            this.isNextGen = this.$localStorage.userProfileLocal.configCompanyName?.toLowerCase() === "nextgen";
 
             if (this.isCreatingNew) {
                 this.taxItem.brokerJurisdictionDesc = "None";
