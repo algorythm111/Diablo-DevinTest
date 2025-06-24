@@ -191,6 +191,9 @@ namespace EM.Entities.Repositories
                 case (int)PlanPourOverActivityTypeEnum.NetWithheldFromReleases:
                     count = context.Database.SqlQuery<decimal>("SELECT PKG_LOGI_POUR_OVER_SHARES.F_GET_NET_WITHHELD_RELEASE_SHARES(:companyId,:planId,:effectiveDate) RESSHR FROM DUAL", companyId, planId, effectiveDate).FirstOrDefault();
                     return count;
+                case (int)PlanPourOverActivityTypeEnum.UnvestedRepurchases:
+                    count = context.Database.SqlQuery<decimal>("SELECT PKG_LOGI_POUR_OVER_SHARES.F_GET_UNVESTED_REPURCHASE_SHARES(:companyId,:planId,:effectiveDate) RESSHR FROM DUAL", companyId, planId, effectiveDate).FirstOrDefault();
+                    return count;
                 case (int)PlanPourOverActivityTypeEnum.VestedRepurchases:
                     count = context.Database.SqlQuery<decimal>("SELECT PKG_LOGI_POUR_OVER_SHARES.F_GET_VESTED_REPURCHASE_SHARES(:companyId,:planId,:effectiveDate) RESSHR FROM DUAL", companyId, planId, effectiveDate).FirstOrDefault();
                     return count;
