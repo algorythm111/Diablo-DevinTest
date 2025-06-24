@@ -600,8 +600,21 @@
                         <div class="col-sm-3" ng-class="{'hidden': !ctrl.participantService.equityHolder.equityHolderInfo.excludeFICATax }" ng-if="ctrl.participantService.showTaxGroups()">
                             <div class="form form-group">
                                 <label class="form-label" for="expatriateTaxStatus">GRANT TYPE</label>
-                                <multiselect class="multiselect" ng-model="ctrl.participantService.equityHolder.equityHolderInfo.awardTypes" id="grantType" name="grantType"
-                                             options="item for item in ctrl.participantService.grantTypes" multiple="true"></multiselect>
+                                <multiselect id="grantType"
+                                             name="grantType"
+                                             element-modifier="inputValModifier"
+                                             class="multiselect"
+                                             ng-model="ctrl.participantService.equityHolder.equityHolderInfo.awardTypes"
+                                             options="item for item in ctrl.participantService.grantTypes"
+                                             header="-- Select Grant Types --"
+                                             multiple="true"
+                                             complex-models="true"
+                                             enable-filter="true"
+                                             show-all="true"
+                                             required
+                                             selected-header="grant type selected"
+                                             filter-placeholder="Search grant type..."></multiselect>
+
                             </div>
                         </div>
                     </div>
