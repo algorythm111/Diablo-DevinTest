@@ -27,7 +27,7 @@
         vm.datasourcepromise;
         vm.AutoCompleteResult;
         
-        vm.participantService.grantTypes = ['ISO', 'NQ', 'CSAR', 'SSAR', 'RSA', 'RSU', 'CRSU', 'PSU','PSS',  'CPSU'];
+        vm.participantService.grantTypes = ['ISO', 'NQSO', 'CSAR', 'SSAR', 'RSA', 'RSU', 'CRSU', 'PSU','PSS',  'CPSU'];
         vm.showVestedUnreleasedField = (): boolean => ['CPSU', 'CPSUB', 'CPSUM', 'CRSU', 'PSS', 'PSSB', 'PSSM', 'PSUB', 'PSUH', 'PSUM', 'RSA', 'RSP', 'RSU']
             .includes(vm.participantService.grant.awardType);
              
