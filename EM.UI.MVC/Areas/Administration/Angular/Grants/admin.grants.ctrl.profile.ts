@@ -81,7 +81,7 @@
             .includes(me.grantService.grant.awardType);
 
         me.isCustomExpensingDateEnabled = function () {
-            return $localStorage["userProfileLocal"].enableCustomExpensingDate || me.grantService.grant.useCustomExpensingDate;
+            return $localStorage["userProfileLocal"].enableCustomExpensingDate;
         }
 
         me.settingPerformanceCycleForMultiplier = function () {

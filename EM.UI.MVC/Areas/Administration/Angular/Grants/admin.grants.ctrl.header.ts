@@ -1366,9 +1366,8 @@
             return $localStorage.userProfileLocal.enabledHybridModel && me.grantService.grant.isHybridModel;
         }
 
-        me.isCustomExpensingDateEnabled = function () {
-            return me.grantService.grant.useCustomExpensingDate;
-            //return $localStorage.userProfileLocal.enableCustomExpensingDate || me.grantService.grant.useCustomExpensingDate;
+        me.isCustomExpensingDateEnabled = function () {            
+            return $localStorage.userProfileLocal.enableCustomExpensingDate && me.grantService.grant.useCustomExpensingDate;
         }
 
         function validateGrantAttributes(originalGrantAttributes : admin.grants.GrantAttribute[], modifiedGrantAttributes : admin.grants.GrantAttribute[]){
