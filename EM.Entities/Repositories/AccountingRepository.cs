@@ -4869,7 +4869,8 @@ namespace EM.Entities.Repositories
                 LifeToDate = dbPecMaster.LIFETODATE == "Y",
                 Status = dbPecMaster.STATUS,
                 IsLive = dbPecMaster.ISLIVE == "Y",
-                NumberOfFutureProjections = dbPecMaster.NUMBEROFFUTUREPROJECTIONS
+                NumberOfFutureProjections = dbPecMaster.NUMBEROFFUTUREPROJECTIONS,
+                ParticipantId = dbPecMaster.PARTICIPANTID
             };
         }
 
@@ -4878,7 +4879,7 @@ namespace EM.Entities.Repositories
             var user = context.BS__EMS_USERS.FirstOrDefault(x => x.LOGINID == periodEndClose.CreatedBy);
             if (user is null)
                 throw new Exception($"User {periodEndClose.CreatedBy} does not exist");
-
+            
             var pec = new PEC_MASTER()
             {
                 LOCKDOWNID = periodEndClose.LockDownId,
@@ -4899,6 +4900,7 @@ namespace EM.Entities.Repositories
                 STATUS = "READY TO START",
                 ISLIVE = periodEndClose.IsLive == true ? "Y" : "N",
                 NUMBEROFFUTUREPROJECTIONS = periodEndClose.NumberOfFutureProjections,
+                PARTICIPANTID = context?.BS__EMS_COMPANIES?.Where(x => x.COMPANYID == periodEndClose.CompanyId)?.Select(x => x.PARTICIPANTID)?.FirstOrDefault()?.ToInt(),
             };
 
             context.PEC_MASTERS.Add(pec);
@@ -4969,6 +4971,12 @@ namespace EM.Entities.Repositories
                 RecordsChanged = rowsAffected
             };
         }
+
+        [Trace]
+        public int? GetParticipanId(int companyId)
+        {
+            return context?.BS__EMS_COMPANIES?.Where(x => x.COMPANYID == companyId)?.Select(x => x.PARTICIPANTID)?.FirstOrDefault()?.ToInt();            
+        }        
 
         #endregion
 

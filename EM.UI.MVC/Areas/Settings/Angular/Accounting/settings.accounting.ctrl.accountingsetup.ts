@@ -31,7 +31,7 @@
         accountingSvc.isInitialized.initialized = false;
         vm.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;
 
-
+        let lastConfirmedParticipantAttribute;
         var getAccountingSetupPromise = accountingSvc.getAccountingSetup();
         getAccountingSetupPromise.then(function (data) {
             accountingSvc.isInitialized.initialized = true;
@@ -49,6 +49,7 @@
             }
                         
             vm.setup.forfeitureMethod = vm.setup.forfeitureMethod != null ? vm.setup.forfeitureMethod : "";
+            lastConfirmedParticipantAttribute = angular.copy(vm.setup.participantAttributesFRCalculation);
         });
 
         var getEquityHolderAttributesPromise = equityHolderAttributeSvc.getEquityHolderAttributes();
@@ -96,8 +97,7 @@
                 });
             }
         }
-
-        let previousValue = vm.setup.participantAttributesFRCalculation;
+                
         vm.onParticipantAttributeChange = function () {
             const selected = vm.setup.participantAttributesFRCalculation;
             $confirm({
@@ -107,13 +107,13 @@
                 ok: 'Yes',
                 cancel: 'No'
             }, { size: "sm" })
-                .then(function () { // The user clicked "Yes" (OK)                    
-                    // Update previousValue to the current selection
-                    previousValue = selected;
+                .then(function () { // The user clicked "Yes" (OK)
+                    // Update previousValue to the current selection                    
+                    lastConfirmedParticipantAttribute = angular.copy(selected);
                 })
                 .catch(function () {// The user clicked "No" (Cancel) or dismissed the modal                    
-                    $scope.$applyAsync(function () {
-                        vm.setup.participantAttributesFRCalculation = previousValue;
+                    $scope.$applyAsync(function () {                        
+                        vm.setup.participantAttributesFRCalculation = angular.copy(lastConfirmedParticipantAttribute);
                     });
                 });
         };
