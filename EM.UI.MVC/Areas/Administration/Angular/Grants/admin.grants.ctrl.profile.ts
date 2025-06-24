@@ -75,7 +75,7 @@
         me.grantActionStatuses = ["None", "Pending", "Acknowledged", "Accepted", "Declined"];
         me.capTableAnalyticsEnabled = $localStorage["userProfileLocal"].capTableAnalyticsEnabled;
         me.isCurrentProfileReadOnly = $localStorage["userProfileLocal"].securityLevel === 1;
-        me.isEnhancedTerminationEnabled = $localStorage["userProfileLocal"].enableEnhancedTermination;
+        me.grantTransfersEnabled = $localStorage["userProfileLocal"].grantTransfersEnabled;
         
         me.showVestedUnreleasedField = (): boolean => ['CPSU', 'CPSUB', 'CPSUM', 'CRSU', 'PSS', 'PSSB', 'PSSM', 'PSUB', 'PSUH', 'PSUM', 'RSA', 'RSP', 'RSU']
             .includes(me.grantService.grant.awardType);
