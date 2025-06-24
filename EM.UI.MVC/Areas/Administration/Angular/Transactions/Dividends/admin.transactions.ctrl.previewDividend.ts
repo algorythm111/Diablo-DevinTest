@@ -60,7 +60,7 @@
                             field: "stockIncentivePlan", displayName: "Stock Incentive Plan", enableColumnMenu: false, minWidth: 150, cellTemplate: vm.discrepencyHighlightTemplate("stockIncentivePlan", false)
                         },
                         { field: "rsTypeCode", displayName: "Grant Type", enableColumnMenu: false, minWidth: 150 },
-                        { field: "awardDate", displayName: "Grant Date", enableColumnMenu: false, cellFilter: "date: 'MM/dd/yyy'", cellClass: 'grid-align-center', headerCellClass: 'grid-align-center', filterCellFiltered: true, minWidth: 150, cellTemplate: vm.discrepencyHighlightTemplate("awardDate", false) },
+                        { field: "awardDate", displayName: "Grant Date", enableColumnMenu: false, cellFilter: "companyDate", cellClass: 'grid-align-center', headerCellClass: 'grid-align-center', filterCellFiltered: true, minWidth: 150, cellTemplate: vm.discrepencyHighlightTemplate("awardDate", false) },
                         { field: "awardNumber", displayName: "Grant Number", enableColumnMenu: false, minWidth: 150, cellTemplate: vm.discrepencyHighlightTemplate("awardNumber", false) },
                         { field: "sharesHeld", displayName: "Shares/Units Held", enableColumnMenu: false, minWidth: 150, cellClass: 'grid-align-number-right', cellFilter: formatNumber(), type: "number", cellTemplate: vm.discrepencyHighlightTemplate("sharesHeld", false) },
                         { field: "calcPrice", displayName: "Calculation Price", enableColumnMenu: false, type: "number", cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'customCurrency | suffix:(row.entity.securityCurrency || entity.securityCurrency)', minWidth: 150, filterCellFiltered: true },
@@ -100,7 +100,7 @@
                     { field: "equityHolderCode", displayName: "Participant ID", enableColumnMenu: false, minWidth: 150, maskColumns: 'f_PARTICIPANT ID' },
                     { field: "stockIncentivePlan", displayName: "Stock Incentive Plan", enableColumnMenu: false, minWidth: 150, cellTemplate: vm.discrepencyHighlightTemplate("stockIncentivePlan", false) },
                     { field: "rsTypeCode", displayName: "Grant Type", enableColumnMenu: false, minWidth: 150 },
-                    { field: "awardDate", displayName: "Grant Date", enableColumnMenu: false, cellFilter: "date: 'MM/dd/yyy'", cellClass: 'grid-align-center', headerCellClass: 'grid-align-center', filterCellFiltered: true, minWidth: 150, cellTemplate: vm.discrepencyHighlightTemplate("awardDate", false) },
+                    { field: "awardDate", displayName: "Grant Date", enableColumnMenu: false, cellFilter: "companyDate", cellClass: 'grid-align-center', headerCellClass: 'grid-align-center', filterCellFiltered: true, minWidth: 150, cellTemplate: vm.discrepencyHighlightTemplate("awardDate", false) },
                     { field: "awardNumber", displayName: "Grant Number", enableColumnMenu: false, minWidth: 150, cellTemplate: vm.discrepencyHighlightTemplate("awardNumber", false) },
                     { field: "calcPrice", displayName: "Calculation Price", enableColumnMenu: false, type: "number", cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'customCurrency | suffix:(row.entity.securityCurrency || entity.securityCurrency)', minWidth: 150, filterCellFiltered: true },
                     { field: "securityCurrency", displayName: "Calculation Price Currency", visible: false },
