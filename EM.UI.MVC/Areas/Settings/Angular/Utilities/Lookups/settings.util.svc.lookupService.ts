@@ -39,33 +39,33 @@
 
     //get lookup detail list
     getlookupCategories = () => {
-        var promise = this.lookupGatewaySvc.getlookupCategories();
+        const promise = this.lookupGatewaySvc.getlookupCategories();
         return promise;
     };
 
     getlookupListByCategoryId = (lookupCategoryId) => {
-        var promise = this.lookupGatewaySvc.getlookupListByCategoryId(lookupCategoryId);
+        const promise = this.lookupGatewaySvc.getlookupListByCategoryId(lookupCategoryId);
         return promise;
     };
 
     getSecurityDetail = (lookupValueId) => {
-        var promise = this.lookupGatewaySvc.getLookupByCategoryId(lookupValueId);
+        const promise = this.lookupGatewaySvc.getLookupByCategoryId(lookupValueId);
         return promise;
     };
 
     //get user account options
     getOptions = () => {
-        var getOptionsPromise = this.lookupGatewaySvc.getOptions();
+        const getOptionsPromise = this.lookupGatewaySvc.getOptions();
         return getOptionsPromise;
     };
 
     saveLookupChanges = (lookup) => {
-        var createPromise = this.lookupGatewaySvc.saveLookupChanges(lookup);
+        const createPromise = this.lookupGatewaySvc.saveLookupChanges(lookup);
         return createPromise;
     };
 
     saveAllLookupChanges = (lookup) => {
-        var createPromise = this.lookupGatewaySvc.saveAllLookupChanges(lookup);
+        const createPromise = this.lookupGatewaySvc.saveAllLookupChanges(lookup);
         return createPromise;
     };
 
@@ -74,17 +74,17 @@
     };
 
     deleteAllLookupChanges = (lookupId) => {
-        var deletePromise = this.lookupGatewaySvc.deleteAllLookupChanges(lookupId);
+        const deletePromise = this.lookupGatewaySvc.deleteAllLookupChanges(lookupId);
         return deletePromise;
     };
 
     getExchangeRates = () => {
-        var promise = this.lookupGatewaySvc.getExchangeRatesPromise();
+        const promise = this.lookupGatewaySvc.getExchangeRatesPromise();
         return promise;
     };
 
     getExchangeRateDetail = (date) => {
-        var exchangeRateDetailPromise = this.lookupGatewaySvc.getExchangeRateDetailsPromise(date);
+        const exchangeRateDetailPromise = this.lookupGatewaySvc.getExchangeRateDetailsPromise(date);
         return exchangeRateDetailPromise;
     };
 
@@ -96,8 +96,8 @@
     };
 
     private initializeExchangeRateDetail = () => {
-        var date = new Date(this.exchangeRateDetail.exchangeRateDate).getTime();
-        var promise = this.getExchangeRateDetail(date);
+        const date = new Date(this.exchangeRateDetail.exchangeRateDate).getTime();
+        const promise = this.getExchangeRateDetail(date);
         promise.then(function (result) {
             if (result.data.length > 0) {
                 this.exchangeRateDetail.data = result.data[0].exchangeRates;
@@ -109,12 +109,12 @@
 
     //get user account options
     getExchangeRateOptions = () => {
-        var getExchangeRateOptionsPromise = this.lookupGatewaySvc.getExchangeRateOptions();
+        const getExchangeRateOptionsPromise = this.lookupGatewaySvc.getExchangeRateOptions();
         return getExchangeRateOptionsPromise;
     };
 
     saveExchangeRateChanges = (dto) => {
-        var createPromise = this.lookupGatewaySvc.saveExchangeRateChanges(dto);
+        const createPromise = this.lookupGatewaySvc.saveExchangeRateChanges(dto);
         return createPromise;
     };
 
@@ -131,16 +131,16 @@
     };
 
     private initializeExchangeRateOptions = () => {
-        var promise = this.getExchangeRateOptions();
+        const promise = this.getExchangeRateOptions();
         promise.then((result) => {
-            var options = this.gatewaySvc.propToArray(result.countryCurrencies);
+            const options = this.gatewaySvc.propToArray(result.countryCurrencies);
 
             if (options.length > 0) {
                 options.forEach((option) => {
 
-                    var dates = this.getWeekdays(this.exchangeRateDetail.exchangeRateDate);
+                    const dates = this.getWeekdays(this.exchangeRateDetail.exchangeRateDate);
 
-                    var data = {
+                    const data = {
                         countryCode: option.id,
                         currencyDescription: option.value,
                         sunday: { asOf: dates[0], exchangeRate: null },
@@ -167,7 +167,7 @@
             if (this.lookupDetail.categorySelection === 1) {
                 this.lookupOptions.stateCountries.every(function (stateCountry) {
                     if (stateCountry) {
-                        var stateCountryId = Number(stateCountry.id);
+                        const stateCountryId = Number(stateCountry.id);
                         if (stateCountryId === this.lookupDetail.parentLookupValueId) {
                             this.lookupDetail.stateCountrySelection = stateCountry;
                             return false;
@@ -180,7 +180,7 @@
             if (this.lookupDetail.categorySelection === 22) {
                 this.lookupOptions.districtStateCountries.every(function (stateCountry) {
                     if (stateCountry) {
-                        var stateCountryId = Number(stateCountry.id);
+                        const stateCountryId = Number(stateCountry.id);
                         if (stateCountryId === this.lookupDetail.parentLookupValueId) {
                             this.lookupDetail.districtSelection = stateCountry;
                             return false;
@@ -204,7 +204,7 @@
                         if (country.id === this.lookupDetail.value.toLowerCase()) {
                             this.lookupDetail.countryCurrenySelection = country;
 
-                            var countryCurrency = this.lookupDetail.description.split("|");
+                            const countryCurrency = this.lookupDetail.description.split("|");
 
                             if (countryCurrency.length === 3) {
                                 this.lookupDetail.countryCurrency = {};
@@ -225,16 +225,16 @@
     };
 
     private initializeExchangeRateData = () => {
-        var promise = this.initializeExchangeRateDetail();
+        const promise = this.initializeExchangeRateDetail();
         return promise;
     };
 
 
     private loadExchangeRateDefaults = () => {
         this.utilitiesMainService.isInitialized.initialized = false;
-        var dt = this.exchangeRateDetail.exchangeRateDate;
+        const dt = this.exchangeRateDetail.exchangeRateDate;
         this.exchangeRateDetail = { state: 'new', exchangeRateDate: dt, displayAsOf: '', data: [] };
-        var optionsPromise = this.initializeExchangeRateOptions();
+        const optionsPromise = this.initializeExchangeRateOptions();
         optionsPromise.then(function () {
             this.utilitiesMainService.isInitialized.initialized = true;
         });
@@ -242,9 +242,9 @@
     };
 
 
-    initializeData = (lookupValueId: number) => {
+    initializeData = (lookupValueId: number, lookupCategoryId?: number) => {
         this.lookupValueId = lookupValueId;
-        this.lookupDetail = { categorySelection: '' };
+        this.lookupDetail = { categorySelection: lookupCategoryId ?? '' };
         if (lookupValueId === 0) {
             return this.loadDefaults();
         } else {
@@ -273,11 +273,11 @@
     };
 
     getWeekdays = (d) => {
-        var dates = [];
-        var dt = new Date(d);
-        var i = 0;
+        const dates = [];
+        const dt = new Date(d);
+        let i = 0;
         while (i <= 6) {
-            var diff = dt.getDate() - dt.getDay() + i;
+            const diff = dt.getDate() - dt.getDay() + i;
             dates.push(new Date(dt.setDate(diff)));
             ++i;
         };

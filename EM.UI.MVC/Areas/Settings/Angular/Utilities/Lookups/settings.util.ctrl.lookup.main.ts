@@ -64,7 +64,7 @@
 
         private loadData = () => {
             this.lookupService.utilitiesMainService.isInitialized.intialized = false;
-            var categoriesPromise = this.lookupService.getlookupCategories();
+            const categoriesPromise = this.lookupService.getlookupCategories();
             this.$q.all([categoriesPromise]).then((results) => {
                 this.categories = results[0].data;
             }).finally(() => {
@@ -105,7 +105,7 @@
         };
 
         addNew = () => {
-            this.$state.go("LookupTables.Details");
+            this.$state.go("LookupTables.Details", {lookupCategoryId: this.categories[this.selectedCategoryIndex]?.id});
         };
 
         exchangeRates = () => {
