@@ -123,6 +123,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         ISaveResult CreateLockdown(LockDown lockdown);
         ISaveResult DeleteLockDown(int id);
         List<FiscalPeriod> GetNextFiscalPeriod(int periodEndCloseId, int companyId);
-        int? GetParticipanId(int companyId);
+        int? GetParticipantAttributeId(int companyId);
     }
 }

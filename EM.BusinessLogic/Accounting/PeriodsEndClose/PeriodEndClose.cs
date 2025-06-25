@@ -39,7 +39,7 @@ namespace EM.BusinessLogic.Accounting.PeriodsEndClose
         public bool IsLive { get; set; } = false;
 
         public int CompanyId { get; set; }
-        public int? ParticipantId { get; set; }
+        public int? ParticipantAttributeId { get; set; }
 
 
         [Trace]
@@ -57,11 +57,11 @@ namespace EM.BusinessLogic.Accounting.PeriodsEndClose
                 return ResultErrorFactory.GetErrorResult($"Name '{Name}' already exists. Please select another Name.");
             }
 
-            var participanId = accountingRepository.GetParticipanId(CompanyId) ?? 0;
-            if (participanId > 0)
+            ParticipantAttributeId = accountingRepository.GetParticipantAttributeId(CompanyId) ?? 0;
+            if (ParticipantAttributeId > 0)
             {
-                var periodAndClose = accountingRepository?.GetPeriodEndCloseList(CompanyId, false)?.Where(x => x.Name == this.PredecessorName)?.FirstOrDefault();
-                if (periodAndClose != null && periodAndClose?.ParticipantId != participanId) 
+                var periodAndClose = accountingRepository?.GetPeriodEndCloseList(CompanyId, false)?.Where(x => x.Id == this.PredecessorId)?.FirstOrDefault();
+                if (periodAndClose != null && periodAndClose?.ParticipantAttributeId != ParticipantAttributeId) 
                 {
                     return ResultErrorFactory.GetErrorResult("A new participant attribute for financial reporting calculations has been updated, a new life to date period end close will need to be created.");
                 }
