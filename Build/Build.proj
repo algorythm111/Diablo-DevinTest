@@ -89,8 +89,8 @@
   </Target>
 
   <Target Name="CleanNodeModules">
-    <!-- Remove unused files from @syncfusion npm package to reduce atrifact size. 
-         This operation reduces the size of this folder from 262 MB to 7.3 MB -->
+    <!-- Remove unnecessary files from node_modules to significantly reduce the build artifact size.
+         For example, cleaning @syncfusion reduces its folder from 262 MB to 7.3 MB. -->
     <ItemGroup>
       <FilesToDelete Include="$(BUILD_SOURCESDIRECTORY)\EM.UI.MVC\Content\node_modules\@syncfusion\**\*.gif" />
       <FilesToDelete Include="$(BUILD_SOURCESDIRECTORY)\EM.UI.MVC\Content\node_modules\@syncfusion\**\*.map" />
