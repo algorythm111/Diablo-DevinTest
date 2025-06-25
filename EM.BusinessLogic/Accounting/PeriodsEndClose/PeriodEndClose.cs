@@ -61,7 +61,7 @@ namespace EM.BusinessLogic.Accounting.PeriodsEndClose
             if (participanId > 0)
             {
                 var periodAndClose = accountingRepository.GetPeriodEndCloseList(CompanyId, false).Where(x => x.Name == this.PredecessorName)?.FirstOrDefault();
-                if (periodAndClose?.ParticipantId != null && periodAndClose?.ParticipantId != participanId) 
+                if (periodAndClose?.ParticipantId != participanId) 
                 {
                     return ResultErrorFactory.GetErrorResult("A new participant attribute for financial reporting calculations has been updated, a new life to date period end close will need to be created.");
                 }
