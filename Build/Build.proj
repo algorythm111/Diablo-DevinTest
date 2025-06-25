@@ -124,6 +124,8 @@
       <FilesToDelete Include="$(BUILD_SOURCESDIRECTORY)\EM.UI.MVC\Content\node_modules\**\*.scss" />
       <FilesToDelete Include="$(BUILD_SOURCESDIRECTORY)\EM.UI.MVC\Content\node_modules\**\*.less" />
       <FilesToDelete Include="$(BUILD_SOURCESDIRECTORY)\EM.UI.MVC\Content\node_modules\**\*.ts" />
+      <FilesToDelete Include="$(BUILD_SOURCESDIRECTORY)\EM.UI.MVC\Content\node_modules\.package-lock.json" />
+      <FilesToDelete Include="$(BUILD_SOURCESDIRECTORY)\EM.UI.MVC\Content\node_modules\.install-stamp" />
     </ItemGroup>
     <Delete Files="@(FilesToDelete)" />
   </Target>

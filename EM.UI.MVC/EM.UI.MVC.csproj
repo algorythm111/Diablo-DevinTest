@@ -1028,7 +1028,7 @@
     <TypeScriptCompile Include="Areas\Administration\Angular\FileManager\admin.fileManager.module.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\FileManager\admin.fileManager.ctrl.uploadFileConfirmation.ts" />
     <None Include="Areas\Administration\Content\_fileManager.scss" />
-    <Content Include="Content\.npmrc" />
+    <None Include="Content\.npmrc" />
     <Content Include="Content\Fonts\NeueHaasDisplayLight.ttf" />
     <Content Include="Areas\Reports\Views\CustomReportBuilder\Index.cshtml" />
     <Content Include="Areas\Edit\Views\Document\Index.cshtml" />
