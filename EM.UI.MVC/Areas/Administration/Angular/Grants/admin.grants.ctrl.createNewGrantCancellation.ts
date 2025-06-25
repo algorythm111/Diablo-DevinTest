@@ -96,7 +96,7 @@
                     if (isOption) {
                         item.disabled = availableShares <= 0;
                     } else {
-                        item.disabled = item.processed || item.vestDate < this.cancellation.cancellationDate || (this.cancellation.repurchaseLatestDate !== null && item.vestDate <= this.cancellation.repurchaseLatestDate);
+                        item.disabled = item.processed || item.vestDate <= this.cancellation.cancellationDate || (this.cancellation.repurchaseLatestDate !== null && item.vestDate <= this.cancellation.repurchaseLatestDate);
                     }
 
 
@@ -123,7 +123,7 @@
                         }
                     }
 
-                    if (item.vestDate < this.cancellation.cancellationDate) {
+                    if (item.vestDate <= this.cancellation.cancellationDate) {
                         item.vested = item.shares - item.cancelledShares;
                         item.unvested = 0;
                     }
