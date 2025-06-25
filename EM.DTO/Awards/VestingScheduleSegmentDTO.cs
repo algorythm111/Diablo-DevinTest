@@ -11,5 +11,6 @@ namespace EM.DTO.Awards
         public DateTime? DatePerformanceFactorApplied { get; set; }
         public bool Processed { get; set; }
         public decimal CancelledShares { get; set; }
+        public decimal RetirementEligibleShares { get; set; }
     }
 }

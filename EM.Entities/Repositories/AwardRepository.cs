@@ -8708,7 +8708,8 @@ namespace EM.Entities.Repositories
                         VestFrequency = awardEnumTranslator.TranslateVestFrequency(a.FREQUENCY),
                         DatePerformanceFactorApplied = a.DATEPERFORMANCEFACTORAPPLIED,
                         IncrementalShares = a.INCREMENTALSHARES,
-                        CancelledShares = a.SHARESCANCELLED
+                        CancelledShares = a.SHARESCANCELLED,
+                        RetirementEligibleShares = a.RETIREMENTELIGIBLESHARES,
                     };
 
                     schedule.VestingSegments.Add(segment);
@@ -10135,7 +10136,8 @@ namespace EM.Entities.Repositories
                             DatePerformanceFactorApplied = t.segment.DATEPERFORMANCEFACTORAPPLIED,
                             Processed = tax != null,
                             IncrementalShares = t.segment.INCREMENTALSHARES,
-                            CancelledShares = t.segment.SHARESCANCELLED
+                            CancelledShares = t.segment.SHARESCANCELLED,
+                            RetirementEligibleShares = t.segment.RETIREMENTELIGIBLESHARES,
                         }));
 
                 var schedule = new VestingSchedule
@@ -10175,7 +10177,8 @@ namespace EM.Entities.Repositories
                                              vestGrantType == VestGrantType.PerformanceStockOptions) &&
                                             a.DATEPERFORMANCEFACTORAPPLIED != null,
                                 IncrementalShares = a.INCREMENTALSHARES,
-                                CancelledShares = a.SHARESCANCELLED
+                                CancelledShares = a.SHARESCANCELLED,
+                                RetirementEligibleShares = a.RETIREMENTELIGIBLESHARES,
                             };
                             if (awardType == AwardType.PIU)
                             {
@@ -10268,7 +10271,7 @@ namespace EM.Entities.Repositories
                             LASTMODUSERID = userId,
                             LASTMODDATETIME = DateTime.Now,
                             PERFORMANCEFACTOR = perfomanceFactorStore.TryGetValue(segment.SegmentNumber, out decimal value) ? value : 100,
-                            SHARESCANCELLED = (decimal)segment.CancelledShares
+                            SHARESCANCELLED = (decimal)segment.CancelledShares,
                         };
                         context.BS__EMS_VESTING_SCHED_SEGMENTS.Add(entity);
                     });

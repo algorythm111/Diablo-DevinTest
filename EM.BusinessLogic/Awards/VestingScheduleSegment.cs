@@ -16,6 +16,7 @@ namespace EM.BusinessLogic.Awards
         public bool Processed { get; set; }
         public decimal? IncrementalShares { get; set; }
         public decimal? CancelledShares { get; set; }
+        public decimal? RetirementEligibleShares { get; set; }
 
         public decimal ApplicableShares
             => Shares + IncrementalShares.GetValueOrDefault() - CancelledShares.GetValueOrDefault();

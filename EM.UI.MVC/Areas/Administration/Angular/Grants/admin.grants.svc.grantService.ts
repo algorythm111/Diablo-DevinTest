@@ -663,6 +663,7 @@
                             const segment = {} as admin.grants.IVestingSegment;
                             segment.segmentNumber = itemSegment.segmentNumber;
                             segment.shares = itemSegment.shares;
+                            segment.retirementEligibleShares = itemSegment.retirementEligibleShares;
                             segment.vestDate = new Date(itemSegment.vestDate);
                             segment.vestFrequency = itemSegment.vestFrequency;
                             segment.datePerformanceFactorApplied = itemSegment.datePerformanceFactorApplied;
