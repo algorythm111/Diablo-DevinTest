@@ -4715,17 +4715,17 @@ namespace EM.Entities.Repositories
         [Trace]
         public List<PeriodEndClose> GetPeriodEndCloseList(int companyId, bool includeIsLive)
         {
-            var lstequityHolderAttributes = context.EMS_EQUITYHOLDER_ATTRIBUTE
+            var lstEquityHolderAttributes = context.EMS_EQUITYHOLDER_ATTRIBUTE
                 .Where(x => x.COMPANYID == companyId).ToList();
 
             if (includeIsLive)
             {
                 return context.PEC_MASTERS.Where(x => x.COMPANYID == companyId).AsEnumerable()
-                    .Select(x => FromDbToPeriodEndClose(x, lstequityHolderAttributes)).ToList();
+                    .Select(x => FromDbToPeriodEndClose(x, lstEquityHolderAttributes)).ToList();
             }            
 
             return context.PEC_MASTERS.Where(x => x.COMPANYID == companyId && x.ISLIVE == "N").AsEnumerable()
-                .Select(x => FromDbToPeriodEndClose(x, lstequityHolderAttributes)).ToList();
+                .Select(x => FromDbToPeriodEndClose(x, lstEquityHolderAttributes)).ToList();
         }
 
         [Trace]
