@@ -40,6 +40,7 @@ namespace EM.BusinessLogic.Accounting.PeriodsEndClose
 
         public int CompanyId { get; set; }
         public int? ParticipantAttributeId { get; set; }
+        public string ParticipantAttribute { get; set; }
 
 
         [Trace]

@@ -4719,8 +4719,20 @@ namespace EM.Entities.Repositories
                 return context.PEC_MASTERS.Where(x => x.COMPANYID == companyId).AsEnumerable()
                     .Select(x => FromDbToPeriodEndClose(x)).ToList();
             }
-            return context.PEC_MASTERS.Where(x => x.COMPANYID == companyId && x.ISLIVE == "N").AsEnumerable()
+
+            var pecMaster = context.PEC_MASTERS.Where(x => x.COMPANYID == companyId && x.ISLIVE == "N").AsEnumerable()
                 .Select(x => FromDbToPeriodEndClose(x)).ToList();
+
+            for (int i = 0; i < pecMaster?.Count; i++)
+            {
+                var pec = pecMaster[i];
+                if (pec.ParticipantAttributeId != null)
+                {
+                    pec.ParticipantAttribute = context?.EMS_EQUITYHOLDER_ATTRIBUTE?.Where(x => x.ID == pec.ParticipantAttributeId && x.COMPANYID == companyId)?.FirstOrDefault()?.ATTRIBUTENAME;
+                }
+            }
+
+            return pecMaster;
         }
 
         [Trace]
@@ -4870,7 +4882,8 @@ namespace EM.Entities.Repositories
                 Status = dbPecMaster.STATUS,
                 IsLive = dbPecMaster.ISLIVE == "Y",
                 NumberOfFutureProjections = dbPecMaster.NUMBEROFFUTUREPROJECTIONS,
-                ParticipantAttributeId = dbPecMaster.PARTICIPANTATTRIBUTEID
+                ParticipantAttributeId = dbPecMaster.PARTICIPANTATTRIBUTEID,
+                ParticipantAttribute = ""
             };
         }
 

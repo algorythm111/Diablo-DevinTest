@@ -91,7 +91,7 @@
                 vm.fiscalPeriodList = [];
                 for (var i = 0; i < data.length; i++) {
                     var period = data[i];
-                    vm.fiscalPeriodList.push({ id: period.id, value: period.fiscalPeriodCode + " - " + period.fiscalPeriodFrequency })
+                    vm.fiscalPeriodList.push({ id: period.id, value: period.fiscalPeriodCode + " - " + period.fiscalPeriodFrequency, participantAttributeId: period.ParticipantAttributeId })
                 }
                 vm.fiscalPeriodList.sort((a, b) => a.value.localeCompare(b.value));
 
@@ -639,6 +639,7 @@
                 vm.newPeriodEndClose.futureProjection = "false";
             }
 
+            vm.loadDropDownParticipanAttribute(vm.newPeriodEndClose.prevSnapShot.id);
             vm.updateDropDownLockDown(vm.newPeriodEndClose.prevSnapShot.id);  
         }        
 
@@ -662,12 +663,27 @@
             return 60; // Default value if no match found
         };
 
-        var getEquityHolderAttributesPromise = equityHolderAttributeSvc.getEquityHolderAttributes();
-        getEquityHolderAttributesPromise.then(({ data }) => {
-            vm.participantAttributesFRCalculation = data
-                ?.filter(attr => attr.isTracked)
-                .map(attr => attr.name) || [];
-        });
+        vm.loadDropDownParticipanAttribute = function (periodEndCloseId) {
+
+            var promise = accountingGatewaySvc.getPeriodEndCloseListPromise();
+
+            promise.then(function (result) {
+
+                var filteredItems = result.data.filter(function (item) {
+                    return item.id === periodEndCloseId;
+                });
+
+                vm.newPeriodEndClose.participanAttribute = filteredItems.length > 0 ? filteredItems[0].participantAttribute : null;
+            });
+            promise.catch(function (err) {
+                console.log(err);
+                uiAlertsService.clearAlerts();
+                uiAlertsService.createErrorAlert(err);
+            });
+            promise.finally(function () {
+                vm.isInitialized = true;
+            });
+        }
 
     }
 })();

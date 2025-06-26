@@ -140,12 +140,8 @@
                                                         <label class="form-label">
                                                             Participant Attributes for Financial Reporting Calculations
                                                         </label>
-                                                        <select name="participantAttributesFRCalculation" id="participantAttributesFRCalculation" class="input-sm form-control" element-modifier="inputValModifier"
-                                                                ng-model="ctrl.setup.participantAttributesFRCalculation"
-                                                                ng-options="name for name in ctrl.participantAttributesFRCalculation"
-                                                                ng-change="ctrl.onParticipantAttributeChange()"
-                                                                ng-disabled="true">
-                                                        </select>
+                                                        <input ng-model="ctrl.newPeriodEndClose.participanAttribute" class="input-sm form-control" id="participantAttributesFRCalculation" name="participantAttributesFRCalculation"
+                                                               ng-disabled="true"/>
                                                     </div>
                                                 </div>
                                             </div>
