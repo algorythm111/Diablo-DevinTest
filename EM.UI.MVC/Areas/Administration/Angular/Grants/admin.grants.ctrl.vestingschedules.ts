@@ -28,16 +28,15 @@
                 cellClass: 'grid-align-center',
                 headerCellTemplate: `
                     <div
-                        class="ui-grid-header-cell"
+                        class="ui-grid-header-cell grants-shares"
                         ng-class="{'sortable': col.sortable !== false}"
                         ng-click="col.sortable !== false && col.sort()"
-                        ui-grid-one-bind-title="col.displayName"
-                        style="cursor:pointer; display:flex; align-items:center; justify-content:center; width:100%; height:100%; border-bottom: none; padding-bottom: 5px;">
+                        ui-grid-one-bind-title="col.displayName">
                         <span>SHARES</span>
-                        <span ng-if="grid.appScope.vm.grantService.enableRetirementEligibilityRule" style="color:#888; margin-left:4px;">
+                        <span class="text-muted" ng-if="!grid.appScope.vm.grantService.enableRetirementEligibilityRule">
                             (RE SHARES)
                         </span>
-                        <span ui-grid-visible="col.sort.direction" class="ui-grid-sortarrow" aria-hidden="true" style="margin-left:6px;">
+                        <span ui-grid-visible="col.sort.direction" class="ui-grid-sortarrow text-muted" aria-hidden="true">
                             <i ng-class="{ 'ui-grid-icon-up-dir': col.sort.direction === 'asc', 'ui-grid-icon-down-dir': col.sort.direction === 'desc' }"></i>
                         </span>
                     </div>
@@ -45,7 +44,7 @@
                 cellTemplate: `
                     <div class="ui-grid-cell-contents">
                         {{ COL_FIELD }}
-                        <span ng-if="grid.appScope.vm.grantService.enableRetirementEligibilityRule && row.entity.retirementEligibleShares !== undefined" style="color: #888;">
+                        <span class="text-muted" ng-if="!grid.appScope.vm.grantService.enableRetirementEligibilityRule && row.entity.retirementEligibleShares !== undefined">
                             ({{ row.entity.retirementEligibleShares }})
                         </span>
                     </div>`
