@@ -306,11 +306,9 @@
                 }
             }
 
-            if ($scope.exportDisplayValue) {
-                vm.gridOptions.exporterFieldCallback = (grid: UiGrid, row: UiGridRow, col: UiGridColumn): string => {
-                    return grid.getCellDisplayValue(row, col);
-                };
-            }
+            vm.gridOptions.exporterFieldCallback = (grid: UiGrid, row: UiGridRow, col: UiGridColumn, value): string => {
+                return $scope.exportDisplayValue ? grid.getCellDisplayValue(row, col) : value;
+            };
 
             // pre-wire column defs with extra info
             if (angular.isDefined(vm.columnDefs)) {

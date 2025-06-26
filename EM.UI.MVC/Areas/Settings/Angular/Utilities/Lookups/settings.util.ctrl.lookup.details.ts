@@ -1,6 +1,7 @@
 ﻿(() => {
     class SettingsLookupDetailsController {
         lookupValueId = this.$stateParams.id;
+        lookupCategoryId = this.$stateParams.lookupCategoryId;
         disableLookupValue = false;
         isLoading = false;
 
@@ -43,7 +44,7 @@
         ];
 
         constructor(
-            private readonly $stateParams,
+            private readonly $stateParams: ng.ui.IStateParamsService,
             private readonly lookupService: LookupSvc,
             private readonly uiAlertsService: uic.UiAlertsService,
             private readonly $state: ng.ui.IStateService,
@@ -55,7 +56,7 @@
             if (this.lookupValueId === "") this.lookupValueId = 0;
 
             this.isLoading = true;
-            this.lookupService.initializeData(this.lookupValueId).finally(() => this.isLoading = false);
+            this.lookupService.initializeData(this.lookupValueId, this.lookupCategoryId).finally(() => this.isLoading = false);
 
             //add watch for validation
             $scope.$watch('lookupDetailForm.$valid', (value) => {
@@ -84,7 +85,7 @@
                 this.persistLookup(false, true);
             } else {
                 this.persistLookup(false, false);
-            };
+            }
         };
 
         saveLookupAndExit = () => {
@@ -103,7 +104,7 @@
                 this.uiAlertsService.createSavingAlert();
 
                 this.lookupService.lookupDetail.id = this.lookupService.lookupDetail.categorySelection;
-                var promise = this.lookupService.saveAllLookupChanges(this.lookupService.lookupDetail);
+                const promise = this.lookupService.saveAllLookupChanges(this.lookupService.lookupDetail);
 
                 promise.then((result) => {
                     this.lookupService.lookupDetail = {};
@@ -138,7 +139,7 @@
                 }
 
                 this.isLoading = true;
-                var promise = this.lookupService.saveLookupChanges(this.lookupService.lookupDetail);
+                const promise = this.lookupService.saveLookupChanges(this.lookupService.lookupDetail);
                 promise.then((resp) => {
 
                     if (shouldExit) {
@@ -146,7 +147,7 @@
                         this.$state.go("LookupTables", null, { reload: true });
                     }
                     if (isNew) {
-                        var category = this.lookupService.lookupDetail.categorySelection;
+                        const category = this.lookupService.lookupDetail.categorySelection;
                         this.lookupService.lookupDetail = {};
                         this.lookupService.lookupDetail.categorySelection = category;
                         this.uiAlertsService.clearAlerts();

@@ -72,6 +72,7 @@
         $stateProvider.state('LookupTables.Details',
             {
                 url: '/Details/:id',
+                params: { lookupCategoryId: null },
                 views: {
                     "main@LookupTables": {
                         templateUrl:

@@ -72,6 +72,15 @@
                 const isRepurchase = (!isOption && this.grantService.grant.repurchases && this.grantService.grant.repurchases.length > 0) || false;
                 this.cancellation.repurchaseLatestDate = !isOption && isRepurchase ? new Date(Math.max(...this.grantService.grant.repurchases.map(repurchase => new Date(repurchase.vestDate)))) : null;
 
+                const perfAwardTypes = [
+                    this.constants.awardOrSecurityType.pssb,
+                    this.constants.awardOrSecurityType.psub,
+                    this.constants.awardOrSecurityType.cpsub,
+                    this.constants.awardOrSecurityType.pssm,
+                    this.constants.awardOrSecurityType.psum,
+                    this.constants.awardOrSecurityType.cpsum
+                ];
+
                 //modify vesting segments with new column
                 this.cancellation.vestingSegments.forEach(item => {
 
@@ -103,7 +112,7 @@
                             item.continueToVest = availableShares - item.cancelShares;
                         } else if (!cancel && apply) {
                             if (vm.isPerformanceHybridEnabled) {
-                                if (vm.perfAwardTypes.indexOf(this.grantService.grant.awardType) >= 0) {
+                                if (perfAwardTypes.indexOf(vm.grantService.grant.awardType) >= 0) {
                                     item.cancelShares = Math.round((availableShares) * this.enteredCancellationPercentage / 100);
                                 } else {
                                     item.cancelShares = availableShares;
