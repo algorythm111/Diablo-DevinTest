@@ -291,6 +291,7 @@ namespace settings.restrictions{
                 isDirty: false, parentId: newMember.parentMemberId, preventSelect: true, isChildrenSelectable: newMember.isChildrenSelectable,
                 labelSelectable: true, restrictionDefined: newMember.restrictionDefined, restrictionValue: newMember.restrictionValue,
                 additionalLabel: this.getRestrictionType(newMember.restrictionValue),
+                logiGuid: newMember.logiGuid,
                 nodes: []
             };
             if (!newMember.parentMemberId) {
@@ -310,7 +311,7 @@ namespace settings.restrictions{
         }
 
         flattenTree(node) {
-            this.maskMembersFlat.push({ memberId: node.id, displayName: node.name, memberType: node.type, isSelected: node.isSelected, isDirty: node.isDirty, restrictionValue: node.restrictionValue });
+            this.maskMembersFlat.push({ memberId: node.id, displayName: node.name, memberType: node.type, isSelected: node.isSelected, isDirty: node.isDirty, restrictionValue: node.restrictionValue, logiGuid: node.logiGuid });
             for (let n of node.nodes) {
                 this.flattenTree(n);
             }

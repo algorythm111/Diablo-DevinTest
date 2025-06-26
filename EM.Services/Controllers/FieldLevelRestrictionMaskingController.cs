@@ -15,6 +15,8 @@ using Datadog.Trace.Annotations;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.DTO;
 using EM.Entities.Results;
+using EM.DTO.Logi;
+using EM.BusinessLogic.Interfaces.Logi;
 
 namespace EM.Services.Controllers
 {
@@ -32,13 +34,16 @@ namespace EM.Services.Controllers
         private const string ErrorWhileUpdating = "Error while updating";
 
         private readonly IFieldLevelRestrictionMaskingService _fieldLevelRestrictionMaskingService;
+        private readonly ILogiAccountService _logiAccountService;
 
         /// <summary>
         /// Injecting end-point dependency.
         /// </summary>
-        public FieldLevelRestrictionMaskingController(IFieldLevelRestrictionMaskingService FieldLevelRestrictionMaskingService)
+        public FieldLevelRestrictionMaskingController(IFieldLevelRestrictionMaskingService FieldLevelRestrictionMaskingService,
+            ILogiAccountService logiAccountService)
         {
             _fieldLevelRestrictionMaskingService = FieldLevelRestrictionMaskingService;
+            _logiAccountService = logiAccountService;
         }
 
         /// <summary>
@@ -139,7 +144,23 @@ namespace EM.Services.Controllers
         {
             try
             {
-                var members = await _fieldLevelRestrictionMaskingService.GetMaskMembers(maskId, SessionVars.CompanyID);
+                var logiSessionId = "";
+                if (string.IsNullOrWhiteSpace(SessionVars.LogiSessionId))
+                {
+                    LogiAccountDto account = new LogiAccountDto(SessionVars.LoginID, SessionVars.UserID, SessionVars.CompanyID,
+                                                                           SessionVars.RoleID, SessionVars.SecurityLevel, SessionVars.SUID);
+                    var result = await _logiAccountService.AccountSession(account);
+                    if (result.IsSuccess)
+                    {
+                        logiSessionId = result.Result;
+                    }
+                }
+                else
+                {
+                    logiSessionId = SessionVars.LogiSessionId;
+                }
+
+                var members = await _fieldLevelRestrictionMaskingService.GetMaskMembers(maskId, SessionVars.CompanyID, logiSessionId);
                 return Request.CreateResponseMessage(members);
             }
             catch(Exception ex)
@@ -164,7 +185,7 @@ namespace EM.Services.Controllers
         {
             try
             {
-                var members = await _fieldLevelRestrictionMaskingService.SaveMasking(masking, SessionVars.UserID);
+                var members = await _fieldLevelRestrictionMaskingService.SaveMasking(masking, SessionVars.UserID, SessionVars.CompanyID);
                 return Request.CreateResponseMessage(members);
             }
             catch (Exception ex)

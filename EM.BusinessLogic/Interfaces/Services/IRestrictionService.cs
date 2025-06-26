@@ -10,6 +10,6 @@ namespace EM.BusinessLogic.Interfaces.Services
     public interface IRestrictionService
     {
         Task<IList<UserRestrictionsToGet>> GetUserRestrictionsAsync(int companyId);
-        Task<ISaveResult> SaveUserRestrictionAsync(UserRestrictionsToSave request, int userId);
+        Task<ISaveResult> SaveUserRestrictionAsync(UserRestrictionsToSave request, int userId, int companyId);
     }
 }

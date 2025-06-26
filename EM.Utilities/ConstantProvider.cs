@@ -26,5 +26,14 @@
         public static string BlankMultipleReDates = "Blank Retirement Eligibility Date for grants : {0}, {1}...";
 
         public static string BlankReDate = "Blank Retirement Eligibility Date for grant : {0}";
+
+        /// <summary>
+        /// This is the member type for datacube folder in Field Level Restriction masking.
+        /// </summary>
+        public const string DatacubeFolderMemberType = "D";
+        /// <summary>
+        /// This is the parent member id for datacube folder in Field Level Restriction masking.
+        ///</summary>
+        public const decimal DatacubeFolderParentMemberId = 1164;
     }
 }

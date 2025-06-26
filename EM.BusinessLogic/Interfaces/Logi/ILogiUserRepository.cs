@@ -1,5 +1,6 @@
 ﻿using EM.DTO.Logi;
 using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.Interfaces.Logi
@@ -12,6 +13,13 @@ namespace EM.BusinessLogic.Interfaces.Logi
         /// <param name="userId"></param>
         /// <returns>Guid</returns>
         Task<Guid> GetLogiAccountId(int userId);
+
+        /// <summary>
+        /// Get Logi Account Ids
+        /// </summary>
+        /// <param name="userIds"></param>
+        /// <returns>Guids</returns>
+        Task<IList<Guid>> GetLogiAccountIdAsync(IList<decimal> userIds);
 
         /// <summary>
         /// Get Name and Email of User

@@ -18,5 +18,6 @@ namespace EM.Entities.FieldLevelRestriction
         public Nullable<long> USERROLEID { get; set; }
         public long LASTMODUSERID { get; set; }
         public System.DateTime LASTMODDATETIME { get; set; }
+
     }
 }

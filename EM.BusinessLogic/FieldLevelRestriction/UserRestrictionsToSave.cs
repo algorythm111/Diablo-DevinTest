@@ -21,9 +21,9 @@ namespace EM.BusinessLogic.FieldLevelRestriction
         public List<RestrictionToSave> Restrictions { get; set; }
 
         [Trace]
-        public virtual async Task<ISaveResult> SaveAsync(IRestrictionService service, int userId)
+        public virtual async Task<ISaveResult> SaveAsync(IRestrictionService service, int userId, int companyId)
         {
-            return await service.SaveUserRestrictionAsync(this, userId);
+            return await service.SaveUserRestrictionAsync(this, userId, companyId);
         }
     }
 

@@ -19,6 +19,7 @@ namespace EM.Entities.FieldLevelRestriction
             this.EMS_EQUITYHOLDER_MASK_FIELD_VALUE = new HashSet<EMS_EQUITYHOLDER_MASK_FIELD_VALUE>();
             this.EMS_EQUITYHOLDER_MASK_GROUP_VALUE = new HashSet<EMS_EQUITYHOLDER_MASK_GROUP_VALUE>();
             this.EMS_EQUITYHOLDER_MASK_USER_MAPPING = new HashSet<EMS_EQUITYHOLDER_MASK_USER_MAPPING>();
+            this.EMS_LOGIDATACUBE_MASK_FOLDER_DATA  = new HashSet<EMS_LOGIDATACUBE_MASK_FOLDER_DATA>();
         }
         [Key]
         public long MASKID { get; set; }
@@ -30,6 +31,8 @@ namespace EM.Entities.FieldLevelRestriction
 
 
         public virtual ICollection<EMS_EQUITYHOLDER_MASK_ATTRIBUTE_VALUE> EMS_EQUITYHOLDER_MASK_ATTRIBUTE_VALUE { get; set; }
+
+        public virtual ICollection<EMS_LOGIDATACUBE_MASK_FOLDER_DATA> EMS_LOGIDATACUBE_MASK_FOLDER_DATA { get; set; }
 
         public virtual ICollection<EMS_EQUITYHOLDER_MASK_FIELD_VALUE> EMS_EQUITYHOLDER_MASK_FIELD_VALUE { get; set; }
 
