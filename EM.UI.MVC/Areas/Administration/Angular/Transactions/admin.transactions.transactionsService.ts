@@ -454,6 +454,7 @@
 
             vm.rsEvent.eventDate = new Date(vm.rsEvent.eventDate);
             vm.rsEvent.processedEventDate = new Date(vm.rsEvent.processedEventDate);
+            vm.rsEvent.restrictedAward.systemEntryDate = new Date(vm.rsEvent.restrictedAward.systemEntryDate);
             vm.rsEvent.scheduledDate = new Date(vm.rsEvent.scheduledDate);
 
             for (var i = 0, j = vm.rsEvent.restrictedAward.awardProcessingDefaults.length; i < j; i++) {
