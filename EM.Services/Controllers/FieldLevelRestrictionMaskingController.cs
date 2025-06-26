@@ -17,6 +17,9 @@ using EM.DTO;
 using EM.Entities.Results;
 using EM.DTO.Logi;
 using EM.BusinessLogic.Interfaces.Logi;
+using EM.LogiServices.Common;
+using EM.Services.Providers;
+using System.Web;
 
 namespace EM.Services.Controllers
 {
@@ -35,15 +38,17 @@ namespace EM.Services.Controllers
 
         private readonly IFieldLevelRestrictionMaskingService _fieldLevelRestrictionMaskingService;
         private readonly ILogiAccountService _logiAccountService;
+        private readonly ISessionProvider _sessionProvider;
 
         /// <summary>
         /// Injecting end-point dependency.
         /// </summary>
         public FieldLevelRestrictionMaskingController(IFieldLevelRestrictionMaskingService FieldLevelRestrictionMaskingService,
-            ILogiAccountService logiAccountService)
+            ILogiAccountService logiAccountService, ISessionProvider sessionProvider)
         {
             _fieldLevelRestrictionMaskingService = FieldLevelRestrictionMaskingService;
             _logiAccountService = logiAccountService;
+            _sessionProvider = sessionProvider;
         }
 
         /// <summary>
@@ -144,7 +149,6 @@ namespace EM.Services.Controllers
         {
             try
             {
-                var logiSessionId = "";
                 if (string.IsNullOrWhiteSpace(SessionVars.LogiSessionId))
                 {
                     LogiAccountDto account = new LogiAccountDto(SessionVars.LoginID, SessionVars.UserID, SessionVars.CompanyID,
@@ -152,15 +156,17 @@ namespace EM.Services.Controllers
                     var result = await _logiAccountService.AccountSession(account);
                     if (result.IsSuccess)
                     {
-                        logiSessionId = result.Result;
+                        // Saving them to Current httpContext so that later down at Logi service project we can fetch and use them
+                        HttpContext.Current.Items[LogiConstants.LOGISESSIONID] = result.Result;
+
+                        //Save logi session to oracle session
+                        var dbresult = await _sessionProvider.UpdateDbSessionAttributes(new List<KeyValuePair<string, object>> { new KeyValuePair<string, object>(LogiConstants.LOGISESSIONID, result.Result), }, SessionVars.SessionID);
+
+                        RequestContext.Principal.Identity.CreateSessionValues();
                     }
                 }
-                else
-                {
-                    logiSessionId = SessionVars.LogiSessionId;
-                }
 
-                var members = await _fieldLevelRestrictionMaskingService.GetMaskMembers(maskId, SessionVars.CompanyID, logiSessionId);
+                var members = await _fieldLevelRestrictionMaskingService.GetMaskMembers(maskId, SessionVars.CompanyID, SessionVars.LogiSessionId);
                 return Request.CreateResponseMessage(members);
             }
             catch(Exception ex)
