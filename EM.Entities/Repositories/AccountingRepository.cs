@@ -23,6 +23,7 @@ using EM.DTO.Taxes;
 using EM.Entities.Accounting;
 using EM.Entities.Companies;
 using EM.Entities.Enums;
+using EM.Entities.EquityHolderAttribute;
 using EM.Entities.EquityHolderAttributeMapping;
 using EM.Entities.Helpers;
 using EM.Entities.Plans;
@@ -4714,25 +4715,17 @@ namespace EM.Entities.Repositories
         [Trace]
         public List<PeriodEndClose> GetPeriodEndCloseList(int companyId, bool includeIsLive)
         {
+            var lstequityHolderAttributes = context.EMS_EQUITYHOLDER_ATTRIBUTE
+                .Where(x => x.COMPANYID == companyId).ToList();
+
             if (includeIsLive)
             {
                 return context.PEC_MASTERS.Where(x => x.COMPANYID == companyId).AsEnumerable()
-                    .Select(x => FromDbToPeriodEndClose(x)).ToList();
-            }
+                    .Select(x => FromDbToPeriodEndClose(x, lstequityHolderAttributes)).ToList();
+            }            
 
-            var pecMaster = context.PEC_MASTERS.Where(x => x.COMPANYID == companyId && x.ISLIVE == "N").AsEnumerable()
-                .Select(x => FromDbToPeriodEndClose(x)).ToList();
-
-            for (int i = 0; i < pecMaster?.Count; i++)
-            {
-                var pec = pecMaster[i];
-                if (pec.ParticipantAttributeId != null)
-                {
-                    pec.ParticipantAttribute = context?.EMS_EQUITYHOLDER_ATTRIBUTE?.Where(x => x.ID == pec.ParticipantAttributeId && x.COMPANYID == companyId)?.FirstOrDefault()?.ATTRIBUTENAME;
-                }
-            }
-
-            return pecMaster;
+            return context.PEC_MASTERS.Where(x => x.COMPANYID == companyId && x.ISLIVE == "N").AsEnumerable()
+                .Select(x => FromDbToPeriodEndClose(x, lstequityHolderAttributes)).ToList();
         }
 
         [Trace]
@@ -4857,7 +4850,7 @@ namespace EM.Entities.Repositories
             };
         }
 
-        private static PeriodEndClose FromDbToPeriodEndClose(PEC_MASTER dbPecMaster)
+        private static PeriodEndClose FromDbToPeriodEndClose(PEC_MASTER dbPecMaster, List<EMS_EQUITYHOLDER_ATTRIBUTE> equityholderAtribute = null)
         {
             return new PeriodEndClose
             {
@@ -4883,7 +4876,8 @@ namespace EM.Entities.Repositories
                 IsLive = dbPecMaster.ISLIVE == "Y",
                 NumberOfFutureProjections = dbPecMaster.NUMBEROFFUTUREPROJECTIONS,
                 ParticipantAttributeId = dbPecMaster.PARTICIPANTATTRIBUTEID,
-                ParticipantAttribute = ""
+                ParticipantAttribute = equityholderAtribute?.Where(c => c.ID == dbPecMaster.PARTICIPANTATTRIBUTEID)
+                    .Select(c => c.ATTRIBUTENAME).FirstOrDefault() ?? string.Empty
             };
         }
 
