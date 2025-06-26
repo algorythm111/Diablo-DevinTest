@@ -12,5 +12,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         Task<List<UserRestrictionsToGet>> GetUsers(int companyId);
 
         Task<ISaveResult> SaveRestrictions(UserRestrictionsToSave request, int currentUserId);
+
+        Task<IList<Guid>> GetDatacubeFolderIdsForMaskIdAsync(decimal maskID, int companyId);
     }
 }

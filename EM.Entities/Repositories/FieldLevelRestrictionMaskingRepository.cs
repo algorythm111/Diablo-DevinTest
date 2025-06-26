@@ -17,6 +17,7 @@ using EM.BusinessLogic.FieldLevelRestriction;
 using EM.BusinessLogic.Enums;
 using System.Net.Http;
 using EM.BusinessLogic.Users;
+using EM.Utilities;
 
 namespace EM.Entities.Repositories
 {
@@ -29,8 +30,6 @@ namespace EM.Entities.Repositories
         private const int PARTICIPANT_ATTRIBUTE_GROUP_ID = 14;
         private const string EQUITYHOLDER_ATTRIBUTE_PREFIX = "PA-";
         private const string MaskEntityNotFound = "Could not find the mask entity to delete.";
-        private const string DATACUBE_FOLDER_MEMBERTYPE = "D";
-        private const int DATACUBE_FOLDER_PARENT_MEMBER_ID = 1164;
 
         public FieldLevelRestrictionMaskingRepository(IOracleContext dbContext) : base(dbContext)
         {
@@ -154,10 +153,7 @@ namespace EM.Entities.Repositories
                 .Select(p => new
                 {
                     Id = p.DatacubeFolderId,
-                    Selected = true,
-                    p.RestrictionValue,
-                    MemberType = DATACUBE_FOLDER_MEMBERTYPE,
-                    ParentMemberId = DATACUBE_FOLDER_PARENT_MEMBER_ID,
+                    p.RestrictionValue
                 }).ToListAsync();
 
             foreach (var dc in maskDatacubeFolders)
@@ -165,9 +161,11 @@ namespace EM.Entities.Repositories
                 var p = new MaskMemberDTO
                 {
                     LogiGuid = dc.Id.ToString("D"),
-                    IsSelected = dc.Selected,
+                    IsSelected = true,
                     RestrictionDefined = "r",
-                    RestrictionValue = dc.RestrictionValue
+                    RestrictionValue = dc.RestrictionValue,
+                    MemberType = ConstantProvider.DatacubeFolderMemberType,
+                    ParentMemberId = ConstantProvider.DatacubeFolderParentMemberId
                 };
                 result.Add(p);
             }

@@ -6,10 +6,12 @@ using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Services;
 using EM.BusinessLogic.Interfaces.Validation;
+using EM.BusinessLogic.Users;
 using EM.DTO.FieldLevelRestriction;
 using EM.DTO.Logi;
 using EM.DTO.Logi.Enums;
 using EM.LogiServices.Report.Interfaces;
+using EM.Utilities;
 using EM.Utilities.Extensions;
 using FluentValidation;
 using System;
@@ -31,9 +33,6 @@ namespace EM.BusinessLogic.Services
         private readonly ILogiUserRepository _logiUserRepository;
         private readonly ILogiApiReportService _logiApiReportService;
         private const string MaskEntityNotFound = "Could not find the mask entity to delete.";
-
-        private const string DataCubeFolderMemberType = "D";
-        private const decimal DatacubeFolderParentMemberId = 1164;
 
         public FieldLevelRestrictionMaskingService(IFieldLevelRestrictionMaskingRepository fieldLevelRestrictionRepo, IMaskEntitiesValidationRepository maskEntitiesValidationRepository,
                 ILogiAccountService logiAccountService, ILogiReportService logiReportService, ILogiUserRepository logiUserRepository, ILogiApiReportService logiApiReportService)
@@ -104,8 +103,8 @@ namespace EM.BusinessLogic.Services
                         {
                             LogiGuid = logiGuid,
                             DisplayName = folder.Name,
-                            MemberType = DataCubeFolderMemberType,
-                            ParentMemberId = DatacubeFolderParentMemberId,
+                            MemberType = ConstantProvider.DatacubeFolderMemberType,
+                            ParentMemberId = ConstantProvider.DatacubeFolderParentMemberId,
                             RestrictionDefined = "r",
                         };
                         maskedMembers.Add(g);
@@ -113,21 +112,21 @@ namespace EM.BusinessLogic.Services
                 });
             });
 
-            return maskedMembers.OrderBy(mm=> mm.DisplayName).ToList();
+            return maskedMembers.OrderBy(mm => mm.DisplayName).ToList();
         }
 
-        private async Task ApplyMaskingOnLogiForAllUsers(IList<long> userIds, IList<MaskMemberDTO> datacubeMasking, Guid privilegeId)
+        private async Task ApplyMaskingOnLogiForAllUsersAsync(IList<decimal> userIds, IList<MaskMemberDTO> datacubeMasking, Guid privilegeId)
         {
-            foreach (var userId in userIds)
+
+            var logiIds = await _logiUserRepository.GetLogiAccountIdAsync(userIds);
+            foreach (var logiId in logiIds)
             {
-                await ApplyMaskingOnLogiForUserWise((int)userId, datacubeMasking, privilegeId);
+                await ApplyMaskingOnLogiForUserWiseAsync(logiId, datacubeMasking, privilegeId);
             }
         }
 
-        private async Task ApplyMaskingOnLogiForUserWise(int userId, IList<MaskMemberDTO> datacubeMasking, Guid privilegeId)
+        private async Task ApplyMaskingOnLogiForUserWiseAsync(Guid logiId, IList<MaskMemberDTO> datacubeMasking, Guid privilegeId)
         {
-            // 3. Get the dandas user id for the user
-            var logiId = await _logiUserRepository.GetLogiAccountId((int)userId);
             foreach (var maskingItem in datacubeMasking)
             {
                 // 4. update previlege for the user
@@ -146,26 +145,34 @@ namespace EM.BusinessLogic.Services
                                         PrivilegeId = privilegeId,
                                     }
                     ],
-                    PrivilegeInheritanceBehavior = LogiPrivilegeInheritanceBehavior.DoNotInherit,
+                    PrivilegeInheritanceBehavior = LogiPrivilegeInheritanceBehavior.Inherit,
                     PrivilegePropagationBehavior = LogiPrivilegePropagationBehavior.None
                 };
                 await _logiApiReportService.AssignRolePrivileges(privilegeOptions, maskingItem.LogiGuid);
             }
         }
 
-        private async Task ApplyMaskingOnLogi(SaveMaskingDTO masking, int companyId)
+        private async Task ApplyMaskingOnLogiAsync(SaveMaskingDTO masking, int companyId)
         {
-            var datacubeMasking = masking?.MaskMembers.Where(member => member.MemberType == DataCubeFolderMemberType).ToList();
+            var datacubeMasking = masking?.MaskMembers.Where(member => member.MemberType == ConstantProvider.DatacubeFolderMemberType).ToList();
             if (datacubeMasking != null && datacubeMasking.Any())
             {
                 // 1. get all user associated with maskid
                 var userIds = await _fieldLevelRestrictionRepo.GetUserIdsForMaskId(masking.MaskId, companyId);
-                // 2. get id of Read previlege
+                var decimalUserIds = userIds.Select(id => (decimal)id).ToList();
+                await UpdateLogiUserReadPrivilegeAsync(decimalUserIds, datacubeMasking);
+            }
+        }
+
+        public async Task UpdateLogiUserReadPrivilegeAsync(IList<decimal> userIds, IList<MaskMemberDTO> datacubeMasking)
+        {
+            if (userIds.Count > 0)
+            {
                 var privileges = await _logiApiReportService.GetPrivileges();
                 var readPrivilege = privileges.Result.FirstOrDefault(p => p.DisplayName == "Read");
                 if (readPrivilege != null)
                 {
-                    await ApplyMaskingOnLogiForAllUsers(userIds, datacubeMasking, readPrivilege.Id);
+                    await ApplyMaskingOnLogiForAllUsersAsync(userIds, datacubeMasking, readPrivilege.Id);
                 }
             }
         }
@@ -173,7 +180,7 @@ namespace EM.BusinessLogic.Services
         [Trace]
         public async Task<ISaveResult> SaveMasking(SaveMaskingDTO masking, int loggedInUserId, int companyId)
         {
-            await ApplyMaskingOnLogi(masking, companyId);
+            await ApplyMaskingOnLogiAsync(masking, companyId);
             return await _fieldLevelRestrictionRepo.SaveMasking(masking, loggedInUserId);
         }
 
