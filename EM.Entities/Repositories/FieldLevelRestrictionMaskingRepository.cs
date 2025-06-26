@@ -189,6 +189,8 @@ namespace EM.Entities.Repositories
             return await GetMaskMembers(maskEntity.MASKID, companyId).ConfigureAwait(false);
         }
 
+
+        /// <inheritdoc cref="IFieldLevelRestrictionMaskingRepository.GetUserIdsForMaskId(decimal, int)"/>/>
         [Trace]
         public async Task<IList<long>> GetUserIdsForMaskId(decimal maskID, int companyId)
         {
@@ -198,6 +200,7 @@ namespace EM.Entities.Repositories
                 .ToListAsync();
         }
 
+        [Trace]
         private async Task AddUpdateDatacubeMasking(MaskMemberDTO member, decimal maskId, int userId)
         {
             if (member.MemberType == "D")

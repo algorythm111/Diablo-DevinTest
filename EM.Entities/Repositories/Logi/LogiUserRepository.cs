@@ -41,6 +41,7 @@ namespace EM.Entities.Repositories.Logi
             return result;
         }
 
+        /// <inheritdoc cref="ILogiUserRepository.GetLogiAccountIdAsync(IList{decimal})"/>
         [Trace]
         public async Task<IList<Guid>> GetLogiAccountIdAsync(IList<decimal> userIds)
         {

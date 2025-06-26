@@ -192,6 +192,8 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        /// <inheritdoc cref="IRestrictionRepository.GetDatacubeFolderIdsForMaskIdAsync"/>
+
         [Trace]
         public async Task<IList<Guid>> GetDatacubeFolderIdsForMaskIdAsync(decimal maskID, int companyId)
         {
@@ -201,6 +203,8 @@ namespace EM.Entities.Repositories
                 .ToListAsync();
         }
 
+
+        /// <inheritdoc cref="IRestrictionRepository.GetDatacubeFolderIdsByUserIdAsync"/>
         [Trace]
         public async Task<List<KeyValuePair<long, IList<Guid>>>> GetDatacubeFolderIdsByUserIdAsync(IList<decimal> userIds, int companyId)
         {

@@ -1,4 +1,5 @@
-﻿using EM.BusinessLogic.Enums;
+﻿using Datadog.Trace.Annotations;
+using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.Interfaces.Logi;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Logi;
@@ -303,6 +304,9 @@ namespace EM.BusinessLogic.Services.Logi
             return reports;
         }
 
+
+        /// <inheritdoc cref="ILogiReportService.GetDatacubeFoldersFromManagedDashboard(LogiProjectDTO, string)"/>
+        [Trace]
         public async Task<LogiAPIResponseDTO<LogiFileDataDto[]>> GetDatacubeFoldersFromManagedDashboard(LogiProjectDTO data, string sessionId)
         {
             //Calling Logi /Project/{ProjectId} API to get Dashboard Root Folder guid.

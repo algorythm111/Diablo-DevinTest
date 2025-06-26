@@ -115,6 +115,7 @@ namespace EM.BusinessLogic.Services
             return maskedMembers.OrderBy(mm => mm.DisplayName).ToList();
         }
 
+        [Trace]
         private async Task ApplyMaskingOnLogiForAllUsersAsync(IList<decimal> userIds, IList<MaskMemberDTO> datacubeMasking, Guid privilegeId)
         {
 
@@ -125,6 +126,7 @@ namespace EM.BusinessLogic.Services
             }
         }
 
+        [Trace]
         private async Task ApplyMaskingOnLogiForUserWiseAsync(Guid logiId, IList<MaskMemberDTO> datacubeMasking, Guid privilegeId)
         {
             foreach (var maskingItem in datacubeMasking)
@@ -152,6 +154,7 @@ namespace EM.BusinessLogic.Services
             }
         }
 
+        [Trace]
         private async Task ApplyMaskingOnLogiAsync(SaveMaskingDTO masking, int companyId)
         {
             var datacubeMasking = masking?.MaskMembers.Where(member => member.MemberType == ConstantProvider.DatacubeFolderMemberType).ToList();
@@ -164,6 +167,8 @@ namespace EM.BusinessLogic.Services
             }
         }
 
+        /// <inheritdoc cref="IFieldLevelRestrictionMaskingService.UpdateLogiUserReadPrivilegeAsync(IList{decimal}, IList{MaskMemberDTO})"/>
+        [Trace]
         public async Task UpdateLogiUserReadPrivilegeAsync(IList<decimal> userIds, IList<MaskMemberDTO> datacubeMasking)
         {
             if (userIds.Count > 0)
