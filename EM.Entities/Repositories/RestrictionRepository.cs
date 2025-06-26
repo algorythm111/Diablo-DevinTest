@@ -205,6 +205,14 @@ namespace EM.Entities.Repositories
         public async Task<List<KeyValuePair<long, IList<Guid>>>> GetDatacubeFolderIdsByUserIdAsync(IList<decimal> userIds, int companyId)
         {
             var query = context.EMS_EQUITYHOLDER_MASK_USER_MAPPING
+                .Join(context.EMS_EQUITYHOLDER_MASK_ENTITY,
+                    maskUser => maskUser.MASKID,
+                    maskEntity => maskEntity.MASKID,
+                    (maskUser, maskEntity) => new
+                    {
+                        maskUser.USERID,
+                        EMS_EQUITYHOLDER_MASK_ENTITY = maskEntity
+                    })
                 .Where(x => x.EMS_EQUITYHOLDER_MASK_ENTITY.COMPANYID == companyId && userIds.Contains(x.USERID))
                 .Select(x => new
                 {

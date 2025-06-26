@@ -19,10 +19,5 @@ namespace EM.Entities.FieldLevelRestriction
         public long LASTMODUSERID { get; set; }
         public System.DateTime LASTMODDATETIME { get; set; }
 
-        public virtual EMS_EQUITYHOLDER_MASK_ENTITY EMS_EQUITYHOLDER_MASK_ENTITY { get; set; }
-        public EMS_EQUITYHOLDER_MASK_USER_MAPPING()
-        {
-            EMS_EQUITYHOLDER_MASK_ENTITY = new EMS_EQUITYHOLDER_MASK_ENTITY();
-        }
     }
 }
