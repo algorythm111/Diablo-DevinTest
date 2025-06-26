@@ -639,7 +639,7 @@
                 vm.newPeriodEndClose.futureProjection = "false";
             }
 
-            vm.loadDropDownParticipanAttribute(vm.newPeriodEndClose.prevSnapShot.id);
+            vm.getParticipanAttribute(vm.newPeriodEndClose.prevSnapShot.id);
             vm.updateDropDownLockDown(vm.newPeriodEndClose.prevSnapShot.id);  
         }        
 
@@ -663,7 +663,7 @@
             return 60; // Default value if no match found
         };
 
-        vm.loadDropDownParticipanAttribute = function (periodEndCloseId) {
+        vm.getParticipanAttribute = function (periodEndCloseId) {
 
             var promise = accountingGatewaySvc.getPeriodEndCloseListPromise();
 
