@@ -3,13 +3,13 @@
     angular.module('admin.grants').controller('adminGrantsVestingSchedulesController', ctrlFn);
     ctrlFn.$inject = ["grantService", "$scope", "uiAlertsService", "$uibModal", "validationService", "$confirm", "$localStorage"];
 
-    function ctrlFn(grantService: GrantService, $scope: ng.IScope, uiAlertsService: uic.UiAlertsService, $uibModal: ng.ui.bootstrap.IModalService, 
-                    validationService: ValidationService, $confirm: IConfirmFactory, $localStorage: LocalStorageService) {
+    function ctrlFn(grantService: GrantService, $scope: ng.IScope, uiAlertsService: uic.UiAlertsService, $uibModal: ng.ui.bootstrap.IModalService,
+        validationService: ValidationService, $confirm: IConfirmFactory, $localStorage: LocalStorageService) {
         const vm = this;
         vm.grantService = grantService;
         vm.valSvc = validationService;
 
-        const storage: UserProfileLocalStorage  = $localStorage["userProfileLocal"];
+        const storage: UserProfileLocalStorage = $localStorage["userProfileLocal"];
 
         vm.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;
 
@@ -18,7 +18,37 @@
         // column definitions to be passed into the list page directive
         var columnDefs = [
             { field: 'segmentNumber', displayName: 'SEGMENT NUMBER', visible: true, enableColumnMenu: false, enableCellEdit: false, headerCellClass: 'grant-grid-align-number-header', cellClass: 'grant-grid-align-number-cell' },
-            { field: 'shares', displayName: 'SHARES', visible: true, enableColumnMenu: false, enableCellEdit: false, headerCellClass: 'grant-grid-align-number-header', cellClass: 'grant-grid-align-number-cell', cellFilter: vm.grantService.formatShareNumber() },
+            {
+                field: 'shares',
+                visible: true,
+                enableColumnMenu: false,
+                enableCellEdit: false,
+                enableSorting: true,
+                headerCellClass: 'grant-grid-align-number-header',
+                cellClass: 'grid-align-center',
+                headerCellTemplate: `
+                    <div
+                        class="ui-grid-header-cell grants-shares"
+                        ng-class="{'sortable': col.sortable !== false}"
+                        ng-click="col.sortable !== false && col.sort()"
+                        ui-grid-one-bind-title="col.displayName">
+                        <span>SHARES</span>
+                        <span class="text-muted" ng-if="!grid.appScope.vm.grantService.enableRetirementEligibilityRule">
+                            (RE SHARES)
+                        </span>
+                        <span ui-grid-visible="col.sort.direction" class="ui-grid-sortarrow text-muted" aria-hidden="true">
+                            <i ng-class="{ 'ui-grid-icon-up-dir': col.sort.direction === 'asc', 'ui-grid-icon-down-dir': col.sort.direction === 'desc' }"></i>
+                        </span>
+                    </div>
+                `,
+                cellTemplate: `
+                    <div class="ui-grid-cell-contents">
+                        {{ COL_FIELD }}
+                        <span class="text-muted" ng-if="!grid.appScope.vm.grantService.enableRetirementEligibilityRule && row.entity.retirementEligibleShares !== undefined">
+                            ({{ row.entity.retirementEligibleShares }})
+                        </span>
+                    </div>`
+            },
             { field: 'vestFrequency', displayName: 'FREQUENCY', visible: true, enableColumnMenu: false, enableCellEdit: false },
             { field: 'vestDate', displayName: 'VEST DATE', visible: true, enableColumnMenu: false, enableCellEdit: false, cellFilter: 'companyDate', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center', filterCellFiltered: true }
         ];
@@ -103,7 +133,7 @@
             if (grantService.grant.awardType === "ISO" && storage.enableEnhancedIsoAdjustment) {
                 return;
             }
-            
+
             uiAlertsService.clearAlerts();
             var dates = [];
 
@@ -134,7 +164,7 @@
                     schedule.vestingStart = asOf;
                     var createSchedulePromise = vm.grantService.createNewVestingSchedule(schedule);
                     createSchedulePromise.then((resp: any) => {
-                        
+
                         if (!resp.successful) {
                             uiAlertsService.createErrorAlert(resp.errors[0]);
                             return;
@@ -217,10 +247,10 @@
          * @param defaultValue A boolean value that defaults to false that is used if no other conditions are met.
          */
         const shouldDisableActionItem = (actionItem: any, defaultValue = false): boolean => {
-            if (grantService.grant.awardType === "ISO" &&  actionItem.displayName === "NEW VESTING SCHEDULE") {
+            if (grantService.grant.awardType === "ISO" && actionItem.displayName === "NEW VESTING SCHEDULE") {
                 return storage.enableEnhancedIsoAdjustment;
             }
-            
+
             return defaultValue;
         };
 
@@ -229,8 +259,8 @@
             vm.loadVestingScheduleDetail(vm.selectedScheduleIndex);
             vm.grantService.isInitialized.initialized = true;
         });
-        
-        
+
+
         $scope.$watch(() => vm.selectedScheduleIndex,
             () => {
                 if (angular.isDefined(storage) &&
@@ -283,7 +313,7 @@
                 }
             });
 
-        const watchInitialize = 
+        const watchInitialize =
             $scope.$watch(() => vm.grantService.isInitialized.initialized,
                 () => {
                     if (vm.grantService.isInitialized.initialized) {

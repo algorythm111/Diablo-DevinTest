@@ -38,6 +38,7 @@
         noDeleteRequired: boolean;
         cancelledShares: number;
         totalDividends: number;
+        retirementEligibleShares: number;
     }
 
     export interface IVestingTemplateDTO {
