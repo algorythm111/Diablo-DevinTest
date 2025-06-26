@@ -18,6 +18,7 @@ using System.Linq;
 using EM.BusinessLogic.Awards.Overrides;
 using EM.DTO.Logi;
 using EM.BusinessLogic.Features.Enums;
+using EM.BusinessLogic.Awards;
 
 namespace EM.BusinessLogic.Equityholders
 {
@@ -81,6 +82,7 @@ namespace EM.BusinessLogic.Equityholders
         /// This property is only valid when the equity holder is being terminated and must be empty otherwise.
         /// </remarks>
         public List<TerminationOverride> TerminationOverrides { get; set; }
+        public List<TerminationDetail> TerminationDetails { get; set; }
 
         public ParticipantAdvisor ParticipantAdvisor { get; set; }
         public DateTime AsOfDate { get; set; }

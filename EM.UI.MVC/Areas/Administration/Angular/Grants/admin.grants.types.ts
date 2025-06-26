@@ -280,7 +280,7 @@
         targetSharesGranted: number,
         taxableEvents: Array<any>;
         taxationREDate: string | Date,
-        terminationAction: string;
+        terminationDetails?: ITerminationDetail;
         treatmentOfUnvestedSharesOnTerm: any;
         useCustomExpensingDate: boolean;
         doNotExpense: boolean;
@@ -305,6 +305,25 @@
         expenseAllocation: string;
         straightLineExpensingMethod: string;
     }
+
+    export interface ITerminationDetail {
+        terminationDate: string | Date;
+        terminationAction: ComplexTerminationAction;
+        terminationReason?: LookupValue;
+        gracePeriod?: number | null;
+        gracePeriodUnit?: string | null;
+        expiration?: number | null;
+        expirationUnit?: string | null;
+    }
+
+    export interface LookupValue {
+        id: number;
+        value: string;
+        description?: string;
+        parentLookupValue?: LookupValue;
+    }
+    
+    type ComplexTerminationAction = 'A' | 'F' | 'C' | 'V' | '7';
 
     export interface GrantOverrideExtention {
         _expirationDateOverride: Date | string;

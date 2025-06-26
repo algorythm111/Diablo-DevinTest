@@ -67,6 +67,20 @@
         nonBankingVestingTemplates: [],
         cancelReplacePerformanceSchedules: [],
     };
+    public termOptions = {
+        terminationActions: [
+            { id: 'A', value: 'Accelerate Options and Awards' },
+            { id: 'C', value: 'Cancel Unvested and Vested Unreleased (as of Effective Date)' },
+            { id: 'F', value: 'Cancel Unvested' },
+            { id: '7', value: 'Prorate Unvested and Cancel Balance' },
+            { id: 'V', value: 'Do Nothing' }
+        ],
+        periodicUnits: [
+            { id: 'days', value: 'Days' },
+            { id: 'months', value: 'Months' },
+            { id: 'years', value: 'Years' }
+        ]
+    };
 
     public grantPackageModels = {};
     public retirementEligibilityDateHolder = null;
@@ -103,7 +117,6 @@
 
     public perfSchedulesOverrides: admin.grants.PerformanceCycle[] = [];
     public vestDatesOverrides: Date[] = [];
-
     // for Performance NQ Vesting (1), vest with release (2), vest with deferral (3), CPSU Payout with Release 
     public vestBeginDate = new Date("1/1/1990");
     public vestEndDate = new Date();
@@ -1067,6 +1080,15 @@
         this.grant.customExpensingDates = this.grant.customExpensingDates || [];
         this.grant.expenseAllocation = "";
         this.grant.straightLineExpensingMethod = "";
+        this.grant.terminationDetails = {
+            terminationDate: null,
+            terminationAction: null,
+            terminationReason: null,
+            gracePeriod: null,
+            gracePeriodUnit: null,
+            expiration: null,
+            expirationUnit: null
+        };
     }
 
     public showTaxGroups = () => {
@@ -1855,6 +1877,27 @@
                 return award;
         }
     }
+
+        public getTerminationActionLabel(): string {
+            const term = this.grant.terminationDetails;
+            if (!term?.terminationAction) return "";
+
+            const skipSuffixActions = ['Continue Vest'];
+
+            const actionEntry = this.termOptions.terminationActions.find(a => a.id === term.terminationAction);
+            const baseLabel = actionEntry ? actionEntry.value : term.terminationAction;
+
+            let graceLabel = "";
+            if (!skipSuffixActions.includes(baseLabel) && term.gracePeriod && term.gracePeriodUnit) {
+                const unitEntry = this.termOptions.periodicUnits.find(u => u.id.toLowerCase() === term.gracePeriodUnit.toLowerCase());
+                const unitLabel = unitEntry ? unitEntry.value : '';
+                graceLabel = ` - ${term.gracePeriod} ${unitLabel}`;
+            }
+
+            return baseLabel + graceLabel;
+        }
+
+
 }
 
 angular.module('admin.grants').service('grantService', GrantService);

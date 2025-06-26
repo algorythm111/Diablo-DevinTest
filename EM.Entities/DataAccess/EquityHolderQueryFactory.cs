@@ -3,10 +3,14 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Expressions;
 using Datadog.Trace.Annotations;
+using EM.BusinessLogic.Awards;
 using EM.BusinessLogic.Awards.Overrides;
 using EM.BusinessLogic.Equityholders.Enums;
 using EM.BusinessLogic.Interfaces.Translators;
+using EM.BusinessLogic.Lookup;
 using EM.BusinessLogic.Plans.Enums;
+using EM.BusinessLogic.Termination;
+using EM.DTO.Lookup;
 using EM.Entities.DataAccess.Interfaces;
 using EM.Entities.Enums;
 using EM.Entities.Equityholders;
@@ -206,6 +210,54 @@ namespace EM.Entities.DataAccess
                 SharesToCancel = y.SHARESCANCELLED,
                 TerminationAction = terminationActionTranslator.Invoke(y.TERMINATIONACTION),
             })).ToList();
+        }
+
+        public static Expression<Func<EMS_EQUITYHOLDER, List<TerminationDetail>>> GetTerminationDetailQuery()
+        {
+            return x => x.EMS_RS_AWARD.SelectMany(award => award.EMS_RS_TERM_RVS).Select(term => new TerminationDetail()
+            {
+                TerminationDate = term.TERMINATIONDATE,
+                TerminationAction =
+                    term.TERMINATIONACTION == "A" ? ComplexTerminationAction.Accelerate :
+                    term.TERMINATIONACTION == "V" ? ComplexTerminationAction.ContinueVest :
+                    term.TERMINATIONACTION == "F" ? ComplexTerminationAction.Forfeit :
+                    term.TERMINATIONACTION == "7" ? ComplexTerminationAction.Prorate :
+                    term.TERMINATIONACTION == "C" ? ComplexTerminationAction.Cancel :
+                    (ComplexTerminationAction?)null,
+                TerminationReason = new LookupValueDomain
+                {
+                    Id = (int)term.TERMINATION_TYPE.LOOKUPID,
+                    Value = term.TERMINATION_TYPE.VALUE,
+                    Description = term.TERMINATION_TYPE.DESCRIPTION
+                },
+                GracePeriod = term.GRACEPERIOD,
+                GracePeriodUnit = term.GRACEPERIODUNIT,
+                Expiration = term.EXPIRATION,
+                ExpirationUnit = term.EXPIRATIONUNIT
+            })
+            .Union(
+                x.BS__EMS_OPTION_GRANT.SelectMany(grant => grant.EMS_OPT_TERM_RVS).Select(term => new TerminationDetail()
+                {
+                    TerminationDate = term.TERMINATIONDATE,
+                    TerminationAction =
+                        term.TERMINATIONACTION == "A" ? ComplexTerminationAction.Accelerate :
+                        term.TERMINATIONACTION == "V" ? ComplexTerminationAction.ContinueVest :
+                        term.TERMINATIONACTION == "F" ? ComplexTerminationAction.Forfeit :
+                        term.TERMINATIONACTION == "7" ? ComplexTerminationAction.Prorate :
+                        term.TERMINATIONACTION == "C" ? ComplexTerminationAction.Cancel :
+                        (ComplexTerminationAction?)null,
+                    TerminationReason = new LookupValueDomain
+                    {
+                        Id = (int)term.TERMINATION_TYPE.LOOKUPID,
+                        Value = term.TERMINATION_TYPE.VALUE,
+                        Description = term.TERMINATION_TYPE.DESCRIPTION
+                    },
+                    GracePeriod = term.GRACEPERIOD,
+                    GracePeriodUnit = term.GRACEPERIODUNIT,
+                    Expiration = term.EXPIRATION,
+                    ExpirationUnit = term.EXPIRATIONUNIT
+                })
+            ).ToList();
         }
 
     }

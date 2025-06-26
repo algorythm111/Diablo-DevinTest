@@ -107,6 +107,7 @@
     <Compile Include="FromDTO\Awards\FromMobilityTaxItemDTOProfile.cs" />
     <Compile Include="FromDTO\Awards\FromPerformanceCycleDTOProfile.cs" />
     <Compile Include="FromDTO\Awards\FromPerformanceMetricDTOProfile.cs" />
+    <Compile Include="FromDTO\Awards\FromTerminationDetailDTOProfile.cs" />
     <Compile Include="FromDTO\Awards\FromTerminationOverrideDTOProfile.cs" />
     <Compile Include="FromDTO\Awards\FromCurrencyInputDTOProfile.cs" />
     <Compile Include="FromDTO\Awards\FromAwardFairValueOverrideDTOProfile.cs" />
@@ -256,6 +257,7 @@
     <Compile Include="ToDTO\Awards\ToMobilityTaxItemDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\ToPerformanceCycleDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\ToPerformanceMetricDTOProfile.cs" />
+    <Compile Include="ToDTO\Awards\ToTerminationDetailDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\ToTerminationOverrideDTOProfile.cs" />
     <Compile Include="ToDTO\BulkAccountingUpdate\Override\ToBulkExpenseOverrideDTOProfile.cs" />
     <Compile Include="ToDTO\BulkAccountingUpdate\Override\ToForfeitureRateOverrideDTOProfile.cs" />

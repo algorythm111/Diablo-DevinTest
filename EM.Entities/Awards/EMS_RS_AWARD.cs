@@ -245,15 +245,15 @@ namespace EM.Entities.Awards
 
         [ForeignKey(nameof(TaxGroup))]
         public decimal? TAXGROUPLOOKUPID { get; set; }
-        
+
         [StringLength(1)]
         public string FORFEITUREMETHOD { get; set; }
 
         [StringLength(1)]
         public string DONOTEXPENSE { get; set; }
-        
+
         public string MOBILITYENABLED { get; set; }
-        
+
         public int MOBILITYSETTING { get; set; }
 
         [StringLength(1)]
@@ -315,7 +315,7 @@ namespace EM.Entities.Awards
         public virtual BS__LOOKUP_VALUE TaxGroup { get; set; }
 
         public virtual ICollection<EMS_GRANT_TRANSFER> EMS_GRANT_TRANSFERS { get; set; }
-        
+
         public virtual ICollection<EMS_GRANT_MOBILITY_TAXATION> EMS_GRANT_MOBILITY_TAXATION { get; set; }
     }
 }
