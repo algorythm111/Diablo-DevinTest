@@ -309,7 +309,7 @@
     export interface ITerminationDetail {
         terminationDate: string | Date;
         terminationAction: ComplexTerminationAction;
-        terminationReason?: LookupValue;
+        terminationReason: LookupValue;
         gracePeriod?: number | null;
         gracePeriodUnit?: string | null;
         expiration?: number | null;

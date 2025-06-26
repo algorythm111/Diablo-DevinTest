@@ -5480,7 +5480,6 @@ namespace EM.Entities.Repositories
             var isTaxRateDriverEnabled = companyId == null ? false : _featureRepo.IsFeatureEnabled(FeatureCode.EnableTaxRateDriver, (decimal)companyId).Enabled;
 
             var terminationOverrideQuery = EquityHolderQueryFactory.GetTerminationOverrideQuery();
-            var terminationDetailQuery = EquityHolderQueryFactory.GetTerminationDetailQuery();
 
             //must use cross joins to figure out max AsOfDate, as Oracle11g does not support APPLY
             var entities = (from e in baseEntities // base table

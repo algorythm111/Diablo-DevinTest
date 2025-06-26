@@ -59,7 +59,6 @@ namespace EM.BusinessLogic.Equityholders.Validation
 
             RuleForEach(x => x.Beneficiaries).SetValidator(new EquityHolderBeneficiaryValidator(repo));
             RuleForEach(x => x.TerminationOverrides).SetValidator(new TerminationOverrideValidator());
-            RuleForEach(x => x.TerminationDetails).SetValidator(new TerminationDetailValidator());
             RuleForEach(x => x.EquityHolderAttributes).SetValidator(new EquityHolderAttributeMappingValidator());
         }
 
