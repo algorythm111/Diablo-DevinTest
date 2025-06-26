@@ -61,6 +61,7 @@ namespace EM.DTO.Equityholders
         public List<CompensationEntryDTO> CompensationHistory { get; set; }
         public List<EquityHolderBeneficiaryDTO> Beneficiaries { get; set; }
         public List<TerminationOverrideDTO> TerminationOverrides { get; set; }
+        public List<TerminationDetailDTO> TerminationDTO { get; set; }
 
         public DateTime AsOfDate { get; set; }
 

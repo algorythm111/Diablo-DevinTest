@@ -61,6 +61,7 @@ namespace EM.BusinessLogic.Awards
         DateTime? VestingStopDate { get; set; }
         PlanProvisionOverride PlanProvisionOverride { get; set; }
         List<TerminationOverride> TerminationOverrides { get; set; }
+        List<TerminationDetail> TerminationDetails { get; set; }
         List<ExpenseOverride> ExpenseOverrides { get; set; }
         List<ForfeitureRateOverride> ForfeitureRateOverrides { get; set; }
         List<ServicePeriodOverride> ServicePeriodOverrides { get; set; }
