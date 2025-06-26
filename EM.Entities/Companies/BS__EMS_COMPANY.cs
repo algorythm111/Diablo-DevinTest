@@ -497,6 +497,9 @@ namespace EM.Entities.Companies
         [Required]
         [StringLength(1)]
         public string COMPLEVELGRANTNUMGENFLAG { get; set; }
+                
+        public decimal? PARTICIPANTATTRIBUTEID { get; set; }
+
 
         public BS__EMS_COMPANY_GRANT_NEXT_NUM BS__EMS_COMPANY_GRANT_NEXT_NUM { get; set; }
 

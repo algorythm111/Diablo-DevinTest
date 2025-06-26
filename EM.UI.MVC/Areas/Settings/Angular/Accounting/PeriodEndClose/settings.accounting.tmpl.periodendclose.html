@@ -122,16 +122,26 @@
                                                 </div>
 
                                                 <!-- Input Field will only show when YES is selected -->
-                                                <div class="col-lg-2" ng-show="true">
-                                                    <div class="form form-group" ng-show="ctrl.newPeriodEndClose.futureProjection == 'true'">
+                                                <div class="col-lg-2" ng-show="ctrl.newPeriodEndClose.futureProjection == 'true'">
+                                                    <div class="form form-group">
                                                         <label class="control-label" for="futureProjectionValue">MAXIMUM NO. OF FUTURE PROJECTIONS</label>
                                                         <input type="number" id="futureProjectionValue"
                                                                class="form-control input-sm"
                                                                ng-model="ctrl.newPeriodEndClose.numberOfFutureProjections"
                                                                ng-required="ctrl.newPeriodEndClose.futureProjection == 'true'"
-                                                               placeholder="Enter Future Projection Value"                                                               
+                                                               placeholder="Enter Future Projection Value"
                                                                min="1"
                                                                ng-max="ctrl.getMaxNumberOfFutureProjections()">
+                                                    </div>
+                                                </div>
+
+                                                <div class="col-lg-2">
+                                                    <div class="form form-group">
+                                                        <label class="form-label">
+                                                            Participant Attributes for Financial Reporting Calculations
+                                                        </label>
+                                                        <input ng-model="ctrl.newPeriodEndClose.participanAttribute" class="input-sm form-control" id="participantAttributesFRCalculation" name="participantAttributesFRCalculation"
+                                                               ng-disabled="true"/>
                                                     </div>
                                                 </div>
                                             </div>

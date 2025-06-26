@@ -27,6 +27,7 @@ namespace EM.DTO.Accounting.PeriodsEndClose
 
         public int LockDownId { get; set; }
         public string LockDownName { get; set; }
-
+        public int? ParticipantAttributeId { get; set; }
+        public string ParticipantAttribute { get; set; }
     }
 }

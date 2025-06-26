@@ -48,6 +48,8 @@ namespace EM.Entities.Accounting
         public DateTime LASTMODDATETIME { get; set; } = DateTime.Now;
 
         public decimal LASTMODUSERID { get; set; } // Foreign key to BS__EMS_USER
+        public int? PARTICIPANTATTRIBUTEID { get; set; }
+
         public virtual BS__EMS_USER LastModUser { get; set; } // Navigation property to BS__EMS_USER
     }
 }
