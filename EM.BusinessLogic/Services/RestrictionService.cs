@@ -33,10 +33,11 @@ namespace EM.BusinessLogic.Services
 
         private async Task UpdateLogiUserReadPrivilegeAsync(UserRestrictionsToSave request, int companyId)
         {
+            var decimalUserIds = request.UserIds.Select(id => (decimal)id).ToList();
             var maskingRequest = request.Restrictions.Where(res => res.Type == RestrictionType.ParticipantFieldMasking).ToList();
             foreach (var masking in maskingRequest)
             {
-                if (masking.Id != null)
+                if (masking.Id != null) // Apply masking 
                 {
                     var dataCubeFolderIds = await _restrictionRepository.GetDatacubeFolderIdsForMaskIdAsync(masking.Id.Value, companyId);
 
@@ -52,12 +53,31 @@ namespace EM.BusinessLogic.Services
                         };
                         datacubeMasking.Add(maskMember);
                     }
-                    var decimalUserIds = request.UserIds.Select(id => (decimal)id).ToList();
+
                     await _fieldLevelRestrictionMaskingService.UpdateLogiUserReadPrivilegeAsync(decimalUserIds, datacubeMasking);
                 }
-                else
+                else // Remove masking
                 {
-                    // find the existing masking for the selected user and update the permissions
+                    var userWiseDatacubeFolders = await _restrictionRepository.GetDatacubeFolderIdsByUserIdAsync(decimalUserIds, companyId);
+                    foreach (var userData in userWiseDatacubeFolders)
+                    {
+                        var dataCubeFolderIds = userData.Value;
+
+                        IList<MaskMemberDTO> datacubeMasking = [];
+                        MaskMemberDTO maskMember;
+                        foreach (var dataCubeFolderId in dataCubeFolderIds)
+                        {
+                            maskMember = new MaskMemberDTO()
+                            {
+                                IsSelected = false,
+                                LogiGuid = dataCubeFolderId.ToString("D"),
+                                MemberType = ConstantProvider.DatacubeFolderMemberType,
+                            };
+                            datacubeMasking.Add(maskMember);
+                        }
+                        var userId = new List<decimal> { userData.Key };
+                        await _fieldLevelRestrictionMaskingService.UpdateLogiUserReadPrivilegeAsync(userId, datacubeMasking);
+                    }
                 }
             }
         }

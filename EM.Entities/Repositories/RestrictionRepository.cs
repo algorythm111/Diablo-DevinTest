@@ -200,5 +200,24 @@ namespace EM.Entities.Repositories
                 .SelectMany(x => x.EMS_LOGIDATACUBE_MASK_FOLDER_DATA.Select(y => y.DatacubeFolderId))
                 .ToListAsync();
         }
+
+        [Trace]
+        public async Task<List<KeyValuePair<long, IList<Guid>>>> GetDatacubeFolderIdsByUserIdAsync(IList<decimal> userIds, int companyId)
+        {
+            var query = context.EMS_EQUITYHOLDER_MASK_USER_MAPPING
+                .Where(x => x.EMS_EQUITYHOLDER_MASK_ENTITY.COMPANYID == companyId && userIds.Contains(x.USERID))
+                .Select(x => new
+                {
+                    UserId = x.USERID,
+                    FolderIds = x.EMS_EQUITYHOLDER_MASK_ENTITY.EMS_LOGIDATACUBE_MASK_FOLDER_DATA.Select(y => y.DatacubeFolderId)
+                });
+
+            var result = await query.ToListAsync();
+
+            return result
+                .GroupBy(x => x.UserId)
+                .Select(g => new KeyValuePair<long, IList<Guid>>((long)g.Key, g.SelectMany(x => x.FolderIds).Distinct().ToList()))
+                .ToList();
+        }
     }
 }
