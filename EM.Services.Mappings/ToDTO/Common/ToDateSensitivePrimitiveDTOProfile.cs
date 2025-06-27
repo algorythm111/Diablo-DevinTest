@@ -16,7 +16,12 @@ namespace EM.Services.Mappings.ToDTO.Common
         [Trace]
         protected override void Configure()
         {
-            Mapper.CreateMap<DateSensitivePrimitive, DateSensitivePrimitiveDTO>();
+            Mapper.CreateMap<DateSensitivePrimitive, DateSensitivePrimitiveDTO>()
+                .Include<ExtendedDateSensitivePrimitive, ExtendedDateSensitivePrimitiveDTO>();
+
+            Mapper.CreateMap<ExtendedDateSensitivePrimitive, ExtendedDateSensitivePrimitiveDTO>();
+
+            Mapper.CreateMap<ExtendedDateSensitivePrimitive.PropertyItem, ExtendedDateSensitivePrimitiveDTO.PropertyItem>();
         }
     }
 }
