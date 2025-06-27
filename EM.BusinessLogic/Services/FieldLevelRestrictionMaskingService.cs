@@ -131,22 +131,21 @@ namespace EM.BusinessLogic.Services
         {
             foreach (var maskingItem in datacubeMasking)
             {
+                var PrivilegeAssignments = new List<LogiPrivilegeAssignmentDataDto>();
+                PrivilegeAssignments.Add(new LogiPrivilegeAssignmentDataDto()
+                {
+                    Assignee = new LogiGetMemberInfoDto
+                    {
+                        Id = logiId,
+                    },
+                    AssignmentKind = maskingItem.IsSelected ? LogiPrivilegeAssignmentKind.Deny : LogiPrivilegeAssignmentKind.Grant,
+                    AssigneeKind = LogiPrivilegeAssigneeKind.Account,
+                    PrivilegeId = privilegeId,
+                });
                 // 4. update previlege for the user
                 var privilegeOptions = new LogiSetPrivilegesOptionsDto()
                 {
-                    PrivilegeAssignments =
-                    [
-                        new LogiPrivilegeAssignmentDataDto
-                                    {
-                                        Assignee = new LogiGetMemberInfoDto
-                                        {
-                                            Id = logiId,
-                                        },
-                                        AssignmentKind = maskingItem.IsSelected ? LogiPrivilegeAssignmentKind.Deny : LogiPrivilegeAssignmentKind.Grant,
-                                        AssigneeKind = LogiPrivilegeAssigneeKind.Account,
-                                        PrivilegeId = privilegeId,
-                                    }
-                    ],
+                    PrivilegeAssignments = PrivilegeAssignments,
                     PrivilegeInheritanceBehavior = LogiPrivilegeInheritanceBehavior.Inherit,
                     PrivilegePropagationBehavior = LogiPrivilegePropagationBehavior.None
                 };

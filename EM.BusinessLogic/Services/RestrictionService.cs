@@ -44,7 +44,7 @@ namespace EM.BusinessLogic.Services
                 {
                     var dataCubeFolderIds = await _restrictionRepository.GetDatacubeFolderIdsForMaskIdAsync(masking.Id.Value, companyId);
 
-                    IList<MaskMemberDTO> datacubeMasking = [];
+                    IList<MaskMemberDTO> datacubeMasking = new List<MaskMemberDTO>();
                     MaskMemberDTO maskMember;
                     foreach (var dataCubeFolderId in dataCubeFolderIds)
                     {
@@ -69,7 +69,7 @@ namespace EM.BusinessLogic.Services
             {
                 var dataCubeFolderIds = userData.Value;
 
-                IList<MaskMemberDTO> datacubeMasking = [];
+                IList<MaskMemberDTO> datacubeMasking = new List<MaskMemberDTO>();
                 MaskMemberDTO maskMember;
                 foreach (var dataCubeFolderId in dataCubeFolderIds)
                 {

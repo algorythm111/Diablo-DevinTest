@@ -75,7 +75,7 @@ namespace EM.BusinessLogic.Services.Logi
         public async Task<LogiCheckAttributeDto> CheckAttributeExist(LogiGetProjectItemsOptions project, string attributeName)
         {
             //Custom attribute has name with company id on logi. Please change this logic if it is change in future.
-           var inManagedExist = await CheckAttributeExistInManaged(project, attributeName);
+            var inManagedExist = await CheckAttributeExistInManaged(project, attributeName);
             if (inManagedExist.IsAttributeInLogi)
                 return inManagedExist;
             //Check VDD flag is on in config
@@ -425,7 +425,8 @@ namespace EM.BusinessLogic.Services.Logi
                 Value = "true"
             };
 
-            IList<LogiFileSystemQueryFilterRuleDataDto> filters = [datacubeSearchFilter];
+            IList<LogiFileSystemQueryFilterRuleDataDto> filters = new List<LogiFileSystemQueryFilterRuleDataDto>();
+            filters.Add(datacubeSearchFilter);
 
             Guid[] queryRootIds = [data.DataCubesRootFolder.Id];
 
