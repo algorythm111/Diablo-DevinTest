@@ -13,26 +13,7 @@ namespace EM.Services.Mappings.ToDTO.Awards
         [Trace]
         protected override void Configure()
         {
-            Mapper.CreateMap<TerminationDetail, TerminationDetailDTO>()
-                .ForMember(dest => dest.TerminationAction, opt =>
-                    opt.MapFrom(src => src.TerminationAction.HasValue ? src.TerminationAction.Value.ToString() : null))
-                .ForMember(dest => dest.TerminationReason, opt =>
-                    opt.Condition(src => src.TerminationReason != null))
-                .ForMember(dest => dest.TerminationReason, opt =>
-                    opt.MapFrom(src => new LookupValueDTO
-                    {
-                        Id = src.TerminationReason.Id,
-                        Value = src.TerminationReason.Value,
-                        Description = src.TerminationReason.Description,
-                        ParentLookupValue = src.TerminationReason.ParentLookupValue != null
-                            ? new LookupValueDTO
-                            {
-                                Id = src.TerminationReason.ParentLookupValue.Id,
-                                Value = src.TerminationReason.ParentLookupValue.Value,
-                                Description = src.TerminationReason.ParentLookupValue.Description
-                            }
-                            : null
-                    }));
+            Mapper.CreateMap<TerminationDetail, TerminationDetailDTO>();
         }
     }
 }

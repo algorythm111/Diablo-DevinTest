@@ -1081,15 +1081,7 @@
         this.grant.customExpensingDates = this.grant.customExpensingDates || [];
         this.grant.expenseAllocation = "";
         this.grant.straightLineExpensingMethod = "";
-        this.grant.terminationDetails = {
-            terminationDate: null,
-            terminationAction: null,
-            terminationReason: null,
-            gracePeriod: null,
-            gracePeriodUnit: null,
-            expiration: null,
-            expirationUnit: null
-        };
+        this.grant.terminationDetails = {};
     }
 
     public showTaxGroups = () => {
