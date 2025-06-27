@@ -13,6 +13,7 @@ using System;
 using EM.Entities.Results;
 using EM.BusinessLogic.Interfaces.Logi;
 using EM.Services.Providers;
+using EM.DTO.Logi;
 
 namespace EM.Tests.APIControllerTests
 {
@@ -105,6 +106,9 @@ namespace EM.Tests.APIControllerTests
             SetupController();
 
             var maskId = 123;
+
+            _logiAccountService.Setup(service => service.AccountSession(It.IsAny<LogiAccountDto>()))
+                .ReturnsAsync(new LogiAPIResponseDTO<string>());
 
             // Act
             var response = await _controller.GetMaskMembers(maskId);

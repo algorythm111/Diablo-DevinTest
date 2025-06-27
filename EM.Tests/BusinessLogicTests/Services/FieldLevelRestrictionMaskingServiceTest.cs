@@ -30,6 +30,9 @@ namespace EM.Tests.BusinessLogicTests.Services
             _mockRepo = new Mock<IFieldLevelRestrictionMaskingRepository>();
             _mockLogiAccountService = new Mock<ILogiAccountService>();
             _mockValidationRepo = new Mock<IMaskEntitiesValidationRepository>();
+            _mockLogiReportService = new Mock<ILogiReportService>();
+            _mockLogiUserRepository = new Mock<ILogiUserRepository>();
+            _mockLogiApiReportService = new Mock<ILogiApiReportService>();
             _service = new FieldLevelRestrictionMaskingService(_mockRepo.Object, _mockValidationRepo.Object,
                 _mockLogiAccountService.Object, _mockLogiReportService.Object, _mockLogiUserRepository.Object, _mockLogiApiReportService.Object);
             
