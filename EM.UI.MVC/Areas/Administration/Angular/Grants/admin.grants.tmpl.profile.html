@@ -753,15 +753,19 @@
                             </div>
 
                             <!-- TERMINATION ACTION TAKEN -->
-                            <div class="col-sm-3">
-                                <div class="form form-group">
-                                    <label class="control-label" for="terminationActionTaken">TERMINATION ACTION TAKEN</label>
-                                    <!--<input type="text" class="form-control input-sm" id="terminationActionTaken" name="terminationActionTaken" disabled="disabled" ng-value="ctrl.grantService.getTerminationActionLabel()" /> -->
-                                <!-- DEBUG FIELD -->
-                                <input type="text" class="form-control" value="TEST FIELD" />
-
-                                </div>
+                        <div class="col-sm-3">
+                            <div class="form form-group">
+                                <label class="control-label" for="terminationReason">TERMINATION PROVIDED</label>
+                                <input
+                                    type="text"
+                                    class="form-control input-sm"
+                                    id="terminationReason"
+                                    name="terminationReason"
+                                    ng-value="ctrl.grant.terminationDetails?.terminationReason?.value"
+                                    readonly
+                                />
                             </div>
+                        </div>
 
                         </div>
 
