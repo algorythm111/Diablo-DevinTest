@@ -398,7 +398,7 @@ namespace EM.BusinessLogic.Services.Logi
             IList<LogiFileSystemQueryFilterRuleDataDto> filters = new List<LogiFileSystemQueryFilterRuleDataDto>();
             filters.Add(dashboardSearchFilter);
 
-            Guid[] queryRootIds = new Guid[] { data.DataCubesRootFolder.Id };
+            Guid[] queryRootIds = new Guid[] { data.DashboardsRootFolder.Id };
 
             LogiQueryFileSystemEntriesOptionsDto queryFileSystemEntriesOptions = new LogiQueryFileSystemEntriesOptionsDto
             {
@@ -428,7 +428,7 @@ namespace EM.BusinessLogic.Services.Logi
             IList<LogiFileSystemQueryFilterRuleDataDto> filters = new List<LogiFileSystemQueryFilterRuleDataDto>();
             filters.Add(datacubeSearchFilter);
 
-            Guid[] queryRootIds = [data.DataCubesRootFolder.Id];
+            Guid[] queryRootIds = new Guid[] { data.DataCubesRootFolder.Id };
 
             LogiQueryFileSystemEntriesOptionsDto queryFileSystemEntriesOptions = new LogiQueryFileSystemEntriesOptionsDto()
             {
