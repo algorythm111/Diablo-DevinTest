@@ -19,8 +19,10 @@ using EM.BusinessLogic.Features.Enums;
 using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
+using EM.BusinessLogic.Lookup;
 using EM.BusinessLogic.Plans;
 using EM.BusinessLogic.Plans.Enums;
+using EM.BusinessLogic.Termination;
 using EM.BusinessLogic.Transactions;
 using EM.BusinessLogic.Transactions.Enums;
 using EM.DTO.Awards;
@@ -33,6 +35,7 @@ using EM.Entities.Enums;
 using EM.Entities.Equityholders;
 using EM.Entities.Functions;
 using EM.Entities.Helpers;
+using EM.Entities.Lookups;
 using EM.Entities.Plans;
 using EM.Entities.Results;
 using EM.Entities.Securities;
@@ -12662,6 +12665,61 @@ namespace EM.Entities.Repositories
             }).ToList();
 
             return proposedPlan?.FirstOrDefault()?.StraightLineExpensingMethod;
+        }
+
+        public static readonly Expression<Func<BS__LOOKUP_VALUE, LookupValueDomain>> LookupValueSelector =
+            lookup => new LookupValueDomain
+            {
+                Id = (int)lookup.LOOKUPID,
+                Value = lookup.VALUE,
+                Description = lookup.DESCRIPTION,
+                ParentLookupValue = lookup.BS__LOOKUP_VALUE2 != null
+                    ? new LookupValueDomain
+                    {
+                        Id = (int)lookup.BS__LOOKUP_VALUE2.LOOKUPID,
+                        Value = lookup.BS__LOOKUP_VALUE2.VALUE,
+                        Description = lookup.BS__LOOKUP_VALUE2.DESCRIPTION
+                    }
+                    : null
+            };
+
+        public static readonly Func<string, ComplexTerminationAction> ComplexTerminationActionSelector =
+            str => str.GetValueFromDescription<ComplexTerminationAction>();
+
+        public static Expression<Func<EMS_RS_AWARD, List<TerminationDetail>>> GetRsAwardTerminationDetailQuery()
+        {
+            return award => award.EMS_RS_TERM_RVS
+                .AsQueryable()
+                .AsExpandable()
+                .Select(term => new TerminationDetail
+                {
+                    TerminationDate = term.TERMINATIONDATE,
+                    TerminationAction = ComplexTerminationActionSelector.Invoke(term.TERMINATIONACTION),
+                    TerminationReason = LookupValueSelector.Invoke(term.TERMINATION_TYPE),
+                    GracePeriod = term.GRACEPERIOD,
+                    GracePeriodUnit = term.GRACEPERIODUNIT,
+                    Expiration = term.EXPIRATION,
+                    ExpirationUnit = term.EXPIRATIONUNIT
+                })
+                .ToList();
+        }
+
+        public static Expression<Func<BS__EMS_OPTION_GRANT, List<TerminationDetail>>> GetOptionGrantTerminationDetailQuery()
+        {
+            return grant => grant.EMS_OPT_TERM_RVS
+                .AsQueryable()
+                .AsExpandable()
+                .Select(term => new TerminationDetail
+                {
+                    TerminationDate = term.TERMINATIONDATE,
+                    TerminationAction = ComplexTerminationActionSelector.Invoke(term.TERMINATIONACTION),
+                    TerminationReason = LookupValueSelector.Invoke(term.TERMINATION_TYPE),
+                    GracePeriod = term.GRACEPERIOD,
+                    GracePeriodUnit = term.GRACEPERIODUNIT,
+                    Expiration = term.EXPIRATION,
+                    ExpirationUnit = term.EXPIRATIONUNIT
+                })
+                .ToList();
         }
     }
 }
