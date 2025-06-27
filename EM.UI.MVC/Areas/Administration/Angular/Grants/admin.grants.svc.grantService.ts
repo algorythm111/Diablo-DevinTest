@@ -1871,26 +1871,6 @@
         }
     }
 
-        public getTerminationActionLabel(): string {
-            const term = this.grant.terminationDetails;
-            if (!term?.terminationAction) return "";
-
-            const skipSuffixActions = ['Continue Vest'];
-
-            const actionEntry = this.termOptions.terminationActions.find(a => a.id === term.terminationAction);
-            const baseLabel = actionEntry ? actionEntry.value : term.terminationAction;
-
-            let graceLabel = "";
-            if (!skipSuffixActions.includes(baseLabel) && term.gracePeriod && term.gracePeriodUnit) {
-                const unitEntry = this.termOptions.periodicUnits.find(u => u.id.toLowerCase() === term.gracePeriodUnit.toLowerCase());
-                const unitLabel = unitEntry ? unitEntry.value : '';
-                graceLabel = ` - ${term.gracePeriod} ${unitLabel}`;
-            }
-
-            return baseLabel + graceLabel;
-        }
-
-
 }
 
 angular.module('admin.grants').service('grantService', GrantService);
