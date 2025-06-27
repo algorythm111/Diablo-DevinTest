@@ -14,35 +14,35 @@ namespace EM.Tests.BusinessObjectTests.Terminations
     {
         [Theory]
         [Trait("TestCategory", "UnitTest")]
-        [InlineData("A", 0, CommonDateType.Days)]
-        [InlineData("A", 0, CommonDateType.Months)]
-        [InlineData("A", 0, CommonDateType.Years)]
-        [InlineData("F", 0, CommonDateType.Days)]
-        [InlineData("F", 0, CommonDateType.Months)]
-        [InlineData("F", 0, CommonDateType.Years)]
-        [InlineData("A", -1, CommonDateType.Days)]
-        [InlineData("A", -1, CommonDateType.Months)]
-        [InlineData("A", -1, CommonDateType.Years)]
-        [InlineData("F", -1, CommonDateType.Days)]
-        [InlineData("F", -1, CommonDateType.Months)]
-        [InlineData("F", -1, CommonDateType.Years)]
-        [InlineData("A", 1, CommonDateType.Quarters)]
-        [InlineData("F", 1, CommonDateType.Quarters)]
-        [InlineData("C", null, CommonDateType.Days)]
-        [InlineData("5", null, CommonDateType.Days)]
-        [InlineData("6", null, CommonDateType.Days)]
-        [InlineData("7", null, CommonDateType.Days)]
-        [InlineData("L", null, CommonDateType.Days)]
-        [InlineData("9", null, CommonDateType.Days)]
-        [InlineData("0", null, CommonDateType.Days)]
-        [InlineData("V", null, CommonDateType.Days)]
-        [InlineData("F", null, CommonDateType.Days)]
-        [InlineData("F", null, CommonDateType.Months)]
-        [InlineData("F", null, CommonDateType.Years)]
-        [InlineData("A", null, CommonDateType.Days)]
-        [InlineData("A", null, CommonDateType.Months)]
-        [InlineData("A", null, CommonDateType.Years)]
-        public void TerminationRuleValidatorShouldNotValidateInvalidObject(string termAction,
+        [InlineData(ComplexTerminationAction.Accelerate, 0, CommonDateType.Days)]
+        [InlineData(ComplexTerminationAction.Accelerate, 0, CommonDateType.Months)]
+        [InlineData(ComplexTerminationAction.Accelerate, 0, CommonDateType.Years)]
+        [InlineData(ComplexTerminationAction.Forfeit, 0, CommonDateType.Days)]
+        [InlineData(ComplexTerminationAction.Forfeit, 0, CommonDateType.Months)]
+        [InlineData(ComplexTerminationAction.Forfeit, 0, CommonDateType.Years)]
+        [InlineData(ComplexTerminationAction.Accelerate, -1, CommonDateType.Days)]
+        [InlineData(ComplexTerminationAction.Accelerate, -1, CommonDateType.Months)]
+        [InlineData(ComplexTerminationAction.Accelerate, -1, CommonDateType.Years)]
+        [InlineData(ComplexTerminationAction.Forfeit, -1, CommonDateType.Days)]
+        [InlineData(ComplexTerminationAction.Forfeit, -1, CommonDateType.Months)]
+        [InlineData(ComplexTerminationAction.Forfeit, -1, CommonDateType.Years)]
+        [InlineData(ComplexTerminationAction.Accelerate, 1, CommonDateType.Quarters)]
+        [InlineData(ComplexTerminationAction.Forfeit, 1, CommonDateType.Quarters)]
+        [InlineData(ComplexTerminationAction.Cancel, null, CommonDateType.Days)]
+        [InlineData((ComplexTerminationAction)'5', null, CommonDateType.Days)]
+        [InlineData((ComplexTerminationAction)'6', null, CommonDateType.Days)]
+        [InlineData(ComplexTerminationAction.Prorate, null, CommonDateType.Days)]
+        [InlineData((ComplexTerminationAction)'L', null, CommonDateType.Days)]
+        [InlineData((ComplexTerminationAction)'9', null, CommonDateType.Days)]
+        [InlineData((ComplexTerminationAction)'0', null, CommonDateType.Days)]
+        [InlineData(ComplexTerminationAction.ContinueVest, null, CommonDateType.Days)]
+        [InlineData(ComplexTerminationAction.Forfeit, null, CommonDateType.Days)]
+        [InlineData(ComplexTerminationAction.Forfeit, null, CommonDateType.Months)]
+        [InlineData(ComplexTerminationAction.Forfeit, null, CommonDateType.Years)]
+        [InlineData(ComplexTerminationAction.Accelerate, null, CommonDateType.Days)]
+        [InlineData(ComplexTerminationAction.Accelerate, null, CommonDateType.Months)]
+        [InlineData(ComplexTerminationAction.Accelerate, null, CommonDateType.Years)]
+        public void TerminationRuleValidatorShouldNotValidateInvalidObject(ComplexTerminationAction termAction,
             int? gracePeriod, CommonDateType? gracePeriodUnit)
         {
             // Arrange
@@ -59,23 +59,23 @@ namespace EM.Tests.BusinessObjectTests.Terminations
 
         [Theory]
         [Trait("TestCategory", "UnitTest")]
-        [InlineData("F", null, null)]
-        [InlineData("F", 1, CommonDateType.Days)]
-        [InlineData("F", 1, CommonDateType.Months)]
-        [InlineData("F", 1, CommonDateType.Years)]
-        [InlineData("A", 1, CommonDateType.Days)]
-        [InlineData("A", 1, CommonDateType.Months)]
-        [InlineData("A", 1, CommonDateType.Years)]
-        [InlineData("C", null, null)]
-        [InlineData("7", null, null)]
-        [InlineData("V", null, null)]
-        [InlineData("A", null, null)]
-        public void TerminationRuleValidatorShouldValidateValidObject(string termAction,
+        [InlineData(ComplexTerminationAction.Forfeit, null, null)]
+        [InlineData(ComplexTerminationAction.Forfeit, 1, CommonDateType.Days)]
+        [InlineData(ComplexTerminationAction.Forfeit, 1, CommonDateType.Months)]
+        [InlineData(ComplexTerminationAction.Forfeit, 1, CommonDateType.Years)]
+        [InlineData(ComplexTerminationAction.Accelerate, 1, CommonDateType.Days)]
+        [InlineData(ComplexTerminationAction.Accelerate, 1, CommonDateType.Months)]
+        [InlineData(ComplexTerminationAction.Accelerate, 1, CommonDateType.Years)]
+        [InlineData(ComplexTerminationAction.Cancel, null, null)]
+        [InlineData(ComplexTerminationAction.Prorate, null, null)]
+        [InlineData(ComplexTerminationAction.ContinueVest, null, null)]
+        [InlineData(ComplexTerminationAction.Accelerate, null, null)]
+        public void TerminationRuleValidatorShouldValidateValidObject(ComplexTerminationAction termAction,
             int? gracePeriod, CommonDateType? gracePeriodUnit)
         {
             // Arrange
             var validator = new TerminationRuleValidator();
-            var termRule = CreateTermRule(termAction, gracePeriod, gracePeriodUnit, termAction.Equals("7"));
+            var termRule = CreateTermRule(termAction, gracePeriod, gracePeriodUnit, termAction.Equals(ComplexTerminationAction.Prorate));
 
             // Act
             var result = validator.Validate(termRule);
@@ -85,7 +85,7 @@ namespace EM.Tests.BusinessObjectTests.Terminations
             Assert.True(result.IsValid);
         }
 
-        private TerminationRule CreateTermRule(string termAction, int? gracePeriod,
+        private TerminationRule CreateTermRule(ComplexTerminationAction termAction, int? gracePeriod,
             CommonDateType? gracePeriodUnit, bool includeValidProrationSettings = false)
         {
             var prorationSettings = CreateProrationSettings(includeValidProrationSettings);

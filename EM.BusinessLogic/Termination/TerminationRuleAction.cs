@@ -4,7 +4,7 @@ namespace EM.BusinessLogic.Termination
 {
     public class TerminationRuleAction
     {
-        public string /*ComplexTerminationAction*/ TerminationAction { get; set; } //TODO convert to enum
+        public ComplexTerminationAction TerminationAction { get; set; }
 
         public int? GracePeriod { get; set; }
 

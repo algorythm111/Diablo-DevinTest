@@ -1,11 +1,22 @@
-﻿namespace EM.BusinessLogic.Termination
+﻿using System.ComponentModel;
+
+namespace EM.BusinessLogic.Termination
 {
     public enum ComplexTerminationAction
     {
-        Forfeit = 'F',
-        Accelerate = 'A',
-        ContinueVest = 'V',
-        Prorate = '7',
-        Cancel = 'C',
+        [Description("F")]
+        Forfeit,
+
+        [Description("A")]
+        Accelerate,
+
+        [Description("V")]
+        ContinueVest,
+
+        [Description("7")]
+        Prorate,
+
+        [Description("C")]
+        Cancel,
     }
 }

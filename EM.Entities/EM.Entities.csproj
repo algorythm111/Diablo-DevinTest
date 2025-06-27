@@ -879,6 +879,7 @@
     <Compile Include="Helpers\SeedCapitalSecurityTransactionExtensions.cs" />
     <Compile Include="Helpers\SemiNumericComparer.cs" />
     <Compile Include="Helpers\StateEnumTranslator.cs" />
+    <Compile Include="Helpers\TerminationEnumTranslator.cs" />
     <Compile Include="Helpers\TierScheduleTypeEnumTranslator.cs" />
     <Compile Include="Helpers\TokenEnumTranslator.cs" />
     <Compile Include="Helpers\UserManagementTranslator.cs" />

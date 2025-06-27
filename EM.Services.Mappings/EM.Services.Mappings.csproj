@@ -238,6 +238,7 @@
     <Compile Include="FromDTO\Dividend\ReverseDividendEnumMapping.cs" />
     <Compile Include="FromDTO\PourOver\FromPourOverCreateDto.cs" />
     <Compile Include="FromDTO\Plans\FromPlanRetirementEligibilitySettingDTO.cs" />
+    <Compile Include="FromDTO\Termination\FromComplexTerminationActionEnumDTOProfile.cs" />
     <Compile Include="FromDTO\Termination\FromProrationSettingsDTOProfile.cs" />
     <Compile Include="FromDTO\Termination\FromCriteriaMetadataDTOProfile.cs" />
     <Compile Include="FromDTO\Termination\FromQualificationConditionDTOProfile.cs" />
@@ -986,6 +987,7 @@
     <Compile Include="ToDTO\Taxes\ToTaxItemTransactionsDTOProfile.cs" />
     <Compile Include="ToDTO\Taxes\ToTaxPaymentConfigurationDTOProfile.cs" />
     <Compile Include="ToDTO\Taxes\ToTaxWithholdingDTOProfile.cs" />
+    <Compile Include="ToDTO\Termination\ToComplexTerminationActionEnumDTOProfile.cs" />
     <Compile Include="ToDTO\Termination\ToProrationSettingsDTOProfile.cs" />
     <Compile Include="ToDTO\Termination\ToCriteriaMetadataDTOProfile.cs" />
     <Compile Include="ToDTO\Termination\ToQualificationConditionDTOProfile.cs" />
