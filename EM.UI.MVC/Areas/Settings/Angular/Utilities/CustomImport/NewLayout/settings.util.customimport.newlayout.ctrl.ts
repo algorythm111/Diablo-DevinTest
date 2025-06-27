@@ -58,6 +58,7 @@ namespace settings.utilities {
                 const validationResult = this.validateCreateNewLayoutForm();
                 if (!validationResult.isValid) {
                     this.modalAlertService.createWarningAlerts(validationResult.errorMessages);
+                    this.isLoading = false;
                     return;
                 }
                     

@@ -23,6 +23,7 @@ using EM.DTO.Taxes;
 using EM.Entities.Accounting;
 using EM.Entities.Companies;
 using EM.Entities.Enums;
+using EM.Entities.EquityHolderAttribute;
 using EM.Entities.EquityHolderAttributeMapping;
 using EM.Entities.Helpers;
 using EM.Entities.Plans;
@@ -3571,7 +3572,8 @@ namespace EM.Entities.Repositories
                     AsuAdoptionDate = x.ASU201609ADOPTIONDATE,
                     Asu201807Date = x.ASU201807ADOPTIONDATE,
                     IntrinsicValueForAwardValuation = x.INTRINSICVAL4LIABAWARDS,
-                    ForfeitureMethod = x.USEHYPERBOLICFORFCALC
+                    ForfeitureMethod = x.USEHYPERBOLICFORFCALC,
+                    ParticipantAttributeId = x.PARTICIPANTATTRIBUTEID
                 }).FirstOrDefault();
             if (entity != null)
             {
@@ -3605,7 +3607,10 @@ namespace EM.Entities.Repositories
                 accountingSetup.AsuAdoptionDate = entity.AsuAdoptionDate;
                 accountingSetup.Asu201807Date = entity.Asu201807Date;
                 accountingSetup.IntrinsicValueForAwardValuation = entity.IntrinsicValueForAwardValuation == "Y";
-
+                accountingSetup.ParticipantAttributesFRCalculation = context.EMS_EQUITYHOLDER_ATTRIBUTE
+                    .Where(x => x.COMPANYID == companyId && x.ID == entity.ParticipantAttributeId)
+                    .Select(x => x.ATTRIBUTENAME)
+                    .FirstOrDefault();
             }
 
             return accountingSetup;
@@ -3643,6 +3648,10 @@ namespace EM.Entities.Repositories
             entity.INTRINSICVAL4LIABAWARDS = accountingSetupDetails.IntrinsicValueForAwardValuation ? "Y" : "N";
             entity.ASU201609ADOPTIONDATE = accountingSetupDetails.AsuAdoptionDate;
             entity.ASU201807ADOPTIONDATE = accountingSetupDetails.Asu201807Date;
+            entity.PARTICIPANTATTRIBUTEID = context.EMS_EQUITYHOLDER_ATTRIBUTE.Where(
+                            x => x.COMPANYID == accountingSetupDetails.CompanyId && x.ATTRIBUTENAME == accountingSetupDetails.ParticipantAttributesFRCalculation)
+                            .Select(x => x.ID)
+                            .FirstOrDefault().ToInt();
 
             try
             {
@@ -4706,13 +4715,17 @@ namespace EM.Entities.Repositories
         [Trace]
         public List<PeriodEndClose> GetPeriodEndCloseList(int companyId, bool includeIsLive)
         {
+            var lstEquityHolderAttributes = context.EMS_EQUITYHOLDER_ATTRIBUTE
+                .Where(x => x.COMPANYID == companyId).ToList();
+
             if (includeIsLive)
             {
                 return context.PEC_MASTERS.Where(x => x.COMPANYID == companyId).AsEnumerable()
-                    .Select(x => FromDbToPeriodEndClose(x)).ToList();
-            }
+                    .Select(x => FromDbToPeriodEndClose(x, lstEquityHolderAttributes)).ToList();
+            }            
+
             return context.PEC_MASTERS.Where(x => x.COMPANYID == companyId && x.ISLIVE == "N").AsEnumerable()
-                .Select(x => FromDbToPeriodEndClose(x)).ToList();
+                .Select(x => FromDbToPeriodEndClose(x, lstEquityHolderAttributes)).ToList();
         }
 
         [Trace]
@@ -4837,7 +4850,7 @@ namespace EM.Entities.Repositories
             };
         }
 
-        private static PeriodEndClose FromDbToPeriodEndClose(PEC_MASTER dbPecMaster)
+        private static PeriodEndClose FromDbToPeriodEndClose(PEC_MASTER dbPecMaster, List<EMS_EQUITYHOLDER_ATTRIBUTE> equityholderAtribute = null)
         {
             return new PeriodEndClose
             {
@@ -4861,7 +4874,10 @@ namespace EM.Entities.Repositories
                 LifeToDate = dbPecMaster.LIFETODATE == "Y",
                 Status = dbPecMaster.STATUS,
                 IsLive = dbPecMaster.ISLIVE == "Y",
-                NumberOfFutureProjections = dbPecMaster.NUMBEROFFUTUREPROJECTIONS
+                NumberOfFutureProjections = dbPecMaster.NUMBEROFFUTUREPROJECTIONS,
+                ParticipantAttributeId = dbPecMaster.PARTICIPANTATTRIBUTEID,
+                ParticipantAttribute = equityholderAtribute?.Where(c => c.ID == dbPecMaster.PARTICIPANTATTRIBUTEID)
+                    .Select(c => c.ATTRIBUTENAME).FirstOrDefault() ?? string.Empty
             };
         }
 
@@ -4870,7 +4886,7 @@ namespace EM.Entities.Repositories
             var user = context.BS__EMS_USERS.FirstOrDefault(x => x.LOGINID == periodEndClose.CreatedBy);
             if (user is null)
                 throw new Exception($"User {periodEndClose.CreatedBy} does not exist");
-
+            
             var pec = new PEC_MASTER()
             {
                 LOCKDOWNID = periodEndClose.LockDownId,
@@ -4891,6 +4907,7 @@ namespace EM.Entities.Repositories
                 STATUS = "READY TO START",
                 ISLIVE = periodEndClose.IsLive == true ? "Y" : "N",
                 NUMBEROFFUTUREPROJECTIONS = periodEndClose.NumberOfFutureProjections,
+                PARTICIPANTATTRIBUTEID = periodEndClose.ParticipantAttributeId,
             };
 
             context.PEC_MASTERS.Add(pec);
@@ -4961,6 +4978,12 @@ namespace EM.Entities.Repositories
                 RecordsChanged = rowsAffected
             };
         }
+
+        [Trace]
+        public int? GetParticipantAttributeId(int companyId)
+        {
+            return context?.BS__EMS_COMPANIES?.Where(x => x.COMPANYID == companyId)?.Select(x => x.PARTICIPANTATTRIBUTEID)?.FirstOrDefault()?.ToInt();            
+        }        
 
         #endregion
 

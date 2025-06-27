@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Linq;
 using EM.BusinessLogic.Common.Enums;
 using FluentValidation;
 
@@ -9,11 +8,11 @@ namespace EM.BusinessLogic.Termination.Validation
     {
         public TerminationRuleActionValidator()
         {
-            RuleFor(x => x.TerminationAction).NotEmpty().Length(1).Must(x => x.All(c => char.IsUpper(c) || char.IsNumber(c)));
+            RuleFor(x => x.TerminationAction).IsInEnum();
 
             RuleFor(x => x.GracePeriod)
                 .NotNull().GreaterThan(0).When(x => x.GracePeriodUnit.HasValue)
-                .Null().When(x => !x.GracePeriodUnit.HasValue || !x.TerminationAction.In("A", "F"), ApplyConditionTo.CurrentValidator);
+                .Null().When(x => !x.GracePeriodUnit.HasValue || !x.TerminationAction.In(ComplexTerminationAction.Accelerate, ComplexTerminationAction.Forfeit), ApplyConditionTo.CurrentValidator);
 
             RuleFor(x => x.GracePeriodUnit)
                 .NotEqual(CommonDateType.Quarters)
@@ -29,8 +28,8 @@ namespace EM.BusinessLogic.Termination.Validation
                 .NotNull().When(x => x.OptionExpiration.HasValue, ApplyConditionTo.CurrentValidator)
                 .Null().When(x => !x.OptionExpiration.HasValue, ApplyConditionTo.CurrentValidator);
 
-            RuleFor(x => x.ProrationSettings).Null().When(x => x.TerminationAction != "7");
-            RuleFor(x => x.ProrationSettings).NotNull().SetValidator(new ProrationSettingsValidator()).When(x => x.TerminationAction == "7");
+            RuleFor(x => x.ProrationSettings).Null().When(x => x.TerminationAction != ComplexTerminationAction.Prorate);
+            RuleFor(x => x.ProrationSettings).NotNull().SetValidator(new ProrationSettingsValidator()).When(x => x.TerminationAction == ComplexTerminationAction.Prorate);
         }
     }
 }

@@ -35,7 +35,6 @@ namespace EM.Entities.Helpers
         [Trace]
         public static string MapCommonDateType(CommonDateType? value)
         {
-            if (value == null) { return null; }
             switch (value)
             {
                 case CommonDateType.Days: return "D";
@@ -52,13 +51,11 @@ namespace EM.Entities.Helpers
         /// <returns>An expression representing the method to be invoked during query execution that will translate
         /// the <see cref="string"/> value stored in the database to its associated <see cref="CommonDateType"/> 
         /// value. If the DB value is not matched, <c>null</c> is returned.</returns>
-        public static Expression<Func<string, CommonDateType?>> GetCommonDateTranslatorForTermRule()
-        {
-            return value => value.Trim().ToUpper().Equals("D") ? CommonDateType.Days
+        public static Expression<Func<string, CommonDateType?>> CommonDateTypeTranslator =
+          value => value.Trim().ToUpper().Equals("D") ? CommonDateType.Days
                 : value.Trim().ToUpper().Equals("M") ? CommonDateType.Months
                 : value.Trim().ToUpper().Equals("Y") ? CommonDateType.Years
                 : value.Trim().ToUpper().Equals("Q") ? CommonDateType.Quarters
                 : (CommonDateType?)null;
-        }
     }
 }

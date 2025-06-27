@@ -37,6 +37,14 @@
     }
 }
 
+.grants-shares {
+    display:flex; 
+    align-items:center; 
+    justify-content:center; 
+    width:100%;
+    border-bottom: none;
+}
+
 @keyframes spin {
     from {
         transform: scale(1) rotate(0deg);

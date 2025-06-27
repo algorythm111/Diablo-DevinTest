@@ -3,9 +3,9 @@
 
     angular.module('settings.accounting').controller('settingsAcctSetupController', controllerFn);
 
-    controllerFn.$inject = ["accountingSvc", "uiAlertsService", "$scope", "validationService", "$localStorage", "$state", "roleEnum", "equityHolderAttributeSvc"];
+    controllerFn.$inject = ["accountingSvc", "uiAlertsService", "$scope", "validationService", "$localStorage", "$state", "roleEnum", "equityHolderAttributeSvc", "$confirm"];
 
-    function controllerFn(accountingSvc, uiAlertsService, $scope, validationService, $localStorage, $state, roleEnum, equityHolderAttributeSvc) {
+    function controllerFn(accountingSvc, uiAlertsService, $scope, validationService, $localStorage, $state, roleEnum, equityHolderAttributeSvc, $confirm) {
         var vm = this;
         uiAlertsService.clearAlerts();
 
@@ -31,7 +31,7 @@
         accountingSvc.isInitialized.initialized = false;
         vm.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;
 
-
+        let lastConfirmedParticipantAttribute;
         var getAccountingSetupPromise = accountingSvc.getAccountingSetup();
         getAccountingSetupPromise.then(function (data) {
             accountingSvc.isInitialized.initialized = true;
@@ -49,6 +49,7 @@
             }
                         
             vm.setup.forfeitureMethod = vm.setup.forfeitureMethod != null ? vm.setup.forfeitureMethod : "";
+            lastConfirmedParticipantAttribute = angular.copy(vm.setup.participantAttributesFRCalculation);
         });
 
         var getEquityHolderAttributesPromise = equityHolderAttributeSvc.getEquityHolderAttributes();
@@ -96,6 +97,26 @@
                 });
             }
         }
+                
+        vm.onParticipantAttributeChange = function () {
+            const selected = vm.setup.participantAttributesFRCalculation;
+            $confirm({
+                text: 'Participant Attribute Name is linked to a period end close, selecting a new participant attribute will not link to a previous period end close, a new period end close will need to be created',
+                title: 'Confirm',
+                size: "sm",
+                ok: 'Yes',
+                cancel: 'No'
+            }, { size: "sm" })
+                .then(function () { // The user clicked "Yes" (OK)
+                    // Update previousValue to the current selection                    
+                    lastConfirmedParticipantAttribute = angular.copy(selected);
+                })
+                .catch(function () {// The user clicked "No" (Cancel) or dismissed the modal                    
+                    $scope.$applyAsync(function () {                        
+                        vm.setup.participantAttributesFRCalculation = angular.copy(lastConfirmedParticipantAttribute);
+                    });
+                });
+        };
     }
 
 })();

@@ -25,5 +25,6 @@ namespace EM.DTO.Accounting.ValuationAssumptions
         public bool IntrinsicValueForAwardValuation { get; set; }
         public bool IsPerformanceHybridEnabled { get; set; }
         public string ForfeitureMethod { get; set; }
+        public string ParticipantAttributesFRCalculation { get; set; }
     }
 }

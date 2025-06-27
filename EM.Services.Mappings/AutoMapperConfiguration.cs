@@ -1247,6 +1247,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToInvestorFirmCompanyLinkDtoProfile());
 
                 // Terminations
+                config.AddProfile(new ToComplexTerminationActionEnumDTOProfile());
                 config.AddProfile(new ToTerminationRuleOptionsDTOProfile());
                 config.AddProfile(new ToTerminationRuleDTOProfile());
                 config.AddProfile(new ToTerminationRuleActionDTOProfile());
@@ -1254,6 +1255,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToQualificationConditionDTOProfile());
                 config.AddProfile(new ToCriteriaMetadataDTOProfile());
                 config.AddProfile(new ToProrationSettingsDTOProfile());
+                config.AddProfile(new FromComplexTerminationActionEnumDTOProfile());
                 config.AddProfile(new FromTerminationRuleDTOProfile());
                 config.AddProfile(new FromTerminationRuleActionDTOProfile());
                 config.AddProfile(new FromTerminationRuleOptionsDTOProfile());

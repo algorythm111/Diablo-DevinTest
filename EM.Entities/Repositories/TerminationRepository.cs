@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Data.Entity;
-using System.Data.Entity.Validation;
 using System.Linq;
 using System.Linq.Expressions;
 using System.Threading;
@@ -453,26 +452,18 @@ namespace EM.Entities.Repositories
         private IQueryable<TerminationRule> QueryTerminationRules(int companyId, long? terminationRuleId = null)
         {
             var awardTypeSelector = AwardEnumTranslator.GetAwardTypeTranslator();
-            var commonDateSelector = CommonEnumTranslator.GetCommonDateTranslatorForTermRule();
 
             Expression<Func<EMS_TERM_RULE_ACTION, TerminationRuleAction>> actionSelector =
                 x => new TerminationRuleAction()
                 {
-                    TerminationAction = x.TERMINATIONACTION,
+                    TerminationAction = TerminationEnumTranslator.TerminationActionSelector.Invoke(x.TERMINATIONACTION).Value,
                     GracePeriod = x.GRACEPERIOD,
-                    GracePeriodUnit = commonDateSelector.Invoke(x.GRACEPERIODUNIT),
+                    GracePeriodUnit = CommonEnumTranslator.CommonDateTypeTranslator.Invoke(x.GRACEPERIODUNIT),
                     OptionExpiration = x.OPTIONEXPIRATION,
-                    OptionExpirationUnit = commonDateSelector.Invoke(x.OPTIONEXPIRATIONUNIT),
+                    OptionExpirationUnit = CommonEnumTranslator.CommonDateTypeTranslator.Invoke(x.OPTIONEXPIRATIONUNIT),
                     ProrationSettings = terminationRuleId.HasValue && x.EMS_TERM_RULE_PRORATION != null
                         ? ProrationSettingsQuery.Invoke(x.EMS_TERM_RULE_PRORATION)
                         : default,
-                };
-
-            Expression<Func<EMS_TERM_RULE_QLF_CRIT, CriteriaMetadata>> criteriaMetadataSelector =
-                x => new CriteriaMetadata()
-                {
-                    CriteriaKey = x.CRITERIAKEY,
-                    DataType = x.DATATYPE,
                 };
 
             var predicate = PredicateBuilder.True<EMS_TERM_RULE>().And(x => x.COMPANYID == companyId);
@@ -509,17 +500,17 @@ namespace EM.Entities.Repositories
                                 .Select(c => new QualificationCondition
                                 {
                                     Logic = c.LOGICOPERATOR,
-                                    Criteria = criteriaMetadataSelector.Invoke(c.Criteria),
+                                    Criteria = CriteriaMetadataSelector.Invoke(c.Criteria),
                                     Operator = c.OPERATOR,
                                     TextValue = c.TEXTVALUE,
                                     NumberValue = c.NUMBERVALUE,
-                                    NumberValueUnit = commonDateSelector.Invoke(c.NUMBERVALUEUNIT),
+                                    NumberValueUnit = CommonEnumTranslator.CommonDateTypeTranslator.Invoke(c.NUMBERVALUEUNIT),
                                     DateAValue = c.DATEAVALUE,
                                     DateBValue = c.DATEBVALUE,
                                     EquityHolderAttributeId = c.EquityHolderAttribute.ID,
                                     GrantAttributeId = c.GrantAttribute.Id,
                                     FuncArguments = c.Arguments
-                                        .Select(a => criteriaMetadataSelector.Invoke(a.Criteria))
+                                        .Select(a => CriteriaMetadataSelector.Invoke(a.Criteria))
                                         .ToList(),
                                 }).ToList(),
                         }).ToList(),
@@ -534,7 +525,7 @@ namespace EM.Entities.Repositories
             if (action is null) throw new ArgumentNullException(nameof(action));
             if (entity is null) throw new ArgumentNullException(nameof(entity));
 
-            entity.TERMINATIONACTION = action.TerminationAction?.Substring(0, 1).ToUpper();
+            entity.TERMINATIONACTION = TerminationEnumTranslator.TranslateComplexTerminationAction(action.TerminationAction);
             entity.GRACEPERIOD = action.GracePeriod;
             entity.GRACEPERIODUNIT = CommonEnumTranslator.MapCommonDateType(action.GracePeriodUnit);
             entity.OPTIONEXPIRATION = action.OptionExpiration;
@@ -626,6 +617,13 @@ namespace EM.Entities.Repositories
                 UsePerformancePeriodFlag = x.EMS_TERM_RULE_PRORATION_LINEAR.USEPERFORMANCEPERIODFLAG == "Y",
                 IncludeEndDateInProrationPeriod = x.EMS_TERM_RULE_PRORATION_LINEAR.INCLUDEENDDATEINPRORATION == "Y",
                 CreditForMonthOfServiceDay = x.EMS_TERM_RULE_PRORATION_LINEAR.CREDITFORMONTHOFSERVICEDAY,
+            };
+
+        private static readonly Expression<Func<EMS_TERM_RULE_QLF_CRIT, CriteriaMetadata>> CriteriaMetadataSelector =
+            x => new CriteriaMetadata()
+            {
+                CriteriaKey = x.CRITERIAKEY,
+                DataType = x.DATATYPE,
             };
     }
 }
