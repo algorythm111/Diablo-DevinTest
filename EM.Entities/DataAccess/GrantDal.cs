@@ -187,52 +187,5 @@ namespace EM.Entities.DataAccess
                 default;
         }
 
-        public static Expression<Func<EMS_EQUITYHOLDER, List<TerminationDetail>>> GetTerminationDetailQuery()
-        {
-            return x => x.EMS_RS_AWARD.SelectMany(award => award.EMS_RS_TERM_RVS).Select(term => new TerminationDetail()
-            {
-                TerminationDate = term.TERMINATIONDATE,
-                TerminationAction =
-                    term.TERMINATIONACTION == "A" ? ComplexTerminationAction.Accelerate :
-                    term.TERMINATIONACTION == "V" ? ComplexTerminationAction.ContinueVest :
-                    term.TERMINATIONACTION == "F" ? ComplexTerminationAction.Forfeit :
-                    term.TERMINATIONACTION == "7" ? ComplexTerminationAction.Prorate :
-                    term.TERMINATIONACTION == "C" ? ComplexTerminationAction.Cancel :
-                    (ComplexTerminationAction?)null,
-                TerminationReason = new LookupValueDomain
-                {
-                    Id = (int)term.TERMINATION_TYPE.LOOKUPID,
-                    Value = term.TERMINATION_TYPE.VALUE,
-                    Description = term.TERMINATION_TYPE.DESCRIPTION
-                },
-                GracePeriod = term.GRACEPERIOD,
-                GracePeriodUnit = term.GRACEPERIODUNIT,
-                Expiration = term.EXPIRATION,
-                ExpirationUnit = term.EXPIRATIONUNIT
-            })
-            .Union(
-                x.BS__EMS_OPTION_GRANT.SelectMany(grant => grant.EMS_OPT_TERM_RVS).Select(term => new TerminationDetail()
-                {
-                    TerminationDate = term.TERMINATIONDATE,
-                    TerminationAction =
-                        term.TERMINATIONACTION == "A" ? ComplexTerminationAction.Accelerate :
-                        term.TERMINATIONACTION == "V" ? ComplexTerminationAction.ContinueVest :
-                        term.TERMINATIONACTION == "F" ? ComplexTerminationAction.Forfeit :
-                        term.TERMINATIONACTION == "7" ? ComplexTerminationAction.Prorate :
-                        term.TERMINATIONACTION == "C" ? ComplexTerminationAction.Cancel :
-                        (ComplexTerminationAction?)null,
-                    TerminationReason = new LookupValueDomain
-                    {
-                        Id = (int)term.TERMINATION_TYPE.LOOKUPID,
-                        Value = term.TERMINATION_TYPE.VALUE,
-                        Description = term.TERMINATION_TYPE.DESCRIPTION
-                    },
-                    GracePeriod = term.GRACEPERIOD,
-                    GracePeriodUnit = term.GRACEPERIODUNIT,
-                    Expiration = term.EXPIRATION,
-                    ExpirationUnit = term.EXPIRATIONUNIT
-                })
-            ).ToList();
-        }
     }
 }
