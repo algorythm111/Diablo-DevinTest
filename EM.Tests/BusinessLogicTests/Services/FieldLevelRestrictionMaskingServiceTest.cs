@@ -59,7 +59,7 @@ namespace EM.Tests.BusinessLogicTests.Services
             // Assert
             Assert.NotNull(saveResult);
             Assert.NotEmpty(saveResult.Errors);
-            Assert.Contains("'Mask Name' must not be empty.", saveResult.Errors);
+            Assert.Contains("'Access Restriction Name' must not be empty.", saveResult.Errors);
             Assert.Contains("'Company Id' must not be empty.", saveResult.Errors);
         }
 
