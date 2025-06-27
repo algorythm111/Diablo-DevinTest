@@ -1,4 +1,5 @@
 ﻿using EM.BusinessLogic.Common.Enums;
+using EM.BusinessLogic.Lookup;
 
 namespace EM.BusinessLogic.Termination
 {
@@ -15,5 +16,7 @@ namespace EM.BusinessLogic.Termination
         public CommonDateType? OptionExpirationUnit { get; set; }
 
         public ProrationSettings ProrationSettings { get; set; }
+
+        public LookupValueDomain FlipTerminationReason { get; set; }
     }
 }

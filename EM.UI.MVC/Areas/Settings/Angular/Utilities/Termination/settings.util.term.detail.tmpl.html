@@ -13,7 +13,7 @@
                     <div class="form-group">
                         <label class="control-label" for="terminationReason">Termination Reason</label>
                         <select class="form-control input-sm" ng-model="ctrl.termRule.terminationReason" id="terminationReason" element-modifier="inputValModifier"
-                                ng-options="x as (x.value | suffix:x.description:' - ') for x in ctrl.options.terminationReasons track by x.id" required>
+                                ng-options="x as (x | lookup) for x in ctrl.options.terminationReasons track by x.id" required>
                         </select>
                     </div>
                 </div>
@@ -303,12 +303,12 @@
                         </div>
                     </div>
                 </div>
-                <div class="row">
+                <div class="row" disable-animate>
                     <div class="col-sm-1 form-group">
                         <label for="then_{{$parent.$index}}_{{$index}}">&nbsp;&nbsp;</label>
                         <input class="form-control input-sm text-right" id="then_{{$parent.$index}}_{{$index}}" value="Then" disabled />
                     </div>
-                    <div class="col-sm-4">
+                    <div class="col-sm-3">
                         <div class="form-group">
                             <label class="control-label" for="qualificationAction_{{$parent.$index}}_{{$index}}">Termination Action</label>
                             <select class="form-control input-sm" element-modifier="inputValModifier" id="qualificationAction_{{$parent.$index}}_{{$index}}" name="qualificationAction_{{$parent.$index}}_{{$index}}"
@@ -344,7 +344,16 @@
                             </select>
                         </div>
                     </div>
-                    <div class="col-sm-2 text-right" ng-class="{'col-sm-offset-2': ctrl.showGracePeriodFields(qualification.action) || qualification.action.terminationAction === '7', 'col-sm-offset-5': !ctrl.showGracePeriodFields(qualification.action) && qualification.action.terminationAction !== '7'}">
+                    <div class="col-sm-3" ng-class="{'col-sm-offset-3': !ctrl.showGracePeriodFields(qualification.action) && qualification.action.terminationAction !== '7'}">
+                        <div class="form-group">
+                            <label class="control-label" for="flipTerminationReason_{{$index}}">Termination Reason Applied</label>
+                            <select class="form-control input-sm" id="flipTerminationReason_{{$index}}" element-modifier="inputValModifier"
+                                    ng-options="x as (x | lookup) for x in ctrl.options.terminationReasons track by x.id"
+                                    ng-model="qualification.action.flipTerminationReason" required>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-sm-2 text-right">
                         <button ng-click="ctrl.addCriteriaRow(qualification)" ng-disabled="ctrl.isAddCriteriaRowDisabled(qualification)"
                                 class="btn btn-lg btn-default top-buffer25">
                             Add Row

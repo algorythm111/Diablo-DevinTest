@@ -123,7 +123,8 @@ namespace EM.Tests.BusinessObjectTests.Terminations
                 Action = new TerminationRuleAction()
                 {
                     TerminationAction = termAction,
-                    ProrationSettings = includeValidProrationSettings ? prorationSettings : null
+                    ProrationSettings = includeValidProrationSettings ? prorationSettings : null,
+                    FlipTerminationReason = termReason,
                 },
                 Conditions = new List<QualificationCondition>()
                 {

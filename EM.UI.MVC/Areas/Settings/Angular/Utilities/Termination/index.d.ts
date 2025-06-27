@@ -14,7 +14,8 @@ interface TerminationRuleAction {
     optionExpiration?: number;
     optionExpirationUnit?: CommonDateType;
     prorationSettings?: ProrationSettings;
-    $$useExpiryDate?: boolean;
+    $$useExpiryDate?: boolean; // UI only, not sent to the server.
+    flipTerminationReason?: LookupValue;
 }
 
 interface ITerminationListItem {
@@ -23,7 +24,7 @@ interface ITerminationListItem {
     readonly awardTypes: string[];
     readonly terminationReason: string;
     readonly terminationAction: string;
-    readonly qualificationNumber?: number; // 1-based index, e.g. 1, 2, 3...
+    readonly flipTerminationReason?: string;
     readonly conditions: { [K in CriteriaMetadata['criteriaKey']]: string[] };
 }
 

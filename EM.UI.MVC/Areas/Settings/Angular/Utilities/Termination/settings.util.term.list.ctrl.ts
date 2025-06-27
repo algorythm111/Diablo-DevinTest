@@ -33,11 +33,10 @@
                 cellTooltip: true,
             },
             {
-                field: 'qualificationNumber',
-                displayName: 'Qualification #',
+                field: 'flipTerminationReason',
+                displayName: 'Applied Status',
                 visible: true,
                 cellTooltip: true,
-                width: 140,
             },
             {
                 field: 'terminationAction',
@@ -67,7 +66,7 @@
             '$confirm',
             'uiAlertsService',
             'settingsUtilTermService',
-            'suffixFilter',
+            'lookupFilter',
             'companyDateFilter',
             'comparisonOperatorFilter',
         ];
@@ -79,7 +78,7 @@
             private readonly $confirm: IConfirmFactory,
             private readonly uiAlertsService: uic.UiAlertsService,
             private readonly settingsUtilTermService: SettingsUtilTermService,
-            private readonly suffixFilter: IFilterSuffix,
+            private readonly lookupFilter: IFilterLookup,
             private readonly companyDateFilter: IFilterCompanyDate,
             private readonly comparisonOperatorFilter: IFilterComparisonOperator,
         ) {
@@ -129,9 +128,9 @@
                             id: rule.id + '/' + idx,
                             awardTypes: rule.awardTypes,
                             plans: rule.plans,
-                            terminationReason: this.suffixFilter(rule.terminationReason.value, rule.terminationReason.description, ' - '),
+                            terminationReason: this.lookupFilter(rule.terminationReason),
                             terminationAction: this.options.terminationActions.find(t => t.id === qlf.action.terminationAction)?.value,
-                            qualificationNumber: idx + 1,
+                            flipTerminationReason: idx + 1 + ' ' + this.lookupFilter(qlf.action.flipTerminationReason),
                             conditions: {},
                         } as ITerminationListItem;
 
@@ -154,7 +153,7 @@
                         awardTypes: rule.awardTypes,
                         id: rule.id.toString(10),
                         plans: rule.plans,
-                        terminationReason: this.suffixFilter(rule.terminationReason.value, rule.terminationReason.description, ' - '),
+                        terminationReason: this.lookupFilter(rule.terminationReason),
                         terminationAction: this.options.terminationActions.find(t => t.id === rule.action.terminationAction)?.value,
                     } as ITerminationListItem);
                 });
