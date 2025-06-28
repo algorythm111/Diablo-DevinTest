@@ -305,9 +305,9 @@ namespace EM.BusinessLogic.Services.Logi
         }
 
 
-        /// <inheritdoc cref="ILogiReportService.GetDatacubeFoldersFromManagedDashboard(LogiProjectDTO, string)"/>
+        /// <inheritdoc cref="ILogiReportService.GetDatacubeFoldersFromManaged(LogiProjectDTO, string)"/>
         [Trace]
-        public async Task<LogiAPIResponseDTO<LogiFileDataDto[]>> GetDatacubeFoldersFromManagedDashboard(LogiProjectDTO data, string sessionId)
+        public async Task<LogiAPIResponseDTO<LogiFileDataDto[]>> GetDatacubeFoldersFromManaged(LogiProjectDTO data, string sessionId)
         {
             //Calling Logi /Project/{ProjectId} API to get Dashboard Root Folder guid.
             var projectDetails = await _logiProjectService.GetProjectDetails(data, sessionId);

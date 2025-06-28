@@ -158,7 +158,7 @@ namespace EM.Entities.Repositories
 
             foreach (var dc in maskDatacubeFolders)
             {
-                var p = new MaskMemberDTO
+                var maskedMember = new MaskMemberDTO
                 {
                     LogiGuid = dc.Id.ToString("D"),
                     IsSelected = true,
@@ -167,7 +167,7 @@ namespace EM.Entities.Repositories
                     MemberType = ConstantProvider.DatacubeFolderMemberType,
                     ParentMemberId = ConstantProvider.DatacubeFolderParentMemberId
                 };
-                result.Add(p);
+                result.Add(maskedMember);
             }
 
             return result;

@@ -37,11 +37,11 @@ namespace EM.BusinessLogic.Interfaces.Logi
         Task<LogiCheckAttributeDto> CheckAttributeExist(LogiGetProjectItemsOptions project, string attributeName);
         
         /// <summary>
-        /// Get all datacube folders inside manage dashboard
+        /// Get all datacube folders from managed
         /// </summary>
         /// <param name="data"></param>
         /// <param name="sessionId"></param>
         /// <returns></returns>
-        Task<LogiAPIResponseDTO<LogiFileDataDto[]>> GetDatacubeFoldersFromManagedDashboard(LogiProjectDTO data, string sessionId);
+        Task<LogiAPIResponseDTO<LogiFileDataDto[]>> GetDatacubeFoldersFromManaged(LogiProjectDTO data, string sessionId);
     }
 }

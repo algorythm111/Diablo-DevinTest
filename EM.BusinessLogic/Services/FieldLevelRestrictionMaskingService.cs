@@ -33,6 +33,7 @@ namespace EM.BusinessLogic.Services
         private readonly ILogiUserRepository _logiUserRepository;
         private readonly ILogiApiReportService _logiApiReportService;
         private const string MaskEntityNotFound = "Could not find the mask entity to delete.";
+        private const string RestrictionDefined = "r";
 
         public FieldLevelRestrictionMaskingService(IFieldLevelRestrictionMaskingRepository fieldLevelRestrictionRepo, IMaskEntitiesValidationRepository maskEntitiesValidationRepository,
                 ILogiAccountService logiAccountService, ILogiReportService logiReportService, ILogiUserRepository logiUserRepository, ILogiApiReportService logiApiReportService)
@@ -82,7 +83,7 @@ namespace EM.BusinessLogic.Services
             LogiProjectDataDto projectData = await _logiAccountService.GetDefaultProject();
 
             // 2. Get project detail
-            var datacubes = await _logiReportService.GetDatacubeFoldersFromManagedDashboard(new LogiProjectDTO(projectData.Id), logiSessionId);
+            var datacubes = await _logiReportService.GetDatacubeFoldersFromManaged(new LogiProjectDTO(projectData.Id), logiSessionId);
 
             var maskedMembersFromRepo = await _fieldLevelRestrictionRepo.GetMaskMembers(maskId, companyId);
             var maskedMembers = maskedMembersFromRepo.ToList();
@@ -99,15 +100,15 @@ namespace EM.BusinessLogic.Services
                     }
                     else
                     {
-                        var g = new MaskMemberDTO
+                        var maskedMember = new MaskMemberDTO
                         {
                             LogiGuid = logiGuid,
                             DisplayName = folder.Name,
                             MemberType = ConstantProvider.DatacubeFolderMemberType,
                             ParentMemberId = ConstantProvider.DatacubeFolderParentMemberId,
-                            RestrictionDefined = "r",
+                            RestrictionDefined = RestrictionDefined,
                         };
-                        maskedMembers.Add(g);
+                        maskedMembers.Add(maskedMember);
                     }
                 });
             });
@@ -127,7 +128,7 @@ namespace EM.BusinessLogic.Services
         }
 
         [Trace]
-        private async Task ApplyMaskingOnLogiForUserWiseAsync(Guid logiId, IList<MaskMemberDTO> datacubeMasking, Guid privilegeId)
+        private async Task ApplyMaskingOnLogiForUserWiseAsync(Guid logiDatacubeId, IList<MaskMemberDTO> datacubeMasking, Guid privilegeId)
         {
             foreach (var maskingItem in datacubeMasking)
             {
@@ -136,7 +137,7 @@ namespace EM.BusinessLogic.Services
                 {
                     Assignee = new LogiGetMemberInfoDto
                     {
-                        Id = logiId,
+                        Id = logiDatacubeId,
                     },
                     AssignmentKind = maskingItem.IsSelected ? LogiPrivilegeAssignmentKind.Deny : LogiPrivilegeAssignmentKind.Grant,
                     AssigneeKind = LogiPrivilegeAssigneeKind.Account,
