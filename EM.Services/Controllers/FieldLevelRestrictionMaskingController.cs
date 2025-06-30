@@ -98,10 +98,10 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                    Log.Error(ex, ErrorWhileUpdating);
-                    var errResult = new ResultErrorFactory();
-                    errResult.GetErrorResult(new[] { ErrorWhileUpdating });
-                    return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+                Log.Error(ex, ErrorWhileUpdating);
+                var errResult = new ResultErrorFactory();
+                errResult.GetErrorResult(new[] { ErrorWhileUpdating });
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
             }
         }
 
@@ -145,10 +145,11 @@ namespace EM.Services.Controllers
         [Route("members")]
         [ResponseType(typeof(IList<MaskMemberDTO>))]
         [Trace]
-        public async Task<HttpResponseMessage> GetMaskMembers([FromUri]decimal maskId)
+        public async Task<HttpResponseMessage> GetMaskMembers([FromUri] decimal maskId)
         {
             try
             {
+                var logiSessionId = "";
                 if (string.IsNullOrWhiteSpace(SessionVars.LogiSessionId))
                 {
                     LogiAccountDto account = new LogiAccountDto(SessionVars.LoginID, SessionVars.UserID, SessionVars.CompanyID,
@@ -157,7 +158,8 @@ namespace EM.Services.Controllers
                     if (result.IsSuccess)
                     {
                         // Saving them to Current httpContext so that later down at Logi service project we can fetch and use them
-                        HttpContext.Current.Items[LogiConstants.LOGISESSIONID] = result.Result;
+                        logiSessionId = result.Result;
+                        HttpContext.Current.Items[LogiConstants.LOGISESSIONID] = logiSessionId;
 
                         //Save logi session to oracle session
                         var dbresult = await _sessionProvider.UpdateDbSessionAttributes(new List<KeyValuePair<string, object>> { new KeyValuePair<string, object>(LogiConstants.LOGISESSIONID, result.Result), }, SessionVars.SessionID);
@@ -165,11 +167,15 @@ namespace EM.Services.Controllers
                         RequestContext.Principal.Identity.CreateSessionValues();
                     }
                 }
+                else
+                { 
+                    logiSessionId = SessionVars.LogiSessionId; 
+                }
 
-                var members = await _fieldLevelRestrictionMaskingService.GetMaskMembers(maskId, SessionVars.CompanyID, SessionVars.LogiSessionId);
+                var members = await _fieldLevelRestrictionMaskingService.GetMaskMembers(maskId, SessionVars.CompanyID, logiSessionId);
                 return Request.CreateResponseMessage(members);
             }
-            catch(Exception ex)
+            catch (Exception ex)
             {
                 var errResult = new ResultErrorFactory();
                 Log.Error(ex, ErrorWhileFetching);
