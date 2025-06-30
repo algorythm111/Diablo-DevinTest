@@ -427,6 +427,9 @@
                         } else {
                             me.statusReportButtonLabel = "CLOSING STATEMENT";
                             me.hasTerminated = true;
+
+                            var terminationTypeId = latestStatusHistory.customData.find(o => o.name === 'TerminationTypeId').value;
+                            me.equityHolder.equityHolderCompanyInfo.terminationTypeId = parseInt(terminationTypeId, 10);
                         }
                     }
                 });
