@@ -33,7 +33,7 @@
                         ng-click="col.sortable !== false && col.sort()"
                         ui-grid-one-bind-title="col.displayName">
                         <span>SHARES</span>
-                        <span class="text-muted" ng-if="!grid.appScope.vm.grantService.enableRetirementEligibilityRule">
+                        <span class="text-muted" ng-if="grid.appScope.vm.grantService.enableRetirementEligibilityRule && grid.appScope.vm.hasAnyReShares">
                             (RE SHARES)
                         </span>
                         <span ui-grid-visible="col.sort.direction" class="ui-grid-sortarrow text-muted" aria-hidden="true">
@@ -44,7 +44,7 @@
                 cellTemplate: `
                     <div class="ui-grid-cell-contents">
                         {{ COL_FIELD }}
-                        <span class="text-muted" ng-if="!grid.appScope.vm.grantService.enableRetirementEligibilityRule && row.entity.retirementEligibleShares !== undefined">
+                        <span class="text-muted" ng-if="grid.appScope.vm.grantService.enableRetirementEligibilityRule && row.entity.retirementEligibleShares !== undefined">
                             ({{ row.entity.retirementEligibleShares }})
                         </span>
                     </div>`
@@ -67,6 +67,7 @@
                 vm.selectedScheduleIndex = index;
                 var schedule = vm.grantService.schedule.vestingSchedules[index];
                 vm.gridOptions.data = schedule.vestingSegments;
+                vm.hasAnyReShares = (schedule.vestingSegments || []).some(seg => seg.retirementEligibleShares > 0);
             }
         };
 
