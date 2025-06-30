@@ -18,7 +18,7 @@ namespace EM.BusinessLogic.DomainServices
         { }
 
         [Trace]
-        public (int fixOrderId, string errorMessage) CreateFIXOrder(string webserviceHost, string SUID, decimal fixBrokerID, string accountNumber, string tickerSymbol, decimal shareQuantity, decimal sharePrice, DateTime expirationDate, FIXServiceReference.FixOrderType orderType, FIXServiceReference.FixTimeInForce timeInForce, FixTransactionType transactionType, string transactionID, string traderName)
+        public (int fixOrderId, string errorMessage) CreateFIXOrder(string webserviceHost, string SUID, decimal fixBrokerID, string accountNumber, string tickerSymbol, decimal shareQuantity, decimal sharePrice, DateTime expirationDate, FIXServiceReference.FixOrderType orderType, FIXServiceReference.FixTimeInForce timeInForce, FixTransactionType transactionType, string transactionID, string traderInfo)
         {
             int fixOrderId = -1;
             string errorMessage = string.Empty;
@@ -38,7 +38,7 @@ namespace EM.BusinessLogic.DomainServices
                         (int)shareQuantity,
                         sharePrice,
                         expirationDate,
-                        traderName,
+                        traderInfo,
                         ref fixOrderId,
                         ref errorMessage);
 

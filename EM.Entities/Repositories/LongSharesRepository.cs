@@ -2112,7 +2112,7 @@ namespace EM.Entities.Repositories
 
             int brokerId = this._brokerRepository.GetBrokerId(companyId);
             var accountAndAdvisor = this._brokerRepository.GetAccountNumberAndAdvisorId(brokerId, equityHolderId);
-            string firstName = this.context?.EMS_EQUITYHOLDERS?.FirstOrDefault(x => x.EQUITYHOLDERID == equityHolderId)?.FIRSTNAME;
+            string traderInfo = this.context?.EMS_EQUITYHOLDERS?.FirstOrDefault(x => x.EQUITYHOLDERID == equityHolderId)?.EQUITYHOLDERCODE;
             DateTime? saleDateOverride = isHistoricalRecord ? dto.saleDateOverride : null;
             var review = GetLotSaleReviewData(dto, companyId, equityHolderId, accountAndAdvisor.AccountNumber, brokerId, isHistoricalRecord, saleDateOverride);
             if (review == null)
@@ -2210,7 +2210,7 @@ namespace EM.Entities.Repositories
                     equityHolderId,
                     userId,
                     review.CurrentMarketPrice,
-                    firstName);
+                    traderInfo);
 
                 context.SaveChanges();
             }

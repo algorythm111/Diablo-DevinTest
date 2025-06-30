@@ -90,7 +90,7 @@
             <s:element minOccurs="1" maxOccurs="1" name="shareQuantity" type="s:int" />
             <s:element minOccurs="1" maxOccurs="1" name="sharePrice" type="s:decimal" />
             <s:element minOccurs="1" maxOccurs="1" name="expirationDate" type="s:dateTime" />
-            <s:element minOccurs="0" maxOccurs="1" name="traderName" type="s:string" />
+            <s:element minOccurs="0" maxOccurs="1" name="traderInfo" type="s:string" />
             <s:element minOccurs="1" maxOccurs="1" name="fixOrderID" type="s:int" />
             <s:element minOccurs="0" maxOccurs="1" name="errorMessage" type="s:string" />
           </s:sequence>
