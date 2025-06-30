@@ -182,7 +182,13 @@
             if (!Array.isArray(this.termRule.qualifications)) {
                 this.termRule.qualifications = [];
             }
-            this.termRule.qualifications.push({ action: { terminationAction: 'V' }, conditions: [{}] });
+            this.termRule.qualifications.push({
+                action: {
+                    terminationAction: 'V',
+                    flipTerminationReason: this.termRule.terminationReason,
+                },
+                conditions: [{}],
+            });
         };
 
         public deleteQualification = (index: number) => {

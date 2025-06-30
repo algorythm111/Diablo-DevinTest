@@ -20,7 +20,6 @@ using EM.Entities.Enums;
 using EM.Entities.Helpers;
 using EM.Entities.Results;
 using EM.Entities.Termination;
-using FluentValidation;
 using LinqKit;
 using Medallion.Threading;
 
@@ -190,6 +189,7 @@ namespace EM.Entities.Repositories
 
             using (await _synchronizationProvider.AcquireLockAsync($"EMS_TERM_RULE-{model.Id}", null, ct))
             {
+                // Validate duplicates
                 if (await dupeQuery.AnyAsync(
                     x => x.AwardTypes.Any(y => awardTypeCodes.Contains(y.AWARDTYPECODE))
                       && x.Plans.Any(y => planIds.Contains(y.STOCKOPTIONPLANID))
@@ -198,12 +198,22 @@ namespace EM.Entities.Repositories
                     return ResultErrorFactory.GetErrorResult("Termination rule with the same award type, plan, and termination reason already exists.");
                 }
 
-                if (!await context.BS__LOOKUP_VALUES.AnyAsync(
-                        x => x.COMPANYID == companyId
-                          && x.LOOKUPID == model.TerminationReason.Id
-                          && x.LOOKUPCATEGORYID == (int)LookupCategory.TerminationReason, ct))
+                // Validate termination reason lookup ids
+                var incomingTermReasonIds = new HashSet<decimal>(model.Qualifications.Select(x => (decimal)x.Action.FlipTerminationReason.Id).AsEnumerable())
                 {
-                    return ResultErrorFactory.GetErrorResult("The termination reason you selected is invalid.");
+                    model.TerminationReason.Id
+                };
+                var validTermReasonCount = await context.BS__LOOKUP_VALUES
+                    .Where(x => x.COMPANYID == companyId
+                             && incomingTermReasonIds.Contains(x.LOOKUPID)
+                             && x.LOOKUPCATEGORYID == (int)LookupCategory.TerminationReason)
+                    .Select(x => x.LOOKUPID)
+                    .Distinct()
+                    .CountAsync(ct);
+
+                if (validTermReasonCount != incomingTermReasonIds.Count)
+                {
+                    return ResultErrorFactory.GetErrorResult("One or more of the selected termination reasons are invalid.");
                 }
 
                 EMS_TERM_RULE entity;
@@ -403,7 +413,7 @@ namespace EM.Entities.Repositories
             // add new award types
             foreach (string code in awardTypeCodes)
             {
-                if (!entity.AwardTypes.Any(x => x.AWARDTYPECODE == code))
+                if (entity.AwardTypes.All(x => x.AWARDTYPECODE != code))
                 {
                     entity.AwardTypes.Add(new EMS_TERM_RULE_AWARDTYPE()
                     {
@@ -437,7 +447,7 @@ namespace EM.Entities.Repositories
             // add new plans
             foreach (decimal id in validIds)
             {
-                if (!entity.Plans.Any(x => x.STOCKOPTIONPLANID == id))
+                if (entity.Plans.All(x => x.STOCKOPTIONPLANID != id))
                 {
                     entity.Plans.Add(new EMS_TERM_RULE_PLAN()
                     {
@@ -452,6 +462,7 @@ namespace EM.Entities.Repositories
         private IQueryable<TerminationRule> QueryTerminationRules(int companyId, long? terminationRuleId = null)
         {
             var awardTypeSelector = AwardEnumTranslator.GetAwardTypeTranslator();
+            var lookupValSelector = _lookupDal.GetLookupValueSelector();
 
             Expression<Func<EMS_TERM_RULE_ACTION, TerminationRuleAction>> actionSelector =
                 x => new TerminationRuleAction()
@@ -464,6 +475,7 @@ namespace EM.Entities.Repositories
                     ProrationSettings = terminationRuleId.HasValue && x.EMS_TERM_RULE_PRORATION != null
                         ? ProrationSettingsQuery.Invoke(x.EMS_TERM_RULE_PRORATION)
                         : default,
+                    FlipTerminationReason = lookupValSelector.Invoke(x.BS__LOOKUP_VALUE),
                 };
 
             var predicate = PredicateBuilder.True<EMS_TERM_RULE>().And(x => x.COMPANYID == companyId);
@@ -530,6 +542,7 @@ namespace EM.Entities.Repositories
             entity.GRACEPERIODUNIT = CommonEnumTranslator.MapCommonDateType(action.GracePeriodUnit);
             entity.OPTIONEXPIRATION = action.OptionExpiration;
             entity.OPTIONEXPIRATIONUNIT = CommonEnumTranslator.MapCommonDateType(action.OptionExpirationUnit);
+            entity.FLIPTERMTYPELOOKUPID = action.FlipTerminationReason?.Id;
 
             if (action.ProrationSettings is null)
             {

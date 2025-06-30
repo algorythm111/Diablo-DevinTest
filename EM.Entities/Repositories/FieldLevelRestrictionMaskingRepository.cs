@@ -16,6 +16,8 @@ using EM.Entities.EquityHolderAttribute;
 using EM.BusinessLogic.FieldLevelRestriction;
 using EM.BusinessLogic.Enums;
 using System.Net.Http;
+using EM.BusinessLogic.Users;
+using EM.Utilities;
 
 namespace EM.Entities.Repositories
 {
@@ -39,7 +41,7 @@ namespace EM.Entities.Repositories
         {
             var entities = await context.EMS_EQUITYHOLDER_MASK_ENTITY
                 .AsNoTracking()
-                .Where(a => a.COMPANYID == companyId && a.ISDELETED == "N") 
+                .Where(a => a.COMPANYID == companyId && a.ISDELETED == "N")
                 .Select(x => new MaskEntitiesDTO
                 {
                     MaskId = (int)x.MASKID,
@@ -120,13 +122,13 @@ namespace EM.Entities.Repositories
             var maskParticipantAttributes = await context.EMS_EQUITYHOLDER_ATTRIBUTE
                 .Where(pa => pa.COMPANYID == companyId && pa.SECURITYMATRIXENABLED.ToUpper().Equals("Y") && pa.DISABLE.ToUpper().Equals("N"))
                 .Select(pa => new
-                    {
-                        Id = pa.ID,
-                        DisplayName = pa.ATTRIBUTENAME,
-                        MemberType = "P",
-                        ParentMemberId = PARTICIPANT_ATTRIBUTE_GROUP_ID,
-                        Selected = context.EMS_EQUITYHOLDER_MASK_ATTRIBUTE_VALUE.Any(pv => pv.MASKID == maskId && pv.EQUITYHOLDERATTRIBUTEID == pa.ID),
-                        RestrictionValue = context.EMS_EQUITYHOLDER_MASK_ATTRIBUTE_VALUE.Where(pv => pv.MASKID == maskId && pv.EQUITYHOLDERATTRIBUTEID == pa.ID).FirstOrDefault().RESTRICTIONVALUE
+                {
+                    Id = pa.ID,
+                    DisplayName = pa.ATTRIBUTENAME,
+                    MemberType = "P",
+                    ParentMemberId = PARTICIPANT_ATTRIBUTE_GROUP_ID,
+                    Selected = context.EMS_EQUITYHOLDER_MASK_ATTRIBUTE_VALUE.Any(pv => pv.MASKID == maskId && pv.EQUITYHOLDERATTRIBUTEID == pa.ID),
+                    RestrictionValue = context.EMS_EQUITYHOLDER_MASK_ATTRIBUTE_VALUE.Where(pv => pv.MASKID == maskId && pv.EQUITYHOLDERATTRIBUTEID == pa.ID).FirstOrDefault().RESTRICTIONVALUE
                 })
                 .OrderBy(p => p.DisplayName.ToLower()).ToListAsync();
 
@@ -145,6 +147,29 @@ namespace EM.Entities.Repositories
                 result.Add(p);
             }
 
+            // Datacube Folders
+            var maskDatacubeFolders = await context.EMS_LOGIDATACUBE_MASK_FOLDER_DATA
+                .Where(p => p.MaskId == maskId)
+                .Select(p => new
+                {
+                    Id = p.DatacubeFolderId,
+                    p.RestrictionValue
+                }).ToListAsync();
+
+            foreach (var dc in maskDatacubeFolders)
+            {
+                var maskedMember = new MaskMemberDTO
+                {
+                    LogiGuid = dc.Id.ToString("D"),
+                    IsSelected = true,
+                    RestrictionDefined = "r",
+                    RestrictionValue = dc.RestrictionValue,
+                    MemberType = ConstantProvider.DatacubeFolderMemberType,
+                    ParentMemberId = ConstantProvider.DatacubeFolderParentMemberId
+                };
+                result.Add(maskedMember);
+            }
+
             return result;
         }
 
@@ -152,16 +177,58 @@ namespace EM.Entities.Repositories
         public async Task<IList<MaskMemberDTO>> GetMaskMembersByUserId(long userId, int companyId)
         {
             var maskEntity = context.EMS_EQUITYHOLDER_MASK_ENTITY
-                .Where(x => x.COMPANYID == companyId && 
+                .Where(x => x.COMPANYID == companyId &&
                 x.EMS_EQUITYHOLDER_MASK_USER_MAPPING.Any(y => y.USERID == userId))
                 .FirstOrDefault();
 
-            if(maskEntity == null)
+            if (maskEntity == null)
             {
                 return null;
             }
 
             return await GetMaskMembers(maskEntity.MASKID, companyId).ConfigureAwait(false);
+        }
+
+
+        /// <inheritdoc cref="IFieldLevelRestrictionMaskingRepository.GetUserIdsForMaskId(decimal, int)"/>/>
+        [Trace]
+        public async Task<IList<long>> GetUserIdsForMaskId(decimal maskID, int companyId)
+        {
+            return await context.EMS_EQUITYHOLDER_MASK_ENTITY
+                .Where(x => x.COMPANYID == companyId && x.MASKID == maskID)
+                .SelectMany(x => x.EMS_EQUITYHOLDER_MASK_USER_MAPPING.Select(y => y.USERID))
+                .ToListAsync();
+        }
+
+        [Trace]
+        private async Task AddUpdateDatacubeMasking(MaskMemberDTO member, decimal maskId, int userId)
+        {
+            if (member.MemberType == "D")
+            {
+                Guid.TryParse(member.LogiGuid, out Guid logiGuid);
+                var existingMask = await context.EMS_LOGIDATACUBE_MASK_FOLDER_DATA.Where(p => p.DatacubeFolderId == logiGuid && p.MaskId == maskId).FirstOrDefaultAsync();
+                if (member.IsSelected && existingMask == null)
+                {
+                    var entity = new EMS_LOGIDATACUBE_MASK_FOLDER_DATA
+                    {
+                        DatacubeFolderId = logiGuid,
+                        MaskId = (int)maskId,
+                        LastModUserId = userId,
+                        LastModDatetime = DateTime.Now,
+                        RestrictionValue = member.RestrictionValue
+                    };
+                    context.EMS_LOGIDATACUBE_MASK_FOLDER_DATA.Add(entity);
+
+                }
+                else if (member.IsSelected && existingMask != null && member.RestrictionValue != existingMask.RestrictionValue)
+                {
+                    existingMask.RestrictionValue = member.RestrictionValue;
+                }
+                else if (!member.IsSelected && existingMask != null)
+                {
+                    context.EMS_LOGIDATACUBE_MASK_FOLDER_DATA.Remove(existingMask);
+                }
+            }
         }
 
         [Trace]
@@ -191,7 +258,7 @@ namespace EM.Entities.Repositories
                                 context.EMS_EQUITYHOLDER_MASK_GROUP_VALUE.Add(grp);
 
                             }
-                            else if(member.IsSelected && existingMask != null && member.RestrictionValue != existingMask.RESTRICTIONVALUE)
+                            else if (member.IsSelected && existingMask != null && member.RestrictionValue != existingMask.RESTRICTIONVALUE)
                             {
                                 existingMask.RESTRICTIONVALUE = member.RestrictionValue;
                             }
@@ -216,7 +283,7 @@ namespace EM.Entities.Repositories
                                 context.EMS_EQUITYHOLDER_MASK_FIELD_VALUE.Add(fld);
 
                             }
-                            else if(member.IsSelected && existingMask != null && member.RestrictionValue != existingMask.RESTRICTIONVALUE)
+                            else if (member.IsSelected && existingMask != null && member.RestrictionValue != existingMask.RESTRICTIONVALUE)
                             {
                                 existingMask.RESTRICTIONVALUE = member.RestrictionValue;
                             }
@@ -241,7 +308,7 @@ namespace EM.Entities.Repositories
                                 context.EMS_EQUITYHOLDER_MASK_ATTRIBUTE_VALUE.Add(pa);
 
                             }
-                            else if(member.IsSelected && existingMask != null && member.RestrictionValue != existingMask.RESTRICTIONVALUE)
+                            else if (member.IsSelected && existingMask != null && member.RestrictionValue != existingMask.RESTRICTIONVALUE)
                             {
                                 existingMask.RESTRICTIONVALUE = member.RestrictionValue;
                             }
@@ -250,6 +317,8 @@ namespace EM.Entities.Repositories
                                 context.EMS_EQUITYHOLDER_MASK_ATTRIBUTE_VALUE.Remove(existingMask);
                             }
                         }
+                        await AddUpdateDatacubeMasking(member, maskId, userId);
+
                     }
                     await context.SaveChangesAsync();
                     trans.Commit();
@@ -340,7 +409,7 @@ namespace EM.Entities.Repositories
                 foreach (var maskId in maskIds)
                 {
                     var mask = await GetMaskEntityQuery(companyId, maskId).FirstOrDefaultAsync();
-                    if (mask is null) 
+                    if (mask is null)
                     {
                         result.Errors.Add(MaskEntityNotFound);
                         return result;
@@ -396,7 +465,7 @@ namespace EM.Entities.Repositories
         {
             var maskNamesResult = await context.EMS_EQUITYHOLDER_MASK_ATTRIBUTE_VALUE.AsExpandable()
                 .Where(x => x.EQUITYHOLDERATTRIBUTEID == participantAttributeId && x.EMS_EQUITYHOLDER_MASK_ENTITY.ISDELETED.ToUpper().Equals("N"))
-                .Select(x=>x.EMS_EQUITYHOLDER_MASK_ENTITY.MASKNAME)
+                .Select(x => x.EMS_EQUITYHOLDER_MASK_ENTITY.MASKNAME)
                 .ToListAsync();
             return maskNamesResult;
         }
@@ -408,7 +477,7 @@ namespace EM.Entities.Repositories
                 .SqlQuery<string>("SELECT REGEXP_REPLACE(UPPER(MF.DISPLAYNAME), '[[:space:]]', '') || '-' || UPPER(MF.TABLENAME) || '-' || MF.GROUPID  " +
                 "FROM EMS_EQUITYHOLDER_MASK_USER_MAPPING MUM JOIN EMS_EQUITYHOLDER_MASK_FIELD_VALUE MFV ON MFV.MASKID = MUM.MASKID " +
                 "JOIN EMS_EQUITYHOLDER_MASK_FIELD MF ON MFV.FIELDID = MF.FIELDID JOIN EMS_EQUITYHOLDER_MASK_ENTITY EM ON EM.MASKID = MFV.MASKID " +
-                "WHERE MUM.USERID = "+userId+" AND EM.COMPANYID = "+companyId).ToListAsync();
+                "WHERE MUM.USERID = " + userId + " AND EM.COMPANYID = " + companyId).ToListAsync();
 
 
             result.AddRange(await context.EMS_EQUITYHOLDER_MASK_USER_MAPPING
@@ -437,8 +506,8 @@ namespace EM.Entities.Repositories
         {
             var configs = await GetMaskMembersByUserId(userId, (int)companyId);
             var configurations = new List<AccessRestrictionConfiguration>();
-            if(configs == null) return configurations;
-            foreach(var c in configs)
+            if (configs == null) return configurations;
+            foreach (var c in configs)
             {
                 if (!c.IsSelected) continue;
                 configurations.Add(new AccessRestrictionConfiguration
@@ -456,10 +525,10 @@ namespace EM.Entities.Repositories
         {
             var groupId = await context.EMS_MASK_GROUP_API_ROUTE_MAPPING.Where(r => r.APIROUTE == route).Select(r => r.GROUPID).FirstOrDefaultAsync();
             var config = (await GetAccessRestrictionConfiguration(companyId, userId)).Where(c => groupId == c.Id && c.ComponentType == AccessRestrictionComponentType.Group).FirstOrDefault();
-            
+
             if (config == null) return true;
-            
-            if(httpMethod == HttpMethod.Get && config.RestrictionType == AccessRestrictionType.Readonly)
+
+            if (httpMethod == HttpMethod.Get && config.RestrictionType == AccessRestrictionType.Readonly)
             {
                 return true;
             }

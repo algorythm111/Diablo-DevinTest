@@ -7,6 +7,7 @@ using System.Data;
 using System.Data.Entity;
 using System.Linq;
 using System.Threading.Tasks;
+using System.Collections.Generic;
 
 namespace EM.Entities.Repositories.Logi
 {
@@ -37,6 +38,17 @@ namespace EM.Entities.Repositories.Logi
                     .Where(x => x.UserId == userId)
                     .Select(x => x.DundasUserId)
                     .FirstOrDefaultAsync();
+            return result;
+        }
+
+        /// <inheritdoc cref="ILogiUserRepository.GetLogiAccountIdAsync(IList{decimal})"/>
+        [Trace]
+        public async Task<IList<Guid>> GetLogiAccountIdAsync(IList<decimal> userIds)
+        {
+            var result =
+                await context.LOGI_EMS_USER_MAPPING
+                    .Where(x => userIds.Contains(x.UserId))
+                    .Select(x => x.DundasUserId).ToListAsync();
             return result;
         }
 

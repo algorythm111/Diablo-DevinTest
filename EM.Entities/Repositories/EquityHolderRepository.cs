@@ -1174,18 +1174,31 @@ namespace EM.Entities.Repositories
             var entities = context.EMS_EQUITYHOLDER_DATA.Where(x => x.EQUITYHOLDERID == equityHolderId && x.EMS_EQUITYHOLDER.COMPANYID == companyId).Select(x => new
             {
                 StatusCode = x.STATUSCODE,
-                AsOfDate = x.ASOFDATE
+                AsOfDate = x.ASOFDATE,
+                TerminationLookupId = x.TERMINATIONTYPELOOKUPID,
             });
 
             var translator = new EquityHolderEnumTranslator();
             var items = new List<DateSensitivePrimitive>();
             foreach (var entity in entities.ToList())
             {
-                var item = new DateSensitivePrimitive();
+                var item = new ExtendedDateSensitivePrimitive();
+
                 item.Identifier = entity.StatusCode;
                 item.Value = translator.TranslateEquityHolderStatus(entity.StatusCode).GetDescription();
                 item.AsOfDate = entity.AsOfDate;
 
+                if (entity.StatusCode == "T")
+                {
+                    item.CustomData = new List<ExtendedDateSensitivePrimitive.PropertyItem>
+                    {
+                        new ExtendedDateSensitivePrimitive.PropertyItem
+                        {
+                            Name = "TerminationTypeId",
+                            Value = entity.TerminationLookupId.ToString()
+                        }
+                    };
+                }
                 if (item.Identifier == null && item.Value == null && item.AsOfDate.Year > 1920)
                 {
                     continue;
@@ -3400,7 +3413,7 @@ namespace EM.Entities.Repositories
                     newTaxAwards.AWARDTYPECODE = award;
                     newTaxAwards.LASTMODDATETIME = DateTime.Now;
                     newTaxAwards.LASTMODUSERID = userId;
-                   
+
                     context.EMS_EQUITYHOLDER_FICA_TAX_AWARDS.Add(newTaxAwards);
                 }
 

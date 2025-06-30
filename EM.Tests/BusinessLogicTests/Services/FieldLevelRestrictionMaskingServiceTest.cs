@@ -1,10 +1,12 @@
 ﻿using EM.BusinessLogic.FieldLevelRestriction.Validation;
+using EM.BusinessLogic.Interfaces.Logi;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Validation;
 using EM.BusinessLogic.Services;
 using EM.DTO.FieldLevelRestriction;
 using EM.Entities.Results;
+using EM.LogiServices.Report.Interfaces;
 using FluentValidation.Results;
 using Moq;
 using System.Collections.Generic;
@@ -17,13 +19,23 @@ namespace EM.Tests.BusinessLogicTests.Services
     {
         private readonly Mock<IFieldLevelRestrictionMaskingRepository> _mockRepo;
         private readonly Mock<IMaskEntitiesValidationRepository> _mockValidationRepo;
+        private readonly Mock<ILogiAccountService> _mockLogiAccountService;
+        private readonly Mock<ILogiReportService> _mockLogiReportService;
+        private readonly Mock<ILogiApiReportService> _mockLogiApiReportService;
+        private readonly Mock<ILogiUserRepository> _mockLogiUserRepository;
         private readonly FieldLevelRestrictionMaskingService _service;
 
         public FieldLevelRestrictionMaskingServiceTest()
         {
             _mockRepo = new Mock<IFieldLevelRestrictionMaskingRepository>();
+            _mockLogiAccountService = new Mock<ILogiAccountService>();
             _mockValidationRepo = new Mock<IMaskEntitiesValidationRepository>();
-            _service = new FieldLevelRestrictionMaskingService(_mockRepo.Object, _mockValidationRepo.Object);
+            _mockLogiReportService = new Mock<ILogiReportService>();
+            _mockLogiUserRepository = new Mock<ILogiUserRepository>();
+            _mockLogiApiReportService = new Mock<ILogiApiReportService>();
+            _service = new FieldLevelRestrictionMaskingService(_mockRepo.Object, _mockValidationRepo.Object,
+                _mockLogiAccountService.Object, _mockLogiReportService.Object, _mockLogiUserRepository.Object, _mockLogiApiReportService.Object);
+            
         }
 
         [Fact]
@@ -47,7 +59,7 @@ namespace EM.Tests.BusinessLogicTests.Services
             // Assert
             Assert.NotNull(saveResult);
             Assert.NotEmpty(saveResult.Errors);
-            Assert.Contains("'Mask Name' must not be empty.", saveResult.Errors);
+            Assert.Contains("'Access Restriction Name' must not be empty.", saveResult.Errors);
             Assert.Contains("'Company Id' must not be empty.", saveResult.Errors);
         }
 

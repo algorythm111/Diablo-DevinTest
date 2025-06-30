@@ -570,6 +570,8 @@
     <Compile Include="EquityHolderAttributeMapping\EMS_EQUITYHOLDER_ATTRIBUTE_MAPPING.cs" />
     <Compile Include="Equityholders\Configurations\EMS_EQUITYHOLDER_FICA_TAX_AWARDS_Configurations.cs" />
     <Compile Include="Equityholders\EMS_EQUITYHOLDER_FICA_TAX_AWARDS.cs" />
+    <Compile Include="FieldLevelRestriction\Configuration\EMS_LOGIDATACUBE_MASK_FOLDER_DATA_Configuration.cs" />
+    <Compile Include="FieldLevelRestriction\EMS_LOGIDATACUBE_MASK_FOLDER_DATA.cs" />
     <Compile Include="FieldLevelRestriction\EMS_MASK_GROUP_API_ROUTE_MAPPING.cs" />
     <Compile Include="Functions\F_WRAP_GET_FORFEITUREMETHOD_Convention.cs" />
     <Compile Include="Helpers\BulkAccountingEnumTranslator.cs" />

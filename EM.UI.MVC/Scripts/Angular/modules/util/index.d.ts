@@ -127,6 +127,21 @@ interface IFilterSuffix {
     (input: string, suffix?: string | undefined, separator?: string | undefined): string;
 }
 
+/**
+ * @interface IFilterLookup
+ * @description
+ * Defines the contract for a lookup filter function.
+ */
+interface IFilterLookup {
+    /**
+     * @method
+     * Formats a lookup value as 'value - description'.
+     * @param input An object containing the lookup value and an optional description.
+     * @returns The formatted string, or an empty string if the value is missing.
+     */
+    (input: { value: string, description?: string | undefined }): string;
+}
+
 interface IFilterTelephone {
     /**
      * Formats US phone number.

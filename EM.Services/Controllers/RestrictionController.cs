@@ -82,7 +82,7 @@ namespace EM.Services.Controllers
             {
                 var userRestrictionsToSave = Mapper.Map<UserRestrictionsToSave>(userRestrictionRequestDTO);
                 new UserRestrictionsToSaveValidator().ValidateAndThrow(userRestrictionsToSave);
-                result = await userRestrictionsToSave.SaveAsync(_restrictionService, SessionVars.UserID);
+                result = await userRestrictionsToSave.SaveAsync(_restrictionService, SessionVars.UserID, SessionVars.CompanyID);
             }
             catch (Exception)
             {

@@ -1,4 +1,6 @@
-﻿namespace EM.DTO.Termination
+﻿using EM.DTO.Lookup;
+
+namespace EM.DTO.Termination
 {
     public class TerminationRuleActionDTO
     {
@@ -13,5 +15,7 @@
         public string OptionExpirationUnit { get; set; }
 
         public ProrationSettingsDTO ProrationSettings { get; set; }
+        
+        public LookupValueDTO FlipTerminationReason { get; set; }
     }
 }

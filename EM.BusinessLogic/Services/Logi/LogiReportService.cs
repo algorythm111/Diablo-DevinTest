@@ -1,4 +1,5 @@
-﻿using EM.BusinessLogic.Enums;
+﻿using Datadog.Trace.Annotations;
+using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.Interfaces.Logi;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Logi;
@@ -39,6 +40,8 @@ namespace EM.BusinessLogic.Services.Logi
         private const string QUERYOPTIONS_RECURSIVEQUERY = "RecursiveQuery";
         private const int MYREPORTS_CATEGORYID = 13;
         private const int MYREPORTS_SUBCATEGORYID = 106;
+        private const string FILTER_FIELD_ISFOLDER = "IsFolder";
+        private const string QUERYOPTIONS_INCLUDECHILDREN = "IncludeChildren";
         //Below const has been used for Logi Managed Dashboard folder check as well as Cat & Sub-Category
         private const string MY_REPORTS = "My Reports";
 
@@ -72,7 +75,7 @@ namespace EM.BusinessLogic.Services.Logi
         public async Task<LogiCheckAttributeDto> CheckAttributeExist(LogiGetProjectItemsOptions project, string attributeName)
         {
             //Custom attribute has name with company id on logi. Please change this logic if it is change in future.
-           var inManagedExist = await CheckAttributeExistInManaged(project, attributeName);
+            var inManagedExist = await CheckAttributeExistInManaged(project, attributeName);
             if (inManagedExist.IsAttributeInLogi)
                 return inManagedExist;
             //Check VDD flag is on in config
@@ -301,6 +304,26 @@ namespace EM.BusinessLogic.Services.Logi
             return reports;
         }
 
+
+        /// <inheritdoc cref="ILogiReportService.GetDatacubeFoldersFromManaged(LogiProjectDTO, string)"/>
+        [Trace]
+        public async Task<LogiAPIResponseDTO<LogiFileDataDto[]>> GetDatacubeFoldersFromManaged(LogiProjectDTO data, string sessionId)
+        {
+            //Calling Logi /Project/{ProjectId} API to get Dashboard Root Folder guid.
+            var projectDetails = await _logiProjectService.GetProjectDetails(data, sessionId);
+
+            LogiFileSystemEntriesOptionsDto fileSystemEntriesOption = null;
+
+            if (projectDetails?.Result != null)
+            {
+                //Building request for File Query API call
+                fileSystemEntriesOption = BuildDatacubeQueryPayload(projectDetails.Result);
+            }
+            //Calling Logi /File/Query API to get list of Dashboards under Dashboard root folder.
+            var datacubeDetail = await _logiFileService.QueryFilesFromManagedDashboard(fileSystemEntriesOption, sessionId);
+            return datacubeDetail;
+        }
+
         private async Task<LogiAPIResponseDTO<string>> GetReportsListFromManagedDashboard(LogiProjectDTO data, string sessionId, int UserId, int CompanyId, int RoleId)
         {
             try
@@ -382,6 +405,36 @@ namespace EM.BusinessLogic.Services.Logi
                 QueryRootIds = queryRootIds,
                 Filter = filters,
                 QueryOptions = QUERYOPTIONS_RECURSIVEQUERY
+            };
+
+            return new LogiFileSystemEntriesOptionsDto(queryFileSystemEntriesOptions);
+        }
+
+        /// <summary>
+        /// Creating File Query Request object for datacube folders from Project API Data 
+        /// </summary>
+        /// <param name="data"></param>
+        /// <returns></returns>
+        private LogiFileSystemEntriesOptionsDto BuildDatacubeQueryPayload(LogiProjectDataDto data)
+        {
+            LogiFileSystemQueryFilterRuleDataDto datacubeSearchFilter = new LogiFileSystemQueryFilterRuleDataDto() 
+            {
+                Field = FILTER_FIELD_ISFOLDER,
+                Operator = FILTER_OPERATOR_EQUALS,
+                Options = FILTER_OPTIONS_NONE,
+                Value = "true"
+            };
+
+            IList<LogiFileSystemQueryFilterRuleDataDto> filters = new List<LogiFileSystemQueryFilterRuleDataDto>();
+            filters.Add(datacubeSearchFilter);
+
+            Guid[] queryRootIds = new Guid[] { data.DataCubesRootFolder.Id };
+
+            LogiQueryFileSystemEntriesOptionsDto queryFileSystemEntriesOptions = new LogiQueryFileSystemEntriesOptionsDto()
+            {
+                QueryRootIds = queryRootIds,
+                Filter = filters,
+                QueryOptions = QUERYOPTIONS_INCLUDECHILDREN
             };
 
             return new LogiFileSystemEntriesOptionsDto(queryFileSystemEntriesOptions);

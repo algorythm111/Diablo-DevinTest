@@ -15,6 +15,11 @@ using Datadog.Trace.Annotations;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.DTO;
 using EM.Entities.Results;
+using EM.DTO.Logi;
+using EM.BusinessLogic.Interfaces.Logi;
+using EM.LogiServices.Common;
+using EM.Services.Providers;
+using System.Web;
 
 namespace EM.Services.Controllers
 {
@@ -32,13 +37,18 @@ namespace EM.Services.Controllers
         private const string ErrorWhileUpdating = "Error while updating";
 
         private readonly IFieldLevelRestrictionMaskingService _fieldLevelRestrictionMaskingService;
+        private readonly ILogiAccountService _logiAccountService;
+        private readonly ISessionProvider _sessionProvider;
 
         /// <summary>
         /// Injecting end-point dependency.
         /// </summary>
-        public FieldLevelRestrictionMaskingController(IFieldLevelRestrictionMaskingService FieldLevelRestrictionMaskingService)
+        public FieldLevelRestrictionMaskingController(IFieldLevelRestrictionMaskingService FieldLevelRestrictionMaskingService,
+            ILogiAccountService logiAccountService, ISessionProvider sessionProvider)
         {
             _fieldLevelRestrictionMaskingService = FieldLevelRestrictionMaskingService;
+            _logiAccountService = logiAccountService;
+            _sessionProvider = sessionProvider;
         }
 
         /// <summary>
@@ -88,10 +98,10 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                    Log.Error(ex, ErrorWhileUpdating);
-                    var errResult = new ResultErrorFactory();
-                    errResult.GetErrorResult(new[] { ErrorWhileUpdating });
-                    return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+                Log.Error(ex, ErrorWhileUpdating);
+                var errResult = new ResultErrorFactory();
+                errResult.GetErrorResult(new[] { ErrorWhileUpdating });
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
             }
         }
 
@@ -135,14 +145,37 @@ namespace EM.Services.Controllers
         [Route("members")]
         [ResponseType(typeof(IList<MaskMemberDTO>))]
         [Trace]
-        public async Task<HttpResponseMessage> GetMaskMembers([FromUri]decimal maskId)
+        public async Task<HttpResponseMessage> GetMaskMembers([FromUri] decimal maskId)
         {
             try
             {
-                var members = await _fieldLevelRestrictionMaskingService.GetMaskMembers(maskId, SessionVars.CompanyID);
+                var logiSessionId = "";
+                if (string.IsNullOrWhiteSpace(SessionVars.LogiSessionId))
+                {
+                    LogiAccountDto account = new LogiAccountDto(SessionVars.LoginID, SessionVars.UserID, SessionVars.CompanyID,
+                                                                           SessionVars.RoleID, SessionVars.SecurityLevel, SessionVars.SUID);
+                    var result = await _logiAccountService.AccountSession(account);
+                    if (result.IsSuccess)
+                    {
+                        // Saving them to Current httpContext so that later down at Logi service project we can fetch and use them
+                        logiSessionId = result.Result;
+                        HttpContext.Current.Items[LogiConstants.LOGISESSIONID] = logiSessionId;
+
+                        //Save logi session to oracle session
+                        var dbresult = await _sessionProvider.UpdateDbSessionAttributes(new List<KeyValuePair<string, object>> { new KeyValuePair<string, object>(LogiConstants.LOGISESSIONID, result.Result), }, SessionVars.SessionID);
+
+                        RequestContext.Principal.Identity.CreateSessionValues();
+                    }
+                }
+                else
+                { 
+                    logiSessionId = SessionVars.LogiSessionId; 
+                }
+
+                var members = await _fieldLevelRestrictionMaskingService.GetMaskMembers(maskId, SessionVars.CompanyID, logiSessionId);
                 return Request.CreateResponseMessage(members);
             }
-            catch(Exception ex)
+            catch (Exception ex)
             {
                 var errResult = new ResultErrorFactory();
                 Log.Error(ex, ErrorWhileFetching);
@@ -164,7 +197,7 @@ namespace EM.Services.Controllers
         {
             try
             {
-                var members = await _fieldLevelRestrictionMaskingService.SaveMasking(masking, SessionVars.UserID);
+                var members = await _fieldLevelRestrictionMaskingService.SaveMasking(masking, SessionVars.UserID, SessionVars.CompanyID);
                 return Request.CreateResponseMessage(members);
             }
             catch (Exception ex)

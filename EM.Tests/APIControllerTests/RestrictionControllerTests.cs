@@ -59,7 +59,7 @@ namespace EM.Tests.APIControllerTests
                 }
             };
 
-            _mockService.Setup(service => service.SaveUserRestrictionAsync(It.IsAny<UserRestrictionsToSave>(), It.IsAny<int>()))
+            _mockService.Setup(service => service.SaveUserRestrictionAsync(It.IsAny<UserRestrictionsToSave>(), It.IsAny<int>(), It.IsAny<int>()))
                 .ReturnsAsync(new SaveResult() { RecordsChanged = 1 });
 
             // Act
@@ -82,7 +82,7 @@ namespace EM.Tests.APIControllerTests
                 Restrictions = new List<RestrictionRequestDTO>() { }
             };
 
-            _mockService.Setup(service => service.SaveUserRestrictionAsync(It.IsAny<UserRestrictionsToSave>(), It.IsAny<int>()))
+            _mockService.Setup(service => service.SaveUserRestrictionAsync(It.IsAny<UserRestrictionsToSave>(), It.IsAny<int>(), It.IsAny<int>()))
                 .ReturnsAsync(new SaveResult() { RecordsChanged = 1 });
 
             // Act
