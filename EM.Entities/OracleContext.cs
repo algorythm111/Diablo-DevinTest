@@ -471,6 +471,7 @@ namespace EM.Entities
         // Restrictions
         #region Restrictions
         public DbSet<EMS_EQUITYHOLDER_MASK_ATTRIBUTE_VALUE> EMS_EQUITYHOLDER_MASK_ATTRIBUTE_VALUE { get; set; }
+        public DbSet<EMS_LOGIDATACUBE_MASK_FOLDER_DATA> EMS_LOGIDATACUBE_MASK_FOLDER_DATA { get; set; }
         public DbSet<EMS_EQUITYHOLDER_MASK_ENTITY> EMS_EQUITYHOLDER_MASK_ENTITY { get; set; }
         public DbSet<EMS_EQUITYHOLDER_MASK_FIELD> EMS_EQUITYHOLDER_MASK_FIELD { get; set; }
         public DbSet<EMS_EQUITYHOLDER_MASK_FIELD_VALUE> EMS_EQUITYHOLDER_MASK_FIELD_VALUE { get; set; }
@@ -1381,7 +1382,7 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new EMS_EQUITYHOLDER_MASK_GROUP_VALUE_Configuration());
             modelBuilder.Configurations.Add(new EMS_EQUITYHOLDER_MASK_FIELD_VALUE_Configuration());
             modelBuilder.Configurations.Add(new EMS_EQUITYHOLDER_MASK_ATTRIBUTE_VALUE_Configuration());
-            //modelBuilder.Configurations.Add(new EMS_PARTICIPANT_MASK_USER_MAPPING_Configuration());
+            modelBuilder.Configurations.Add(new EMS_LOGIDATACUBE_MASK_FOLDER_DATA_Configuration());
             modelBuilder.Configurations.Add(new EMS_EQUITYHOLDER_FILTERS_Configuration());
             modelBuilder.Configurations.Add(new EMS_EQUITYHOLDER_FILTER_ATTRIBUTE_VALUE_Configuration());
             modelBuilder.Configurations.Add(new EMS_EQUITYHOLDER_FILTER_FIELD_VALUE_Configuration());

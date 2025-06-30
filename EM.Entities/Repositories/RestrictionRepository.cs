@@ -191,5 +191,45 @@ namespace EM.Entities.Repositories
             result.RecordsChanged = 1;
             return result;
         }
+
+        /// <inheritdoc cref="IRestrictionRepository.GetDatacubeFolderIdsForMaskIdAsync"/>
+
+        [Trace]
+        public async Task<IList<Guid>> GetDatacubeFolderIdsForMaskIdAsync(decimal maskID, int companyId)
+        {
+            return await context.EMS_EQUITYHOLDER_MASK_ENTITY
+                .Where(x => x.COMPANYID == companyId && x.MASKID == maskID)
+                .SelectMany(x => x.EMS_LOGIDATACUBE_MASK_FOLDER_DATA.Select(y => y.DatacubeFolderId))
+                .ToListAsync();
+        }
+
+
+        /// <inheritdoc cref="IRestrictionRepository.GetDatacubeFolderIdsByUserIdAsync"/>
+        [Trace]
+        public async Task<List<KeyValuePair<long, IList<Guid>>>> GetDatacubeFolderIdsByUserIdAsync(IList<decimal> userIds, int companyId)
+        {
+            var query = context.EMS_EQUITYHOLDER_MASK_USER_MAPPING
+                .Join(context.EMS_EQUITYHOLDER_MASK_ENTITY,
+                    maskUser => maskUser.MASKID,
+                    maskEntity => maskEntity.MASKID,
+                    (maskUser, maskEntity) => new
+                    {
+                        maskUser.USERID,
+                        EMS_EQUITYHOLDER_MASK_ENTITY = maskEntity
+                    })
+                .Where(x => x.EMS_EQUITYHOLDER_MASK_ENTITY.COMPANYID == companyId && userIds.Contains(x.USERID))
+                .Select(x => new
+                {
+                    UserId = x.USERID,
+                    FolderIds = x.EMS_EQUITYHOLDER_MASK_ENTITY.EMS_LOGIDATACUBE_MASK_FOLDER_DATA.Select(y => y.DatacubeFolderId)
+                });
+
+            var result = await query.ToListAsync();
+
+            return result
+                .GroupBy(x => x.UserId)
+                .Select(g => new KeyValuePair<long, IList<Guid>>((long)g.Key, g.SelectMany(x => x.FolderIds).Distinct().ToList()))
+                .ToList();
+        }
     }
 }

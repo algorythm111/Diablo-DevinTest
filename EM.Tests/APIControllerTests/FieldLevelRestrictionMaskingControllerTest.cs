@@ -11,22 +11,29 @@ using EM.Services.Controllers;
 using System.Collections.Generic;
 using System;
 using EM.Entities.Results;
+using EM.BusinessLogic.Interfaces.Logi;
+using EM.Services.Providers;
+using EM.DTO.Logi;
 
 namespace EM.Tests.APIControllerTests
 {
     public class FieldLevelRestrictionMaskingControllerTest
     {
         private Mock<IFieldLevelRestrictionMaskingService> _mockService;
+        private Mock<ILogiAccountService> _logiAccountService;
+        private Mock<ISessionProvider>  _sessionProvider;
         private FieldLevelRestrictionMaskingController _controller;
 
         public FieldLevelRestrictionMaskingControllerTest()
         {
             _mockService = new Mock<IFieldLevelRestrictionMaskingService>();
+            _logiAccountService = new Mock<ILogiAccountService>();
+            _sessionProvider = new Mock<ISessionProvider>();
         }
 
         private void SetupController()
         {
-            _controller = new FieldLevelRestrictionMaskingController(_mockService.Object);
+            _controller = new FieldLevelRestrictionMaskingController(_mockService.Object, _logiAccountService.Object, _sessionProvider.Object);
 
             // Mock SessionVars
             _controller.Request = new HttpRequestMessage();
@@ -99,6 +106,9 @@ namespace EM.Tests.APIControllerTests
             SetupController();
 
             var maskId = 123;
+
+            _logiAccountService.Setup(service => service.AccountSession(It.IsAny<LogiAccountDto>()))
+                .ReturnsAsync(new LogiAPIResponseDTO<string>());
 
             // Act
             var response = await _controller.GetMaskMembers(maskId);
