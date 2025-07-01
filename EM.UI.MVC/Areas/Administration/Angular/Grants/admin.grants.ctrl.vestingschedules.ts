@@ -44,7 +44,7 @@
                 cellTemplate: `
                     <div class="ui-grid-cell-contents">
                         {{ COL_FIELD }}
-                        <span class="text-muted" ng-if="grid.appScope.vm.grantService.enableRetirementEligibilityRule && row.entity.retirementEligibleShares !== undefined">
+                        <span class="text-muted" ng-if="grid.appScope.vm.grantService.enableRetirementEligibilityRule && row.entity.retirementEligibleShares">
                             ({{ row.entity.retirementEligibleShares }})
                         </span>
                     </div>`
@@ -68,6 +68,7 @@
                 var schedule = vm.grantService.schedule.vestingSchedules[index];
                 vm.gridOptions.data = schedule.vestingSegments;
                 vm.hasAnyReShares = (schedule.vestingSegments || []).some(seg => seg.retirementEligibleShares > 0);
+                ($scope as any).vm = vm;
             }
         };
 
