@@ -2,14 +2,10 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Expressions;
-using EM.BusinessLogic.Awards;
 using EM.BusinessLogic.Awards.Enums;
-using EM.BusinessLogic.Lookup;
 using EM.BusinessLogic.Plans.Enums;
-using EM.BusinessLogic.Termination;
 using EM.Entities.Awards;
 using EM.Entities.DataAccess.Interfaces;
-using EM.Entities.Equityholders;
 using EM.Entities.Functions;
 using LinqKit;
 
