@@ -761,7 +761,7 @@
                                         class="form-control input-sm"
                                         id="terminationReason"
                                         name="terminationReason"
-                                        ng-value="ctrl.grant.terminationDetails[0].terminationReason.description || ctrl.grant.terminationDetails[0].terminationReason.value || ''"
+                                        ng-value="ctrl.grant.terminationDetails.terminationReason | lookup"
                                         readonly
                                     />
                                 </div>

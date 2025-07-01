@@ -307,24 +307,17 @@
         straightLineExpensingMethod: string;
     }
 
-    export interface ITerminationDetail {
-        terminationDate?: string | Date;
-        terminationAction?: ComplexTerminationAction;
-        terminationReason?: LookupValue;
-        flipTerminationType?: LookupValue;
-        gracePeriod?: number | null;
-        gracePeriodUnit?: string | null;
-        expiration?: number | null;
-        expirationUnit?: string | null;
+   export interface ITerminationDetail {
+        terminationDate: Date;
+        terminationAction: ComplexTerminationAction;
+        terminationReason: settings.utilities.lookups.services.ILookupValueDto;
+        flipTerminationReason: settings.utilities.lookups.services.ILookupValueDto;
+        gracePeriod?: number;
+        gracePeriodUnit?: string;
+        expiration?: number;
+        expirationUnit?: string;
     }
-
-    export interface LookupValue {
-        id: number;
-        value: string;
-        description?: string;
-        parentLookupValue?: LookupValue;
-    }
-    
+  
     type ComplexTerminationAction = 'A' | 'F' | 'C' | 'V' | '7';
 
     export interface GrantOverrideExtention {
