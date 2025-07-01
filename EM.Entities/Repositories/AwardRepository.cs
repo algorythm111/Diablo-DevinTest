@@ -6458,7 +6458,6 @@ namespace EM.Entities.Repositories
                 .AsExpandable().Where(predicate)
                 .Include(o => o.EMS_GRANT_MOBILITY_TAXATION.Select(t => t.TaxGroupLookup))
                 .Include(o => o.EMS_OPT_TERM_RVS.Select(t => t.TERMINATION_TYPE))
-                .Include(o => o.EMS_OPT_TERM_RVS.Select(t => t.FLIP_TERMINATION_TYPE))
                 .Select(x => new
                 {
                     Id = x.GRANTID,
@@ -6615,9 +6614,6 @@ namespace EM.Entities.Repositories
                         TerminationReasonId = term.TERMINATIONTYPELOOKUPID,
                         TerminationReasonValue = term.TERMINATION_TYPE != null ? term.TERMINATION_TYPE.VALUE : null,
                         TerminationReasonDescription = term.TERMINATION_TYPE != null ? term.TERMINATION_TYPE.DESCRIPTION : null,
-                        FlipTerminationTypeId = term.FLIPTERMTYPELOOKUPID,
-                        FlipTerminationTypeValue = term.FLIP_TERMINATION_TYPE != null ? term.FLIP_TERMINATION_TYPE.VALUE : null,
-                        FlipTerminationTypeDescription = term.FLIP_TERMINATION_TYPE != null ? term.FLIP_TERMINATION_TYPE.DESCRIPTION : null,
                         GracePeriod = term.GRACEPERIOD,
                         GracePeriodUnit = term.GRACEPERIODUNIT,
                         Expiration = term.EXPIRATION,
@@ -6805,12 +6801,6 @@ namespace EM.Entities.Repositories
                             Id = (int)td.TerminationReasonId,
                             Value = td.TerminationReasonValue,
                             Description = td.TerminationReasonDescription
-                        },
-                        FlipTerminationType = new LookupValueDomain
-                        {
-                            Id = (int)td.FlipTerminationTypeId,
-                            Value = td.FlipTerminationTypeValue,
-                            Description = td.FlipTerminationTypeDescription
                         },
                         GracePeriod = td.GracePeriod,
                         GracePeriodUnit = td.GracePeriodUnit,
@@ -7731,7 +7721,6 @@ namespace EM.Entities.Repositories
                 .AsExpandable().Where(predicate)
                 .Include(o => o.EMS_GRANT_MOBILITY_TAXATION.Select(t => t.TaxGroupLookup))
                 .Include(o => o.EMS_RS_TERM_RVS.Select(t => t.TERMINATION_TYPE))
-                .Include(o => o.EMS_RS_TERM_RVS.Select(t => t.FLIP_TERMINATION_TYPE))
                 .Select(x => new
                 {
                     Id = x.RSAWARDID,
@@ -7918,9 +7907,6 @@ namespace EM.Entities.Repositories
                         TerminationReasonId = term.TERMINATIONTYPELOOKUPID,
                         TerminationReasonValue = term.TERMINATION_TYPE != null ? term.TERMINATION_TYPE.VALUE : null,
                         TerminationReasonDescription = term.TERMINATION_TYPE != null ? term.TERMINATION_TYPE.DESCRIPTION : null,
-                        FlipTerminationTypeId = term.FLIPTERMTYPELOOKUPID,
-                        FlipTerminationTypeValue = term.FLIP_TERMINATION_TYPE != null ? term.FLIP_TERMINATION_TYPE.VALUE : null,
-                        FlipTerminationTypeDescription = term.FLIP_TERMINATION_TYPE != null ? term.FLIP_TERMINATION_TYPE.DESCRIPTION : null,
                         GracePeriod = term.GRACEPERIOD,
                         GracePeriodUnit = term.GRACEPERIODUNIT,
                         Expiration = term.EXPIRATION,
@@ -8091,12 +8077,6 @@ namespace EM.Entities.Repositories
                             Id = (int)td.TerminationReasonId,
                             Value = td.TerminationReasonValue,
                             Description = td.TerminationReasonDescription
-                        },
-                        FlipTerminationType = new LookupValueDomain
-                        {
-                            Id = (int)td.FlipTerminationTypeId,
-                            Value = td.FlipTerminationTypeValue,
-                            Description = td.FlipTerminationTypeDescription
                         },
                         GracePeriod = td.GracePeriod,
                         GracePeriodUnit = td.GracePeriodUnit,
@@ -12782,7 +12762,6 @@ namespace EM.Entities.Repositories
                     TerminationDate = term.TERMINATIONDATE,
                     TerminationAction = ComplexTerminationActionSelector.Invoke(term.TERMINATIONACTION),
                     TerminationReason = LookupValueSelector.Invoke(term.TERMINATION_TYPE),
-                    FlipTerminationType = LookupValueSelector.Invoke(term.FLIP_TERMINATION_TYPE),
                     GracePeriod = term.GRACEPERIOD,
                     GracePeriodUnit = term.GRACEPERIODUNIT,
                     Expiration = term.EXPIRATION,
@@ -12801,7 +12780,6 @@ namespace EM.Entities.Repositories
                     TerminationDate = term.TERMINATIONDATE,
                     TerminationAction = ComplexTerminationActionSelector.Invoke(term.TERMINATIONACTION),
                     TerminationReason = LookupValueSelector.Invoke(term.TERMINATION_TYPE),
-                    FlipTerminationType = LookupValueSelector.Invoke(term.FLIP_TERMINATION_TYPE),
                     GracePeriod = term.GRACEPERIOD,
                     GracePeriodUnit = term.GRACEPERIODUNIT,
                     Expiration = term.EXPIRATION,

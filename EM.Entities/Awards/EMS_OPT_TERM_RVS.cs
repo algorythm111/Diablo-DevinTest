@@ -23,7 +23,6 @@ namespace EM.Entities.Awards
         public decimal? TERMRULEID { get; set; }
         public DateTime? LASTMODDATETIME { get; set; }
         public decimal? LASTMODUSERID { get; set; }
-        public decimal FLIPTERMTYPELOOKUPID { get; set; }
 
         [ForeignKey(nameof(GRANTID))]
         public virtual BS__EMS_OPTION_GRANT BS__EMS_OPTION_GRANT { get; set; }
@@ -31,7 +30,5 @@ namespace EM.Entities.Awards
         [ForeignKey(nameof(TERMINATIONTYPELOOKUPID))]
         public virtual BS__LOOKUP_VALUE TERMINATION_TYPE { get; set; }
 
-        [ForeignKey(nameof(FLIPTERMTYPELOOKUPID))]
-        public virtual BS__LOOKUP_VALUE FLIP_TERMINATION_TYPE { get; set; }
     }
 }
