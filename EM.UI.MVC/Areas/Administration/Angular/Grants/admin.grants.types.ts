@@ -281,7 +281,7 @@
         targetSharesGranted: number,
         taxableEvents: Array<any>;
         taxationREDate: string | Date,
-        terminationDetails?: ITerminationDetail[];
+        terminationDetail?: ITerminationDetail;
         treatmentOfUnvestedSharesOnTerm: any;
         useCustomExpensingDate: boolean;
         doNotExpense: boolean;
