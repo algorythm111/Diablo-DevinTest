@@ -24,6 +24,5 @@ namespace EM.BusinessLogic.Awards
         public string GracePeriodUnit { get; set; }
         public decimal? Expiration { get; set; }
         public string ExpirationUnit { get; set; }
-        public LookupValueDomain FlipTerminationType { get; set; }
     }
 }
