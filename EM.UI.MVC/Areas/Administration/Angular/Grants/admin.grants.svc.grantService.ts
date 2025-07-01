@@ -1081,7 +1081,7 @@
         this.grant.customExpensingDates = this.grant.customExpensingDates || [];
         this.grant.expenseAllocation = "";
         this.grant.straightLineExpensingMethod = "";
-        this.grant.terminationDetails = {};
+        this.grant.terminationDetails = [];
     }
 
     public showTaxGroups = () => {
