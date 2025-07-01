@@ -6607,18 +6607,7 @@ namespace EM.Entities.Repositories
                     MobilityEnabled = x.MOBILITYENABLED,
                     MobilitySetting = x.MOBILITYSETTING,
                     MobilityTaxItemEntities = x.EMS_GRANT_MOBILITY_TAXATION,
-                    TerminationDetails = x.EMS_OPT_TERM_RVS.Select(term => new
-                    {
-                        TerminationDate = term.TERMINATIONDATE,
-                        TerminationAction = term.TERMINATIONACTION,
-                        TerminationReasonId = term.TERMINATIONTYPELOOKUPID,
-                        TerminationReasonValue = term.TERMINATION_TYPE != null ? term.TERMINATION_TYPE.VALUE : null,
-                        TerminationReasonDescription = term.TERMINATION_TYPE != null ? term.TERMINATION_TYPE.DESCRIPTION : null,
-                        GracePeriod = term.GRACEPERIOD,
-                        GracePeriodUnit = term.GRACEPERIODUNIT,
-                        Expiration = term.EXPIRATION,
-                        ExpirationUnit = term.EXPIRATIONUNIT
-                    }).ToList()
+                    TerminationDetails = GetOptionGrantTerminationDetailQuery().Compile()(x)
                 }).Sort(sortColumn, sortDescending);
 
             Log.Debug("Executing StockOptions query...");
@@ -6790,24 +6779,7 @@ namespace EM.Entities.Repositories
                 award.MobilityTaxItems = MapMobilityTaxItems(entity.MobilityTaxItemEntities);
 
                 // Termination Details
-                if (entity.TerminationDetails != null && entity.TerminationDetails.Any())
-                {
-                    award.TerminationDetails = entity.TerminationDetails.Select(td => new TerminationDetail
-                    {
-                        TerminationDate = td.TerminationDate,
-                        TerminationAction = ComplexTerminationActionSelector(td.TerminationAction),
-                        TerminationReason = new LookupValueDomain
-                        {
-                            Id = (int)td.TerminationReasonId,
-                            Value = td.TerminationReasonValue,
-                            Description = td.TerminationReasonDescription
-                        },
-                        GracePeriod = td.GracePeriod,
-                        GracePeriodUnit = td.GracePeriodUnit,
-                        Expiration = td.Expiration,
-                        ExpirationUnit = td.ExpirationUnit
-                    }).ToList();
-                }
+                award.TerminationDetails = entity.TerminationDetails;
 
                 // performance specific items
                 var option = award as IPerformanceStockOption;
@@ -7900,18 +7872,7 @@ namespace EM.Entities.Repositories
                     MobilityEnabled = x.MOBILITYENABLED,
                     MobilitySetting = x.MOBILITYSETTING,
                     MobilityTaxItems = x.EMS_GRANT_MOBILITY_TAXATION,
-                    TerminationDetails = x.EMS_RS_TERM_RVS.Select(term => new
-                    {
-                        TerminationDate = term.TERMINATIONDATE,
-                        TerminationAction = term.TERMINATIONACTION,
-                        TerminationReasonId = term.TERMINATIONTYPELOOKUPID,
-                        TerminationReasonValue = term.TERMINATION_TYPE != null ? term.TERMINATION_TYPE.VALUE : null,
-                        TerminationReasonDescription = term.TERMINATION_TYPE != null ? term.TERMINATION_TYPE.DESCRIPTION : null,
-                        GracePeriod = term.GRACEPERIOD,
-                        GracePeriodUnit = term.GRACEPERIODUNIT,
-                        Expiration = term.EXPIRATION,
-                        ExpirationUnit = term.EXPIRATIONUNIT
-                    }).ToList()
+                    TerminationDetails = GetRsAwardTerminationDetailQuery().Compile()(x)
                 }).Sort(sortColumn, sortDescending);
 
             var awards = new List<T>();
@@ -8066,24 +8027,7 @@ namespace EM.Entities.Repositories
                 award.MobilityTaxItems = MapMobilityTaxItems(entity.MobilityTaxItems);
 
                 // Termination Details
-                if (entity.TerminationDetails != null && entity.TerminationDetails.Any())
-                {
-                    award.TerminationDetails = entity.TerminationDetails.Select(td => new TerminationDetail
-                    {
-                        TerminationDate = td.TerminationDate,
-                        TerminationAction = ComplexTerminationActionSelector(td.TerminationAction),
-                        TerminationReason = new LookupValueDomain
-                        {
-                            Id = (int)td.TerminationReasonId,
-                            Value = td.TerminationReasonValue,
-                            Description = td.TerminationReasonDescription
-                        },
-                        GracePeriod = td.GracePeriod,
-                        GracePeriodUnit = td.GracePeriodUnit,
-                        Expiration = td.Expiration,
-                        ExpirationUnit = td.ExpirationUnit
-                    }).ToList();
-                }
+                award.TerminationDetails = entity.TerminationDetails;
 
                 if (award is ISupportsDEU)
                 {
@@ -12733,30 +12677,20 @@ namespace EM.Entities.Repositories
             return proposedPlan?.FirstOrDefault()?.StraightLineExpensingMethod;
         }
 
-        public static readonly Expression<Func<BS__LOOKUP_VALUE, LookupValueDomain>> LookupValueSelector =
-            lookup => new LookupValueDomain
-            {
-                Id = (int)lookup.LOOKUPID,
-                Value = lookup.VALUE,
-                Description = lookup.DESCRIPTION,
-                ParentLookupValue = lookup.BS__LOOKUP_VALUE2 != null
-                    ? new LookupValueDomain
-                    {
-                        Id = (int)lookup.BS__LOOKUP_VALUE2.LOOKUPID,
-                        Value = lookup.BS__LOOKUP_VALUE2.VALUE,
-                        Description = lookup.BS__LOOKUP_VALUE2.DESCRIPTION
-                    }
-                    : null
-            };
-
         public static readonly Func<string, ComplexTerminationAction> ComplexTerminationActionSelector =
             str => str.GetValueFromDescription<ComplexTerminationAction>();
+
+        private static readonly Expression<Func<BS__LOOKUP_VALUE, LookupValueDomain>> LookupValueSelector =
+        y => y == null ? null : new LookupValueDomain()
+        {
+            Id = (int)y.LOOKUPID,
+            Value = y.VALUE,
+            Description = y.DESCRIPTION,
+        };
 
         public static Expression<Func<EMS_RS_AWARD, List<TerminationDetail>>> GetRsAwardTerminationDetailQuery()
         {
             return award => award.EMS_RS_TERM_RVS
-                .AsQueryable()
-                .AsExpandable()
                 .Select(term => new TerminationDetail
                 {
                     TerminationDate = term.TERMINATIONDATE,
@@ -12773,8 +12707,6 @@ namespace EM.Entities.Repositories
         public static Expression<Func<BS__EMS_OPTION_GRANT, List<TerminationDetail>>> GetOptionGrantTerminationDetailQuery()
         {
             return grant => grant.EMS_OPT_TERM_RVS
-                .AsQueryable()
-                .AsExpandable()
                 .Select(term => new TerminationDetail
                 {
                     TerminationDate = term.TERMINATIONDATE,
