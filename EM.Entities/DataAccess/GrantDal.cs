@@ -2,11 +2,17 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Expressions;
+using EM.BusinessLogic.Awards;
 using EM.BusinessLogic.Awards.Enums;
+using EM.BusinessLogic.Lookup;
 using EM.BusinessLogic.Plans.Enums;
+using EM.BusinessLogic.Termination;
 using EM.Entities.Awards;
 using EM.Entities.DataAccess.Interfaces;
+
 using EM.Entities.Functions;
+using EM.Entities.Lookups;
+using EM.Utilities.Extensions;
 using LinqKit;
 
 namespace EM.Entities.DataAccess
@@ -181,6 +187,49 @@ namespace EM.Entities.DataAccess
                 termId == (int)TerminationType.Disability ? optionGrant.TERMDISABILITYEXPDAYS > 0 ? (int)optionGrant.TERMDISABILITYEXPDAYS : (int)optionGrant.TERMDISABILITYEXPMOS :
                 termId == (int)TerminationType.Retirement ? optionGrant.TERMRETIREMENTEXPDAYS > 0 ? (int)optionGrant.TERMRETIREMENTEXPDAYS : (int)optionGrant.TERMRETIREMENTEXPMOS :
                 default;
+        }
+
+        public static readonly Func<string, ComplexTerminationAction> ComplexTerminationActionSelector =
+            str => str.GetValueFromDescription<ComplexTerminationAction>();
+
+        private static readonly Expression<Func<BS__LOOKUP_VALUE, LookupValueDomain>> LookupValueSelector =
+            y => y == null ? null : new LookupValueDomain()
+            {
+                Id = (int)y.LOOKUPID,
+                Value = y.VALUE,
+                Description = y.DESCRIPTION,
+            };
+
+        public static Expression<Func<EMS_RS_AWARD, List<TerminationDetail>>> GetRsAwardTerminationDetailQuery()
+        {
+            return award => award.EMS_RS_TERM_RVS
+                .Select(term => new TerminationDetail
+                {
+                    TerminationDate = term.TERMINATIONDATE,
+                    TerminationAction = ComplexTerminationActionSelector.Invoke(term.TERMINATIONACTION),
+                    TerminationReason = LookupValueSelector.Invoke(term.TERMINATION_TYPE),
+                    GracePeriod = term.GRACEPERIOD,
+                    GracePeriodUnit = term.GRACEPERIODUNIT,
+                    Expiration = term.EXPIRATION,
+                    ExpirationUnit = term.EXPIRATIONUNIT
+                })
+                .ToList();
+        }
+
+        public static Expression<Func<BS__EMS_OPTION_GRANT, List<TerminationDetail>>> GetOptionGrantTerminationDetailQuery()
+        {
+            return grant => grant.EMS_OPT_TERM_RVS
+                .Select(term => new TerminationDetail
+                {
+                    TerminationDate = term.TERMINATIONDATE,
+                    TerminationAction = ComplexTerminationActionSelector.Invoke(term.TERMINATIONACTION),
+                    TerminationReason = LookupValueSelector.Invoke(term.TERMINATION_TYPE),
+                    GracePeriod = term.GRACEPERIOD,
+                    GracePeriodUnit = term.GRACEPERIODUNIT,
+                    Expiration = term.EXPIRATION,
+                    ExpirationUnit = term.EXPIRATIONUNIT
+                })
+                .ToList();
         }
 
     }

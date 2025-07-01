@@ -30,10 +30,12 @@ namespace EM.DTO.Awards
         public decimal SharesRepurchased { get; set; }
         public bool IsHybridModel { get; set; }
         public DateTime? AwardExpirationDate { get; set; }
+        public List<TerminationDetailDTO> TerminationDetails { get; set; }
         public RestrictedAwardDTO()
         {
             FairValueOverrides = new List<AwardFairValueOverrideDTO>();
             AwardProcessingDefaults = new List<AwardProcessingDefaultDTO>();
+            TerminationDetails = new List<TerminationDetailDTO>();
         }
     }
 }

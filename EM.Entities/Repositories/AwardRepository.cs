@@ -6446,6 +6446,7 @@ namespace EM.Entities.Repositories
         {
             var grantPriceInputSelector = GrantDal.GrantPriceInputSelector();
             var grantPriceInputCurrencySelector = GrantDal.GrantPriceInputCurrencySelector();
+            var terminationDetailOptAwardSelector = GrantDal.GetOptionGrantTerminationDetailQuery();
             var asOfDate = DateTime.Now.Date;
             var badExerCodes = new[] { "M", "P", "C" };
 
@@ -6607,7 +6608,7 @@ namespace EM.Entities.Repositories
                     MobilityEnabled = x.MOBILITYENABLED,
                     MobilitySetting = x.MOBILITYSETTING,
                     MobilityTaxItemEntities = x.EMS_GRANT_MOBILITY_TAXATION,
-                    TerminationDetails = GetOptionGrantTerminationDetailQuery().Invoke(x)
+                    TerminationDetails = terminationDetailOptAwardSelector.Invoke(x)
                 }).Sort(sortColumn, sortDescending);
 
             Log.Debug("Executing StockOptions query...");
@@ -7688,6 +7689,7 @@ namespace EM.Entities.Repositories
         {
             var asOfDate = DateTime.Now.Date;
             var isMulticurrencyEnabled = _featureRepository.IsMulticurrencyEnabled(companyId);
+            var terminationDetailRsAwardSelector = GrantDal.GetRsAwardTerminationDetailQuery();
 
             var entities = context.EMS_RS_AWARDS
                 .AsExpandable().Where(predicate)
@@ -7872,7 +7874,7 @@ namespace EM.Entities.Repositories
                     MobilityEnabled = x.MOBILITYENABLED,
                     MobilitySetting = x.MOBILITYSETTING,
                     MobilityTaxItems = x.EMS_GRANT_MOBILITY_TAXATION,
-                    TerminationDetails = GetRsAwardTerminationDetailQuery().Invoke(x)
+                    TerminationDetails = terminationDetailRsAwardSelector.Invoke(x)
                 }).Sort(sortColumn, sortDescending);
 
             var awards = new List<T>();
@@ -12677,47 +12679,5 @@ namespace EM.Entities.Repositories
             return proposedPlan?.FirstOrDefault()?.StraightLineExpensingMethod;
         }
 
-        public static readonly Func<string, ComplexTerminationAction> ComplexTerminationActionSelector =
-            str => str.GetValueFromDescription<ComplexTerminationAction>();
-
-        private static readonly Expression<Func<BS__LOOKUP_VALUE, LookupValueDomain>> LookupValueSelector =
-        y => y == null ? null : new LookupValueDomain()
-        {
-            Id = (int)y.LOOKUPID,
-            Value = y.VALUE,
-            Description = y.DESCRIPTION,
-        };
-
-        public static Expression<Func<EMS_RS_AWARD, List<TerminationDetail>>> GetRsAwardTerminationDetailQuery()
-        {
-            return award => award.EMS_RS_TERM_RVS
-                .Select(term => new TerminationDetail
-                {
-                    TerminationDate = term.TERMINATIONDATE,
-                    TerminationAction = ComplexTerminationActionSelector.Invoke(term.TERMINATIONACTION),
-                    TerminationReason = LookupValueSelector.Invoke(term.TERMINATION_TYPE),
-                    GracePeriod = term.GRACEPERIOD,
-                    GracePeriodUnit = term.GRACEPERIODUNIT,
-                    Expiration = term.EXPIRATION,
-                    ExpirationUnit = term.EXPIRATIONUNIT
-                })
-                .ToList();
-        }
-
-        public static Expression<Func<BS__EMS_OPTION_GRANT, List<TerminationDetail>>> GetOptionGrantTerminationDetailQuery()
-        {
-            return grant => grant.EMS_OPT_TERM_RVS
-                .Select(term => new TerminationDetail
-                {
-                    TerminationDate = term.TERMINATIONDATE,
-                    TerminationAction = ComplexTerminationActionSelector.Invoke(term.TERMINATIONACTION),
-                    TerminationReason = LookupValueSelector.Invoke(term.TERMINATION_TYPE),
-                    GracePeriod = term.GRACEPERIOD,
-                    GracePeriodUnit = term.GRACEPERIODUNIT,
-                    Expiration = term.EXPIRATION,
-                    ExpirationUnit = term.EXPIRATIONUNIT
-                })
-                .ToList();
-        }
     }
 }
