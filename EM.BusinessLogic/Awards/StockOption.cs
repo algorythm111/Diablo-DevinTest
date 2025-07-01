@@ -37,6 +37,7 @@ namespace EM.BusinessLogic.Awards
         public decimal? OriginalSharesGranted { get; set; }
         public decimal? MarketPriceAtAward { get; set; }
         public decimal? ISO422ID { get; set; }
+        public List<TerminationDetail> TerminationDetails { get; set; }
 
         public abstract void Exercise();
         public abstract void Reprice();
