@@ -4,6 +4,7 @@ using System.Linq;
 using System.Linq.Expressions;
 using EM.BusinessLogic.Awards;
 using EM.BusinessLogic.Awards.Enums;
+using EM.BusinessLogic.com.netsuite.webservices;
 using EM.BusinessLogic.Lookup;
 using EM.BusinessLogic.Plans.Enums;
 using EM.BusinessLogic.Termination;
@@ -11,6 +12,7 @@ using EM.Entities.Awards;
 using EM.Entities.DataAccess.Interfaces;
 
 using EM.Entities.Functions;
+using EM.Entities.Helpers;
 using EM.Entities.Lookups;
 using EM.Utilities.Extensions;
 using LinqKit;
@@ -196,19 +198,13 @@ namespace EM.Entities.DataAccess
                 Value = y.VALUE,
                 Description = y.DESCRIPTION,
             };
-
         public static Expression<Func<EMS_RS_AWARD, List<TerminationDetail>>> GetRsAwardTerminationDetailQuery()
         {
             return award => award.EMS_RS_TERM_RVS
                 .Select(term => new TerminationDetail
                 {
                     TerminationDate = term.TERMINATIONDATE,
-                    TerminationAction = term.TERMINATIONACTION == "F" ? ComplexTerminationAction.Forfeit :
-                                       term.TERMINATIONACTION == "A" ? ComplexTerminationAction.Accelerate :
-                                       term.TERMINATIONACTION == "V" ? ComplexTerminationAction.ContinueVest :
-                                       term.TERMINATIONACTION == "7" ? ComplexTerminationAction.Prorate :
-                                       term.TERMINATIONACTION == "C" ? ComplexTerminationAction.Cancel :
-                                       ComplexTerminationAction.Forfeit,
+                    TerminationAction = TerminationEnumTranslator.TerminationActionSelector.Invoke(term.TERMINATIONACTION) ?? ComplexTerminationAction.Forfeit,
                     TerminationReason = LookupValueSelector.Invoke(term.TERMINATION_TYPE),
                     GracePeriod = term.GRACEPERIOD,
                     GracePeriodUnit = term.GRACEPERIODUNIT,
@@ -224,12 +220,7 @@ namespace EM.Entities.DataAccess
                 .Select(term => new TerminationDetail
                 {
                     TerminationDate = term.TERMINATIONDATE,
-                    TerminationAction = term.TERMINATIONACTION == "F" ? ComplexTerminationAction.Forfeit :
-                                       term.TERMINATIONACTION == "A" ? ComplexTerminationAction.Accelerate :
-                                       term.TERMINATIONACTION == "V" ? ComplexTerminationAction.ContinueVest :
-                                       term.TERMINATIONACTION == "7" ? ComplexTerminationAction.Prorate :
-                                       term.TERMINATIONACTION == "C" ? ComplexTerminationAction.Cancel :
-                                       ComplexTerminationAction.Forfeit, // default
+                    TerminationAction = TerminationEnumTranslator.TerminationActionSelector.Invoke(term.TERMINATIONACTION) ?? ComplexTerminationAction.Forfeit,
                     TerminationReason = LookupValueSelector.Invoke(term.TERMINATION_TYPE),
                     GracePeriod = term.GRACEPERIOD,
                     GracePeriodUnit = term.GRACEPERIODUNIT,
