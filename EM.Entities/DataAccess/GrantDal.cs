@@ -189,9 +189,6 @@ namespace EM.Entities.DataAccess
                 default;
         }
 
-        public static readonly Func<string, ComplexTerminationAction> ComplexTerminationActionSelector =
-            str => str.GetValueFromDescription<ComplexTerminationAction>();
-
         private static readonly Expression<Func<BS__LOOKUP_VALUE, LookupValueDomain>> LookupValueSelector =
             y => y == null ? null : new LookupValueDomain()
             {
@@ -206,7 +203,12 @@ namespace EM.Entities.DataAccess
                 .Select(term => new TerminationDetail
                 {
                     TerminationDate = term.TERMINATIONDATE,
-                    TerminationAction = ComplexTerminationActionSelector.Invoke(term.TERMINATIONACTION),
+                    TerminationAction = term.TERMINATIONACTION == "F" ? ComplexTerminationAction.Forfeit :
+                                       term.TERMINATIONACTION == "A" ? ComplexTerminationAction.Accelerate :
+                                       term.TERMINATIONACTION == "V" ? ComplexTerminationAction.ContinueVest :
+                                       term.TERMINATIONACTION == "7" ? ComplexTerminationAction.Prorate :
+                                       term.TERMINATIONACTION == "C" ? ComplexTerminationAction.Cancel :
+                                       ComplexTerminationAction.Forfeit,
                     TerminationReason = LookupValueSelector.Invoke(term.TERMINATION_TYPE),
                     GracePeriod = term.GRACEPERIOD,
                     GracePeriodUnit = term.GRACEPERIODUNIT,
@@ -222,7 +224,12 @@ namespace EM.Entities.DataAccess
                 .Select(term => new TerminationDetail
                 {
                     TerminationDate = term.TERMINATIONDATE,
-                    TerminationAction = ComplexTerminationActionSelector.Invoke(term.TERMINATIONACTION),
+                    TerminationAction = term.TERMINATIONACTION == "F" ? ComplexTerminationAction.Forfeit :
+                                       term.TERMINATIONACTION == "A" ? ComplexTerminationAction.Accelerate :
+                                       term.TERMINATIONACTION == "V" ? ComplexTerminationAction.ContinueVest :
+                                       term.TERMINATIONACTION == "7" ? ComplexTerminationAction.Prorate :
+                                       term.TERMINATIONACTION == "C" ? ComplexTerminationAction.Cancel :
+                                       ComplexTerminationAction.Forfeit, // default
                     TerminationReason = LookupValueSelector.Invoke(term.TERMINATION_TYPE),
                     GracePeriod = term.GRACEPERIOD,
                     GracePeriodUnit = term.GRACEPERIODUNIT,
