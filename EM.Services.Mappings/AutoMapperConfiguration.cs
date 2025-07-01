@@ -476,9 +476,6 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToTerminationDetailDTOProfile());
                 config.AddProfile(new FromTerminationDetailDTOProfile());
 
-                config.AddProfile(new ToComplexTerminationActionEnumDTOProfile());
-                config.AddProfile(new FromComplexTerminationActionEnumDTOProfile());
-
 
                 // Bulk Accounting Update
                 config.AddProfile(new ToBulkExpenseOverrideDTOProfile());

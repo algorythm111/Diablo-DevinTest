@@ -31,6 +31,7 @@ using EM.Entities.Accounting;
 using EM.Entities.Awards;
 using EM.Entities.Connectors;
 using EM.Entities.DataAccess;
+using EM.Entities.DataAccess.Interfaces;
 using EM.Entities.Enums;
 using EM.Entities.Equityholders;
 using EM.Entities.Functions;
@@ -55,6 +56,7 @@ namespace EM.Entities.Repositories
         private readonly IGrantAttributeMappingRepository _grantAttributeMappingRepository;
         private readonly AwardEnumTranslator _awardEnumTranslator;
         private readonly IFieldLevelRestrictionFilterRepository _fieldLevelRestrictionFilterRepository;
+        private readonly ILookupDal _lookupDal;
         private static readonly string truths = "Y|N|true|false";
         private Expression<Func<EMS_EQUITYHOLDER, bool>> restrictionPredicate;
         private const string AWARDTYPE_OPTION = "O";
@@ -71,6 +73,7 @@ namespace EM.Entities.Repositories
             IOracleContext databaseContext,
             IEquityHolderRepository equityHolderRepository,
             IFeatureRepository featureRepository,
+            ILookupDal lookupDal,
             AwardEnumTranslator awardEnumTranslator,
             ICompanyPlanRuleRepository companyPlanRuleRepository,
             IGrantAttributeMappingRepository grantAttributeMappingRepository,
@@ -84,6 +87,7 @@ namespace EM.Entities.Repositories
             _grantAttributeMappingRepository = grantAttributeMappingRepository;
             _fieldLevelRestrictionFilterRepository = fieldLevelRestrictionFilterRepository;
             _grantNumberRepository = grantNumberRepository;
+            _lookupDal = lookupDal;
         }
 
         [Trace]
@@ -6446,7 +6450,8 @@ namespace EM.Entities.Repositories
         {
             var grantPriceInputSelector = GrantDal.GrantPriceInputSelector();
             var grantPriceInputCurrencySelector = GrantDal.GrantPriceInputCurrencySelector();
-            var terminationDetailOptAwardSelector = GrantDal.GetOptionGrantTerminationDetailQuery();
+            var lookupValueSelector = _lookupDal.GetLookupValueSelector();
+            var terminationDetailOptAwardSelector = GrantDal.GetOptionGrantTerminationDetailQuery(lookupValueSelector);
             var asOfDate = DateTime.Now.Date;
             var badExerCodes = new[] { "M", "P", "C" };
 
@@ -6608,7 +6613,7 @@ namespace EM.Entities.Repositories
                     MobilityEnabled = x.MOBILITYENABLED,
                     MobilitySetting = x.MOBILITYSETTING,
                     MobilityTaxItemEntities = x.EMS_GRANT_MOBILITY_TAXATION,
-                    TerminationDetails = terminationDetailOptAwardSelector.Invoke(x)
+                    TerminationDetails = terminationDetailOptAwardSelector.Invoke(x).FirstOrDefault()
                 }).Sort(sortColumn, sortDescending);
 
             Log.Debug("Executing StockOptions query...");
@@ -6780,7 +6785,7 @@ namespace EM.Entities.Repositories
                 award.MobilityTaxItems = MapMobilityTaxItems(entity.MobilityTaxItemEntities);
 
                 // Termination Details
-                award.TerminationDetails = entity.TerminationDetails;
+                award.TerminationDetail = entity.TerminationDetails;
 
                 // performance specific items
                 var option = award as IPerformanceStockOption;
@@ -7689,7 +7694,8 @@ namespace EM.Entities.Repositories
         {
             var asOfDate = DateTime.Now.Date;
             var isMulticurrencyEnabled = _featureRepository.IsMulticurrencyEnabled(companyId);
-            var terminationDetailRsAwardSelector = GrantDal.GetRsAwardTerminationDetailQuery();
+            var lookupValueSelector = _lookupDal.GetLookupValueSelector();
+            var terminationDetailRsAwardSelector = GrantDal.GetRsAwardTerminationDetailQuery(lookupValueSelector);
 
             var entities = context.EMS_RS_AWARDS
                 .AsExpandable().Where(predicate)
@@ -7874,7 +7880,7 @@ namespace EM.Entities.Repositories
                     MobilityEnabled = x.MOBILITYENABLED,
                     MobilitySetting = x.MOBILITYSETTING,
                     MobilityTaxItems = x.EMS_GRANT_MOBILITY_TAXATION,
-                    TerminationDetails = terminationDetailRsAwardSelector.Invoke(x)
+                    TerminationDetails = terminationDetailRsAwardSelector.Invoke(x).FirstOrDefault()
                 }).Sort(sortColumn, sortDescending);
 
             var awards = new List<T>();
@@ -8029,7 +8035,7 @@ namespace EM.Entities.Repositories
                 award.MobilityTaxItems = MapMobilityTaxItems(entity.MobilityTaxItems);
 
                 // Termination Details
-                award.TerminationDetails = entity.TerminationDetails;
+                award.TerminationDetail = entity.TerminationDetails;
 
                 if (award is ISupportsDEU)
                 {
