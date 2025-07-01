@@ -753,7 +753,7 @@
                             </div>
 
                             <!-- TERMINATION REASON -->
-                            <div class="col-sm-3" ng-if="ctrl.grant.terminationDetails && ctrl.grant.terminationDetails.length > 0">
+                            <div class="col-sm-3">
                                 <div class="form form-group">
                                     <label class="control-label" for="terminationReason">TERMINATION PROVIDED</label>
                                     <input
@@ -761,7 +761,7 @@
                                         class="form-control input-sm"
                                         id="terminationReason"
                                         name="terminationReason"
-                                        ng-value="ctrl.grant.terminationDetails.terminationReason | lookup"
+                                        ng-value="ctrl.grantService.grant.terminationDetails[0].terminationReason | lookup"
                                         readonly
                                     />
                                 </div>
