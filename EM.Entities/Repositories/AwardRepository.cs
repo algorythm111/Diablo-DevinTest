@@ -6607,7 +6607,7 @@ namespace EM.Entities.Repositories
                     MobilityEnabled = x.MOBILITYENABLED,
                     MobilitySetting = x.MOBILITYSETTING,
                     MobilityTaxItemEntities = x.EMS_GRANT_MOBILITY_TAXATION,
-                    TerminationDetails = GetOptionGrantTerminationDetailQuery().Compile()(x)
+                    TerminationDetails = GetOptionGrantTerminationDetailQuery().Invoke(x)
                 }).Sort(sortColumn, sortDescending);
 
             Log.Debug("Executing StockOptions query...");
@@ -7872,7 +7872,7 @@ namespace EM.Entities.Repositories
                     MobilityEnabled = x.MOBILITYENABLED,
                     MobilitySetting = x.MOBILITYSETTING,
                     MobilityTaxItems = x.EMS_GRANT_MOBILITY_TAXATION,
-                    TerminationDetails = GetRsAwardTerminationDetailQuery().Compile()(x)
+                    TerminationDetails = GetRsAwardTerminationDetailQuery().Invoke(x)
                 }).Sort(sortColumn, sortDescending);
 
             var awards = new List<T>();
