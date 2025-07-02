@@ -115,7 +115,7 @@
                                             attr.listOfValues.push({ value: c.textValue });
                                         }
                                     }
-                                };
+                                }
                             }
                         });
                         q.action.$$useExpiryDate = !!q.action.optionExpiration;
@@ -140,40 +140,44 @@
             return ['A', 'F'].some((value: ComplexTerminationAction) => action?.terminationAction === value);
         };
 
-        public isAddCriteriaRowDisabled(qualification: Qualification) {
-            return !this.isRowFilled(qualification.conditions[qualification.conditions.length - 1])
+        public isAddConditionDisabled(qualification: Qualification, index: number) {
+            if (!this.isConditionFilled(qualification.conditions[index])) {
+                return true;
+            }
+
+            const next = qualification.conditions[index + 1];
+
+            return next && !this.isConditionFilled(next);
         };
 
-        public updateFields = (row: QualificationCondition) => {
-            ['operator', 'numberValue', 'textValue', 'numberValueUnit', 'dateAValue', 'dateBValue', 'equityHolderAttributeId', 'grantAttributeId', 'funcArguments']
-                .forEach(x => delete row[x]);
+        public updateFields = (condition: QualificationCondition) => {
+            ['operator', 'numberValue', 'textValue', 'numberValueUnit', 'dateAValue', 'dateBValue',
+                'equityHolderAttributeId', 'grantAttributeId', 'funcArguments'].forEach(x => delete condition[x]);
 
-            switch (row.criteria.dataType) {
+            switch (condition.criteria.dataType) {
                 case 'participant':
                 case 'grant':
                 case 'country':
-                    row.operator = '=';
+                    condition.operator = '=';
                     break;
                 case 'number':
                 case 'dateDiff':
-                    row.operator = '<';
-                    row.funcArguments = [{ criteriaKey: null }, { criteriaKey: null }];
+                    condition.operator = '<';
+                    condition.funcArguments = [{ criteriaKey: null }, { criteriaKey: null }];
                     break;
                 case 'dateRange':
-                    row.operator = 'BETWEEN';
+                    condition.operator = 'BETWEEN';
                     break;
             }
-
-            if (row.criteria.dataType !== 'dateDiff') delete row.funcArguments;
         };
 
-        public addCriteriaRow = (qualification: Qualification) => {
-            if (!this.isAddCriteriaRowDisabled(qualification)) {
-                qualification.conditions?.push({ logic: 'AND' });
+        public addCondition = (qualification: Qualification, index: number) => {
+            if (!this.isAddConditionDisabled(qualification, index)) {
+                qualification.conditions?.splice(index + 1, 0, { logic: 'AND' });
             }
         };
 
-        public removeCriteriaRow = (qualification: Qualification, index: number) => {
+        public removeCondition = (qualification: Qualification, index: number) => {
             qualification.conditions?.splice(index, 1);
             this.termRuleDetailsForm.$setDirty();
         };
@@ -198,18 +202,18 @@
             }
         };
 
-        public validateDateRange = (row: QualificationCondition, i: number, j: number) => {
+        public validateDateRange = (condition: QualificationCondition, i: number, j: number) => {
             this.$timeout(() => {
-                const isValid = !row.dateAValue || !row.dateBValue || row.dateAValue <= row.dateBValue;
+                const isValid = !condition.dateAValue || !condition.dateBValue || condition.dateAValue <= condition.dateBValue;
                 const field = this.termRuleDetailsForm[`toDate_${i}_${j}`] as ng.INgModelController;
                 field?.$setValidity("invalidRangeDate", isValid);
             });
         };
 
-        public validateDateDiff = (row: QualificationCondition, i: number, j: number) => {
+        public validateDateDiff = (condition: QualificationCondition, i: number, j: number) => {
             this.$timeout(() => {
-                const arg0 = row.funcArguments && row.funcArguments[0] ? row.funcArguments[0].criteriaKey : undefined;
-                const arg1 = row.funcArguments && row.funcArguments[1] ? row.funcArguments[1].criteriaKey : undefined;
+                const arg0 = condition.funcArguments && condition.funcArguments[0] ? condition.funcArguments[0].criteriaKey : undefined;
+                const arg1 = condition.funcArguments && condition.funcArguments[1] ? condition.funcArguments[1].criteriaKey : undefined;
                 const isValid = !arg0 || !arg1 || arg0 !== arg1;
                 const fieldA = this.termRuleDetailsForm[`dateField0_${i}_${j}`] as ng.INgModelController;
                 const fieldB = this.termRuleDetailsForm[`dateField1_${i}_${j}`] as ng.INgModelController;
@@ -263,33 +267,33 @@
             }
         };
 
-        public handleGrantAttributeChange = (row: QualificationCondition) => {
-            row.grantAttributeId = row.$$grantAttribute.id;
-            row.textValue = null;
-            row.dateAValue = null;
-            row.dateBValue = null;
+        public handleGrantAttributeChange = (condition: QualificationCondition) => {
+            condition.grantAttributeId = condition.$$grantAttribute.id;
+            condition.textValue = null;
+            condition.dateAValue = null;
+            condition.dateBValue = null;
         };
 
-        private isRowFilled = (row: QualificationCondition) => {
-            if (!row.criteria) {
+        private isConditionFilled = (condition: QualificationCondition) => {
+            if (!condition.criteria) {
                 return false;
             }
 
-            switch (row.criteria.dataType) {
+            switch (condition.criteria.dataType) {
                 case 'number':
-                    return row.operator && row.numberValue;
+                    return condition.operator && condition.numberValue;
                 case 'dateRange':
-                    return (row.dateAValue && row.dateBValue) && (row.dateAValue <= row.dateBValue);
+                    return (condition.dateAValue && condition.dateBValue) && (condition.dateAValue <= condition.dateBValue);
                 case 'participant':
-                    return row.operator && row.equityHolderAttributeId && row.textValue;
+                    return condition.operator && condition.equityHolderAttributeId && condition.textValue;
                 case 'grant':
-                    return row.operator && row.grantAttributeId && row.textValue;
+                    return condition.operator && condition.grantAttributeId && condition.textValue;
                 case 'country':
-                    return row.operator && row.textValue;
+                    return condition.operator && condition.textValue;
                 case 'dateDiff':
-                    const arg0 = row.funcArguments && row.funcArguments[0] ? row.funcArguments[0].criteriaKey : undefined;
-                    const arg1 = row.funcArguments && row.funcArguments[1] ? row.funcArguments[1].criteriaKey : undefined;
-                    return arg0 && arg1 && row.operator && row.numberValue && row.numberValueUnit;
+                    const arg0 = condition.funcArguments && condition.funcArguments[0] ? condition.funcArguments[0].criteriaKey : undefined;
+                    const arg1 = condition.funcArguments && condition.funcArguments[1] ? condition.funcArguments[1].criteriaKey : undefined;
+                    return arg0 && arg1 && condition.operator && condition.numberValue && condition.numberValueUnit;
                 default:
                     return false;
             }

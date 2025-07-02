@@ -11,6 +11,7 @@ using EM.BusinessLogic.LongShares.Enums;
 using EM.BusinessLogic.Plans.Enums;
 using EM.BusinessLogic.Taxes;
 using EM.BusinessLogic.Taxes.Enums;
+using EM.BusinessLogic.Transactions.Enums;
 using EM.Entities.DataAccess.Interfaces;
 using EM.Entities.Enums;
 using EM.Entities.Functions;
@@ -340,6 +341,10 @@ namespace EM.Entities.Repositories
         [Trace]
         public List<ExerciseTaxItem> GetTaxItemsForTransaction(int companyId, int transactionId, decimal taxableGain)
         {
+            List<TransactionType> transactionTypesRE = new List<TransactionType>
+            {
+                TransactionType.RSAREDate, TransactionType.RSAREVestWRel, TransactionType.RSUREDate, TransactionType.RSUREVestWRel, TransactionType.RSUREVestWDef
+            };
             bool isRetirementEligibilityRuleEnabled = featureRepository.IsFeatureEnabled(FeatureCode.EnableRetirementEligibilityRule, companyId).Enabled;
 
             var entities = context.EMS_TRANSACTION_TAX_LISTS
@@ -374,8 +379,8 @@ namespace EM.Entities.Repositories
                 tax.IsRate = entity.RATEORAMOUNTCODE == "R";
                 tax.Rate = entity.RATEORAMOUNT;
 
-                var NonRETaxCost = isRetirementEligibilityRuleEnabled ? GetNonRETaxItemCost(transactionId,entity.TRANSACTIONTYPECODE, entity.SEQUENCENUM) : 0;
-                tax.Cost = NonRETaxCost != 0 ? NonRETaxCost : (entity.Cost ?? 0);
+                var NonRETaxCost = isRetirementEligibilityRuleEnabled && transactionTypesRE.Contains(tax.TransactionType) ? GetNonRETaxItemCost(transactionId,entity.TRANSACTIONTYPECODE, entity.SEQUENCENUM) : 0;
+                tax.Cost = NonRETaxCost - entity.ADDITIONALTAX > 0 ? NonRETaxCost : (entity.Cost ?? 0);
                 tax.AdditionalTax = entity.ADDITIONALTAX ?? 0;
                 tax.TaxItemDueAmount = entity.TAXITEMDUEAMOUNT ?? 0;
                 tax.TaxItemResidualAmount = entity.TAXITEMRESIDUALAMOUNT ?? 0;

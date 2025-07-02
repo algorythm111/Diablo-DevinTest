@@ -1,6 +1,6 @@
 class SettingsUtilTermService {
 
-    private readonly options = {
+    private readonly options: Readonly<IStaticTerminationRuleOptions> = {
         awardTypes: ["ISO", "NQSO", "CSAR", "SSAR", "RSA", "RSP", "RSU", "CRSU", "PSS", "PSU", "CPSU", "PNQ"/*, "PIU"*/],
         terminationActions: [
             { id: 'A', value: 'Accelerate Options and Awards' }, // A: Accelerate.
@@ -14,7 +14,7 @@ class SettingsUtilTermService {
             { id: 'months', value: 'Months' },
             { id: 'years', value: 'Years' },
         ],
-    } as IStaticTerminationRuleOptions;
+    };
 
     public static readonly $inject = [
         "$http",

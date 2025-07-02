@@ -83,19 +83,7 @@
 
             getequityHolderAttributePromise.then(result => {
                 this.equityHolderAttribute = result;
-                //only run if have access to Logi Reporting
-                if (this.$localStorage.userProfileLocal.accessibleMenus.indexOf("REPORTS.REPORTINGSTUDIO") > 0) {
-                    //verify if the attribute is used in the logi
-                    if (!this.equityHolderAttribute.disable) {
-                        this.equityHolderAttributeSvc.isAttributeUsedInLogi(this.equityHolderAttribute.name)
-                            .then((resource: any) => {
-                                if (resource)
-                                    this.isAttributeUsedInLogi = resource.isAttributeInLogi;
-                            });
-                    } else {
-                        this.isAttributeUsedInLogi = false;
-                    }
-                }
+                this.isAttributeUsedInLogi = false;
             });
             getequityHolderAttributePromise.finally(() => {
                 this.utilitiesMainService.isInitialized.intialized = true;
@@ -125,25 +113,10 @@
                         this.uiAlertsService.createSavedAlert();
                         //Refresh the cube and source
                         if (this.isCreatingNew) {
-                            //only run if have access to Logi Reporting
-                            if (this.$localStorage.userProfileLocal.accessibleMenus.indexOf("REPORTS.REPORTINGSTUDIO") > 0) {
-                                this.equityHolderAttributeSvc.refreshCubeAndSource(this.equityHolderAttribute.name, true)
-                                    .then(() => {
-                                        this.equityHolderAttributeId = result.createdIds[0];
-                                        this.isCreatingNew = false;
-                                        this.$state.go("ParticipantAttribute.Details", { id: result.createdIds[0] });
-                                        return;
-                                    })
-                                    .catch((err) => {
-                                        this.uiAlertsService.createErrorAlert(err);
-                                    });
-                            }
-                            else {
-                                this.equityHolderAttributeId = result.createdIds[0];
-                                this.isCreatingNew = false;
-                                this.$state.go("ParticipantAttribute.Details", { id: result.createdIds[0] });
-                                return;
-                            }
+                            this.equityHolderAttributeId = result.createdIds[0];
+                            this.isCreatingNew = false;
+                            this.$state.go("ParticipantAttribute.Details", { id: result.createdIds[0] });
+                            return;
                         }
                         if (exitAfterSaving) {
                             this.$state.go("ParticipantAttribute", {}, { reload: true });
@@ -197,13 +170,6 @@
                 const deletePromise = this.equityHolderAttributeSvc.deleteEquityHolderAttribute(this.equityHolderAttributeId);
                 deletePromise.then((result) => {
                     if (result.successful) {
-                        //only run if have access to Logi Reporting
-                        if (this.$localStorage.userProfileLocal.accessibleMenus.indexOf("REPORTS.REPORTINGSTUDIO") > 0) {
-                            this.equityHolderAttributeSvc.refreshCubeAndSource(this.equityHolderAttribute.name, false)
-                                .catch((err) => {
-                                    this.uiAlertsService.createErrorAlert(err);
-                                });
-                        }
                         this.uiAlertsService.success(`Participant Attribute deleted: ${this.equityHolderAttribute.name}`);
                         this.$state.go("ParticipantAttribute", {}, { reload: true });
                     }
