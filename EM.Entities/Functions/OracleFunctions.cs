@@ -962,5 +962,12 @@ namespace EM.Entities.Functions
         {
             throw new NotSupportedException();
         }
+        [DbFunction("CodeFirstDatabaseSchema", "F_WRAP_PKG_EQH_DELETE_TRANSACTION_TAX_LIST")]
+        public static int F_WRAP_PKG_EQH_DELETE_TRANSACTION_TAX_LIST(decimal? inCompanyId, string inEquityHolderCode)
+        {
+            throw new NotSupportedException();
+        }
+
+        
     }
 }
