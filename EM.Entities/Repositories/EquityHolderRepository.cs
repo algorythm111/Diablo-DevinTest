@@ -45,6 +45,7 @@ using EM.Utilities.Extensions;
 using LinqKit;
 using Newtonsoft.Json;
 using Oracle.ManagedDataAccess.Client;
+using Oracle.ManagedDataAccess.Types;
 using Z.EntityFramework.Plus;
 
 namespace EM.Entities.Repositories
@@ -3417,6 +3418,10 @@ namespace EM.Entities.Repositories
                     context.EMS_EQUITYHOLDER_FICA_TAX_AWARDS.Add(newTaxAwards);
                 }
 
+                if (equityHolder.EquityHolderInfo.ExcludeFICATax)
+                {
+                    DeleteTransactionTaxList(companyId, equityHolder.EquityHolderCode);
+                }
 
                 if (createNew) entity.SYSENTRYDATE = DateTime.Now;
                 entity.TRANSFERAGENTACCOUNTNUMBER = equityHolder.TransferAgentAccountNumber;
@@ -3622,6 +3627,47 @@ namespace EM.Entities.Repositories
                 }
             }
         }
+
+        [Trace]
+        private void DeleteTransactionTaxList(decimal companyId, string equityHolderCode)
+        {
+            var connection = context.Database.Connection;
+
+            if (connection.State != ConnectionState.Open)
+                connection.Open();
+
+            using (var command = connection.CreateCommand())
+            {
+                command.CommandText = @"
+                    BEGIN  :result := F_WRAP_PKG_EQH_DELETE_TRANSACTION_TAX_LIST(:companyId,:equityHolderCode); END;";
+                command.CommandType = CommandType.Text;
+
+                var resultParam = new OracleParameter("result", OracleDbType.Int32)
+                {
+                    Direction = ParameterDirection.ReturnValue
+                };
+
+                var companyIdParam = new OracleParameter("companyId", OracleDbType.Decimal)
+                {
+                    Direction = ParameterDirection.Input,
+                    Value = companyId
+                };
+
+                var codeParam = new OracleParameter("equityHolderCode", OracleDbType.Varchar2)
+                {
+                    Direction = ParameterDirection.Input,
+                    Value = equityHolderCode
+                };
+
+                command.Parameters.Add(resultParam);
+                command.Parameters.Add(companyIdParam);
+                command.Parameters.Add(codeParam);
+
+                command.ExecuteNonQuery();
+            }
+
+        }
+
 
         [Trace]
         private ISaveResult UpdateCompensationHistory(CompensationEntry compEntry, int companyId, int equityHolderId)
