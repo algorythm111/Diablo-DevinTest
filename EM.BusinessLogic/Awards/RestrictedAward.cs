@@ -117,7 +117,7 @@ namespace EM.BusinessLogic.Awards
         public decimal? OriginalSharesAwarded { get; set; }
         public decimal UnvestedShares => Math.Max(0, SharesGranted - CancelledShares - SharesVested.ToDecimal() - TransferOut.ToDecimal());
 
-        public bool IsHybridModel { get; set; }        
+        public bool IsHybridModel { get; set; }
 
         public abstract void Release();
         public abstract void Replace();

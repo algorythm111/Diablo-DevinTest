@@ -343,6 +343,7 @@
     <Compile Include="Awards\Overrides\PerformanceCycle.cs" />
     <Compile Include="Awards\Overrides\PerformanceMetric.cs" />
     <Compile Include="Awards\CustomExpensingDates.cs" />
+    <Compile Include="Awards\TerminationDetail.cs" />
     <Compile Include="Awards\TransferData.cs" />
     <Compile Include="Awards\Validation\CustomExpensingDatesValidator.cs" />
     <Compile Include="Awards\Validation\ServicePeriodOverrideValidator.cs" />

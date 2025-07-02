@@ -43,6 +43,7 @@ namespace EM.DTO.Awards
         public DateTime? VestingStopDate { get; set; }
         public PlanProvisionOverrideDTO PlanProvisionOverride { get; set; }
         public List<TerminationOverrideDTO> TerminationOverrides { get; set; } = new List<TerminationOverrideDTO>();
+        public TerminationDetailDTO TerminationDetail { get; set; }
         public List<ExpenseOverrideDTO> ExpenseOverrides { get; set; }
         public List<ForfeitureRateOverrideDTO> ForfeitureRateOverrides { get; set; }
         public List<ServicePeriodOverrideDTO> ServicePeriodOverrides { get; set; }
@@ -107,6 +108,7 @@ namespace EM.DTO.Awards
             GrantAttributes = new List<GrantAttributeMappingDto>();
             CustomExpensingDates = new List<CustomExpensingDateDTO>();
             MobilityTaxItems = new List<MobilityTaxItemDTO>();
+            TerminationDetail = new TerminationDetailDTO();
         }
     }
 }

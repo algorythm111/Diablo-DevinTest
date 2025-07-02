@@ -419,6 +419,7 @@
     <Compile Include="Awards\EMS_OPTION_GRANT_PARAMETER.cs" />
     <Compile Include="Awards\EMS_OPTION_TERM_ACTION.cs" />
     <Compile Include="Awards\EMS_OPTION_TRANSFER.cs" />
+    <Compile Include="Awards\EMS_OPT_TERM_RVS.cs" />
     <Compile Include="Awards\EMS_RS_TERM_OVR.cs" />
     <Compile Include="Awards\EMS_OPT_TERM_OVR.cs" />
     <Compile Include="Awards\EMS_OPT_EXP_OVR.cs" />
@@ -436,6 +437,7 @@
     <Compile Include="Awards\EMS_RS_DTA_BALANCE.cs" />
     <Compile Include="Awards\EMS_RS_EXP_OVR.cs" />
     <Compile Include="Awards\EMS_RS_FAIR_VALUE_DETAILS.cs" />
+    <Compile Include="Awards\EMS_RS_TERM_RVS.cs" />
     <Compile Include="Awards\EMS_SERVICE_PERIOD_OVERRIDE.cs" />
     <Compile Include="Awards\EMS_STOCK_REPURCHASE.cs" />
     <Compile Include="Awards\EMS_CUSTOM_EXPENSING_DATES.cs" />
