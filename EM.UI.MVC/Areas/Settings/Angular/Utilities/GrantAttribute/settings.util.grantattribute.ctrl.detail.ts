@@ -83,7 +83,6 @@ namespace settings.utilities {
             this.$localStorage = this.localStorage;
             this.grantAttributeId = this.stateParams?.id;
             utilitiesMainService.isInitialized.intialized = false;
-            uiAlertsService.clearAlerts();
             this.isCreatingNew = this.isNewItem(this.grantAttributeId);
             this.getDataType();
             this.setScopeWatchers();
@@ -126,19 +125,6 @@ namespace settings.utilities {
                 this.gridOptions.data = this.grantAttribute.listOfValues;
                 if (result.dataTypeId === GrantAttributeDataTypeEnum.Number)
                     this.gridOptions.data = this.grantAttribute.listOfValues.sort((a, b) => parseFloat(a.value) - parseFloat(b.value));
-                //only run if have access to Logi Reporting
-                if (this.$localStorage.userProfileLocal.accessibleMenus.indexOf("REPORTS.REPORTINGSTUDIO") > 0) {
-                    //verify if the attribute is used in the logi
-                    if (!this.grantAttribute.disable) {
-                        this.grantAttributeSvc.isAttributeUsedInLogi(this.grantAttribute.name)
-                            .then((resource: any) => {
-                                if (resource)
-                                    this.isAttributeUsedInLogi = resource.isAttributeInLogi;
-                            });
-                    } else {
-                        this.isAttributeUsedInLogi = false;
-                    }
-                }
             });
             getGrantAttributePromise.catch((err) => {
                 this.uiAlertsService.danger(err);
@@ -192,28 +178,15 @@ namespace settings.utilities {
                     if (this.isCreatingNew) {
                         this.grantAttributeId = result.createdIds[0];
                         this.grantAttribute.listOfValues = [];
-                        //only run if have access to Logi Reporting
-                        if (this.$localStorage.userProfileLocal.accessibleMenus.indexOf("REPORTS.REPORTINGSTUDIO") > 0) {
-                            this.grantAttributeSvc.refreshCubeAndSource(this.grantAttribute.name, true)
-                                .then(() => {
-                                    this.isCreatingNew = false;
-                                    this.$state.go("GrantAttribute.Details", { id: result.createdIds[0] });
-                                })
-                                .catch((err) => {
-                                    this.uiAlertsService.createErrorAlert(err);
-                                });
-                        }
-                        else {
-                            this.isCreatingNew = false;
-                            this.$state.go("GrantAttribute.Details", { id: result.createdIds[0] });
-                        }
+                        this.isCreatingNew = false;
+                        this.$state.go("GrantAttribute.Details", { id: result.createdIds[0] });
                     }
                     // Clear all list of values
 
                     this.modifiedListOfValues = [];
                     this.deleteListOfValues = [];
                     if (!this.isCreatingNew)
-                        this.$state.go("GrantAttribute.Details", { id: this.grantAttributeId });
+                     this.$state.go("GrantAttribute.Details", { id: this.grantAttributeId });
                     if (exitAfterSaving) {
                         this.$state.go("GrantAttribute", {}, { reload: true });
                     }
@@ -265,13 +238,6 @@ namespace settings.utilities {
                 const deletePromise = this.grantAttributeSvc.deleteGrantAttribute(this.grantAttributeId);
                 deletePromise.then((result) => {
                     if (result.successful) {
-                        //only run if have access to Logi Reporting
-                        if (this.$localStorage.userProfileLocal.accessibleMenus.indexOf("REPORTS.REPORTINGSTUDIO") > 0) {
-                            this.grantAttributeSvc.refreshCubeAndSource(this.grantAttribute.name, false)
-                                .catch((err) => {
-                                    this.uiAlertsService.createErrorAlert(err);
-                                });
-                        }
                         this.uiAlertsService.success(`Grant Attribute deleted: ${this.grantAttribute.name}`);
                         this.$state.go("GrantAttribute", {}, { reload: true });
                     }
