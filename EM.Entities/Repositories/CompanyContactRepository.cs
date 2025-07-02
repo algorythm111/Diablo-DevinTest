@@ -20,6 +20,7 @@ using System.Data.Entity;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using EM.Entities.DataAccess;
 
 namespace EM.Entities.Repositories
 {
@@ -29,21 +30,18 @@ namespace EM.Entities.Repositories
         private readonly IEquityHolderQueryFactory _equityHolderQueryFactory;
         private readonly IContactInfoDal _contactInfoDal;
         private readonly ICompanyContactDal _companyContactDal;
-        private readonly ILookupDal _lookupDal;
         private readonly ILogger<CompanyContactRepository> _logger;
 
         public CompanyContactRepository(
             IOracleContext oracleContext,
             IContactInfoDal contactInfoDal,
             ICompanyContactDal companyContactDal,
-            ILookupDal lookupDal,
             ILogger<CompanyContactRepository> logger,
             IEquityHolderQueryFactory equityHolderQueryFactory)
         {
             _oracleContext = oracleContext;
             _equityHolderQueryFactory = equityHolderQueryFactory;
             _contactInfoDal = contactInfoDal;
-            _lookupDal = lookupDal;
             _companyContactDal = companyContactDal;
             _logger = logger;
         }
@@ -225,7 +223,6 @@ namespace EM.Entities.Repositories
             var locationSelector = _equityHolderQueryFactory.GetEquityHolderLocationSelector();
             var contactInfoDisplayNameSelector = _contactInfoDal.DisplayNameSelector();
             var equityHolderDisplayNameSelector = _equityHolderQueryFactory.DisplayNameSelector();
-            var lookupValueSelector = _lookupDal.GetLookupValueSelector();
             var isLinkedToPackageEnvelopeSelector = _companyContactDal.IsLinkedToPackageEnvelope();
 
             var baseQuery = _oracleContext.COMPANY_CONTACT
@@ -266,14 +263,14 @@ namespace EM.Entities.Repositories
                         ? null // TODO
                         : x.EquityHolder.DATEOFBIRTH,
                     JobTitle = x.EQUITYHOLDERID == null
-                        ? lookupValueSelector.Invoke(x.JobTitleLookupValue)
+                        ? LookupDal.LookupValueSelector.Invoke(x.JobTitleLookupValue)
                         : x.EquityHolder.EMS_EQUITYHOLDER_LOOKUP_CATEG
                              .Where(y => y.ASOFDATE <= DateTime.Now && y.LOOKUPCATEGORYID == (int)LookupCategory.JobTitle)
                              .OrderByDescending(y => y.ASOFDATE)
-                             .Select(y => lookupValueSelector.Invoke(y.BS__LOOKUP_VALUE))
+                             .Select(y => LookupDal.LookupValueSelector.Invoke(y.BS__LOOKUP_VALUE))
                              .FirstOrDefault(),
                     DistributionGroups = x.DistributionGroups
-                        .Select(y => lookupValueSelector.Invoke(y.DistGroupLookupValue))
+                        .Select(y => LookupDal.LookupValueSelector.Invoke(y.DistGroupLookupValue))
                         .OrderBy(y => y.Value)
                         .ToList(),
                     IsLinkedToPackageEnvelope = isLinkedToPackageEnvelopeSelector.Invoke(x),

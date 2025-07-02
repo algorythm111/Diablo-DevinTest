@@ -120,8 +120,8 @@
                         </div>
                         <div class="col-md-2 col-lg-3 form-group">
                             <label for="criteria_{{$parent.$index}}_{{$index}}" class="form-label">Criteria</label>
-                            <select id="criteria_{{$parent.$index}}_{{$index}}" ng-model="row.criteria"
-                                    ng-options="criteria as criteria.displayValue for criteria in ctrl.options.criteriaMetadata track by criteria.criteriaKey" class="form-control input-sm"
+                            <select id="criteria_{{$parent.$index}}_{{$index}}" ng-model="row.criteria" class="form-control input-sm"
+                                    ng-options="criteria as criteria.displayValue for criteria in ctrl.options.criteriaMetadata track by criteria.criteriaKey"
                                     ng-change="ctrl.updateFields(row)" required element-modifier="inputValModifier">
                             </select>
                         </div>
@@ -301,15 +301,15 @@
                         </div>
                         <div class="col-md-2 col-lg-1 form-group text-right no-padding-left">
                             <div class="btn-group top-buffer25" role="group">
-                                <button type="button" class="btn btn-default btn-lg"
+                                <button type="button" class="btn btn-default btn-lg" aria-label="Add Condition"
                                         ng-click="ctrl.addCondition(qualification, $index)"
                                         ng-disabled="ctrl.isAddConditionDisabled(qualification, $index)">
-                                    <i class="ri-add-large-line"></i>
+                                    <i class="ri-add-large-line" aria-hidden="true"></i>
                                 </button>
-                                <button type="button" class="btn btn-default btn-lg"
+                                <button type="button" class="btn btn-default btn-lg" aria-label="Remove Condition"
                                         ng-click="ctrl.removeCondition(qualification, $index)"
                                         ng-disabled="qualification.conditions.length <= 1">
-                                    <i class="ri-delete-bin-line"></i>
+                                    <i class="ri-delete-bin-line" aria-hidden="true"></i>
                                 </button>
                             </div>
                         </div>

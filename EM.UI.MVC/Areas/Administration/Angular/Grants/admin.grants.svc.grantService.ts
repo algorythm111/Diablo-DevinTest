@@ -103,7 +103,8 @@
 
     public perfSchedulesOverrides: admin.grants.PerformanceCycle[] = [];
     public vestDatesOverrides: Date[] = [];
-    // for Performance NQ Vesting (1), vest with release (2), vest with deferral (3), CPSU Payout with Release 
+
+    // for Performance NQ Vesting (1), vest with release (2), vest with deferral (3), CPSU Payout with Release
     public vestBeginDate = new Date("1/1/1990");
     public vestEndDate = new Date();
 
@@ -120,7 +121,7 @@
 
     public enableRetirementEligibilityRule = this.$localStorage.userProfileLocal.enableRetirementEligibilityRule;
     public isHybridModelEnabled = this.$localStorage.userProfileLocal.enabledHybridModel;
-  //  public enableCustomExpensingDate = this.$localStorage.userProfileLocal.enableCustomExpensingDate;
+    //  public enableCustomExpensingDate = this.$localStorage.userProfileLocal.enableCustomExpensingDate;
     public enableResidualCarryForward = this.$localStorage.userProfileLocal.enableResidualCarryForward;
 
     public enableDividendProcessingNextgen = this.$localStorage.userProfileLocal.dividendProcessingNextgenEnabled;
@@ -272,12 +273,12 @@
     }
 
     public getperfSchedulesOverrides(perfCycleSegments: any[]): any[] {
-        const uniquePerfScheduleIds = Array.from(new Set(perfCycleSegments.map(item => ({id: item.performanceScheduleId, vestDate: item.vestDate}))));
+        const uniquePerfScheduleIds = Array.from(new Set(perfCycleSegments.map(item => ({ id: item.performanceScheduleId, vestDate: item.vestDate }))));
 
         const customPerfSchedules = uniquePerfScheduleIds
-            .map((uniquePerfSchedule: any) => { 
+            .map((uniquePerfSchedule: any) => {
                 const perfSchedule = this.awardOptions.performanceSchedules.find(schedule => schedule.id === uniquePerfSchedule.id);
-                return perfSchedule ? { ...perfSchedule, vestDate: uniquePerfSchedule.vestDate}: null;
+                return perfSchedule ? { ...perfSchedule, vestDate: uniquePerfSchedule.vestDate } : null;
             })
             .filter(schedule => schedule !== null)
             .map((perfSchedule) => ({
@@ -1855,7 +1856,6 @@
                 return award;
         }
     }
-
 }
 
 angular.module('admin.grants').service('grantService', GrantService);

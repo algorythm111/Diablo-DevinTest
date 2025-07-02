@@ -22,9 +22,11 @@ interface ITerminationListItem {
     readonly id: string;
     readonly plans: LookupValue[];
     readonly awardTypes: string[];
-    readonly terminationReason: string;
+    /** 1-based index, e.g. 1, 2, 3... */
+    readonly qualificationNumber?: number;
+    readonly terminationReason: LookupValue;
     readonly terminationAction: string;
-    readonly flipTerminationReason?: string;
+    readonly flipTerminationReason?: LookupValue;
     readonly conditions: { [K in CriteriaMetadata['criteriaKey']]: string[] };
 }
 

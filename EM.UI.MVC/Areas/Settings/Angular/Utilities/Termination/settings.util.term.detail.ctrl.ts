@@ -151,6 +151,8 @@
         };
 
         public updateFields = (condition: QualificationCondition) => {
+            if (!condition?.criteria) return;
+
             ['operator', 'numberValue', 'textValue', 'numberValueUnit', 'dateAValue', 'dateBValue',
                 'equityHolderAttributeId', 'grantAttributeId', 'funcArguments'].forEach(x => delete condition[x]);
 
@@ -161,6 +163,8 @@
                     condition.operator = '=';
                     break;
                 case 'number':
+                    condition.operator = '<';
+                    break;
                 case 'dateDiff':
                     condition.operator = '<';
                     condition.funcArguments = [{ criteriaKey: null }, { criteriaKey: null }];
@@ -178,8 +182,10 @@
         };
 
         public removeCondition = (qualification: Qualification, index: number) => {
-            qualification.conditions?.splice(index, 1);
-            this.termRuleDetailsForm.$setDirty();
+            if (index >= 0 && Array.isArray(qualification.conditions) && index < qualification.conditions.length) {
+                qualification.conditions?.splice(index, 1);
+                this.termRuleDetailsForm?.$setDirty();
+            }
         };
 
         public addQualification = () => {
@@ -196,9 +202,9 @@
         };
 
         public deleteQualification = (index: number) => {
-            if (Array.isArray(this.termRule.qualifications)) {
+            if (index >= 0 && Array.isArray(this.termRule.qualifications) && index < this.termRule.qualifications.length) {
                 this.termRule.qualifications.splice(index, 1);
-                this.termRuleDetailsForm.$setDirty();
+                this.termRuleDetailsForm?.$setDirty();
             }
         };
 
@@ -224,19 +230,22 @@
 
         public openProrationSettings = (qualification?: Qualification) => {
             this.uiAlertsService.clearAlerts();
-            const instance: ng.ui.bootstrap.IModalInstanceService = this.$uibModal.open({
+            this.utilitiesMainSvc.isInitialized.intialized = false;
+            const instance = this.$uibModal.open({
                 templateUrl: "/em/Scripts/Angular/modules/uicomponents/prorationModal.html",
                 controller: 'ProrationController',
                 controllerAs: 'ctrl',
                 backdrop: 'static',
                 keyboard: true,
-                size: 'proration', //'xl-auto',
+                size: 'proration',
                 resolve: {
                     prorationSettings: () => qualification ? qualification.action.prorationSettings
                         : this.termRule.action.prorationSettings,
                     retirementElgibilityOptionDisabled: () => true
                 },
             });
+
+            instance.opened.then(() => { this.utilitiesMainSvc.isInitialized.intialized = true; });
 
             instance.result.then((result: ProrationSettings) => {
                 if (qualification) {
@@ -268,10 +277,9 @@
         };
 
         public handleGrantAttributeChange = (condition: QualificationCondition) => {
-            condition.grantAttributeId = condition.$$grantAttribute.id;
-            condition.textValue = null;
-            condition.dateAValue = null;
-            condition.dateBValue = null;
+            if (!condition) return;
+            ['textValue', 'dateAValue', 'dateBValue'].forEach(x => delete condition[x]);
+            condition.grantAttributeId = condition.$$grantAttribute?.id;
         };
 
         private isConditionFilled = (condition: QualificationCondition) => {
@@ -388,10 +396,10 @@
         private validateProrationSettings = (qualification?: Qualification) => {
             if (qualification) {
                 const i = this.termRule.qualifications.indexOf(qualification);
-                this.termRuleDetailsForm[`qualificationAction__${i}`].$setValidity("prorationSettings",
+                this.termRuleDetailsForm[`qualificationAction__${i}`]?.$setValidity("prorationSettings",
                     !!qualification.action.prorationSettings || qualification.action.terminationAction !== '7');
             } else {
-                this.termRuleDetailsForm['elseAction'].$setValidity("prorationSettings",
+                this.termRuleDetailsForm['elseAction']?.$setValidity("prorationSettings",
                     !!this.termRule.action.prorationSettings || this.termRule.action.terminationAction !== '7');
             }
         };

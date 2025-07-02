@@ -1415,6 +1415,8 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new EMS_CUSTOM_EXPENSING_DATES_Configuration());
             modelBuilder.Configurations.Add(new EMS_TRANSFER_MANUAL_HOLD_Configuration());
             modelBuilder.Configurations.Add(new EMS_GRANT_MOBILITY_TAXATION_Configuration());
+            modelBuilder.Configurations.Add(new EMS_OPT_TERM_RVS_Configuration());
+            modelBuilder.Configurations.Add(new EMS_RS_TERM_RVS_Configuration());
             #endregion
 
             // securities

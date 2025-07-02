@@ -249,7 +249,7 @@
                 //this.userEmail = result.userEmail;
                 //this.userId = result.userId;
                 //this.userName = result.userName;
-                console.log(result.company);
+
                 this.roleId = result.roleId;
                 this.roleName = result.roleName;
                 this.brokerId = result.brokerId;

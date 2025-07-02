@@ -108,7 +108,6 @@ namespace EM.DTO.Awards
             GrantAttributes = new List<GrantAttributeMappingDto>();
             CustomExpensingDates = new List<CustomExpensingDateDTO>();
             MobilityTaxItems = new List<MobilityTaxItemDTO>();
-            TerminationDetail = new TerminationDetailDTO();
         }
     }
 }

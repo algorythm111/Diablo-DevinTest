@@ -1,23 +1,18 @@
-﻿using EM.BusinessLogic.Lookup;
-using EM.Entities.DataAccess.Interfaces;
-using EM.Entities.Lookups;
-using Datadog.Trace.Annotations;
-using System;
+﻿using System;
 using System.Linq.Expressions;
+using EM.BusinessLogic.Lookup;
+using EM.Entities.Lookups;
 
 namespace EM.Entities.DataAccess
 {
-    public class LookupDal : ILookupDal
+    public class LookupDal
     {
-        [Trace]
-        public Expression<Func<BS__LOOKUP_VALUE, LookupValueDomain>> GetLookupValueSelector()
-        {
-            return y => y == null ? null : new LookupValueDomain()
+        public static Expression<Func<BS__LOOKUP_VALUE, LookupValueDomain>> LookupValueSelector =
+            y => y == null ? null : new LookupValueDomain()
             {
                 Id = (int)y.LOOKUPID,
                 Value = y.VALUE,
                 Description = y.DESCRIPTION,
             };
-        }
     }
 }

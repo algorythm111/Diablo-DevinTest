@@ -12,10 +12,9 @@ using EM.BusinessLogic.GrantAttribute;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Lookup;
-using EM.BusinessLogic.Plans.Enums;
 using EM.BusinessLogic.Termination;
 using EM.DTO.GrantAttribute.Enums;
-using EM.Entities.DataAccess.Interfaces;
+using EM.Entities.DataAccess;
 using EM.Entities.Enums;
 using EM.Entities.Helpers;
 using EM.Entities.Results;
@@ -27,25 +26,20 @@ namespace EM.Entities.Repositories
 {
     public class TerminationRepository : BaseRepository, ITerminationRepository
     {
-        private readonly ILookupDal _lookupDal;
         private readonly AwardEnumTranslator _awardEnumTranslator = new AwardEnumTranslator();
+        private readonly PlanEnumTranslator _planEnumTranslator = new PlanEnumTranslator();
+        
         private readonly IDistributedLockProvider _synchronizationProvider;
 
-        public TerminationRepository(
-            IOracleContext dbContext,
-            ILookupDal lookupDal,
-            IDistributedLockProvider synchronizationProvider
-            ) : base(dbContext)
+        public TerminationRepository(IOracleContext dbContext, IDistributedLockProvider synchronizationProvider)
+            : base(dbContext)
         {
-            _lookupDal = lookupDal;
             _synchronizationProvider = synchronizationProvider;
         }
 
         [Trace]
         public async Task<TerminationRuleOptions> GetTerminationRuleOptionsAsync(int companyId, CancellationToken ct = default)
         {
-            var lookupValSelector = _lookupDal.GetLookupValueSelector();
-
             var query = context.BS__EMS_COMPANIES.AsExpandable()
                 .Where(x => x.COMPANYID == companyId)
                 .Select(x => new TerminationRuleOptions()
@@ -62,13 +56,13 @@ namespace EM.Entities.Repositories
 
                     TerminationReasons = x.BS__LOOKUP_VALUE
                         .Where(y => y.LOOKUPCATEGORYID == (int)LookupCategory.TerminationReason)
-                        .OrderBy(y => y.VALUE.ToUpper())
-                        .Select(y => lookupValSelector.Invoke(y)).ToList(),
+                        .OrderBy(y => y.VALUE)
+                        .Select(y => LookupDal.LookupValueSelector.Invoke(y)).ToList(),
 
                     Countries = x.BS__LOOKUP_VALUE
                         .Where(y => y.LOOKUPCATEGORYID == (int)LookupCategory.Country)
-                        .OrderBy(y => y.VALUE.ToUpper())
-                        .Select(y => lookupValSelector.Invoke(y)).ToList(),
+                        .OrderBy(y => y.VALUE)
+                        .Select(y => LookupDal.LookupValueSelector.Invoke(y)).ToList(),
 
                     EquityHolderAttributes = x.EMS_EQUITYHOLDER_ATTRIBUTES
                         .OrderBy(a => a.DISABLE.ToUpper().Equals("Y"))
@@ -101,7 +95,7 @@ namespace EM.Entities.Repositories
                         }).ToList(),
 
                     CriteriaMetadata = context.EMS_TERM_RULE_QLF_CRIT
-                        .OrderBy(m => m.DISPLAYVALUE.ToUpper())
+                        .OrderBy(m => m.DISPLAYVALUE)
                         .Select(m => new CriteriaMetadata()
                         {
                             CriteriaKey = m.CRITERIAKEY,
@@ -462,7 +456,6 @@ namespace EM.Entities.Repositories
         private IQueryable<TerminationRule> QueryTerminationRules(int companyId, long? terminationRuleId = null)
         {
             var awardTypeSelector = AwardEnumTranslator.GetAwardTypeTranslator();
-            var lookupValSelector = _lookupDal.GetLookupValueSelector();
 
             Expression<Func<EMS_TERM_RULE_ACTION, TerminationRuleAction>> actionSelector =
                 x => new TerminationRuleAction()
@@ -475,7 +468,7 @@ namespace EM.Entities.Repositories
                     ProrationSettings = terminationRuleId.HasValue && x.EMS_TERM_RULE_PRORATION != null
                         ? ProrationSettingsQuery.Invoke(x.EMS_TERM_RULE_PRORATION)
                         : default,
-                    FlipTerminationReason = lookupValSelector.Invoke(x.BS__LOOKUP_VALUE),
+                    FlipTerminationReason = LookupDal.LookupValueSelector.Invoke(x.BS__LOOKUP_VALUE),
                 };
 
             var predicate = PredicateBuilder.True<EMS_TERM_RULE>().And(x => x.COMPANYID == companyId);
@@ -572,8 +565,7 @@ namespace EM.Entities.Repositories
             entity.CONSTANTRATIOOF = model.ConstantProrationOf;
             entity.TRANCHESPRORATE = model.TranchesToProrate;
             entity.VESTINGONPRORATEDSHARES = model.VestingOnProratedShares;
-            entity.ROUNDINGRULE = model.RoundingRule == RoundingRule.Down ? "FLOOR"
-                                : model.RoundingRule == RoundingRule.Up ? "CEIL" : "FIVE4";
+            entity.ROUNDINGRULE = _planEnumTranslator.TranslateRoundingRule(model.RoundingRule, "EMS_RS_AWARD");
             entity.ROUNDINGBASE = model.RoundingBase;
             entity.TERMINATIONDATEPLUSMONTHS = model.TerminationDatePlusMonths;
             entity.LASTMODDATETIME = DateTime.UtcNow;
@@ -616,8 +608,7 @@ namespace EM.Entities.Repositories
                 VestingOnProratedShares = x.VESTINGONPRORATEDSHARES,
                 TerminationDatePlusMonths = x.TERMINATIONDATEPLUSMONTHS,
                 TranchesToProrate = x.TRANCHESPRORATE,
-                RoundingRule = x.ROUNDINGRULE.ToUpper().Equals("FLOOR") ? RoundingRule.Down
-                             : x.ROUNDINGRULE.ToUpper().Equals("CEIL") ? RoundingRule.Up : RoundingRule.Standard54,
+                RoundingRule = PlanEnumTranslator.RoundingRuleSelector.Invoke(x.ROUNDINGRULE),
                 RoundingBase = x.ROUNDINGBASE,
                 NumeratorRounding = x.EMS_TERM_RULE_PRORATION_LINEAR.NUMERATORROUNDING,
                 NumeratorStartDate = x.EMS_TERM_RULE_PRORATION_LINEAR.NUMERATORSTARTDATE,

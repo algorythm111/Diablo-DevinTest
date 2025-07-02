@@ -7,9 +7,8 @@ namespace EM.DTO.Awards
     {
         public DateTime TerminationDate { get; set; }
         public string TerminationAction { get; set; }
-
         public LookupValueDTO TerminationReason { get; set; }
-
+        public LookupValueDTO FlipTerminationReason { get; set; }
         public decimal? GracePeriod { get; set; }
         public string GracePeriodUnit { get; set; }
         public decimal? Expiration { get; set; }

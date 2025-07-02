@@ -565,7 +565,6 @@ namespace EM.Tests
             collection.AddScoped<IGrantDal, GrantDal>();
             collection.AddScoped<IPlanDal, PlanDal>();
             collection.AddScoped<ITransactionDal, TransactionDal>();
-            collection.AddScoped<ILookupDal, LookupDal>();
             collection.AddScoped<IEmConfiguration>(x => new EmConfigurationProvider()
             {
                 EmailDomain = "@certent.com",

@@ -80,7 +80,7 @@
             termination: string
         },
         expenseTreatments: { value: string, displayName: string }[],
-            
+
         awardOrSecurityType: {
             iso: string,
             nqso: string,
@@ -307,18 +307,16 @@
         straightLineExpensingMethod: string;
     }
 
-   export interface ITerminationDetail {
+    export interface ITerminationDetail {
         terminationDate: Date;
         terminationAction: ComplexTerminationAction;
-        terminationReason: settings.utilities.lookups.services.ILookupValueDto;
-        flipTerminationReason: settings.utilities.lookups.services.ILookupValueDto;
+        terminationReason: LookupValue;
+        flipTerminationReason: LookupValue;
         gracePeriod?: number;
         gracePeriodUnit?: string;
         expiration?: number;
         expirationUnit?: string;
     }
-  
-    type ComplexTerminationAction = 'A' | 'F' | 'C' | 'V' | '7';
 
     export interface GrantOverrideExtention {
         _expirationDateOverride: Date | string;

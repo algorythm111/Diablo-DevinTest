@@ -4,18 +4,11 @@ using System.Linq;
 using System.Linq.Expressions;
 using EM.BusinessLogic.Awards;
 using EM.BusinessLogic.Awards.Enums;
-using EM.BusinessLogic.com.netsuite.webservices;
-using EM.BusinessLogic.Lookup;
 using EM.BusinessLogic.Plans.Enums;
-using EM.BusinessLogic.Termination;
-using EM.DTO.Lookup;
 using EM.Entities.Awards;
 using EM.Entities.DataAccess.Interfaces;
-
 using EM.Entities.Functions;
 using EM.Entities.Helpers;
-using EM.Entities.Lookups;
-using EM.Utilities.Extensions;
 using LinqKit;
 
 namespace EM.Entities.DataAccess
@@ -25,12 +18,10 @@ namespace EM.Entities.DataAccess
         private static readonly List<decimal> StandardTermIds = Enum.GetValues(typeof(TerminationType)).Cast<int>().Select(x => Convert.ToDecimal(x)).ToList();
 
         private readonly IOracleContext _context;
-        private readonly ILookupDal _lookupDal;
 
-        public GrantDal(IOracleContext context, ILookupDal lookupDal)
+        public GrantDal(IOracleContext context)
         {
             _context = context;
-            _lookupDal = lookupDal;
         }
 
         public Expression<Func<EMS_RS_AWARD, DateTime, string>> RsAwardGrantStatusString()
@@ -194,44 +185,32 @@ namespace EM.Entities.DataAccess
                 default;
         }
 
-        private static readonly Expression<Func<BS__LOOKUP_VALUE, LookupValueDomain>> LookupValueSelector =
-            y => y == null ? null : new LookupValueDomain()
-            {
-                Id = (int)y.LOOKUPID,
-                Value = y.VALUE,
-                Description = y.DESCRIPTION,
-            };
-        public static Expression<Func<EMS_RS_AWARD, List<TerminationDetail>>> GetRsAwardTerminationDetailQuery(Expression<Func<BS__LOOKUP_VALUE, LookupValueDomain>> lookupValueSelector)
-        {
-            return award => award.EMS_RS_TERM_RVS
+        public static Expression<Func<EMS_RS_AWARD, IEnumerable<TerminationDetail>>> RsAwardTerminationDetailQuery =
+            award => award.EMS_RS_TERM_RVS
                 .Select(term => new TerminationDetail
                 {
                     TerminationDate = term.TERMINATIONDATE,
                     TerminationAction = TerminationEnumTranslator.TerminationActionSelector.Invoke(term.TERMINATIONACTION).Value,
-                    TerminationReason = lookupValueSelector.Invoke(term.TERMINATION_TYPE),
+                    TerminationReason = LookupDal.LookupValueSelector.Invoke(term.TERMINATION_TYPE),
+                    FlipTerminationReason = LookupDal.LookupValueSelector.Invoke(term.FlipTerminationReason),
                     GracePeriod = term.GRACEPERIOD,
                     GracePeriodUnit = term.GRACEPERIODUNIT,
                     Expiration = term.EXPIRATION,
                     ExpirationUnit = term.EXPIRATIONUNIT
-                })
-                .ToList();
-        }
+                });
 
-        public static Expression<Func<BS__EMS_OPTION_GRANT, List<TerminationDetail>>> GetOptionGrantTerminationDetailQuery(Expression<Func<BS__LOOKUP_VALUE, LookupValueDomain>> lookupValueSelector)
-        {
-            return grant => grant.EMS_OPT_TERM_RVS
+        public static Expression<Func<BS__EMS_OPTION_GRANT, IEnumerable<TerminationDetail>>> OptionGrantTerminationDetailQuery =
+            grant => grant.EMS_OPT_TERM_RVS
                 .Select(term => new TerminationDetail
                 {
                     TerminationDate = term.TERMINATIONDATE,
                     TerminationAction = TerminationEnumTranslator.TerminationActionSelector.Invoke(term.TERMINATIONACTION).Value,
-                    TerminationReason = lookupValueSelector.Invoke(term.TERMINATION_TYPE),
+                    TerminationReason = LookupDal.LookupValueSelector.Invoke(term.TERMINATION_TYPE),
+                    FlipTerminationReason = LookupDal.LookupValueSelector.Invoke(term.FlipTerminationReason),
                     GracePeriod = term.GRACEPERIOD,
                     GracePeriodUnit = term.GRACEPERIODUNIT,
                     Expiration = term.EXPIRATION,
                     ExpirationUnit = term.EXPIRATIONUNIT
-                })
-                .ToList();
-        }
-
+                });
     }
 }

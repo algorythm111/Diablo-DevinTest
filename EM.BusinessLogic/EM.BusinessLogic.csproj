@@ -587,6 +587,7 @@
     <Compile Include="Termination\TerminationRuleOptions.cs" />
     <Compile Include="Termination\TerminationRule.cs" />
     <Compile Include="Termination\Validation\ProrationSettingsValidator.cs" />
+    <Compile Include="Termination\Validation\CriteriaMetadataValidator.cs" />
     <Compile Include="Termination\Validation\QualificationValidator.cs" />
     <Compile Include="Termination\Validation\QualificationConditionValidator.cs" />
     <Compile Include="Termination\Validation\TerminationRuleActionValidator.cs" />

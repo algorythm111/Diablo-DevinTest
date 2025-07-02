@@ -126,7 +126,6 @@ namespace EM.BusinessLogic.Awards
             GrantAttributes = new List<GrantAttributeMappingResult>();
             CustomExpensingDates = new List<CustomExpensingDates>();
             MobilityTaxItems = new List<MobilityTaxItem>();
-            TerminationDetail = new TerminationDetail();
         }
 
 

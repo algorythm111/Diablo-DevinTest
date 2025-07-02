@@ -1,19 +1,30 @@
 (() => {
     class SettingsUtilTermListController {
 
-        public selectedItems = [];
-        public spinnerStatus = { active: false };
+        protected selectedItems = [];
+        protected spinnerStatus = { active: false };
         public refreshAfterDelDirFn = angular.noop;
-        public dataSource: IPromise<ITerminationListItem[]>;
+        protected dataSource: IPromise<ITerminationListItem[]>;
 
-        private options = {} as ITerminationRuleOptions & IStaticTerminationRuleOptions;
-        private callingDataSourcePromiseFunction: (newPromise: IPromise<any>) => void;
+        protected actionList: Readonly<uic.types.ICallbackAction[]> = [
+            {
+                displayName: 'Create New',
+                action: () => this.$state.go('Termination.Details'),
+                safeForReadOnly: false,
+            }, {
+                displayName: 'Delete Selected',
+                action: () => this.deleteSelected(),
+                safeForReadOnly: false,
+                disabled: () => !this.selectedItems.length || this.spinnerStatus.active,
+            },
+        ];
 
-        columnDefs: uiGrid.IColumnDef[] = [
+        protected columnDefs: uiGrid.IColumnDef[] = [
             {
                 field: 'terminationReason',
                 displayName: 'Termination Reason',
                 visible: true,
+                cellFilter: "lookup",
                 cellTooltip: true,
             },
             {
@@ -33,9 +44,17 @@
                 cellTooltip: true,
             },
             {
+                field: 'qualificationNumber',
+                displayName: 'Qualification #',
+                visible: true,
+                cellTooltip: true,
+                width: 140,
+            },
+            {
                 field: 'flipTerminationReason',
                 displayName: 'Applied Status',
                 visible: true,
+                cellFilter: "lookup",
                 cellTooltip: true,
             },
             {
@@ -46,41 +65,29 @@
             }
         ];
 
-        actionList: Readonly<uic.types.ICallbackAction[]> = [
-            {
-                displayName: 'Create New',
-                action: () => this.$state.go('Termination.Details'),
-                safeForReadOnly: false,
-            }, {
-                displayName: 'Delete Selected',
-                action: () => this.deleteSelected(),
-                safeForReadOnly: false,
-                disabled: () => !this.selectedItems.length || this.spinnerStatus.active,
-            },
-        ];
+        private options = {} as ITerminationRuleOptions & IStaticTerminationRuleOptions;
+        private callingDataSourcePromiseFunction: (newPromise: IPromise<any>) => void;
 
-        public static readonly $inject = [
-            'utilitiesMainSvc',
-            '$state',
-            '$q',
+        static readonly $inject = [
             '$confirm',
-            'uiAlertsService',
-            'settingsUtilTermService',
-            'lookupFilter',
+            '$q',
+            '$state',
             'companyDateFilter',
             'comparisonOperatorFilter',
+            'settingsUtilTermService',
+            'uiAlertsService',
+            'utilitiesMainSvc',
         ];
 
         constructor(
-            private readonly utilitiesMainSvc: settings.utilities.MainUtilitiesService,
-            private readonly $state: ng.ui.IStateService,
-            private readonly $q: ng.IQService,
             private readonly $confirm: IConfirmFactory,
-            private readonly uiAlertsService: uic.UiAlertsService,
-            private readonly settingsUtilTermService: SettingsUtilTermService,
-            private readonly lookupFilter: IFilterLookup,
+            private readonly $q: ng.IQService,
+            private readonly $state: ng.ui.IStateService,
             private readonly companyDateFilter: IFilterCompanyDate,
             private readonly comparisonOperatorFilter: IFilterComparisonOperator,
+            private readonly settingsUtilTermService: SettingsUtilTermService,
+            private readonly uiAlertsService: uic.UiAlertsService,
+            private readonly utilitiesMainSvc: settings.utilities.MainUtilitiesService,
         ) {
             this.uiAlertsService.clearAlerts();
             this.spinnerStatus.active = true;
@@ -124,13 +131,14 @@
             return this.settingsUtilTermService.getTerminationRulesList().then(x => {
                 const listItems = x.data.flatMap((rule) => {
                     const list = rule.qualifications.map((qlf, idx) => {
-                        let item = {
+                        const item = {
                             id: rule.id + '/' + idx,
                             awardTypes: rule.awardTypes,
                             plans: rule.plans,
-                            terminationReason: this.lookupFilter(rule.terminationReason),
+                            terminationReason: rule.terminationReason,
                             terminationAction: this.options.terminationActions.find(t => t.id === qlf.action.terminationAction)?.value,
-                            flipTerminationReason: idx + 1 + ' ' + this.lookupFilter(qlf.action.flipTerminationReason),
+                            qualificationNumber: idx + 1,
+                            flipTerminationReason: qlf.action.flipTerminationReason,
                             conditions: {},
                         } as ITerminationListItem;
 
@@ -153,14 +161,34 @@
                         awardTypes: rule.awardTypes,
                         id: rule.id.toString(10),
                         plans: rule.plans,
-                        terminationReason: this.lookupFilter(rule.terminationReason),
+                        terminationReason: rule.terminationReason,
                         terminationAction: this.options.terminationActions.find(t => t.id === rule.action.terminationAction)?.value,
                     } as ITerminationListItem);
                 });
 
-                listItems.sort((a, b) => a.terminationReason.localeCompare(b.terminationReason) || a.id.localeCompare(b.id));
+                listItems.sort((a, b) => {
+                    const aTermReason = a.terminationReason?.value || '';
+                    const bTermReason = b.terminationReason?.value || '';
 
-                return listItems as ITerminationListItem[];
+                    // Primary sort by terminationReason.value (ascending)
+                    const termReasonComparison = aTermReason.localeCompare(bTermReason);
+                    if (termReasonComparison !== 0) {
+                        return termReasonComparison;
+                    }
+
+                    // Secondary sort by qualificationNumber (ascending)
+                    if (a.qualificationNumber < b.qualificationNumber) {
+                        return -1;
+                    }
+                    if (a.qualificationNumber > b.qualificationNumber) {
+                        return 1;
+                    }
+
+                    // Tertiary sort by id (ascending)
+                    return a.id.localeCompare(b.id);
+                });
+
+                return listItems;
             });
         };
 

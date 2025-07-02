@@ -12,6 +12,7 @@ using EM.BusinessLogic.Plans.Enums;
 using EM.BusinessLogic.Taxes;
 using EM.BusinessLogic.Taxes.Enums;
 using EM.BusinessLogic.Transactions.Enums;
+using EM.Entities.DataAccess;
 using EM.Entities.DataAccess.Interfaces;
 using EM.Entities.Enums;
 using EM.Entities.Functions;
@@ -28,13 +29,11 @@ namespace EM.Entities.Repositories
         private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<TaxRepository>();
         private readonly ILongSharesQueryFactory lsQuery;
         private readonly IFeatureRepository featureRepository;
-        private readonly ILookupDal _lookupDal;
 
-        public TaxRepository(IOracleContext dbContext, ILongSharesQueryFactory lsQuery, IFeatureRepository featureRepository, ILookupDal lookupDal) : base(dbContext)
+        public TaxRepository(IOracleContext dbContext, ILongSharesQueryFactory lsQuery, IFeatureRepository featureRepository) : base(dbContext)
         {
             this.lsQuery = lsQuery;
             this.featureRepository = featureRepository;
-            this._lookupDal = lookupDal;
         }
 
         [Trace]
@@ -635,8 +634,6 @@ namespace EM.Entities.Repositories
         [Trace]
         private List<TaxItem> QueryTaxItems(int companyId, int? taxItemId = null)
         {
-            var lookupValueSelector = _lookupDal.GetLookupValueSelector();
-            var translateRoundingRule = PlanEnumTranslator.TranslateRoundingRule();
             var translateTaxAddressApplication = TaxEnumTranslator.TranslateTaxAddressApplication();
 
             var predicate = PredicateBuilder.True<EMS_TAX_ITEM>();
@@ -656,7 +653,7 @@ namespace EM.Entities.Repositories
                 District = x.BS__LOOKUP_VALUE1.VALUE,
                 IsFICAMedicare = x.FICAMEDICAREFLAG.ToUpper().Equals("Y"),
                 Name = x.ITEMNAME,
-                RoundingRule = translateRoundingRule.Invoke(x.ROUNDING),
+                RoundingRule = PlanEnumTranslator.RoundingRuleSelector.Invoke(x.ROUNDING),
                 DefaultTaxItem = x.DEFAULTTAXITEMFLAG.ToUpper().Equals("Y"),
                 DefaultTaxResidualItem = x.DEFAULTTAXITEMRESIDUALFLAG.ToUpper().Equals("Y"),
                 BrokerJurisdictionId = x.BROKERJURISDICTIONID,
@@ -667,7 +664,7 @@ namespace EM.Entities.Repositories
                 ApplyTo = translateTaxAddressApplication.Invoke(x.APPLYTO),
                 TaxItemEffectiveDate = (DateTime?)x.EMS_TAX_ITEM_DETAIL.Max(y => y.EFFECTIVEDATE),
                 TaxGroups = x.TaxGroups.OrderBy(a => a.BS__LOOKUP_VALUE.VALUE).Select(
-                    a => lookupValueSelector.Invoke(a.BS__LOOKUP_VALUE)).ToList(),
+                    a => LookupDal.LookupValueSelector.Invoke(a.BS__LOOKUP_VALUE)).ToList(),
                 MostRecentRateOrAmount = x.EMS_TAX_ITEM_DETAIL.OrderByDescending(d => d.EFFECTIVEDATE).Select(
                     d => d.RATEORAMOUNTCODE.ToUpper().Equals("R")
                         ? OracleFunctions.CONCAT(OracleFunctions.RTRIM(OracleFunctions.F_TO_CHAR(d.RATEORAMOUNT, "FM999999999999999999990.99999999999999999"), "."), "%")
