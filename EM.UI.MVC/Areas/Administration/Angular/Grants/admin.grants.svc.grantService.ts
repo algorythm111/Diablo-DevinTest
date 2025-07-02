@@ -67,20 +67,6 @@
         nonBankingVestingTemplates: [],
         cancelReplacePerformanceSchedules: [],
     };
-    public termOptions = {
-        terminationActions: [
-            { id: 'A', value: 'Accelerate Options and Awards' },
-            { id: 'C', value: 'Cancel Unvested and Vested Unreleased (as of Effective Date)' },
-            { id: 'F', value: 'Cancel Unvested' },
-            { id: '7', value: 'Prorate Unvested and Cancel Balance' },
-            { id: 'V', value: 'Do Nothing' }
-        ],
-        periodicUnits: [
-            { id: 'days', value: 'Days' },
-            { id: 'months', value: 'Months' },
-            { id: 'years', value: 'Years' }
-        ]
-    };
 
     public grantPackageModels = {};
     public retirementEligibilityDateHolder = null;
