@@ -254,6 +254,12 @@
 
         persistPlan(shouldExit) {
             this.uiAlertsService.clearAlerts();
+            if (this.planService.prorationSettings === undefined) {
+                this.planService.validationContext.reForm = false;
+            }
+            else {
+                this.planService.validationContext.reForm = true;
+            }
 
             // check validation
             const isValid = this.planService.validationContext.isValid();

@@ -75,7 +75,8 @@
                     && (this.validationContext.profitInterestForm || !this.planDetail.enablePiu)
                     && this.validationContext.termForm
                     && this.validationContext.deuForm
-                    && this.validationContext.rightsForm;
+                    && this.validationContext.rightsForm
+                    && this.validationContext.reForm;
             }
         }
 
@@ -865,6 +866,8 @@
             this.prorationSettings.denominator.startDateType = this.planRetirementEligibilitySetting.denominatorStartDateType ?? null;
             this.prorationSettings.denominator.endDate = this.planRetirementEligibilitySetting.denominatorEndDate ?? null;
             this.prorationSettings.denominator.endDateType = this.planRetirementEligibilitySetting.denominatorEndDateType ?? null;
+            this.prorationSettings.monthsConstant = this.planRetirementEligibilitySetting.monthsConstant ?? null;
+            this.prorationSettings.includeEndDateInProrationPeriod = this.planRetirementEligibilitySetting.includeEndDateInProrationPeriod ?? false;
         }
 
         private initializePlanExercisePackages() {

@@ -52,6 +52,12 @@ namespace EM.Entities.Companies
         public DateTime LASTMODDATETIME { get; set; }
 
         public decimal LASTMODUSERID { get; set; }
+
+        public int? MONTHSCONSTANT { get; set; }
+
+        [Required]
+        [StringLength(1)]
+        public string INCLUDEENDDATEINPRORATION { get; set; }
         public BS__EMS_STOCK_OPTION_PLAN BS__EMS_STOCK_OPTION_PLAN { get; set; }
         public BS__EMS_USER BS__EMS_USER { get; set; }
     }

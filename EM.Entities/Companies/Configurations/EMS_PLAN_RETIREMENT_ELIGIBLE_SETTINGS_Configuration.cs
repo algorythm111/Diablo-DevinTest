@@ -67,6 +67,13 @@ namespace EM.Entities.Companies.Configurations
             Property(e => e.LASTMODUSERID)
                 .IsRequired();
 
+            Property(e => e.MONTHSCONSTANT)
+                .IsOptional();
+
+            Property(e => e.INCLUDEENDDATEINPRORATION)
+                .IsRequired()
+                .HasMaxLength(1);
+
             HasKey(e => e.ID);
 
             HasRequired(e => e.BS__EMS_STOCK_OPTION_PLAN)

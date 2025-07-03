@@ -182,6 +182,8 @@ namespace settings.plans {
             this.planSvc.planRetirementEligibilitySetting.denominatorStartDateType = this.planSvc.prorationSettings.denominator.startDateType;
             this.planSvc.planRetirementEligibilitySetting.denominatorEndDate = this.planSvc.prorationSettings.denominator.endDate;
             this.planSvc.planRetirementEligibilitySetting.denominatorEndDateType = this.planSvc.prorationSettings.denominator.endDateType;
+            this.planSvc.planRetirementEligibilitySetting.monthsConstant = this.planSvc.prorationSettings.monthsConstant;
+            this.planSvc.planRetirementEligibilitySetting.includeEndDateInProrationPeriod = this.planSvc.prorationSettings.includeEndDateInProrationPeriod;
         }
 
     }
