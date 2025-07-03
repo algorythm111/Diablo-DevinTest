@@ -138,7 +138,7 @@
                             terminationReason: rule.terminationReason,
                             terminationAction: this.options.terminationActions.find(t => t.id === qlf.action.terminationAction)?.value,
                             qualificationNumber: idx + 1,
-                            flipTerminationReason: qlf.action.flipTerminationReason,
+                            flipTerminationReason: qlf.action.flipTerminationReason || rule.terminationReason,
                             conditions: {},
                         } as ITerminationListItem;
 

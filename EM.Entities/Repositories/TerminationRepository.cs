@@ -28,7 +28,7 @@ namespace EM.Entities.Repositories
     {
         private readonly AwardEnumTranslator _awardEnumTranslator = new AwardEnumTranslator();
         private readonly PlanEnumTranslator _planEnumTranslator = new PlanEnumTranslator();
-        
+
         private readonly IDistributedLockProvider _synchronizationProvider;
 
         public TerminationRepository(IOracleContext dbContext, IDistributedLockProvider synchronizationProvider)
@@ -286,6 +286,14 @@ namespace EM.Entities.Repositories
             for (int i = 0; i < model.Qualifications.Count; i++)
             {
                 var modelQualification = model.Qualifications[i];
+
+                if (modelQualification.Action.FlipTerminationReason.Id == model.TerminationReason.Id)
+                {
+                    // Clear the flip termination reason if it's identical to the main termination reason.
+                    // The flip termination reason is only relevant and stored when it represents a *different* term reason.
+                    modelQualification.Action.FlipTerminationReason = null;
+                }
+
                 if (!entityQualificationsBySortOrder.TryGetValue(i, out var qualificationEntity))
                 {
                     qualificationEntity = new EMS_TERM_RULE_QLF() { SORTORDER = i };
@@ -457,19 +465,9 @@ namespace EM.Entities.Repositories
         {
             var awardTypeSelector = AwardEnumTranslator.GetAwardTypeTranslator();
 
-            Expression<Func<EMS_TERM_RULE_ACTION, TerminationRuleAction>> actionSelector =
-                x => new TerminationRuleAction()
-                {
-                    TerminationAction = TerminationEnumTranslator.TerminationActionSelector.Invoke(x.TERMINATIONACTION).Value,
-                    GracePeriod = x.GRACEPERIOD,
-                    GracePeriodUnit = CommonEnumTranslator.CommonDateTypeTranslator.Invoke(x.GRACEPERIODUNIT),
-                    OptionExpiration = x.OPTIONEXPIRATION,
-                    OptionExpirationUnit = CommonEnumTranslator.CommonDateTypeTranslator.Invoke(x.OPTIONEXPIRATIONUNIT),
-                    ProrationSettings = terminationRuleId.HasValue && x.EMS_TERM_RULE_PRORATION != null
-                        ? ProrationSettingsQuery.Invoke(x.EMS_TERM_RULE_PRORATION)
-                        : default,
-                    FlipTerminationReason = LookupDal.LookupValueSelector.Invoke(x.BS__LOOKUP_VALUE),
-                };
+            // Use the selector that includes proration settings only when viewing a specific termination rule (details page).
+            // Otherwise, use the standard selector for the list page.
+            var actionSelector = terminationRuleId.HasValue ? ActionWithProrationSelector : ActionSelector;
 
             var predicate = PredicateBuilder.True<EMS_TERM_RULE>().And(x => x.COMPANYID == companyId);
             if (terminationRuleId.HasValue)
@@ -628,6 +626,31 @@ namespace EM.Entities.Repositories
             {
                 CriteriaKey = x.CRITERIAKEY,
                 DataType = x.DATATYPE,
+            };
+
+        private static readonly Expression<Func<EMS_TERM_RULE_ACTION, TerminationRuleAction>> ActionSelector =
+            x => new TerminationRuleAction()
+            {
+                TerminationAction = TerminationEnumTranslator.TerminationActionSelector.Invoke(x.TERMINATIONACTION).Value,
+                GracePeriod = x.GRACEPERIOD,
+                GracePeriodUnit = CommonEnumTranslator.CommonDateTypeTranslator.Invoke(x.GRACEPERIODUNIT),
+                OptionExpiration = x.OPTIONEXPIRATION,
+                OptionExpirationUnit = CommonEnumTranslator.CommonDateTypeTranslator.Invoke(x.OPTIONEXPIRATIONUNIT),
+                FlipTerminationReason = LookupDal.LookupValueSelector.Invoke(x.BS__LOOKUP_VALUE),
+            };
+
+        private static readonly Expression<Func<EMS_TERM_RULE_ACTION, TerminationRuleAction>> ActionWithProrationSelector =
+            x => new TerminationRuleAction()
+            {
+                TerminationAction = TerminationEnumTranslator.TerminationActionSelector.Invoke(x.TERMINATIONACTION).Value,
+                GracePeriod = x.GRACEPERIOD,
+                GracePeriodUnit = CommonEnumTranslator.CommonDateTypeTranslator.Invoke(x.GRACEPERIODUNIT),
+                OptionExpiration = x.OPTIONEXPIRATION,
+                OptionExpirationUnit = CommonEnumTranslator.CommonDateTypeTranslator.Invoke(x.OPTIONEXPIRATIONUNIT),
+                FlipTerminationReason = LookupDal.LookupValueSelector.Invoke(x.BS__LOOKUP_VALUE),
+                ProrationSettings = x.EMS_TERM_RULE_PRORATION != null
+                    ? ProrationSettingsQuery.Invoke(x.EMS_TERM_RULE_PRORATION)
+                    : default,
             };
     }
 }

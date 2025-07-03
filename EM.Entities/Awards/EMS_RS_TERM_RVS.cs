@@ -41,7 +41,6 @@ namespace EM.Entities.Awards
         
         public decimal? LASTMODUSERID { get; set; }
 
-        [Required]
         public decimal FLIPTERMTYPELOOKUPID { get; set; }
 
         [ForeignKey(nameof(RSAWARDID))]

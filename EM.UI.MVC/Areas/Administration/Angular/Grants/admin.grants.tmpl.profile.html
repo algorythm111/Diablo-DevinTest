@@ -767,11 +767,10 @@
                             <!-- TERMINATION APPLIED -->
                             <div class="col-sm-3">
                                 <div class="form form-group">
-                                    <label class="control-label" for="flipTerminationReason">TERMINATION APPLIED</label>
+                                    <label class="control-label" for="terminationReasonApplied">TERMINATION APPLIED</label>
                                     <input type="text" class="form-control input-sm" readonly
-                                           id="flipTerminationReason" name="flipTerminationReason"
-                                           ng-attr-title="{{ctrl.grantService.grant.terminationDetail.flipTerminationReason | lookup}}"
-                                           ng-value="ctrl.grantService.grant.terminationDetail.flipTerminationReason | lookup" />
+                                           id="terminationReasonApplied" name="terminationReasonApplied"
+                                           ng-value="(ctrl.grantService.grant.terminationDetail.flipTerminationReason || ctrl.grantService.grant.terminationDetail.terminationReason) | lookup" />
                                 </div>
                             </div>
                         </div>

@@ -119,6 +119,7 @@
                             }
                         });
                         q.action.$$useExpiryDate = !!q.action.optionExpiration;
+                        q.action.flipTerminationReason ??= this.termRule.terminationReason; 
                     });
                 } else {
                     // new term rule

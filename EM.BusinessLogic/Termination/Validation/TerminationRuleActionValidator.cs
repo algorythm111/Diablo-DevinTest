@@ -6,7 +6,7 @@ namespace EM.BusinessLogic.Termination.Validation
 {
     public class TerminationRuleActionValidator : AbstractValidator<TerminationRuleAction>
     {
-        public TerminationRuleActionValidator(bool isQualificationAction = false)
+        public TerminationRuleActionValidator()
         {
             RuleFor(x => x.TerminationAction).IsInEnum();
 
@@ -30,15 +30,6 @@ namespace EM.BusinessLogic.Termination.Validation
 
             RuleFor(x => x.ProrationSettings).Null().When(x => x.TerminationAction != ComplexTerminationAction.Prorate);
             RuleFor(x => x.ProrationSettings).NotNull().SetValidator(new ProrationSettingsValidator()).When(x => x.TerminationAction == ComplexTerminationAction.Prorate);
-
-            if (isQualificationAction)
-            {
-                RuleFor(x => x.FlipTerminationReason).NotNull();
-            }
-            else
-            {
-                RuleFor(x => x.FlipTerminationReason).Null();
-            }
         }
     }
 }
