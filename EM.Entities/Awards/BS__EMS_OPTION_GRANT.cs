@@ -309,8 +309,8 @@ namespace EM.Entities.Awards
 
         public virtual ICollection<EMS_OPTION_DTA_BALANCE> EMS_OPTION_DTA_BALANCE { get; set; }
         public virtual ICollection<EMS_GRANT_ATTRIBUTE_OPTION_GRANT> EMS_GRANT_ATTRIBUTE_OPTION_GRANTS { get; set; }
-        public virtual ICollection<EMS_OPT_TERM_OVR> EMS_OPT_TERM_OVRS { get; set; }
-        public virtual ICollection<EMS_OPT_TERM_RVS> EMS_OPT_TERM_RVS { get; set; }
+        public virtual ICollection<EMS_OPT_TERM_OVR> EMS_OPT_TERM_OVRS { get; set; } = new HashSet<EMS_OPT_TERM_OVR>();
+        public virtual ICollection<EMS_OPT_TERM_RVS> EMS_OPT_TERM_RVS { get; set; } = new HashSet<EMS_OPT_TERM_RVS>();
         public virtual BS__EMS_COMPANY_RULE BS__EMS_COMPANY_RULE { get; set; }
 
         [ForeignKey(nameof(GRANTPACKAGECODEID))]

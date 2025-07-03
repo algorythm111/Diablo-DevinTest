@@ -185,32 +185,30 @@ namespace EM.Entities.DataAccess
                 default;
         }
 
-        public static Expression<Func<EMS_RS_AWARD, IEnumerable<TerminationDetail>>> RsAwardTerminationDetailQuery =
-            award => award.EMS_RS_TERM_RVS
-                .Select(term => new TerminationDetail
-                {
-                    TerminationDate = term.TERMINATIONDATE,
-                    TerminationAction = TerminationEnumTranslator.TerminationActionSelector.Invoke(term.TERMINATIONACTION).Value,
-                    TerminationReason = LookupDal.LookupValueSelector.Invoke(term.TERMINATION_TYPE),
-                    FlipTerminationReason = LookupDal.LookupValueSelector.Invoke(term.FlipTerminationReason),
-                    GracePeriod = term.GRACEPERIOD,
-                    GracePeriodUnit = term.GRACEPERIODUNIT,
-                    Expiration = term.EXPIRATION,
-                    ExpirationUnit = term.EXPIRATIONUNIT
-                });
+        public static Expression<Func<EMS_RS_TERM_RVS, TerminationDetail>> RsAwardTerminationDetailQuery =
+            term => new TerminationDetail
+            {
+                TerminationDate = term.TERMINATIONDATE,
+                TerminationAction = TerminationEnumTranslator.TerminationActionSelector.Invoke(term.TERMINATIONACTION).Value,
+                TerminationReason = LookupDal.LookupValueSelector.Invoke(term.TERMINATION_TYPE),
+                FlipTerminationReason = LookupDal.LookupValueSelector.Invoke(term.FlipTerminationReason),
+                GracePeriod = term.GRACEPERIOD,
+                GracePeriodUnit = term.GRACEPERIODUNIT,
+                Expiration = term.EXPIRATION,
+                ExpirationUnit = term.EXPIRATIONUNIT
+            };
 
-        public static Expression<Func<BS__EMS_OPTION_GRANT, IEnumerable<TerminationDetail>>> OptionGrantTerminationDetailQuery =
-            grant => grant.EMS_OPT_TERM_RVS
-                .Select(term => new TerminationDetail
-                {
-                    TerminationDate = term.TERMINATIONDATE,
-                    TerminationAction = TerminationEnumTranslator.TerminationActionSelector.Invoke(term.TERMINATIONACTION).Value,
-                    TerminationReason = LookupDal.LookupValueSelector.Invoke(term.TERMINATION_TYPE),
-                    FlipTerminationReason = LookupDal.LookupValueSelector.Invoke(term.FlipTerminationReason),
-                    GracePeriod = term.GRACEPERIOD,
-                    GracePeriodUnit = term.GRACEPERIODUNIT,
-                    Expiration = term.EXPIRATION,
-                    ExpirationUnit = term.EXPIRATIONUNIT
-                });
+        public static Expression<Func<EMS_OPT_TERM_RVS, TerminationDetail>> OptionGrantTerminationDetailQuery =
+            term => new TerminationDetail
+            {
+                TerminationDate = term.TERMINATIONDATE,
+                TerminationAction = TerminationEnumTranslator.TerminationActionSelector.Invoke(term.TERMINATIONACTION).Value,
+                TerminationReason = LookupDal.LookupValueSelector.Invoke(term.TERMINATION_TYPE),
+                FlipTerminationReason = LookupDal.LookupValueSelector.Invoke(term.FlipTerminationReason),
+                GracePeriod = term.GRACEPERIOD,
+                GracePeriodUnit = term.GRACEPERIODUNIT,
+                Expiration = term.EXPIRATION,
+                ExpirationUnit = term.EXPIRATIONUNIT
+            };
     }
 }

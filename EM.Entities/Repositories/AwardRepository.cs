@@ -6459,7 +6459,6 @@ namespace EM.Entities.Repositories
             var entities = context.BS__EMS_OPTION_GRANTS
                 .AsExpandable().Where(predicate)
                 .Include(o => o.EMS_GRANT_MOBILITY_TAXATION.Select(t => t.TaxGroupLookup))
-                .Include(o => o.EMS_OPT_TERM_RVS.Select(t => t.TERMINATION_TYPE))
                 .Select(x => new
                 {
                     Id = x.GRANTID,
@@ -6609,7 +6608,9 @@ namespace EM.Entities.Repositories
                     MobilityEnabled = x.MOBILITYENABLED,
                     MobilitySetting = x.MOBILITYSETTING,
                     MobilityTaxItemEntities = x.EMS_GRANT_MOBILITY_TAXATION,
-                    TerminationDetails = GrantDal.OptionGrantTerminationDetailQuery.Invoke(x).FirstOrDefault(),
+                    TerminationDetail = x.EMS_OPT_TERM_RVS.Any() 
+                        ? GrantDal.OptionGrantTerminationDetailQuery.Invoke(x.EMS_OPT_TERM_RVS.FirstOrDefault())
+                        : null,
                 }).Sort(sortColumn, sortDescending);
 
             Log.Debug("Executing StockOptions query...");
@@ -6781,7 +6782,7 @@ namespace EM.Entities.Repositories
                 award.MobilityTaxItems = MapMobilityTaxItems(entity.MobilityTaxItemEntities);
 
                 // Termination Details
-                award.TerminationDetail = entity.TerminationDetails;
+                award.TerminationDetail = entity.TerminationDetail;
 
                 // performance specific items
                 var option = award as IPerformanceStockOption;
@@ -7874,7 +7875,9 @@ namespace EM.Entities.Repositories
                     MobilityEnabled = x.MOBILITYENABLED,
                     MobilitySetting = x.MOBILITYSETTING,
                     MobilityTaxItems = x.EMS_GRANT_MOBILITY_TAXATION,
-                    TerminationDetails = GrantDal.RsAwardTerminationDetailQuery.Invoke(x).FirstOrDefault()
+                    TerminationDetail = x.EMS_RS_TERM_RVS.Any() 
+                        ? GrantDal.RsAwardTerminationDetailQuery.Invoke(x.EMS_RS_TERM_RVS.FirstOrDefault()) 
+                        : null,
                 }).Sort(sortColumn, sortDescending);
 
             var awards = new List<T>();
@@ -8029,7 +8032,7 @@ namespace EM.Entities.Repositories
                 award.MobilityTaxItems = MapMobilityTaxItems(entity.MobilityTaxItems);
 
                 // Termination Details
-                award.TerminationDetail = entity.TerminationDetails;
+                award.TerminationDetail = entity.TerminationDetail;
 
                 if (award is ISupportsDEU)
                 {
