@@ -539,6 +539,8 @@
             if (rowEntity.awardType != AWARDTYPE_PSSH && rowEntity.awardType != AWARDTYPE_PSUH && rowEntity.awardType != AWARDTYPE_CPSUH) {
                 rowEntity.perfCycle = null;
                 rowEntity.metricId = null;
+                rowEntity.minimumPerformanceFactor = null;
+                rowEntity.maximumPerformanceFactor = null;
             }
 
             if (colDef.field == PERF_CYCLE_FIELDNAME) {
