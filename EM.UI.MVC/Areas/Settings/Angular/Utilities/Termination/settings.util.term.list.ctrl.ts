@@ -26,6 +26,7 @@
                 visible: true,
                 cellFilter: "lookup",
                 cellTooltip: true,
+                filterCellFiltered: true,
             },
             {
                 field: 'plans',
@@ -47,8 +48,9 @@
                 field: 'qualificationNumber',
                 displayName: 'Qualification #',
                 visible: true,
-                cellTooltip: true,
                 width: 140,
+                cellClass: 'grid-align-number-right',
+                headerCellClass: 'grid-align-number-right-header',
             },
             {
                 field: 'flipTerminationReason',
@@ -56,6 +58,7 @@
                 visible: true,
                 cellFilter: "lookup",
                 cellTooltip: true,
+                filterCellFiltered: true,
             },
             {
                 field: 'terminationAction',
@@ -73,6 +76,7 @@
             '$q',
             '$state',
             'companyDateFilter',
+            'companyShareFilter',
             'comparisonOperatorFilter',
             'settingsUtilTermService',
             'uiAlertsService',
@@ -84,6 +88,7 @@
             private readonly $q: ng.IQService,
             private readonly $state: ng.ui.IStateService,
             private readonly companyDateFilter: IFilterCompanyDate,
+            private readonly companyShareFilter: IFilterCompanyShare,
             private readonly comparisonOperatorFilter: IFilterComparisonOperator,
             private readonly settingsUtilTermService: SettingsUtilTermService,
             private readonly uiAlertsService: uic.UiAlertsService,
@@ -195,7 +200,7 @@
         private getConditionColumnContent = (condition: QualificationCondition) => {
             switch (condition.criteria.dataType) {
                 case 'number':
-                    return `${condition.numberValue}`;
+                    return this.companyShareFilter(condition.numberValue);
                 case 'dateRange':
                     return [condition.dateAValue, condition.dateBValue].filter(Boolean).map(this.companyDateFilter).join(' - ');
                 case 'participant':
