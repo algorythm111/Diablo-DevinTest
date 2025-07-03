@@ -13,8 +13,8 @@ namespace EM.BusinessLogic.Accounting.Validations
             RuleFor(x => x.AsOfDate).NotEmpty();
             RuleFor(x => x.PerformanceFactor)
             .GreaterThanOrEqualTo(0)
+            .When(x => IsPerformanceHybridModelEnabled(repo, x))
             .Must((performanceFactor, expectedVestFactor) =>
-                IsPerformanceHybridModelEnabled(repo, performanceFactor) &&
                 (performanceFactor.MinimumPerformanceFactor.HasValue && performanceFactor.MaximumPerformanceFactor.HasValue ?
                 (expectedVestFactor >= performanceFactor.MinimumPerformanceFactor &&
                 expectedVestFactor <= performanceFactor.MaximumPerformanceFactor) : true))
