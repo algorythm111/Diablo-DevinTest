@@ -141,7 +141,7 @@
                                 <div class="col-sm-3">
                                     <div class="form form-group">
                                         <label class="control-label" for="expenseAsOfDate">AS OF DATE</label>
-                                        <date-picker-input input-name="expenseAsOfDate" input-id="expenseAsOfDate" date-model="ctrl.newExpenseOverride.asOfDate" is-required="true" is-disabled="!ctrl.grantService.grant.doNotExpense""></date-picker-input>
+                                        <date-picker-input input-name="expenseAsOfDate" input-id="expenseAsOfDate" date-model="ctrl.newExpenseOverride.asOfDate" is-required="true" is-disabled="ctrl.grantService.grant.doNotExpense"></date-picker-input>
                                     </div>
                                 </div>
 
@@ -160,7 +160,7 @@
                                                min="0"
                                                min-err-type="notNegative"
                                                ng-model="ctrl.newExpenseOverride.expenseToDate"
-                                               ng-disabled="!ctrl.grantService.grant.doNotExpense"/>
+                                               ng-disabled="ctrl.grantService.grant.doNotExpense"/>
                                     </div>
                                 </div>
 
@@ -179,7 +179,7 @@
                                                min="0"
                                                min-err-type="notNegative"
                                                ng-model="ctrl.newExpenseOverride.commonEquivalentExpenseToDate" 
-                                               ng-disabled="!ctrl.grantService.grant.doNotExpense"/>
+                                               ng-disabled="ctrl.grantService.grant.doNotExpense"/>
                                     </div>
                                 </div>
 
@@ -198,7 +198,7 @@
                                                min="0"
                                                min-err-type="notNegative"
                                                ng-model="ctrl.newExpenseOverride.vestedExpense" 
-                                               ng-disabled="!ctrl.grantService.grant.doNotExpense"/>
+                                               ng-disabled="ctrl.grantService.grant.doNotExpense"/>
                                     </div>
                                 </div>
 
@@ -207,7 +207,7 @@
                                     <div class="form form-group">
                                         <label></label>
                                         <button type="button" class="form-control input-sm btn btn-primary" id="addExpenseButton"
-                                                ng-click="ctrl.addExpenseOverride()" ng-disabled="!ctrl.grantService.grant.doNotExpense">
+                                                ng-click="ctrl.addExpenseOverride()" ng-disabled="ctrl.grantService.grant.doNotExpense">
                                             ADD
                                         </button>
                                     </div>
@@ -221,7 +221,7 @@
                             <div class="col-sm-2">
                                 <div class="form form-group">
                                     <label></label>
-                                    <button type="button" class="form-control input-sm btn btn-destructive" ng-click="ctrl.deleteExpenseOverride()" ng-disabled="ctrl.selectedExpenses.length === 0 || !ctrl.grantService.grant.doNotExpense">DELETE SELECTED</button>
+                                    <button type="button" class="form-control input-sm btn btn-destructive" ng-click="ctrl.deleteExpenseOverride()" ng-disabled="ctrl.selectedExpenses.length === 0 || ctrl.grantService.grant.doNotExpense">DELETE SELECTED</button>
                                 </div>
                             </div>
                         </div>
@@ -250,7 +250,7 @@
                                     <div class="form form-group">
                                         <label></label>
                                         <button type="button" class="form-control input-sm btn btn-primary" id="addOptionFairValueOverride"
-                                                name="addOptionFairValueOverride" ng-click="ctrl.addNewOptionFVO()" ng-disabled="!ctrl.grantService.grant.doNotExpense">
+                                                name="addOptionFairValueOverride" ng-click="ctrl.addNewOptionFVO()" ng-disabled="ctrl.grantService.grant.doNotExpense">
                                             ADD
                                         </button>
                                     </div>
@@ -262,7 +262,7 @@
                                 <div class="col-sm-3">
                                     <div class="form form-group">
                                         <label class="control-label" for="fvoOptionAsOfDate">AS OF DATE</label>
-                                        <date-picker-input input-id="fvoOptionAsOfDate" input-name="fvoOptionAsOfDate" date-model="ctrl.newOptionFVO.asOfDate" is-required="true" is-disabled="!ctrl.grantService.grant.doNotExpense"></date-picker-input>
+                                        <date-picker-input input-id="fvoOptionAsOfDate" input-name="fvoOptionAsOfDate" date-model="ctrl.newOptionFVO.asOfDate" is-required="true" is-disabled="ctrl.grantService.grant.doNotExpense"></date-picker-input>
                                     </div>
                                 </div>
 
@@ -280,7 +280,7 @@
                                                min="0"
                                                min-err-type="notNegative"
                                                ng-model="ctrl.newOptionFVO.fairValue" 
-                                               ng-disabled="!ctrl.grantService.grant.doNotExpense"/>
+                                               ng-disabled="ctrl.grantService.grant.doNotExpense"/>
                                     </div>
                                 </div>
 
@@ -296,7 +296,7 @@
                                                min="0"
                                                min-err-type="notNegative"
                                                ng-model="ctrl.newOptionFVO.volatilityRate" 
-                                               ng-disabled="!ctrl.grantService.grant.doNotExpense"/>
+                                               ng-disabled="ctrl.grantService.grant.doNotExpense"/>
                                     </div>
                                 </div>
 
@@ -312,7 +312,7 @@
                                                min="0"
                                                min-err-type="notNegative"
                                                ng-model="ctrl.newOptionFVO.pricingTerm" 
-                                               ng-disabled="!ctrl.grantService.grant.doNotExpense"/>
+                                               ng-disabled="ctrl.grantService.grant.doNotExpense"/>
                                     </div>
                                 </div>
                             </div>
@@ -333,7 +333,7 @@
                                                min="0"
                                                min-err-type="notNegative"
                                                ng-model="ctrl.newOptionFVO.marketPriceAtGrant" 
-                                               ng-disabled="!ctrl.grantService.grant.doNotExpense"/>
+                                               ng-disabled="ctrl.grantService.grant.doNotExpense"/>
                                     </div>
                                 </div>
 
@@ -349,7 +349,7 @@
                                                min="0"
                                                min-err-type="notNegative"
                                                ng-model="ctrl.newOptionFVO.riskFreeInterestRate" 
-                                               ng-disabled="!ctrl.grantService.grant.doNotExpense"/>
+                                               ng-disabled="ctrl.grantService.grant.doNotExpense"/>
                                     </div>
                                 </div>
 
@@ -365,7 +365,7 @@
                                                min="0"
                                                min-err-type="notNegative"
                                                ng-model="ctrl.newOptionFVO.dividendRate" 
-                                               ng-disabled="!ctrl.grantService.grant.doNotExpense"/>
+                                               ng-disabled="ctrl.grantService.grant.doNotExpense"/>
                                     </div>
                                 </div>
 
@@ -377,7 +377,7 @@
                                         <select ng-model="ctrl.newOptionFVO.trancheEndDate" class="form-control input-sm" id="fvoOptionTrancheEndDate" name="fvoOptionTrancheEndDate"
                                                 ng-change="addOptionFVOForm.fvoVestDate.$setDirty()"
                                                 ng-options="vestDate as (vestDate | companyDate) for vestDate in ctrl.grantService.vestDatesOverrides track by vestDate.getTime()"
-                                                ng-disabled="!ctrl.grantService.grant.doNotExpense">
+                                                ng-disabled="ctrl.grantService.grant.doNotExpense">
                                             <option value=""></option>
                                         </select>
                                     </div>
@@ -393,7 +393,7 @@
                                                 id="newOptionFVOAccountingStandard"
                                                 name="newOptionFVOAccountingStandard"
                                                 ng-model="ctrl.newOptionFVO.accountingStandard"
-                                                ng-disabled="!ctrl.grantService.grant.doNotExpense">
+                                                ng-disabled="ctrl.grantService.grant.doNotExpense">
                                             <option value="FAS">FAS</option>
                                             <option value="IFRS">IFRS</option>
                                         </select>
@@ -411,7 +411,7 @@
                         <div class="col-sm-2 col-sm-offset-10">
                             <div class="form form-group">
                                 <label></label>
-                                <button type="button" class="form-control input-sm btn btn-destructive" ng-click="ctrl.deleteOptionFVO()" ng-disabled="ctrl.selectedOptionFVOs.length === 0 || !ctrl.grantService.grant.doNotExpense">DELETE SELECTED</button>
+                                <button type="button" class="form-control input-sm btn btn-destructive" ng-click="ctrl.deleteOptionFVO()" ng-disabled="ctrl.selectedOptionFVOs.length === 0 || ctrl.grantService.grant.doNotExpense">DELETE SELECTED</button>
                             </div>
                         </div>
                     </div>
@@ -441,7 +441,7 @@
                                         <label></label>
                                         <button type="button" class="form-control input-sm btn btn-primary" id="addAwardFairValueOverride"
                                                 ng-click="ctrl.addAwardFairValueOverride()"
-                                                ng-disabled="!ctrl.grantService.grant.doNotExpense">
+                                                ng-disabled="ctrl.grantService.grant.doNotExpense">
                                             ADD
                                         </button>
                                     </div>
@@ -453,7 +453,7 @@
                                 <div class="col-sm-3">
                                     <div class="form form-group">
                                         <label class="control-label" for="fvoAwardAsOfDate">AS OF DATE</label>
-                                        <date-picker-input input-id="fvoAwardAsOfDate" input-name="fvoAwardAsOfDate" date-model="ctrl.newFairValueForRS.asOfDate" is-required="true" is-disabled="!ctrl.grantService.grant.doNotExpense"></date-picker-input>
+                                        <date-picker-input input-id="fvoAwardAsOfDate" input-name="fvoAwardAsOfDate" date-model="ctrl.newFairValueForRS.asOfDate" is-required="true" is-disabled="ctrl.grantService.grant.doNotExpense"></date-picker-input>
                                     </div>
                                 </div>
 
@@ -470,7 +470,7 @@
                                                ng-model="ctrl.newFairValueForRS.fairValue"
                                                min-err-type="notNegative"
                                                min="0" 
-                                               ng-disabled="!ctrl.grantService.grant.doNotExpense"/>
+                                               ng-disabled="ctrl.grantService.grant.doNotExpense"/>
                                     </div>
                                 </div>
 
@@ -486,7 +486,7 @@
                                                min-err-type="notNegative"
                                                ng-model="ctrl.newFairValueForRS.fairMarketValue"
                                                min="0" 
-                                               ng-disabled="!ctrl.grantService.grant.doNotExpense"/>
+                                               ng-disabled="ctrl.grantService.grant.doNotExpense"/>
                                     </div>
                                 </div>
 
@@ -502,7 +502,7 @@
                                                ng-model="ctrl.newFairValueForRS.purchasePrice"
                                                min-err-type="notNegative"
                                                min="0" 
-                                               ng-disabled="!ctrl.grantService.grant.doNotExpense"/>
+                                               ng-disabled="ctrl.grantService.grant.doNotExpense"/>
                                     </div>
                                 </div>
                             </div>
@@ -516,7 +516,7 @@
                                         <select ng-model="ctrl.newFairValueForRS.trancheDate" class="form-control input-sm" id="fvoAwardTrancheDate" name="fvoAwardTrancheDate"
                                                 ng-change="ctrl.updateFVOPerformanceCycles()"
                                                 ng-options="vestDate as (vestDate | companyDate) for vestDate in ctrl.grantService.vestDatesOverrides track by vestDate.getTime()"
-                                                ng-disabled="!ctrl.grantService.grant.doNotExpense">
+                                                ng-disabled="ctrl.grantService.grant.doNotExpense">
                                             <option value=""></option>
                                         </select>
                                     </div>
@@ -529,7 +529,7 @@
                                         <select ng-model="ctrl.newFairValueForRS.performanceCycle" class="form-control input-sm" id="fvoPerfCycleId" name="fvoPerfCycleId"
                                                 ng-change="ctrl.updateRS_FVOMetrics()"
                                                 ng-options="cycle as cycle.cycleScheduleName for cycle in ctrl.fvoFilteredPerformanceCycles track by cycle.id"
-                                                ng-disabled="ctrl.fvoFilteredPerformanceCycles.length == 0 || !ctrl.grantService.grant.doNotExpense">
+                                                ng-disabled="ctrl.fvoFilteredPerformanceCycles.length == 0 || ctrl.grantService.grant.doNotExpense">
                                             <option value=""></option>
                                         </select>
                                     </div>
@@ -541,7 +541,7 @@
                                         <select ng-model="ctrl.newFairValueForRS.performanceMetric" class="form-control input-sm" id="fvoMetricId" name="fvoMetricId"
                                                 ng-change="addRSFairValueForm.fvoMetricId.$setDirty()"
                                                 ng-options="m as m.metric for m in ctrl.fvoFilteredMetrics track by m.id"
-                                                ng-disabled="ctrl.fvoFilteredMetrics.length == 0 || !ctrl.grantService.grant.doNotExpense">
+                                                ng-disabled="ctrl.fvoFilteredMetrics.length == 0 || ctrl.grantService.grant.doNotExpense">
                                             <option value=""></option>
                                         </select>
                                     </div>
@@ -556,7 +556,7 @@
                                                 id="newFairValueForRSAccountingStandard"
                                                 name="newFairValueForRSAccountingStandard"
                                                 ng-model="ctrl.newFairValueForRS.accountingStandard"
-                                                ng-disabled="!ctrl.grantService.grant.doNotExpense">
+                                                ng-disabled="ctrl.grantService.grant.doNotExpense">
                                             <option value="FAS">FAS</option>
                                             <option value="IFRS">IFRS</option>
                                         </select>
@@ -573,7 +573,7 @@
                         <div class="col-sm-2 col-sm-offset-10">
                             <div class="form form-group">
                                 <label></label>
-                                <button type="button" class="form-control input-sm btn btn-destructive" ng-click="ctrl.deleteRSFairValue()" ng-disabled="ctrl.selectedRSFairValues.length === 0 || !ctrl.grantService.grant.doNotExpense">DELETE SELECTED</button>
+                                <button type="button" class="form-control input-sm btn btn-destructive" ng-click="ctrl.deleteRSFairValue()" ng-disabled="ctrl.selectedRSFairValues.length === 0 || ctrl.grantService.grant.doNotExpense">DELETE SELECTED</button>
                             </div>
                         </div>
                     </div>
@@ -595,7 +595,7 @@
                                 <div class="col-sm-2 col-sm-offset-10">
                                     <div class="form form-group">
                                         <label></label>
-                                        <button type="button" class="form-control input-sm btn btn-primary" id="addForfRate" ng-click="ctrl.addForfRateOverride()" ng-disabled="!ctrl.grantService.grant.doNotExpense">
+                                        <button type="button" class="form-control input-sm btn btn-primary" id="addForfRate" ng-click="ctrl.addForfRateOverride()" ng-disabled="ctrl.grantService.grant.doNotExpense">
                                             ADD
                                         </button>
                                     </div>
@@ -606,7 +606,7 @@
                                 <div class="col-sm-3">
                                     <div class="form form-group">
                                         <label class="control-label" for="frAsOfDate">AS OF DATE</label>
-                                        <date-picker-input input-id="frAsOfDate" input-name="frAsOfDate" is-required="true" date-model="ctrl.newForfeitureRate.asOfDate" is-disabled="!ctrl.grantService.grant.doNotExpense"></date-picker-input>
+                                        <date-picker-input input-id="frAsOfDate" input-name="frAsOfDate" is-required="true" date-model="ctrl.newForfeitureRate.asOfDate" is-disabled="ctrl.grantService.grant.doNotExpense"></date-picker-input>
                                     </div>
                                 </div>
                                 <!-- forfeiture percentage -->
@@ -622,7 +622,7 @@
                                                min="0"
                                                min-err-type="notNegative"
                                                ng-model="ctrl.newForfeitureRate.forfeiturePercentage" 
-                                               ng-disabled="!ctrl.grantService.grant.doNotExpense"/>
+                                               ng-disabled="ctrl.grantService.grant.doNotExpense"/>
                                     </div>
                                 </div>
                                 <!-- Vesting Date -->
@@ -631,7 +631,7 @@
                                         <label class="control-label" for="frVestDate">VESTING DATE</label>
                                         <select ng-model="ctrl.newForfeitureRate.vestingDate" class="form-control input-sm" id="frVestDate" name="frVestDate" ng-change="ctrl.updateFrPerformanceCycles()"
                                                 ng-options="vestDate as (vestDate | companyDate) for vestDate in ctrl.grantService.vestDatesOverrides track by vestDate.getTime()"
-                                                ng-disabled="!ctrl.grantService.grant.doNotExpense">
+                                                ng-disabled="ctrl.grantService.grant.doNotExpense">
                                             <option value=""></option>
                                         </select>
                                     </div>
@@ -642,7 +642,7 @@
                                         <label class="control-label" for="frPerfCycle">PERFORMANCE CYCLE</label>
                                         <select ng-model="ctrl.newForfeitureRate.performanceCycle" class="form-control input-sm" id="frPerfCycleId" name="frPerfCycleId" ng-change="ctrl.updateFRMetrics()"
                                                 ng-options="cycle as cycle.cycleScheduleName for cycle in ctrl.frFilteredPerformanceCycles track by cycle.id"
-                                                ng-disabled="ctrl.frFilteredPerformanceCycles.length == 0 || !ctrl.grantService.grant.doNotExpense">
+                                                ng-disabled="ctrl.frFilteredPerformanceCycles.length == 0 || ctrl.grantService.grant.doNotExpense">
                                             <option value=""></option>
                                         </select>
                                     </div>
@@ -655,7 +655,7 @@
                                         <label class="control-label" for="frMetricId">METRIC</label>
                                         <select ng-model="ctrl.newForfeitureRate.performanceMetric" class="form-control input-sm" id="frMetricId" name="frMetricId"
                                                 ng-options="m as m.metric for m in ctrl.frFilteredMetrics track by m.id"
-                                                ng-disabled="ctrl.frFilteredMetrics.length == 0 || !ctrl.grantService.grant.doNotExpense">
+                                                ng-disabled="ctrl.frFilteredMetrics.length == 0 || ctrl.grantService.grant.doNotExpense">
                                             <option value=""></option>
                                         </select>
                                     </div>
@@ -668,7 +668,7 @@
                             <div class="col-sm-2 col-sm-offset-10">
                                 <div class="form form-group">
                                     <label></label>
-                                    <button type="button" class="form-control input-sm btn btn-destructive" ng-click="ctrl.deleteForfRate()" ng-disabled="ctrl.selectedForfeitureRates.length === 0 || !ctrl.grantService.grant.doNotExpense">DELETE SELECTED</button>
+                                    <button type="button" class="form-control input-sm btn btn-destructive" ng-click="ctrl.deleteForfRate()" ng-disabled="ctrl.selectedForfeitureRates.length === 0 || ctrl.grantService.grant.doNotExpense">DELETE SELECTED</button>
                                 </div>
                             </div>
                         </div>
@@ -690,7 +690,7 @@
                                 <div class="col-sm-2 col-sm-offset-10">
                                     <div class="form form-group">
                                         <label></label>
-                                        <button type="button" class="form-control input-sm btn btn-primary" id="addSPOButton" ng-click="ctrl.addServicePeriod()" ng-disabled="!ctrl.grantService.grant.doNotExpense">
+                                        <button type="button" class="form-control input-sm btn btn-primary" id="addSPOButton" ng-click="ctrl.addServicePeriod()" ng-disabled="ctrl.grantService.grant.doNotExpense">
                                             ADD
                                         </button>
                                     </div>
@@ -701,7 +701,7 @@
                                 <div class="col-sm-3">
                                     <div class="form form-group">
                                         <label class="control-label" for="spoAsOfDate">AS OF DATE</label>
-                                        <date-picker-input input-id="spoAsOfDate" input-name="spoAsOfDate" date-model="ctrl.newServicePeriod.asOfDate" is-required="true" is-disabled="!ctrl.grantService.grant.doNotExpense"></date-picker-input>
+                                        <date-picker-input input-id="spoAsOfDate" input-name="spoAsOfDate" date-model="ctrl.newServicePeriod.asOfDate" is-required="true" is-disabled="ctrl.grantService.grant.doNotExpense"></date-picker-input>
                                     </div>
                                 </div>
                                 <!-- Service Period Begin Date-->
@@ -709,14 +709,14 @@
                                     <div class="form form-group">
                                         <label class="control-label" for="spoBegin">SERVICE PERIOD BEGIN DATE</label>
                                         <date-picker-input input-id="spoBegin" input-name="spoBegin" date-model="ctrl.newServicePeriod.servicePeriodBeginDate"
-                                                           is-required="!ctrl.newServicePeriod.recognizeUnamortizedExpenseStraightline" is-disabled="ctrl.newServicePeriod.recognizeUnamortizedExpenseStraightline || !ctrl.grantService.grant.doNotExpense"></date-picker-input>
+                                                           is-required="!ctrl.newServicePeriod.recognizeUnamortizedExpenseStraightline" is-disabled="ctrl.newServicePeriod.recognizeUnamortizedExpenseStraightline || ctrl.grantService.grant.doNotExpense"></date-picker-input>
                                     </div>
                                 </div>
                                 <!-- Service Period End Date -->
                                 <div class="col-sm-3">
                                     <div class="form form-group">
                                         <label class="control-label" for="spoEnd">SERVICE PERIOD END DATE</label>
-                                        <date-picker-input input-id="spoEnd" input-name="spoEnd" date-model="ctrl.newServicePeriod.servicePeriodEndDate" is-required="true" is-disabled="!ctrl.grantService.grant.doNotExpense"></date-picker-input>
+                                        <date-picker-input input-id="spoEnd" input-name="spoEnd" date-model="ctrl.newServicePeriod.servicePeriodEndDate" is-required="true" is-disabled="ctrl.grantService.grant.doNotExpense"></date-picker-input>
                                     </div>
                                 </div>
                                 <!-- Recognize Unamortized Expense Straightline from the As of Date -->
@@ -727,7 +727,7 @@
                                             <input type="checkbox" id="recogStraightline" name="recogStraightline" 
                                                    ng-model="ctrl.newServicePeriod.recognizeUnamortizedExpenseStraightline" 
                                                    ng-change="ctrl.newServicePeriod.servicePeriodBeginDate = null"
-                                                   ng-disabled="!ctrl.grantService.grant.doNotExpense">
+                                                   ng-disabled="ctrl.grantService.grant.doNotExpense">
                                             <label class="control-label" for="recogStraightline">RECOGNIZE UNAMORTIZED EXPENSE STRAIGHTLINE FROM AS OF DATE</label>
                                         </div>
                                     </div>
@@ -739,7 +739,7 @@
                                         <select ng-model="ctrl.newServicePeriod.vestingDate" class="form-control input-sm" id="spoVestDate" name="spoVestDate" 
                                                 ng-change="ctrl.updateSPOPerformanceCycles()"
                                                 ng-options="vestDate as (vestDate | companyDate) for vestDate in ctrl.grantService.vestDatesOverrides track by vestDate.getTime()"
-                                                ng-disabled="!ctrl.grantService.grant.doNotExpense">
+                                                ng-disabled="ctrl.grantService.grant.doNotExpense">
                                             <option value=""></option>
                                         </select>
                                     </div>
@@ -752,7 +752,7 @@
                                         <label class="control-label" for="spoPerfCycle">PERFORMANCE CYCLE</label>
                                         <select ng-model="ctrl.newServicePeriod.performanceCycle" class="form-control input-sm" id="spoPerfCycleId" name="spoPerfCycleId" ng-change="ctrl.updateSPOMetrics()"
                                                 ng-options="cycle as cycle.cycleScheduleName for cycle in ctrl.spoFilteredPerformanceCycles track by cycle.id"
-                                                ng-disabled="ctrl.spoFilteredPerformanceCycles.length == 0 || !ctrl.grantService.grant.doNotExpense">
+                                                ng-disabled="ctrl.spoFilteredPerformanceCycles.length == 0 || ctrl.grantService.grant.doNotExpense">
                                             <option value=""></option>
                                         </select>
                                     </div>
@@ -763,7 +763,7 @@
                                         <label class="control-label" for="spoMetricId">METRIC</label>
                                         <select ng-model="ctrl.newServicePeriod.performanceMetric" class="form-control input-sm" id="spoMetricId" name="spoMetricId"
                                                 ng-options="m as m.metric for m in ctrl.spoFilteredMetrics track by m.id"
-                                                ng-disabled="ctrl.spoFilteredMetrics.length == 0 || !ctrl.grantService.grant.doNotExpense">
+                                                ng-disabled="ctrl.spoFilteredMetrics.length == 0 || ctrl.grantService.grant.doNotExpense">
                                             <option value=""></option>
                                         </select>
                                     </div>
@@ -776,7 +776,7 @@
                             <div class="col-sm-2 col-sm-offset-10">
                                 <div class="form form-group">
                                     <label></label>
-                                    <button type="button" class="form-control input-sm btn btn-destructive" ng-click="ctrl.deleteServicePeriod()" ng-disabled="ctrl.selectedServicePeriods.length === 0 || !ctrl.grantService.grant.doNotExpense">DELETE SELECTED</button>
+                                    <button type="button" class="form-control input-sm btn btn-destructive" ng-click="ctrl.deleteServicePeriod()" ng-disabled="ctrl.selectedServicePeriods.length === 0 || ctrl.grantService.grant.doNotExpense">DELETE SELECTED</button>
                                 </div>
                             </div>
                         </div>
@@ -800,7 +800,7 @@
                                             }}">
                                         As of Date
                                     </label>
-                                    <input class="form-control input-sm" id="to-asOfDate-{{::$index}}" ng-value="x.asOfDate | companyDate" readonly ng-disabled="!ctrl.grantService.grant.doNotExpense"/>
+                                    <input class="form-control input-sm" id="to-asOfDate-{{::$index}}" ng-value="x.asOfDate | companyDate" readonly ng-disabled="ctrl.grantService.grant.doNotExpense"/>
                                 </div>
                             </div>
 
@@ -808,7 +808,7 @@
                             <div class="col-sm-3">
                                 <div class="form form-group">
                                     <label class="control-label" for="to-sharesToCancel-{{::$index}}">Shares Canceled</label>
-                                    <input class="form-control input-sm" id="to-sharesToCancel-{{::$index}}" ng-value="x.sharesToCancel | companyShare" readonly ng-disabled="!ctrl.grantService.grant.doNotExpense"/>
+                                    <input class="form-control input-sm" id="to-sharesToCancel-{{::$index}}" ng-value="x.sharesToCancel | companyShare" readonly ng-disabled="ctrl.grantService.grant.doNotExpense"/>
                                 </div>
                             </div>
 
@@ -816,7 +816,7 @@
                             <div class="col-sm-3">
                                 <div class="form form-group">
                                     <label class="control-label" for="to-terminationAction-{{::$index}}">Termination Action</label>
-                                    <input class="form-control input-sm" id="to-terminationAction-{{::$index}}" ng-value="x.terminationAction" readonly ng-disabled="!ctrl.grantService.grant.doNotExpense"/>
+                                    <input class="form-control input-sm" id="to-terminationAction-{{::$index}}" ng-value="x.terminationAction" readonly ng-disabled="ctrl.grantService.grant.doNotExpense"/>
                                 </div>
                             </div>
 
@@ -824,7 +824,7 @@
                             <div class="col-sm-3" ng-if="ctrl.grantService.isOption">
                                 <div class="form form-group">
                                     <label class="control-label" for="to-optionExpirationDate-{{::$index}}">Expiration Date</label>
-                                    <input class="form-control input-sm" id="to-optionExpirationDate-{{::$index}}" ng-value="x.optionExpirationDate | companyDate" readonly ng-disabled="!ctrl.grantService.grant.doNotExpense"/>
+                                    <input class="form-control input-sm" id="to-optionExpirationDate-{{::$index}}" ng-value="x.optionExpirationDate | companyDate" readonly ng-disabled="ctrl.grantService.grant.doNotExpense"/>
                                 </div>
                             </div>
                         </div>
