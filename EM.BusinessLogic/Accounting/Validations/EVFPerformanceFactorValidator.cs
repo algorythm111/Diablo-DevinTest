@@ -12,14 +12,18 @@ namespace EM.BusinessLogic.Accounting.Validations
         {
             RuleFor(x => x.GrantDate).NotEmpty();
             RuleFor(x => x.ExpectedVestFactor)
-                .GreaterThanOrEqualTo(0)
-                .When(x => IsPerformanceHybridModelEnabled(repo, x))
-                .Must((performanceFactor, expectedVestFactor) =>
-                    performanceFactor.MinimumPerformanceFactor.HasValue && performanceFactor.MaximumPerformanceFactor.HasValue
-                        ? expectedVestFactor >= performanceFactor.MinimumPerformanceFactor &&
-                          expectedVestFactor <= performanceFactor.MaximumPerformanceFactor
+                .GreaterThanOrEqualTo(0);
+
+            RuleFor(x => x)
+                .Must(x =>
+                    x.MinimumPerformanceFactor.HasValue &&
+                    x.MaximumPerformanceFactor.HasValue
+                        ? x.ExpectedVestFactor >= x.MinimumPerformanceFactor &&
+                          x.ExpectedVestFactor <= x.MaximumPerformanceFactor
                         : true)
-                .WithMessage(x => $"Expense Performance Factor must be between min and max metric definitions ({x.MinimumPerformanceFactor} to {x.MaximumPerformanceFactor})");
+                .When(x => IsPerformanceHybridModelEnabled(repo, x))
+                .WithMessage(x =>
+                    $"Expense Performance Factor must be between min and max metric definitions ({x.MinimumPerformanceFactor} to {x.MaximumPerformanceFactor})");
 
             RuleFor(x => x.AsOfDate).NotEmpty();
 
