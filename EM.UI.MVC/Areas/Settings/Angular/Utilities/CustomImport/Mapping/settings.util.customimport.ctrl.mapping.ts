@@ -328,23 +328,7 @@
             const asOfDateIdSet = new Set(asOfDateAttributes.map(a => a.id));
             const trackedAttrIdSet = new Set(trackedEquityAttributes.map(a => a.id));
 
-            // 1. Tracked attribute missing As Of Date
-            for (const attr of trackedEquityAttributes) {
-                if (!asOfDateIdSet.has(attr.id)) {
-                    isValid = false;
-                    errorMessages.push(
-                        `Tracked Equity Holder Attribute "${attr.name}" is missing its required As Of Date mapping.`
-                    );
-                    if (this.$scope.customImportMappingForm[attr.formKey]) {
-                        this.$scope.customImportMappingForm[attr.formKey].$setValidity('missingAsOfDate', false);
-                    }
-                } else {
-                    if (this.$scope.customImportMappingForm[attr.formKey]) {
-                        this.$scope.customImportMappingForm[attr.formKey].$setValidity('missingAsOfDate', true);
-                    }
-                }
-            }
-
+            
             // 2. As Of Date selected without corresponding tracked attribute
             for (const asOfDate of asOfDateAttributes) {
                 if (!trackedAttrIdSet.has(asOfDate.id)) {

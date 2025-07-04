@@ -229,23 +229,7 @@ namespace admin.status {
                         }
                     }
                     if (row.selectedMappingField.isEquityHolderAttribute) {
-                        const isTracked = row.selectedEquityHolderAttributeMappingField?.isTracked;
-                        if (isTracked) {
-                            
-                            const asOfDateSelected = this.tableRows.some(asOfDateRow =>
-                                asOfDateRow.selectedMappingField?.isEquityHolderAttributeAsOfDate &&
-                                asOfDateRow.selectedEquityHolderAttributeAsOfDateMappingField?.id === row.selectedEquityHolderAttributeMappingField?.id
-                            );
-                            if (!asOfDateSelected) {
-                                isValid = false;
-                                errorMessages.push(
-                                    `Equity Holder Attribute "${row.selectedEquityHolderAttributeMappingField?.name}" is tracked but does not have a corresponding "As Of Date" selected.`
-                                );
-                                this.$scope.cImpLayoutModifyForm[`participant-attribute-field-map-${index}`].$setValidity('missingAsOfDate', false);
-                            } else {
-                                this.$scope.cImpLayoutModifyForm[`participant-attribute-field-map-${index}`].$setValidity('missingAsOfDate', true);
-                            }
-                        }
+                        
                         const hasEquityHolderAttributeMappingFieldError =
                             typeof (row.selectedEquityHolderAttributeMappingField) !== 'object'
                             || !this.equityHolderAttributeMappingField.some(x => x.id === row.selectedEquityHolderAttributeMappingField.id);
