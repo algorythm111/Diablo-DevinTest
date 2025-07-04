@@ -346,6 +346,8 @@
         denominatorStartDateType: ProrationFractionDateType;
         denominatorEndDate: DateEndWithType;
         denominatorEndDateType: ProrationFractionDateType;
+        monthsConstant: number;
+        includeEndDateInProrationPeriod: boolean;
     }
     export interface ISharePoolPourOverPlan {
         id: number;

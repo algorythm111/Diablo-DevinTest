@@ -20,5 +20,7 @@ namespace EM.DTO.Plans
         public string DenominatorStartDateType { get; set; }
         public string DenominatorEndDateType { get; set; }
         public string DenominatorEndDate { get; set; }
+        public int? MonthsConstant { get; set; }
+        public bool IncludeEndDateInProrationPeriod { get; set; }
     }
 }

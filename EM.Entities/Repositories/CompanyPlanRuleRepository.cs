@@ -21,6 +21,7 @@ using System.Text;
 using System.Threading.Tasks;
 using Z.EntityFramework.Plus;
 using EM.BusinessLogic.Plans;
+using System.Data.Entity.ModelConfiguration.Conventions;
 
 namespace EM.Entities.Repositories
 {
@@ -468,6 +469,8 @@ namespace EM.Entities.Repositories
                 plan.DENOMINATORSTARTDATETYPE = planRetirementEligibilitySetting.DenominatorStartDateType;
                 plan.DENOMINATORENDDATETYPE = planRetirementEligibilitySetting.DenominatorEndDateType;
                 plan.DENOMINATORROUNDING = planRetirementEligibilitySetting.DenominatorRounding;
+                plan.MONTHSCONSTANT = planRetirementEligibilitySetting.MonthsConstant;
+                plan.INCLUDEENDDATEINPRORATION = planRetirementEligibilitySetting.IncludeEndDateInProrationPeriod ? "Y" : "N";
                 plan.LASTMODUSERID = userId;
                 plan.LASTMODDATETIME = DateTime.Now;
 
@@ -729,7 +732,9 @@ namespace EM.Entities.Repositories
                         DenominatorEndDate = y.DENOMINATORENDDATE,
                         DenominatorStartDateType = y.DENOMINATORSTARTDATETYPE,
                         DenominatorEndDateType = y.DENOMINATORENDDATETYPE,
-                        DenominatorRounding = y.DENOMINATORROUNDING
+                        DenominatorRounding = y.DENOMINATORROUNDING,
+                        MonthsConstant = y.MONTHSCONSTANT,
+                        IncludeEndDateInProrationPeriod = y.INCLUDEENDDATEINPRORATION == "Y" ? true : false,
                     };
                 });
 

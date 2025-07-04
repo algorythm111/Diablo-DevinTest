@@ -63,6 +63,14 @@
                    ng-model="ctrl.prorationSettings.terminationDatePlusMonths">
             <label for="terminationDatePlusMonths">&nbsp;months</label>
         </div>
+
+        <div class="col-sm-5 form-group top-buffer" ng-if="!ctrl.retirementElgibilityOptionDisabled && ctrl.prorationSettings.ratio === 'Linear'">
+            <div class="checkbox checkbox-primary">
+                <input type="checkbox" id="includeEndDateInProrationPeriod"
+                       ng-model="ctrl.prorationSettings.includeEndDateInProrationPeriod" />
+                <label for="includeEndDateInProrationPeriod">Include End Date in Proration Period</label>
+            </div>
+        </div>
     </div>
 
     <div class="row" ng-if="ctrl.retirementElgibilityOptionDisabled">
@@ -94,6 +102,7 @@
             </div>
         </div>
     </div>
+
 
     <div class="row">
         <div class="col-sm-12">
