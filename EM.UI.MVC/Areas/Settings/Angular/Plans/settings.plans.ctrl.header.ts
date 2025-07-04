@@ -254,7 +254,7 @@
 
         persistPlan(shouldExit) {
             this.uiAlertsService.clearAlerts();
-            if (this.planService.prorationSettings === undefined) {
+            if (this.planSvc.planRetirementEligibilitySetting.tranchesProRate === "Prorated" && this.planService.prorationSettings === undefined) {
                 this.planService.validationContext.reForm = false;
             }
             else {
