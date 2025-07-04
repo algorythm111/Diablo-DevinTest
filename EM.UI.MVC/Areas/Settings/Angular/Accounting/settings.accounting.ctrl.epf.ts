@@ -541,6 +541,11 @@
                 rowEntity.maximumPerformanceFactor = null;
             }
 
+            if (rowEntity.perfCycle == null || rowEntity.metricId == null) {
+                rowEntity.minimumPerformanceFactor = null;
+                rowEntity.maximumPerformanceFactor = null;
+            }
+
             if (colDef.field == PERF_CYCLE_FIELDNAME) {
                 rowEntity.metricId = null;
             }
