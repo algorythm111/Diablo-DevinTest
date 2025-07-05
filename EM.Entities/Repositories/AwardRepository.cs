@@ -4327,7 +4327,11 @@ namespace EM.Entities.Repositories
             {
                 predicate = PredicateBuilder.False<BS__EMS_OPTION_GRANT>();
             }
-
+            if (filters.ContainsKey("tickerSymbol") && filters["tickerSymbol"].Count > 0)
+            {
+                var searchItem = filters["tickerSymbol"].FirstOrDefault().ToLower();
+                predicate = predicate.And(x => x.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.TICKERSYMBOL.ToLower().Contains(searchItem));
+            }
             return predicate;
         }
 
@@ -4836,6 +4840,11 @@ namespace EM.Entities.Repositories
                             OracleFunctions.F_EMS_RS_DIV_EQ_TOTAL_VESTED(x.RSAWARDID, asOfDate)
                     );
                 }
+            }
+            if (filters.ContainsKey("tickerSymbol") && filters["tickerSymbol"].Count > 0)
+            {
+                var searchItem = filters["tickerSymbol"].FirstOrDefault().ToLower();
+                predicate = predicate.And(x => x.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.TICKERSYMBOL.ToLower().Contains(searchItem));
             }
 
             return predicate;
@@ -8572,6 +8581,7 @@ namespace EM.Entities.Repositories
                 award.StockExchangeCurrency = multicurrencyEnabled ? entity.StockExchangeCurrency : null;
                 award.DoNotExpense = entity.DoNotExpense;
                 award.VestedUnreleased = entity.VestedUnreleased;
+                award.TickerSymbol = entity.TickerSymbol;
 
                 var stockOption = award as IStockOption;
                 var restrictedAward = award as IRestrictedAward;
@@ -8802,6 +8812,7 @@ namespace EM.Entities.Repositories
                     GrantPriceInput = grantPriceInputSelector.Invoke(x),
                     GrantPriceInputCurrency = grantPriceInputCurrencySelector.Invoke(x),
                     StockExchangeCurrency = x.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY,
+                    TickerSymbol = x.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.TICKERSYMBOL,
                     SharesGranted = x.SHARESGRANTED.Value,
                     TransferOut = context.EMS_GRANT_TRANSFERS
                        .Where(t => t.PARENTOPTIONID == x.GRANTID && t.TRANSFERDATE <= asOfDate)
@@ -8939,6 +8950,7 @@ namespace EM.Entities.Repositories
                 GrantPriceInput = default,
                 GrantPriceInputCurrency = default,
                 StockExchangeCurrency = x.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY,
+                TickerSymbol = x.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.TICKERSYMBOL,
                 SharesGranted = x.SHARESORUNITSISSUED,
                 TransferOut = context.EMS_GRANT_TRANSFERS
                        .Where(t => t.PARENTAWARDID == x.RSAWARDID && t.TRANSFERDATE <= asOfDate)
