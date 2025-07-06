@@ -391,6 +391,13 @@
                     } else {
                         me.grantService.piuPlanDistributionMethod = null;
                     }
+
+                    if (plan && plan.security && plan.security.tickerSymbol) {
+                        me.grantService.grant.tickerSymbol = plan.security.tickerSymbol;
+                    } else {
+                        me.grantService.grant.tickerSymbol = null;
+                    }
+
                     if (me.grantService.grant.isHybridModel) {
                         if (me.grantService.grant.performanceCycleSegmentsHybridCopy) {
                             me.grantService.grant.performanceCycleSegmentsHybridCopy.forEach((value) => {
