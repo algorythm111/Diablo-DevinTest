@@ -1620,11 +1620,12 @@ namespace EM.Entities.Repositories
         [Trace]
         public List<DateSensitivePrimitive> GetTaxEntityCodeHistory(int equityHolderId, int companyId)
         {
+            var taxRateDriverEnabled = _featureRepo.IsFeatureEnabled(FeatureCode.EnableTaxRateDriver, companyId).Enabled;
             var entities =
                 context.EMS_EQUITYHOLDER_TAX_ENTITIES.Where(x => x.EQUITYHOLDERID == equityHolderId && x.EMS_EQUITYHOLDER.COMPANYID == companyId).Select(x => new
                 {
                     Identifier = x.EMS_TAX_ENTITY.TAXENTITYCODE,
-                    Value = x.EMS_TAX_ENTITY.TAXENTITYDESCRIPTION != null ? x.EMS_TAX_ENTITY.TAXENTITYDESCRIPTION : x.EMS_TAX_ENTITY.TAXENTITYCODE,
+                    Value = (!taxRateDriverEnabled && x.EMS_TAX_ENTITY.TAXENTITYDESCRIPTION != null) ? x.EMS_TAX_ENTITY.TAXENTITYDESCRIPTION : x.EMS_TAX_ENTITY.TAXENTITYCODE,
                     AsOfDate = x.ASOFDATE
                 });
 
@@ -6481,10 +6482,11 @@ namespace EM.Entities.Repositories
         [Trace]
         private Dictionary<int, string> GetTaxEntityCodes(int companyId)
         {
+            var taxRateDriverEnabled = _featureRepo.IsFeatureEnabled(FeatureCode.EnableTaxRateDriver, companyId).Enabled;
             var raw = context.EMS_TAX_ENTITIES.Where(x => x.COMPANYID == companyId).Select(x => new
             {
                 Id = (int)x.TAXENTITYID,
-                Description = x.TAXENTITYDESCRIPTION != null ? x.TAXENTITYDESCRIPTION : x.TAXENTITYCODE
+                Description = (!taxRateDriverEnabled && x.TAXENTITYDESCRIPTION != null) ? x.TAXENTITYDESCRIPTION : x.TAXENTITYCODE
             }).ToDictionary(x => x.Id, x => x.Description);
 
             return raw;
