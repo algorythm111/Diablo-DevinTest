@@ -149,30 +149,7 @@ namespace EM.Services.Controllers
         {
             try
             {
-                var logiSessionId = "";
-                if (string.IsNullOrWhiteSpace(SessionVars.LogiSessionId))
-                {
-                    LogiAccountDto account = new LogiAccountDto(SessionVars.LoginID, SessionVars.UserID, SessionVars.CompanyID,
-                                                                           SessionVars.RoleID, SessionVars.SecurityLevel, SessionVars.SUID);
-                    var result = await _logiAccountService.AccountSession(account);
-                    if (result.IsSuccess)
-                    {
-                        // Saving them to Current httpContext so that later down at Logi service project we can fetch and use them
-                        logiSessionId = result.Result;
-                        HttpContext.Current.Items[LogiConstants.LOGISESSIONID] = logiSessionId;
-
-                        //Save logi session to oracle session
-                        var dbresult = await _sessionProvider.UpdateDbSessionAttributes(new List<KeyValuePair<string, object>> { new KeyValuePair<string, object>(LogiConstants.LOGISESSIONID, result.Result), }, SessionVars.SessionID);
-
-                        RequestContext.Principal.Identity.CreateSessionValues();
-                    }
-                }
-                else
-                { 
-                    logiSessionId = SessionVars.LogiSessionId; 
-                }
-
-                var members = await _fieldLevelRestrictionMaskingService.GetMaskMembers(maskId, SessionVars.CompanyID, logiSessionId);
+                var members = await _fieldLevelRestrictionMaskingService.GetMaskMembers(maskId, SessionVars.CompanyID);
                 return Request.CreateResponseMessage(members);
             }
             catch (Exception ex)
