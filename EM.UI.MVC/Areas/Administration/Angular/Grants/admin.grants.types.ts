@@ -259,6 +259,7 @@
         piuVestingType: string,
         planId: number | "",
         planName: string,
+        tickerSymbol: string,
         planProvisionOverride: any;
         purchasePrice: number,
         releaseAtTermination: boolean;
