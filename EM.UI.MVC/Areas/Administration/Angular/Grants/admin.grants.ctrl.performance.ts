@@ -340,7 +340,7 @@
                 field: "deuMetricIncrementalShares", displayName: "Metric Incremental DEUs", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 100, cellFilter: formatNumber()
             },
             {
-                field: "processedDate", displayName: "Date Processed (blank = not processed)", enableColumnMenu: false, cellFilter: "companyDate", filterCellFiltered: true, enableCellEdit: false, type: "date", cellClass: 'grid-align-center', minWidth: 150
+                field: "processedDate", displayName: "Date Processed (blank = not processed)", enableColumnMenu: false, cellFilter: "companyDateTime", filterCellFiltered: true, enableCellEdit: false, type: "date", cellClass: 'grid-align-center', minWidth: 180
             }
         ];
 
@@ -401,7 +401,7 @@
                 field: "deuMetricIncrementalShares", displayName: "Metric Incremental DEUs", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 100, cellFilter: formatNumber()
             },
             {
-                field: "processedDate", displayName: "Date Processed (blank = not processed)", enableColumnMenu: false, cellFilter: "companyDate", filterCellFiltered: true, enableCellEdit: false, type: "date", cellClass: 'grid-align-center', minWidth: 150
+                field: "processedDate", displayName: "Date Processed (blank = not processed)", enableColumnMenu: false, cellFilter: "companyDateTime", filterCellFiltered: true, enableCellEdit: false, type: "date", cellClass: 'grid-align-center', minWidth: 180
             }
         ];
 
@@ -443,7 +443,7 @@
                 field: "actualPerformanceFactor", displayName: "Actual Perf. Factor", enableColumnMenu: false, enableCellEdit: false, type: "number", minWidth: 100
             },
             {
-                field: "processedDate", displayName: "Date Processed (blank = not processed)", enableColumnMenu: false, cellFilter: "companyDate", filterCellFiltered: true, enableCellEdit: false, type: "date", cellClass: 'grid-align-center', minWidth: 150
+                field: "processedDate", displayName: "Date Processed (blank = not processed)", enableColumnMenu: false, cellFilter: "companyDateTime", filterCellFiltered: true, enableCellEdit: false, type: "date", cellClass: 'grid-align-center', minWidth: 180
             }
         ];
 
@@ -488,7 +488,7 @@
                 field: "actualPerformanceFactor", displayName: "Actual Perf. Factor", enableColumnMenu: false, enableCellEdit: false, type: "number", minWidth: 100
             },
             {
-                field: "processedDate", displayName: "Date Processed (blank = not processed)", enableColumnMenu: false, cellFilter: "companyDate", filterCellFiltered: true, enableCellEdit: false, type: "date", cellClass: 'grid-align-center', minWidth: 150
+                field: "processedDate", displayName: "Date Processed (blank = not processed)", enableColumnMenu: false, cellFilter: "companyDateTime", filterCellFiltered: true, enableCellEdit: false, type: "date", cellClass: 'grid-align-center', minWidth: 180
             }
         ];
         vm.expandBody = function () {
