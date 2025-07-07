@@ -186,7 +186,8 @@ namespace EM.Entities.Repositories
             decimal companyId,
             decimal equityHolderId,
             decimal userId,
-            double? fmv)
+            double? fmv,
+            string traderInfo)
         {
             // validate fix order request
             bool fixRequestIsInvalid = ValidateNewFixOrderRequirements(
@@ -264,7 +265,8 @@ namespace EM.Entities.Repositories
                 fixOrder,
                 fixTime,
                 FixTransactionType.X,       // ONLY E, R and X are allowed in the db!
-                "0");
+                "0",
+                traderInfo);
 
             if (!string.IsNullOrEmpty(errorMessage) || fixOrderId < 1)
             {
