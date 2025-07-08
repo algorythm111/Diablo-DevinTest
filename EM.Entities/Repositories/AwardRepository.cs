@@ -4932,6 +4932,7 @@ namespace EM.Entities.Repositories
             if (sortCol == "vestingTemplateName") sortExpression = x => new { x.VestingTemplateName };
             if (sortCol == "exerciseExpirationDate") sortExpression = x => new { x.ExerciseExpirationDate };
             if (sortCol == "vestedUnreleased") sortExpression = x => new { x.VestedUnreleased };
+            if (sortCol == "tickerSymbol") sortExpression = x => new { x.TickerSymbol };
 
             return sortExpression;
         }
@@ -5046,6 +5047,7 @@ namespace EM.Entities.Repositories
             if (sortCol == "finalPerformanceFactor") return "Id";
             if (sortCol == "vestingTemplateName") return "VestingTemplateName";
             if (sortCol == "exerciseExpirationDate") return "ExerciseExpirationDate";
+            if (sortCol == "tickerSymbol") return "TickerSymbol";
             return "Id";
         }
 
