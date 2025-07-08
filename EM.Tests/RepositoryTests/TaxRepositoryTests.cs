@@ -1,11 +1,19 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
+using EM.BusinessLogic.Lookup;
 using EM.BusinessLogic.Plans.Enums;
 using EM.BusinessLogic.Taxes;
 using EM.BusinessLogic.Taxes.Enums;
+using EM.Entities.DataAccess.Interfaces;
+using EM.Entities;
+using NSubstitute;
 using Xunit;
+using EM.Entities.Lookups;
+using EM.Entities.Taxes;
+using EM.Entities.Repositories;
 
 namespace EM.Tests.RepositoryTests
 {
@@ -20,7 +28,7 @@ namespace EM.Tests.RepositoryTests
 
             var withholdings = TaxRepository.GetTaxWithholdings(equityHolderId, companyId);
             Assert.NotEmpty(withholdings);
-            Assert.Equal(Database.EMS_TAX_ITEM_WITHHOLDINGS.Count(x=>x.EQUITYHOLDERID==equityHolderId && x.TAXYEAR==2012), withholdings.Count(x=>x.TaxYear == 2012));
+            Assert.Equal(Database.EMS_TAX_ITEM_WITHHOLDINGS.Count(x => x.EQUITYHOLDERID == equityHolderId && x.TAXYEAR == 2012), withholdings.Count(x => x.TaxYear == 2012));
             Assert.Equal(Database.EMS_TAX_ITEM_WITHHOLDINGS.Count(x => x.EQUITYHOLDERID == equityHolderId && x.TAXYEAR == 2013), withholdings.Count(x => x.TaxYear == 2013));
             Assert.Equal(Database.EMS_TAX_ITEM_WITHHOLDINGS.Count(x => x.EQUITYHOLDERID == equityHolderId && x.TAXYEAR == 2014), withholdings.Count(x => x.TaxYear == 2014));
             Assert.Equal(Database.EMS_TAX_ITEM_WITHHOLDINGS.Count(x => x.EQUITYHOLDERID == equityHolderId && x.TAXYEAR == 2015), withholdings.Count(x => x.TaxYear == 2015));
@@ -34,7 +42,7 @@ namespace EM.Tests.RepositoryTests
 
             var items = TaxRepository.GetTaxItems(companyId);
             Assert.NotEmpty(items);
-            Assert.Contains(items, x =>x.Code == "FICMED");
+            Assert.Contains(items, x => x.Code == "FICMED");
         }
 
         [Fact]
@@ -242,6 +250,116 @@ namespace EM.Tests.RepositoryTests
             }
         }
 
+        [Fact]
+        [Trait("Category", "Unit")]
+        [Trait("Category", "EdgeCase")]
+        [Trait("Scenario", "CEM-66180 Tax Group allowing more than one default tax residual when adding a tax group to already existing residual tax item.")]
+        public void AddTaxGroupToAResidualTaxItemTest() 
+        {
+        //Arrange
+            int companyId = 106371;
+            int userId = 100;
+            // Create mock repository and context            
+            // Mock the existing tax item with residual for TG2
+            var mockTaxItems = new List<EMS_TAX_ITEM>();
+            var existingTaxItem = new EMS_TAX_ITEM
+            {
+                TAXITEMID = 54321, // Different from our tax item ID
+                COMPANYID = companyId,
+                DEFAULTTAXITEMRESIDUALFLAG = "Y",
+                APPLYTO = "TXGP",
+                TaxGroups = new List<EMS_TAX_ITEM_GROUP>
+                {
+                    new EMS_TAX_ITEM_GROUP
+                    {
+                        BS__LOOKUP_VALUE = new BS__LOOKUP_VALUE { VALUE = "TG2" }
+                    }
+                }
+            };
+            // Mock the tax item that we are trying to edit
+            var taxItemForEdit = new EMS_TAX_ITEM
+            {
+                TAXITEMID = 12345, // Different from our tax item ID
+                COMPANYID = companyId,
+                DEFAULTTAXITEMRESIDUALFLAG = "Y",
+                APPLYTO = "TXGP",
+                TaxGroups = new List<EMS_TAX_ITEM_GROUP>
+                {
+                    new EMS_TAX_ITEM_GROUP
+                    {
+                        BS__LOOKUP_VALUE = new BS__LOOKUP_VALUE { VALUE = "TG1" }
+                    }
+                }
+            };
+            mockTaxItems.Add(existingTaxItem);
+            mockTaxItems.Add(taxItemForEdit);
+            var mockContext = Substitute.For<IOracleContext>()
+                                .WithMockData<EMS_TAX_ITEM>(x=>x.EMS_TAX_ITEMS, mockTaxItems);
+            var mockLsQuery = Substitute.For<ILongSharesQueryFactory>();
+            var mockFeatureRepository = Substitute.For<IFeatureRepository>();
+            // Create tax repository with mocked dependencies
+            var mockTaxRepository = new TaxRepository(mockContext, mockLsQuery, mockFeatureRepository);            
+            mockTaxItems.Add(existingTaxItem);
+            mockTaxItems.Add(taxItemForEdit);
+            var taxItemError = new TaxItem
+            {
+                Id = 12345, // Assuming this is an existing residual tax item
+                Name = "Test Residual Tax Item",
+                Code = "TRTI",
+                DefaultTaxItem = false,
+                DefaultTaxResidualItem = true,
+                IsFICAMedicare = false,
+                TaxType ="Federal",
+                TaxGroups = new List<LookupValueDomain>
+                {
+                    new LookupValueDomain
+                    {
+                        Value = "TG1",
+                        Description = "Test Tax Group"
+                    },
+                    new LookupValueDomain
+                    {
+                        Value = "TG2",
+                        Description = "Another Test Tax Group"
+                    }
+                },
+                ApplyTo = TaxAddressApplication.TaxGroup,
+                RoundingRule = RoundingRule.Down,
+                Precision = 3
+            };
+            var taxItemValid = new TaxItem
+            {
+                Id = 12345, // Assuming this is an existing residual tax item
+                Name = "Test Residual Tax Item",
+                Code = "TRTI",
+                DefaultTaxItem = false,
+                DefaultTaxResidualItem = true,
+                IsFICAMedicare = false,
+                TaxType = "Federal",
+                TaxGroups = new List<LookupValueDomain>
+                {
+                    new LookupValueDomain
+                    {
+                        Value = "TG1",
+                        Description = "Test Tax Group"
+                    },
+                    new LookupValueDomain
+                    {
+                        Value = "TG3",
+                        Description = "Another Test Tax Group without a residual tax group."
+                    }
+                },
+                ApplyTo = TaxAddressApplication.TaxGroup,
+                RoundingRule = RoundingRule.Down,
+                Precision = 3
+            };           
+            //Act
+            var resultError = mockTaxRepository.ValidateDefaultTaxResidualItem(taxItemError, companyId);
+            var resultValid = mockTaxRepository.ValidateDefaultTaxResidualItem(taxItemValid, companyId);
+            // Assert
+            Assert.False(resultError);
+            Assert.True(resultValid);
+        }
 
         public void GetTaxItemsForExerciseTest()
         {
