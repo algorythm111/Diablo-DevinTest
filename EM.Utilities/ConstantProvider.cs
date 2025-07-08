@@ -34,6 +34,6 @@
         /// <summary>
         /// This is the parent member id for datacube folder in Field Level Restriction masking.
         ///</summary>
-        public const decimal DatacubeFolderParentMemberId = 1164;
+        public const decimal DatacubeFolderParentMemberId = 1165;
     }
 }
