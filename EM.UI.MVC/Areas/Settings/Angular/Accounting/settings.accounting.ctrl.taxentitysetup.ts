@@ -226,7 +226,7 @@
 
             dataPromise.finally(function () {
                 accountingSvc.isInitialized.initialized = true;
-                vm.taxRateDriverName = vm.availableDriver.filter(d => d.id === vm.newTaxRateDriver)[0].name;
+                if (vm.enabledTaxRateDriver) vm.taxRateDriverName = vm.availableDriver.filter(d => d.id === vm.newTaxRateDriver)[0].name;
             });
         }
 
@@ -237,10 +237,10 @@
             if (vm.enabledTaxRateDriver) {
                 vm.defaultTaxEntity = results[0].find(d => d.corporateDefault);
                 results[0] = results[0].filter(d => !d.corporateDefault);
+                vm.taxRateDriverName = results[1].data.taxRateDriverName;
             }
             vm.gridOptions.data = results[0];
             vm.taxRateDriver = results[1].data.taxRateDriver;
-            vm.taxRateDriverName = results[1].data.taxRateDriverName;
             vm.newTaxRateDriver = vm.taxRateDriver;
             if(results[1].data.availableTaxRateDriver)
             {
