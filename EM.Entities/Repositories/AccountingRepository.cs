@@ -3976,6 +3976,7 @@ namespace EM.Entities.Repositories
         [Trace]
         private List<TaxEntity> QueryTaxEntity(int companyId, int? taxEntityId)
         {
+
             var taxEntities = new List<TaxEntity>();
             var predicate = PredicateBuilder.True<EMS_TAX_ENTITY>();
             predicate = predicate.And(x => x.COMPANYID == companyId);
