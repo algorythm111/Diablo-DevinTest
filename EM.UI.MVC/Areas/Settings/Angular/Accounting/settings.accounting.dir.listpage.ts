@@ -229,6 +229,14 @@
                     $scope.gridApi.exporter.csvExport("selected", "all", "csv");
                 }
             }
+
+
+            $scope.$watch('vm.defaultDescFilter', function (newVal) {
+                $scope.gridApi.grid.getColumn('taxEntityDescription').filters[0] = {
+                    term: newVal || ''
+                };
+            });
+
         };
     };
 
@@ -254,7 +262,8 @@
                     options: "=options",
                     rowActionFn: "=?rowactionfn",
                     saveChangesFn: "=?savechanges",
-                    selectedRows: "=?selected"
+                    selectedRows: "=?selected",
+                    defaultDescFilter: "=?defaultdescfilter"
                 },
                 template: (_: JQLite, attrs: ng.IAttributes): string => {
                     return attrs.rowclick === "enabled"
