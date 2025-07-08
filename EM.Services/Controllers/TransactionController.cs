@@ -533,7 +533,7 @@ namespace EM.Services.Controllers
             _transactionRepository.SetRestrictionPredicate(SessionVars.UserID, SessionVars.CompanyID);
             var bos = _transactionRepository.GetSecurityTransactions(SessionVars.CompanyID, pageSize, page, deserializedFilters, sortDto?.SortColumn, sortDto?.SortDescending ?? false);
             var dtos = Mapper.Map<List<SecurityTransactionDTO>>(bos);
-            var count = _transactionRepository.GetSecurityTransactionsCount(SessionVars.CompanyID);
+            var count = _transactionRepository.GetSecurityTransactionsCount(SessionVars.CompanyID, deserializedFilters);
 
             // Perform Masking
             _maskingHelper.FetchConfiguration(SessionVars.CompanyID, SessionVars.UserID);
