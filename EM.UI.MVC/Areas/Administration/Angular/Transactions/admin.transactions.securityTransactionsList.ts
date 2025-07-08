@@ -25,6 +25,7 @@
             { field: 'security.stockExchangeCurrency', displayName: 'ISSUE PRICE CURRENCY', visible: false }, // for export
             { field: "sharesIssued", displayName: "SHARES ISSUED", cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', visible: true, cellFilter: vm.transactionSvc.formatShareNumber() },
             { field: "security.displaySecurityName", displayName: "SECURITY", visible: true },
+            { field: 'tickerSymbol', displayName: 'TICKER SYMBOL', visible: true },
             { field: "issueStatus", displayName: "STATUS", filter: { type: "select" }, visible: true },
             { field: "certificateLocation", displayName: "CERTIFICATE LOCATION", visible: true }
         ];
