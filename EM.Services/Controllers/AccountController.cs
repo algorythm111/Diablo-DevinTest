@@ -1005,7 +1005,7 @@ namespace EM.Services.Controllers
             var features = await _featureRepository.GetEnabledFeatureCodes(SessionVars.CompanyID, token);
             var dto = await _userRepo.GetUserProfileInfoAsync(SessionVars.UserID, SessionVars.RoleID, SessionVars.CompanyID, SessionVars.SUID, token);
             dto.Company = Mapper.Map<BasicCompanyDTO>(_companyRepo.GetBasicCompanyById(SessionVars.CompanyID));
-                        
+
             // Session
             dto.UserId = SessionVars.UserID;
             dto.RoleId = SessionVars.RoleID;
@@ -1025,6 +1025,7 @@ namespace EM.Services.Controllers
             dto.PreClearanceEnabled = features.Contains(FeatureCode.EnablePreClearance);
             dto.ForeignExchangeRateEnabled = features.Contains(FeatureCode.EnableForeignExchangeRate);
             dto.EnhancedAccountingEnabled = features.Contains(FeatureCode.EnhancedAccounting);
+            dto.MergingAndAcquisationEnabled = features.Contains(FeatureCode.MergingAndAcquisation);
             dto.GrantTransfersEnabled = features.Contains(FeatureCode.EnableGrantTransfer);
             dto.EsppTradeRestrictionsEnabled = features.Contains(FeatureCode.EnableEsppTradeRestrictions);
             dto.DividendProcessingNextgenEnabled = features.Contains(FeatureCode.EnableDividendProcessingNextgen);
@@ -1038,7 +1039,7 @@ namespace EM.Services.Controllers
             dto.EnabledTaxRateDriver = features.Contains(FeatureCode.EnableTaxRateDriver);
             dto.EnableEnhancedTermination = features.Contains(FeatureCode.EnhancedTermination);
             dto.EnableCustomExpensingDate = features.Contains(FeatureCode.EnableCustomExpensingDate);
-            dto.FungibleSharePoolActivityTracking= features.Contains(FeatureCode.FungibleSharePoolActivityTracking);
+            dto.FungibleSharePoolActivityTracking = features.Contains(FeatureCode.FungibleSharePoolActivityTracking);
             dto.EnableEnhancedIsoAdjustment = features.Contains(FeatureCode.EnhancedIsoAdjustment);
             dto.ShowPIU = features.Contains(FeatureCode.ProfitInterestUnits) && _schemaPropertiesRepository
                 .GetSchemaPropertyValueByName("ENABLE_PRIVATE_MARKET")

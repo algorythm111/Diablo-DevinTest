@@ -90,6 +90,7 @@ interface UserProfileDTO {
     enabledTaxGroup: boolean;
     enabledTaxRateDriver: boolean;
     enhancedAccountingEnabled: boolean;
+    mergingAndAcquisationEnabled: boolean;
     maskingRestrictions: string[];
     accessRestrictionConfigurations: any;
     enableEnhancedTermination: boolean;
