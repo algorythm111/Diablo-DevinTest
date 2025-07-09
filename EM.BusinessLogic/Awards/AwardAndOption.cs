@@ -65,6 +65,7 @@ namespace EM.BusinessLogic.Awards
         public decimal? GrantPriceInput { get; set; }
         public string GrantPriceInputCurrency { get; set; }
         public string StockExchangeCurrency { get; set; }
+        public string TickerSymbol { get; set; }
         public decimal? SharesGranted { get; set; }
         public decimal? TransferIn { get; set; }
         public decimal? TransferOut { get; set; }
