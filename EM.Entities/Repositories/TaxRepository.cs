@@ -136,7 +136,7 @@ namespace EM.Entities.Repositories
             }
             return result;
         }
-        public bool ValidateDefaultTaxResidualItem(TaxItem taxItem, int companyId)
+        public bool IsValidDefaultTaxResidualItem(TaxItem taxItem, int companyId)
         {
             if (taxItem.DefaultTaxResidualItem.ToString().ToUpper() == "TRUE")
             {
@@ -164,7 +164,7 @@ namespace EM.Entities.Repositories
             {
                 return ResultErrorFactory.GetErrorResult("Tax item name already exists.");
             }
-            if (!ValidateDefaultTaxResidualItem(taxItem, companyId))
+            if (!IsValidDefaultTaxResidualItem(taxItem, companyId))
             {
                 return ResultErrorFactory.GetErrorResult("Only one tax item can have the residual default setting enabled for a group.");
             }

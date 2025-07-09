@@ -354,8 +354,8 @@ namespace EM.Tests.RepositoryTests
                 Precision = 3
             };           
             //Act
-            var resultError = mockTaxRepository.ValidateDefaultTaxResidualItem(taxItemError, companyId);
-            var resultValid = mockTaxRepository.ValidateDefaultTaxResidualItem(taxItemValid, companyId);
+            var resultError = mockTaxRepository.IsValidDefaultTaxResidualItem(taxItemError, companyId);
+            var resultValid = mockTaxRepository.IsValidDefaultTaxResidualItem(taxItemValid, companyId);
             // Assert
             Assert.False(resultError);
             Assert.True(resultValid);
