@@ -136,7 +136,25 @@ namespace EM.Entities.Repositories
             }
             return result;
         }
-
+        public bool IsValidDefaultTaxResidualItem(TaxItem taxItem, int companyId)
+        {
+            if (taxItem.DefaultTaxResidualItem.ToString().ToUpper() == "TRUE")
+            {
+                var taxGroupNames = taxItem.TaxGroups.Select(tg => tg.Value).ToList();
+                var defaultTaxItems = context.EMS_TAX_ITEMS
+                                     .Where(x => x.COMPANYID == companyId &&
+                                                 x.DEFAULTTAXITEMRESIDUALFLAG == "Y" &&
+                                                 x.APPLYTO == "TXGP" &&
+                                                 x.TaxGroups.Any(tg => taxGroupNames.Contains(tg.BS__LOOKUP_VALUE.VALUE)))
+                                     .Select(x => x.TAXITEMID)
+                                     .ToList();
+                if (defaultTaxItems.Where(x => x != taxItem.Id).Any())
+                {
+                    return false;
+                }
+            }
+            return true;
+        }
         [Trace]
         public ISaveResult SaveTaxItem(TaxItem taxItem, int companyId, int userId)
         {
@@ -146,23 +164,9 @@ namespace EM.Entities.Repositories
             {
                 return ResultErrorFactory.GetErrorResult("Tax item name already exists.");
             }
-
-            if (taxItem.DefaultTaxResidualItem.ToString().ToUpper() == "TRUE")
+            if (!IsValidDefaultTaxResidualItem(taxItem, companyId))
             {
-                var taxGroupNames = taxItem.TaxGroups.Select(tg => tg.Value).ToList();
-
-                var defaultTaxItems = context.EMS_TAX_ITEMS
-                                     .Where(x => x.COMPANYID == companyId &&
-                                                 x.DEFAULTTAXITEMRESIDUALFLAG == "Y" &&
-                                                 x.APPLYTO == "TXGP" &&
-                                                 x.TaxGroups.Any(tg => taxGroupNames.Contains(tg.BS__LOOKUP_VALUE.VALUE)))
-                                     .Select(x => x.TAXITEMID)
-                                     .ToList();
-                if (defaultTaxItems.Any() && !defaultTaxItems.Contains(taxItem.Id))
-                {
-                    return ResultErrorFactory.GetErrorResult("Only one tax item can have the residual default setting enabled for a group.");
-                }
-
+                return ResultErrorFactory.GetErrorResult("Only one tax item can have the residual default setting enabled for a group.");
             }
             using (var tr = context.BeginTransaction())
             {
@@ -207,7 +211,7 @@ namespace EM.Entities.Repositories
                 entity.DISTRICTORREGIONLOOKUPID = !string.IsNullOrEmpty(taxItem.District)
                     ? (decimal?)lookup.LookupUsingValue(taxItem.District, LookupCategory.DistrictOrRegion, true, companyId)
                         .Select(x => x.LOOKUPID).FirstOrDefault() : null;
-               
+
                 entity.ROUNDING = planEnumTranslator.TranslateRoundingRule(taxItem.RoundingRule, "EMS_ROUNDING"); // ems_rounding table has the same rounding rule magic strings
                 entity.PRECISION = taxItem.Precision;
                 entity.MINYTDCOMP = taxItem.MinAnnualSupplementalCompensation;
@@ -378,7 +382,7 @@ namespace EM.Entities.Repositories
                 tax.IsRate = entity.RATEORAMOUNTCODE == "R";
                 tax.Rate = entity.RATEORAMOUNT;
 
-                var NonRETaxCost = isRetirementEligibilityRuleEnabled && transactionTypesRE.Contains(tax.TransactionType) ? GetNonRETaxItemCost(transactionId,entity.TRANSACTIONTYPECODE, entity.SEQUENCENUM) : 0;
+                var NonRETaxCost = isRetirementEligibilityRuleEnabled && transactionTypesRE.Contains(tax.TransactionType) ? GetNonRETaxItemCost(transactionId, entity.TRANSACTIONTYPECODE, entity.SEQUENCENUM) : 0;
                 tax.Cost = NonRETaxCost - entity.ADDITIONALTAX > 0 ? NonRETaxCost : (entity.Cost ?? 0);
                 tax.AdditionalTax = entity.ADDITIONALTAX ?? 0;
                 tax.TaxItemDueAmount = entity.TAXITEMDUEAMOUNT ?? 0;
