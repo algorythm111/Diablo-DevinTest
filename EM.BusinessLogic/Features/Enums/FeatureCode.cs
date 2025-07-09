@@ -34,5 +34,6 @@
         EnableCustomExpensingDate = 185,
         EnhancedIsoAdjustment,
         MergingAndAcquisation = 322,
+        EnhancedFinancialModelling
     }
 }

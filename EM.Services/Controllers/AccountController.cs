@@ -1039,7 +1039,8 @@ namespace EM.Services.Controllers
             dto.EnabledTaxRateDriver = features.Contains(FeatureCode.EnableTaxRateDriver);
             dto.EnableEnhancedTermination = features.Contains(FeatureCode.EnhancedTermination);
             dto.EnableCustomExpensingDate = features.Contains(FeatureCode.EnableCustomExpensingDate);
-            dto.FungibleSharePoolActivityTracking = features.Contains(FeatureCode.FungibleSharePoolActivityTracking);
+            dto.FungibleSharePoolActivityTracking= features.Contains(FeatureCode.FungibleSharePoolActivityTracking);
+            dto.EnhancedFinancialModelling = features.Contains(FeatureCode.EnhancedFinancialModelling);
             dto.EnableEnhancedIsoAdjustment = features.Contains(FeatureCode.EnhancedIsoAdjustment);
             dto.ShowPIU = features.Contains(FeatureCode.ProfitInterestUnits) && _schemaPropertiesRepository
                 .GetSchemaPropertyValueByName("ENABLE_PRIVATE_MARKET")
