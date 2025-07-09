@@ -7,6 +7,10 @@
         me.grantService = grantService;
         me.grantAttributeTitle = "Grant Attribute";
 
+        const storage: UserProfileLocalStorage = $localStorage["userProfileLocal"];
+
+        me.enableEnhancedIsoAdjustment = storage.enableEnhancedIsoAdjustment;
+
         me.ACCOUNTING_CREATE_DATE_COMPONENT_ID = AccessRestrictionFieldComponents.GrantDetailsAccountingCreateDate;
         me.RETIREMENT_ELIGIBILITY_COMPONENT_ID = AccessRestrictionFieldComponents.GrantDetailsRetirementEligibility;
         me.FORFEITURE_METHOD_COMPONENT_ID = AccessRestrictionFieldComponents.GrantDetailsForfeitureMethod;

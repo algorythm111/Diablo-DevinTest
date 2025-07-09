@@ -19,6 +19,7 @@ namespace EM.BusinessLogic.Awards
     {
         public override AwardType AwardType => AwardType.ISO;
         public bool TaxAsNQSO { get; set; }
+        public bool ExcludeFromISOSplit { get; set; }
         public bool RelatedISOSplitGrantPresent { get; set; }
         public List<ISODisqualifyingDisposition> ISODisqualifyingDispositions { get; set; }
 

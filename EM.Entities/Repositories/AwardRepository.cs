@@ -5321,11 +5321,14 @@ namespace EM.Entities.Repositories
 
                 // ISO specific
                 string taxNQSOFlag = "N";
+                string excludeFromISOSplit = "N";
                 if (model.AwardType == AwardType.ISO)
                 {
                     taxNQSOFlag = ((ISO)model).TaxAsNQSO ? "Y" : "N";
+                    excludeFromISOSplit = ((ISO)model).ExcludeFromISOSplit ? "Y" : "N";
                 }
                 entity.ISOEXERCISETAXEDASNQSOFLAG = taxNQSOFlag;
+                entity.EXCLUDEFROMISOSPLIT = excludeFromISOSplit;
 
                 // PNQ specific
                 if (model.AwardType == AwardType.PNQ)
@@ -6623,6 +6626,7 @@ namespace EM.Entities.Repositories
                     TerminationDetail = x.EMS_OPT_TERM_RVS.Any() 
                         ? GrantDal.OptionGrantTerminationDetailQuery.Invoke(x.EMS_OPT_TERM_RVS.FirstOrDefault())
                         : null,
+                    ExcludeFromISOSplit = x.EXCLUDEFROMISOSPLIT
                 }).Sort(sortColumn, sortDescending);
 
             Log.Debug("Executing StockOptions query...");
@@ -6778,6 +6782,7 @@ namespace EM.Entities.Repositories
                 if (award.AwardType == AwardType.ISO)
                 {
                     ((ISO)award).TaxAsNQSO = entity.TaxAsNQSO == "Y";
+                    ((ISO)award).ExcludeFromISOSplit = entity.ExcludeFromISOSplit == "Y";
                 }
 
                 // plan provision override lives in the main table
