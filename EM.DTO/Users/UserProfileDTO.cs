@@ -48,6 +48,7 @@ namespace EM.DTO.Users
         public bool EnableStatisticalVolatality { get; set; }
         public bool ForeignExchangeRateEnabled { get; set; }
         public bool EnhancedAccountingEnabled { get; set; }
+        public bool MergingAndAcquisationEnabled { get; set; }
         public bool GrantTransfersEnabled { get; set; }
         public bool DividendProcessingNextgenEnabled { get; set; }
         public bool PreClearanceEnabled { get; set; }
