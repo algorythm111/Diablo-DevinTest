@@ -43,6 +43,7 @@ namespace EM.DTO.Plans
         public string GrantDateMarketPriceType { get; set; } // enum
         public string DefaultGrantActionSetup { get; set; } // enum
         public bool ParticipateInEarnings { get; set; }
+        public string TickerSymbol { get; set; }
         public string WhenToApplyDefaultRSTaxPaymentMethod { get; set; } // enum
         public ReleaseTermDTO ReleaseTerm { get; set; }
         public bool UseSalePriceToCalcTaxableCompForSellAll { get; set; }

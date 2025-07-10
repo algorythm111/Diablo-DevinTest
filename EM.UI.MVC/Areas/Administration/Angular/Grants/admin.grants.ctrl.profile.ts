@@ -7,6 +7,10 @@
         me.grantService = grantService;
         me.grantAttributeTitle = "Grant Attribute";
 
+        const storage: UserProfileLocalStorage = $localStorage["userProfileLocal"];
+
+        me.enableEnhancedIsoAdjustment = storage.enableEnhancedIsoAdjustment;
+
         me.ACCOUNTING_CREATE_DATE_COMPONENT_ID = AccessRestrictionFieldComponents.GrantDetailsAccountingCreateDate;
         me.RETIREMENT_ELIGIBILITY_COMPONENT_ID = AccessRestrictionFieldComponents.GrantDetailsRetirementEligibility;
         me.FORFEITURE_METHOD_COMPONENT_ID = AccessRestrictionFieldComponents.GrantDetailsForfeitureMethod;
@@ -391,6 +395,13 @@
                     } else {
                         me.grantService.piuPlanDistributionMethod = null;
                     }
+
+                    if (plan && plan.security && plan.security.tickerSymbol) {
+                        me.grantService.grant.tickerSymbol = plan.security.tickerSymbol;
+                    } else {
+                        me.grantService.grant.tickerSymbol = null;
+                    }
+
                     if (me.grantService.grant.isHybridModel) {
                         if (me.grantService.grant.performanceCycleSegmentsHybridCopy) {
                             me.grantService.grant.performanceCycleSegmentsHybridCopy.forEach((value) => {

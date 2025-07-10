@@ -177,6 +177,8 @@ namespace EM.Entities.Awards
 
         public decimal? ISO422ID { get; set; }
 
+        public string EXCLUDEFROMISOSPLIT { get; set; }
+
         public DateTime? ACKNOWLEDGEMENTDATE { get; set; }
 
         [Required]

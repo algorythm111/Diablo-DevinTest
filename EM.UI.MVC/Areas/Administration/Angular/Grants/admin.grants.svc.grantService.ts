@@ -1025,6 +1025,7 @@
         this.grant.performanceSchedule = null;
         this.grant.performanceTreatmentType = "";
         this.grant.planId = 0;
+        this.grant.tickerSymbol = "";
         this.grant.planProvisionOverride = {
             allowEarlyExercise: false,
             requireExerciseApproval: false,

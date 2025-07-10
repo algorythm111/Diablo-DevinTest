@@ -67,6 +67,7 @@
     public showPIU = false;
     public foreignExchangeRateEnabled = false;
     public enhancedAccountingEnabled = false;
+    public mergingAndAcquisationEnabled = false;
     public grantTransfersEnabled = false;
     public capTableAnalyticsEnabled = false;
     public esppTradeRestrictionsEnabled = false;
@@ -95,6 +96,7 @@
     public enableEnhancedTermination = false;
     public enableCustomExpensingDate = false;
     public enableEnhancedIsoAdjustment = false;
+    public enhancedFinancialModelling = false;
     public enableBrokerFIXAwardConnection = false;
 
     private userSession = {} as UserSession;
@@ -187,6 +189,7 @@
         this.enableStatisticalVolatality = false;
         this.foreignExchangeRateEnabled = false;
         this.enhancedAccountingEnabled = false;
+        this.mergingAndAcquisationEnabled = false;
         this.grantTransfersEnabled = false;
         this.capTableAnalyticsEnabled = false;
         this.esppTradeRestrictionsEnabled = false;
@@ -212,6 +215,7 @@
         this.enableEnhancedTermination = false;
         this.enableCustomExpensingDate = false;
         this.enableEnhancedIsoAdjustment = false;
+        this.enhancedFinancialModelling = false;
         this.enableBrokerFIXAwardConnection = false;
     }
 
@@ -306,6 +310,7 @@
                 this.enableStatisticalVolatality = result.enableStatisticalVolatality;
                 this.foreignExchangeRateEnabled = result.foreignExchangeRateEnabled;
                 this.enhancedAccountingEnabled = result.enhancedAccountingEnabled;
+                this.mergingAndAcquisationEnabled = result.mergingAndAcquisationEnabled;
                 this.grantTransfersEnabled = result.grantTransfersEnabled;
                 this.capTableAnalyticsEnabled = result.capTableAnalyticsEnabled;
                 this.esppTradeRestrictionsEnabled = result.esppTradeRestrictionsEnabled;
@@ -332,6 +337,7 @@
                 this.enablePeriodEndClose = result.enablE_PERIOD_END_CLOSE;
                 this.enabledTaxGroup = result.enabledTaxGroup;
                 this.fungibleSharePoolActivityTracking = result.fungibleSharePoolActivityTracking;
+                this.enhancedFinancialModelling = result.enhancedFinancialModelling;
                 this.enabledTaxRateDriver = result.enabledTaxRateDriver;
                 this.enableResidualCarryForward = result.company.enableResidualCarryForward;
                 this.esppReleaseDateLabelFlag = result.company.esppReleaseDateLabelFlag;
@@ -413,6 +419,7 @@
         this.enableStatisticalVolatality = this.storage["enableStatisticalVolatality"];
         this.foreignExchangeRateEnabled = this.storage["foreignExchangeRateEnabled"];
         this.enhancedAccountingEnabled = this.storage["enhancedAccountingEnabled"];
+        this.mergingAndAcquisationEnabled = this.storage["mergingAndAcquisationEnabled"];
         this.grantTransfersEnabled = this.storage["grantTransfersEnabled"];
         this.capTableAnalyticsEnabled = this.storage["capTableAnalyticsEnabled"];
         this.esppTradeRestrictionsEnabled = this.storage["esppTradeRestrictionsEnabled"];
@@ -437,6 +444,7 @@
         this.enableEnhancedTermination = this.storage["enableEnhancedTermination"];
         this.enableCustomExpensingDate = this.storage["enableCustomExpensingDate"];
         this.enableEnhancedIsoAdjustment = this.storage["enableEnhancedIsoAdjustment"];
+        this.enhancedFinancialModelling = this.storage["enhancedFinancialModelling"];
         this.enableBrokerFIXAwardConnection = this.storage["enableBrokerFIXAwardConnection"];
     }
 
@@ -502,6 +510,7 @@
         this.storage["enableStatisticalVolatality"] = this.enableStatisticalVolatality;
         this.storage["foreignExchangeRateEnabled"] = this.foreignExchangeRateEnabled;
         this.storage["enhancedAccountingEnabled"] = this.enhancedAccountingEnabled;
+        this.storage["mergingAndAcquisationEnabled"] = this.mergingAndAcquisationEnabled;
         this.storage["grantTransfersEnabled"] = this.grantTransfersEnabled;
         this.storage["capTableAnalyticsEnabled"] = this.capTableAnalyticsEnabled;
         this.storage["esppTradeRestrictionsEnabled"] = this.esppTradeRestrictionsEnabled;
@@ -528,6 +537,7 @@
         this.storage["enableEnhancedTermination"] = this.enableEnhancedTermination;
         this.storage["enableCustomExpensingDate"] = this.enableCustomExpensingDate;
         this.storage["enableEnhancedIsoAdjustment"] = this.enableEnhancedIsoAdjustment;
+        this.storage["enhancedFinancialModelling"] = this.enhancedFinancialModelling;
         this.storage["enableBrokerFIXAwardConnection"] = this.enableBrokerFIXAwardConnection;
     }
 
