@@ -1061,6 +1061,8 @@ namespace EM.Services.Controllers
                 .Equals("ON", StringComparison.InvariantCultureIgnoreCase) &&
                     features.Contains(FeatureCode.DocumentManagement);
 
+            dto.EnableBrokerFIXAwardConnection = features.Contains(FeatureCode.BrokerFIXAwardConnection);
+
             // Menus
             var accessibleMenus = await _siteRepo.GetAccessibleMenus(SessionVars.RoleID, SessionVars.CompanyID, SessionVars.UserID, features, dto.EnableAuditUI, dto.CapTableAnalyticsEnabled, token);
             dto.AccessibleMenus = _featureService.FilterAccessibleMenus(SessionVars.CompanyID, accessibleMenus, features);

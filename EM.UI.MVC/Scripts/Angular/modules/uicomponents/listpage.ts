@@ -247,6 +247,15 @@
             // external parameter - what actions to display in the upper right
             vm.actions = completeActionList($scope.actionlist);
 
+            if ($localStorage.userProfileLocal.enableBrokerFIXAwardConnection && $location.path() == '/Transactions/EquityTransactions') {
+                vm.actions.push({
+                    action: sendBrokerOrder,
+                    displayName: "Send Broker Order",
+                    disabled: false,
+                });
+            }
+            
+
             // this flag controls the list of action (all vs selected)
             vm.actionSelectionFlag = false;
 
@@ -1290,6 +1299,9 @@
             $scope.getMoreData();
         };
 
+        function sendBrokerOrder(): void {
+            
+        }
         function initFilterObj(gridCols: uiGrid.IColumnDef[]): void {
             if (angular.isUndefined(gridCols) || gridCols === null) {
                 return;
@@ -1414,7 +1426,7 @@
                 $scope.gridApi.exporter.pdfExport(this.dataExportRows, this.dataExportColumns);
             }
         }
-
+       
         //add more action to the actionlist
         function completeActionList(actionList: UiGridAction[]): UiGridAction[] {
             if (vm.hideActionButtons || angular.isUndefined(actionList)) {
