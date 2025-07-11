@@ -247,13 +247,7 @@
             // external parameter - what actions to display in the upper right
             vm.actions = completeActionList($scope.actionlist);
 
-            if ($localStorage.userProfileLocal.enableBrokerFIXAwardConnection && $location.path() == '/Transactions/EquityTransactions') {
-                vm.actions.push({
-                    action: null,
-                    displayName: "Send Broker Order",
-                    disabled: true,
-                });
-            }
+
             
 
             // this flag controls the list of action (all vs selected)
