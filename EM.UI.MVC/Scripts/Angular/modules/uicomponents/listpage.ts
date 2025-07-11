@@ -249,9 +249,9 @@
 
             if ($localStorage.userProfileLocal.enableBrokerFIXAwardConnection && $location.path() == '/Transactions/EquityTransactions') {
                 vm.actions.push({
-                    action: sendBrokerOrder,
+                    action: null,
                     displayName: "Send Broker Order",
-                    disabled: false,
+                    disabled: true,
                 });
             }
             
@@ -1299,9 +1299,6 @@
             $scope.getMoreData();
         };
 
-        function sendBrokerOrder(): void {
-            
-        }
         function initFilterObj(gridCols: uiGrid.IColumnDef[]): void {
             if (angular.isUndefined(gridCols) || gridCols === null) {
                 return;
