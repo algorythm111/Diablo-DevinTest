@@ -1063,12 +1063,13 @@ namespace EM.Entities.Repositories
             var rstypecode = context.EMS_RS_TAXABLE_EVENTS.Where(x=> x.RSTAXABLEEVENTID == taxableEventId).Select(x => new { x.RSTAXEVENTTYPECODE, x.VESTINGSCHEDULEASOFDATE, x.RSAWARDID}).FirstOrDefault();
             
             //if rstypecode is RSUREDate or RSUREDate, then delete the associated vesting schedule
-            if (rstypecode.RSTAXEVENTTYPECODE == "RSUREDate" || rstypecode.RSTAXEVENTTYPECODE == "RSAREDate")
+            if (rstypecode.RSTAXEVENTTYPECODE == nameof(TransactionType.RSUREDate)|| rstypecode.RSTAXEVENTTYPECODE == nameof(TransactionType.RSAREDate))
             {
                 var vestingScheduleid = context.EMS_RS_AWARDS.Where(x=> x.RSAWARDID == rstypecode.RSAWARDID).Select(x => x.VESTINGSCHEDULEID).FirstOrDefault();
                 var ismultipleVestingScheduleExist = context.BS__EMS_VESTING_SCHEDULES
-                .Where(x => x.VESTINGSCHEDULEID == vestingScheduleid)
-                .Count() > 1;
+                                                        .Where(x => x.VESTINGSCHEDULEID == vestingScheduleid)
+                                                        .OrderBy(x => x.ASOFDATE)
+                                                        .Skip(1).Any();
                 if (vestingScheduleid != null && rstypecode.VESTINGSCHEDULEASOFDATE != null && ismultipleVestingScheduleExist)
                 {
                     _awardRepository.DeleteVestingSchedule((int)vestingScheduleid, (DateTime)rstypecode.VESTINGSCHEDULEASOFDATE, userId);
