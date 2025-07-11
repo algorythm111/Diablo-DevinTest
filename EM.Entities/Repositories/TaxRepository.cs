@@ -550,7 +550,7 @@ namespace EM.Entities.Repositories
                                             : e.RSTAXEVENTTYPECODE == "DR"
                                                 ? "RSTaxAtRelease"
                                                 : e.RSTAXEVENTTYPECODE),
-                        ADDITIONALTAX = OracleFunctions.F_EMS_ROUND(e.ADDITIONALTAX,"F",6),
+                        ADDITIONALTAX = OracleFunctions.F_EMS_ROUND(e.ADDITIONALTAX,"f",6),
                         e.BROKERFEES,
                         e.SHARESSOLD,
                         e.RESIDUALCASHPAID,
@@ -578,7 +578,7 @@ namespace EM.Entities.Repositories
                 taxEvent.WithheldSharesForTaxes = entity.SHARESWITHHELDFORTAXES ?? 0;
                 taxEvent.TaxableGain = entity.TaxableComp;
                 taxEvent.TaxAmount = entity.TaxAmount;
-                taxEvent.AdditionalTax = entity.ADDITIONALTAX;
+                taxEvent.AdditionalTax = entity.ADDITIONALTAX ?? 0;
                 taxEvent.BrokerFees = entity.BROKERFEES ?? 0;
                 taxEvent.SharesSold = entity.SHARESSOLD ?? 0;
                 taxEvent.ResidualCashPaid = entity.RESIDUALCASHPAID ?? 0;
