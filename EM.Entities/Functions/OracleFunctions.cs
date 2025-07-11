@@ -625,7 +625,7 @@ namespace EM.Entities.Functions
         /// <param name="InPrecision"></param>
         /// <returns></returns>
         [DbFunction("CodeFirstDatabaseSchema", "F_EMS_ROUND")]
-        public static decimal F_EMS_ROUND(decimal? InNumber, string InRoundingType, int InPrecision)
+        public static decimal? F_EMS_ROUND(decimal? InNumber, string InRoundingType, int InPrecision)
         {
             throw new NotSupportedException();
         }

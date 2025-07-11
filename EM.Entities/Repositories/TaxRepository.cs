@@ -550,7 +550,7 @@ namespace EM.Entities.Repositories
                                             : e.RSTAXEVENTTYPECODE == "DR"
                                                 ? "RSTaxAtRelease"
                                                 : e.RSTAXEVENTTYPECODE),
-                        e.ADDITIONALTAX,
+                        ADDITIONALTAX = OracleFunctions.F_EMS_ROUND(e.ADDITIONALTAX,"f",6),
                         e.BROKERFEES,
                         e.SHARESSOLD,
                         e.RESIDUALCASHPAID,
