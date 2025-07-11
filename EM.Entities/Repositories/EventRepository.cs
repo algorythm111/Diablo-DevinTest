@@ -30,6 +30,7 @@ using EM.Entities.Equityholders;
 using EM.BusinessLogic.Features.Enums;
 using EM.BusinessLogic.Dividends;
 using EM.BusinessLogic.Awards;
+using static EM.BusinessLogic.Securities.StockExchange;
 
 namespace EM.Entities.Repositories
 {
@@ -1060,14 +1061,30 @@ namespace EM.Entities.Repositories
 
             //get taxableeventtypecode 
             var rstypecode = context.EMS_RS_TAXABLE_EVENTS.Where(x=> x.RSTAXABLEEVENTID == taxableEventId).Select(x => new { x.RSTAXEVENTTYPECODE, x.VESTINGSCHEDULEASOFDATE, x.RSAWARDID}).FirstOrDefault();
-
+            
             //if rstypecode is RSUREDate or RSUREDate, then delete the associated vesting schedule
-            if(rstypecode.RSTAXEVENTTYPECODE == "RSUREDate" || rstypecode.RSTAXEVENTTYPECODE == "RSAREDate")
+            if (rstypecode.RSTAXEVENTTYPECODE == "RSUREDate" || rstypecode.RSTAXEVENTTYPECODE == "RSAREDate")
             {
                 var vestingScheduleid = context.EMS_RS_AWARDS.Where(x=> x.RSAWARDID == rstypecode.RSAWARDID).Select(x => x.VESTINGSCHEDULEID).FirstOrDefault();
-                if (vestingScheduleid != null && rstypecode.VESTINGSCHEDULEASOFDATE != null)
+                var ismultipleVestingScheduleExist = context.BS__EMS_VESTING_SCHEDULES
+                .Where(x => x.VESTINGSCHEDULEID == vestingScheduleid)
+                .Count() > 1;
+                if (vestingScheduleid != null && rstypecode.VESTINGSCHEDULEASOFDATE != null && ismultipleVestingScheduleExist)
                 {
                     _awardRepository.DeleteVestingSchedule((int)vestingScheduleid, (DateTime)rstypecode.VESTINGSCHEDULEASOFDATE, userId);
+                }
+                else
+                {
+                    object[] updateparameter =
+                    {
+                            new OracleParameter("vestingScheduleid", OracleDbType.Varchar2).Value = vestingScheduleid
+                    };
+
+                    var updatesql = @"update BS__EMS_VESTING_SCHED_SEGMENT
+                                       set retirementeligibleshares = null
+                                     where vestingScheduleid = :vestingScheduleid";
+
+                    context.Database.ExecuteSqlCommand(updatesql, updateparameter);
                 }
             }
 
