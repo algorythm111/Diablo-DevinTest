@@ -1,19 +1,20 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Lookup;
 using EM.BusinessLogic.Plans.Enums;
 using EM.BusinessLogic.Taxes;
 using EM.BusinessLogic.Taxes.Enums;
-using EM.Entities.DataAccess.Interfaces;
 using EM.Entities;
+using EM.Entities.DataAccess.Interfaces;
+using EM.Entities.Lookups;
+using EM.Entities.Repositories;
+using EM.Entities.Taxes;
 using NSubstitute;
 using Xunit;
-using EM.Entities.Lookups;
-using EM.Entities.Taxes;
-using EM.Entities.Repositories;
 
 namespace EM.Tests.RepositoryTests
 {
@@ -214,39 +215,46 @@ namespace EM.Tests.RepositoryTests
 
         [Fact]
         [Trait("TestCategory", "IntegrationTest")]
-        public void SaveTaxItemTransactionTest()
+        public async Task SaveTaxItemTransactionTest()
         {
-            var taxItem = new TaxItem();
-            ISaveResult TaxItemResult = null;
-            taxItem.Name = "TEST";
-            taxItem.Code = "CODE";
-            taxItem.DefaultTaxItem = false;
-            taxItem.DefaultTaxResidualItem = false;
-            taxItem.IsFICAMedicare = false;
-            taxItem.Country = "United States";
-            taxItem.StateOrProvince = "California";
-            taxItem.District = "Contra Costa County";
-            taxItem.City = "Pleasanton";
-            taxItem.ApplyTo = TaxAddressApplication.Residence;
-            taxItem.RoundingRule = RoundingRule.Down;
-            taxItem.Precision = 3;
+            const int companyId = 106371;
+            const int userId = 100;
+            const string transactionDesc = "Vesting w/ Deferral";
+            
+            ISaveResult taxItemResult = null;
+            var taxItem = new TaxItem
+            {
+                Name = "TEST",
+                Code = "CODE",
+                DefaultTaxItem = false,
+                DefaultTaxResidualItem = false,
+                IsFICAMedicare = false,
+                Country = "United States",
+                StateOrProvince = "California",
+                District = "Contra Costa County",
+                City = "Pleasanton",
+                ApplyTo = TaxAddressApplication.Residence,
+                RoundingRule = RoundingRule.Down,
+                Precision = 3,
+            };
+           
             try
             {
-                TaxItemResult = TaxRepository.SaveTaxItem(taxItem, 106371, 100);
-                taxItem.Id = TaxItemResult.CreatedIds[0];
-                var transactions = TaxRepository.GetTaxItemTransactions(106371);
-                var VestWDeferralTransaction = transactions.First(x => x.Description == "Vesting w/ Deferral");
-                VestWDeferralTransaction.TaxItems.Add(taxItem);
-                var TransactionsResult = TaxRepository.SaveTaxItemTransactions(transactions, 106371, 100);
+                taxItemResult = TaxRepository.SaveTaxItem(taxItem, companyId, userId);
+                taxItem.Id = taxItemResult.CreatedIds[0];
+                var transactions = TaxRepository.GetTaxItemTransactions(companyId);
+                var vestWDeferralTransaction = transactions.First(x => x.Description == transactionDesc);
+                vestWDeferralTransaction.TaxItems.Add(taxItem);
+                var transactionsResult = await TaxRepository.SaveTaxItemTransactions(transactions, companyId, userId);
                 //Assert.Equal(1, result.RecordsChanged);
-                Assert.True(TransactionsResult.Successful);
-                Assert.Equal(0, TransactionsResult.Errors.Count);
-                transactions = TaxRepository.GetTaxItemTransactions(106371);
-                Assert.Contains(transactions.First(x => x.Description == "Vesting w/ Deferral").TaxItems, y => y.Name.Contains("TEST"));
+                Assert.True(transactionsResult.Successful);
+                Assert.Empty(transactionsResult.Errors);
+                transactions = TaxRepository.GetTaxItemTransactions(companyId);
+                Assert.Contains(transactions.First(x => x.Description == transactionDesc).TaxItems, y => y.Name.Contains("TEST"));
             }
             finally
             {
-                if (TaxItemResult != null) TaxRepository.DeleteTaxItem(TaxItemResult.CreatedIds[0], 106371, 100);
+                if (taxItemResult != null) TaxRepository.DeleteTaxItem(taxItemResult.CreatedIds[0], companyId, userId);
             }
         }
 
