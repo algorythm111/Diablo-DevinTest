@@ -96,6 +96,8 @@ interface UserProfileDTO {
     enableEnhancedTermination: boolean;
     enableCustomExpensingDate: boolean;
     enableEnhancedIsoAdjustment: boolean;
+    enhancedFinancialModelling: boolean;
+    enableBrokerFIXAwardConnection: boolean;
 }
 
 /** EM.DTO.Companies.BasicCompanyDTO */

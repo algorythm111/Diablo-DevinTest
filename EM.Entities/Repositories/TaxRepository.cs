@@ -1,7 +1,11 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Data.Entity;
 using System.Linq;
 using System.Linq.Expressions;
+using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
 using Datadog.Trace.Annotations;
 using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Features.Enums;
@@ -21,6 +25,7 @@ using EM.Entities.Results;
 using EM.Entities.Taxes;
 using EM.Utilities.Extensions;
 using LinqKit;
+using Oracle.ManagedDataAccess.Client;
 
 namespace EM.Entities.Repositories
 {
@@ -60,82 +65,109 @@ namespace EM.Entities.Repositories
             return entities.ToDictionary(x => x.transactionTypeCode, x => x.description);
         }
 
-        [Trace]
-        public List<TaxItemTransaction> GetTaxItemTransactions(int companyId)
+        public async Task<List<TaxItemTransaction>> GetTaxItemTransactionsAsync(int companyId, CancellationToken cancellationToken = default)
         {
-            var taxItemTransactions = new List<TaxItemTransaction>();
-            var transactions = context.EMS_TRANSACTION_TYPES.OrderBy(x => x.DESCRIPTION).Select(x => new
-            {
-                code = x.TRANSACTIONTYPECODE,
-                Description = x.DESCRIPTION,
-                TaxItems = x.EMS_TAX_ITEM_TRANSACTIONS.Where(y => y.EMS_TAX_ITEM.COMPANYID == companyId).Select(y => new
+            var transactionsDataQuery = context.EMS_TAX_ITEM_TRANSACTIONS
+                .Where(y => y.EMS_TAX_ITEM.COMPANYID == companyId)
+                .Select(y => new
                 {
-                    taxItemId = y.TAXITEMID,
-                    itemName = y.EMS_TAX_ITEM.ITEMNAME,
-                    city = y.EMS_TAX_ITEM.CITY,
-                    country = y.EMS_TAX_ITEM.BS__LOOKUP_VALUE.DESCRIPTION,
-                    district = y.EMS_TAX_ITEM.BS__LOOKUP_VALUE1.DESCRIPTION,
-                    state = y.EMS_TAX_ITEM.BS__LOOKUP_VALUE2.DESCRIPTION
-                })
-            }).ToList();
+                    TransactionTypeCode = y.TRANSACTIONTYPECODE,
+                    TaxItemId = (int)y.TAXITEMID,
+                });
 
-            foreach (var transaction in transactions)
-            {
-                var taxItemTransaction = new TaxItemTransaction();
-                var taxItems = new List<TaxItem>();
-                taxItemTransaction.TransactionTypeCode = transaction.code;
-                taxItemTransaction.Description = transaction.Description;
-                foreach (var entity in transaction.TaxItems)
+            var transactionsData = await transactionsDataQuery.ToListAsync(cancellationToken);
+
+            var taxItemLookup = transactionsData.GroupBy(x => x.TransactionTypeCode)
+                .ToDictionary(g => g.Key, g => g.ToList());
+
+            var taxItemTransactions = await context.EMS_TRANSACTION_TYPES
+                .OrderBy(x => x.DESCRIPTION)
+                .Select(x => new TaxItemTransaction
                 {
-                    var taxItem = new TaxItem();
-                    taxItem.Id = entity.taxItemId.ToInt();
-                    taxItem.Name = entity.itemName + " - " + ShouldAppendToString(entity.city) + ShouldAppendToString(entity.district) + ShouldAppendToString(entity.state) +
-                       ShouldAppendToString(entity.country, false);
-                    taxItems.Add(taxItem);
+                    TransactionTypeCode = x.TRANSACTIONTYPECODE,
+                    Description = x.DESCRIPTION,
+                })
+                .ToListAsync(cancellationToken);
+
+            foreach (var transaction in taxItemTransactions)
+            {
+                if (taxItemLookup.TryGetValue(transaction.TransactionTypeCode, out var relatedTaxItems))
+                {
+                    transaction.TaxItems = relatedTaxItems.Select(entity => new TaxItem()
+                    {
+                        Id = entity.TaxItemId,
+                    }).ToList();
                 }
-                taxItemTransaction.TaxItems = taxItems;
-                taxItemTransactions.Add(taxItemTransaction);
             }
 
             return taxItemTransactions;
         }
 
         [Trace]
-        public ISaveResult SaveTaxItemTransactions(List<TaxItemTransaction> taxItemTransactions, int companyId, int userId)
+        public async Task<ISaveResult> SaveTaxItemTransactions(List<TaxItemTransaction> taxItemTransactions, int companyId, int userId, CancellationToken cancellationToken = default)
         {
+            // This method uses row SQL because LINQ was very inefficient for this bulk operation.
             var result = new SaveResult();
             using (var trans = context.Database.BeginTransaction())
             {
-                try
-                {
-                    context.EMS_TAX_ITEM_TRANSACTIONS.RemoveRange(
-                        context.EMS_TAX_ITEM_TRANSACTIONS.Where(x => x.EMS_TAX_ITEM.COMPANYID == companyId));
-                    foreach (var transaction in taxItemTransactions)
-                    {
+                string deleteSql = @"
+                    DELETE FROM EMS_TAX_ITEM_TRANSACTIONS
+                    WHERE TAXITEMID IN (
+                        SELECT TAXITEMID FROM EMS_TAX_ITEM WHERE COMPANYID = :companyId
+                )";
 
-                        foreach (var taxItem in transaction.TaxItems)
+                var p0 = new OracleParameter("companyId", OracleDbType.Int32) { Value = companyId };
+                result.RecordsChanged += await context.Database.ExecuteSqlCommandAsync(
+                    deleteSql, cancellationToken, p0);
+
+                if (taxItemTransactions.Any())
+                {
+                    var transactionsToInsert = taxItemTransactions.SelectMany(
+                        transaction => transaction.TaxItems.Select(taxItem => new EMS_TAX_ITEM_TRANSACTIONS
                         {
-                            var taxItemTransaction = new EMS_TAX_ITEM_TRANSACTIONS();
-                            context.EMS_TAX_ITEM_TRANSACTIONS.Add(taxItemTransaction);
-                            taxItemTransaction.TAXITEMID = taxItem.Id;
-                            taxItemTransaction.TRANSACTIONTYPECODE = transaction.TransactionTypeCode;
-                            taxItemTransaction.LASTMODUSERID = userId;
-                            taxItemTransaction.LASTMODDATETIME = DateTime.Now;
+                            TAXITEMID = taxItem.Id,
+                            TRANSACTIONTYPECODE = transaction.TransactionTypeCode,
+                            LASTMODUSERID = userId,
+                            LASTMODDATETIME = DateTime.Now
+                        })).ToList();
+
+                    const int batchSize = 500;
+
+                    for (int i = 0; i < transactionsToInsert.Count; i += batchSize)
+                    {
+                        var currentBatch = transactionsToInsert.Skip(i).Take(batchSize).ToList();
+                        var sqlBuilder = new StringBuilder();
+                        sqlBuilder.AppendLine("INSERT ALL");
+
+                        var parameters = new List<OracleParameter>();
+                        int paramIndex = 0;
+
+                        foreach (var item in currentBatch)
+                        {
+                            sqlBuilder.AppendLine($"INTO EMS_TAX_ITEM_TRANSACTIONS (TAXITEMID, TRANSACTIONTYPECODE, LASTMODUSERID, LASTMODDATETIME)");
+                            sqlBuilder.AppendLine($"VALUES (:taxItemId{paramIndex}, :transactionTypeCode{paramIndex}, :lastModUserId{paramIndex}, :lastModDateTime{paramIndex})");
+
+                            parameters.Add(new OracleParameter($"taxItemId{paramIndex}", OracleDbType.Int32) { Value = item.TAXITEMID });
+                            parameters.Add(new OracleParameter($"transactionTypeCode{paramIndex}", OracleDbType.Varchar2) { Value = item.TRANSACTIONTYPECODE });
+                            parameters.Add(new OracleParameter($"lastModUserId{paramIndex}", OracleDbType.Int32) { Value = item.LASTMODUSERID });
+                            parameters.Add(new OracleParameter($"lastModDateTime{paramIndex}", OracleDbType.Date) { Value = item.LASTMODDATETIME });
+
+                            paramIndex++;
                         }
+                        sqlBuilder.AppendLine("SELECT 1 FROM DUAL"); // Required for INSERT ALL
+
+                        result.RecordsChanged += await context.Database.ExecuteSqlCommandAsync(
+                            sqlBuilder.ToString(), cancellationToken, parameters.ToArray<object>());
                     }
                 }
-                catch (Exception ex)
-                {
-                    Log.Error(ex, "Error updating transactions");
-                    result.Errors.Add("Error updating transaction");
-                    trans.Rollback();
-                    return result;
-                }
-                result.RecordsChanged = context.SaveChanges();
+
                 trans.Commit();
             }
+
             return result;
         }
+
+        [Trace]
         public bool IsValidDefaultTaxResidualItem(TaxItem taxItem, int companyId)
         {
             if (taxItem.DefaultTaxResidualItem.ToString().ToUpper() == "TRUE")
@@ -155,6 +187,7 @@ namespace EM.Entities.Repositories
             }
             return true;
         }
+
         [Trace]
         public ISaveResult SaveTaxItem(TaxItem taxItem, int companyId, int userId)
         {
@@ -245,7 +278,7 @@ namespace EM.Entities.Repositories
                 // add new tax groups
                 foreach (decimal id in validTaxGroupLookupIds)
                 {
-                    if (!entity.TaxGroups.Any(x => x.TAXGROUPLOOKUPID == id))
+                    if (entity.TaxGroups.All(x => x.TAXGROUPLOOKUPID != id))
                     {
                         entity.TaxGroups.Add(new EMS_TAX_ITEM_GROUP()
                         {
@@ -559,7 +592,7 @@ namespace EM.Entities.Repositories
                                 : e.RSTAXEVENTTYPECODE == "RSUREVestWRel" || e.RSTAXEVENTTYPECODE == "RSUREVestWDef"
                                     ? "RSUREDate"
                                 : e.RSTAXEVENTTYPECODE),
-                        ADDITIONALTAX = OracleFunctions.F_EMS_ROUND(e.ADDITIONALTAX,"f",6),
+                        ADDITIONALTAX = OracleFunctions.F_EMS_ROUND(e.ADDITIONALTAX, "f", 6),
                         e.BROKERFEES,
                         e.SHARESSOLD,
                         e.RESIDUALCASHPAID,
@@ -724,12 +757,6 @@ namespace EM.Entities.Repositories
             var rates = query.ToList();
 
             return rates;
-        }
-
-        [Trace]
-        private string ShouldAppendToString(string toAppend, bool appendComma = true)
-        {
-            return string.IsNullOrEmpty(toAppend) ? string.Empty : toAppend.Trim() + (appendComma ? ", " : String.Empty);
         }
 
         [Trace]
