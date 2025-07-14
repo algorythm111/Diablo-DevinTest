@@ -7896,8 +7896,8 @@ namespace EM.Entities.Repositories
                     MobilityTaxItems = x.EMS_GRANT_MOBILITY_TAXATION,
                     TerminationDetail = x.EMS_RS_TERM_RVS.Any()
                         ? GrantDal.RsAwardTerminationDetailQuery.Invoke(x.EMS_RS_TERM_RVS.FirstOrDefault())
-                        : null, 
-                 }).Sort(sortColumn, sortDescending);
+                        : null,
+                }).Sort(sortColumn, sortDescending);
 
             var awards = new List<T>();
             var awardTranslator = new AwardEnumTranslator();
@@ -8050,7 +8050,7 @@ namespace EM.Entities.Repositories
                 award.MobilityEnabled = entity.MobilityEnabled.Equals("Y", StringComparison.OrdinalIgnoreCase);
                 award.MobilitySetting = entity.MobilitySetting;
                 award.MobilityTaxItems = MapMobilityTaxItems(entity.MobilityTaxItems);
-                award.GrantHasTerminationWithProration =  entity.TerminationDetail.TerminationAction == ComplexTerminationAction.Prorate &&
+                award.GrantHasTerminationWithProration = entity.TerminationDetail?.TerminationAction == ComplexTerminationAction.Prorate &&
                                                         new[] { AwardType.PSUB, AwardType.PSUH, AwardType.PSSB, AwardType.PSSH }
                                                             .Contains(award.AwardType);
 
@@ -8141,7 +8141,7 @@ namespace EM.Entities.Repositories
                     }
                 }
 
-               
+
                 if (awardId != null)
                 {
                     var isBamlBroker = false;
