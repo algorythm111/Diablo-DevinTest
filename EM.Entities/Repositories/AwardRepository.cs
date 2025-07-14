@@ -7896,9 +7896,7 @@ namespace EM.Entities.Repositories
                     MobilityTaxItems = x.EMS_GRANT_MOBILITY_TAXATION,
                     TerminationDetail = x.EMS_RS_TERM_RVS.Any()
                         ? GrantDal.RsAwardTerminationDetailQuery.Invoke(x.EMS_RS_TERM_RVS.FirstOrDefault())
-                        : null,
-                    GrantHasTerminationWithProration = x.EMS_RS_TERM_RVS.Any(a =>a.RSAWARDID == x.RSAWARDID &&  a.TERMINATIONACTION == "7")
-
+                        : null, 
                  }).Sort(sortColumn, sortDescending);
 
             var awards = new List<T>();
@@ -8052,9 +8050,10 @@ namespace EM.Entities.Repositories
                 award.MobilityEnabled = entity.MobilityEnabled.Equals("Y", StringComparison.OrdinalIgnoreCase);
                 award.MobilitySetting = entity.MobilitySetting;
                 award.MobilityTaxItems = MapMobilityTaxItems(entity.MobilityTaxItems);
-                award.GrantHasTerminationWithProration = entity.GrantHasTerminationWithProration &&
-                                                        (award.AwardType == AwardType.PSUB || award.AwardType == AwardType.PSUH || 
-                                                         award.AwardType == AwardType.PSSB || award.AwardType == AwardType.PSSH);
+                award.GrantHasTerminationWithProration =  entity.TerminationDetail.TerminationAction == ComplexTerminationAction.Prorate &&
+                                                        new[] { AwardType.PSUB, AwardType.PSUH, AwardType.PSSB, AwardType.PSSH }
+                                                            .Contains(award.AwardType);
+
                 // Termination Details
                 award.TerminationDetail = entity.TerminationDetail;
 
