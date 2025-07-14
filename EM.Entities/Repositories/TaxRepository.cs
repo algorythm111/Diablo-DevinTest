@@ -530,6 +530,9 @@ namespace EM.Entities.Repositories
         [Trace]
         public List<TaxableEvent> GetTaxEventsByAward(int companyId, int awardId)
         {
+            var retirementEligibilityRuleEnabled = featureRepository.IsFeatureEnabled(FeatureCode.EnableRetirementEligibilityRule, companyId).Enabled;
+            List<string> nonRETaxItemEvents = new List<string> { "RSUREVestWRel", "RSUREVestWDef", "RSAREVestWRel" };
+
             var lotsQry = lsQuery.GetHasLsLotsQry(LotSource.RSRelease);
             var entities = context.EMS_RS_TAXABLE_EVENTS
                 .Where(x => x.EMS_RS_AWARD.COMPANYID == companyId && x.RSAWARDID == awardId)
@@ -566,6 +569,15 @@ namespace EM.Entities.Repositories
                                             : e.RSTAXEVENTTYPECODE == "DR"
                                                 ? "RSTaxAtRelease"
                                                 : e.RSTAXEVENTTYPECODE),
+
+                        NonRETaxAmount = OracleFunctions.F_EMS_TRANSACTION_TAX_AMOUNT(
+                           e.RSTAXABLEEVENTID,
+                           e.RSTAXEVENTTYPECODE == "RSAREVestWRel"
+                               ? "RSAREDate"
+                               : (e.RSTAXEVENTTYPECODE == "RSUREVestWRel" || e.RSTAXEVENTTYPECODE == "RSUREVestWDef"
+                                   ? "RSUREDate"
+                                   : e.RSTAXEVENTTYPECODE)
+                        ),
                         ADDITIONALTAX = OracleFunctions.F_EMS_ROUND(e.ADDITIONALTAX, "f", 6),
                         e.BROKERFEES,
                         e.SHARESSOLD,
@@ -601,6 +613,11 @@ namespace EM.Entities.Repositories
                 //taxEvent.ShareElectionMethod = awardTranslator.TranslateShareElectionMethod(entity.ShareElectionCode);
                 taxEvent.TaxPaymentMethod = taxTranslator.TranslateTaxPaymentMethod(entity.TaxPaymentCode ?? string.Empty);
                 taxEvent.HasLongSharesLots = entity.HasLongSharesLots;
+
+                if(retirementEligibilityRuleEnabled && nonRETaxItemEvents.Contains(entity.EventCode))
+                {
+                    taxEvent.TaxAmount += entity.NonRETaxAmount;
+                }
                 taxEvents.Add(taxEvent);
             }
             return taxEvents;
