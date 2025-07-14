@@ -586,12 +586,15 @@ namespace EM.Entities.Repositories
                                             : e.RSTAXEVENTTYPECODE == "DR"
                                                 ? "RSTaxAtRelease"
                                                 : e.RSTAXEVENTTYPECODE),
-                        NonRETaxAmount = OracleFunctions.F_EMS_TRANSACTION_TAX_AMOUNT(e.RSTAXABLEEVENTID,
-                                e.RSTAXEVENTTYPECODE == "RSAREVestWRel" 
-                                    ? "RSAREDate" 
-                                : e.RSTAXEVENTTYPECODE == "RSUREVestWRel" || e.RSTAXEVENTTYPECODE == "RSUREVestWDef"
-                                    ? "RSUREDate"
-                                : e.RSTAXEVENTTYPECODE),
+
+                        NonRETaxAmount = OracleFunctions.F_EMS_TRANSACTION_TAX_AMOUNT(
+                           e.RSTAXABLEEVENTID,
+                           e.RSTAXEVENTTYPECODE == "RSAREVestWRel"
+                               ? "RSAREDate"
+                               : (e.RSTAXEVENTTYPECODE == "RSUREVestWRel" || e.RSTAXEVENTTYPECODE == "RSUREVestWDef"
+                                   ? "RSUREDate"
+                                   : e.RSTAXEVENTTYPECODE)
+                        ),
                         ADDITIONALTAX = OracleFunctions.F_EMS_ROUND(e.ADDITIONALTAX, "f", 6),
                         e.BROKERFEES,
                         e.SHARESSOLD,
