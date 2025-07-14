@@ -1061,9 +1061,9 @@ namespace EM.Entities.Repositories
 
             //get taxableeventtypecode 
             var rstypecode = context.EMS_RS_TAXABLE_EVENTS.Where(x=> x.RSTAXABLEEVENTID == taxableEventId).Select(x => new { x.RSTAXEVENTTYPECODE, x.VESTINGSCHEDULEASOFDATE, x.RSAWARDID}).FirstOrDefault();
-            
+            var isRetirementFeatureFlagEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.EnableRetirementEligibilityRule, companyId).Enabled;
             //if rstypecode is RSUREDate or RSUREDate, then delete the associated vesting schedule
-            if (rstypecode.RSTAXEVENTTYPECODE == nameof(TransactionType.RSUREDate)|| rstypecode.RSTAXEVENTTYPECODE == nameof(TransactionType.RSAREDate))
+            if (isRetirementFeatureFlagEnabled && (rstypecode.RSTAXEVENTTYPECODE == nameof(TransactionType.RSUREDate)|| rstypecode.RSTAXEVENTTYPECODE == nameof(TransactionType.RSAREDate)))
             {
                 var vestingScheduleid = context.EMS_RS_AWARDS.Where(x=> x.RSAWARDID == rstypecode.RSAWARDID).Select(x => x.VESTINGSCHEDULEID).FirstOrDefault();
                 var ismultipleVestingScheduleExist = context.BS__EMS_VESTING_SCHEDULES
