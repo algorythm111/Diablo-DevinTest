@@ -225,15 +225,15 @@
             {
                 displayName: "MODIFY VESTING SCHEDULE",
                 action: vm.editSchedule,
-                disabled: angular.isDefined(storage) &&
+                disabled: grantService.grant.grantHasTerminationWithProration ||(angular.isDefined(storage) &&
                     angular.isDefined(storage["readOnlyMenusPerRole"]) &&
                     storage["readOnlyMenusPerRole"].length > 0 &&
                     storage["readOnlyMenusPerRole"].indexOf(window.currentContext.get()) > -1 ||
-                    $localStorage.userProfileLocal.securityLevel < 2
+                    $localStorage.userProfileLocal.securityLevel < 2 ) 
             }, {
                 displayName: "NEW VESTING SCHEDULE",
                 action: vm.newSchedule,
-                disabled: grantService.grant.awardType === 'ISO' && storage.enableEnhancedIsoAdjustment,
+                disabled: grantService.grant.grantHasTerminationWithProration ||( grantService.grant.awardType === 'ISO' && storage.enableEnhancedIsoAdjustment ) ,
                 safeForReadOnly: false
             }, {
                 displayName: "DELETE SCHEDULE",
@@ -249,15 +249,17 @@
          * @param defaultValue A boolean value that defaults to false that is used if no other conditions are met.
          */
         const shouldDisableActionItem = (actionItem: any, defaultValue = false): boolean => {
-            if (grantService.grant.awardType === "ISO" && actionItem.displayName === "NEW VESTING SCHEDULE") {
+            if ( (grantService.grant.awardType === "ISO" && actionItem.displayName === "NEW VESTING SCHEDULE")) {
                 return storage.enableEnhancedIsoAdjustment;
             }
-
+            if (grantService.grant.grantHasTerminationWithProration) {
+                return grantService.grant.grantHasTerminationWithProration;
+            }
             return defaultValue;
         };
 
         $scope.$on('grantDataReady', () => {
-            vm.selectedScheduleIndex = vm.grantService.schedule.vestingSchedules.length - 1;
+            vm.selectedScheduleIndex = vm.grantService.schedule.vestingSchedules?.length - 1;
             vm.loadVestingScheduleDetail(vm.selectedScheduleIndex);
             vm.grantService.isInitialized.initialized = true;
         });
@@ -279,13 +281,13 @@
                             item.disabled = true;
                         }
                     });
-                } else if (vm.grantService.schedule.vestingSchedules.length === 1) {
+                } else if (vm.grantService.schedule.vestingSchedules?.length === 1) {
                     vm.actionList.forEach((item: any) => {
                         if (item.displayName === "DELETE SCHEDULE") {
                             item.disabled = true;
                         }
                     });
-                } else if (vm.selectedScheduleIndex === vm.grantService.schedule.vestingSchedules.length - 1) {
+                } else if (vm.selectedScheduleIndex === vm.grantService.schedule.vestingSchedules?.length - 1) {
                     vm.actionList.forEach((item: any) => {
                         if (item.displayName === "DELETE SCHEDULE") {
                             var segment = _.find(vm.grantService.schedule.vestingSchedules[vm.selectedScheduleIndex - 1]

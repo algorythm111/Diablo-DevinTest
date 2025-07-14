@@ -96,6 +96,7 @@ namespace EM.DTO.Awards
         public string StraightLineExpensingMethod { get; set; }
         public bool MobilityEnabled { get; set; }
         public int MobilitySetting { get; set; }
+        public bool GrantHasTerminationWithProration { get; set; }
         public IList<MobilityTaxItemDTO> MobilityTaxItems { get; set; }
 
         public BaseAwardDTO()
