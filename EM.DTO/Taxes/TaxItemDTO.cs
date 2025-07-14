@@ -49,7 +49,7 @@ namespace EM.DTO.Taxes
                     sub.Add(Country);
                 }
 
-                return Name + " - " + string.Join(", ", sub.Where(x => !string.IsNullOrEmpty(x)));
+                return sub.Any() ? Name + " - " + string.Join(", ", sub.Where(x => !string.IsNullOrWhiteSpace(x))) : Name;
             }
         }
     }

@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Data.Entity;
 using System.Linq;
 using System.Linq.Expressions;
 using System.Text;
@@ -64,41 +65,39 @@ namespace EM.Entities.Repositories
             return entities.ToDictionary(x => x.transactionTypeCode, x => x.description);
         }
 
-        [Trace]
-        public List<TaxItemTransaction> GetTaxItemTransactions(int companyId)
+        public async Task<List<TaxItemTransaction>> GetTaxItemTransactionsAsync(int companyId, CancellationToken cancellationToken = default)
         {
-            var taxItemTransactions = new List<TaxItemTransaction>();
-            var transactions = context.EMS_TRANSACTION_TYPES.OrderBy(x => x.DESCRIPTION).Select(x => new
-            {
-                code = x.TRANSACTIONTYPECODE,
-                Description = x.DESCRIPTION,
-                TaxItems = x.EMS_TAX_ITEM_TRANSACTIONS.Where(y => y.EMS_TAX_ITEM.COMPANYID == companyId).Select(y => new
+            var transactionsDataQuery = context.EMS_TAX_ITEM_TRANSACTIONS
+                .Where(y => y.EMS_TAX_ITEM.COMPANYID == companyId)
+                .Select(y => new
                 {
-                    taxItemId = y.TAXITEMID,
-                    itemName = y.EMS_TAX_ITEM.ITEMNAME,
-                    city = y.EMS_TAX_ITEM.CITY,
-                    country = y.EMS_TAX_ITEM.BS__LOOKUP_VALUE.DESCRIPTION,
-                    district = y.EMS_TAX_ITEM.BS__LOOKUP_VALUE1.DESCRIPTION,
-                    state = y.EMS_TAX_ITEM.BS__LOOKUP_VALUE2.DESCRIPTION
-                })
-            }).ToList();
+                    TransactionTypeCode = y.TRANSACTIONTYPECODE,
+                    TaxItemId = (int)y.TAXITEMID,
+                });
 
-            foreach (var transaction in transactions)
-            {
-                var taxItemTransaction = new TaxItemTransaction();
-                var taxItems = new List<TaxItem>();
-                taxItemTransaction.TransactionTypeCode = transaction.code;
-                taxItemTransaction.Description = transaction.Description;
-                foreach (var entity in transaction.TaxItems)
+            var transactionsData = await transactionsDataQuery.ToListAsync(cancellationToken);
+
+            var taxItemLookup = transactionsData.GroupBy(x => x.TransactionTypeCode)
+                .ToDictionary(g => g.Key, g => g.ToList());
+
+            var taxItemTransactions = await context.EMS_TRANSACTION_TYPES
+                .OrderBy(x => x.DESCRIPTION)
+                .Select(x => new TaxItemTransaction
                 {
-                    var taxItem = new TaxItem();
-                    taxItem.Id = entity.taxItemId.ToInt();
-                    taxItem.Name = entity.itemName + " - " + ShouldAppendToString(entity.city) + ShouldAppendToString(entity.district) + ShouldAppendToString(entity.state) +
-                       ShouldAppendToString(entity.country, false);
-                    taxItems.Add(taxItem);
+                    TransactionTypeCode = x.TRANSACTIONTYPECODE,
+                    Description = x.DESCRIPTION,
+                })
+                .ToListAsync(cancellationToken);
+
+            foreach (var transaction in taxItemTransactions)
+            {
+                if (taxItemLookup.TryGetValue(transaction.TransactionTypeCode, out var relatedTaxItems))
+                {
+                    transaction.TaxItems = relatedTaxItems.Select(entity => new TaxItem()
+                    {
+                        Id = entity.TaxItemId,
+                    }).ToList();
                 }
-                taxItemTransaction.TaxItems = taxItems;
-                taxItemTransactions.Add(taxItemTransaction);
             }
 
             return taxItemTransactions;
@@ -744,12 +743,6 @@ namespace EM.Entities.Repositories
             var rates = query.ToList();
 
             return rates;
-        }
-
-        [Trace]
-        private string ShouldAppendToString(string toAppend, bool appendComma = true)
-        {
-            return string.IsNullOrEmpty(toAppend) ? string.Empty : toAppend.Trim() + (appendComma ? ", " : String.Empty);
         }
 
         [Trace]
