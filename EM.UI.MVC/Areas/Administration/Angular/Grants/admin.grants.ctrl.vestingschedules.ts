@@ -252,10 +252,7 @@
             if ( (grantService.grant.awardType === "ISO" && actionItem.displayName === "NEW VESTING SCHEDULE")) {
                 return storage.enableEnhancedIsoAdjustment;
             }
-            if (grantService.grant.grantHasTerminationWithProration) {
-                return grantService.grant.grantHasTerminationWithProration;
-            }
-            return defaultValue;
+            return defaultValue || grantService.grant.grantHasTerminationWithProration;
         };
 
         $scope.$on('grantDataReady', () => {
