@@ -342,7 +342,7 @@ namespace EM.Entities.Repositories
 
             equityholder.ResidentialAddress = GetAddress(equityHolderID, companyId, asOfDate, AddressType.Residential);
             equityholder.BusinessAddress = GetAddress(equityHolderID, companyId, asOfDate, AddressType.Work);
-
+            equityholder.MobilityAddress = GetAddress(equityHolderID, companyId, asOfDate, AddressType.Mobility);
             return equityholder;
 
         }
@@ -1708,6 +1708,12 @@ namespace EM.Entities.Repositories
             var addresses = QueryAddresses(equityHolderId, companyId, AddressType.Work);
             return addresses;
         }
+        [Trace]
+        public List<Address> GetMobilityAddressHistory(int equityHolderId, int companyId)
+        {
+            var addresses = QueryAddresses(equityHolderId, companyId, AddressType.Mobility);
+            return addresses;
+        }
 
         [Trace]
         public List<CompensationEntry> GetCompensationHistory(int equityHolderId, int companyId)
@@ -2513,6 +2519,23 @@ namespace EM.Entities.Repositories
 
             return result;
         }
+        [Trace]
+        public ISaveResult UpdateMobilityAddressHistory(int equityHolderId, int companyId, Address address, int userId)
+        {
+            var result = new SaveResult();
+            try
+            {
+                UpdateEquityHolderAddress(address, equityHolderId, companyId, userId);
+                result.RecordsChanged = context.SaveChanges();
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex, "Failure updating address");
+                result.AddError("Unable to update address");
+            }
+
+            return result;
+        }
 
         [Trace]
         public ISaveResult DeleteStatusHistory(int equityHolderId, int companyId, DateTime asOfDate, int userId)
@@ -3177,7 +3200,25 @@ namespace EM.Entities.Repositories
             }
             return result;
         }
-
+        [Trace]
+        public ISaveResult DeleteMobilityAddressHistory(int equityHolderId, int companyId, DateTime asOfDate)
+        {
+            var result = new SaveResult();
+            try
+            {
+                var entity =
+                    context.EMS_EQUITYHOLDER_LOCATIONS.First(x => x.EQUITYHOLDERID == equityHolderId && x.EMS_EQUITYHOLDER.COMPANYID == companyId &&
+                            x.LOCATIONTYPECODE == "M" && x.ASOFDATE == asOfDate.Date);
+                context.EMS_EQUITYHOLDER_LOCATIONS.Remove(entity);
+                result.RecordsChanged = context.SaveChanges();
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex, "Failure deleting address");
+                result.AddError("Unable to delete address");
+            }
+            return result;
+        }
         [Trace]
         private void SetStatusFlag(EMS_EQUITYHOLDER entity, EquityHolder equityHolder, int userId)
         {
@@ -3478,6 +3519,7 @@ namespace EM.Entities.Repositories
                 // update addresses
                 UpdateEquityHolderAddress(equityHolder.ResidentialAddress, equityHolderId, companyId, userId);
                 UpdateEquityHolderAddress(equityHolder.BusinessAddress, equityHolderId, companyId, userId);
+                UpdateEquityHolderAddress(equityHolder.MobilityAddress, equityHolderId, companyId, userId);
                 UpdateEquityHolderBrokerData(equityHolder, userId, companyId);
                 result = (SaveEquityHolderResult)_paMappingRepo.UpdateEquityHolderAttribute(equityHolder, userId, companyId);
                 if (result != null && !result.Successful)
@@ -4452,6 +4494,7 @@ namespace EM.Entities.Repositories
             string addressCode = "";
             if (address.AddressType == AddressType.Residential) addressCode = "R";
             if (address.AddressType == AddressType.Work) addressCode = "W";
+            if (address.AddressType == AddressType.Mobility) addressCode = "M";
             var entity = context.EMS_EQUITYHOLDER_LOCATIONS.FirstOrDefault(x =>
                         x.EMS_EQUITYHOLDER.EQUITYHOLDERID == equityHolderId && x.ASOFDATE == address.AsOfDate.Date &&
                         x.LOCATIONTYPECODE == addressCode && x.EMS_EQUITYHOLDER.COMPANYID == companyId);
@@ -4481,6 +4524,10 @@ namespace EM.Entities.Repositories
                 entity.LASTMODUSERID = userId;
                 entity.OFFICEPHONE = address.Phone;
                 entity.CELLPHONE = address.CellPhone;
+                entity.TODATE = address.ToDate?.Date;
+                entity.TAXGROUPLOOKUPID = context.BS__LOOKUP_VALUES.Where
+                        (x => x.VALUE == address.TaxGroup && x.COMPANYID == companyId)
+                        .Select(x => x.LOOKUPID).FirstOrDefault();
             }
         }
 
@@ -4584,7 +4631,7 @@ namespace EM.Entities.Repositories
             string addressCode = "";
             if (addressType == AddressType.Residential) addressCode = "R";
             if (addressType == AddressType.Work) addressCode = "W";
-
+            if (addressType == AddressType.Mobility) addressCode = "M";
             var entity =
                 context.EMS_EQUITYHOLDER_LOCATIONS.FirstOrDefault(x => x.EQUITYHOLDERID == equityHolderID && x.LOCATIONTYPECODE == addressCode &&
                         x.ASOFDATE ==
@@ -4613,7 +4660,10 @@ namespace EM.Entities.Repositories
             address.Fax = entity.FAXPHONE;
             address.CellPhone = entity.CELLPHONE;
             address.AddressType = addressType;
-
+            address.ToDate = entity.TODATE;
+            address.TaxGroup = context.BS__LOOKUP_VALUES.Where
+                            (x => x.LOOKUPID == entity.TAXGROUPLOOKUPID && x.COMPANYID == companyId)
+                            .Select(x => x.VALUE).FirstOrDefault();
             return address;
         }
 
@@ -4623,6 +4673,7 @@ namespace EM.Entities.Repositories
             string addressCode = "";
             if (addressType == AddressType.Residential) addressCode = "R";
             if (addressType == AddressType.Work) addressCode = "W";
+            if (addressType == AddressType.Mobility) addressCode = "M";
 
             var entities = context.EMS_EQUITYHOLDER_LOCATIONS.Where(
                 x =>
@@ -4649,6 +4700,13 @@ namespace EM.Entities.Repositories
                 address.Fax = entity.FAXPHONE;
                 address.CellPhone = entity.CELLPHONE;
                 address.AddressType = addressType;
+                if (addressCode == "M")
+                {
+                    address.ToDate = entity.TODATE?.Date;
+                    address.TaxGroup = context.BS__LOOKUP_VALUES.Where
+                            (x => x.LOOKUPID == entity.TAXGROUPLOOKUPID && x.COMPANYID == companyId)
+                            .Select(x => x.VALUE).FirstOrDefault();
+                }
                 addresses.Add(address);
             }
 
@@ -4662,7 +4720,7 @@ namespace EM.Entities.Repositories
             string addressCode = "";
             if (model.AddressType == AddressType.Residential) addressCode = "R";
             if (model.AddressType == AddressType.Work) addressCode = "W";
-
+            if (model.AddressType == AddressType.Mobility) addressCode = "M";
             var address = new EMS_EQUITYHOLDER_LOCATION();
             address.ASOFDATE = model.AsOfDate.Date;
             address.ADDRESSLINE1 = model.AddressLine1;
@@ -4683,7 +4741,10 @@ namespace EM.Entities.Repositories
             address.FAXPHONE = model.Fax;
             address.CELLPHONE = model.CellPhone;
             address.LOCATIONTYPECODE = addressCode;
-
+            address.TODATE = model.ToDate?.Date;
+            address.TAXGROUPLOOKUPID  =  context.BS__LOOKUP_VALUES.Where
+                    (x => x.VALUE == model.TaxGroup && x.COMPANYID == companyId)
+                    .Select(x => x.LOOKUPID).FirstOrDefault();
             return address;
         }
 
