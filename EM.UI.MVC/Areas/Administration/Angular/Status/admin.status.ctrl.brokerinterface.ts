@@ -25,6 +25,7 @@
 
         // Start BAML & Schwab fields
         me.connectorCompanyName = "";
+        me.connectorClientCompanyId = "";
         me.udbiDescription = "";
         me.releaseStartDate = "";
         me.releaseEndDate = "";
@@ -49,6 +50,7 @@
                 me.brokerProfile = result;
                 me.connectorInterfaceType = result.connectorInterfaceType;
                 me.connectorCompanyId = result.connectorCompanyId;
+                me.connectorClientCompanyId = result.connectorClientCompanyId;
 
                 if (result.connectorCompanyName === "UBS") {
                     currentContext.set("ADMINISTRATION.STATUS.BROKERINTERFACE.UBS");
@@ -235,7 +237,7 @@
                 return;
             }
             var fileTypes = ['Broker Transaction', 'Participant Information Data - OS', 'Grant Acceptance Info', 'Disposition'];
-            if (me.brokerProfile.clientCompanyid == 'NEXTGEN111111') {
+            if (me.brokerProfile.connectorClientCompanyId === 'NEXTGEN111111') {
                 if (fileTypes.includes(row.fileType)) {
                     var modalInstance = $uibModal.open({
                         templateUrl: nextGenImpDetailTemplate,
@@ -452,7 +454,7 @@
 
         me.enableDisableFileTransfer = function () {
 
-            if (me.brokerProfile.clientCompanyid === 'NEXTGEN111111') {
+            if (me.brokerProfile.connectorClientCompanyId === 'NEXTGEN111111') {
                 me.enableDisableFileTransfetModeModal();
                 return;
             }
@@ -479,7 +481,7 @@
 
                 var connectorId = result.connectorId;
 
-                if (me.brokerProfile.clientCompanyid === 'NEXTGEN111111') {
+                if (me.brokerProfile.connectorClientCompanyId === 'NEXTGEN111111') {
                     const data: Record<string, any> = {};
                     if (result.scheduledExportSelectedFileIds != null) {
                         data.scheduledExportFileIds = result.scheduledExportSelectedFileIds;

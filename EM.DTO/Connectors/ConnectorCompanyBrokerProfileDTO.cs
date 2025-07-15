@@ -47,6 +47,7 @@ namespace EM.DTO.Connectors
         public bool EnableEsppNGIntegrationsPage { get; set; }
         public bool ShowIncludeFilters { get; set; }
         public bool HideIncludePreviouslySentRecords { get; set; }
+        public string ConnectorClientCompanyId { get; set; }
 
         // Start BAML & Schwab fields
         public string UDBIDescription { get; set; }
@@ -62,7 +63,6 @@ namespace EM.DTO.Connectors
         public bool? ProcessInboundReleases { get; set; }
         // End BAML & Schwab fields
 
-        public string ClientCompanyid { get; set; }
         public ConnectorCompanyBrokerProfileDTO()
         {
             ConnectorDataFilters = new List<ConnectorDataFilterDTO>();
