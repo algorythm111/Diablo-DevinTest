@@ -48,6 +48,7 @@ namespace EM.BusinessLogic.Connectors
         public bool? ProcessInboundReleases { get; set; }
         // End BAML & Schwab fields
 
+        public string ClientCompanyid { get; set; }
         public ConnectorCompanyProfile() : base()
         {
         }

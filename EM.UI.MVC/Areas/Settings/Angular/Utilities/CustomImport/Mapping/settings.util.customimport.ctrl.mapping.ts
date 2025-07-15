@@ -452,21 +452,25 @@
                 connectorFileId: this.fileType.connectorFileId,
                 operationType: this.selectedOperationType,
                 fileNameTemplate: this.fileNameTemplate,
-                layoutColumns: this.tableRows.filter(x => x.selectedMappingField).map((x, index) => {
-                    return {
-                        columnId: x.selectedMappingField.id,
-                        columnOrder: index + 1,
-                        title: x.fieldName,
-                        updateWithNull: x.updateWithNull,
-                        isEquityHolderAttribute: x.selectedMappingField.isEquityHolderAttribute,
-                        equityHolderAttributeId: x.selectedEquityHolderAttributeMappingField?.id,
-                        isGrantAttribute: x.selectedMappingField.isGrantAttribute,
-                        grantAttributeId: x.selectedGrantAttributeMappingField?.id,
-                        isEquityHolderAttributeAsOfDate: x.selectedMappingField.isEquityHolderAttributeAsOfDate,
-                        equityHolderAttributeIdAsOfDate: x.selectedEquityHolderAttributeAsOfDateMappingField?.id,
-                        format: x.format
-                    };
-                }),
+                layoutColumns: this.tableRows
+                    .map((x, index) => ({ row: x, originalIndex: index }))
+                    .filter(item => item.row.selectedMappingField)
+                    .map(item => {
+                        const x = item.row;
+                        return {
+                            columnId: x.selectedMappingField.id,
+                            columnOrder: item.originalIndex + 1, // Use original index + 1
+                            title: x.fieldName,
+                            updateWithNull: x.updateWithNull,
+                            isEquityHolderAttribute: x.selectedMappingField.isEquityHolderAttribute,
+                            equityHolderAttributeId: x.selectedEquityHolderAttributeMappingField?.id,
+                            isGrantAttribute: x.selectedMappingField.isGrantAttribute,
+                            grantAttributeId: x.selectedGrantAttributeMappingField?.id,
+                            isEquityHolderAttributeAsOfDate: x.selectedMappingField.isEquityHolderAttributeAsOfDate,
+                            equityHolderAttributeIdAsOfDate: x.selectedEquityHolderAttributeAsOfDateMappingField?.id,
+                            format: x.format
+                        };
+                    }),
                 actionType: action === null ? this.action : action,
             } as CustomImportLayout;
         }
