@@ -180,10 +180,26 @@
         };
 
         me.saveAwardAndExit = function () {
+            if (me.grantService.grant.grantHasTerminationWithProration) {
+                uiAlertsService.clearAlerts();
+                let alert = {} as IAlert;
+                alert.type = "danger";
+                alert.message = "Prorations applied; modification of this screen is prohibited....";
+                uiAlertsService.addNewAlert(alert);
+                return false;
+            }
             me.persistAward(true);
         }
 
         me.saveAwardWithoutExit = function () {
+            if (me.grantService.grant.grantHasTerminationWithProration) {
+                uiAlertsService.clearAlerts();
+                let alert = {} as IAlert;
+                alert.type = "danger";
+                alert.message = "Prorations applied; modification of this screen is prohibited....";
+                uiAlertsService.addNewAlert(alert);
+                return false;
+            }
             me.persistAward(false);
         }
 
