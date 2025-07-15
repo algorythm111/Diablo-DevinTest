@@ -207,7 +207,7 @@
                                     <div class="form form-group">
                                         <label></label>
                                         <button type="button" class="form-control input-sm btn btn-primary" id="addExpenseButton"
-                                                ng-click="ctrl.addExpenseOverride()" ng-disabled="ctrl.grantService.grant.doNotExpense">
+                                                ng-click="ctrl.addExpenseOverride()" ng-disabled="ctrl.grantService.grant.grantHasTerminationWithProration || ctrl.grantService.grant.doNotExpense">
                                             ADD
                                         </button>
                                     </div>
@@ -221,7 +221,8 @@
                             <div class="col-sm-2">
                                 <div class="form form-group">
                                     <label></label>
-                                    <button type="button" class="form-control input-sm btn btn-destructive" ng-click="ctrl.deleteExpenseOverride()" ng-disabled="ctrl.selectedExpenses.length === 0 || ctrl.grantService.grant.doNotExpense">DELETE SELECTED</button>
+                                    <button type="button" class="form-control input-sm btn btn-destructive" ng-click="ctrl.deleteExpenseOverride()" 
+                                            ng-disabled="ctrl.grantService.grant.grantHasTerminationWithProration || ctrl.selectedExpenses.length === 0 || ctrl.grantService.grant.doNotExpense">DELETE SELECTED</button>
                                 </div>
                             </div>
                         </div>
@@ -250,7 +251,7 @@
                                     <div class="form form-group">
                                         <label></label>
                                         <button type="button" class="form-control input-sm btn btn-primary" id="addOptionFairValueOverride"
-                                                name="addOptionFairValueOverride" ng-click="ctrl.addNewOptionFVO()" ng-disabled="ctrl.grantService.grant.doNotExpense">
+                                                name="addOptionFairValueOverride" ng-click="ctrl.addNewOptionFVO()" ng-disabled="ctrl.grantService.grant.grantHasTerminationWithProration || ctrl.grantService.grant.doNotExpense">
                                             ADD
                                         </button>
                                     </div>
@@ -411,7 +412,7 @@
                         <div class="col-sm-2 col-sm-offset-10">
                             <div class="form form-group">
                                 <label></label>
-                                <button type="button" class="form-control input-sm btn btn-destructive" ng-click="ctrl.deleteOptionFVO()" ng-disabled="ctrl.selectedOptionFVOs.length === 0 || ctrl.grantService.grant.doNotExpense">DELETE SELECTED</button>
+                                <button type="button" class="form-control input-sm btn btn-destructive" ng-click="ctrl.deleteOptionFVO()" ng-disabled="ctrl.grantService.grant.grantHasTerminationWithProration || ctrl.selectedOptionFVOs.length === 0 || ctrl.grantService.grant.doNotExpense">DELETE SELECTED</button>
                             </div>
                         </div>
                     </div>
@@ -441,7 +442,7 @@
                                         <label></label>
                                         <button type="button" class="form-control input-sm btn btn-primary" id="addAwardFairValueOverride"
                                                 ng-click="ctrl.addAwardFairValueOverride()"
-                                                ng-disabled="ctrl.grantService.grant.doNotExpense">
+                                                ng-disabled="ctrl.grantService.grant.grantHasTerminationWithProration || ctrl.grantService.grant.doNotExpense">
                                             ADD
                                         </button>
                                     </div>
@@ -573,7 +574,7 @@
                         <div class="col-sm-2 col-sm-offset-10">
                             <div class="form form-group">
                                 <label></label>
-                                <button type="button" class="form-control input-sm btn btn-destructive" ng-click="ctrl.deleteRSFairValue()" ng-disabled="ctrl.selectedRSFairValues.length === 0 || ctrl.grantService.grant.doNotExpense">DELETE SELECTED</button>
+                                <button type="button" class="form-control input-sm btn btn-destructive" ng-click="ctrl.deleteRSFairValue()" ng-disabled="ctrl.grantService.grant.grantHasTerminationWithProration || ctrl.selectedRSFairValues.length === 0 || ctrl.grantService.grant.doNotExpense">DELETE SELECTED</button>
                             </div>
                         </div>
                     </div>
@@ -595,7 +596,7 @@
                                 <div class="col-sm-2 col-sm-offset-10">
                                     <div class="form form-group">
                                         <label></label>
-                                        <button type="button" class="form-control input-sm btn btn-primary" id="addForfRate" ng-click="ctrl.addForfRateOverride()" ng-disabled="ctrl.grantService.grant.doNotExpense">
+                                        <button type="button" class="form-control input-sm btn btn-primary" id="addForfRate" ng-click="ctrl.addForfRateOverride()" ng-disabled="ctrl.grantService.grant.grantHasTerminationWithProration || ctrl.grantService.grant.doNotExpense">
                                             ADD
                                         </button>
                                     </div>
@@ -668,7 +669,7 @@
                             <div class="col-sm-2 col-sm-offset-10">
                                 <div class="form form-group">
                                     <label></label>
-                                    <button type="button" class="form-control input-sm btn btn-destructive" ng-click="ctrl.deleteForfRate()" ng-disabled="ctrl.selectedForfeitureRates.length === 0 || ctrl.grantService.grant.doNotExpense">DELETE SELECTED</button>
+                                    <button type="button" class="form-control input-sm btn btn-destructive" ng-click="ctrl.deleteForfRate()" ng-disabled="ctrl.grantService.grant.grantHasTerminationWithProration || ctrl.selectedForfeitureRates.length === 0 || ctrl.grantService.grant.doNotExpense">DELETE SELECTED</button>
                                 </div>
                             </div>
                         </div>
@@ -690,7 +691,7 @@
                                 <div class="col-sm-2 col-sm-offset-10">
                                     <div class="form form-group">
                                         <label></label>
-                                        <button type="button" class="form-control input-sm btn btn-primary" id="addSPOButton" ng-click="ctrl.addServicePeriod()" ng-disabled="ctrl.grantService.grant.doNotExpense">
+                                        <button type="button" class="form-control input-sm btn btn-primary" id="addSPOButton" ng-click="ctrl.addServicePeriod()" ng-disabled="ctrl.grantService.grant.grantHasTerminationWithProration || ctrl.grantService.grant.doNotExpense">
                                             ADD
                                         </button>
                                     </div>
@@ -776,7 +777,7 @@
                             <div class="col-sm-2 col-sm-offset-10">
                                 <div class="form form-group">
                                     <label></label>
-                                    <button type="button" class="form-control input-sm btn btn-destructive" ng-click="ctrl.deleteServicePeriod()" ng-disabled="ctrl.selectedServicePeriods.length === 0 || ctrl.grantService.grant.doNotExpense">DELETE SELECTED</button>
+                                    <button type="button" class="form-control input-sm btn btn-destructive" ng-click="ctrl.deleteServicePeriod()" ng-disabled="ctrl.grantService.grant.grantHasTerminationWithProration || ctrl.selectedServicePeriods.length === 0 || ctrl.grantService.grant.doNotExpense">DELETE SELECTED</button>
                                 </div>
                             </div>
                         </div>

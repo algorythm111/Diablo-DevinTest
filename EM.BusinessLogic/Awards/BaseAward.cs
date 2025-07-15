@@ -114,6 +114,7 @@ namespace EM.BusinessLogic.Awards
         public bool MobilityEnabled { get; set; }
         public int MobilitySetting { get; set; }
         public IList<MobilityTaxItem> MobilityTaxItems { get; set; }
+        public bool GrantHasTerminationWithProration { get; set; }
 
         protected BaseAward()
         {
