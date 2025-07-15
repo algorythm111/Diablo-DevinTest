@@ -130,8 +130,8 @@
 
         // column definitions to be passed into the list page directive
         me.columnDefs = [
-            { field: 'startTime', displayName: 'START TIME', cellFilter: 'companyDate', type: 'date', filterCellFiltered: true, visible: true, cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
-            { field: 'endTime', displayName: 'END TIME', cellFilter: 'companyDate', type: 'date', filterCellFiltered: true, visible: true, cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
+            { field: 'startTime', displayName: 'START TIME', cellFilter: 'companyDateTime', type: 'date', filterCellFiltered: true, visible: true, cellClass: 'grid-align-center', headerCellClass: 'grid-align-center', width: 180 },
+            { field: 'endTime', displayName: 'END TIME', cellFilter: 'companyDateTime', type: 'date', filterCellFiltered: true, visible: true, cellClass: 'grid-align-center', headerCellClass: 'grid-align-center', width: 180 },
             {
                 field: 'fileName', onClick: true, displayName: 'FILE NAME', visible: true, minWidth: 250, cellTemplate:
                     '<div class="ui-grid-cell-contents"><span ng-class="{ \'certent-color\': row.entity.totalErrors > 0 }">{{row.entity.fileName}}</span></div>'
@@ -154,7 +154,7 @@
                     '<div class="ui-grid-cell-contents"><span ng-class="{ \'certent-color\': row.entity.totalErrors > 0 }">{{row.entity.totalErrors}}</span></div>'
             },
             { field: 'duration', displayName: 'DURATION', visible: true, minWidth: 250 }
-        ];
+        ] as uiGrid.IColumnDef[];
 
         // this function will be called if any of the above columnDefs define onClick as true
         me.onclickColFunc = function (row, field) {

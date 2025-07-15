@@ -3977,12 +3977,9 @@ namespace EM.Entities.Repositories
         private List<TaxEntity> QueryTaxEntity(int companyId, int? taxEntityId)
         {
 
-            var taxRateDriverName = GetTaxRateDriver(companyId).TaxRateDriverName;
-
             var taxEntities = new List<TaxEntity>();
             var predicate = PredicateBuilder.True<EMS_TAX_ENTITY>();
             predicate = predicate.And(x => x.COMPANYID == companyId);
-            predicate = predicate.And(x => x.TAXENTITYDESCRIPTION == taxRateDriverName);
             if (taxEntityId.HasValue)
             {
                 predicate = predicate.And(x => x.TAXENTITYID == taxEntityId.Value);

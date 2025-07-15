@@ -20,11 +20,13 @@
         vm.newTaxRateDriver;
         vm.availableDriver = [];
         vm.defaultTaxEntity = {};
+        vm.taxRateDriverName;
         vm.gridOptions = {
             columnDefs: [
                 { field: 'taxEntityCode', displayName: 'Tax Entity Code', enableColumnMenu: false, enableCellEdit: (!vm.isTabReadOnly() && !vm.enabledTaxRateDriver) },
-                { field: 'taxEntityDescription', displayName: 'Tax Entity Description', enableColumnMenu: false, enableCellEdit: (!vm.isTabReadOnly() && !vm.enabledTaxRateDriver) },
-                ...(!vm.enabledTaxRateDriver ? [{
+                {
+                    field: 'taxEntityDescription', displayName: 'Tax Entity Description', enableColumnMenu: false, enableCellEdit: (!vm.isTabReadOnly() && !vm.enabledTaxRateDriver)},
+                    ...(!vm.enabledTaxRateDriver ? [{
                     field: 'corporateDefault', displayName: 'Corporate Default', enableColumnMenu: false, enableCellEdit: !vm.isTabReadOnly(),
                     cellClass: 'grid-align-center', headerCellClass: 'grid-align-center',
                     cellTemplate: '<div class="checkbox">' +
@@ -224,6 +226,7 @@
 
             dataPromise.finally(function () {
                 accountingSvc.isInitialized.initialized = true;
+                if (vm.enabledTaxRateDriver) vm.taxRateDriverName = vm.availableDriver.filter(d => d.id === vm.newTaxRateDriver)[0].name;
             });
         }
 
@@ -233,8 +236,8 @@
         ]).then(function (results) {
             if (vm.enabledTaxRateDriver) {
                 vm.defaultTaxEntity = results[0].find(d => d.corporateDefault);
-                console.log("Default Tax Entity: ", vm.defaultTaxEntity);
                 results[0] = results[0].filter(d => !d.corporateDefault);
+                vm.taxRateDriverName = results[1].data.taxRateDriverName;
             }
             vm.gridOptions.data = results[0];
             vm.taxRateDriver = results[1].data.taxRateDriver;
@@ -250,6 +253,7 @@
             }
         }).finally(function () {
             accountingSvc.isInitialized.initialized = true;
+ 
         });
     }
 

@@ -53,7 +53,7 @@
                         <div class="row">
                             <div class="col-sm-2">
                                 <div class="form form-group">
-                                    <button class="form-control input-sm btn btn-destructive" type="button" id="deleteVestingSchedule" ng-disabled="!ctrl.isDeleteVestingScheduleAvailable()" ng-click="ctrl.deleteVestingSchedules()">Delete Vesting Schedules</button>
+                                    <button class="form-control input-sm btn btn-destructive" type="button" id="deleteVestingSchedule" ng-disabled="ctrl.grantService.grant.grantHasTerminationWithProration || !ctrl.isDeleteVestingScheduleAvailable()" ng-click="ctrl.deleteVestingSchedules()">Delete Vesting Schedules</button>
                                 </div>
                             </div>
                         </div>
@@ -139,7 +139,8 @@
                                 </div>
                                 <div class="col-sm-2">
                                     <div class="form form-group">
-                                        <button class="form-control input-sm btn btn-destructive" type="button" id="deleteCycle-{{$index}}" ng-if="ctrl.isDeleteEnabled(segment.cycleNumber) && ctrl.isCycleChangeable(segment.cycleNumber)" ng-click="ctrl.deleteCycle(segment.cycleNumber)">Delete Cycle</button>
+                                        <button class="form-control input-sm btn btn-destructive" type="button" id="deleteCycle-{{$index}}" ng-disabled="ctrl.grantService.grant.grantHasTerminationWithProration" 
+                                                ng-if="(ctrl.isDeleteEnabled(segment.cycleNumber) && ctrl.isCycleChangeable(segment.cycleNumber))" ng-click="ctrl.deleteCycle(segment.cycleNumber)">Delete Cycle</button>
                                     </div>
                                 </div>
                             </div>
@@ -234,7 +235,7 @@
                                 </div>
                                 <div class="col-sm-1">
                                     <div class="form form-group">
-                                        <button class="btn btn-secondary" type="button" id="deleteSegment-{{$index}}" ng-click="ctrl.deleteCycle(segment.segmentNumber, cycle.cycleNumber, cycle.metricNumber)" ng-if="$index > 0 && !segment.performanceScheduleId">Delete</button>
+                                        <button class="btn btn-secondary" type="button" id="deleteSegment-{{$index}}" ng-click="ctrl.deleteCycle(segment.segmentNumber, cycle.cycleNumber, cycle.metricNumber)"  ng-disabled="ctrl.grantService.grant.grantHasTerminationWithProration" ng-if="$index > 0 && !segment.performanceScheduleId">Delete</button>
                                     </div>
                                 </div>
                             </div>
@@ -251,7 +252,7 @@
                             <hr />
                             <div class="col-sm-2">
                                 <div class="form form-group">
-                                    <button class="form-control input-sm btn btn-primary" type="button" id="addCycles" ng-click="ctrl.addCycles()">Add New Cycle</button>
+                                    <button class="form-control input-sm btn btn-primary" type="button" id="addCycles" ng-disabled="ctrl.grantService.grant.grantHasTerminationWithProration" ng-click="ctrl.addCycles()">Add New Cycle</button>
                                 </div>
                             </div>
                         </div>

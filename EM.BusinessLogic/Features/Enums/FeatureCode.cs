@@ -33,5 +33,8 @@
         EnhancedTermination = 220,
         EnableCustomExpensingDate = 185,
         EnhancedIsoAdjustment,
+        MergingAndAcquisation = 322,
+        EnhancedFinancialModelling = 323,
+        BrokerFIXAwardConnection = 331
     }
 }

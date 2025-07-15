@@ -7,6 +7,6 @@ namespace EM.DTO.Transactions
     {
         public int Id { get; set; }
         public DateTime EventDate { get; set; }
-        public List<int> DivEquivalentsIds { get; set; }
+        public List<int?> DivEquivalentsIds { get; set; }
     }
 }

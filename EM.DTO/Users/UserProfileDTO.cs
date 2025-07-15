@@ -48,6 +48,7 @@ namespace EM.DTO.Users
         public bool EnableStatisticalVolatality { get; set; }
         public bool ForeignExchangeRateEnabled { get; set; }
         public bool EnhancedAccountingEnabled { get; set; }
+        public bool MergingAndAcquisationEnabled { get; set; }
         public bool GrantTransfersEnabled { get; set; }
         public bool DividendProcessingNextgenEnabled { get; set; }
         public bool PreClearanceEnabled { get; set; }
@@ -67,10 +68,12 @@ namespace EM.DTO.Users
         public bool EnabledTaxRateDriver { get; set; }
         public bool EnableRetirementEligibilityRule { get; set; }
         public bool EnableEnhancedTermination { get; set; }
+        public bool EnhancedFinancialModelling { get; set; }
         /// <summary>
         /// Whether or not the enhanced ISO $100K split feature is enabled.
         /// </summary>
         public bool EnableEnhancedIsoAdjustment { get; set; }
+        public bool EnableBrokerFIXAwardConnection { get; set; }
         [JsonProperty(ItemConverterType = typeof(StringEnumConverter))]
         public List<UserProfileFeatures> EnabledFeatures { get; set; }
         public List<string> MaskingRestrictions { get; set; }

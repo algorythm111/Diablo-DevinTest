@@ -4932,6 +4932,7 @@ namespace EM.Entities.Repositories
             if (sortCol == "vestingTemplateName") sortExpression = x => new { x.VestingTemplateName };
             if (sortCol == "exerciseExpirationDate") sortExpression = x => new { x.ExerciseExpirationDate };
             if (sortCol == "vestedUnreleased") sortExpression = x => new { x.VestedUnreleased };
+            if (sortCol == "tickerSymbol") sortExpression = x => new { x.TickerSymbol };
 
             return sortExpression;
         }
@@ -5046,6 +5047,7 @@ namespace EM.Entities.Repositories
             if (sortCol == "finalPerformanceFactor") return "Id";
             if (sortCol == "vestingTemplateName") return "VestingTemplateName";
             if (sortCol == "exerciseExpirationDate") return "ExerciseExpirationDate";
+            if (sortCol == "tickerSymbol") return "TickerSymbol";
             return "Id";
         }
 
@@ -5319,11 +5321,14 @@ namespace EM.Entities.Repositories
 
                 // ISO specific
                 string taxNQSOFlag = "N";
+                string excludeFromISOSplit = "N";
                 if (model.AwardType == AwardType.ISO)
                 {
                     taxNQSOFlag = ((ISO)model).TaxAsNQSO ? "Y" : "N";
+                    excludeFromISOSplit = ((ISO)model).ExcludeFromISOSplit ? "Y" : "N";
                 }
                 entity.ISOEXERCISETAXEDASNQSOFLAG = taxNQSOFlag;
+                entity.EXCLUDEFROMISOSPLIT = excludeFromISOSplit;
 
                 // PNQ specific
                 if (model.AwardType == AwardType.PNQ)
@@ -6618,9 +6623,10 @@ namespace EM.Entities.Repositories
                     MobilityEnabled = x.MOBILITYENABLED,
                     MobilitySetting = x.MOBILITYSETTING,
                     MobilityTaxItemEntities = x.EMS_GRANT_MOBILITY_TAXATION,
-                    TerminationDetail = x.EMS_OPT_TERM_RVS.Any() 
+                    TerminationDetail = x.EMS_OPT_TERM_RVS.Any()
                         ? GrantDal.OptionGrantTerminationDetailQuery.Invoke(x.EMS_OPT_TERM_RVS.FirstOrDefault())
                         : null,
+                    ExcludeFromISOSplit = x.EXCLUDEFROMISOSPLIT
                 }).Sort(sortColumn, sortDescending);
 
             Log.Debug("Executing StockOptions query...");
@@ -6776,6 +6782,7 @@ namespace EM.Entities.Repositories
                 if (award.AwardType == AwardType.ISO)
                 {
                     ((ISO)award).TaxAsNQSO = entity.TaxAsNQSO == "Y";
+                    ((ISO)award).ExcludeFromISOSplit = entity.ExcludeFromISOSplit == "Y";
                 }
 
                 // plan provision override lives in the main table
@@ -7887,8 +7894,8 @@ namespace EM.Entities.Repositories
                     MobilityEnabled = x.MOBILITYENABLED,
                     MobilitySetting = x.MOBILITYSETTING,
                     MobilityTaxItems = x.EMS_GRANT_MOBILITY_TAXATION,
-                    TerminationDetail = x.EMS_RS_TERM_RVS.Any() 
-                        ? GrantDal.RsAwardTerminationDetailQuery.Invoke(x.EMS_RS_TERM_RVS.FirstOrDefault()) 
+                    TerminationDetail = x.EMS_RS_TERM_RVS.Any()
+                        ? GrantDal.RsAwardTerminationDetailQuery.Invoke(x.EMS_RS_TERM_RVS.FirstOrDefault())
                         : null,
                 }).Sort(sortColumn, sortDescending);
 
@@ -8043,6 +8050,9 @@ namespace EM.Entities.Repositories
                 award.MobilityEnabled = entity.MobilityEnabled.Equals("Y", StringComparison.OrdinalIgnoreCase);
                 award.MobilitySetting = entity.MobilitySetting;
                 award.MobilityTaxItems = MapMobilityTaxItems(entity.MobilityTaxItems);
+                award.GrantHasTerminationWithProration = entity.TerminationDetail?.TerminationAction == ComplexTerminationAction.Prorate &&
+                                                        new[] { AwardType.PSUB, AwardType.PSUH, AwardType.PSSB, AwardType.PSSH }
+                                                            .Contains(award.AwardType);
 
                 // Termination Details
                 award.TerminationDetail = entity.TerminationDetail;

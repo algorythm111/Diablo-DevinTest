@@ -3,8 +3,8 @@
 
     ctrlFn.$inject = ["$stateParams", "utilitiesMainSvc", "taxItemsSvc", "uiAlertsService", "$state", "$q", "$localStorage"];
 
-    function ctrlFn($stateParams, utilitiesMainSvc, taxItemsSvc, uiAlertsService, $state, $q, $localStorage) {
-        var vm = this;
+    function ctrlFn($stateParams, utilitiesMainSvc, taxItemsSvc, uiAlertsService: uic.UiAlertsService, $state, $q, $localStorage) {
+        const vm = this;
         vm.utilitiesMainService = utilitiesMainSvc;
         vm.utilitiesMainService.isInitialized.intialized = false;
         vm.transactions = [];
@@ -33,8 +33,8 @@
         }
         function loadData() {
             vm.utilitiesMainService.isInitialized.intialized = false;
-            var getTransactionItems = taxItemsSvc.getTaxItemTransactions();
-            var getTaxItemsList = taxItemsSvc.getTaxItems();
+            const getTransactionItems = taxItemsSvc.getTaxItemTransactions();
+            const getTaxItemsList = taxItemsSvc.getTaxItems();
             $q.all([getTransactionItems, getTaxItemsList]).then(function (results) {
                 if (!taxItemsSvc.enableRetirementEligibilityRule) {
                     const excludeTypes = ["RSAREDate", "RSAREVestWDef", "RSAREVestWRel"];
@@ -68,7 +68,7 @@
         }
 
         vm.updateCurrentCheckListModel = function(transactionItemsForCurrentTransaction) {
-            var listOfTaxItemIds = [];
+            const listOfTaxItemIds = [];
             transactionItemsForCurrentTransaction.forEach(function(taxItem) {
                 listOfTaxItemIds.push(taxItem.id);
             });
@@ -83,9 +83,10 @@
 
         vm.saveTransactions = function () {
             vm.updateTransactionItems(vm.transactionItemsForCurrentTransaction, vm.currentMasterSelectedItemIndex);
+            uiAlertsService.clearAlerts();
             uiAlertsService.createSavingAlert();
             vm.utilitiesMainService.isInitialized.intialized = false;
-            var saveTransactionsPromise = taxItemsSvc.saveTaxItemTransactions(vm.transactions);
+            const saveTransactionsPromise = taxItemsSvc.saveTaxItemTransactions(vm.transactions);
             saveTransactionsPromise.then(function(result) {
                 uiAlertsService.clearAlerts();
                 uiAlertsService.createSavedAlert();

@@ -36,6 +36,7 @@ namespace EM.BusinessLogic.Transactions
         public DateTime? CancellationDate { get; set; }
         public bool DeleteFlag { get; set; }
         public List<SecurityTransfer> TransferDetails { get; set; }
+        public string TickerSymbol { get; set; }
 
         public SecurityTransaction()
         {
