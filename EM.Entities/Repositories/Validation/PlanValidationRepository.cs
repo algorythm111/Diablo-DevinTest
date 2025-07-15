@@ -1,12 +1,11 @@
-﻿using EM.BusinessLogic.Features.Enums;
+﻿using Datadog.Trace.Annotations;
+using EM.BusinessLogic.Features.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Validation;
-using EM.BusinessLogic.Plans.Enums;
 using EM.BusinessLogic.Plans;
-using Datadog.Trace.Annotations;
-using System.Linq;
+using EM.BusinessLogic.Plans.Enums;
 using EM.Entities.Functions;
-using EM.Entities.Enums;
+using System.Linq;
 
 namespace EM.Entities.Repositories.Validation
 {
@@ -64,6 +63,16 @@ namespace EM.Entities.Repositories.Validation
                                         .Union(context.BS__EMS_OPTION_GRANTS.Where(x => x.STOCKOPTIONPLANID == planId).Select(x => OracleFunctions.F_EMS_TO_NUMBER(x.GRANTNUMBER)))
                                         .Max(x => x);
             return _maxGrantNumber ?? 0;
+        }
+
+        [Trace]
+        ///<inheritdoc cref="IPlanValidationRepository.ValidateMergingAndAcquisation(StockIncentivePlan)"/>
+        public bool ValidateMergingAndAcquisation(StockIncentivePlan plan)
+        {
+            if (!plan.EnableMergingAndAcquisation) return true;
+            var mergingAndAcquisationEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.MergingAndAcquisation, plan.CompanyId).Enabled;
+
+            return mergingAndAcquisationEnabled && plan.Id == 0;
         }
     }
 }

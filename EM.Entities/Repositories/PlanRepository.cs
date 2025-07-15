@@ -1067,6 +1067,7 @@ namespace EM.Entities.Repositories
                     entity = new BS__EMS_STOCK_OPTION_PLAN();
                     var key = context.Database.SqlQuery<Int64>("SELECT SEQ_BS__EMS_STOCK_OPTION_PLAN.NEXTVAL FROM DUAL");
                     entity.STOCKOPTIONPLANID = key.FirstOrDefault();
+                    entity.MERGINGANDACQUISATIONENABLED = plan.EnableMergingAndAcquisation.ToDbString().ToUpper();
                     if (plan.SequenceNumber > 0)
                     {
                         entity.SEQUENCENUM = plan.SequenceNumber;
@@ -2125,6 +2126,7 @@ namespace EM.Entities.Repositories
                     VestingAccelerates = x.VESTINGACCELERATES,
                     AccelerationPercent = x.ACCELERATIONPERCENT,
                     EnablePiu = x.ENABLEPIU == "Y",
+                    EnableMergingAndAcquisation = x.MERGINGANDACQUISATIONENABLED,
                     CancellationExpenseTreatment = x.CANCELLATIONEXPENSETREATMENT
                 }).ToList();
 
@@ -2197,6 +2199,7 @@ namespace EM.Entities.Repositories
                 plan.VestingAccelerates = entity.VestingAccelerates.ToBoolean();
                 plan.AccelerationPercent = entity.AccelerationPercent;
                 plan.EnablePiu = entity.EnablePiu;
+                plan.EnableMergingAndAcquisation = entity.EnableMergingAndAcquisation.ToBoolean();
                 plan.EnableResidualCarryForward = enableResidualCarryForward;
                 // only get Grant Naming Rules if getting a specific plan
                 if (planId.ToInt() != 0)

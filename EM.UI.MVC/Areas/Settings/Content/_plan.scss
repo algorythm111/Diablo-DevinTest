@@ -1,4 +1,11 @@
-﻿.transactions-date-picker-group {
+﻿
+@mixin padding($top, $right, $bottom, $left) {
+    padding-top: $top;
+    padding-bottom: $bottom;
+    padding-left: $left;
+}
+
+.transactions-date-picker-group {
     & .date-picker > .form-control {
         z-index: inherit !important;
     }
@@ -21,4 +28,8 @@
 
 .share-pour-over-grid {
     width: 80%;
+}
+
+.enablePlanMergingAndAcquisation {
+    @include padding(2rem, 0, 0, 1rem);
 }

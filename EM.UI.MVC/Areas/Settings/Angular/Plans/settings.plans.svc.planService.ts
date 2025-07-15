@@ -132,7 +132,9 @@
         get showPIU() {
             return this.$localStorage.userProfileLocal.showPIU;
         }
-
+        get showMergingAndAcquisation() {
+            return this.$localStorage.userProfileLocal.mergingAndAcquisationEnabled
+        }
         get sharePrecision() {
             return this.$localStorage.userProfileLocal.sharePrecision;
         }
