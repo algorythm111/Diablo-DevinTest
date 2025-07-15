@@ -238,7 +238,7 @@
 
                 var connectorId = result.connectorId;
 
-                if (vm.esppProfile.connectorCompanyName === 'NextGen') {
+                if (vm.esppProfile.connectorClientCompanyId === 'NEXTGEN111111') {
                     const data: Record<string, any> = {};
                     if (result.scheduledExportSelectedFileIds != null) {
                         data.scheduledExportFileIds = result.scheduledExportSelectedFileIds;
