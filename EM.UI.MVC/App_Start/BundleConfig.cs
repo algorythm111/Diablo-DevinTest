@@ -127,6 +127,7 @@ namespace EM.UI.MVC
                 .Include("~/Scripts/Angular/modules/tour/tour.module.js")
                 .IncludeDirectory("~/Scripts/Angular/modules/tour", "*.js")
                 .Include("~/Scripts/Angular/modules/uicomponents/uic.module.js")
+                .IncludeDirectory("~/Scripts/Angular/modules/uicomponents/customattribute", "*.js")
                 .IncludeDirectory("~/Scripts/Angular/modules/uicomponents", "*.js")
                 .IncludeDirectory("~/Scripts/Angular/modules/uicomponents/formatted-numbers", "*.js")
                 .IncludeDirectory("~/Scripts/Angular/modules/multiselect", "*.js")
