@@ -65,7 +65,9 @@ namespace EM.Entities.Equityholders
 
         [StringLength(100)]
         public string ADDRESSLINE4 { get; set; }
-
+        
+        public decimal? TAXGROUPLOOKUPID { get; set; }
+        public DateTime? TODATE { get; set; }
         public virtual EMS_EQUITYHOLDER EMS_EQUITYHOLDER { get; set; }
     }
 }

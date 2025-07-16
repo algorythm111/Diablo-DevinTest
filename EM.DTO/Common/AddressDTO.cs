@@ -34,5 +34,7 @@ namespace EM.DTO.Common
         public string Fax { get; set; }
         public string AddressType { get; set; }
         public DateTime AsOfDate { get; set; }
+        public DateTime ToDate { get; set; }
+        public string TaxGroup { get; set; }
     }
 }

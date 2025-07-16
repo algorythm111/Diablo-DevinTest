@@ -54,6 +54,7 @@ namespace EM.DTO.Equityholders
         #endregion
         public AddressDTO ResidentialAddress { get; set; }
         public AddressDTO BusinessAddress { get; set; }
+        public AddressDTO MobilityAddress { get; set; }
         public ParticipantAdvisorDTO ParticipantAdvisor { get; set; }
         public EquityHolderInfoDTO EquityHolderInfo { get; set; }
         public EquityHolderCompanyInfoDTO EquityHolderCompanyInfo { get; set; }
@@ -79,6 +80,7 @@ namespace EM.DTO.Equityholders
         {
             ResidentialAddress = new AddressDTO { AddressType = "Residential" };
             BusinessAddress = new AddressDTO { AddressType = "Work" };
+            MobilityAddress = new AddressDTO { AddressType = "Mobility" };
             EquityHolderInfo = new EquityHolderInfoDTO();
             EquityHolderCompanyInfo = new EquityHolderCompanyInfoDTO();
             TaxWithholdings = new List<TaxWithholdingDTO>();
