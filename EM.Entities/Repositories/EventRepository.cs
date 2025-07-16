@@ -30,6 +30,7 @@ using EM.Entities.Equityholders;
 using EM.BusinessLogic.Features.Enums;
 using EM.BusinessLogic.Dividends;
 using EM.BusinessLogic.Awards;
+using EM.BusinessLogic.Termination;
 
 namespace EM.Entities.Repositories
 {
@@ -2103,6 +2104,7 @@ namespace EM.Entities.Repositories
         {
             var awards = new List<InterimPerformanceAward>();
             var hybridModel = isHybridModel ? "Y" : "N";
+            var prorationTermAction = TerminationEnumTranslator.TranslateComplexTerminationAction(ComplexTerminationAction.Prorate);
 
             var equityhoderData = from ed in (from ed in context.EMS_EQUITYHOLDER_DATA
                                               group ed by new { ed.EQUITYHOLDERID }
@@ -2129,14 +2131,16 @@ namespace EM.Entities.Repositories
             var bankingAwards = from bank in context.EMS_RS_AWARD_BANKING
                                 join award in context.EMS_RS_AWARDS.AsExpandable().Where(predicate) on new { A = (decimal)bank.RSAWARDID } equals
                                 new { A = award.RSAWARDID }
-                                where (!isHybridModel && !award.EMS_RS_TERM_RVS.Any(rstr => rstr.TERMINATIONACTION == "7")) || ((isHybridModel || award.EMS_RS_TERM_RVS.Any(rstr => rstr.TERMINATIONACTION == "7")) && bank.CYCLEENDDATE == (from ab in context.EMS_RS_AWARD_BANKING
-                                                                                                join rsa in context.EMS_RS_AWARDS on ab.RSAWARDID equals rsa.RSAWARDID
-                                                                                                join vss in context.BS__EMS_VESTING_SCHED_SEGMENTS on rsa.VESTINGSCHEDULEID equals vss.VESTINGSCHEDULEID
-                                                                                                where ab.DATEPROCESSED != null
-                                                                                                      && vss.DATEPERFORMANCEFACTORAPPLIED == null
-                                                                                                      && vss.VESTDATE == ab.VESTDATE
-                                                                                                      && ab.RSAWARDID == award.RSAWARDID
-                                                                                                select ab.CYCLEENDDATE).Min())
+                                where (!isHybridModel && !award.EMS_RS_TERM_RVS.Any(rstr => rstr.TERMINATIONACTION == prorationTermAction)) 
+                                        || ((isHybridModel || award.EMS_RS_TERM_RVS.Any(rstr => rstr.TERMINATIONACTION == prorationTermAction)) 
+                                            && bank.CYCLEENDDATE == (from ab in context.EMS_RS_AWARD_BANKING
+                                                                        join rsa in context.EMS_RS_AWARDS on ab.RSAWARDID equals rsa.RSAWARDID
+                                                                        join vss in context.BS__EMS_VESTING_SCHED_SEGMENTS on rsa.VESTINGSCHEDULEID equals vss.VESTINGSCHEDULEID
+                                                                        where ab.DATEPROCESSED != null
+                                                                                && vss.DATEPERFORMANCEFACTORAPPLIED == null
+                                                                                && vss.VESTDATE == ab.VESTDATE
+                                                                                && ab.RSAWARDID == award.RSAWARDID
+                                                                        select ab.CYCLEENDDATE).Min())
                                 group bank by bank.RSAWARDID
                 into grp
                                 select new
@@ -2657,6 +2661,7 @@ namespace EM.Entities.Repositories
         {
             var awards = new List<InterimPerformanceAward>();
             var hybridModel = isHybrid ? "Y" : "N";
+            var prorationTermAction = TerminationEnumTranslator.TranslateComplexTerminationAction(ComplexTerminationAction.Prorate);
             var equityhoderData =
                 from ed in
                 (from ed in context.EMS_EQUITYHOLDER_DATA.Where(a => !a.RELATIONSHIPTOCOMPANYCODE.Equals("S"))
@@ -2832,7 +2837,7 @@ namespace EM.Entities.Repositories
                        && segment.VESTDATE == vestingSchedule.VestDate
                       && (!beginDate.HasValue || !endDate.HasValue || DbFunctions.TruncateTime(banking.CYCLEBEGINDATE) >= DbFunctions.TruncateTime(beginDate) && DbFunctions.TruncateTime(banking.CYCLEENDDATE) <= DbFunctions.TruncateTime(endDate))
                       && (action == null || action != null && (ed.STATUSCODE != "T" || ed.STATUSCODE == "T" && action.TERMINATIONACTION != "F") ||
-                      award.EMS_RS_TERM_RVS.Any(rstr => rstr.TERMINATIONACTION == "7"))
+                      award.EMS_RS_TERM_RVS.Any(rstr => rstr.TERMINATIONACTION == prorationTermAction))
                 select new
                 {
                     Id = award.RSAWARDID,
