@@ -16,6 +16,7 @@ namespace admin.grants {
         originalCancellations: any;
         expenseTreatments: any;
         isUseAlternateOutstandingEnabled: boolean;
+
         constructor(
             private readonly transferService: TransferService,
             private readonly $sessionStorage: Storage,
