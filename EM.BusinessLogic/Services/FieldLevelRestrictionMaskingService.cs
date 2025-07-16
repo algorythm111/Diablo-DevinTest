@@ -10,6 +10,7 @@ using EM.BusinessLogic.Users;
 using EM.DTO.FieldLevelRestriction;
 using EM.DTO.Logi;
 using EM.DTO.Logi.Enums;
+using EM.LogiServices.Common;
 using EM.LogiServices.Report.Interfaces;
 using EM.Utilities;
 using EM.Utilities.Extensions;
@@ -30,13 +31,14 @@ namespace EM.BusinessLogic.Services
         private readonly IMaskEntitiesValidationRepository _maskEntitiesValidationRepository;
         private readonly ILogiAccountService _logiAccountService;
         private readonly ILogiReportService _logiReportService;
+        private readonly ILogiAPICallHelper _logiAPICallHelper;
         private readonly ILogiUserRepository _logiUserRepository;
         private readonly ILogiApiReportService _logiApiReportService;
         private const string MaskEntityNotFound = "Could not find the mask entity to delete.";
         private const string RestrictionDefined = "r";
 
         public FieldLevelRestrictionMaskingService(IFieldLevelRestrictionMaskingRepository fieldLevelRestrictionRepo, IMaskEntitiesValidationRepository maskEntitiesValidationRepository,
-                ILogiAccountService logiAccountService, ILogiReportService logiReportService, ILogiUserRepository logiUserRepository, ILogiApiReportService logiApiReportService)
+                ILogiAccountService logiAccountService, ILogiReportService logiReportService, ILogiUserRepository logiUserRepository, ILogiApiReportService logiApiReportService, ILogiAPICallHelper logiAPICallHelper)
         {
             _fieldLevelRestrictionRepo = fieldLevelRestrictionRepo;
             _maskEntitiesValidationRepository = maskEntitiesValidationRepository;
@@ -44,6 +46,7 @@ namespace EM.BusinessLogic.Services
             _logiReportService = logiReportService;
             _logiUserRepository = logiUserRepository;
             _logiApiReportService = logiApiReportService;
+            _logiAPICallHelper = logiAPICallHelper;
         }
         public async Task<ISaveResult> CreateEntity(MaskEntitiesDTO maskEntitiesDTO, int userId)
         {
@@ -76,14 +79,16 @@ namespace EM.BusinessLogic.Services
         }
 
         [Trace]
-        public async Task<IList<MaskMemberDTO>> GetMaskMembers(decimal maskId, int companyId, string logiSessionId)
+        public async Task<IList<MaskMemberDTO>> GetMaskMembers(decimal maskId, int companyId)
         {
 
             // 1. Get default project details
             LogiProjectDataDto projectData = await _logiAccountService.GetDefaultProject();
 
+            var adminToken = await _logiAPICallHelper.GetAdminLoginToken();
+
             // 2. Get project detail
-            var datacubes = await _logiReportService.GetDatacubeFoldersFromManaged(new LogiProjectDTO(projectData.Id), logiSessionId);
+            var datacubes = await _logiReportService.GetDatacubeFoldersFromManaged(new LogiProjectDTO(projectData.Id), adminToken);
 
             var maskedMembersFromRepo = await _fieldLevelRestrictionRepo.GetMaskMembers(maskId, companyId);
             var maskedMembers = maskedMembersFromRepo.ToList();

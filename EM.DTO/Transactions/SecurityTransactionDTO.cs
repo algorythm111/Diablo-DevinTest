@@ -28,5 +28,6 @@ namespace EM.DTO.Transactions
         public string CertificateLocation { get; set; }
         public List<SecurityTransferDTO> TransferDetails { get; set; }
         public bool DeleteFlag { get; set; }
+        public string TickerSymbol { get; set; }
     }
 }

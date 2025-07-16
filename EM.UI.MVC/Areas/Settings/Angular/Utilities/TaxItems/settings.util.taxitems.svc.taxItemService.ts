@@ -4,8 +4,10 @@
 
     static readonly $inject = ["taxItemsGatewaySvc", "$localStorage"];
 
-    constructor(private readonly taxItemsGatewaySvc: TaxItemsGatewaySvc,
-                private readonly $localStorage: LocalStorageService) {
+    constructor(
+        private readonly taxItemsGatewaySvc: TaxItemsGatewaySvc,
+        private readonly $localStorage: LocalStorageService,
+    ) {
     }
 
     public enableRetirementEligibilityRule = this.$localStorage.userProfileLocal.enableRetirementEligibilityRule;
@@ -36,7 +38,12 @@
     }
 
     saveTaxItemTransactions = (taxItemTransactions) => {
-        return this.taxItemsGatewaySvc.saveTaxItemTransactions(taxItemTransactions);
+        // Transform the taxItemTransactions to strip out unnecessary properties to reduce payload size
+        const model = taxItemTransactions.map((transaction) => ({
+            transactionTypeCode: transaction.transactionTypeCode,
+            taxItems: transaction.taxItems.map((taxItem) => ({ id: taxItem.id })),
+        }));
+        return this.taxItemsGatewaySvc.saveTaxItemTransactions(model);
     }
 
     getLookUpCategoryValues = (categoryId: number, searchText?: string, limit?: number, exclude?: number[]) => {

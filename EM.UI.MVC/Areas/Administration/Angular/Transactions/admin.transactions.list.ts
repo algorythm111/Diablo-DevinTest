@@ -114,6 +114,8 @@
             { field: 'equityHolder.displayName', displayName: 'NAME', visible: true },
             { field: 'equityHolder.equityHolderCode', displayName: 'PARTICIPANT ID', visible: true },
             { field: 'grantNumber', displayName: 'GRANT NUMBER', visible: true },
+            { field: 'plan', displayName: 'PLAN', visible: true },
+            { field: 'tickerSymbol', displayName: 'TICKER SYMBOL', visible: true },
             { field: 'awardType', displayName: 'GRANT TYPE', filter: { type: 'select' }, visible: true },
             { field: "clientSequenceNumber", displayName: "CLIENT EXERCISE ID", visible: false },
             { field: 'grantDate', displayName: 'GRANT DATE', type: 'date', cellFilter: 'companyDate', filterCellFiltered: true, visible: true, cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
@@ -316,6 +318,13 @@
             }
         ];
 
+        if ($localStorage.userProfileLocal.enableBrokerFIXAwardConnection) {
+            vm.actionList.push({
+                action: null,
+                displayName: "Send Broker Order",
+                disabled: true,
+            });
+        }
         vm.onclickfunc = function (rowEntity) {
 
             if (rowEntity.transactionListType === 'RS Event') {

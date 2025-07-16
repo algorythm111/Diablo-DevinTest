@@ -230,6 +230,8 @@ namespace EM.Entities.Repositories
                     transaction.GrantPriceInput = entity.GrantPriceInput;
                     transaction.StockExchangeCurrency = entity.StockExchangeCurrency;
                 }
+                transaction.TickerSymbol = entity.TickerSymbol;
+                transaction.Plan = entity.Plan;
                 exercisesAndEvents.Add(transaction);
             }
             return exercisesAndEvents;
@@ -296,6 +298,8 @@ namespace EM.Entities.Repositories
                             Value = 0m
                         },
                         StockExchangeCurrency = null,
+                        TickerSymbol = e.EMS_RS_AWARD.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.TICKERSYMBOL,
+                        Plan = e.EMS_RS_AWARD.BS__EMS_STOCK_OPTION_PLAN.STOCKOPTIONPLANNAME
                     });
             return entities;
         }
@@ -363,7 +367,9 @@ namespace EM.Entities.Repositories
                             Currency = grantPriceInputCurrencySelector.Invoke(e.BS__EMS_OPTION_GRANT),
                             Value = grantPriceInputSelector.Invoke(e.BS__EMS_OPTION_GRANT) ?? 0m
                         },
-                        StockExchangeCurrency = e.BS__EMS_OPTION_GRANT.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY
+                        StockExchangeCurrency = e.BS__EMS_OPTION_GRANT.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY,
+                        TickerSymbol = e.BS__EMS_OPTION_GRANT.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.TICKERSYMBOL,
+                        Plan = e.BS__EMS_OPTION_GRANT.BS__EMS_STOCK_OPTION_PLAN.STOCKOPTIONPLANNAME
                     });
 
             return entities;
@@ -422,6 +428,8 @@ namespace EM.Entities.Repositories
                     Value = 0m
                 },
                 StockExchangeCurrency = e.EMS_RS_AWARD.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY,
+                TickerSymbol = e.EMS_RS_AWARD.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.TICKERSYMBOL,
+                Plan = e.EMS_RS_AWARD.BS__EMS_STOCK_OPTION_PLAN.STOCKOPTIONPLANNAME
             });
             return entities;
         }
@@ -448,6 +456,8 @@ namespace EM.Entities.Repositories
             if (sortCol == "eventDate") return x => new { x.EventDate };
             if (sortCol == "awardPaymentMethod") return x => new { x.AwardPaymentMethod };
             if (sortCol == "taxPaymentMethod") return x => new { x.TaxPaymentMethod };
+            if (sortCol == "plan") return x => new { x.Plan };
+            if (sortCol == "tickerSymbol") return x => new { x.TickerSymbol };
             return sortExpression;
         }
 
@@ -547,6 +557,21 @@ namespace EM.Entities.Repositories
             {
                 var searchItems = filters["grantId"].Select(x => x.ToDecimal()).ToList();
                 predicate = predicate.And(x => searchItems.Contains(x.GRANTID));
+            }
+
+            if(filters.ContainsKey("tickerSymbol") && filters["tickerSymbol"].Count > 0)
+            {
+                var searchItem = filters["tickerSymbol"].FirstOrDefault();
+                predicate = predicate.And(x => x.BS__EMS_OPTION_GRANT.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.TICKERSYMBOL.ToLower().Contains(searchItem.ToLower()));
+            }
+
+            if (filters.ContainsKey("plan") && filters["plan"] != null && filters["plan"].Count > 0)
+            {
+                var searchItem = filters["plan"].FirstOrDefault()?.ToLower();
+                if (!string.IsNullOrEmpty(searchItem))
+                {
+                    predicate = predicate.And(x => x.BS__EMS_OPTION_GRANT.BS__EMS_STOCK_OPTION_PLAN.STOCKOPTIONPLANNAME.ToLower().Contains(searchItem));
+                }
             }
 
             if (filters.ContainsKey("equityHolderId") && filters["equityHolderId"].Count > 0)
@@ -1317,6 +1342,7 @@ namespace EM.Entities.Repositories
             if (sortCol == "sharePrice") return "SHAREPRICE";
             if (sortCol == "sharesIssued") return "SharesIssued";
             if (sortCol == "security.displaySecurityName") return "Security.SecurityName";
+            if (sortCol == "tickerSymbol") return "TickerSymbol";
             if (sortCol == "issueStatus") return "IssueStatus";
             return "Id";
         }
@@ -1330,6 +1356,12 @@ namespace EM.Entities.Repositories
             if (restrictionPredicate != null)
             {
                 predicate = predicate.And(x => x.EMS_EQUITYHOLDER != null && restrictionPredicate.Invoke(x.EMS_EQUITYHOLDER));
+            }
+
+            if (filters != null)
+            {
+                var filterPredicate = BuildSecurityTransFilterPredicate(filters, companyId);
+                predicate = predicate.And(filterPredicate);
             }
 
             var count = context.BS__EMS_SECURITY_ISSUES.AsExpandable().Where(predicate).Count();
@@ -1880,6 +1912,20 @@ namespace EM.Entities.Repositories
                 var searchItem = filters["grantNumber"].FirstOrDefault()?.ToLower();
                 predicate = predicate.And(x => x.EMS_RS_AWARD.AWARDNUMBER.ToLower().Contains(searchItem));
             }
+            if (filters.ContainsKey("tickerSymbol") && filters["tickerSymbol"].Count > 0)
+            {
+                var searchItem = filters["tickerSymbol"].FirstOrDefault();
+                predicate = predicate.And(x => x.EMS_RS_AWARD.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.TICKERSYMBOL.ToLower().Contains(searchItem.ToLower()));
+            }
+
+            if (filters.ContainsKey("plan") && filters["plan"] != null && filters["plan"].Count > 0)
+            {
+                var searchItem = filters["plan"].FirstOrDefault()?.ToLower();
+                if (!string.IsNullOrEmpty(searchItem))
+                {
+                    predicate = predicate.And(x => x.EMS_RS_AWARD.BS__EMS_STOCK_OPTION_PLAN.STOCKOPTIONPLANNAME.ToLower().Contains(searchItem));
+                }
+            }
             if (filters.ContainsKey("awardType") && filters["awardType"].Count > 0)
             {
                 var searchItems = filters["awardType"].ToList();
@@ -2156,6 +2202,20 @@ namespace EM.Entities.Repositories
             {
                 var searchItem = filters["grantNumber"].FirstOrDefault()?.ToLower();
                 predicate = predicate.And(x => x.EMS_RS_AWARD.AWARDNUMBER.ToLower().Contains(searchItem));
+            }
+            if (filters.ContainsKey("tickerSymbol") && filters["tickerSymbol"].Count > 0)
+            {
+                var searchItem = filters["tickerSymbol"].FirstOrDefault();
+                predicate = predicate.And(x => x.EMS_RS_AWARD.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.TICKERSYMBOL.ToLower().Contains(searchItem.ToLower()));
+            }
+
+            if (filters.ContainsKey("plan") && filters["plan"] != null && filters["plan"].Count > 0)
+            {
+                var searchItem = filters["plan"].FirstOrDefault()?.ToLower();
+                if (!string.IsNullOrEmpty(searchItem))
+                {
+                    predicate = predicate.And(x => x.EMS_RS_AWARD.BS__EMS_STOCK_OPTION_PLAN.STOCKOPTIONPLANNAME.ToLower().Contains(searchItem));
+                }
             }
             if (filters.ContainsKey("awardType") && filters["awardType"].Count > 0)
             {
@@ -3495,11 +3555,11 @@ namespace EM.Entities.Repositories
                         SecurityId = x.SECURITYID,
                         SecurityName = x.BS__EMS_SECURITIES.SECURITYNAME,
                         SecuritySeries = x.BS__EMS_SECURITIES.SERIES,
-                        Ticker = x.BS__EMS_SECURITIES.TICKERSYMBOL,
                         NextCertNum = x.BS__EMS_SECURITIES.NEXTCERTIFICATENUMBER,
                         CertificatePrefix = x.BS__EMS_SECURITIES.CERTIFICATEPREFIX,
                         StockExchangeCurrency = x.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY,
                     },
+                    TickerSymbol = x.BS__EMS_SECURITIES.TICKERSYMBOL,
                     minSecurityIssueId = (from si in context.BS__EMS_SECURITY_ISSUES
                                           from r in context.EMS_RS_AWARDS
                                           where si.RSAWARDID == r.RSAWARDID
@@ -3542,12 +3602,12 @@ namespace EM.Entities.Repositories
                 {
                     Id = entity.Security.SecurityId.ToInt(),
                     NextCertificateNumber = entity.Security.NextCertNum.ToInt(),
-                    TickerSymbol = entity.Security.Ticker,
                     SecurityName = entity.Security.SecurityName,
                     Series = entity.Security.SecuritySeries,
                     CertificatePrefix = entity.Security.CertificatePrefix,
                     StockExchangeCurrency = entity.Security.StockExchangeCurrency
                 };
+                issue.TickerSymbol = entity.TickerSymbol;
                 issue.SharePrice = entity.SHAREPRICE ?? 0;
                 issue.SharesFromTreasury = entity.TREASURYSHARES ?? 0;
                 issue.SharesIssued = entity.SharesIssued ?? 0;
@@ -3810,6 +3870,12 @@ namespace EM.Entities.Repositories
             {
                 var searchItem = filters["registeredOwner.equityHolderCode"].FirstOrDefault()?.ToLower();
                 predicate = predicate.And(x => x.EMS_EQUITYHOLDER.EQUITYHOLDERCODE.ToLower().Contains(searchItem));
+            }
+
+            if (filters.ContainsKey("tickerSymbol") && filters["tickerSymbol"].Count > 0)
+            {
+                var searchItem = filters["tickerSymbol"].FirstOrDefault();
+                predicate = predicate.And(x => x.BS__EMS_SECURITIES.TICKERSYMBOL.ToLower().Contains(searchItem.ToLower()));
             }
 
             if (filters.ContainsKey("certificateNumber") && filters["certificateNumber"].Count > 0)

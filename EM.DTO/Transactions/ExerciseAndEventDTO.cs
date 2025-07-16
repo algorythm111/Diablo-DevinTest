@@ -34,5 +34,7 @@ namespace EM.DTO.Transactions
         public bool IsPiuPerformance { get; set; }
         public string AwardPaymentMethod { get; set; }
         public string TaxPaymentMethod { get; set; }
+        public string TickerSymbol { get; set; }
+        public string Plan { get; set; }
     }
 }

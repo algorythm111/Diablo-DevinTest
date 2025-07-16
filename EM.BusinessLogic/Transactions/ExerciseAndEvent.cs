@@ -41,5 +41,7 @@ namespace EM.BusinessLogic.Transactions
         public bool IsPiuPerformance { get; set; }
         public AwardPaymentMethod? AwardPaymentMethod { get; set; }
         public TaxPaymentMethod? TaxPaymentMethod { get; set; }
+        public string TickerSymbol { get; set; }
+        public string Plan { get; set; } 
     }
 }

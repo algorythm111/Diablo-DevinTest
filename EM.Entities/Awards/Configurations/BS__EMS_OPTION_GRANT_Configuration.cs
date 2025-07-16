@@ -201,6 +201,9 @@ namespace EM.Entities.Awards.Configurations
             Property(e => e.ISO422ID)
             .HasPrecision(38, 0);
 
+            Property(e => e.EXCLUDEFROMISOSPLIT)
+                .HasMaxLength(1)
+                .IsUnicode(false);
 
             Property(e => e.ISOEXERCISETAXEDASNQSOFLAG)
             .IsFixedLength()

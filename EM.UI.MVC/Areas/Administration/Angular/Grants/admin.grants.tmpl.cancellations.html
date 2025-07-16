@@ -3,7 +3,7 @@
         <div class="row">
             <div class="bottom-buffer col-sm-1 col-sm-offset-10">
                 <button ng-if="ctrl.safeForReadOnly" class="btn btn-primary pull-right"
-                        ng-hide="ctrl.grantService.grant.awardType === 'PIU'" ng-click="ctrl.createNewCancellation()">New Cancellation</button>
+                        ng-hide="ctrl.grantService.grant.awardType === 'PIU'" ng-disabled="ctrl.grantService.grant.grantHasTerminationWithProration"  ng-click="ctrl.createNewCancellation()">New Cancellation</button>
             </div>
             <div class="bottom-buffer col-sm-1">
                 <button class="btn btn-secondary pull-right" ng-click="ctrl.toggleAll()">{{ctrl.toggleAllText}}</button>
@@ -163,7 +163,7 @@
                                 <div class="col-sm-2">
                                     <div class="form form-group">
                                         <label></label>
-                                        <button type="button" class="form-control input-sm btn btn-destructive" ng-click="ctrl.deleteCancellations()" ng-disabled="ctrl.selectedCancellations.length === 0" ng-if="ctrl.safeForReadOnly">DELETE SELECTED</button>
+                                        <button type="button" class="form-control input-sm btn btn-destructive" ng-click="ctrl.deleteCancellations()" ng-disabled="ctrl.grantService.grant.grantHasTerminationWithProration ||  ctrl.selectedCancellations.length === 0" ng-if="ctrl.safeForReadOnly">DELETE SELECTED</button>
                                     </div>
                                 </div>
                             </div>

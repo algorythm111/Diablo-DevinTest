@@ -564,6 +564,11 @@
     <Compile Include="Reports\ReportCategory.cs" />
     <Compile Include="Reports\Validation\LogiReportValidator.cs" />
     <Compile Include="Securities\Validation\IsinValidator.cs" />
+    <Compile Include="Service References\FIXServiceReference\Reference.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>Reference.svcmap</DependentUpon>
+    </Compile>
     <Compile Include="Services\BulkAccountingUpdateService.cs" />
     <Compile Include="Services\EquityHolderAttributeMappingService.cs" />
     <Compile Include="Services\EquityHolderAttributeService.cs" />
@@ -576,6 +581,7 @@
     <Compile Include="Services\GrantAttributeService.cs" />
     <Compile Include="Services\PourOver\PourOverService.cs" />
     <Compile Include="Services\TransactionAttributeService.cs" />
+    <Compile Include="Taxes\Validation\TaxItemTransactionListValidator.cs" />
     <Compile Include="Termination\Enums\ComparisonOperator.cs" />
     <Compile Include="Termination\Enums\ComplexTerminationAction.cs" />
     <Compile Include="Termination\Enums\LogicalOperator.cs" />
@@ -1729,11 +1735,6 @@
     <Compile Include="Securities\Validation\SeedCapitalConversionValidator.cs" />
     <Compile Include="Securities\Validation\SeedCapitalValidator.cs" />
     <Compile Include="Securities\Validation\InterestRateValidator.cs" />
-    <Compile Include="Service References\FIXServiceReference\Reference.cs">
-      <AutoGen>True</AutoGen>
-      <DesignTime>True</DesignTime>
-      <DependentUpon>Reference.svcmap</DependentUpon>
-    </Compile>
     <Compile Include="Services\SeedCapitalCalculatorService.cs" />
     <Compile Include="TokenStore\TokensSnapshot.cs" />
     <Compile Include="TokenStore\Token.cs" />

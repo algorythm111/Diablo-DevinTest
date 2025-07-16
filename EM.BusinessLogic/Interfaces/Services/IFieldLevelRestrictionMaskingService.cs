@@ -13,7 +13,7 @@ namespace EM.BusinessLogic.Interfaces.Services
     {
         Task<ISaveResult> CreateEntity(MaskEntitiesDTO maskEntitiesDTO, int userId);
         Task<IList<MaskEntitiesDTO>> GetMaskEntitiesAsync(int companyId);
-        Task<IList<MaskMemberDTO>> GetMaskMembers(decimal maskId, int companyId, string logiSessionId);
+        Task<IList<MaskMemberDTO>> GetMaskMembers(decimal maskId, int companyId);
 
         /// <summary>
         /// Update Logi user read privilege for the specified user IDs
