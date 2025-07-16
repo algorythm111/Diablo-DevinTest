@@ -73,6 +73,9 @@ namespace EM.Entities.Taxes
 
         public decimal? TAXITEMRESIDUALAMOUNT { get; set; }
 
+        [StringLength(100)]
+        public string TAXGROUPNAME { get; set; }
+
         public virtual BS__LOOKUP_VALUE BS__LOOKUP_VALUE { get; set; }
 
         public virtual BS__LOOKUP_VALUE BS__LOOKUP_VALUE1 { get; set; }
