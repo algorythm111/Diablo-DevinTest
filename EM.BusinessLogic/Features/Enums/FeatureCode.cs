@@ -35,6 +35,7 @@
         EnhancedIsoAdjustment,
         MergingAndAcquisation = 322,
         EnhancedFinancialModelling = 323,
-        BrokerFIXAwardConnection = 331
+        BrokerFIXAwardConnection = 331,
+        UseAlternateOutstandingForTransfers = 332,
     }
 }

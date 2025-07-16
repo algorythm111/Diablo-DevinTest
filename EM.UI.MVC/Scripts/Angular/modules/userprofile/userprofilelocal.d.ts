@@ -98,6 +98,7 @@ interface UserProfileDTO {
     enableEnhancedIsoAdjustment: boolean;
     enhancedFinancialModelling: boolean;
     enableBrokerFIXAwardConnection: boolean;
+    enableUseAlternateOutstandingForTransfers: boolean;
 }
 
 /** EM.DTO.Companies.BasicCompanyDTO */
