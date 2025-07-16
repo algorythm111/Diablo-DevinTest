@@ -508,6 +508,7 @@
     <Content Include="Content\Styles\tda.min.css">
       <DependentUpon>tda.css</DependentUpon>
     </Content>
+    <Content Include="Scripts\Angular\modules\uicomponents\customattribute\customAttributeData.html" />
     <Content Include="Scripts\Angular\modules\uicomponents\prorationModal.html" />
     <Content Include="Scripts\Angular\modules\util\util.filter.customMulticurrency.js" />
     <Content Include="Views\Shared\_RemoteFonts.cshtml" />
@@ -687,6 +688,10 @@
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\TransactionAttribute\settings.util.transactionattribute.svc.Gateway.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\TransactionAttribute\settings.util.transactionattribute.svc.Service.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\TransactionAttribute\settings.util.transactionattribute.ts" />
+    <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\customattribute\customAttribute.svc.customGateway.ts" />
+    <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\customattribute\customAttribute.svc.customService.ts" />
+    <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\customattribute\customAttribute.types.ts" />
+    <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\customattribute\customAttributeData.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\dropHandler.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\integer.ts" />
     <Content Include="Areas\Settings\Angular\Plans\settings.plans.tmpl.retirementEligibility.html" />

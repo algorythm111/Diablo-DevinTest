@@ -119,6 +119,23 @@
                         </div>
                     </div>
                 </div>
+                <div class="col-sm-12">
+                    <div class="row card-body no-border" style="padding: 25px;">
+                        <!-- Participant Attributes Accordion -->
+                        <div class="col-sm-5">
+                            <custom-attributedata filter-popup-title="Participant Attributes"
+                                                  custom-attribute-type="participant">
+                            </custom-attributedata>
+                        </div>
+                        <div class="col-sm-2"></div>
+                        <!-- Grant Attributes Accordion -->
+                        <div class="col-sm-5">
+                            <custom-attributedata filter-popup-title="Grant Attributes"
+                                                  custom-attribute-type="grant">
+                            </custom-attributedata>
+                        </div>
+                    </div>
+                </div>
             </div>
 
             <div class="row" ng-if="ctrl.noRecordsFound">
@@ -192,15 +209,15 @@
                         <list-page name="Records"
                                    staticdata="ctrl.gridOptions.data"
                                    enablecheckboxremoved="true"
-                                    actionlist="ctrl.actionList"
-                                    totalavailablerows="ctrl.gridOptions.data.length"
-                                    columndefs="ctrl.gridOptions.columnDefs"
+                                   actionlist="ctrl.actionList"
+                                   totalavailablerows="ctrl.gridOptions.data.length"
+                                   columndefs="ctrl.gridOptions.columnDefs"
                                    selectedrows="selectedRecords.rows"
                                    preventrowclick="true"
                                    onfilterchangedfunc="ctrl.onFilterChangedFunc()">
                         </list-page>
                     </div>
-                     
+
 
                 </div>
             </div>
