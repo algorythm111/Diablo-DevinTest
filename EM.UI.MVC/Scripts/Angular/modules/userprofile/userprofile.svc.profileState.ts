@@ -537,7 +537,7 @@
         this.storage["enableEnhancedTermination"] = this.enableEnhancedTermination;
         this.storage["enableCustomExpensingDate"] = this.enableCustomExpensingDate;
         this.storage["enableEnhancedIsoAdjustment"] = this.enableEnhancedIsoAdjustment;
-        this.storage["enhancedFinancialModellng"] = this.enhancedFinancialModeling;
+        this.storage["enhancedFinancialModeling"] = this.enhancedFinancialModeling;
         this.storage["enableBrokerFIXAwardConnection"] = this.enableBrokerFIXAwardConnection;
     }
 
