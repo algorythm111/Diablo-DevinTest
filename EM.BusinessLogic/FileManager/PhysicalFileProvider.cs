@@ -870,7 +870,6 @@ namespace EM.BusinessLogic.FileManager
             }
         }
         public FileManagerResponse Upload(string path, HttpFileCollection uploadFiles, string action, params FileManagerDirectoryContent[] data)
-
         {
             var fileManagerResponse = new FileManagerResponse();
             try
@@ -889,28 +888,31 @@ namespace EM.BusinessLogic.FileManager
                     var file = uploadFiles[idx];
                     if (uploadFiles != null)
                     {
-
                         var name = Path.GetFileName(file.FileName);
                         var fullName = Path.Combine((_contentRootPath + path), name);
                         fullName = SanitizePath(fullName);
+                        var canonicalPath = Path.GetFullPath(fullName);
+                        if (!canonicalPath.StartsWith(_contentRootPath))
+                        {
+                            throw new UnauthorizedAccessException("Entry is outside of the allowed directory.");
+                        }
+
                         if (action == "save")
                         {
-                            if (!File.Exists(fullName))
+                            if (!File.Exists(canonicalPath))
                             {
-
-                                file.SaveAs(fullName);
-
+                                file.SaveAs(canonicalPath);
                             }
                             else
                             {
-                                existFiles.Add(fullName);
+                                existFiles.Add(canonicalPath);
                             }
                         }
                         else if (action == "remove")
                         {
-                            if (File.Exists(fullName))
+                            if (File.Exists(canonicalPath))
                             {
-                                File.Delete(fullName);
+                                File.Delete(canonicalPath);
                             }
                             else
                             {
@@ -924,17 +926,15 @@ namespace EM.BusinessLogic.FileManager
                         }
                         else if (action == "replace")
                         {
-                            if (File.Exists(fullName))
+                            if (File.Exists(canonicalPath))
                             {
-                                File.Delete(fullName);
+                                File.Delete(canonicalPath);
                             }
-
-                            file.SaveAs(fullName);
-
+                            file.SaveAs(canonicalPath);
                         }
                         else if (action == "keepboth")
                         {
-                            var newName = fullName;
+                            var newName = canonicalPath;
                             var index = newName.LastIndexOf(".", StringComparison.Ordinal);
                             if (index >= 0)
                                 newName = newName.Substring(0, index);
@@ -944,9 +944,7 @@ namespace EM.BusinessLogic.FileManager
                                 fileCount++;
                             }
                             newName = newName + (fileCount > 0 ? "(" + fileCount + ")" : "") + Path.GetExtension(name);
-
                             file.SaveAs(newName);
-
                         }
                     }
                 }

@@ -33,6 +33,7 @@ namespace EM.BusinessLogic.Connectors
         public bool EnableEsppNGIntegrationsPage { get; set; }
         public bool ShowIncludeFilters { get; set; }
         public bool HideIncludePreviouslySentRecords { get; set; }
+        public string ConnectorClientCompanyId { get; set; }
 
         // Start BAML & Schwab fields
         public string UDBIDescription { get; set; }

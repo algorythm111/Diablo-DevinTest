@@ -36,6 +36,7 @@ namespace EM.BusinessLogic.Awards
         public string VestingTemplateName { get; set; }
         public string AwardComment { get; set; }
         public string StockExchangeCurrency { get; set; }
+        public string TickerSymbol { get; set; }
         public EmployeeAwardAccountingMethod EmployeeAwardAccountingMethod { get; set; }
         public DateTime AccountingCreateDate { get; set; }
         public DateTime? RetirementEligibilityDate { get; set; }
@@ -113,6 +114,7 @@ namespace EM.BusinessLogic.Awards
         public bool MobilityEnabled { get; set; }
         public int MobilitySetting { get; set; }
         public IList<MobilityTaxItem> MobilityTaxItems { get; set; }
+        public bool GrantHasTerminationWithProration { get; set; }
 
         protected BaseAward()
         {

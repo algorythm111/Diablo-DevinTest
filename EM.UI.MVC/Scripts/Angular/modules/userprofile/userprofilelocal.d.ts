@@ -90,11 +90,14 @@ interface UserProfileDTO {
     enabledTaxGroup: boolean;
     enabledTaxRateDriver: boolean;
     enhancedAccountingEnabled: boolean;
+    mergingAndAcquisationEnabled: boolean;
     maskingRestrictions: string[];
     accessRestrictionConfigurations: any;
     enableEnhancedTermination: boolean;
     enableCustomExpensingDate: boolean;
     enableEnhancedIsoAdjustment: boolean;
+    enhancedFinancialModelling: boolean;
+    enableBrokerFIXAwardConnection: boolean;
 }
 
 /** EM.DTO.Companies.BasicCompanyDTO */

@@ -85,7 +85,11 @@
                             <div class="col-sm-3">
                                 <div class="form form-group">
                                     <label class="control-label" for="grantDate">GRANT DATE</label>
-                                    <date-picker-input input-id="grantDate" input-name="grantDate" date-model="ctrl.grantService.grant.grantDate" date-change="ctrl.changeGrantDate()" is-required="true" is-disabled="ctrl.grantService.grant.awardType === 'PIU' && (ctrl.grantService.grant.sharesReleased + ctrl.grantService.grant.sharesRepurchased) > 0"></date-picker-input>
+                                    <date-picker-input input-id="grantDate" input-name="grantDate" 
+                                                       date-model="ctrl.grantService.grant.grantDate" date-change="ctrl.changeGrantDate()" 
+                                                       is-required="true" 
+                                                       is-disabled="ctrl.grantService.grant.grantHasTerminationWithProration || (ctrl.grantService.grant.awardType === 'PIU' && (ctrl.grantService.grant.sharesReleased + ctrl.grantService.grant.sharesRepurchased) > 0)">
+                                    </date-picker-input>
                                 </div>
                             </div>
 
@@ -208,6 +212,16 @@
                                 </div>
                             </div>
 
+                            <!--Ticker Symbol-->
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <label class="control-label" for="tickerSymbol">TICKER SYMBOL</label>
+                                    <input type="text" class="form-control input-sm" name="tickerSymbol" id="tickerSymbol"
+                                           ng-model="ctrl.grantService.grant.tickerSymbol"
+                                           disabled />
+                                </div>
+                            </div>
+
                             <!-- VESTING TEMPLATE -->
                             <div class="col-sm-3">
                                 <div class="form form-group">
@@ -222,7 +236,8 @@
                             <div class="col-sm-3">
                                 <div class="form form-group">
                                     <label class="control-label" for="vestingStartDate">VESTING START DATE</label>
-                                    <date-picker-input input-id="vestingStartDate" input-name="vestingStartDate" date-model="ctrl.grantService.grant.vestingStartDate" date-change="ctrl.changedVestingStartDate()" is-required="true" is-disabled="ctrl.isVestingStartDateDisabled()"></date-picker-input>
+                                    <date-picker-input input-id="vestingStartDate" input-name="vestingStartDate" date-model="ctrl.grantService.grant.vestingStartDate" 
+                                                       date-change="ctrl.changedVestingStartDate()" is-required="true" is-disabled="ctrl.isVestingStartDateDisabled()"></date-picker-input>
                                 </div>
                             </div>
 
@@ -621,6 +636,17 @@
                                     <div class="checkbox checkbox-primary">
                                         <input type="checkbox" id="mobilityEnabled" ng-model="ctrl.grantService.grant.mobilityEnabled">
                                         <label class="control-label" for="mobilityEnabled">MOBILITY</label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- ISO - EXCLUDE FROM SPLIT -->
+                            <div class="col-sm-3" ng-if="ctrl.grantService.grant.awardType === 'ISO' && ctrl.enableEnhancedIsoAdjustment">
+                                <div class="form form-group">
+                                    <label></label>
+                                    <div class="checkbox checkbox-primary">
+                                        <input type="checkbox" id="ExcludeFromISOSplit" name="ExcludeFromISOSplit" ng-model="ctrl.grantService.grant.excludeFromISOSplit" />
+                                        <label class="control-label" for="ExcludeFromISOSplit">EXCLUDE FROM ISO 422 ADJUSTMENT</label>
                                     </div>
                                 </div>
                             </div>

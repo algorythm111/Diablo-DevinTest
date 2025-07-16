@@ -23,6 +23,7 @@ namespace EM.DTO.Awards
         public string VestingTemplateName { get; set; }
         public string AwardComment { get; set; }
         public string StockExchangeCurrency { get; set; }
+        public string TickerSymbol { get; set; }
         public string EmployeeAwardAccountingMethod { get; set; } // enum
         public DateTime AccountingCreateDate { get; set; }
         public DateTime? RetirementEligibilityDate { get; set; }
@@ -95,6 +96,7 @@ namespace EM.DTO.Awards
         public string StraightLineExpensingMethod { get; set; }
         public bool MobilityEnabled { get; set; }
         public int MobilitySetting { get; set; }
+        public bool GrantHasTerminationWithProration { get; set; }
         public IList<MobilityTaxItemDTO> MobilityTaxItems { get; set; }
 
         public BaseAwardDTO()

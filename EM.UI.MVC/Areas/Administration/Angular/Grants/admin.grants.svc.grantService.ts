@@ -711,6 +711,8 @@
 
             // Initialize mobility settings
             this.grant.mobilitySetting = this.grant.mobilitySetting < 1 ? 1 : this.grant.mobilitySetting;
+
+            this.grant.grantHasTerminationWithProration = this.grant.grantHasTerminationWithProration;
             this.isInitialized.initialized = true;
         });
 
@@ -1025,6 +1027,7 @@
         this.grant.performanceSchedule = null;
         this.grant.performanceTreatmentType = "";
         this.grant.planId = 0;
+        this.grant.tickerSymbol = "";
         this.grant.planProvisionOverride = {
             allowEarlyExercise: false,
             requireExerciseApproval: false,

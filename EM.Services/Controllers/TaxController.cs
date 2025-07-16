@@ -1,18 +1,22 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Net;
 using System.Net.Http;
+using System.Threading;
+using System.Threading.Tasks;
 using System.Web.Http;
 using System.Web.Http.Description;
 using AutoMapper;
 using Datadog.Trace.Annotations;
 using EM.BusinessLogic.Interfaces.Persistence;
+using EM.BusinessLogic.Interfaces.Translators;
 using EM.BusinessLogic.Taxes;
+using EM.BusinessLogic.Taxes.Validation;
 using EM.DTO;
 using EM.DTO.Taxes;
 using EM.Entities.Results;
 using EM.Services.Attributes;
 using EM.Services.Helpers;
+using FluentValidation;
 
 namespace EM.Services.Controllers
 {
@@ -24,14 +28,17 @@ namespace EM.Services.Controllers
     {
         private static readonly Serilog.ILogger log = Serilog.Log.ForContext<TaxController>();
         private readonly ITaxRepository _taxRepository;
+        private readonly TaxItemTransactionListValidator _taxItemTransactionListValidator;
 
         /// <summary>
         /// Default ctor with DI 
         /// </summary>
         /// <param name="taxRepository"></param>
-        public TaxController(ITaxRepository taxRepository)
+        /// <param name="transactionEnumTranslator"></param>
+        public TaxController(ITaxRepository taxRepository, ITransactionEnumTranslator transactionEnumTranslator)
         {
             _taxRepository = taxRepository;
+            _taxItemTransactionListValidator = new TaxItemTransactionListValidator(transactionEnumTranslator);
         }
 
         /// <summary>
@@ -54,7 +61,7 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
-        /// Gets a list of tax items for the currently logged in company, used for participant tax withholding opitons
+        /// Gets a list of tax items for the currently logged in company, used for participant tax withholding options
         /// </summary>
         /// <returns>tax items</returns>
         /// <response code="200">OK</response>
@@ -158,9 +165,9 @@ namespace EM.Services.Controllers
         [Route("items/transactions")]
         [ResponseType(typeof(MetaData<List<TaxItemTransactionsDTO>>))]
         [Trace]
-        public HttpResponseMessage GetTaxItemTransactions()
+        public async Task<HttpResponseMessage> GetTaxItemTransactions(CancellationToken cancellationToken)
         {
-            var transactions = _taxRepository.GetTaxItemTransactions(SessionVars.CompanyID);
+            var transactions = await _taxRepository.GetTaxItemTransactionsAsync(SessionVars.CompanyID, cancellationToken);
             var dtos = Mapper.Map<List<TaxItemTransactionsDTO>>(transactions);
             var response = Request.CreateResponseMessage(dtos);
             return response;
@@ -170,16 +177,18 @@ namespace EM.Services.Controllers
         /// Save transactions
         /// </summary>
         /// <param name="transactions"></param>
+        /// <param name="cancellationToken"></param>
         /// <returns></returns>
         [HttpPut]
         [Route("items/transactions")]
         [ResponseType(typeof(SaveResult))]
         [Trace]
         [SaveResultErrorHandlerFilter]
-        public HttpResponseMessage SaveTaxItemTransactions(List<TaxItemTransactionsDTO> transactions)
+        public async Task<HttpResponseMessage> SaveTaxItemTransactions(List<TaxItemTransactionsDTO> transactions, CancellationToken cancellationToken)
         {
             List<TaxItemTransaction> transactionsList = Mapper.Map<List<TaxItemTransaction>>(transactions);
-            var result = _taxRepository.SaveTaxItemTransactions(transactionsList, SessionVars.CompanyID, SessionVars.UserID);
+            await _taxItemTransactionListValidator.ValidateAndThrowAsync(transactionsList, cancellationToken);
+            var result = await _taxRepository.SaveTaxItemTransactions(transactionsList, SessionVars.CompanyID, SessionVars.UserID, cancellationToken);
             return Request.CreateResponse(result);
         }
     }

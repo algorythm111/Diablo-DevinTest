@@ -4327,7 +4327,11 @@ namespace EM.Entities.Repositories
             {
                 predicate = PredicateBuilder.False<BS__EMS_OPTION_GRANT>();
             }
-
+            if (filters.ContainsKey("tickerSymbol") && filters["tickerSymbol"].Count > 0)
+            {
+                var searchItem = filters["tickerSymbol"].FirstOrDefault().ToLower();
+                predicate = predicate.And(x => x.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.TICKERSYMBOL.ToLower().Contains(searchItem));
+            }
             return predicate;
         }
 
@@ -4837,6 +4841,11 @@ namespace EM.Entities.Repositories
                     );
                 }
             }
+            if (filters.ContainsKey("tickerSymbol") && filters["tickerSymbol"].Count > 0)
+            {
+                var searchItem = filters["tickerSymbol"].FirstOrDefault().ToLower();
+                predicate = predicate.And(x => x.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.TICKERSYMBOL.ToLower().Contains(searchItem));
+            }
 
             return predicate;
         }
@@ -4923,6 +4932,7 @@ namespace EM.Entities.Repositories
             if (sortCol == "vestingTemplateName") sortExpression = x => new { x.VestingTemplateName };
             if (sortCol == "exerciseExpirationDate") sortExpression = x => new { x.ExerciseExpirationDate };
             if (sortCol == "vestedUnreleased") sortExpression = x => new { x.VestedUnreleased };
+            if (sortCol == "tickerSymbol") sortExpression = x => new { x.TickerSymbol };
 
             return sortExpression;
         }
@@ -5037,6 +5047,7 @@ namespace EM.Entities.Repositories
             if (sortCol == "finalPerformanceFactor") return "Id";
             if (sortCol == "vestingTemplateName") return "VestingTemplateName";
             if (sortCol == "exerciseExpirationDate") return "ExerciseExpirationDate";
+            if (sortCol == "tickerSymbol") return "TickerSymbol";
             return "Id";
         }
 
@@ -5310,11 +5321,14 @@ namespace EM.Entities.Repositories
 
                 // ISO specific
                 string taxNQSOFlag = "N";
+                string excludeFromISOSplit = "N";
                 if (model.AwardType == AwardType.ISO)
                 {
                     taxNQSOFlag = ((ISO)model).TaxAsNQSO ? "Y" : "N";
+                    excludeFromISOSplit = ((ISO)model).ExcludeFromISOSplit ? "Y" : "N";
                 }
                 entity.ISOEXERCISETAXEDASNQSOFLAG = taxNQSOFlag;
+                entity.EXCLUDEFROMISOSPLIT = excludeFromISOSplit;
 
                 // PNQ specific
                 if (model.AwardType == AwardType.PNQ)
@@ -6484,6 +6498,7 @@ namespace EM.Entities.Repositories
                     PriceAtGrant = x.GRANTPRICE,
                     TaxGroup = x.TaxGroup,
                     StockExchangeCurrency = x.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY,
+                    TickerSymbol = x.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.TICKERSYMBOL,
                     GrantPriceInput = grantPriceInputSelector.Invoke(x),
                     GrantPriceInputCurrency = grantPriceInputCurrencySelector.Invoke(x),
                     ExchangeRate = x.EXCHANGERATE,
@@ -6608,9 +6623,10 @@ namespace EM.Entities.Repositories
                     MobilityEnabled = x.MOBILITYENABLED,
                     MobilitySetting = x.MOBILITYSETTING,
                     MobilityTaxItemEntities = x.EMS_GRANT_MOBILITY_TAXATION,
-                    TerminationDetail = x.EMS_OPT_TERM_RVS.Any() 
+                    TerminationDetail = x.EMS_OPT_TERM_RVS.Any()
                         ? GrantDal.OptionGrantTerminationDetailQuery.Invoke(x.EMS_OPT_TERM_RVS.FirstOrDefault())
                         : null,
+                    ExcludeFromISOSplit = x.EXCLUDEFROMISOSPLIT
                 }).Sort(sortColumn, sortDescending);
 
             Log.Debug("Executing StockOptions query...");
@@ -6635,6 +6651,7 @@ namespace EM.Entities.Repositories
                 var award = optionFactory.ConstructOption(awardType);
 
                 award.Id = entity.Id.ToInt();
+                award.TickerSymbol = entity.TickerSymbol;
                 award.CancellationExpenseTreatment = (CancellationExpenseTreatment?)entity.CancellationExpenseTreatment;
                 award.ExpenseStartType = planTranslator.TranslateExpenseStartType(entity.ExpenseStartDateFlag);
                 award.AwardComment = entity.Comment ?? "";
@@ -6765,6 +6782,7 @@ namespace EM.Entities.Repositories
                 if (award.AwardType == AwardType.ISO)
                 {
                     ((ISO)award).TaxAsNQSO = entity.TaxAsNQSO == "Y";
+                    ((ISO)award).ExcludeFromISOSplit = entity.ExcludeFromISOSplit == "Y";
                 }
 
                 // plan provision override lives in the main table
@@ -7718,6 +7736,7 @@ namespace EM.Entities.Repositories
                     CreateDate = x.CREATEDATE,
                     PlanId = x.STOCKOPTIONPLANID,
                     PlanName = x.BS__EMS_STOCK_OPTION_PLAN.STOCKOPTIONPLANNAME,
+                    TickerSymbol = x.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.TICKERSYMBOL,
                     CancellationExpenseTreatment = x.BS__EMS_STOCK_OPTION_PLAN.CANCELLATIONEXPENSETREATMENT,
                     VestingStartDate = x.VESTINGSTARTDATE,
                     VestingEndDate = x.VESTINGSTOPDATE,
@@ -7875,8 +7894,8 @@ namespace EM.Entities.Repositories
                     MobilityEnabled = x.MOBILITYENABLED,
                     MobilitySetting = x.MOBILITYSETTING,
                     MobilityTaxItems = x.EMS_GRANT_MOBILITY_TAXATION,
-                    TerminationDetail = x.EMS_RS_TERM_RVS.Any() 
-                        ? GrantDal.RsAwardTerminationDetailQuery.Invoke(x.EMS_RS_TERM_RVS.FirstOrDefault()) 
+                    TerminationDetail = x.EMS_RS_TERM_RVS.Any()
+                        ? GrantDal.RsAwardTerminationDetailQuery.Invoke(x.EMS_RS_TERM_RVS.FirstOrDefault())
                         : null,
                 }).Sort(sortColumn, sortDescending);
 
@@ -7900,6 +7919,7 @@ namespace EM.Entities.Repositories
                     : awardFactory.ConstructAward(awardType, entity.PurchasePrice, deu);
 
                 award.Id = entity.Id.ToInt();
+                award.TickerSymbol = entity.TickerSymbol;
                 award.CancellationExpenseTreatment = (CancellationExpenseTreatment?)entity.CancellationExpenseTreatment;
                 award.GrantStatus = awardTranslator.TranslateAwardStatusWithShareBalance(entity.AwardStatus, entity.ShareBalance);
                 award.FilingDate83b = entity.FilingDate83b?.Date;
@@ -8030,6 +8050,9 @@ namespace EM.Entities.Repositories
                 award.MobilityEnabled = entity.MobilityEnabled.Equals("Y", StringComparison.OrdinalIgnoreCase);
                 award.MobilitySetting = entity.MobilitySetting;
                 award.MobilityTaxItems = MapMobilityTaxItems(entity.MobilityTaxItems);
+                award.GrantHasTerminationWithProration = entity.TerminationDetail?.TerminationAction == ComplexTerminationAction.Prorate &&
+                                                        new[] { AwardType.PSUB, AwardType.PSUH, AwardType.PSSB, AwardType.PSSH }
+                                                            .Contains(award.AwardType);
 
                 // Termination Details
                 award.TerminationDetail = entity.TerminationDetail;
@@ -8572,6 +8595,7 @@ namespace EM.Entities.Repositories
                 award.StockExchangeCurrency = multicurrencyEnabled ? entity.StockExchangeCurrency : null;
                 award.DoNotExpense = entity.DoNotExpense;
                 award.VestedUnreleased = entity.VestedUnreleased;
+                award.TickerSymbol = entity.TickerSymbol;
 
                 var stockOption = award as IStockOption;
                 var restrictedAward = award as IRestrictedAward;
@@ -8802,6 +8826,7 @@ namespace EM.Entities.Repositories
                     GrantPriceInput = grantPriceInputSelector.Invoke(x),
                     GrantPriceInputCurrency = grantPriceInputCurrencySelector.Invoke(x),
                     StockExchangeCurrency = x.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY,
+                    TickerSymbol = x.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.TICKERSYMBOL,
                     SharesGranted = x.SHARESGRANTED.Value,
                     TransferOut = context.EMS_GRANT_TRANSFERS
                        .Where(t => t.PARENTOPTIONID == x.GRANTID && t.TRANSFERDATE <= asOfDate)
@@ -8939,6 +8964,7 @@ namespace EM.Entities.Repositories
                 GrantPriceInput = default,
                 GrantPriceInputCurrency = default,
                 StockExchangeCurrency = x.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY,
+                TickerSymbol = x.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.TICKERSYMBOL,
                 SharesGranted = x.SHARESORUNITSISSUED,
                 TransferOut = context.EMS_GRANT_TRANSFERS
                        .Where(t => t.PARENTAWARDID == x.RSAWARDID && t.TRANSFERDATE <= asOfDate)

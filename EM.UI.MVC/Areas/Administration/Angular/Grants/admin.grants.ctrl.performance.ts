@@ -606,6 +606,11 @@
         vm.onClickPerfCycleSegment = function (rowEntity) {
             uiAlertsService.clearAlerts();
 
+            if (vm.grantService.grant.grantHasTerminationWithProration) {
+
+                return;
+            }
+
             if (rowEntity && !rowEntity.accountingEffectiveDate) {
                 return;
             }
