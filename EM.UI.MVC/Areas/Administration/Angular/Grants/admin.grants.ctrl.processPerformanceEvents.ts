@@ -31,6 +31,8 @@
         vm.awardsOutsideRange = [];
         vm.actionList = [];
         vm.perfromanceModelTypes = angular.copy(this.grantService.awardOptions.performanceAwardTypes);
+        vm.participantAttributeFilter = {};
+        vm.grantAttributeFilter = {};
 
         window.currentContext.set('ADMINISTRATION.GRANTS.VIEWPROCESSEVENTS.PERFORMANCE');
 
@@ -364,6 +366,8 @@
             vm.grantService.processPerfAwardFilters.overridecancellationDate = vm.grantService.cancellationDate;
             vm.grantService.processPerfAwardFilters.endDate = vm.grantService.endDate;
             vm.grantService.processPerfAwardFilters.perfGrantNumber = vm.grantService.perfGrantNumber;
+            vm.grantService.processPerfAwardFilters.participantAttributeFilters = vm.participantAttributeFilter;
+            vm.grantService.processPerfAwardFilters.grantAttributeFilters = vm.grantAttributeFilter;
 
             var processPerfAwardFilters = JSON.stringify(vm.grantService.processPerfAwardFilters);
             var getPromise = grantService.getRecordsForPerfEvents(processPerfAwardFilters);

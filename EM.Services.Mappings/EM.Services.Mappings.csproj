@@ -251,6 +251,7 @@
     <Compile Include="FromDTO\TransactionAttribute\FromTransactionAttributeDisplayOrderUpdateDtoProfile.cs" />
     <Compile Include="FromDTO\TransactionAttribute\FromTransactionAttributeMappingDtoProfile.cs" />
     <Compile Include="FromDTO\TransactionAttribute\FromTransactionttributeUpdateDtoProfile.cs" />
+    <Compile Include="FromDTO\Transactions\FromCustomAttributeFilterDTO.cs" />
     <Compile Include="ToDTO\Awards\Enums\ToExpenseTreatmentEnumDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\Enums\ToForfeitureMethodEnumDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\ToBulkAccountingDTOProfile.cs" />

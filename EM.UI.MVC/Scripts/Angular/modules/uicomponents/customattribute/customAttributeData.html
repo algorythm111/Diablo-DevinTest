@@ -1,14 +1,20 @@
 ﻿<uib-accordion close-others="false">
-    <uib-accordion-group class="row card-sub">
+    <uib-accordion-group class="row card-sub" style="margin: 4px;">
         <uib-accordion-heading>
             <span class="card-heading no-border">{{vm.filterPopupTitle}}</span>
             <i class="pull-right glyphicon"
                ng-class="{'glyphicon-chevron-down': true, 'glyphicon-chevron-right': false}">
             </i>
-            <i class="pull-right ri-filter-2-fill" ng-click="vm.customAttribute('edit')"></i>
+            <i class="pull-right ri-filter-2-fill" ng-click="vm.customAttribute('edit'); $event.stopPropagation(); $event.preventDefault()">&nbsp;&nbsp;</i>
         </uib-accordion-heading>
         <div class="participant-attributes">
             <table class="table table-bordered">
+                <thead>
+                    <tr>
+                        <th>Attribute Name</th>
+                        <th>Filtered Values</th>
+                    </tr>
+                </thead>
                 <tbody>
                     <tr ng-repeat="item in vm.attributeslist">
                         <td class="text-truncate" title="{{item.participantAttributeName}}">

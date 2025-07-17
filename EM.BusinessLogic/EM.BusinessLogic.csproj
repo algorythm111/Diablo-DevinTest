@@ -607,6 +607,7 @@
     <Compile Include="TransactionAttribute\Validation\TransactionAttributeCreateValidator.cs" />
     <Compile Include="TransactionAttribute\Validation\TransactionAttributeValidator.cs" />
     <Compile Include="Transactions\ChildTransferDetails.cs" />
+    <Compile Include="Transactions\CustomAttributeFilter.cs" />
     <Compile Include="Transactions\TaLetterLog.cs" />
     <Compile Include="Transactions\TaLetter.cs" />
     <Compile Include="Transactions\TransferDetails.cs" />

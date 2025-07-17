@@ -12,6 +12,7 @@
         public getselectedcategoryvalues: any;
         public filterPopupTitle: string;
         public customAttributeType: string;
+        public filtersSelected: any;
 
         private attributes = [] as IParticipantAttributes[];
         private grantAttributes = [] as IGrantAttributes[];
@@ -27,6 +28,17 @@
 
         public $onInit() {
             this.loadCustomAttributes();
+            this.$scope.$watch(() => this.attributeslist, (newVal, oldVal) => {
+                if (newVal !== oldVal && Array.isArray(newVal)) {
+                    this.filtersSelected = [];
+                    newVal.forEach(item => {
+                        this.filtersSelected.push({
+                            attributeId: item.participantAttributeId,
+                            attributeValues: item.participantAttributeValues.map(value => value.equityHolderAttributeValue)
+                        });
+                    });
+                }
+            }, true);
         }
 
         public loadCustomAttributes = () => {
@@ -196,6 +208,7 @@
                 scope: {
                     filterPopupTitle: "@filterPopupTitle",
                     customAttributeType: "@customAttributeType",
+                    filtersSelected: "=filtersSelected",
                 },
                 templateUrl: "/em/Scripts/Angular/modules/uicomponents/customattribute/customAttributeData.html"
             };

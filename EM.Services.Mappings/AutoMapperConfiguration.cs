@@ -1073,6 +1073,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromSeedCapitalIssuanceDtoProfile());
                 config.AddProfile(new FromTaLetterDTOProfile());
                 config.AddProfile(new FromTaLetterLogDTOProfile());
+                config.AddProfile(new FromCustomAttributeFilterDTO());
 
                 //user accounts
                 config.AddProfile(new FromUserAccountDTOProfile());
