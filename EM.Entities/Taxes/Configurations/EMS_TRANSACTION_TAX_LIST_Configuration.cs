@@ -88,8 +88,8 @@ namespace EM.Entities.Taxes.Configurations
                 Property(e => e.TAXITEMCODE)
                     .IsUnicode(false);
 
-                Property(e => e.TAXGROUPNAME)
-                    .IsUnicode(false);
+                Property(e => e.TAXGROUPLOOKUPID)
+                    .HasPrecision(38, 0);
         }
     }
 }

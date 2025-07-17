@@ -383,7 +383,7 @@ namespace EM.Entities.Repositories
                                       ApplyTo = context.EMS_TAX_ITEMS.Where(a => a.COMPANYID == companyId && a.ITEMNAME == x.TAXITEMNAME).Max(a => a.APPLYTO),
                                       x.ADDITIONALTAX,
                                       Cost = OracleFunctions.F_EMS_TRANSACTION_TAXITEM_COST(x.TRANSACTIONID, x.TRANSACTIONTYPECODE, x.SEQUENCENUM, taxableGain),
-                                      x.TAXGROUPNAME
+                                      TAXGROUPNAME = x.BS__LOOKUP_VALUE3.VALUE
                                   });
 
             var trans = new TransactionEnumTranslator();
