@@ -31,8 +31,8 @@
         vm.awardsOutsideRange = [];
         vm.actionList = [];
         vm.perfromanceModelTypes = angular.copy(this.grantService.awardOptions.performanceAwardTypes);
-        vm.participantAttributeFilter = {};
-        vm.grantAttributeFilter = {};
+        vm.participantAttributeFilter = [];
+        vm.grantAttributeFilter = [];
 
         window.currentContext.set('ADMINISTRATION.GRANTS.VIEWPROCESSEVENTS.PERFORMANCE');
 
