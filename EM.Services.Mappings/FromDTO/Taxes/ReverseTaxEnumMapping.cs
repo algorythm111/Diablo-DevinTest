@@ -42,7 +42,7 @@ namespace EM.Services.Mappings.FromDTO.Taxes
         [Trace]
         public static TaxAddressApplication MapTaxAddressApplication(string taxAddressApplication)
         {
-            return taxAddressApplication.Split('-').FirstOrDefault().Trim().GetValueFromDescription<TaxAddressApplication>();
+            return taxAddressApplication.GetValueFromDescription<TaxAddressApplication>();
         }
 
         /// <summary>
