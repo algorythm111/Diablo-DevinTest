@@ -7,7 +7,7 @@ namespace EM.DTO.Transactions
     public class CustomAttributeFilterDTO
     {
         public string Attributeid { get; set; }
-        public List<String> AttributeValues { get; set; }
+        public List<string> AttributeValues { get; set; }
 
         public CustomAttributeFilterDTO()
         {
