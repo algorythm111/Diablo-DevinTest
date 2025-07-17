@@ -47,6 +47,7 @@ namespace EM.Entities.Lookups
             EMS_TRANSACTION_TAX_LIST = new HashSet<EMS_TRANSACTION_TAX_LIST>();
             EMS_TRANSACTION_TAX_LIST1 = new HashSet<EMS_TRANSACTION_TAX_LIST>();
             EMS_TRANSACTION_TAX_LIST2 = new HashSet<EMS_TRANSACTION_TAX_LIST>();
+            EMS_TRANSACTION_TAX_LIST3 = new HashSet<EMS_TRANSACTION_TAX_LIST>();
         }
 
         [Key]
@@ -141,6 +142,7 @@ namespace EM.Entities.Lookups
         public virtual ICollection<EMS_TRANSACTION_TAX_LIST> EMS_TRANSACTION_TAX_LIST1 { get; set; }
 
         public virtual ICollection<EMS_TRANSACTION_TAX_LIST> EMS_TRANSACTION_TAX_LIST2 { get; set; }
+        public virtual ICollection<EMS_TRANSACTION_TAX_LIST> EMS_TRANSACTION_TAX_LIST3 { get; set; }
         public virtual ICollection<BS__EMS_SECURITY_ISSUE> BS__EMS_SECURITY_ISSUE2 { get; set; }
 
         [InverseProperty(nameof(BS__EMS_OPTION_GRANT.BS__LOOKUP_VALUE))]

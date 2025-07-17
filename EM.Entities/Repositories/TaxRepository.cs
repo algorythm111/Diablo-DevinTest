@@ -382,7 +382,8 @@ namespace EM.Entities.Repositories
                                       x.TAXITEMPAIDAMOUNT,
                                       ApplyTo = context.EMS_TAX_ITEMS.Where(a => a.COMPANYID == companyId && a.ITEMNAME == x.TAXITEMNAME).Max(a => a.APPLYTO),
                                       x.ADDITIONALTAX,
-                                      Cost = OracleFunctions.F_EMS_TRANSACTION_TAXITEM_COST(x.TRANSACTIONID, x.TRANSACTIONTYPECODE, x.SEQUENCENUM, taxableGain)
+                                      Cost = OracleFunctions.F_EMS_TRANSACTION_TAXITEM_COST(x.TRANSACTIONID, x.TRANSACTIONTYPECODE, x.SEQUENCENUM, taxableGain),
+                                      TAXGROUPNAME = x.BS__LOOKUP_VALUE3.VALUE
                                   });
 
             var trans = new TransactionEnumTranslator();
@@ -394,6 +395,7 @@ namespace EM.Entities.Repositories
                 tax.TransactionType = trans.TranslateTransactionType(entity.TRANSACTIONTYPECODE, true);
                 tax.TaxItemName = entity.TAXITEMNAME;
                 tax.ApplyTo = entity.ApplyTo == null ? TaxAddressApplication.Work : taxtr.TranslateTaxAddressApplication(entity.ApplyTo);
+                tax.TaxGroupName = entity.TAXGROUPNAME;
                 tax.AnnualSalaryLimit = entity.ANNUALSALARYLIMIT;
                 tax.IsRate = entity.RATEORAMOUNTCODE == "R";
                 tax.Rate = entity.RATEORAMOUNT;
