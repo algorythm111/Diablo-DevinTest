@@ -216,9 +216,8 @@
             };
 
             vm.deleteCancellations = () => {
-                let confirmMessage;
                 const taxEventType = vm.grantService.grant.taxableEvents?.[0]?.taxEventType;
-
+                let confirmMessage = 'Selected ' + this.selectedCancellations.length + ' Cancellation(s) will be deleted. This cannot be reversed.';
                 if ([
                     'RSU Retirement Eligibility Date',
                     'RSU Vest w/Release after Retirement Eligibility Date',
@@ -226,9 +225,7 @@
                     'RSA Retirement Eligibility Date',
                     'RSA Vest w/Release after Retirement Eligibility Date'
                 ].includes(taxEventType)) {
-                    confirmMessage = 'Selected ' + this.selectedCancellations.length + ' Cancellation(s) will be deleted. This cannot be reversed.' + ' User needs to re-process RE Date Event manually after deleting the cancellation.';
-                } else {
-                    confirmMessage = 'Selected ' + this.selectedCancellations.length + ' Cancellation(s) will be deleted. This cannot be reversed.';
+                    confirmMessage += ' User needs to re-process RE Date Event manually after deleting the cancellation.';
                 }
 
                 $confirm({ text: confirmMessage }, { size: 'sm' })
