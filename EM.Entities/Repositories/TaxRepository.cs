@@ -748,7 +748,7 @@ namespace EM.Entities.Repositories
         [Trace]
         private decimal GetNonRETaxItemCost(decimal TRANSACTIONID, string TRANSACTIONTYPECODE, decimal SEQUENCENUM)
         {
-            var taxEvent = context.EMS_RS_TAXABLE_EVENTS.FirstOrDefault(x => x.RSTAXABLEEVENTID == TRANSACTIONID);
+            var taxEvent = context.EMS_RS_TAXABLE_EVENTS.Where(x => x.RSTAXABLEEVENTID == TRANSACTIONID).Select(e => new { e.RSTAXEVENTTYPECODE, e.NONRETAXABLECOMP }).FirstOrDefault();
             decimal inTaxableGain = taxEvent == null || taxEvent.RSTAXEVENTTYPECODE == TRANSACTIONTYPECODE ? 0 : (taxEvent.NONRETAXABLECOMP ?? 0);
             // Build the SQL query to call the function
             string sql = "SELECT F_EMS_TRANSACTION_TAXITEM_COST(:TRANSACTIONID, :TRANSACTIONTYPECODE, :SEQUENCENUM, :TAXABLEGAIN, :INCLUDEADDITIONALTAX, :SKIPTAXABLEGAIN) FROM DUAL";
