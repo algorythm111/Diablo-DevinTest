@@ -1,12 +1,8 @@
 ﻿using AutoMapper;
+using Datadog.Trace.Annotations;
 using EM.BusinessLogic.Awards;
 using EM.DTO.Awards;
-using Datadog.Trace.Annotations;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using EM.Utilities.Extensions;
 
 namespace EM.Services.Mappings.ToDTO.Awards
 {
@@ -18,7 +14,11 @@ namespace EM.Services.Mappings.ToDTO.Awards
         [Trace]
         protected override void Configure()
         {
-            Mapper.CreateMap<AwardPlan, AwardPlanDTO>();
+            Mapper.CreateMap<AwardPlan, AwardPlanDTO>()
+                .ForMember(dest => dest.EnableMergingAndAcquisation, opt =>
+                {
+                    opt.MapFrom(src => src.EnableMergingAndAcquisation.ToBoolean());
+                });
         }
     }
 }

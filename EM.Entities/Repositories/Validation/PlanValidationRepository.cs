@@ -69,10 +69,12 @@ namespace EM.Entities.Repositories.Validation
         ///<inheritdoc cref="IPlanValidationRepository.ValidateMergingAndAcquisation(StockIncentivePlan)"/>
         public bool ValidateMergingAndAcquisation(StockIncentivePlan plan)
         {
+            if (plan.Id != 0) return true;
             if (!plan.EnableMergingAndAcquisation) return true;
+
             var mergingAndAcquisationEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.MergingAndAcquisation, plan.CompanyId).Enabled;
 
-            return mergingAndAcquisationEnabled && plan.Id == 0;
+            return mergingAndAcquisationEnabled && plan.EnableMergingAndAcquisation && plan.Id == 0;
         }
     }
 }

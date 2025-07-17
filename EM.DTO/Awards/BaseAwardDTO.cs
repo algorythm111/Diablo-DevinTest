@@ -97,6 +97,7 @@ namespace EM.DTO.Awards
         public bool MobilityEnabled { get; set; }
         public int MobilitySetting { get; set; }
         public IList<MobilityTaxItemDTO> MobilityTaxItems { get; set; }
+        public bool EnableMergingAndAcquisation { get; set; }
 
         public BaseAwardDTO()
         {

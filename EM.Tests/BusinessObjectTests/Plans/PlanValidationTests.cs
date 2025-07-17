@@ -136,45 +136,7 @@ namespace EM.Tests.BusinessObjectTests.Plans
 
         [Fact]
         [Trait("TestCategory", "UnitTest")]
-        public void ValidateMergingAndAcquisation_ShouldReturnFalse_WhenFeatureDisabled()
-        {
-            // Arrange
-            var plan = new StockIncentivePlan { EnableMergingAndAcquisation = true, Id = 1 };
-            _featureRepository.IsFeatureEnabled(Arg.Any<FeatureCode>(), Arg.Any<decimal>()).Returns(new IsFeatureEnabledResult
-            (
-                 new Feature(), false, false, new List<int>()
-            ));
-            var _repository = new PlanValidationRepository(_oracelContext, _featureRepository);
-
-            // Act
-            var result = _repository.ValidateMergingAndAcquisation(plan);
-
-            // Assert
-            Assert.False(result);
-        }
-
-        [Fact]
-        [Trait("TestCategory", "UnitTest")]
-        public void ValidateMergingAndAcquisation_ShouldReturnFalse_WhenPlanIdIsNotZero()
-        {
-            // Arrange
-            var plan = new StockIncentivePlan { EnableMergingAndAcquisation = true, Id = 1 };
-            _featureRepository.IsFeatureEnabled(Arg.Any<FeatureCode>(), Arg.Any<decimal>()).Returns(new IsFeatureEnabledResult
-            (
-                new Feature(), true, false, new List<int>()
-            ));
-            var _repository = new PlanValidationRepository(_oracelContext, _featureRepository);
-
-            // Act
-            var result = _repository.ValidateMergingAndAcquisation(plan);
-
-            // Assert
-            Assert.False(result);
-        }
-
-        [Fact]
-        [Trait("TestCategory", "UnitTest")]
-        public void ValidateMergingAndAcquisation_ShouldReturnTrue_WhenFeatureEnabledAndPlanIdIsZero()
+        public void ValidateMergingAndAcquisation_ShouldReturnTrue_WhenMergingEnabledAndPlanIdIsZero()
         {
             // Arrange
             var plan = new StockIncentivePlan { EnableMergingAndAcquisation = true, Id = 0 };
@@ -182,13 +144,32 @@ namespace EM.Tests.BusinessObjectTests.Plans
             (
                 new Feature(), true, false, new List<int>()
             ));
-            var _repository = new PlanValidationRepository(_oracelContext, _featureRepository);
+            var repository = new PlanValidationRepository(_oracelContext, _featureRepository);
 
             // Act
-            var result = _repository.ValidateMergingAndAcquisation(plan);
+            var result = repository.ValidateMergingAndAcquisation(plan);
 
             // Assert
             Assert.True(result);
+        }
+
+        [Fact]
+        [Trait("TestCategory", "UnitTest")]
+        public void ValidateMergingAndAcquisation_ShouldReturnFalse_WhenMergingEnabledAndFeatureDisabled()
+        {
+            // Arrange
+            var plan = new StockIncentivePlan { EnableMergingAndAcquisation = true, Id = 0 };
+            _featureRepository.IsFeatureEnabled(Arg.Any<FeatureCode>(), Arg.Any<decimal>()).Returns(new IsFeatureEnabledResult
+            (
+                new Feature(), false, false, new List<int>()
+            ));
+            var repository = new PlanValidationRepository(_oracelContext, _featureRepository);
+
+            // Act
+            var result = repository.ValidateMergingAndAcquisation(plan);
+
+            // Assert
+            Assert.False(result);
         }
 
         [Fact]

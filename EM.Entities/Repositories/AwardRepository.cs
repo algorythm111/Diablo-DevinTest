@@ -1,12 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Data;
-using System.Data.Entity;
-using System.Linq;
-using System.Linq.Expressions;
-using System.Text;
-using System.Threading.Tasks;
-using Datadog.Trace.Annotations;
+﻿using Datadog.Trace.Annotations;
 using EM.BusinessLogic.Awards;
 using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Awards.Helpers;
@@ -19,10 +11,8 @@ using EM.BusinessLogic.Features.Enums;
 using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
-using EM.BusinessLogic.Lookup;
 using EM.BusinessLogic.Plans;
 using EM.BusinessLogic.Plans.Enums;
-using EM.BusinessLogic.Termination;
 using EM.BusinessLogic.Transactions;
 using EM.BusinessLogic.Transactions.Enums;
 using EM.DTO.Awards;
@@ -31,18 +21,24 @@ using EM.Entities.Accounting;
 using EM.Entities.Awards;
 using EM.Entities.Connectors;
 using EM.Entities.DataAccess;
-using EM.Entities.DataAccess.Interfaces;
 using EM.Entities.Enums;
 using EM.Entities.Equityholders;
 using EM.Entities.Functions;
 using EM.Entities.Helpers;
-using EM.Entities.Lookups;
 using EM.Entities.Plans;
 using EM.Entities.Results;
 using EM.Entities.Securities;
 using EM.Utilities.Extensions;
 using LinqKit;
 using Oracle.ManagedDataAccess.Client;
+using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Data.Entity;
+using System.Linq;
+using System.Linq.Expressions;
+using System.Text;
+using System.Threading.Tasks;
 
 namespace EM.Entities.Repositories
 {
@@ -2912,6 +2908,7 @@ namespace EM.Entities.Repositories
                     Id = x.STOCKOPTIONPLANID,
                     Name = x.STOCKOPTIONPLANNAME,
                     EnablePiu = x.ENABLEPIU,
+                    EnableMergingAndAcquisation = x.MERGINGANDACQUISATIONENABLED,
                     HasRules = context.BS__EMS_PLAN_COMPANY_RULE
                                 .Any(a => a.STOCKOPTIONPLANID == x.STOCKOPTIONPLANID),
                     VestRoundingRule = x.VESTROUNDING,
@@ -6623,10 +6620,11 @@ namespace EM.Entities.Repositories
                     MobilityEnabled = x.MOBILITYENABLED,
                     MobilitySetting = x.MOBILITYSETTING,
                     MobilityTaxItemEntities = x.EMS_GRANT_MOBILITY_TAXATION,
-                    TerminationDetail = x.EMS_OPT_TERM_RVS.Any() 
+                    TerminationDetail = x.EMS_OPT_TERM_RVS.Any()
                         ? GrantDal.OptionGrantTerminationDetailQuery.Invoke(x.EMS_OPT_TERM_RVS.FirstOrDefault())
                         : null,
-                    ExcludeFromISOSplit = x.EXCLUDEFROMISOSPLIT
+                    ExcludeFromISOSplit = x.EXCLUDEFROMISOSPLIT,
+                    EnableMergingAndAcquisation = x.MERGINGANDACQUISATIONENABLED
                 }).Sort(sortColumn, sortDescending);
 
             Log.Debug("Executing StockOptions query...");
@@ -6656,6 +6654,7 @@ namespace EM.Entities.Repositories
                 award.ExpenseStartType = planTranslator.TranslateExpenseStartType(entity.ExpenseStartDateFlag);
                 award.AwardComment = entity.Comment ?? "";
                 award.AwardNumber = entity.AwardNumber;
+                award.EnableMergingAndAcquisation = entity.EnableMergingAndAcquisation.ToBoolean();
                 award.AwardSuspensionType = AwardSuspensionType.None;
                 // system current does not support suspending grants
                 award.EmployeeAwardAccountingMethod =
@@ -7894,8 +7893,8 @@ namespace EM.Entities.Repositories
                     MobilityEnabled = x.MOBILITYENABLED,
                     MobilitySetting = x.MOBILITYSETTING,
                     MobilityTaxItems = x.EMS_GRANT_MOBILITY_TAXATION,
-                    TerminationDetail = x.EMS_RS_TERM_RVS.Any() 
-                        ? GrantDal.RsAwardTerminationDetailQuery.Invoke(x.EMS_RS_TERM_RVS.FirstOrDefault()) 
+                    TerminationDetail = x.EMS_RS_TERM_RVS.Any()
+                        ? GrantDal.RsAwardTerminationDetailQuery.Invoke(x.EMS_RS_TERM_RVS.FirstOrDefault())
                         : null,
                 }).Sort(sortColumn, sortDescending);
 

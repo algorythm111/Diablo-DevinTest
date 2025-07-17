@@ -1053,6 +1053,7 @@ namespace EM.Entities.Repositories
         private SavePlanResult PersistPlan(StockIncentivePlan plan, int companyId, bool createNew, int userId)
         {
             var isRERuleFeatureEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.EnableRetirementEligibilityRule, companyId).Enabled;
+            var mergingAndAcquisationFeatureEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.MergingAndAcquisation, companyId).Enabled;
 
             if (plan.IsProposed)
             {
@@ -1067,7 +1068,10 @@ namespace EM.Entities.Repositories
                     entity = new BS__EMS_STOCK_OPTION_PLAN();
                     var key = context.Database.SqlQuery<Int64>("SELECT SEQ_BS__EMS_STOCK_OPTION_PLAN.NEXTVAL FROM DUAL");
                     entity.STOCKOPTIONPLANID = key.FirstOrDefault();
-                    entity.MERGINGANDACQUISATIONENABLED = plan.EnableMergingAndAcquisation.ToDbString().ToUpper();
+                    if (mergingAndAcquisationFeatureEnabled)
+                    {
+                        entity.MERGINGANDACQUISATIONENABLED = plan.EnableMergingAndAcquisation.ToDbString().ToUpper();
+                    }
                     if (plan.SequenceNumber > 0)
                     {
                         entity.SEQUENCENUM = plan.SequenceNumber;

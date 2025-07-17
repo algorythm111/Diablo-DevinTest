@@ -51,7 +51,16 @@
                     </div>
                 </div>
             </div>
-
+            <div class="row">
+                <div ng-if="ctrl.grantService.showMergingAndAcquisation" class="col-sm-2">
+                    <div class="form form-group">
+                        <div class="checkbox checkbox-primary">
+                            <input type="checkbox" id="enablePlanMergingAndAcquisation" ng-model="ctrl.grantService.grant.enableMergingAndAcquisation" disabled="disabled">
+                            <label class="control-label" for="enablePlanMergingAndAcquisation">M&A Activity</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
             <hr />
 
             <!-- for options -->
@@ -153,7 +162,7 @@
                             <div ng-if="grant.validationMessage" class="form-group col-md-6 decreased-padding">
                                 <label class="form-label">ERROR/INFORMATION</label>
                                 <input type="text" name="errorMessage-{{::$index}}" class="form-control input-sm" ng-model="grant.validationMessage"
-                                        data-placement="top" uib-tooltip={{grant.validationMessage}} readonly />
+                                       data-placement="top" uib-tooltip={{grant.validationMessage}} readonly />
                             </div>
 
                         </div>
@@ -244,7 +253,7 @@
                             <div ng-if="grant.validationMessage" class="form-group col-sm-12 col-md-12 col-lg-12 decreased-padding">
                                 <label class="form-label">ERROR/INFORMATION</label>
                                 <input type="text" name="errorMessage-{{::$index}}" class="form-control input-sm" ng-model="grant.validationMessage"
-                                        data-placement="top" uib-tooltip={{grant.validationMessage}} readonly />
+                                       data-placement="top" uib-tooltip={{grant.validationMessage}} readonly />
                             </div>
 
                         </div>
