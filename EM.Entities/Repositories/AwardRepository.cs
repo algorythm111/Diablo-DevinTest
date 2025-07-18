@@ -9102,7 +9102,7 @@ namespace EM.Entities.Repositories
                     }).OrderBy(x => x.Id).ToList();
             var perfSegs = new List<PerformanceCycleSegment>();
 
-            var cycleIds = entities.Select(x => x.CycleId).Distinct();
+            var cycleIds = entities.Select(x => x.CycleId).Distinct().OrderBy(id => id);
 
             var awardTranslator = new AwardEnumTranslator();
 
