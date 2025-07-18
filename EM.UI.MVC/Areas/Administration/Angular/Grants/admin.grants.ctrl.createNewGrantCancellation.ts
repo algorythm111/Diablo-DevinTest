@@ -569,8 +569,22 @@
 
             //save change and exit
             vm.ProcessCancellationsAndExit = () => {
-                this.exitSelected = true;
-                this.persistCancellation();
+                const process = () => {
+                    this.exitSelected = true;
+                    this.persistCancellation();
+                };
+                const taxEventType = vm.grantService.grant.taxableEvents?.[0]?.taxEventType;
+
+                if ([
+                    'RSU Retirement Eligibility Date',
+                    'RSA Retirement Eligibility Date'
+                ].includes(taxEventType)) {
+                    $confirm({
+                        text: 'Please re-consider RE Date Event Processing again as it will impact RE calculation.'
+                    }, { size: 'sm' }).then(process);
+                } else {
+                   process();
+                }
             };
 
             //persist logic and validation
