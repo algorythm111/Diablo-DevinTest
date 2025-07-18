@@ -5128,6 +5128,7 @@ namespace EM.Entities.Repositories
                 BS__EMS_OPTION_GRANT entity;
                 if (createNew)
                 {
+                    var mergingAndAcquisationFeatureEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.MergingAndAcquisation, companyId).Enabled;
                     var key = context.Database.SqlQuery<long>("SELECT SEQ_BS__EMS_OPTION_GRANT.NEXTVAL FROM DUAL")
                             .First()
                             .ToInt();
@@ -5160,6 +5161,10 @@ namespace EM.Entities.Repositories
                     entity.SYSENTRYDATE = DateTime.Now;
                     entity.TREATASPERFAWARD = "N";
                     entity.EXPIRATIONDATE = model.OptionExpirationDate != DateTime.MinValue ? model.OptionExpirationDate : GetGrantExpirationDate(model.GrantDate, model.AwardType, model.PlanId);
+                    if (mergingAndAcquisationFeatureEnabled)
+                    {
+                        entity.MERGINGANDACQUISATIONENABLED = model.EnableMergingAndAcquisation.ToDbString().ToUpper();
+                    }
                     context.BS__EMS_OPTION_GRANTS.Add(entity);
                 }
                 else
@@ -5712,6 +5717,7 @@ namespace EM.Entities.Repositories
                 EMS_RS_AWARD entity;
                 if (createNew)
                 {
+                    var mergingAndAcquisationFeatureEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.MergingAndAcquisation, companyId).Enabled;
                     var key = context.Database.SqlQuery<long>("SELECT SEQ_EMS_RS_AWARD.NEXTVAL FROM DUAL").First().ToInt();
 
                     // Query used to determine if the equity holder associated with this grant has mobility
@@ -5753,7 +5759,10 @@ namespace EM.Entities.Repositories
                     entity.MOBILITYENABLED = query.EquityHolderMobilityTaxEnabled;
                     entity.MOBILITYSETTING = 1;
                     entity.TAXGROUPLOOKUPID = query.EquityHolderTaxGroupLookupId;
-
+                    if (mergingAndAcquisationFeatureEnabled)
+                    {
+                        entity.MERGINGANDACQUISATIONENABLED = model.EnableMergingAndAcquisation.ToDbString().ToUpper();
+                    }
                     context.EMS_RS_AWARDS.Add(entity);
                     hasRulesMappedToSelectedPlan = query.HasRulesMappedToSelectedPlan;
                 }
@@ -6654,7 +6663,7 @@ namespace EM.Entities.Repositories
                 award.ExpenseStartType = planTranslator.TranslateExpenseStartType(entity.ExpenseStartDateFlag);
                 award.AwardComment = entity.Comment ?? "";
                 award.AwardNumber = entity.AwardNumber;
-                award.EnableMergingAndAcquisation = entity.EnableMergingAndAcquisation.ToBoolean();
+                award.EnableMergingAndAcquisation = entity.EnableMergingAndAcquisation?.ToBoolean() ?? false;
                 award.AwardSuspensionType = AwardSuspensionType.None;
                 // system current does not support suspending grants
                 award.EmployeeAwardAccountingMethod =
@@ -7893,6 +7902,7 @@ namespace EM.Entities.Repositories
                     MobilityEnabled = x.MOBILITYENABLED,
                     MobilitySetting = x.MOBILITYSETTING,
                     MobilityTaxItems = x.EMS_GRANT_MOBILITY_TAXATION,
+                    EnableMergingAndAcquisation = x.MERGINGANDACQUISATIONENABLED,
                     TerminationDetail = x.EMS_RS_TERM_RVS.Any()
                         ? GrantDal.RsAwardTerminationDetailQuery.Invoke(x.EMS_RS_TERM_RVS.FirstOrDefault())
                         : null,
@@ -7932,6 +7942,7 @@ namespace EM.Entities.Repositories
                 award.ExpenseStartType = planTranslator.TranslateExpenseStartType(entity.ExpenseStartDateFlag);
                 award.AwardComment = entity.Comment ?? "";
                 award.AwardNumber = entity.AwardNumber;
+                award.EnableMergingAndAcquisation = entity.EnableMergingAndAcquisation?.ToBoolean() ?? false;
                 award.UseCustomExpensingDate = entity.UseCustomExpensingDate;
                 award.DoNotExpense = entity.DoNotExpense;
                 award.AwardSuspensionType =

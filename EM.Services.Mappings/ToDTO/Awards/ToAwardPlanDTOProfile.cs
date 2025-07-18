@@ -17,7 +17,7 @@ namespace EM.Services.Mappings.ToDTO.Awards
             Mapper.CreateMap<AwardPlan, AwardPlanDTO>()
                 .ForMember(dest => dest.EnableMergingAndAcquisation, opt =>
                 {
-                    opt.MapFrom(src => src.EnableMergingAndAcquisation.ToBoolean());
+                    opt.MapFrom(src => src.EnableMergingAndAcquisation.ToNullableBoolean() ?? false);
                 });
         }
     }

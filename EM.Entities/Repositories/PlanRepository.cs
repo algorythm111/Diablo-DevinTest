@@ -2203,7 +2203,7 @@ namespace EM.Entities.Repositories
                 plan.VestingAccelerates = entity.VestingAccelerates.ToBoolean();
                 plan.AccelerationPercent = entity.AccelerationPercent;
                 plan.EnablePiu = entity.EnablePiu;
-                plan.EnableMergingAndAcquisation = entity.EnableMergingAndAcquisation.ToBoolean();
+                plan.EnableMergingAndAcquisation = entity.EnableMergingAndAcquisation?.ToBoolean() ?? false;
                 plan.EnableResidualCarryForward = enableResidualCarryForward;
                 // only get Grant Naming Rules if getting a specific plan
                 if (planId.ToInt() != 0)
