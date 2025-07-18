@@ -1,5 +1,12 @@
 ﻿@import '../../../Content/Styles/bootstrapvariables';
 
+@mixin padding($top, $right, $bottom, $left) {
+    padding-top: $top;
+    padding-right: $right;
+    padding-bottom: $bottom;
+    padding-left: $left;
+}
+
 .grants-multiselect button.dropdown-toggle {
     margin-top: 0px;
 }
@@ -480,4 +487,8 @@
     .ui-grid-contents-wrapper {
         overflow-y: hidden;
     }
+}
+
+.enableGrantMergingAndAcquisation {
+    @include padding(2rem, 0, 0, 1rem);
 }

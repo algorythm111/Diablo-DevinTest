@@ -31,7 +31,6 @@
         sharePoolPourOverSourcePlanId: number;
         fungibleSharePoolActivityTracking: boolean;
         isSharePoolLoading: boolean = false;
-        mergingAndAcquisationEnabled: boolean = false;
 
         // placeholders for adding data
         rspAwardType = null;
@@ -120,8 +119,6 @@
             this.$scope.$on('manualValidation', (event, data) => this.valSvc.setFormDirty($scope.profileForm));
             this.setReserveSharesDefaults();
             this.getCurrencySettings();
-
-            this.mergingAndAcquisationEnabled = 'id' in this.planService.planDetail ? this.planService.planDetail.id === 0 : true;
         }
 
         changeSharePlanPourOver() {
