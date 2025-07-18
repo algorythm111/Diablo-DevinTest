@@ -2,6 +2,7 @@
 using System.Collections;
 using System.Configuration;
 using System.Linq;
+using Datadog.Trace.Annotations;
 using EM.BusinessLogic.BackgroundJobs;
 using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
@@ -12,7 +13,6 @@ using EM.Utilities.Extensions;
 using Hangfire;
 using Hangfire.FluentNHibernateStorage;
 using Hangfire.Storage;
-using Datadog.Trace.Annotations;
 using Owin;
 using Snork.FluentNHibernateTools;
 
