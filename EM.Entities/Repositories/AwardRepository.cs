@@ -9101,7 +9101,8 @@ namespace EM.Entities.Repositories
                         PerformanceScheduleId = context.EMS_RS_PERFHYBRID_SCHEDULES.Where(ps => ps.CYCLENUMBER == x.EMS_PERF_SEGMENT_METRIC.UNIQUECYCLEID && ps.PERFSCHEDULEID == x.EMS_PERF_SEGMENT_METRIC.PERFSCHEDULEID).Select(ps => ps.PARENTPERFSCHEDULEID).FirstOrDefault(),
                     }).OrderBy(x => x.Id).ToList();
             var perfSegs = new List<PerformanceCycleSegment>();
-            var cycleIds = entities.Select(x => x.CycleId).Distinct();
+
+            var cycleIds = entities.Select(x => x.CycleId).Distinct().OrderBy(id => id);
 
             var awardTranslator = new AwardEnumTranslator();
 
