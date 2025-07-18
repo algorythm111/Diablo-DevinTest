@@ -68,6 +68,8 @@ namespace EM.UI.MVC.Controllers
                 };
                 _logger.Debug("[LOGIN] Version Info: {VersionInfo}", model.VersionInfo);
 
+                await CheckForInvalidDatabaseObjectsAsync(model, cancellationToken);
+
                 // we need to see if we should use the "sys" look or the "new" look for the login sequence. 
                 // after the login, the database will handle if the UX is turned on/off for a role/company
                 _logger.Verbose("[LOGIN] Checking ShouldUseNewLook");
@@ -339,9 +341,12 @@ namespace EM.UI.MVC.Controllers
 
         [HttpGet]
         [Trace]
-        public ActionResult SignInProfile()
+        public async Task<ViewResult> SignInProfile(CancellationToken cancellationToken)
         {
-            return View("SignInProfile");
+            cancellationToken.ThrowIfCancellationRequested();
+            var model = new LoginUserViewModel();
+            await CheckForInvalidDatabaseObjectsAsync(model, cancellationToken);
+            return View("SignInProfile", model);
         }
 
         [HttpGet]
@@ -431,6 +436,19 @@ namespace EM.UI.MVC.Controllers
             var url = await api.PostDataAsync<string>("account/logout");
             if (url.StatusCode != HttpStatusCode.OK || url.Data == null) return string.Empty;
             return url.Data;
+        }
+
+        [Trace]
+        private static async Task CheckForInvalidDatabaseObjectsAsync(LoginUserViewModel model, CancellationToken cancellationToken)
+        {
+            // If we're in non-production, check for invalid database objects.
+            if (ConfigurationManager.AppSettings["ColorScheme"] == "non-prod")
+            {
+                if (await DatabaseHelper.CountInvalidDatabaseObjectsAsync(cancellationToken) != 0)
+                {
+                    model.ErrorMessage = "There are invalid database objects. Please contact your administrator.";
+                }
+            }
         }
     }
 }
