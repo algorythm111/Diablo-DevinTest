@@ -30,6 +30,8 @@ namespace EM.BusinessLogic.Common
         public string Fax { get; set; }
         public AddressType AddressType { get; set; }
         public DateTime AsOfDate { get; set; }
+        public string TaxGroup { get; set; }
+        public DateTime? ToDate { get; set; }
 
         [Trace]
         protected bool Equals(Address other)

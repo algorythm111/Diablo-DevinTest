@@ -144,7 +144,9 @@
 
                     <div class="col-sm-4">
                         <div class="form-group">
-                            <label class="control-label" for="numeratorEndDate">Ending With Termination Date</label>
+                            <label class="control-label" for="numeratorEndDate">
+                                {{ ctrl.retirementElgibilityOptionDisabled ? 'Ending With Termination Date' : 'Ending With Taxation RE Date' }}
+                            </label>
                             <select class="form-control" id="numeratorEndDate"
                                     ng-model="ctrl.prorationSettings.numerator.endDateType"
                                     ng-options="item.id as item.value for item in ctrl.options.dateTypeChoice"

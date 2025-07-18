@@ -146,10 +146,6 @@ namespace admin.grants {
 
         onClickToDetail = (rowEntity) => {
 
-            if (this.grantService.grant.grantHasTerminationWithProration) {
-
-                return;
-            }
             let url = "/em/Administration/Transactions/Index#/Transfers/" +
                 rowEntity.transactionId;
             this.$window.open(url, '_self');

@@ -849,6 +849,8 @@
             me.equityHolder.equityHolderCompanyInfo.experienceGroupAsOf = null;
             me.equityHolder.residentialAddress.asOfDate = null;
             me.equityHolder.businessAddress.asOfDate = null;
+            me.equityHolder.mobilityAddress.asOfDate = null;
+            me.equityHolder.mobilityAddress.toDate = null;
         }
 
         function clearOptions() {
@@ -935,6 +937,18 @@
                     fax: '',
                     addressType: 'work',
                     asOfDate: new Date()
+                },
+                mobilityAddress: {
+                    addressLine1: '',
+                    city: '',
+                    state: null,
+                    district: null,
+                    postalCode: '',
+                    country: null,
+                    addressType: 'mobility',
+                    asOfDate: new Date(),
+                    toDate: new Date(),
+                    taxGroup: null
                 },
                 equityHolderInfo: {
                     securityHolderGroup: '',

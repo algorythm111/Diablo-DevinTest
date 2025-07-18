@@ -30,6 +30,7 @@
         me.experienceGroupChanged = false;
         me.residentialAddressChanged = false;
         me.businessAddressChanged = false;
+        me.mobilityAddressChanged = false;
         me.accountTypeCodeChanged = false;
         me.accountAssociationCodeChanged = false;
         me.is10b51Changed = false;   
@@ -110,6 +111,9 @@
             }
             if (fieldName === 'businessAddress') {
                 me.businessAddressChanged = true;
+            }
+            if (fieldName === 'mobilityAddress') {
+                me.mobilityAddressChanged = true;
             }
             if (fieldName === 'accountTypeCode') {
                 me.accountTypeCodeChanged = true;
@@ -200,6 +204,9 @@
             }
             if (fieldName === 'businessAddress') {
                 me.businessAddressChanged = false;
+            }
+            if (fieldName === 'mobilityAddress') {
+                me.mobilityAddressChanged = false;
             }
             if (fieldName === 'accountTypeCode') {
                 me.accountTypeCodeChanged = false;

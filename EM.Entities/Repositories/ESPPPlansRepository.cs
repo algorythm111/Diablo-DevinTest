@@ -566,6 +566,7 @@ namespace EM.Entities.Repositories
                 SecurityId = x.SECURITYID,
                 SecurityName = x.BS__EMS_SECURITIES.SECURITYNAME,
                 Qualified423Plan = x.QUALIFIED423PLAN,
+                UseShareWithholding = x.USESHAREWITHHOLDING == "Y",
                 Allow25KLimitForNotApprovedPlan = x.ALLOW25KFORNOTAPPROVEDPLAN == "Y",
                 ExportOpenEnrollmentElections = x.EXPORTOPENENROLLMENTELECTIONS == "Y",
                 UseCertentforEligibility = x.USEEASIFORELIGIBILITY == "Y",
@@ -641,6 +642,7 @@ namespace EM.Entities.Repositories
             plan.ExpirationDate = entity.EXPIRATIONDATE;
             plan.Security = new Security { Id = entity.SecurityId.ToInt(), SecurityName = entity.SecurityName };
             plan.Qualified423Plan = entity.Qualified423Plan[0];
+            plan.UseShareWithholding = entity.UseShareWithholding;
             plan.Allow25KforNotApprovedPlan = entity.Allow25KLimitForNotApprovedPlan;
             plan.ExportOpenEnrollmentElections = entity.ExportOpenEnrollmentElections;
             plan.UseCertentforEligibility = entity.UseCertentforEligibility;
@@ -918,6 +920,14 @@ namespace EM.Entities.Repositories
 
                 //entity.QUALIFIED423PLAN = plan.Qualified423Plan.ToBool() ? "Y" : "N";
                 entity.QUALIFIED423PLAN = plan.Qualified423Plan.ToString();
+                if (plan.Qualified423Plan != 'N')
+                {
+                    entity.USESHAREWITHHOLDING = "N";
+                }
+                else
+                {
+                    entity.USESHAREWITHHOLDING = plan.UseShareWithholding ? "Y" : "N";
+                }
                 entity.ALLOW25KFORNOTAPPROVEDPLAN = plan.Allow25KforNotApprovedPlan.ToBool() ? "Y" : "N";
                 entity.EXPORTOPENENROLLMENTELECTIONS = plan.ExportOpenEnrollmentElections.ToBool() ? "Y" : "N";
                 entity.USEEASIFORELIGIBILITY = plan.UseCertentforEligibility.ToBool() ? "Y" : "N";

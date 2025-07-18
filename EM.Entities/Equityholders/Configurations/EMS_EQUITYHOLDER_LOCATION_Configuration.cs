@@ -75,6 +75,9 @@ namespace EM.Entities.Equityholders.Configurations
 
                 Property(e => e.ADDRESSLINE4)
                 .IsUnicode(false);
+
+                Property(e => e.TAXGROUPLOOKUPID)
+                .HasPrecision(38, 0);
         }
     }
 }

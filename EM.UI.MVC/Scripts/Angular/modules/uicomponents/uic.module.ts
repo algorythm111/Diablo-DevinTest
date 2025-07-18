@@ -23,6 +23,13 @@
 
     export const uicModule = angular.module("uic", modules);
 
+    uicModule.filter('truncate', function () {
+        return function (text: string, length: number = 30, end: string = '...') {
+            if (!text) return '';
+            return text.length > length ? text.substring(0, length) + end : text;
+        };
+    });
+
     const nonce = window.CSP_NONCE;
     if (nonce) {
         // add current nonce to Ui-Grid styles
