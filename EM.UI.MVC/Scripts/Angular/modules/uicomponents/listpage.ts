@@ -247,6 +247,9 @@
             // external parameter - what actions to display in the upper right
             vm.actions = completeActionList($scope.actionlist);
 
+
+            
+
             // this flag controls the list of action (all vs selected)
             vm.actionSelectionFlag = false;
 
@@ -1414,7 +1417,7 @@
                 $scope.gridApi.exporter.pdfExport(this.dataExportRows, this.dataExportColumns);
             }
         }
-
+       
         //add more action to the actionlist
         function completeActionList(actionList: UiGridAction[]): UiGridAction[] {
             if (vm.hideActionButtons || angular.isUndefined(actionList)) {

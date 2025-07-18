@@ -1039,7 +1039,8 @@ namespace EM.Services.Controllers
             dto.EnabledTaxRateDriver = features.Contains(FeatureCode.EnableTaxRateDriver);
             dto.EnableEnhancedTermination = features.Contains(FeatureCode.EnhancedTermination);
             dto.EnableCustomExpensingDate = features.Contains(FeatureCode.EnableCustomExpensingDate);
-            dto.FungibleSharePoolActivityTracking = features.Contains(FeatureCode.FungibleSharePoolActivityTracking);
+            dto.FungibleSharePoolActivityTracking= features.Contains(FeatureCode.FungibleSharePoolActivityTracking);
+            dto.EnhancedFinancialModelling = features.Contains(FeatureCode.EnhancedFinancialModelling);
             dto.EnableEnhancedIsoAdjustment = features.Contains(FeatureCode.EnhancedIsoAdjustment);
             dto.ShowPIU = features.Contains(FeatureCode.ProfitInterestUnits) && _schemaPropertiesRepository
                 .GetSchemaPropertyValueByName("ENABLE_PRIVATE_MARKET")
@@ -1061,6 +1062,8 @@ namespace EM.Services.Controllers
                 .GetSchemaPropertyValueByName("ENABLE_PRIVATE_MARKET", "OFF")
                 .Equals("ON", StringComparison.InvariantCultureIgnoreCase) &&
                     features.Contains(FeatureCode.DocumentManagement);
+
+            dto.EnableBrokerFIXAwardConnection = features.Contains(FeatureCode.BrokerFIXAwardConnection);
 
             // Menus
             var accessibleMenus = await _siteRepo.GetAccessibleMenus(SessionVars.RoleID, SessionVars.CompanyID, SessionVars.UserID, features, dto.EnableAuditUI, dto.CapTableAnalyticsEnabled, token);

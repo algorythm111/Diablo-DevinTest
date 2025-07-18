@@ -186,6 +186,10 @@
             var getBusinessAddressResource = gatewaySvc.createResourceWithParams('/EM/api/equityholder/:id/businessaddress', { id: equityHolderId });
             return getBusinessAddressResource.query().$promise;
         }
+        me.getMobilityAddressHistory = function (equityHolderId) {
+            var getMobilityAddressResource = gatewaySvc.createResourceWithParams('/EM/api/equityholder/:id/mobilityaddress', { id: equityHolderId });
+            return getMobilityAddressResource.query().$promise;
+        }
 
         // history updates
 
@@ -327,6 +331,11 @@
         me.updateBusinessAddressHistory = function (equityHolderId, item) {
             var updateBusinessAddressResource = gatewaySvc.createResourceWithParams('/EM/api/equityholder/:id/businessaddress', { id: equityHolderId });
             return updateBusinessAddressResource.update(item).$promise;
+        }
+
+        me.updateMobilityAddressHistory = function (equityHolderId, item) {
+            var updateMobilityAddressResource = gatewaySvc.createResourceWithParams('/EM/api/equityholder/:id/mobilityaddress', { id: equityHolderId });
+            return updateMobilityAddressResource.update(item).$promise;
         }
 
         me.saveBrokerageInformation = function (equityHolderId, item) {
@@ -480,7 +489,10 @@
             var deleteBusinessAddressResource = gatewaySvc.createResourceWithParams('/EM/api/equityholder/:id/businessaddress', { id: equityHolderId, asOfDate: asOfDate });
             return deleteBusinessAddressResource.delete().$promise;
         }
-
+        me.deleteMobilityAddressHistory = function (equityHolderId, asOfDate) {
+            var deleteMobilityAddressResource = gatewaySvc.createResourceWithParams('/EM/api/equityholder/:id/mobilityaddress', { id: equityHolderId, asOfDate: asOfDate });
+            return deleteMobilityAddressResource.delete().$promise;
+        }
         // regular stuff
 
         me.getParticipant = function (equityHolderId, asOfDate) {

@@ -14,5 +14,6 @@
         public decimal? TaxItemDueAmount { get; set; }
         public decimal? TaxItemResidualAmount { get; set; }
         public int SequenceNumber { get; set; }
+        public string TaxGroupName { get; set; }
     }
 }

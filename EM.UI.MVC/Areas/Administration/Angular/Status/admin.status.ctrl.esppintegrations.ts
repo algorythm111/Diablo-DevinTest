@@ -41,6 +41,7 @@
                 vm.esppProfile = result;
                 vm.connectorInterfaceType = result.connectorInterfaceType;
                 vm.connectorCompanyId = result.connectorCompanyId;
+                vm.connectorClientCompanyId = result.connectorClientCompanyId;
 
                 if (result.connectorCompanyName.substr(0, 3) === "UBS") {
                     currentContext.set("ADMINISTRATION.STATUS.BROKERINTERFACE.UBS");

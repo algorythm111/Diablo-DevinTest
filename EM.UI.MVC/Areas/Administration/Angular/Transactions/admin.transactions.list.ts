@@ -318,6 +318,13 @@
             }
         ];
 
+        if ($localStorage.userProfileLocal.enableBrokerFIXAwardConnection) {
+            vm.actionList.push({
+                action: null,
+                displayName: "Send Broker Order",
+                disabled: true,
+            });
+        }
         vm.onclickfunc = function (rowEntity) {
 
             if (rowEntity.transactionListType === 'RS Event') {

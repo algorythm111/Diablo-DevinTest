@@ -650,7 +650,7 @@
                 vm.rsEvent.totalTaxesDue = 0;
                 vm.rsEvent.totalTaxesPaid = 0;
                 vm.rsEvent.totalTaxesResidual = 0;
-
+                vm.grantHasTerminationWithProration = result.restrictedAward.grantHasTerminationWithProration;
                 var grantDetailsPromise = "";
                 if (vm.transactionType === 'RS Event') {
                     grantDetailsPromise = vm.getRSAward(result.awardId);

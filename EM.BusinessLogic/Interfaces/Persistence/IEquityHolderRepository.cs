@@ -62,6 +62,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         DateSensitiveStrongPrimitive<bool> GetLatestAsOf10b51(int equityHolderId, int companyId, DateTime asOfDate);
         List<Address> GetResidenceAddressHistory(int equityHolderId, int companyId);
         List<Address> GetBusinessAddressHistory(int equityHolderId, int companyId);
+        List<Address> GetMobilityAddressHistory(int equityHolderId, int companyId);
         List<CompensationEntry> GetCompensationHistory(int equityHolderId, int companyId);
         ISaveResult SetCompensationEntry(int companyId, CompensationEntry compEntry, int equityHolderId);
         ISaveResult UpdateCompensationSourceHistory(int equityHolderId, int companyId, DateTime asOfDate, int lookupId, int userId);
@@ -93,6 +94,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         ISaveResult UpdateExperienceGroupHistory(int equityHolderId, int companyId, DateTime asOfDate, string newIdentifier, int userId);
         ISaveResult UpdateResidenceAddressHistory(int equityHolderId, int companyId, Address address, int userId);
         ISaveResult UpdateBusinessAddressHistory(int equityHolderId, int companyId, Address address, int userId);
+        ISaveResult UpdateMobilityAddressHistory(int equityHolderId, int companyId, Address address, int userId);
         ISaveResult DeleteCompensationSourceHistory(int equityHolderId, int companyId, DateTime asOfDate, int userId);
         ISaveResult DeleteCitizenshipHistory(int equityHolderId, int companyId, DateTime asOfDate);
         ISaveResult DeleteExerciseTaxTreatmentHistory(int equityHolderId, int companyId, DateTime asOfDate);
@@ -121,6 +123,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         ISaveResult DeleteExperienceGroupHistory(int equityHolderId, int companyId, DateTime asOfDate);
         ISaveResult DeleteResidenceAddressHistory(int equityHolderId, int companyId, DateTime asOfDate);
         ISaveResult DeleteBusinessAddressHistory(int equityHolderId, int companyId, DateTime asOfDate);
+        ISaveResult DeleteMobilityAddressHistory(int equityHolderId, int companyId, DateTime asOfDate);
         Address GetAddress(int equityHolderID, int companyId, DateTime asOfDate, AddressType addressType);
 
         ISaveResult GetEquityholderReport(int companyId, int equityholderId, DateTime asOfDate);

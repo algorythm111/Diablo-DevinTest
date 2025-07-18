@@ -30,6 +30,8 @@ using EM.Entities.Equityholders;
 using EM.BusinessLogic.Features.Enums;
 using EM.BusinessLogic.Dividends;
 using EM.BusinessLogic.Awards;
+using static EM.BusinessLogic.Securities.StockExchange;
+using EM.BusinessLogic.Termination;
 
 namespace EM.Entities.Repositories
 {
@@ -1060,14 +1062,31 @@ namespace EM.Entities.Repositories
 
             //get taxableeventtypecode 
             var rstypecode = context.EMS_RS_TAXABLE_EVENTS.Where(x=> x.RSTAXABLEEVENTID == taxableEventId).Select(x => new { x.RSTAXEVENTTYPECODE, x.VESTINGSCHEDULEASOFDATE, x.RSAWARDID}).FirstOrDefault();
-
+            var isRetirementFeatureFlagEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.EnableRetirementEligibilityRule, companyId).Enabled;
             //if rstypecode is RSUREDate or RSUREDate, then delete the associated vesting schedule
-            if(rstypecode.RSTAXEVENTTYPECODE == "RSUREDate" || rstypecode.RSTAXEVENTTYPECODE == "RSAREDate")
+            if (isRetirementFeatureFlagEnabled && (rstypecode.RSTAXEVENTTYPECODE == nameof(TransactionType.RSUREDate)|| rstypecode.RSTAXEVENTTYPECODE == nameof(TransactionType.RSAREDate)))
             {
                 var vestingScheduleid = context.EMS_RS_AWARDS.Where(x=> x.RSAWARDID == rstypecode.RSAWARDID).Select(x => x.VESTINGSCHEDULEID).FirstOrDefault();
-                if (vestingScheduleid != null && rstypecode.VESTINGSCHEDULEASOFDATE != null)
+                var ismultipleVestingScheduleExist = context.BS__EMS_VESTING_SCHEDULES
+                                                        .Where(x => x.VESTINGSCHEDULEID == vestingScheduleid)
+                                                        .OrderBy(x => x.ASOFDATE)
+                                                        .Skip(1).Any();
+                if (vestingScheduleid != null && rstypecode.VESTINGSCHEDULEASOFDATE != null && ismultipleVestingScheduleExist)
                 {
                     _awardRepository.DeleteVestingSchedule((int)vestingScheduleid, (DateTime)rstypecode.VESTINGSCHEDULEASOFDATE, userId);
+                }
+                else
+                {
+                    object[] updateparameter =
+                    {
+                            new OracleParameter("vestingScheduleid", OracleDbType.Varchar2).Value = vestingScheduleid
+                    };
+
+                    var updatesql = @"update BS__EMS_VESTING_SCHED_SEGMENT
+                                       set retirementeligibleshares = null
+                                     where vestingScheduleid = :vestingScheduleid";
+
+                    context.Database.ExecuteSqlCommand(updatesql, updateparameter);
                 }
             }
 
@@ -2103,6 +2122,7 @@ namespace EM.Entities.Repositories
         {
             var awards = new List<InterimPerformanceAward>();
             var hybridModel = isHybridModel ? "Y" : "N";
+            var prorationTermAction = TerminationEnumTranslator.TranslateComplexTerminationAction(ComplexTerminationAction.Prorate);
 
             var equityhoderData = from ed in (from ed in context.EMS_EQUITYHOLDER_DATA
                                               group ed by new { ed.EQUITYHOLDERID }
@@ -2129,7 +2149,16 @@ namespace EM.Entities.Repositories
             var bankingAwards = from bank in context.EMS_RS_AWARD_BANKING
                                 join award in context.EMS_RS_AWARDS.AsExpandable().Where(predicate) on new { A = (decimal)bank.RSAWARDID } equals
                                 new { A = award.RSAWARDID }
-                                where !isHybridModel || (isHybridModel && bank.CYCLEENDDATE == context.EMS_RS_AWARD_BANKING.Where(b => b.DATEPROCESSED != null && b.RSAWARDID == bank.RSAWARDID).Max(b => b.CYCLEENDDATE))
+                                where (!isHybridModel && !award.EMS_RS_TERM_RVS.Any(rstr => rstr.TERMINATIONACTION == prorationTermAction)) 
+                                        || ((isHybridModel || award.EMS_RS_TERM_RVS.Any(rstr => rstr.TERMINATIONACTION == prorationTermAction)) 
+                                            && bank.CYCLEENDDATE == (from ab in context.EMS_RS_AWARD_BANKING
+                                                                        join rsa in context.EMS_RS_AWARDS on ab.RSAWARDID equals rsa.RSAWARDID
+                                                                        join vss in context.BS__EMS_VESTING_SCHED_SEGMENTS on rsa.VESTINGSCHEDULEID equals vss.VESTINGSCHEDULEID
+                                                                        where ab.DATEPROCESSED != null
+                                                                                && vss.DATEPERFORMANCEFACTORAPPLIED == null
+                                                                                && vss.VESTDATE == ab.VESTDATE
+                                                                                && ab.RSAWARDID == award.RSAWARDID
+                                                                        select ab.CYCLEENDDATE).Min())
                                 group bank by bank.RSAWARDID
                 into grp
                                 select new
@@ -2176,7 +2205,7 @@ namespace EM.Entities.Repositories
                                          && perfSchedule.HYBRIDMODEL.Equals(hybridModel)
                                          && segment.ASOFDATE == vs.AsOfDate
                                          && ((segment.DATEPERFORMANCEFACTORAPPLIED == null && award.RESTRICTEDSTOCKTYPECODE != "PIU")
-                                                 || (award.RESTRICTEDSTOCKTYPECODE == "PIU" && segment.DATEPERFORMANCEFACTORAPPLIED == null && segment.DATEPERFORMANCETRUEUPPROCESSED != null))
+                                                || (award.RESTRICTEDSTOCKTYPECODE == "PIU" && segment.DATEPERFORMANCEFACTORAPPLIED == null && segment.DATEPERFORMANCETRUEUPPROCESSED != null))
                                          && vestBeginDate <= segment.VESTDATE && vestEndDate >= segment.VESTDATE
                                          && perfSchedule.AUTOGENERATED.Equals("N")
                                          && bankingAward.ProcessedCount == 0
@@ -2650,6 +2679,7 @@ namespace EM.Entities.Repositories
         {
             var awards = new List<InterimPerformanceAward>();
             var hybridModel = isHybrid ? "Y" : "N";
+            var prorationTermAction = TerminationEnumTranslator.TranslateComplexTerminationAction(ComplexTerminationAction.Prorate);
             var equityhoderData =
                 from ed in
                 (from ed in context.EMS_EQUITYHOLDER_DATA.Where(a => !a.RELATIONSHIPTOCOMPANYCODE.Equals("S"))
@@ -2824,7 +2854,8 @@ namespace EM.Entities.Repositories
                       && banking.DATEPROCESSED == null
                        && segment.VESTDATE == vestingSchedule.VestDate
                       && (!beginDate.HasValue || !endDate.HasValue || DbFunctions.TruncateTime(banking.CYCLEBEGINDATE) >= DbFunctions.TruncateTime(beginDate) && DbFunctions.TruncateTime(banking.CYCLEENDDATE) <= DbFunctions.TruncateTime(endDate))
-                      && (action == null || action != null && (ed.STATUSCODE != "T" || ed.STATUSCODE == "T" && action.TERMINATIONACTION != "F"))
+                      && (action == null || action != null && (ed.STATUSCODE != "T" || ed.STATUSCODE == "T" && action.TERMINATIONACTION != "F") ||
+                      award.EMS_RS_TERM_RVS.Any(rstr => rstr.TERMINATIONACTION == prorationTermAction))
                 select new
                 {
                     Id = award.RSAWARDID,
@@ -3858,7 +3889,7 @@ namespace EM.Entities.Repositories
                             {
                                 var vestFactor = Math.Round((double)tempVestfactor * 100, 2);
                                 // will also repurchase WHTC shares, banking awards process repurchase of cancelled shares at performance banking event
-                                ProcessPerformanceEvents(companyId, userId, a.Id, performanceEventType, a.VestDate, sharesVesting, (decimal)vestFactor, a.IncrementalShares, a.DeuEventShares, deuAdj, a.DivEquivalentsId);
+                                ProcessPerformanceEvents(companyId, userId, a.Id, performanceEventType, a.VestDate, sharesVesting, (decimal)vestFactor, a.IncrementalShares, a.DeuScheduledToVested, deuAdj, a.DivEquivalentsId);
                                 // override if Other or Vesting Date selected
                                 if (processAward.OverrideAcctEffectiveDateType != null)
                                 {

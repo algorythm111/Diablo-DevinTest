@@ -8060,6 +8060,9 @@ namespace EM.Entities.Repositories
                 award.MobilityEnabled = entity.MobilityEnabled.Equals("Y", StringComparison.OrdinalIgnoreCase);
                 award.MobilitySetting = entity.MobilitySetting;
                 award.MobilityTaxItems = MapMobilityTaxItems(entity.MobilityTaxItems);
+                award.GrantHasTerminationWithProration = entity.TerminationDetail?.TerminationAction == ComplexTerminationAction.Prorate &&
+                                                        new[] { AwardType.PSUB, AwardType.PSUH, AwardType.PSSB, AwardType.PSSH }
+                                                            .Contains(award.AwardType);
 
                 // Termination Details
                 award.TerminationDetail = entity.TerminationDetail;
@@ -9108,7 +9111,8 @@ namespace EM.Entities.Repositories
                         PerformanceScheduleId = context.EMS_RS_PERFHYBRID_SCHEDULES.Where(ps => ps.CYCLENUMBER == x.EMS_PERF_SEGMENT_METRIC.UNIQUECYCLEID && ps.PERFSCHEDULEID == x.EMS_PERF_SEGMENT_METRIC.PERFSCHEDULEID).Select(ps => ps.PARENTPERFSCHEDULEID).FirstOrDefault(),
                     }).OrderBy(x => x.Id).ToList();
             var perfSegs = new List<PerformanceCycleSegment>();
-            var cycleIds = entities.Select(x => x.CycleId).Distinct();
+
+            var cycleIds = entities.Select(x => x.CycleId).Distinct().OrderBy(id => id);
 
             var awardTranslator = new AwardEnumTranslator();
 

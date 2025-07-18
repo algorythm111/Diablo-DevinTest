@@ -115,6 +115,10 @@
         };
 
         onClickToDetail = rowEntity => {
+            if (this.grantService.grant.grantHasTerminationWithProration) {
+
+                return;
+            }
             let url = "/em/Administration/Transactions/Index#/Transactions/EquityTransactions/TransactionDetails/" + rowEntity.id;
             if ((this.grantService.grant.awardType[0] === 'P' && this.grantService.grant.awardType !== 'PIU') ||
                 this.grantService.grant.awardType.substring(0, 2) === 'CP') {

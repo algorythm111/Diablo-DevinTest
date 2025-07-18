@@ -588,7 +588,9 @@
                             <div class="form-group">
                                 <button type="button"
                                         class="form-control btn btn-destructive transactions-delete-tax-btn"
-                                        ng-click="ctrl.deleteTaxItem(taxItem.sequenceNumber)">
+                                        ng-click="ctrl.deleteTaxItem(taxItem.sequenceNumber)"
+                                        ng-disabled="ctrl.transactionSvc.grantHasTerminationWithProration"
+                                        >
                                     Delete
                                 </button>
                             </div>
