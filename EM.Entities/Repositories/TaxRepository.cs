@@ -547,7 +547,7 @@ namespace EM.Entities.Repositories
                         EventCodeTranslated = "",
                         Id = e.RSTAXABLEEVENTID,
                         EventCode = e.RSTAXEVENTTYPECODE,
-                        ProcessDate = e.EVENTDATE,
+                        ProcessDate = e.SYSENTRYDATE,
                         SchedDate = e.EVENTSCHEDULEDDATE,
                         e.SHARESTAXED,
                         e.DESHARESTAXED,
