@@ -631,9 +631,16 @@ namespace EM.Entities.Repositories
                 taxEvent.TaxPaymentMethod = taxTranslator.TranslateTaxPaymentMethod(entity.TaxPaymentCode ?? string.Empty);
                 taxEvent.HasLongSharesLots = entity.HasLongSharesLots;
 
-                if(retirementEligibilityRuleEnabled && nonRETaxItemEvents.Contains(entity.EventCode))
+                if(retirementEligibilityRuleEnabled)
                 {
-                    taxEvent.TaxAmount += entity.NonRETaxAmount;
+                    if(nonRETaxItemEvents.Contains(entity.EventCode)) // Non-RE Tax amount added to Tax value
+                    {
+                        taxEvent.TaxAmount += entity.NonRETaxAmount;
+                    }
+                    if(entity.EventCode == "RSUREDate") // Circular Tax value added to Tax 
+                    {
+                        taxEvent.TaxAmount += context.EMS_TRANSACTION_TAX_LISTS.Where(x => x.TRANSACTIONID == entity.Id && x.RETCIRCULARTAXAPPLY == "Y").Select(x => x.TAXITEMPAIDAMOUNT ?? 0).Sum();
+                    }
                 }
                 taxEvents.Add(taxEvent);
             }
