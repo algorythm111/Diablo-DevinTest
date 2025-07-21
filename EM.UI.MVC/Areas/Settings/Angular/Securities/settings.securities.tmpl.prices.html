@@ -8,28 +8,37 @@
                 <date-picker-input input-name="priceDate" is-required="true" date-model="ctrl.marketPrice.priceDate"></date-picker-input>
             </div>
             <div class="form-group col-sm-2 no-padding-left">
-                <label class="form-label">
+                <label class="form-label" for="highPrice">
                     HIGH PRICE
                 </label>
-                <input type="text" class="form-control input-sm text-right" required="required" element-modifier="inputValModifier" ng-model="ctrl.marketPrice.highPrice" min="{{ctrl.marketPrice.lowPrice || 0}}" format-numbers/>
+                <input type="text" class="form-control input-sm text-right" id="highPrice" name="highPrice"
+                       required="required" element-modifier="inputValModifier"
+                       ng-change="validateHighLowPrice()"
+                       ng-model="ctrl.marketPrice.highPrice" format-numbers />
             </div>
             <div class="form-group col-sm-2 no-padding-left">
-                <label class="form-label">
+                <label class="form-label" for="lowPrice">
                     LOW PRICE
                 </label>
-                <input type="text" class="form-control input-sm text-right" required="required" element-modifier="inputValModifier" ng-model="ctrl.marketPrice.lowPrice" format-numbers/>
+                <input type="text" class="form-control input-sm text-right" id="lowPrice" name="lowPrice"
+                       required="required" element-modifier="inputValModifier"
+                       ng-change="validateHighLowPrice()"
+                       ng-model="ctrl.marketPrice.lowPrice" format-numbers />
             </div>
             <div class="form-group col-sm-2 no-padding-left">
-                <label class="form-label">
+                <label class="form-label" for="closePrice">
                     CLOSE PRICE
                 </label>
-                <input type="text" class="form-control input-sm text-right" required="required" element-modifier="inputValModifier" ng-model="ctrl.marketPrice.closePrice" format-numbers/>
+                <input type="text" class="form-control input-sm text-right" id="closePrice" name="closePrice"
+                       required="required" element-modifier="inputValModifier"
+                       ng-model="ctrl.marketPrice.closePrice" format-numbers />
             </div>
             <div class="form-group col-sm-2 no-padding-left">
-                <label class="form-label">
+                <label class="form-label" for="specialPrice">
                     SPECIAL PRICE
                 </label>
-                <input type="text" class="form-control input-sm text-right" ng-model="ctrl.marketPrice.specialPrice" format-numbers/>
+                <input type="text" class="form-control input-sm text-right" id="specialPrice" name="specialPrice"
+                       ng-model="ctrl.marketPrice.specialPrice" format-numbers />
             </div>
             <div class="form-group col-sm-2 no-padding-left">
                 <label></label>

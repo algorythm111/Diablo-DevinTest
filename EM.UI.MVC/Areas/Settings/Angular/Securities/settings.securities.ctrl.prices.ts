@@ -1,11 +1,16 @@
-﻿(function () {
+﻿(() => {
     'use strict';
 
-    angular.module('settings.securities').controller('settingsSecuritiesPricesController', controllerFn);
+    angular.module('settings.securities').controller('settingsSecuritiesPricesController', controllerFn)
+        .run(['defaultErrorMessageResolver', defaultErrorMessageResolver => {
+            defaultErrorMessageResolver.getErrorMessages().then(errorMessages => {
+                errorMessages['highLowPrice'] = 'High Price cannot be lower than Low Price. Please adjust your entry.';
+            });
+        }]);
 
     controllerFn.$inject = ["securitySvc", "uiAlertsService", "$scope", "$q", "$timeout", "validationService", "$confirm", "$localStorage", "uiGridConstants", "roleEnum"];
 
-    function controllerFn(securitySvc, uiAlertsService: uic.UiAlertsService, $scope, $q, $timeout, validationService, $confirm, $localStorage, uiGridConstants, roleEnum) {
+    function controllerFn(securitySvc: settings.securities.SecuritySvc, uiAlertsService: uic.UiAlertsService, $scope, $q, $timeout, validationService, $confirm, $localStorage, uiGridConstants, roleEnum) {
         var vm = this;
         securitySvc.isInitialized.initialized = false;
         vm.securitySvc = securitySvc;
@@ -26,6 +31,7 @@
         }
 
         vm.gridOptions = {
+            data: securitySvc.securityDetail?.marketPrices,
             columnDefs: [
                 {
                     field: "priceDate",
@@ -99,8 +105,8 @@
                     enableCellEdit: false,
                     sortDirectionCycle: [null, uiGridConstants.DESC, uiGridConstants.ASC]
                 },
-            ]
-        };
+            ],
+        } as uiGrid.IGridOptions;
         vm.gridOptions.selectionRowHeaderWidth = 80;
         vm.gridOptions.rowHeight = 40;
         if ($localStorage.userProfileLocal.roleId === roleEnum.ESPP_Plan_Admin || $localStorage.userProfileLocal.roleId === roleEnum.ESPP_ACCOUNTING_ADMIN) {
@@ -138,8 +144,10 @@
                     //open issue: https://github.com/angular-ui/ui-grid/issues/5577#issuecomment-237414060
                     $timeout(function () {
                         if (!$scope.gridApi.validate.isInvalid(rowEntity, colDef)) {
-                            vm.saveChangesFn(rowEntity, oldValue, colDef);
-                        };
+                            if (securitySvc.securityId !== -1) {
+                                vm.saveChangesFn(rowEntity, oldValue, colDef);
+                            }
+                        }
                     }, 0);
                 });
             gridApi.infiniteScroll.on.needLoadMoreData($scope, function () { vm.nextPage = vm.pagesLoaded + 1; $scope.loadServerData(null, null, vm.nextPage == 1 ? true : false); }
@@ -345,18 +353,17 @@
         }
 
         vm.addNewPrice = function () {
-            var isValid = vm.securitySvc.validationContext.newPriceForm;
+            if ($scope.newPriceForm.$invalid) {
+                vm.validationService.setFormDirty($scope.newPriceForm);
+                return;
+            }
 
-            if (isValid) {
+            if ($scope.newPriceForm.$valid) {
                 // For a new security we can't save the price right away because correct security Id won't be available
                 if (securitySvc.securityId === -1) {
-                    const idx1 = vm.gridOptions.data.findIndex(x => x.priceDate.getTime() === vm.marketPrice.priceDate.getTime());
-                    if (idx1 >= 0) vm.gridOptions.data.splice(idx1, 1);
-                    const idx2 = vm.securitySvc.securityDetail.marketPrices.findIndex(x => x.priceDate.getTime() === vm.marketPrice.priceDate.getTime());
-                    if (idx2 >= 0) vm.securitySvc.securityDetail.marketPrices.splice(idx2, 1);
-                    const itemToAdd = angular.copy(vm.marketPrice);
-                    vm.securitySvc.securityDetail.marketPrices.push(itemToAdd);
-                    vm.gridOptions.data.push(itemToAdd);
+                    const idx = vm.securitySvc.securityDetail.marketPrices.findIndex(x => x.priceDate.getTime() === vm.marketPrice.priceDate.getTime());
+                    if (idx >= 0) vm.securitySvc.securityDetail.marketPrices.splice(idx, 1);
+                    vm.securitySvc.securityDetail.marketPrices.push(angular.copy(vm.marketPrice));
                     vm.marketPrice = {};
                     $scope.newPriceForm.$setPristine();
                 } else {
@@ -368,7 +375,7 @@
                             uiAlertsService.clearAlerts();
                             uiAlertsService.createSavedAlert();
                             vm.marketPrice = {};
-                            $scope.$broadcast("setFormPristine", true);
+                            $scope.newPriceForm.$setPristine();
                         }
                     });
                     createPromise.catch(function (resp) {
@@ -380,10 +387,6 @@
                         vm.reloadData();
                     });
                 }
-            } else {
-                vm.securitySvc.validationContext.persistTabErrors = true;
-                uiAlertsService.danger("There are missing fields required for save. See the tabs and fields indicated below.");
-                $scope.$broadcast("newPriceManualValidation", true);
             }
         }
 
@@ -394,10 +397,8 @@
                     if (securitySvc.securityId === -1) {
                         for (let marketPrice of vm.selectedRows) {
                             const priceDate = marketPrice.priceDate.getTime();
-                            const idx1 = vm.gridOptions.data.findIndex(x => x.priceDate.getTime() === priceDate);
-                            if (idx1 >= 0) vm.gridOptions.data.splice(idx1, 1);
-                            const idx2 = vm.securitySvc.securityDetail.marketPrices.findIndex(x => x.priceDate.getTime() === priceDate);
-                            if (idx2 >= 0) vm.securitySvc.securityDetail.marketPrices.splice(idx2, 1);
+                            const idx = vm.securitySvc.securityDetail.marketPrices.findIndex(x => x.priceDate.getTime() === priceDate);
+                            if (idx >= 0) vm.securitySvc.securityDetail.marketPrices.splice(idx, 1);
                         }
                         vm.selectedRows = [];
                         uiAlertsService.clearAlerts();
@@ -486,13 +487,6 @@
             }
         });
 
-        $scope.$on("newPriceManualValidation", function (event, data) {
-            vm.validationService.setFormDirty($scope.newPriceForm);
-        });
-
-        $scope.$on("setFormPristine", function (event, data) {
-            vm.validationService.setFormPristine($scope.newPriceForm);
-        });
         // date filter functions
         function checkStart(term, value, row, column) {
             term = term.replace(/\\/g, "");
@@ -517,6 +511,14 @@
             }
             return true;
         }
+
+        $scope.validateHighLowPrice = () => {
+            const min = parseFloat(vm.marketPrice.lowPrice);
+            const max = parseFloat(vm.marketPrice.highPrice);
+            const isValid = isNaN(min) || isNaN(max) || max >= min;
+            $scope.newPriceForm.highPrice.$setValidity('highLowPrice', isValid);
+            $scope.newPriceForm.lowPrice.$setValidity('highLowPrice', isValid);
+        };
     }
 
 })();

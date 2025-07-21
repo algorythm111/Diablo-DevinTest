@@ -1,5 +1,13 @@
 declare namespace settings.securities {
 
+    export interface MarketPrice {
+        priceDate: Date;
+        highPrice: number;
+        lowPrice: number;
+        closePrice: number;
+        specialPrice: number;
+    }
+
     export interface ISecurityOrSeedCapital {
         displaySecurityName: string;
         id: number;
@@ -43,7 +51,7 @@ declare namespace settings.securities {
 
         authorizedShares: [];
         blackoutPeriods: [];
-        marketPrices: [];
+        marketPrices: MarketPrice[];
         stockSplits: [];
         stockExchange: any;
 
