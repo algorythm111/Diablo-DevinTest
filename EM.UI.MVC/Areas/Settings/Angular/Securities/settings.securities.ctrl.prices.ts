@@ -5,7 +5,7 @@
 
     controllerFn.$inject = ["securitySvc", "uiAlertsService", "$scope", "$q", "$timeout", "validationService", "$confirm", "$localStorage", "uiGridConstants", "roleEnum"];
 
-    function controllerFn(securitySvc, uiAlertsService, $scope, $q, $timeout, validationService, $confirm, $localStorage, uiGridConstants, roleEnum) {
+    function controllerFn(securitySvc, uiAlertsService: uic.UiAlertsService, $scope, $q, $timeout, validationService, $confirm, $localStorage, uiGridConstants, roleEnum) {
         var vm = this;
         securitySvc.isInitialized.initialized = false;
         vm.securitySvc = securitySvc;
@@ -19,8 +19,7 @@
             vm.reloadData();
         }
 
-        if ($localStorage.userProfileLocal.roleId === roleEnum.ESPP_Plan_Admin || $localStorage.userProfileLocal.roleId === roleEnum.ESPP_ACCOUNTING_ADMIN)
-        {
+        if ($localStorage.userProfileLocal.roleId === roleEnum.ESPP_Plan_Admin || $localStorage.userProfileLocal.roleId === roleEnum.ESPP_ACCOUNTING_ADMIN) {
             vm.safeForReadOnly = false;
         } else {
             vm.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;
@@ -39,7 +38,7 @@
                     enableCellEdit: vm.safeForReadOnly,
                     editableCellTemplate:
                         "<div><form name=\"inputForm\">" +
-                            "<date-picker-inline-edit input-id=\"effectiveDate\" input-name=\"effectiveDate\" date-model=\"MODEL_COL_FIELD\"></date-picker-inline-edit></form></div>",
+                        "<date-picker-inline-edit input-id=\"effectiveDate\" input-name=\"effectiveDate\" date-model=\"MODEL_COL_FIELD\"></date-picker-inline-edit></form></div>",
                     filterHeaderTemplate:
                         '<div class="ui-grid-filter-container"><input placeholder="From" class="ui-grid-filter-input ui-grid-input-45" type="text" ng-model="col.filters[0].term"/> <input placeholder="To" class="ui-grid-filter-input ui-grid-input-50"  type="text" ng-model="col.filters[1].term"/></div>',
                     filters: [{ condition: checkStart }, { condition: checkEnd }],
@@ -144,7 +143,7 @@
                     }, 0);
                 });
             gridApi.infiniteScroll.on.needLoadMoreData($scope, function () { vm.nextPage = vm.pagesLoaded + 1; $scope.loadServerData(null, null, vm.nextPage == 1 ? true : false); }
-                );
+            );
 
             gridApi.selection.on.rowSelectionChanged($scope,
                 function () {
@@ -173,7 +172,7 @@
             });
 
             gridApi.core.on.filterChanged($scope,
-                function() {
+                function () {
                     var grid = this.grid;
                     var gridCols = grid.columns;
                     vm.pagesLoaded = 0;
@@ -185,10 +184,10 @@
                     if (angular.isDefined($scope.filterTimeout)) {
                         $timeout.cancel($scope.filterTimeout);
                     }
-                    $scope.filterTimeout = $timeout(function() {
-                            // grab data from the server with filters
+                    $scope.filterTimeout = $timeout(function () {
+                        // grab data from the server with filters
                         $scope.loadServerData(gridCols, null, true);
-                        },
+                    },
                         500);
                 });
         }
@@ -209,7 +208,7 @@
             if (vm.allDataLoaded === true) {
                 return deferredPromise.resolve();
             }
-            
+
             if (vm.allDataLoaded === false) {
                 securitySvc.isInitialized.initialized = false;
 
@@ -225,7 +224,7 @@
                 if (batchLoad) {
                     neededPageCount = Math.ceil(vm.totalResults / vm.pageSize);
                 } else {
-                    neededPageCount = Math.ceil(outstandingRecords/ vm.pageSize);
+                    neededPageCount = Math.ceil(outstandingRecords / vm.pageSize);
                 }
                 var promises = [];
 
@@ -316,7 +315,7 @@
                 $scope.gridApi.infiniteScroll.dataLoaded(false, keepLoading);
 
             });
-            promise.finally(function() {
+            promise.finally(function () {
                 securitySvc.isInitialized.initialized = true;
             });
         }
@@ -348,12 +347,18 @@
         vm.addNewPrice = function () {
             var isValid = vm.securitySvc.validationContext.newPriceForm;
 
-            const alert = {} as IAlert;
             if (isValid) {
                 // For a new security we can't save the price right away because correct security Id won't be available
                 if (securitySvc.securityId === -1) {
-                    vm.securitySvc.securityDetail.marketPrices.push(vm.marketPrice);
-                    vm.gridOptions.data.push(vm.marketPrice);
+                    const idx1 = vm.gridOptions.data.findIndex(x => x.priceDate.getTime() === vm.marketPrice.priceDate.getTime());
+                    if (idx1 >= 0) vm.gridOptions.data.splice(idx1, 1);
+                    const idx2 = vm.securitySvc.securityDetail.marketPrices.findIndex(x => x.priceDate.getTime() === vm.marketPrice.priceDate.getTime());
+                    if (idx2 >= 0) vm.securitySvc.securityDetail.marketPrices.splice(idx2, 1);
+                    const itemToAdd = angular.copy(vm.marketPrice);
+                    vm.securitySvc.securityDetail.marketPrices.push(itemToAdd);
+                    vm.gridOptions.data.push(itemToAdd);
+                    vm.marketPrice = {};
+                    $scope.newPriceForm.$setPristine();
                 } else {
                     vm.marketPrice.securityId = Number(securitySvc.securityId);
                     securitySvc.isInitialized.initialized = false;
@@ -376,11 +381,8 @@
                     });
                 }
             } else {
-                uiAlertsService.clearAlerts();
                 vm.securitySvc.validationContext.persistTabErrors = true;
-                alert.type = "danger";
-                alert.message = "There are missing fields required for save. See the tabs and fields indicated below.";
-                uiAlertsService.addNewAlert(alert);
+                uiAlertsService.danger("There are missing fields required for save. See the tabs and fields indicated below.");
                 $scope.$broadcast("newPriceManualValidation", true);
             }
         }
@@ -389,6 +391,18 @@
 
             $confirm({ text: "Deleting a price cannot be reversed.  Continue?" }, { size: "sm" })
                 .then(function () {
+                    if (securitySvc.securityId === -1) {
+                        for (let marketPrice of vm.selectedRows) {
+                            const priceDate = marketPrice.priceDate.getTime();
+                            const idx1 = vm.gridOptions.data.findIndex(x => x.priceDate.getTime() === priceDate);
+                            if (idx1 >= 0) vm.gridOptions.data.splice(idx1, 1);
+                            const idx2 = vm.securitySvc.securityDetail.marketPrices.findIndex(x => x.priceDate.getTime() === priceDate);
+                            if (idx2 >= 0) vm.securitySvc.securityDetail.marketPrices.splice(idx2, 1);
+                        }
+                        vm.selectedRows = [];
+                        uiAlertsService.clearAlerts();
+                        return;
+                    }
                     securitySvc.isInitialized.initialized = false;
                     var securityId = Number(securitySvc.securityId);
                     var deletePromises = [];
@@ -398,30 +412,21 @@
                     });
                     $q.all(deletePromises)
                         .then(function (results) {
-                            uiAlertsService.clearAlerts();
                             var deletedCount = 0;
                             results.forEach(function (result) {
                                 if (result.successful) {
                                     deletedCount += 1;
                                 }
                             });
-                            var alert;
                             vm.selectedRows = [];
                             if (deletedCount === results.length) {
-                                alert = {
-                                    type: "success",
-                                    message: "Deleted selected Market Prices"
-                                }
+                                uiAlertsService.success("Deleted selected Market Prices");
                             } else {
-                                alert = {
-                                    type: "warning",
-                                    message: "Unable to delete all Market Prices."
-                                }
+                                uiAlertsService.danger("Unable to delete all Market Prices.");
                             }
-                            uiAlertsService.addNewAlert(alert);
                             vm.reloadData();
 
-                        }, function(err) {
+                        }, function (err) {
                             uiAlertsService.clearAlerts();
                             uiAlertsService.createErrorAlert(err);
                             securitySvc.isInitialized.initialized = true;
@@ -437,7 +442,7 @@
             var dataPromise = securitySvc.getSecurityMarketPrices(securitySvc.securityId, vm.nextPage, vm.pageSize, vm.filterObj, vm.sortObj);
             dataPromise.then(function (result) {
 
-                result.data.forEach(function(item) {
+                result.data.forEach(function (item) {
                     item.priceDate = new Date(item.priceDate);
                 });
                 vm.gridOptions.data = result.data;

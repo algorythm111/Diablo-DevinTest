@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Data.Entity;
 using System.Linq;
 using System.Linq.Expressions;
 using System.Text;
@@ -65,49 +66,30 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        public List<TaxItemTransaction> GetTaxItemTransactions(int companyId)
+        public async Task<List<TaxItemTransaction>> GetTaxItemTransactionsAsync(int companyId, CancellationToken cancellationToken = default)
         {
-            var taxItemTransactions = new List<TaxItemTransaction>();
-            var transactions = context.EMS_TRANSACTION_TYPES.OrderBy(x => x.DESCRIPTION).Select(x => new
-            {
-                code = x.TRANSACTIONTYPECODE,
-                Description = x.DESCRIPTION,
-                TaxItems = x.EMS_TAX_ITEM_TRANSACTIONS.Where(y => y.EMS_TAX_ITEM.COMPANYID == companyId).Select(y => new
-                {
-                    taxItemId = y.TAXITEMID,
-                    itemName = y.EMS_TAX_ITEM.ITEMNAME,
-                    city = y.EMS_TAX_ITEM.CITY,
-                    country = y.EMS_TAX_ITEM.BS__LOOKUP_VALUE.DESCRIPTION,
-                    district = y.EMS_TAX_ITEM.BS__LOOKUP_VALUE1.DESCRIPTION,
-                    state = y.EMS_TAX_ITEM.BS__LOOKUP_VALUE2.DESCRIPTION
-                })
-            }).ToList();
+            var query = context.EMS_TRANSACTION_TYPES
+                .OrderBy(tt => tt.DESCRIPTION)
+                .GroupJoin(
+                    context.EMS_TAX_ITEM_TRANSACTIONS.Where(tit => tit.EMS_TAX_ITEM.COMPANYID == companyId),
+                    tt => tt.TRANSACTIONTYPECODE,
+                    tit => tit.TRANSACTIONTYPECODE,
+                    (tt, taxItemTransactions) => new TaxItemTransaction
+                    {
+                        TransactionTypeCode = tt.TRANSACTIONTYPECODE,
+                        Description = tt.DESCRIPTION,
+                        TaxItems = taxItemTransactions.Select(tit => new TaxItem { Id = (int)tit.TAXITEMID }).ToList(),
+                    });
 
-            foreach (var transaction in transactions)
-            {
-                var taxItemTransaction = new TaxItemTransaction();
-                var taxItems = new List<TaxItem>();
-                taxItemTransaction.TransactionTypeCode = transaction.code;
-                taxItemTransaction.Description = transaction.Description;
-                foreach (var entity in transaction.TaxItems)
-                {
-                    var taxItem = new TaxItem();
-                    taxItem.Id = entity.taxItemId.ToInt();
-                    taxItem.Name = entity.itemName + " - " + ShouldAppendToString(entity.city) + ShouldAppendToString(entity.district) + ShouldAppendToString(entity.state) +
-                       ShouldAppendToString(entity.country, false);
-                    taxItems.Add(taxItem);
-                }
-                taxItemTransaction.TaxItems = taxItems;
-                taxItemTransactions.Add(taxItemTransaction);
-            }
+            var result = await query.ToListAsync(cancellationToken);
 
-            return taxItemTransactions;
+            return result;
         }
 
         [Trace]
         public async Task<ISaveResult> SaveTaxItemTransactions(List<TaxItemTransaction> taxItemTransactions, int companyId, int userId, CancellationToken cancellationToken = default)
         {
-            // This method uses row SQL because LINQ was very inefficient for this bulk operation.
+            // This method uses raw SQL because LINQ was very inefficient for this bulk operation.
             var result = new SaveResult();
             using (var trans = context.Database.BeginTransaction())
             {
@@ -400,7 +382,8 @@ namespace EM.Entities.Repositories
                                       x.TAXITEMPAIDAMOUNT,
                                       ApplyTo = context.EMS_TAX_ITEMS.Where(a => a.COMPANYID == companyId && a.ITEMNAME == x.TAXITEMNAME).Max(a => a.APPLYTO),
                                       x.ADDITIONALTAX,
-                                      Cost = OracleFunctions.F_EMS_TRANSACTION_TAXITEM_COST(x.TRANSACTIONID, x.TRANSACTIONTYPECODE, x.SEQUENCENUM, taxableGain)
+                                      Cost = OracleFunctions.F_EMS_TRANSACTION_TAXITEM_COST(x.TRANSACTIONID, x.TRANSACTIONTYPECODE, x.SEQUENCENUM, taxableGain),
+                                      TAXGROUPNAME = x.BS__LOOKUP_VALUE3.VALUE
                                   });
 
             var trans = new TransactionEnumTranslator();
@@ -412,6 +395,7 @@ namespace EM.Entities.Repositories
                 tax.TransactionType = trans.TranslateTransactionType(entity.TRANSACTIONTYPECODE, true);
                 tax.TaxItemName = entity.TAXITEMNAME;
                 tax.ApplyTo = entity.ApplyTo == null ? TaxAddressApplication.Work : taxtr.TranslateTaxAddressApplication(entity.ApplyTo);
+                tax.TaxGroupName = entity.TAXGROUPNAME;
                 tax.AnnualSalaryLimit = entity.ANNUALSALARYLIMIT;
                 tax.IsRate = entity.RATEORAMOUNTCODE == "R";
                 tax.Rate = entity.RATEORAMOUNT;
@@ -548,6 +532,9 @@ namespace EM.Entities.Repositories
         [Trace]
         public List<TaxableEvent> GetTaxEventsByAward(int companyId, int awardId)
         {
+            var retirementEligibilityRuleEnabled = featureRepository.IsFeatureEnabled(FeatureCode.EnableRetirementEligibilityRule, companyId).Enabled;
+            List<string> nonRETaxItemEvents = new List<string> { "RSUREVestWRel", "RSUREVestWDef", "RSAREVestWRel" };
+
             var lotsQry = lsQuery.GetHasLsLotsQry(LotSource.RSRelease);
             var entities = context.EMS_RS_TAXABLE_EVENTS
                 .Where(x => x.EMS_RS_AWARD.COMPANYID == companyId && x.RSAWARDID == awardId)
@@ -560,7 +547,7 @@ namespace EM.Entities.Repositories
                         EventCodeTranslated = "",
                         Id = e.RSTAXABLEEVENTID,
                         EventCode = e.RSTAXEVENTTYPECODE,
-                        ProcessDate = e.EVENTDATE,
+                        ProcessDate = e.SYSENTRYDATE,
                         SchedDate = e.EVENTSCHEDULEDDATE,
                         e.SHARESTAXED,
                         e.DESHARESTAXED,
@@ -584,6 +571,15 @@ namespace EM.Entities.Repositories
                                             : e.RSTAXEVENTTYPECODE == "DR"
                                                 ? "RSTaxAtRelease"
                                                 : e.RSTAXEVENTTYPECODE),
+
+                        NonRETaxAmount = OracleFunctions.F_EMS_TRANSACTION_TAX_AMOUNT(
+                           e.RSTAXABLEEVENTID,
+                           e.RSTAXEVENTTYPECODE == "RSAREVestWRel"
+                               ? "RSAREDate"
+                               : (e.RSTAXEVENTTYPECODE == "RSUREVestWRel" || e.RSTAXEVENTTYPECODE == "RSUREVestWDef"
+                                   ? "RSUREDate"
+                                   : e.RSTAXEVENTTYPECODE)
+                        ),
                         ADDITIONALTAX = OracleFunctions.F_EMS_ROUND(e.ADDITIONALTAX, "f", 6),
                         e.BROKERFEES,
                         e.SHARESSOLD,
@@ -619,6 +615,18 @@ namespace EM.Entities.Repositories
                 //taxEvent.ShareElectionMethod = awardTranslator.TranslateShareElectionMethod(entity.ShareElectionCode);
                 taxEvent.TaxPaymentMethod = taxTranslator.TranslateTaxPaymentMethod(entity.TaxPaymentCode ?? string.Empty);
                 taxEvent.HasLongSharesLots = entity.HasLongSharesLots;
+
+                if(retirementEligibilityRuleEnabled)
+                {
+                    if(nonRETaxItemEvents.Contains(entity.EventCode)) // Non-RE Tax amount added to Tax value
+                    {
+                        taxEvent.TaxAmount += entity.NonRETaxAmount;
+                    }
+                    if(entity.EventCode == "RSUREDate") // Circular Tax value added to Tax 
+                    {
+                        taxEvent.TaxAmount += context.EMS_TRANSACTION_TAX_LISTS.Where(x => x.TRANSACTIONID == entity.Id && x.RETCIRCULARTAXAPPLY == "Y").Select(x => x.TAXITEMPAIDAMOUNT ?? 0).Sum();
+                    }
+                }
                 taxEvents.Add(taxEvent);
             }
             return taxEvents;
@@ -747,15 +755,9 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private string ShouldAppendToString(string toAppend, bool appendComma = true)
-        {
-            return string.IsNullOrEmpty(toAppend) ? string.Empty : toAppend.Trim() + (appendComma ? ", " : String.Empty);
-        }
-
-        [Trace]
         private decimal GetNonRETaxItemCost(decimal TRANSACTIONID, string TRANSACTIONTYPECODE, decimal SEQUENCENUM)
         {
-            var taxEvent = context.EMS_RS_TAXABLE_EVENTS.FirstOrDefault(x => x.RSTAXABLEEVENTID == TRANSACTIONID);
+            var taxEvent = context.EMS_RS_TAXABLE_EVENTS.Where(x => x.RSTAXABLEEVENTID == TRANSACTIONID).Select(e => new { e.RSTAXEVENTTYPECODE, e.NONRETAXABLECOMP }).FirstOrDefault();
             decimal inTaxableGain = taxEvent == null || taxEvent.RSTAXEVENTTYPECODE == TRANSACTIONTYPECODE ? 0 : (taxEvent.NONRETAXABLECOMP ?? 0);
             // Build the SQL query to call the function
             string sql = "SELECT F_EMS_TRANSACTION_TAXITEM_COST(:TRANSACTIONID, :TRANSACTIONTYPECODE, :SEQUENCENUM, :TAXABLEGAIN, :INCLUDEADDITIONALTAX, :SKIPTAXABLEGAIN) FROM DUAL";

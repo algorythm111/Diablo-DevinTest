@@ -275,6 +275,9 @@ namespace EM.Entities.Companies
         [StringLength(1)]
         public string AUTO422ADJ { get; set; }
 
+        [StringLength(1)]
+        public string ENABLEISOSPLITJOB { get; set; }
+
         public decimal? DEFAULTEPFPERCENTAGE { get; set; }
 
         public decimal COMPANYTYPEID { get; set; }

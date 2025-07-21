@@ -165,9 +165,9 @@ namespace EM.Services.Controllers
         [Route("items/transactions")]
         [ResponseType(typeof(MetaData<List<TaxItemTransactionsDTO>>))]
         [Trace]
-        public HttpResponseMessage GetTaxItemTransactions()
+        public async Task<HttpResponseMessage> GetTaxItemTransactions(CancellationToken cancellationToken)
         {
-            var transactions = _taxRepository.GetTaxItemTransactions(SessionVars.CompanyID);
+            var transactions = await _taxRepository.GetTaxItemTransactionsAsync(SessionVars.CompanyID, cancellationToken);
             var dtos = Mapper.Map<List<TaxItemTransactionsDTO>>(transactions);
             var response = Request.CreateResponseMessage(dtos);
             return response;

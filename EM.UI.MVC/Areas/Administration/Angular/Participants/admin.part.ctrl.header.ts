@@ -8,6 +8,7 @@
         var vm = this;
         //vm.isLoading = false;
         vm.isoCount = 0;
+        vm.mobilityAddressList = [];
         vm.participantGateway = participantGatewaySvc;
         vm.participantService = participantSvc;
         vm.saveFormAsOf = new Date();
@@ -51,12 +52,69 @@
         //var deferredValue = $q.defer();
         if (equityholderId !== "Detail") {
             getActiveIsoCount();
+            getMobilityAddressHistory();
+
         }
 
         //$q.all([promise1]).then(function () {
         //    vm.isLoading = false;
         //    deferredValue.resolve();
         //});
+        function getMobilityAddressHistory() {
+            return vm.participantGateway.getMobilityAddressHistory(equityholderId)
+                .then(function (result) {
+                    vm.mobilityAddressList = result.data;
+                    return vm.mobilityAddressList; // Optionally return the data
+                })
+                .catch(function (err) {
+                    vm.mobilityAddressList = [];
+                    // Optionally handle/log the error
+                    return vm.mobilityAddressList;
+                });
+        }
+                /**
+         * Validates a new mobility tax item to/from dates before the new item is added to the grid.
+         * @param newFromDate The new 'From' date to validate.
+         * @param newToDate The new 'To' date to validate.
+         * @returns true if the to/from dates are good without overlapping the to/from dates already in the grid; otherwise, false.
+         */
+        vm.validateDate = function (newFromDate: Date, newToDate: Date): boolean {
+            // Check if from date is before to date
+            if (!newFromDate || !newToDate || moment(newFromDate).isSameOrAfter(newToDate)) {
+                return false;
+            }
+
+            // Use the correct data source for the grid (adjust as needed)
+            var gridData = vm.mobilityAddressList || [];
+
+            for (var i = 0; i < gridData.length; i++) {
+                var currentItem = gridData[i];
+                // Check for overlap: newFromDate is between any existing from/to
+                if (
+                    moment(newFromDate).isSameOrAfter(currentItem.asOfDate) &&
+                    moment(newFromDate).isSameOrBefore(currentItem.toDate)
+                ) {
+                    return false;
+                }
+                // Optionally, check if newToDate overlaps as well
+                if (
+                    moment(newToDate).isSameOrAfter(currentItem.asOfDate) &&
+                    moment(newToDate).isSameOrBefore(currentItem.toDate)
+                ) {
+                    return false;
+                }
+                // Optionally, check if the new range fully covers an existing range
+                if (
+                    moment(newFromDate).isBefore(currentItem.asOfDate) &&
+                    moment(newToDate).isAfter(currentItem.toDate)
+                ) {
+                    return false;
+                }
+            }
+
+            return true;
+        };
+
 
         function getActiveIsoCount() {
             vm.participantGateway.getActiveIsoCount(equityholderId)
@@ -77,7 +135,16 @@
 
             // check validation            
             var isValid = vm.participantService.validationContext.isValid();
-
+            if ( vm.participantService.equityHolder.mobilityAddress.asOfDate &&
+                !vm.validateDate(vm.participantService.equityHolder.mobilityAddress.asOfDate, vm.participantService.equityHolder.mobilityAddress.toDate)) {
+                uiAlertsService.addDanger(
+                    "The effective dates entered overlap with one or more tax item's effective dates already on the list."
+                );
+                if (vm.validationService && vm.newTaxItemForm) {
+                    vm.validationService.setFormDirty(vm.newTaxItemForm);
+                }
+                return;
+            }
             if (isValid) {
 
                 if (vm.participantService.equityHolderAttributes) {

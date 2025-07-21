@@ -2568,7 +2568,7 @@ namespace EM.Tests.RepositoryTests
                 Assert.True(result.Successful);
                 int id = result.CreatedIds.First();
 
-                var msg = AwardRepository.ManualISO422Adjustment(id, companyId, userId);
+                var msg = AwardRepository.ManualValidateAndAdjust422ISO(id, companyId, userId);
                 Assert.Equal("This award does not need to be split at this time.", msg);
             }
             finally

@@ -20,7 +20,9 @@ namespace EM.Services.Mappings.FromDTO.Common
         {
             Mapper.CreateMap<AddressDTO, Address>()
                 .ForMember(dest => dest.AddressType,
-                    opt => opt.MapFrom(src => src.AddressType.ToLower() == "work" ? AddressType.Work : AddressType.Residential)).IgnoreAllNonExisting();
+                    opt => opt.MapFrom(src => src.AddressType.ToLower() == "work" ? AddressType.Work : 
+                    src.AddressType.ToLower() == "mobility" ? AddressType.Mobility :
+            AddressType.Residential)).IgnoreAllNonExisting();
         }
     }
 }

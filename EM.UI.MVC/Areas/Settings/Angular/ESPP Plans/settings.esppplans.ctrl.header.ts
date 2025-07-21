@@ -150,6 +150,7 @@
                     if (vm.esppPlansService.esppPlanDetail.companyLimitPerPurchase === 0) { vm.esppPlansService.esppPlanDetail.companyLimitPerPurchase = null; }
                     if (vm.esppPlansService.esppPlanDetail.annualCashContributionLimit === 0) { vm.esppPlansService.esppPlanDetail.annualCashContributionLimit = null; }
                     if (vm.esppPlansService.esppPlanDetail.annualSharesLimit === 0) { vm.esppPlansService.esppPlanDetail.annualSharesLimit = null; }
+                    if (vm.esppPlansService.esppPlanDetail.qualified423Plan !== "N") { vm.esppPlansService.esppPlanDetail.useShareWithholding = false }
                     
                         vm.shouldExitAfterOperation = shouldExit;
                         alert.type = "info";

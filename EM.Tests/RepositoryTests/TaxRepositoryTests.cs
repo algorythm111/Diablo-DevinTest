@@ -190,9 +190,9 @@ namespace EM.Tests.RepositoryTests
 
         [Fact(Skip = "Ignore")]
         [Trait("TestCategory", "IntegrationTest")]
-        public void GetTaxItemTransactionsTest()
+        public async Task GetTaxItemTransactionsTest()
         {
-            var transactions = TaxRepository.GetTaxItemTransactions(106371);
+            var transactions = await TaxRepository.GetTaxItemTransactionsAsync(106371);
             Assert.Equal(17, transactions.Count);
             Assert.Contains(transactions.First(x => x.Description == "Cash Payout Time Based").TaxItems, y => y.Name.Contains("FICASS"));
             Assert.True(transactions.First(x => x.Description == "Cash Payout Performance Based").TaxItems.Count == 0);
@@ -242,14 +242,14 @@ namespace EM.Tests.RepositoryTests
             {
                 taxItemResult = TaxRepository.SaveTaxItem(taxItem, companyId, userId);
                 taxItem.Id = taxItemResult.CreatedIds[0];
-                var transactions = TaxRepository.GetTaxItemTransactions(companyId);
+                var transactions = await TaxRepository.GetTaxItemTransactionsAsync(companyId);
                 var vestWDeferralTransaction = transactions.First(x => x.Description == transactionDesc);
                 vestWDeferralTransaction.TaxItems.Add(taxItem);
                 var transactionsResult = await TaxRepository.SaveTaxItemTransactions(transactions, companyId, userId);
                 //Assert.Equal(1, result.RecordsChanged);
                 Assert.True(transactionsResult.Successful);
                 Assert.Empty(transactionsResult.Errors);
-                transactions = TaxRepository.GetTaxItemTransactions(companyId);
+                transactions = await TaxRepository.GetTaxItemTransactionsAsync(companyId);
                 Assert.Contains(transactions.First(x => x.Description == transactionDesc).TaxItems, y => y.Name.Contains("TEST"));
             }
             finally

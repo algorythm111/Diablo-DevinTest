@@ -356,6 +356,7 @@ namespace EM.Entities.Repositories
                         ConnectorCompanyId = x.EMS_CONNECTOR.COMPANYID,
                         x.EMS_CONNECTOR.EMS_CONNECTOR_INTERFACE_TYPE.CONNECTORINTERFACETYPECODE,
                         ConnectorCompanyName = x.EMS_CONNECTOR.BS__EMS_COMPANY.COMPANYNAME,
+                        ConnectorClientCompanyId = x.EMS_CONNECTOR.BS__EMS_COMPANY.CLIENTCOMPANYID,
                         EnableLooksExport = x.EMS_CONNECTOR.EMS_CONNECTOR_PROPERTY.Any(y => y.KEY == "EnableRsReleaseLookbackAheadDuration" && y.VALUE == "True"),
                         EnableESPP = x.EMS_CONNECTOR.EMS_CONNECTOR_PROPERTY.Any(y => y.KEY == "EnableESPP" && y.VALUE == "True"),
                         IncludeSent = x.EMS_CONNECTOR.EMS_CONNECTOR_PROPERTY.Any(y => y.KEY == "EnableIncludeSentRecords" && y.VALUE == "True"),
@@ -381,7 +382,8 @@ namespace EM.Entities.Repositories
                 ConnectorType = connectorType,
                 ConnectorInterfaceType = (ConnectorInterfaceType)Enum.Parse(typeof(ConnectorInterfaceType), entity.CONNECTORINTERFACETYPECODE),
                 ConnectorCompanyId = entity.ConnectorCompanyId.ToInt(),
-                ConnectorCompanyName = entity.ConnectorCompanyName
+                ConnectorCompanyName = entity.ConnectorCompanyName,
+                ConnectorClientCompanyId = entity.ConnectorClientCompanyId
             };
 
             if (profile.ConnectorInterfaceType == ConnectorInterfaceType.UDBI)
@@ -554,6 +556,7 @@ namespace EM.Entities.Repositories
                         ConnectorCompanyId = x.EMS_CONNECTOR.COMPANYID,
                         x.EMS_CONNECTOR.EMS_CONNECTOR_INTERFACE_TYPE.CONNECTORINTERFACETYPECODE,
                         ConnectorCompanyName = x.EMS_CONNECTOR.BS__EMS_COMPANY.COMPANYNAME,
+                        ConnectorClientCompanyId = x.EMS_CONNECTOR.BS__EMS_COMPANY.CLIENTCOMPANYID,
                         EnableLooksExport = x.EMS_CONNECTOR.EMS_CONNECTOR_PROPERTY.Any(y => y.KEY == "EnableRsReleaseLookbackAheadDuration" && y.VALUE == "True"),
                         EnableESPP = x.EMS_CONNECTOR.EMS_CONNECTOR_PROPERTY.Any(y => y.KEY == "EnableESPP" && y.VALUE == "True"),
                         IncludeSent = x.EMS_CONNECTOR.EMS_CONNECTOR_PROPERTY.Any(y => y.KEY == "EnableIncludeSentRecords" && y.VALUE == "True"),
@@ -574,7 +577,8 @@ namespace EM.Entities.Repositories
                 ConnectorType = connectorType,
                 ConnectorInterfaceType = (ConnectorInterfaceType)Enum.Parse(typeof(ConnectorInterfaceType), entity.CONNECTORINTERFACETYPECODE),
                 ConnectorCompanyId = entity.ConnectorCompanyId.ToInt(),
-                ConnectorCompanyName = entity.ConnectorCompanyName
+                ConnectorCompanyName = entity.ConnectorCompanyName,
+                ConnectorClientCompanyId = entity.ConnectorClientCompanyId
             };
 
             if (profile.ConnectorInterfaceType == ConnectorInterfaceType.UDBI)
@@ -3040,7 +3044,7 @@ namespace EM.Entities.Repositories
                             on contype.connectortypeid = con.connectortypeid
                         inner join EMS_CONNECTOR_INTERFACE_TYPE conint
                             on con.connectorinterfacetypeid = conint.connectorinterfacetypeid
-                        where upper(com.companyname) = 'NEXTGEN'
+                        where upper(com.CLIENTCOMPANYID) = 'NEXTGEN111111'
                             and con.connectortypeid = 1
                             and conint.Connectorinterfacetypecode = 'BDBI';
 

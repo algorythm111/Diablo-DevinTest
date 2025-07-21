@@ -24,6 +24,10 @@ namespace EM.BusinessLogic.ESPP.Validation
                 .Must((x) => validationRepository.IsValidPlanCurrency(x, companyId))
                 .When((x) => validationRepository.IsMultiCurrencyEnabled(companyId))
                 .WithMessage("Plan Currency must be in Company currencies");
+            RuleFor(x => x.UseShareWithholding)
+                .Equal(false)
+                .When(x => x.Qualified423Plan != 'N')
+                .WithMessage("Share Withholding can be enabled only when plan is nonqualified.");
 
         }
 

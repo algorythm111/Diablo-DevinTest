@@ -35,21 +35,17 @@ namespace EM.DTO.Taxes
         {
             get
             {
-                var sub = new List<string>();
+                var subParts = TaxGroups.Count > 0
+                    ? TaxGroups.Select(x => x.Value)
+                    : new[] { City, District, StateOrProvince, Country };
 
-                if (TaxGroups.Count > 0)
+                var parts = new[]
                 {
-                    sub.AddRange(TaxGroups.Select(x => x.Value));
-                }
-                else
-                {
-                    sub.Add(City);
-                    sub.Add(District);
-                    sub.Add(StateOrProvince);
-                    sub.Add(Country);
-                }
+                    Name,
+                    string.Join(", ", subParts.Where(x => !string.IsNullOrWhiteSpace(x)))
+                };
 
-                return Name + " - " + string.Join(", ", sub.Where(x => !string.IsNullOrEmpty(x)));
+                return string.Join(" - ", parts.Where(x => !string.IsNullOrWhiteSpace(x)));
             }
         }
     }

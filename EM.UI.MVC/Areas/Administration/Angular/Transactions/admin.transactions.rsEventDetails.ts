@@ -226,5 +226,16 @@
                 vm.transactionSvc.isInitialized.initialized = true;
             });
         }
+        
+        vm.RE_Date_Event = [
+            'RSU/ DSU -  Retirement Eligibility Date',
+            'RSA - Retirement Eligibility Date'
+        ];
+
+        vm.isREDateEvent = function () {
+            const txType = vm.transactionSvc?.rsEvent?.transactionType;
+            return vm.RE_Date_Event.includes(txType);
+        };
+
     }
 })();

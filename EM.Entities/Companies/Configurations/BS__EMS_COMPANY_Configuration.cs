@@ -153,6 +153,10 @@ namespace EM.Entities.Companies.Configurations
                 .IsFixedLength()
                 .IsUnicode(false);
 
+            Property(e => e.ENABLEISOSPLITJOB)
+                .IsFixedLength()
+                .IsUnicode(false);
+
             Property(e => e.DEFAULTEPFPERCENTAGE)
                 .HasPrecision(38, 0);
 

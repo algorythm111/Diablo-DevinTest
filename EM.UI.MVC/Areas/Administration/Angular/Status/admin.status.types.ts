@@ -43,6 +43,7 @@ interface ConnectorCompanyBrokerProfile extends ConnectorCompanyProfileBase {
     brokerImportFileName: string;
     processInboundReleases: boolean;
     showEnableDisableExportsModal: boolean;
+    connectorClientCompanyId: string;
 }
 
 interface ExportFileDefinition {

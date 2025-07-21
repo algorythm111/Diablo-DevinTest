@@ -231,6 +231,7 @@
             me.esppPlanDetail.enrollmentsRollForward = "N";
             me.esppPlanDetail.allow25KforNotApprovedPlan = "N";
             me.esppPlanDetail.ExportOpenEnrollmentElections = false;
+            me.esppPlanDetail.useShareWithholding = "N";
             if (me.isMultiCurrencyEnabled()) {
                 me.esppPlanDetail.planCurrency = $localStorage.userProfileLocal.companyCurrencySettings?.companyCurrency;
             }

@@ -485,7 +485,7 @@ namespace EM.Services.Controllers
         [Trace]
         public HttpResponseMessage AdjustISO422(int id)
         {
-            var msg = _awardRepository.ManualISO422Adjustment(id, SessionVars.CompanyID, SessionVars.UserID);
+            var msg = _awardRepository.ManualValidateAndAdjust422ISO(id, SessionVars.CompanyID, SessionVars.UserID);
             var returnObj = new PrimitiveDTO() { Value = msg };
             return Request.CreateResponse(returnObj);
         }
