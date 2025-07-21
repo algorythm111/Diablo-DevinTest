@@ -493,9 +493,10 @@ namespace EM.Entities.Repositories
                 //var awards = context.Database.SqlQuery<InterimAward>(sql).Skip(3000 * (2 - 1)).Take(3000).ToList();
                 var awards = context.Database.SqlQuery<InterimAward>(sql).ToList();
                 awards = FilterPreviews(awards, userId, companyId);
-                if(processEventsFilters.GrantAttributeFilters != null && processEventsFilters.GrantAttributeFilters.Any())
+                if (processEventsFilters.GrantAttributeFilters?.Any() == true)
                 {
-                    awards = FilterCustomAttribute(awards, processEventsFilters, companyId);
+                    var filteredAwardIds = _customAttributeFilterRepository.GetAwardsForCustomAttribute(processEventsFilters.GrantAttributeFilters, companyId).GetAwaiter().GetResult();
+                    awards = awards.Where(award => filteredAwardIds.Contains(award.Id)).ToList();
                 }
 
 
@@ -4904,29 +4905,6 @@ namespace EM.Entities.Repositories
             }
 
             return predicate;
-        }
-        private List<InterimAward> FilterCustomAttribute(List<InterimAward> awards, ProcessEventsFilters processEventsFilters, int companyId)
-        {
-            var awardPredicate = PredicateBuilder.True<EMS_RS_AWARD>();
-
-            foreach (var grantAttributeFilter in processEventsFilters.GrantAttributeFilters)
-            {
-                awardPredicate = awardPredicate.And(award => award.EMS_GRANT_ATTRIBUTE_RS_AWARDS.Any(mapping =>
-                    mapping.GrantAttributeId == grantAttributeFilter.Attributeid &&
-                    mapping.CompanyId == companyId &&
-                    grantAttributeFilter.AttributeValues
-                        .Select(v => v.ToLower())
-                        .Contains(mapping.GrantAttributeValue.ToLower())));
-                
-            }
-
-            var matchingAwards = context.EMS_RS_AWARDS.AsExpandable()
-                .Where(awardPredicate)
-                .Select(x => (long)x.RSAWARDID)
-                .Distinct()
-                .ToList();
-
-            return awards.Where(award => matchingAwards.Contains(award.Id)).ToList();
         }
 
         #endregion piu repurchase

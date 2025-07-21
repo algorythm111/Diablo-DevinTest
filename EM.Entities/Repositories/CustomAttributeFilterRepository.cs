@@ -52,14 +52,12 @@ namespace EM.Entities.Repositories
 
             foreach (var grantAttributeFilter in grantAttributes)
             {
-               
                 awardPredicate = awardPredicate.And(award => award.EMS_GRANT_ATTRIBUTE_RS_AWARDS.Any(mapping =>
                     mapping.GrantAttributeId == grantAttributeFilter.Attributeid &&
                     mapping.CompanyId == companyId &&
                     grantAttributeFilter.AttributeValues
                         .Select(v => v.ToLower())
                         .Contains(mapping.GrantAttributeValue.ToLower())));
-               
             }
 
             var matchingAwards = await context.EMS_RS_AWARDS.AsExpandable()
