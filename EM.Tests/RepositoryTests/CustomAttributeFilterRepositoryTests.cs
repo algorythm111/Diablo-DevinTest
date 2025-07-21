@@ -43,7 +43,7 @@ namespace EM.Tests.RepositoryTests
             {
                 new CustomAttributeFilter
                 {
-                    Attributeid = "1",
+                    Attributeid = 1,
                     AttributeValues = new List<string> { "Value1", "Value2" }
                 }
             };

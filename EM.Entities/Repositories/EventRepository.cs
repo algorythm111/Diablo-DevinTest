@@ -33,6 +33,7 @@ using EM.BusinessLogic.Awards;
 using static EM.BusinessLogic.Securities.StockExchange;
 using EM.BusinessLogic.Termination;
 using System.Web.Util;
+using EM.BusinessLogic.Interfaces;
 
 namespace EM.Entities.Repositories
 {
@@ -40,17 +41,19 @@ namespace EM.Entities.Repositories
     {
         private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<EventRepository>();
         private readonly IFieldLevelRestrictionFilterRepository _fieldLevelRestrictionFilterRepository;
+        private readonly ICustomAttributeFilterRepository _customAttributeFilterRepository;
         private Expression<Func<EMS_EQUITYHOLDER, bool>> restrictionPredicate;
         private readonly IFeatureRepository _featureRepository;
         private readonly IAwardRepository _awardRepository;
         private const string PSUAward = "PSU";
 
         public EventRepository(IOracleContext dbContext, IFieldLevelRestrictionFilterRepository fieldLevelRestrictionFilterRepository,
-            IFeatureRepository featureRepository, IAwardRepository awardRepository) : base(dbContext)
+            IFeatureRepository featureRepository, IAwardRepository awardRepository, ICustomAttributeFilterRepository customAttributeFilterRepository) : base(dbContext)
         {
             _fieldLevelRestrictionFilterRepository = fieldLevelRestrictionFilterRepository;
             _featureRepository = featureRepository;
             _awardRepository = awardRepository;
+            _customAttributeFilterRepository = customAttributeFilterRepository;
         }
 
         [Trace]
@@ -1145,6 +1148,16 @@ namespace EM.Entities.Repositories
             var endDate = perfAwardFilters.EndDate;
             var grantTypes = perfAwardFilters.GrantTypes;
             var grantNumber = perfAwardFilters.PerfGrantNumber;
+
+            if (perfAwardFilters.ParticipantAttributeFilters.Count > 0)
+            {
+                var filteredEquityHolderIds = _customAttributeFilterRepository.GetFilteredEquityHolders(
+                    perfAwardFilters.ParticipantAttributeFilters, companyId).GetAwaiter().GetResult();
+
+                // With the following, which actually updates the predicates:
+                predicate = predicate.And(a => filteredEquityHolderIds.Contains(a.EQUITYHOLDERID ?? 0));
+                optionPredicate = optionPredicate.And(a => filteredEquityHolderIds.Contains(a.EQUITYHOLDERID ?? 0));
+            }
 
             var translatedGrantTypes = new List<string>();
             if (restrictionPredicate != null)
@@ -4898,15 +4911,13 @@ namespace EM.Entities.Repositories
 
             foreach (var grantAttributeFilter in processEventsFilters.GrantAttributeFilters)
             {
-                if (long.TryParse(grantAttributeFilter.Attributeid, out long attributeId))
-                {
-                    awardPredicate = awardPredicate.And(award => award.EMS_GRANT_ATTRIBUTE_RS_AWARDS.Any(mapping =>
-                        mapping.GrantAttributeId == attributeId &&
-                        mapping.CompanyId == companyId &&
-                        grantAttributeFilter.AttributeValues
-                            .Select(v => v.ToLower())
-                            .Contains(mapping.GrantAttributeValue.ToLower())));
-                }
+                awardPredicate = awardPredicate.And(award => award.EMS_GRANT_ATTRIBUTE_RS_AWARDS.Any(mapping =>
+                    mapping.GrantAttributeId == grantAttributeFilter.Attributeid &&
+                    mapping.CompanyId == companyId &&
+                    grantAttributeFilter.AttributeValues
+                        .Select(v => v.ToLower())
+                        .Contains(mapping.GrantAttributeValue.ToLower())));
+                
             }
 
             var matchingAwards = context.EMS_RS_AWARDS.AsExpandable()
