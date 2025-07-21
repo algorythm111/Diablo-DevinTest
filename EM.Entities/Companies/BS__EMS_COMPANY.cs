@@ -467,6 +467,9 @@ namespace EM.Entities.Companies
         [StringLength(1)]
         public string ONTERMINATIONDISABLESSO { get; set; }
 
+        [StringLength(1)]
+        public string USEALTERNATEOUTSTANDINGTRANSFERS { get; set; }
+
         public string REPORTPARAMETERSONCSV { get; set; }
 
         [StringLength(1)]

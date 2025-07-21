@@ -51,7 +51,7 @@ namespace admin.grants {
                 g.isAccordianOpen = true;
             });
             this.transferService.transferGrantDetails = this.transferService.selectedGrants;
-            this.isUseAlternateOutstandingEnabled = this.$localStorage.userProfileLocal.enableUseAlternateOutstandingForTransfers;
+            this.isUseAlternateOutstandingEnabled = this.$localStorage.userProfileLocal.useAlternateOutstandingTransfers;
         }
 
         private toggleAll(): void {

@@ -98,7 +98,7 @@
     public enableEnhancedIsoAdjustment = false;
     public enhancedFinancialModelling = false;
     public enableBrokerFIXAwardConnection = false;
-    public enableUseAlternateOutstandingForTransfers = false;
+    public useAlternateOutstandingTransfers = false;
 
     private userSession = {} as UserSession;
 
@@ -218,7 +218,7 @@
         this.enableEnhancedIsoAdjustment = false;
         this.enhancedFinancialModelling = false;
         this.enableBrokerFIXAwardConnection = false;
-        this.enableUseAlternateOutstandingForTransfers = false;
+        this.useAlternateOutstandingTransfers = false;
     }
 
     public reload(forceReload: boolean) {
@@ -350,7 +350,7 @@
                 this.enableCustomExpensingDate = result.enableCustomExpensingDate;
                 this.enableEnhancedIsoAdjustment = result.enableEnhancedIsoAdjustment;
                 this.enableBrokerFIXAwardConnection = result.enableBrokerFIXAwardConnection;
-                this.enableUseAlternateOutstandingForTransfers = result.enableUseAlternateOutstandingForTransfers;
+                this.useAlternateOutstandingTransfers = result.company.useAlternateOutstandingTransfers;
 
                 this.saveToCache();
                 this.initializing = false;
@@ -449,7 +449,7 @@
         this.enableEnhancedIsoAdjustment = this.storage["enableEnhancedIsoAdjustment"];
         this.enhancedFinancialModelling = this.storage["enhancedFinancialModelling"];
         this.enableBrokerFIXAwardConnection = this.storage["enableBrokerFIXAwardConnection"];
-        this.enableUseAlternateOutstandingForTransfers = this.storage["enableUseAlternateOutstandingForTransfers"]
+        this.useAlternateOutstandingTransfers = this.storage["useAlternateOutstandingTransfers"];
     }
 
     public saveToCache() {
@@ -543,7 +543,7 @@
         this.storage["enableEnhancedIsoAdjustment"] = this.enableEnhancedIsoAdjustment;
         this.storage["enhancedFinancialModelling"] = this.enhancedFinancialModelling;
         this.storage["enableBrokerFIXAwardConnection"] = this.enableBrokerFIXAwardConnection;
-        this.storage["enableUseAlternateOutstandingForTransfers"] = this.enableUseAlternateOutstandingForTransfers;
+        this.storage["useAlternateOutstandingTransfers"] = this.useAlternateOutstandingTransfers;
     }
 
     public getUserSession() {

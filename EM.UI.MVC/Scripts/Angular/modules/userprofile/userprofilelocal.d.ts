@@ -98,7 +98,6 @@ interface UserProfileDTO {
     enableEnhancedIsoAdjustment: boolean;
     enhancedFinancialModelling: boolean;
     enableBrokerFIXAwardConnection: boolean;
-    enableUseAlternateOutstandingForTransfers: boolean;
 }
 
 /** EM.DTO.Companies.BasicCompanyDTO */
@@ -128,6 +127,7 @@ interface BasicCompanyDTO {
     enableResidualCarryForward: boolean;
     esppReleaseDateLabelFlag: boolean;
     compLevelGrantNumGenFlag: boolean;
+    useAlternateOutstandingTransfers: boolean;
 }
 
 /** EM.DTO.Common.AddressDTO */

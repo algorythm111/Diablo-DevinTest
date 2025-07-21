@@ -149,18 +149,6 @@
         </div>        
     </div>
     <div class="row">
-        <div class="col-sm-3">
-            <div class="form form-group" ng-if="ctrl.companySvc.company.currencySettings">
-                <div class="checkbox checkbox-primary">
-                    <input type="checkbox"
-                           id="allowMultiCurrency"
-                           ng-disabled="headerCtrl.isNewAdvisorRole()"
-                           ng-change="ctrl.changeAllowMultiCurrency()"
-                           ng-model="ctrl.companySvc.company.currencySettings.allowMultiCurrency" />
-                    <label class="control-label" for="allowMultiCurrency">ALLOW MULTIPLE CURRENCY</label>
-                </div>
-            </div>
-        </div>
         <div class="col-sm-6">
             <div class="form form-group">
                 <div class="checkbox checkbox-primary">
@@ -172,12 +160,39 @@
             </div>
         </div>
         <div class="col-sm-3">
+            <div class="form form-group" ng-if="ctrl.showUseAlternateOutstandingTransfers">
+                <div class="checkbox checkbox-primary">
+                    <input type="checkbox"
+                           id="useAlternateOutstandingTransfers"
+                           ng-disabled="headerCtrl.isNewAdvisorRole()"
+                           ng-model="ctrl.companySvc.company.useAlternateOutstandingTransfers" />
+                    <label class="control-label" for="useAlternateOutstandingTransfers">
+                        USE ALTERNATE OUTSTANDING FOR TRANSFERS
+                    </label>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-3">
             <div class="form form-group">
                 <div class="checkbox checkbox-primary">
                     <input type="checkbox" id="createZeroLimitReached"
                            ng-disabled="headerCtrl.isNewAdvisorRole()"
                            ng-model="ctrl.companySvc.company.createZeroLimitReached" />
                     <label class="control-label" for="createZeroLimitReached"> ALLOW CREATION OF ZERO TAX ITEMS </label>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-sm-3">
+            <div class="form form-group" ng-if="ctrl.companySvc.company.currencySettings">
+                <div class="checkbox checkbox-primary">
+                    <input type="checkbox"
+                           id="allowMultiCurrency"
+                           ng-disabled="headerCtrl.isNewAdvisorRole()"
+                           ng-change="ctrl.changeAllowMultiCurrency()"
+                           ng-model="ctrl.companySvc.company.currencySettings.allowMultiCurrency" />
+                    <label class="control-label" for="allowMultiCurrency">ALLOW MULTIPLE CURRENCY</label>
                 </div>
             </div>
         </div>

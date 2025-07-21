@@ -1064,7 +1064,6 @@ namespace EM.Services.Controllers
                     features.Contains(FeatureCode.DocumentManagement);
 
             dto.EnableBrokerFIXAwardConnection = features.Contains(FeatureCode.BrokerFIXAwardConnection);
-            dto.EnableUseAlternateOutstandingForTransfers = features.Contains(FeatureCode.UseAlternateOutstandingForTransfers);
 
             // Menus
             var accessibleMenus = await _siteRepo.GetAccessibleMenus(SessionVars.RoleID, SessionVars.CompanyID, SessionVars.UserID, features, dto.EnableAuditUI, dto.CapTableAnalyticsEnabled, token);

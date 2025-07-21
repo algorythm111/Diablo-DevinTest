@@ -366,6 +366,10 @@ namespace EM.Entities.Companies.Configurations
                 .IsFixedLength()
                 .IsUnicode(false);
 
+            Property(e => e.USEALTERNATEOUTSTANDINGTRANSFERS)
+                .IsFixedLength()
+                .IsUnicode(false);
+
             Property(e => e.REPORTPARAMETERSONCSV)
                 .IsUnicode(false);
 

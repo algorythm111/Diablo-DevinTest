@@ -74,7 +74,6 @@ namespace EM.DTO.Users
         /// </summary>
         public bool EnableEnhancedIsoAdjustment { get; set; }
         public bool EnableBrokerFIXAwardConnection { get; set; }
-        public bool EnableUseAlternateOutstandingForTransfers { get; set; }
         [JsonProperty(ItemConverterType = typeof(StringEnumConverter))]
         public List<UserProfileFeatures> EnabledFeatures { get; set; }
         public List<string> MaskingRestrictions { get; set; }
