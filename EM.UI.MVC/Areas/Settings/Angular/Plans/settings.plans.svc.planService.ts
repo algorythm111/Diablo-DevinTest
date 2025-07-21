@@ -13,7 +13,7 @@
         // we track which plan ID we are on
         planId = 0;
         isProposed = false;
-
+        mergingAndAcquisationEnabled = false;
         // data structures of the whole plan    
         isInitialized = { initialized: false };
         securityList = [];
@@ -132,7 +132,9 @@
         get showPIU() {
             return this.$localStorage.userProfileLocal.showPIU;
         }
-
+        get showMergingAndAcquisation() {
+            return this.$localStorage.userProfileLocal.mergingAndAcquisationEnabled
+        }
         get sharePrecision() {
             return this.$localStorage.userProfileLocal.sharePrecision;
         }
@@ -371,6 +373,7 @@
             return this.$q.all(promises).then(() => {
 
                 this.planId = -1;
+                this.mergingAndAcquisationEnabled = this.showMergingAndAcquisation ? true : false;
                 this.planDetail = {} as IStockIncentivePlan;
                 this.planDetail.assumedVestingTemplate = angular.isArray(this.vestingTemplateList) ? this.vestingTemplateList[0] : void 0;
                 this.planDetail.linkedAwardTypes = [];
@@ -543,6 +546,7 @@
             promise.then((result) => {
                 this.planDetail = result;
                 this.isProposed = result.isProposed;
+                this.mergingAndAcquisationEnabled = false;
                 this.planLevelNextGrantNumberMax = Math.min((result.planLevelNextGrantNumber || 0) + PlanService.grantNumberIncrMax, Number.MAX_SAFE_INTEGER);
                 this.planDetail.effectiveDate = new Date(result.effectiveDate);
                 if (!this.planDetail.releaseTerm) {
