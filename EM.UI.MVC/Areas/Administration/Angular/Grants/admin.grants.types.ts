@@ -238,6 +238,7 @@
         minimumPerformanceFactor: number,
         mobilityEnabled: boolean;
         mobilitySetting: MobilitySetting;
+        grantHasTerminationWithProration: boolean;
         mobilityTaxItems: MobilityTaxItem[];
         opted83bElection: boolean;
         optionExpirationDate: string | Date,
@@ -306,6 +307,7 @@
         customExpensingDates: Array<any>;
         expenseAllocation: string;
         straightLineExpensingMethod: string;
+        enableMergingAndAcquisation?: boolean;
     }
 
     export interface ITerminationDetail {

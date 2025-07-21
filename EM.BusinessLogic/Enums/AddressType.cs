@@ -3,6 +3,7 @@
     public enum AddressType
     {
         Residential,
-        Work
+        Work,
+        Mobility
     }
 }

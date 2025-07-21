@@ -166,7 +166,7 @@
                 if (index > -1) {
                     // Using a loop to push records into sharePoolPourOverActivityTypeWithoutRemainingShares variable
                     for (const record of response.data) {
-                        if(record.activityName !== this.removeValueFromActivityType) {
+                        if (record.activityName !== this.removeValueFromActivityType) {
                             this.sharePoolPourOverActivityTypeWithoutRemainingShares.push(record);
                         }
                     }

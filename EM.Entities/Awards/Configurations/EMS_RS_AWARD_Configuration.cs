@@ -327,6 +327,11 @@ namespace EM.Entities.Awards.Configurations
                 .HasMaxLength(1)
                 .IsUnicode(false);
 
+            Property(v => v.MERGINGANDACQUISATIONENABLED)
+                .HasMaxLength(1)
+                .IsFixedLength()
+                .IsUnicode(false);
+
             Property(e => e.MOBILITYSETTING)
                 .IsOptional();
 

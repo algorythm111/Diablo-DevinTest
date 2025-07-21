@@ -73,6 +73,7 @@
     public piuPlanDistributionMethod = null;
     public enablePiu = null;
     public showPIU = this.$localStorage.userProfileLocal.showPIU;
+    public showMergingAndAcquisation = this.$localStorage.userProfileLocal.mergingAndAcquisationEnabled;
     public enhancedTerminationEnabled = this.$localStorage.userProfileLocal.enableEnhancedTermination;
     public companyCurrencySettings = this.$localStorage.userProfileLocal.companyCurrencySettings;
     public isPiuDistributionDisabled = false;
@@ -711,6 +712,8 @@
 
             // Initialize mobility settings
             this.grant.mobilitySetting = this.grant.mobilitySetting < 1 ? 1 : this.grant.mobilitySetting;
+
+            this.grant.grantHasTerminationWithProration = this.grant.grantHasTerminationWithProration;
             this.isInitialized.initialized = true;
         });
 

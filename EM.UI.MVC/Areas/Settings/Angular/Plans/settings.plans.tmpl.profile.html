@@ -60,12 +60,26 @@
                                             id="securityList"></select>
                                 </div>
                             </div>
+                            <div class="col-sm-2">
+                                <div class="form form-group">
+                                    <label class="control-label" for="tickerSymbol">TICKER SYMBOL</label>
+                                    <input type="text" class="form-control input-sm" id="tickerSymbol" ng-model="ctrl.planService.planDetail.security.tickerSymbol" disabled />
+                                </div>
+                            </div>
                             <div ng-if="ctrl.planService.showPIU" class="col-sm-2">
                                 <div class="form form-group">
                                     <label></label>
                                     <div class="checkbox checkbox-primary">
                                         <input type="checkbox" id="planDetail.enablePiu" ng-model="ctrl.planService.planDetail.enablePiu">
                                         <label class="control-label" for="planDetail.enablePiu">Enable PIU</label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div ng-if="ctrl.planService.showMergingAndAcquisation" class="col-sm-2 enablePlanMergingAndAcquisation">
+                                <div class="form form-group">
+                                    <div class="checkbox checkbox-primary">
+                                        <input type="checkbox" id="enablePlanMergingAndAcquisation" ng-model="ctrl.planService.planDetail.enableMergingAndAcquisation" ng-disabled="!ctrl.planService.mergingAndAcquisationEnabled">
+                                        <label class="control-label" for="enablePlanMergingAndAcquisation">M&A Activity</label>
                                     </div>
                                 </div>
                             </div>

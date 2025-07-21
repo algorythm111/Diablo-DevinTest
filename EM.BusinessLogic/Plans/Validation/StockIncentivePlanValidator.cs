@@ -14,6 +14,7 @@ namespace EM.BusinessLogic.Plans.Validation
         private const string MissingLookbackYears = "Volatility is set to be computed dynamically, but the lookback period is missing";
         private const string BlankPiuDistributionMethod = "Distribution method under the Profit Interest tab can not be blank";
         private const string InvalidEnablePiu = "Please delete PIU’s associated with this plan before unchecking the Enable PIU flag.";
+        private const string InvalidMergingAndAcquisation = "Invalid M&A.";
 
         private const string CancellationExpenseTreatmentRequired = "Cancellation expense treatment under the Accounting tab can not be blank.";
         public StockIncentivePlanValidator(IPlanValidationRepository repo)
@@ -29,7 +30,7 @@ namespace EM.BusinessLogic.Plans.Validation
             RuleFor(x => x.PlanlevelGrantSuffix.Length).LessThanOrEqualTo(5);
             RuleFor(x => x.PlanLevelGrantPrefix.Length).LessThanOrEqualTo(5);
             RuleFor(x => x.PlanLevelNextGrantNumber).GreaterThanOrEqualTo(0);
-            RuleFor(x => x.PlanLevelNextGrantNumber).Must((model, x) => !repo.IsDuplicateGrantNumber(x.ToString(), model.Id)).When(x=> !repo.IsCompanyLevelGrantNumber(x.CompanyId)).WithMessage(x => $"Grant number {x.PlanLevelNextGrantNumber} is in use. Please Enter a different number more than {repo.GetMaxGrantNumberForPlan(x.Id)}.");
+            RuleFor(x => x.PlanLevelNextGrantNumber).Must((model, x) => !repo.IsDuplicateGrantNumber(x.ToString(), model.Id)).When(x => !repo.IsCompanyLevelGrantNumber(x.CompanyId)).WithMessage(x => $"Grant number {x.PlanLevelNextGrantNumber} is in use. Please Enter a different number more than {repo.GetMaxGrantNumberForPlan(x.Id)}.");
             RuleFor(x => x.PlanLevelNextGrantNumber).Must((model, x) => repo.GetMaxGrantNumberForPlan(model.Id) < x).When(x => !repo.IsCompanyLevelGrantNumber(x.CompanyId) && !repo.IsDuplicateGrantNumber(x.PlanLevelNextGrantNumber.ToString(), x.Id)).WithMessage(x => $"Grant number {x.PlanLevelNextGrantNumber} is less than the highest exiting grant number. Please enter a grant number that is greater than {repo.GetMaxGrantNumberForPlan(x.Id)}.");
             RuleFor(x => x.Security).NotNull();
             RuleFor(x => x.PlanExpirationYears).GreaterThan(0);
@@ -60,6 +61,10 @@ namespace EM.BusinessLogic.Plans.Validation
             //Cancellation expense treatment is mandatory when enhanced-accounting feature is enable.
             RuleFor(x => x.CancellationExpenseTreatment)
                 .NotEmpty().When(x => x.EnhancedAccountingFeatureEnabled).WithMessage(CancellationExpenseTreatmentRequired);
+
+            RuleFor(mergingAndAcquisation => mergingAndAcquisation)
+                .Must(plan => repo.ValidateMergingAndAcquisation(plan))
+                .WithMessage(InvalidMergingAndAcquisation);
         }
     }
 

@@ -122,18 +122,29 @@
                                ng-model="ctrl.grantService.perfGrantNumber" />
                     </div>
                 </div>
-              </div>
             </div>
+            </div>
+        <div class="row">
+            <div class="col-sm-12">
+                <div class="col-sm-6">
+                    <custom-attributedata filter-popup-title="Participant Attributes"
+                                          custom-attribute-type="participant"
+                                          filters-selected="ctrl.participantAttributeFilter">
+                    </custom-attributedata>
+                </div>
+            </div>
+        </div>
 
-        <!-- Performance Events Section -->
+            <!-- Performance Events Section -->
             <div ng-if="ctrl.isViewButtonClicked">
                 <hr class="grant-divider" />
                 <div class="row">
 
                     <div>
 
-                        <div class="col-sm-12" ng-if="(ctrl.grantService.selectedEventType >= 1 ||(ctrl.grantService.selectedEventType === 0 && 
-                        ctrl.grantService.performanceFactor !== null && ctrl.grantService.performanceFactor < 100) ) && !ctrl.noRecordsFound">
+                        <div class="col-sm-12" ng-if="(ctrl.grantService.selectedEventType >
+                            = 1 ||(ctrl.grantService.selectedEventType === 0 &&
+                            ctrl.grantService.performanceFactor !== null && ctrl.grantService.performanceFactor < 100) ) && !ctrl.noRecordsFound">
                             <div class="card-heading no-border">Override Items</div>
                         </div>
 
@@ -176,137 +187,137 @@
                             </div>
                         </div>
                     </div>
-                        <div class="col-sm-12" ng-if="(ctrl.grantService.selectedEventType === 1 || ctrl.grantService.selectedEventType === 2
+                    <div class="col-sm-12" ng-if="(ctrl.grantService.selectedEventType === 1 || ctrl.grantService.selectedEventType === 2
                          || ctrl.grantService.selectedEventType === 3 || ctrl.grantService.selectedEventType === 4) && !ctrl.noRecordsFound">
 
-                            <!-- Override Accounting Effective Date -->
-                            <div class="col-sm-3">
-                                <div class="form form-group">
-                                    <label class="control-label" for="overrideAcctEffectiveDateType">OVERRIDE ACCOUNTING EFFECTIVE DATE</label>
-                                    <select name="overrideAcctEffectiveDateType" id="overrideAcctEffectiveDateType" class="input-sm form-control"
-                                            element-modifier="inputValModifier"
-                                            ng-model="ctrl.grantService.processPerformanceAward.overrideAcctEffectiveDateType"
-                                            ng-options="item.id as item.value for item in ctrl.grantService.awardOptions.overrideAcctEffectiveDateTypes"></select>
-                                </div>
-                            </div>
-
-                            <div class="col-sm-2 bottom-buffer" ng-if="ctrl.grantService.processPerformanceAward.overrideAcctEffectiveDateType === 2">
-                                <div class="form form-group">
-                                    <label class="control-label" for="overrideAcctEffectiveDate">OVERRIDE DATE</label>
-                                    <date-picker-input input-id="overrideAcctEffectiveDate" input-name="overrideAcctEffectiveDate" date-model="ctrl.grantService.processPerformanceAward.overrideAcctEffectiveDate"></date-picker-input>
-                                </div>
+                        <!-- Override Accounting Effective Date -->
+                        <div class="col-sm-3">
+                            <div class="form form-group">
+                                <label class="control-label" for="overrideAcctEffectiveDateType">OVERRIDE ACCOUNTING EFFECTIVE DATE</label>
+                                <select name="overrideAcctEffectiveDateType" id="overrideAcctEffectiveDateType" class="input-sm form-control"
+                                        element-modifier="inputValModifier"
+                                        ng-model="ctrl.grantService.processPerformanceAward.overrideAcctEffectiveDateType"
+                                        ng-options="item.id as item.value for item in ctrl.grantService.awardOptions.overrideAcctEffectiveDateTypes"></select>
                             </div>
                         </div>
 
-                        <div class="row" ng-if="ctrl.grantService.processPerformanceAward.awardsOutsideRangeFlag">
-                            <div class="col-sm-12 buffer15 hyperlink-text">
-                                <span class="buffer15 color-red" ng-click="ctrl.viewAwardsOutsideRange()">Click here to see records outside the minimum and maximum performance factor range.</span>
-                            </div>
-
-                        </div>
-
-
-                        <div class="row" ng-if="ctrl.noRecordsFound">
-                            <div class="col-sm-12">
-                                <div class="col-sm-12">
-                                    <div class="buffer15">No records found to process the event.</div>
-                                </div>
-                            </div>
-
-                        </div>
-
-                        <div ng-if="!ctrl.noRecordsFound">
-
-                            <div class="col-sm-12">
-
-                                <div ng-if="ctrl.noMarketPriceErrorList.length > 0" class="col-sm-12">
-                                    <hr />
-
-                                    <p class="color-red">{{::ctrl.noMarketPriceError}}</p>
-                                    <p><span ng-repeat="date in ctrl.noMarketPriceErrorList track by $index">{{::date}}&nbsp;&nbsp;&nbsp;&nbsp;</span></p>
-                                </div>
-
-                                <div ng-if="ctrl.bankingNotFullyProcessedErrorList.length > 0" class="col-sm-12">
-                                    <hr />
-
-                                    <p class="color-red">{{::ctrl.bankingNotFullyProcessedError}}</p>
-                                    <p><span ng-repeat="awardNumber in ctrl.bankingNotFullyProcessedErrorList track by $index">{{::awardNumber}}&nbsp;&nbsp;&nbsp;&nbsp;</span></p>
-                                </div>
-
-                            </div>
-
-                            <div class="col-sm-12">
-                                <br />
-                                <div class="card-heading no-border no-padding-top">Selected records: {{selectedRecords.rows.length}}</div>
-                            </div>
-
-                            <!-- Performance Banking Section -->
-                            <div class="col-sm-12" ng-if="ctrl.grantService.selectedEventType === 0 && ctrl.grantService.selectedModel === 2 && ctrl.bankingGridOptions.data.length > 0">
-
-
-
-                                <list-page name="Records"
-                                           staticdata="ctrl.bankingGridOptions.data"
-                                           actionlist="ctrl.actionList"
-                                           totalavailablerows="ctrl.bankingGridOptions.data.length"
-                                           columndefs="ctrl.bankingGridOptions.columnDefs"
-                                           selectedrows="selectedRecords.rows"
-                                           enablecheckboxremoved="true"
-                                           preventrowclick="true">
-                                </list-page>
-                            </div>
-
-                            <!-- Performance Hybrid Banking Section -->
-                            <div class="col-sm-12" ng-if="ctrl.isHybridModelEnabled && ctrl.grantService.selectedEventType === 0 && ctrl.grantService.selectedModel === 3 && ctrl.hybridBankingGridOptions.data.length > 0">
-
-
-
-                                <list-page name="Records"
-                                           staticdata="ctrl.hybridBankingGridOptions.data"
-                                           actionlist="ctrl.actionList"
-                                           totalavailablerows="ctrl.hybridBankingGridOptions.data.length"
-                                           columndefs="ctrl.hybridBankingGridOptions.columnDefs"
-                                           selectedrows="selectedRecords.rows"
-                                           enablecheckboxremoved="true"
-                                           preventrowclick="true">
-                                </list-page>
-                            </div>
-
-                            <!-- Performance NQ Vesting Section -->
-                            <div class="col-sm-12" ng-if="ctrl.grantService.selectedEventType === 1 && ctrl.NQVestingGridOptions.data.length > 0">
-
-
-
-                                <list-page name="Records"
-                                           staticdata="ctrl.NQVestingGridOptions.data"
-                                           actionlist="ctrl.actionList"
-                                           totalavailablerows="ctrl.NQVestingGridOptions.data.length"
-                                           columndefs="ctrl.NQVestingGridOptions.columnDefs"
-                                           selectedrows="selectedRecords.rows"
-                                           enablecheckboxremoved="true"
-                                           preventrowclick="true">
-                                </list-page>
-                            </div>
-
-                            <!-- Performance Events Section -->
-                            <div class="col-sm-12" ng-if="ctrl.grantService.selectedEventType >= 2 && ctrl.eventGridOptions.data.length > 0">
-
-
-                                <list-page name="Records"
-                                           staticdata="ctrl.eventGridOptions.data"
-                                           actionlist="ctrl.actionList"
-                                           totalavailablerows="ctrl.eventGridOptions.data.length"
-                                           columndefs="ctrl.eventGridOptions.columnDefs"
-                                           selectedrows="selectedRecords.rows"
-                                           enablecheckboxremoved="true"
-                                           preventrowclick="true">
-                                </list-page>
-
+                        <div class="col-sm-2 bottom-buffer" ng-if="ctrl.grantService.processPerformanceAward.overrideAcctEffectiveDateType === 2">
+                            <div class="form form-group">
+                                <label class="control-label" for="overrideAcctEffectiveDate">OVERRIDE DATE</label>
+                                <date-picker-input input-id="overrideAcctEffectiveDate" input-name="overrideAcctEffectiveDate" date-model="ctrl.grantService.processPerformanceAward.overrideAcctEffectiveDate"></date-picker-input>
                             </div>
                         </div>
                     </div>
-                </div>
 
-        </treasure-overlay-spinner>
+                    <div class="row" ng-if="ctrl.grantService.processPerformanceAward.awardsOutsideRangeFlag">
+                        <div class="col-sm-12 buffer15 hyperlink-text">
+                            <span class="buffer15 color-red" ng-click="ctrl.viewAwardsOutsideRange()">Click here to see records outside the minimum and maximum performance factor range.</span>
+                        </div>
+
+                    </div>
+
+
+                    <div class="row" ng-if="ctrl.noRecordsFound">
+                        <div class="col-sm-12">
+                            <div class="col-sm-12">
+                                <div class="buffer15">No records found to process the event.</div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div ng-if="!ctrl.noRecordsFound">
+
+                        <div class="col-sm-12">
+
+                            <div ng-if="ctrl.noMarketPriceErrorList.length > 0" class="col-sm-12">
+                                <hr />
+
+                                <p class="color-red">{{::ctrl.noMarketPriceError}}</p>
+                                <p><span ng-repeat="date in ctrl.noMarketPriceErrorList track by $index">{{::date}}&nbsp;&nbsp;&nbsp;&nbsp;</span></p>
+                            </div>
+
+                            <div ng-if="ctrl.bankingNotFullyProcessedErrorList.length > 0" class="col-sm-12">
+                                <hr />
+
+                                <p class="color-red">{{::ctrl.bankingNotFullyProcessedError}}</p>
+                                <p><span ng-repeat="awardNumber in ctrl.bankingNotFullyProcessedErrorList track by $index">{{::awardNumber}}&nbsp;&nbsp;&nbsp;&nbsp;</span></p>
+                            </div>
+
+                        </div>
+
+                        <div class="col-sm-12">
+                            <br />
+                            <div class="card-heading no-border no-padding-top">Selected records: {{selectedRecords.rows.length}}</div>
+                        </div>
+
+                        <!-- Performance Banking Section -->
+                        <div class="col-sm-12" ng-if="ctrl.grantService.selectedEventType === 0 && ctrl.grantService.selectedModel === 2 && ctrl.bankingGridOptions.data.length > 0">
+
+
+
+                            <list-page name="Records"
+                                       staticdata="ctrl.bankingGridOptions.data"
+                                       actionlist="ctrl.actionList"
+                                       totalavailablerows="ctrl.bankingGridOptions.data.length"
+                                       columndefs="ctrl.bankingGridOptions.columnDefs"
+                                       selectedrows="selectedRecords.rows"
+                                       enablecheckboxremoved="true"
+                                       preventrowclick="true">
+                            </list-page>
+                        </div>
+
+                        <!-- Performance Hybrid Banking Section -->
+                        <div class="col-sm-12" ng-if="ctrl.isHybridModelEnabled && ctrl.grantService.selectedEventType === 0 && ctrl.grantService.selectedModel === 3 && ctrl.hybridBankingGridOptions.data.length > 0">
+
+
+
+                            <list-page name="Records"
+                                       staticdata="ctrl.hybridBankingGridOptions.data"
+                                       actionlist="ctrl.actionList"
+                                       totalavailablerows="ctrl.hybridBankingGridOptions.data.length"
+                                       columndefs="ctrl.hybridBankingGridOptions.columnDefs"
+                                       selectedrows="selectedRecords.rows"
+                                       enablecheckboxremoved="true"
+                                       preventrowclick="true">
+                            </list-page>
+                        </div>
+
+                        <!-- Performance NQ Vesting Section -->
+                        <div class="col-sm-12" ng-if="ctrl.grantService.selectedEventType === 1 && ctrl.NQVestingGridOptions.data.length > 0">
+
+
+
+                            <list-page name="Records"
+                                       staticdata="ctrl.NQVestingGridOptions.data"
+                                       actionlist="ctrl.actionList"
+                                       totalavailablerows="ctrl.NQVestingGridOptions.data.length"
+                                       columndefs="ctrl.NQVestingGridOptions.columnDefs"
+                                       selectedrows="selectedRecords.rows"
+                                       enablecheckboxremoved="true"
+                                       preventrowclick="true">
+                            </list-page>
+                        </div>
+
+                        <!-- Performance Events Section -->
+                        <div class="col-sm-12" ng-if="ctrl.grantService.selectedEventType >= 2 && ctrl.eventGridOptions.data.length > 0">
+
+
+                            <list-page name="Records"
+                                       staticdata="ctrl.eventGridOptions.data"
+                                       actionlist="ctrl.actionList"
+                                       totalavailablerows="ctrl.eventGridOptions.data.length"
+                                       columndefs="ctrl.eventGridOptions.columnDefs"
+                                       selectedrows="selectedRecords.rows"
+                                       enablecheckboxremoved="true"
+                                       preventrowclick="true">
+                            </list-page>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+</treasure-overlay-spinner>
     </div>
 </div>

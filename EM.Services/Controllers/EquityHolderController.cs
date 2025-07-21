@@ -262,6 +262,7 @@ namespace EM.Services.Controllers
             _maskingHelper.Mask<EquityHolderCompanyInfoDTO>(dto.EquityHolderCompanyInfo);
             _maskingHelper.Mask<AddressDTO>(dto.ResidentialAddress);
             _maskingHelper.Mask<AddressDTO>(dto.BusinessAddress);
+            _maskingHelper.Mask<AddressDTO>(dto.MobilityAddress);
             _maskingHelper.Mask(dto.Beneficiaries);
             _maskingHelper.MaskUserDefinedFields(dto.EquityHolderBrokerData.UserCodes);
             _maskingHelper.MaskEquityHolderAttributes(dto.EquityHolderAttributes);
@@ -623,7 +624,7 @@ namespace EM.Services.Controllers
             var bo = Mapper.Map<EquityHolder>(model);
             if (bo.ResidentialAddress != null) bo.ResidentialAddress.AddressType = AddressType.Residential;
             if (bo.BusinessAddress != null) bo.BusinessAddress.AddressType = AddressType.Work;
-
+            if (bo.MobilityAddress != null) bo.MobilityAddress.AddressType = AddressType.Mobility;
             if (bo.EquityHolderCompanyInfo.Status == EquityHolderStatus.Terminated)
             {
                 var transferResult = _equityHolderRepository.IsChildEquityHolder(model.Id, SessionVars.CompanyID.ToInt());
@@ -2234,7 +2235,57 @@ namespace EM.Services.Controllers
             if (result.Successful) return Request.CreateResponse(result);
             return Request.CreateErrorResponse(HttpStatusCode.BadRequest, string.Join("|", result.Errors));
         }
+        /// <summary>
+        /// Gets the history of mobility address for the given equityholder
+        /// </summary>
+        /// <returns>List of historical items</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("{equityholderId:int}/mobilityaddress")]
+        [ResponseType(typeof(MetaData<List<AddressDTO>>))]
+        [Trace]
+        public HttpResponseMessage GetMobilityAddressHistory(int equityHolderId)
+        {
+            List<Address> items = _equityHolderRepository.GetMobilityAddressHistory(equityHolderId, SessionVars.CompanyID);
+            var dtos = Mapper.Map<List<AddressDTO>>(items);
+            var response = Request.CreateResponseMessage(dtos);
+            return response;
+        }
 
+        /// <summary>
+        /// Updates the history of mobility address for the given equityholder
+        /// </summary>
+        /// <returns>List of historical items</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPut]
+        [Route("{equityholderId:int}/mobilityaddress")]
+        [ResponseType(typeof(SaveResult))]
+        [Trace]
+        public HttpResponseMessage UpdateMobilityAddressHistory(int equityHolderId, [FromBody] AddressDTO address)
+        {
+            var addressBo = Mapper.Map<Address>(address);
+            ISaveResult result = _equityHolderRepository.UpdateMobilityAddressHistory(equityHolderId, SessionVars.CompanyID, addressBo, SessionVars.UserID);
+            if (result.Successful) return Request.CreateResponse(result);
+            return Request.CreateErrorResponse(HttpStatusCode.BadRequest, string.Join("|", result.Errors));
+        }
+
+        /// <summary>
+        /// Deletes the mobility address at an as-of-date for the given equityholder
+        /// </summary>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpDelete]
+        [Route("{equityholderId:int}/mobilityaddress")]
+        [ResponseType(typeof(SaveResult))]
+        [Trace]
+        public HttpResponseMessage DeleteMobilityAddressHistory(int equityHolderId, DateTime asOfDate)
+        {
+            ISaveResult result = _equityHolderRepository.DeleteMobilityAddressHistory(equityHolderId, SessionVars.CompanyID, asOfDate);
+            if (result.Successful) return Request.CreateResponse(result);
+            return Request.CreateErrorResponse(HttpStatusCode.BadRequest, string.Join("|", result.Errors));
+        }
         /// <summary>
         /// Gets the address for the given equityholder
         /// </summary>

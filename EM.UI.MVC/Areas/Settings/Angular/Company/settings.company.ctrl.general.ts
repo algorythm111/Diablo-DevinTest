@@ -14,6 +14,8 @@
             public participantLabelsSection = { open: true };
             public grantLablesSection = { open: true };
 
+            public enableEnhancedIsoAdjustment = false;
+
             public ftpDisabled = true;
             public toggleAllText = "Collapse All";
 
@@ -52,6 +54,9 @@
                 }
                 uiAlertsService.clearAlerts();
                 this.companySvc.validationContext.activeForm = "General";
+
+                const storage: UserProfileLocalStorage = $localStorage["userProfileLocal"];
+                this.enableEnhancedIsoAdjustment = storage.enableEnhancedIsoAdjustment;
 
                 //setting currentcontext as below,  otherwise "SETTINGS.ACCOUNTING" context is always getting set.
                 currentContext.set("SETTINGS.COMPANY.GENERAL");

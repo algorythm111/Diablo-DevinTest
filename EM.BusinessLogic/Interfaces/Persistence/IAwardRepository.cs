@@ -6,7 +6,6 @@ using EM.BusinessLogic.Awards.Overrides;
 using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Transactions;
-using EM.BusinessLogic.Users;
 using EM.DTO.Awards;
 using EquityHolderOption = EM.BusinessLogic.Awards.EquityHolderOption;
 
@@ -68,7 +67,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         void DeleteDivPayment(int companyId, int awardId);
         string ISO422AutoAdjustment(int awardId, int companyId, int userId, int equityHolderId = 0);
         string ISO422Adjustment(int awardId, int companyId, int userId);
-        string ManualISO422Adjustment(int awardId, int companyId, int userId);
+        string ManualValidateAndAdjust422ISO(int awardId, int companyId, int userId);
         void LinkModifiedStockOption(int originalAwardId, string originalAwardType, int newAwardId, DateTime modificationDate);
         void LinkModifiedRestrictedAward(int originalAwardId, string originalAwardType, int newAwardId, DateTime modificationDate);
         void CreateVestingSchedules(int awardId, int userId, string targetCode);

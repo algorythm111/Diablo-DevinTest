@@ -3,12 +3,27 @@ using System.Configuration;
 using System.Threading;
 using System.Threading.Tasks;
 using Datadog.Trace.Annotations;
+using EM.Utilities.Extensions;
 using Oracle.ManagedDataAccess.Client;
 
 namespace EM.UI.MVC.Helpers
 {
     public static class DatabaseHelper
     {
+        [Trace]
+        public static async Task<int> CountInvalidDatabaseObjectsAsync(CancellationToken ct = default)
+        {
+            const string sql = @"
+  select COUNT(1)
+    from DBA_OBJECTS
+   where OWNER = sys_context('userenv', 'current_schema')
+     and STATUS = 'INVALID'
+";
+
+            var result = await ExecuteScalarAsync(sql, null, ct);
+            return result.ToInt();
+        }
+
         [Trace]
         public static async Task<string> GetBackendVersionAsync(CancellationToken ct = default)
         {

@@ -91,10 +91,14 @@ namespace EM.BusinessLogic.Equityholders
         public string PayrollLocation { get; set; }
         public string AccActivationSetting { get; set; }
         public string CompensationSourceCurrency { get; set; }
+        public Address MobilityAddress { get; set; }
+
+
         public EquityHolder()
         {
             ResidentialAddress = new Address { AddressType = AddressType.Residential };
             BusinessAddress = new Address { AddressType = AddressType.Work };
+            MobilityAddress = new Address { AddressType = AddressType.Mobility };
             EquityHolderCompanyInfo = new EquityHolderCompanyInfo();
             EquityHolderInfo = new EquityHolderInfo();
             TaxWithholdings = new List<TaxWithholding>();

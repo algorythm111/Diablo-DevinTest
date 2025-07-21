@@ -1,13 +1,6 @@
-﻿using EM.BusinessLogic.Interfaces;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace EM.BusinessLogic.Awards
+﻿namespace EM.BusinessLogic.Awards
 {
-    public class AwardPlan 
+    public class AwardPlan
     {
         public decimal Id { get; set; }
         public string Name { get; set; }
@@ -15,5 +8,6 @@ namespace EM.BusinessLogic.Awards
         public bool HasRules { get; set; }
         public string PerfRoundingRule { get; set; }
         public string VestRoundingRule { get; set; }
+        public string EnableMergingAndAcquisation { get; set; }
     }
 }

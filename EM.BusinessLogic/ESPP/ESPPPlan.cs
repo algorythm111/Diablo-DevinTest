@@ -95,6 +95,8 @@ namespace EM.BusinessLogic.ESPP
         public bool Allow25KforNotApprovedPlan { get; set; }
         public bool ExportOpenEnrollmentElections { get; set; }
         public string PlanCurrency { get; set; }
+        public bool UseShareWithholding { get; set; }
+
         public ESPPPlan()
         {
             PlanFMVDefinitions = new List<ESPPPlanFMVDefinition>();
