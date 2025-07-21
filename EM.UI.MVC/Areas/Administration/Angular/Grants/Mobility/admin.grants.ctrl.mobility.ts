@@ -22,20 +22,21 @@
     class GrantsMobilityController implements ng.IController {
         static $inject: string[] = [
             '$scope',
+            '$timeout',
             '$localStorage',
             'grantService',
+            'grantGateway',
             'validationService',
             'grantValidationService',
             'uiAlertsService'
         ];
 
+        public isLoading = false;
         public gridOptions: uic.UiGridOptions;
         public readonly mobilitySettingOptions = [
             { id: 1, value: 'Use Vest Dates' },
             { id: 2, value: 'Use Grant Life' }
         ];
-        public newTaxItem: { fromDate?: Date, manualMobilityPercentage?: number, taxGroup?: LookupValue, toDate?: Date } = {};
-        public newTaxItemForm: MobilityTaxationForm;
         public selectedTaxItems: MobilityTaxItem[] = [];
 
         private gridApi: uic.UiGridApi;
@@ -45,9 +46,11 @@
             $localStorage: LocalStorageService,
             /** grantService must be public **/
             public readonly grantService: GrantService,
+            private readonly grantGateway: GrantGateway,
             private readonly validationService: ValidationService,
             private readonly grantValidationService: GrantValidationService,
-            private readonly alertService: uic.UiAlertsService) {
+            private readonly alertService: uic.UiAlertsService,
+            private readonly $timeout: ng.ITimeoutService) {
             this.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;
             this.gridOptions = this.createGridOptions();
 
@@ -57,14 +60,8 @@
                 this.onEffectiveDatesValidityChanged.bind(this));
             // ng-init directive is used elsewhere in admin/grants;
             // $onInit won't be called by the runtime as a result
-           
+
             this.$onInit();
-
-          
-        }
-
-        public get disableDeleteButton(): boolean {
-            return this.selectedTaxItems.length === 0;
         }
 
         private get gridData(): MobilityTaxItem[] {
@@ -72,312 +69,15 @@
         }
 
         public $onInit(): void {
-            this.gridOptions.data = angular.isArray(this.grantService.grant.mobilityTaxItems)
-                ? this.grantService.grant.mobilityTaxItems
-                : [];
-
-           // this.reLoadDefaultValues();
+            if (this.grantService.isInitialized.initialized) {
+                this.loadMobilityTaxItems();
+            }
         }
         public onMobilitySettingChange(selectedSetting: number): void {
             // Step 1: Extract data
-         
-            this.reLoadDefaultValues();
+
+            this.loadMobilityTaxItems();
         }
-
-        private reLoadDefaultValues() {
-            const data = this.gridOptions.data;
-            this.gridOptions.data = [];
-
-            // Step 2: Use a Set to track unique keys, and an array to store unique records
-            const uniqueRecords: any[] = [];
-            const seenKeys = new Set<string>();
-
-            // Step 3: Loop through data and construct a unique key from the 4 columns
-            for (const record of data) {
-                const key = `${record.taxGroupName}|${record.manualMobility}|${record.fromDate}|${record.toDate}|${record.taxGroupLookupId}`;
-
-                if (!seenKeys.has(key)) {
-                    seenKeys.add(key);
-                    uniqueRecords.push(record);
-                }
-            }
-            var vestingSchedulesLength =  this.grantService.schedule.vestingSchedules.length;
-            // Step 4: Loop through the unique records
-            for (const unique of uniqueRecords) {
-
-                const fromDate = new Date(unique.fromDate);
-                const toDate = new Date(unique.toDate);
-                const grantDate = new Date(this.grantService.grant.grantDate);
-                const vestingLastDate = new Date(this.grantService.grantLastVestDate);
-                var vestingStartDate = new Date(this.grantService.schedule.vestingSchedules[vestingSchedulesLength - 1].vestingStart);
-                var startDate = new Date(fromDate > grantDate && fromDate < vestingLastDate ? unique.fromDate : this.grantService.grant.grantDate);
-                var endDate = new Date(toDate > vestingLastDate ? vestingLastDate : unique.toDate);
-                var id = unique.Id;
-
-                if (fromDate > vestingLastDate) {
-                    continue;
-                }
-                const lastSchedule = this.grantService.schedule.vestingSchedules.at(-1);
-
-                const segments = lastSchedule?.vestingSegments
-                    ?.slice()
-                    .sort((a, b) => new Date(a.vestDate).getTime() - new Date(b.vestDate).getTime()) || [];
-
-                let numerator1 = 0;
-                for (let i = 0; i < segments.length; i++) {
-                    const currentVestDate = new Date(new Date(segments[i].vestDate).setDate(new Date(segments[i].vestDate).getDate() - 1));
-                    const prevVestDate = i === 0 ? grantDate : new Date(segments[i - 1].vestDate);
-
-                    const segmentStart = prevVestDate;
-                    const segmentEnd = currentVestDate;
-
-                    // Denominator: Total days in the vesting period
-                   
-
-                    const overlapStart1 = this.grantService.grant.mobilitySetting == 1 ? segmentStart : grantDate;
-
-                    // Numerator: Overlapping days with (startDate, endDate)
-                    const overlapStart = startDate >= overlapStart1 ? startDate : segmentStart;
-                    const overlapEnd = endDate < segmentEnd ? endDate : segmentEnd;
-
-                    const numerator = overlapEnd >= overlapStart ? this.getDaysBetweenDates(overlapStart, overlapEnd) : 0;
-                   
-
-                    if (numerator1 == numerator && this.grantService.grant.mobilitySetting == 2) {
-                        continue;
-                    }
-                        numerator1 = numerator;
-                    const denominator = this.getDaysBetweenDates(this.grantService.grant.mobilitySetting == 1 ? prevVestDate : grantDate, segmentEnd);
-                    const calculatedMobility = this.calculateMobilityPercentage(numerator, denominator);
-                    if (calculatedMobility > 0) {
-
-                        const newTaxItem: MobilityTaxItem = {
-                            id: id,
-                            segmentNumber: segments[i].segmentNumber,
-                            calculatedMobility: calculatedMobility,
-                            fromDate: unique.fromDate,
-                            grantId: this.grantService.isAward ? null : this.grantService.grant.id,
-                            manualMobility: unique.manualMobilityPercentage,
-                            rsAwardId: this.grantService.isAward ? this.grantService.grant.id : null,
-                            taxGroupLookupId: unique.taxGroupLookupId,
-                            taxGroupName: unique.taxGroupName,
-                            toDate: unique.toDate,
-                            vestDate: `${this.formatDateToMMDDYYYY(segmentStart)} to ${this.formatDateToMMDDYYYY(segmentEnd)}`,
-                            numerator: numerator,
-                            denominator: denominator,
-                            mobilitySettingType: this.grantService.grant.mobilitySetting
-                        };
-
-                        this.newTaxItem.fromDate = null;
-                        this.newTaxItem.manualMobilityPercentage = null;
-                        this.newTaxItem.taxGroup = null;
-                        this.newTaxItem.toDate = null;
-
-                        this.gridData.push(newTaxItem);
-                    }
-                }
-            }
-            this.grantService.grant.mobilityTaxItems = this.gridOptions.data;
-        }
-        private formatDateToMMDDYYYY(date: Date): string {
-            const mm = String(date.getMonth() + 1).padStart(2, '0'); // Months are 0-based
-            const dd = String(date.getDate()).padStart(2, '0');
-            const yyyy = date.getFullYear();
-            return `${mm}/${dd}/${yyyy}`;
-        }
-         
-
-        public onAddNewTaxItemClick(): void {
-            this.alertService.clearAlerts();
-
-            if (!this.validateDate(this.newTaxItem.fromDate, this.newTaxItem.toDate)) {
-                this.alertService.addDanger('The effective dates entered overlap with one or more tax item\'s effective dates already on the list.');
-                this.validationService.setFormDirty(this.newTaxItemForm);
-                return;
-            }
-
-            if (this.newTaxItemForm.$invalid) {
-                this.validationService.setFormDirty(this.newTaxItemForm);
-                return;
-            }
-            var vestingSchedulesLength = this.grantService.schedule.vestingSchedules.length;
-
-            const fromDate = new Date(this.newTaxItemForm.fromDate.$modelValue);
-            const toDate = new Date(this.newTaxItemForm.toDate.$modelValue);
-            const grantDate = new Date(this.grantService.grant.grantDate);
-            const vestingLastDate = new Date(this.grantService.grantLastVestDate);
-            var vestingStartDate = new Date(this.grantService.schedule.vestingSchedules[vestingSchedulesLength - 1].vestingStart);
-            var startDate = new Date(fromDate > grantDate && fromDate < vestingLastDate ? this.newTaxItemForm.fromDate.$modelValue : this.grantService.grant.grantDate);
-            var endDate = new Date( toDate > vestingLastDate ? vestingLastDate : this.newTaxItemForm.toDate.$modelValue);
-            if (fromDate > vestingLastDate) {
-                return;
-            }
-            //const segments = this.grantService.schedule.vestingSchedules
-            //    .flatMap(schedule => schedule.vestingSegments)
-            //    .sort((a, b) => new Date(a.vestDate).getTime() - new Date(b.vestDate).getTime());
-
-            const lastSchedule = this.grantService.schedule.vestingSchedules.at(-1);
-
-            const segments = lastSchedule?.vestingSegments
-                ?.slice()
-                .sort((a, b) => new Date(a.vestDate).getTime() - new Date(b.vestDate).getTime()) || [];
-            let numerator1 = 0;
-            for (let i = 0; i < segments.length; i++) {
-                 
-                const currentVestDate = new Date(new Date(segments[i].vestDate).setDate(new Date(segments[i].vestDate).getDate() - 1));
-                const prevVestDate = i === 0 ? grantDate : new Date(segments[i - 1].vestDate);
-
-                const segmentStart =  prevVestDate;
-                const segmentEnd = currentVestDate;
-
-                // Denominator: Total days in the vesting period
-                const denominator = this.getDaysBetweenDates(this.grantService.grant.mobilitySetting == 1 ? prevVestDate : grantDate, segmentEnd);
-
-                const overlapStart1 = this.grantService.grant.mobilitySetting == 1 ? segmentStart : grantDate;
-
-                // Numerator: Overlapping days with (startDate, endDate)
-                const overlapStart = startDate >= overlapStart1 ? startDate : segmentStart;
-                const overlapEnd = endDate < segmentEnd ? endDate : segmentEnd;
-
-                const numerator = overlapEnd >= overlapStart ? this.getDaysBetweenDates(overlapStart, overlapEnd)  : 0;
-                const calculatedMobility = this.calculateMobilityPercentage(numerator, denominator);
-
-                if (numerator1 == numerator && this.grantService.grant.mobilitySetting == 2) {
-                    continue;
-                }
-                numerator1 = numerator;
-                 
-                if (calculatedMobility > 0) {
-
-                    const newTaxItem: MobilityTaxItem = {
-                        segmentNumber: segments[i].segmentNumber,
-                        calculatedMobility: calculatedMobility,
-                        fromDate: this.newTaxItemForm.fromDate.$modelValue,
-                        grantId: this.grantService.isAward ? null : this.grantService.grant.id,
-                        manualMobility: this.newTaxItemForm.manualMobilityPercentage.$modelValue,
-                        rsAwardId: this.grantService.isAward ? this.grantService.grant.id : null,
-                        taxGroupLookupId: this.newTaxItemForm.taxGroup.$modelValue.id,
-                        taxGroupName: this.newTaxItemForm.taxGroup.$modelValue.value,
-                        toDate: this.newTaxItemForm.toDate.$modelValue,
-                        vestDate: `${this.formatDateToMMDDYYYY(segmentStart)} to ${this.formatDateToMMDDYYYY(segmentEnd)}`,
-                        numerator: numerator,
-                        denominator: denominator,
-                        mobilitySettingType : this.grantService.grant.mobilitySetting
-                    };
-
-                    this.newTaxItem.fromDate = null;
-                    this.newTaxItem.manualMobilityPercentage = null;
-                    this.newTaxItem.taxGroup = null;
-                    this.newTaxItem.toDate = null;
-                    
-                    this.gridData.push(newTaxItem);
-                }
-            }
-            this.newTaxItemForm.$setPristine();
-             
-           
-            this.grantService.grant.mobilityTaxItems = this.gridData;
-        }
-
-      
-
-        public onDeleteSelectedItemsClick(): void {
-            this.selectedTaxItems.forEach((sti: MobilityTaxItem) => {
-                const index = this.gridData.indexOf(sti);
-                this.gridData.splice(index, 1);
-            });
-            this.selectedTaxItems = [];
-
-            this.grantService.grant.mobilityTaxItems = this.gridData;
-        }
-
-        private getVestingSegmentForDate(givenDate: Date, mobilitySetting: number): any | undefined {
-
-            //const vestingSegments = this.grantService.schedule.vestingSchedules
-            //    .flatMap(schedule => schedule.vestingSegments)
-            //    .sort((a, b) => new Date(a.vestDate).getTime() - new Date(b.vestDate).getTime());
-
-            const lastSchedule = this.grantService.schedule.vestingSchedules.at(-1);
-
-            const vestingSegments = lastSchedule?.vestingSegments
-                ?.slice()
-                .sort((a, b) => new Date(a.vestDate).getTime() - new Date(b.vestDate).getTime()) || [];
-
-            const last = new Date(vestingSegments[vestingSegments.length - 1].vestDate);
-            if (vestingSegments.length == 1) {
-                return this.getDaysBetweenDates(givenDate, last);
-            }
-            else {
-                for (let i = 0; i < vestingSegments.length - 1; i++) {
-                    const start = new Date(vestingSegments[i].vestDate);
-                    const end = new Date(vestingSegments[i + 1].vestDate);
-
-                    if (givenDate >= start && givenDate < end) {
-                        const fromDate = mobilitySetting === 1
-                            ? start
-                            : mobilitySetting === 2
-                                ? new Date(this.grantService.grant.grantDate)
-                                : null;
-
-                        return fromDate ? this.getDaysBetweenDates(fromDate, end) : null;
-                    }
-                }
-
-                // Optionally handle if the givenDate is on or after the last segment's vestDate
-
-                const first = (vestingSegments.length == 1) ? last : mobilitySetting == 2 ? new Date(this.grantService.grant.grantDate) : new Date(vestingSegments[vestingSegments.length - 2].vestDate);
-
-                if (givenDate >= last) {
-                    return this.getDaysBetweenDates(first, last);
-                }
-            }
-
-            return undefined;
-        }
-
-
-        private getDaysBetweenDates(startDate: Date, endDate: Date): number {
-
-            const oneDayMs = 1000 * 60 * 60 * 24;
-            const start = new Date(startDate).setHours(0, 0, 0, 0);
-            const end = new Date(endDate).setHours(0, 0, 0, 0);
-            const diffMs = end - start;
-            const totalDays = Math.round(diffMs / oneDayMs);
-
-            // Count leap days (Feb 29)
-            let leapDays = 0;
-            const startYear = new Date(startDate).getFullYear();
-            const endYear = new Date(endDate).getFullYear();
-
-            for (let year = startYear; year <= endYear; year++) {
-                if (this.isLeapYear(year)) {
-                    const leapDay = new Date(year, 1, 29); // Feb 29
-                    if (leapDay >= startDate && leapDay <= endDate) {
-                        leapDays++;
-                    }
-                }
-            }
-
-            return totalDays + 1;
-        }
-
-        private isLeapYear(year: number): boolean {
-            return (year % 4 === 0 && year % 100 !== 0) || (year % 400 === 0);
-        }
-
-
-        /**
-         * Calculates a mobility tax rate for the specified tax item.
-         * @param taxItem The tax item to calculate the mobility tax rate for.
-         * @returns The calculated mobility tax rate.
-         */
-
-        private calculateMobilityPercentage(numerator: number, denominator: number): number {
-            if (denominator === 0) return 0;
-            return Math.min((numerator / denominator) * 100, 100);
-        }
-
-
 
         private createGridOptions(): uic.UiGridOptions {
             // NOTE: ui-grid and/or angularjs doesn't like template strings on separate lines (extra '\n' chars)
@@ -472,8 +172,8 @@
                         cellTemplate: 'ui-grid/uiGridCell',
                         displayName: 'Vest Date',
                         editableCellTemplate: 'ui-grid/uiGridCell',
-                        enableCellEdit:false,
-                       // enableColumnMenu: false,
+                        enableCellEdit: false,
+                        // enableColumnMenu: false,
                         field: 'vestDate',
                         filterCellFiltered: true,
                         filterHeaderTemplate: dateHeaderTemplate,
@@ -564,10 +264,8 @@
          */
         private onGrantServiceInitializedChange(newValue: boolean, oldValue: boolean): void {
             if (newValue === oldValue || !newValue) { return; }
-            this.gridOptions.data = angular.isArray(this.grantService.grant.mobilityTaxItems)
-                ? this.grantService.grant.mobilityTaxItems
-                : [];
-            this.gridApi.core.refresh(true);
+
+            this.loadMobilityTaxItems();
         }
 
         /**
@@ -578,6 +276,7 @@
             this.gridApi = api;
 
             api.edit.on.afterCellEdit(api.grid.appScope, this.saveInlineEditChanges.bind(this));
+
             api.selection.on.rowSelectionChanged(api.grid.appScope, this.onRowSelectionChanged.bind(this));
             api.selection.on.rowSelectionChangedBatch(api.grid.appScope, this.onRowSelectionChanged.bind(this));
         }
@@ -664,6 +363,47 @@
             }
 
             return result;
+        }
+
+        private loadMobilityTaxItems(): void {
+
+            if (!this.grantService.grant.mobilityEnabled) {
+                this.$timeout(() => {
+                    this.alertService.addWarning('Mobility is disabled for this grant.');
+                });
+                this.gridOptions.data = [];
+                return;
+            }
+
+            this.isLoading = true;
+            this.alertService.clearAlerts();
+
+            const grantId = this.grantService.grant.id;
+            const mobilitySetting = this.grantService.grant.mobilitySetting;
+            const isOptionGrant = !this.grantService.isAward;
+
+            this.getMobilityTaxItems(grantId, mobilitySetting, isOptionGrant)
+                .then((response: any) => {
+                    const apiData = response.data || response;
+                    this.gridOptions.data = apiData;
+
+                    this.grantService.grant.mobilityTaxItems = this.gridOptions.data as MobilityTaxItem[];
+                    if (this.gridApi) {
+                        this.gridApi.core.refresh();
+                    }
+                })
+                .catch((error: any) => {
+                    this.alertService.addDanger('Failed to load mobility taxation data.');
+                    console.error('Error fetching mobility data:', error);
+                })
+                .finally(() => {
+                    this.isLoading = false;
+                });
+        }
+
+        private getMobilityTaxItems(grantId, mobilitySetting, isOptionGrant) {
+            const promise = this.grantGateway.getMobilityTaxItems(grantId, mobilitySetting, isOptionGrant);
+            return promise;
         }
     }
 

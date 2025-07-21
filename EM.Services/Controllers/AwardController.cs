@@ -263,6 +263,27 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
+        /// Gets list of mobility tax items for a stock option grant
+        /// </summary>
+        /// <param name="id"></param>
+        /// <param name="mobilitySetting"></param>
+        /// <param name="isOptionGrant"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("options/{id}/mobilitytaxitems")]
+        [FieldLevelRestrictionFilter(typeof(IAwardRepository))]
+        [ResponseType(typeof(MetaData<List<MobilityTaxItemDTO>>))]
+        [Trace]
+        public HttpResponseMessage GetMobilityTaxItems([FromUri]int id, int mobilitySetting, bool isOptionGrant)
+        {
+            var mobilityTaxItems = _awardRepository.GetMobilityTaxItems(id, mobilitySetting, isOptionGrant);
+            var dtos = Mapper.Map<List<MobilityTaxItemDTO>>(mobilityTaxItems);
+            _maskingHelper.FetchConfiguration(SessionVars.CompanyID.ToInt(), SessionVars.UserID.ToInt());
+            _maskingHelper.Mask<IList<MobilityTaxItemDTO>>(dtos);
+            return Request.CreateResponseMessage(dtos);
+        }
+
+        /// <summary>
         /// Gets all the exercises associated with a particular stock option grant
         /// </summary>
         /// <param name="id"></param>
