@@ -118,7 +118,7 @@ namespace EM.Entities.Repositories
             var validateEditQueueStatus = ConnectorEnumTranslator.TranslateTransferRequestType(TransferEditRequestType.Validate);
             var completedStateIds = new[] { (decimal)TransferQueueState.Completed, (decimal)TransferQueueState.Failed, (decimal)TransferQueueState.Cancelled };
 
-            return QueryTransferQueue(companyId, ConnectorType.CommonIssuer, ConnectorInterfaceType.Boomi, roleId)
+            return QueryTransferQueue(companyId, ConnectorType.CommonIssuer, ConnectorInterfaceType.Boomi, roleId,null,false,true)
                     .Select(x => new ImportStatusLogQueryResult
                     {
                         Id = x.TRANSFERQUEUEID,
@@ -2641,7 +2641,7 @@ namespace EM.Entities.Repositories
             ConnectorInterfaceType connectorInterfaceType,
             int roleId,
             IEnumerable<string> esppPlanAdminFileDataTypes = null,
-            bool esppFile = false)
+            bool esppFile = false, bool customimports=false)
         {
             IQueryable<EMS_TRANSFER_QUEUE> transfers = new List<EMS_TRANSFER_QUEUE>().AsQueryable();
             var companyConnectors = GetCompanyConnectors(companyId, connectorType, connectorInterfaceType);
@@ -2672,7 +2672,7 @@ namespace EM.Entities.Repositories
                                         || (roleId == (int)EM.BusinessLogic.Enums.RoleEnum.Stock_Option_Admin
                                         || !fileDataTypes.Any()
                                         || (roleId == (int)EM.BusinessLogic.Enums.RoleEnum.ESPP_Plan_Admin
-                                        && (fileDataTypes.Contains(x.EMS_CONNECTOR_COMPANY_FILE.EMS_CONNECTOR_FILE.EMS_CONNECTOR_FILE_TYPE.EMS_CONNECTOR_FILE_DATATYPE.CODE)
+                                        && (customimports || fileDataTypes.Contains(x.EMS_CONNECTOR_COMPANY_FILE.EMS_CONNECTOR_FILE.EMS_CONNECTOR_FILE_TYPE.EMS_CONNECTOR_FILE_DATATYPE.CODE)
                                             || esppFile == true && x.EMS_CONNECTOR_COMPANY_FILE.EMS_CONNECTOR_FILE.ESPPFILE == "Y"))));
             }
 
