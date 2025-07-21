@@ -1,9 +1,4 @@
-﻿
-@mixin padding($top, $right, $bottom, $left) {
-    padding-top: $top;
-    padding-bottom: $bottom;
-    padding-left: $left;
-}
+﻿@import "../../../Content/Styles/Mixins/_common.scss";
 
 .transactions-date-picker-group {
     & .date-picker > .form-control {
