@@ -4,7 +4,6 @@ using System.Threading;
 using System.Threading.Tasks;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Securities;
-using EM.BusinessLogic.Securities.Enums;
 
 namespace EM.BusinessLogic.Interfaces.Persistence
 {
@@ -25,7 +24,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         List<StockSplit> GetStockSplits(int securityId);
         List<AuthorizedShares> GetAuthorizedShares(int securityId);
         SecurityOptions GetSecurityOptions(int companyId);
-        ISaveResult SaveMarketPrice(int companyId, MarketPrice price);
+        Task<ISaveResult> SaveMarketPriceAsync(int companyId, MarketPrice price, int securityId, CancellationToken cancellationToken = default);
         BlackoutPeriod GetBlackoutPeriodDetails(int securityId, int periodId);
         ISaveResult SaveBlackoutPeriod(BlackoutPeriod period, int securityId, int userId);
         ISaveResult DeleteBlackoutPeriod(int securityId, int periodId);
