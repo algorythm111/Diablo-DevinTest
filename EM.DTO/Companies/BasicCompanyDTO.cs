@@ -36,6 +36,7 @@ namespace EM.DTO.Companies
         public bool EsppReleaseDateLabelFlag { get; set; }
         public bool CompLevelGrantNumGenFlag { get; set; }
         public long CompanyLevelNextGrantNumber { get; set; }
+        public bool UseAlternateOutstandingTransfers { get; set; }
     }
 
 }

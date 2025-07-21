@@ -127,6 +127,7 @@ interface BasicCompanyDTO {
     enableResidualCarryForward: boolean;
     esppReleaseDateLabelFlag: boolean;
     compLevelGrantNumGenFlag: boolean;
+    useAlternateOutstandingTransfers: boolean;
 }
 
 /** EM.DTO.Common.AddressDTO */
