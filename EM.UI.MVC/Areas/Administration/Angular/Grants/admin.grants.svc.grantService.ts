@@ -711,6 +711,8 @@
 
             // Initialize mobility settings
             this.grant.mobilitySetting = this.grant.mobilitySetting < 1 ? 1 : this.grant.mobilitySetting;
+
+            this.grant.grantHasTerminationWithProration = this.grant.grantHasTerminationWithProration;
             this.isInitialized.initialized = true;
         });
 

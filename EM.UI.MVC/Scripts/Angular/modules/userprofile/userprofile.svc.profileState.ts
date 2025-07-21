@@ -96,7 +96,7 @@
     public enableEnhancedTermination = false;
     public enableCustomExpensingDate = false;
     public enableEnhancedIsoAdjustment = false;
-    public enhancedFinancialModelling = false;
+    public enhancedFinancialModeling = false;
     public enableBrokerFIXAwardConnection = false;
 
     private userSession = {} as UserSession;
@@ -215,7 +215,7 @@
         this.enableEnhancedTermination = false;
         this.enableCustomExpensingDate = false;
         this.enableEnhancedIsoAdjustment = false;
-        this.enhancedFinancialModelling = false;
+        this.enhancedFinancialModeling = false;
         this.enableBrokerFIXAwardConnection = false;
     }
 
@@ -337,7 +337,7 @@
                 this.enablePeriodEndClose = result.enablE_PERIOD_END_CLOSE;
                 this.enabledTaxGroup = result.enabledTaxGroup;
                 this.fungibleSharePoolActivityTracking = result.fungibleSharePoolActivityTracking;
-                this.enhancedFinancialModelling = result.enhancedFinancialModelling;
+                this.enhancedFinancialModeling = result.enhancedFinancialModelling;
                 this.enabledTaxRateDriver = result.enabledTaxRateDriver;
                 this.enableResidualCarryForward = result.company.enableResidualCarryForward;
                 this.esppReleaseDateLabelFlag = result.company.esppReleaseDateLabelFlag;
@@ -444,7 +444,7 @@
         this.enableEnhancedTermination = this.storage["enableEnhancedTermination"];
         this.enableCustomExpensingDate = this.storage["enableCustomExpensingDate"];
         this.enableEnhancedIsoAdjustment = this.storage["enableEnhancedIsoAdjustment"];
-        this.enhancedFinancialModelling = this.storage["enhancedFinancialModelling"];
+        this.enhancedFinancialModeling = this.storage["enhancedFinancialModeling"];
         this.enableBrokerFIXAwardConnection = this.storage["enableBrokerFIXAwardConnection"];
     }
 
@@ -537,7 +537,7 @@
         this.storage["enableEnhancedTermination"] = this.enableEnhancedTermination;
         this.storage["enableCustomExpensingDate"] = this.enableCustomExpensingDate;
         this.storage["enableEnhancedIsoAdjustment"] = this.enableEnhancedIsoAdjustment;
-        this.storage["enhancedFinancialModelling"] = this.enhancedFinancialModelling;
+        this.storage["enhancedFinancialModeling"] = this.enhancedFinancialModeling;
         this.storage["enableBrokerFIXAwardConnection"] = this.enableBrokerFIXAwardConnection;
     }
 

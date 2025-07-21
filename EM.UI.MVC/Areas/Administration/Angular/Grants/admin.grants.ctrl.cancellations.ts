@@ -1,5 +1,5 @@
 ﻿namespace admin.grants {
-    (function() {
+    (function () {
         angular.module('admin.grants').controller('adminGrantsCancellationsController', ctrlFn);
 
         ctrlFn.$inject = ["grantService", "grantValidationService", "$uibModal", "uiAlertsService", "$scope", "$localStorage", "$state", "$q", "$confirm", 'grantConstants'];
@@ -151,6 +151,11 @@
             vm.onClickOfCancellationRow = rowEntity => {
                 uiAlertsService.clearAlerts();
 
+                if (this.grantService.grant.grantHasTerminationWithProration) {
+
+                    return;
+                }
+
                 let cancellationDetail = window.angular.copy(rowEntity);
                 cancellationDetail.vestDate = new Date(cancellationDetail.vestDateForCancelledShares);
                 let modalPromise = $uibModal.open({
@@ -211,7 +216,19 @@
             };
 
             vm.deleteCancellations = () => {
-                $confirm({ text: 'Selected ' + this.selectedCancellations.length + ' Cancellation(s) will be deleted. This cannot be reversed.' }, { size: 'sm' })
+                const taxEventType = vm.grantService.grant.taxableEvents?.[0]?.taxEventType;
+                let confirmMessage = 'Selected ' + this.selectedCancellations.length + ' Cancellation(s) will be deleted. This cannot be reversed.';
+                if ([
+                    'RSU Retirement Eligibility Date',
+                    'RSU Vest w/Release after Retirement Eligibility Date',
+                    'RSU Vest w/Deferral after Retirement Eligibility Date',
+                    'RSA Retirement Eligibility Date',
+                    'RSA Vest w/Release after Retirement Eligibility Date'
+                ].includes(taxEventType)) {
+                    confirmMessage += ' User needs to re-process RE Date Event manually after deleting the cancellation.';
+                }
+
+                $confirm({ text: confirmMessage }, { size: 'sm' })
                     .then(() => {
                         this.grantService.isInitialized.initialized = false;
                         uiAlertsService.clearAlerts();
@@ -232,46 +249,46 @@
                         });
 
                         $q.all(promises).then(results => {
-                                let successfulCount = 0;
-                                let warnings = [];
-                                results.forEach(result => {
-                                    if (result.successfulWithWarnings) {
-                                        warnings = warnings.concat(result.warnings);
-                                    } else if (result.successful) {
-                                        successfulCount += 1;
-                                    }
+                            let successfulCount = 0;
+                            let warnings = [];
+                            results.forEach(result => {
+                                if (result.successfulWithWarnings) {
+                                    warnings = warnings.concat(result.warnings);
+                                } else if (result.successful) {
+                                    successfulCount += 1;
+                                }
+                            });
+
+                            uiAlertsService.clearAlerts();
+                            if (successfulCount === this.selectedCancellations.length) {
+                                uiAlertsService.addNewAlert({
+                                    type: 'success',
+                                    message: 'Deleted ' + successfulCount + ' cancellation(s).'
+                                });
+                            } else if (warnings.length > 0) {
+
+                                uiAlertsService.addNewAlert({
+                                    type: 'danger',
+                                    message: 'Error deleting some or all the cancellation(s). Please see the warnings below.'
                                 });
 
-                                uiAlertsService.clearAlerts();
-                                if (successfulCount === this.selectedCancellations.length) {
+                                warnings.forEach(warning => {
                                     uiAlertsService.addNewAlert({
-                                        type: 'success',
-                                        message: 'Deleted ' + successfulCount + ' cancellation(s).'
+                                        type: 'warning',
+                                        message: warning
                                     });
-                                } else if (warnings.length > 0) {
+                                });
 
-                                    uiAlertsService.addNewAlert({
-                                        type: 'danger',
-                                        message: 'Error deleting some or all the cancellation(s). Please see the warnings below.'
-                                    });
-
-                                    warnings.forEach(warning => {
-                                        uiAlertsService.addNewAlert({
-                                            type: 'warning',
-                                            message: warning
-                                        });
-                                    });
-
-                                } else {
-                                    uiAlertsService.addNewAlert({
-                                        type: 'danger',
-                                        message: 'Error deleting cancellation(s).'
-                                    });
-                                }
+                            } else {
+                                uiAlertsService.addNewAlert({
+                                    type: 'danger',
+                                    message: 'Error deleting cancellation(s).'
+                                });
+                            }
 
 
-                                $scope.$emit('finishUpdatingInGrantsIndependentTab', true);
-                            },
+                            $scope.$emit('finishUpdatingInGrantsIndependentTab', true);
+                        },
                             err => {
                                 uiAlertsService.clearAlerts();
                                 uiAlertsService.createErrorAlert(err);
@@ -400,7 +417,7 @@
                                 });
                             });
                             item.isEventTrue = segments.filter(segment => segment.processed && segment.vestDate === item.vestDateForCancelledShares).length > 0;
-                            
+
                             if (!item.isEventTrue && isRepurchase) {
                                 const vestDateToCompare = new Date(item.vestDateForCancelledShares);
                                 item.isEventTrue = vestDateToCompare <= maxRepurchaseDate;

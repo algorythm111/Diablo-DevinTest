@@ -164,6 +164,12 @@
                                    ng-value="ctrl.transactionSvc.rsEvent.restrictedAward.planName" />
                         </div>
 
+                        <div class="form-group col-sm-3">
+                            <label for="tickerSymbol" class="form-label">TICKER SYMBOL</label>
+                            <input type="text" name="tickerSymbol" id="tickerSymbol" class="form-control input-sm" disabled
+                                   ng-value="ctrl.transactionSvc.rsEvent.restrictedAward.tickerSymbol" />
+                        </div>
+
                     </div>
                 </div>
 
@@ -588,7 +594,9 @@
                             <div class="form-group">
                                 <button type="button"
                                         class="form-control btn btn-destructive transactions-delete-tax-btn"
-                                        ng-click="ctrl.deleteTaxItem(taxItem.sequenceNumber)">
+                                        ng-click="ctrl.deleteTaxItem(taxItem.sequenceNumber)"
+                                        ng-disabled="ctrl.transactionSvc.grantHasTerminationWithProration"
+                                        >
                                     Delete
                                 </button>
                             </div>

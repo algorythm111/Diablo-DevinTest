@@ -444,6 +444,7 @@ namespace EM.Entities.Repositories
                         UseBankingForIncremental = x.USEBANKINGFORINCREMENTAL,
                         RevertSSOonTerm = x.ONTERMINATIONDISABLESSO,
                         CreateZeroLimitReached = x.EMS_COMPANY_EXTENDED.CREATEZEROLIMITREACHED,
+                        EnableIsoSplitJob = x.ENABLEISOSPLITJOB,
                         StateOfIncorporation = x.BS__LOOKUP_VALUE.Where(lv => lv.COMPANYID == x.COMPANYID && lv.LOOKUPID == x.INCORPSTATELOOKUPID).Max(lv => (decimal?)lv.LOOKUPID),
                         TaxId = x.TAXID,
                         BrokerId = x.BROKERID,
@@ -526,6 +527,7 @@ namespace EM.Entities.Repositories
                         UseBankingForIncremental = entity.UseBankingForIncremental == "Y",
                         RevertSSOonTermination = entity.RevertSSOonTerm == "Y",
                         CreateZeroLimitReached = entity.CreateZeroLimitReached == "Y",
+                        EnableIsoSplitJob = entity.EnableIsoSplitJob == "Y",
                         StateOfIncorporation = entity.StateOfIncorporation,
                         TaxId = !string.IsNullOrEmpty(entity.TaxId) ? entity.TaxId.Trim().Length == 9 ? entity.TaxId.Insert(2, "-") : entity.TaxId.Trim() : "",
                         BrokerId = entity.BrokerId.ToInt(),
@@ -1178,6 +1180,8 @@ namespace EM.Entities.Repositories
                 entity.MINIMUMNONSALEEXERCISESPREAD = company.FixExerciseSettings.NonSale_MinTransactionSpreadAmt;
                 entity.ALLOWSDSFIXELECTEDMKTCLOSED = company.FixExerciseSettings.AllowElectionSDSFixOrdersWhenExchClosed ? "Y" : "N";
                 entity.DEUPRECISION = company.DeuPrecision;
+                
+                entity.ENABLEISOSPLITJOB = company.EnableIsoSplitJob ? "Y" : "N";
 
                 if (company.CurrencySettings != null && (createNew || IsForeignExchangeRateEnable(company.Id)))
                 {

@@ -168,7 +168,7 @@
                                     <div class="col-sm-2">
                                         <div class="form form-group">
                                             <label></label>
-                                            <button type="button" class="form-control input-sm btn btn-destructive" ng-click="ctrl.deleteTaxableEvents()" ng-disabled="ctrl.selectedTaxableEvents.length === 0" ng-if="ctrl.safeForReadOnly">DELETE SELECTED</button>
+                                            <button type="button" class="form-control input-sm btn btn-destructive" ng-click="ctrl.deleteTaxableEvents()" ng-disabled="ctrl.selectedTaxableEvents.length === 0 || ctrl.grantService.grant.grantHasTerminationWithProration" ng-if="ctrl.safeForReadOnly">DELETE SELECTED</button>
                                         </div>
                                     </div>
                                 </div>

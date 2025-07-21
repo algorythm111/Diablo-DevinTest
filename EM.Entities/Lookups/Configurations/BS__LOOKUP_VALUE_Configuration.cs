@@ -172,6 +172,10 @@ namespace EM.Entities.Lookups.Configurations
             .WithOptional(e => e.BS__LOOKUP_VALUE2)
             .HasForeignKey(e => e.STATEORPROVINCELOOKUPID);
 
+            HasMany(e => e.EMS_TRANSACTION_TAX_LIST3)
+                .WithOptional(e => e.BS__LOOKUP_VALUE3)
+                .HasForeignKey(e => e.TAXGROUPLOOKUPID);
+
         }
     }
 }

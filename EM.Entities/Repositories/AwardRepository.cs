@@ -19,7 +19,6 @@ using EM.BusinessLogic.Features.Enums;
 using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
-using EM.BusinessLogic.Lookup;
 using EM.BusinessLogic.Plans;
 using EM.BusinessLogic.Plans.Enums;
 using EM.BusinessLogic.Termination;
@@ -31,12 +30,10 @@ using EM.Entities.Accounting;
 using EM.Entities.Awards;
 using EM.Entities.Connectors;
 using EM.Entities.DataAccess;
-using EM.Entities.DataAccess.Interfaces;
 using EM.Entities.Enums;
 using EM.Entities.Equityholders;
 using EM.Entities.Functions;
 using EM.Entities.Helpers;
-using EM.Entities.Lookups;
 using EM.Entities.Plans;
 using EM.Entities.Results;
 using EM.Entities.Securities;
@@ -2060,7 +2057,7 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        public string ManualISO422Adjustment(int awardId, int companyId, int userId)
+        public string ManualValidateAndAdjust422ISO(int awardId, int companyId, int userId)
         {
             // this should only be needed if we're fixing bad existing data
             // see option_grant_detail.aspx.vb line 2301
@@ -2068,9 +2065,9 @@ namespace EM.Entities.Repositories
                 context.BS__EMS_OPTION_GRANTS.Where(x => x.GRANTID == awardId)
                     .Select(x => x.EQUITYHOLDERID)
                     .FirstOrDefault();
-            var grantStatus =
-                context.BS__EMS_OPTION_GRANTS.Where(x => x.GRANTID == awardId && x.COMPANYID == companyId)
-                    .Select(x => x.STATUS).FirstOrDefault();
+            //var grantStatus =
+            //    context.BS__EMS_OPTION_GRANTS.Where(x => x.GRANTID == awardId && x.COMPANYID == companyId)
+            //        .Select(x => x.STATUS).FirstOrDefault();
             //if (grantStatus != "A")
             //{
             //    return "Please activate the grant before processing splits.";
@@ -6623,7 +6620,7 @@ namespace EM.Entities.Repositories
                     MobilityEnabled = x.MOBILITYENABLED,
                     MobilitySetting = x.MOBILITYSETTING,
                     MobilityTaxItemEntities = x.EMS_GRANT_MOBILITY_TAXATION,
-                    TerminationDetail = x.EMS_OPT_TERM_RVS.Any() 
+                    TerminationDetail = x.EMS_OPT_TERM_RVS.Any()
                         ? GrantDal.OptionGrantTerminationDetailQuery.Invoke(x.EMS_OPT_TERM_RVS.FirstOrDefault())
                         : null,
                     ExcludeFromISOSplit = x.EXCLUDEFROMISOSPLIT
@@ -7894,8 +7891,8 @@ namespace EM.Entities.Repositories
                     MobilityEnabled = x.MOBILITYENABLED,
                     MobilitySetting = x.MOBILITYSETTING,
                     MobilityTaxItems = x.EMS_GRANT_MOBILITY_TAXATION,
-                    TerminationDetail = x.EMS_RS_TERM_RVS.Any() 
-                        ? GrantDal.RsAwardTerminationDetailQuery.Invoke(x.EMS_RS_TERM_RVS.FirstOrDefault()) 
+                    TerminationDetail = x.EMS_RS_TERM_RVS.Any()
+                        ? GrantDal.RsAwardTerminationDetailQuery.Invoke(x.EMS_RS_TERM_RVS.FirstOrDefault())
                         : null,
                 }).Sort(sortColumn, sortDescending);
 
@@ -8050,6 +8047,9 @@ namespace EM.Entities.Repositories
                 award.MobilityEnabled = entity.MobilityEnabled.Equals("Y", StringComparison.OrdinalIgnoreCase);
                 award.MobilitySetting = entity.MobilitySetting;
                 award.MobilityTaxItems = MapMobilityTaxItems(entity.MobilityTaxItems);
+                award.GrantHasTerminationWithProration = entity.TerminationDetail?.TerminationAction == ComplexTerminationAction.Prorate &&
+                                                        new[] { AwardType.PSUB, AwardType.PSUH, AwardType.PSSB, AwardType.PSSH }
+                                                            .Contains(award.AwardType);
 
                 // Termination Details
                 award.TerminationDetail = entity.TerminationDetail;
@@ -9098,7 +9098,8 @@ namespace EM.Entities.Repositories
                         PerformanceScheduleId = context.EMS_RS_PERFHYBRID_SCHEDULES.Where(ps => ps.CYCLENUMBER == x.EMS_PERF_SEGMENT_METRIC.UNIQUECYCLEID && ps.PERFSCHEDULEID == x.EMS_PERF_SEGMENT_METRIC.PERFSCHEDULEID).Select(ps => ps.PARENTPERFSCHEDULEID).FirstOrDefault(),
                     }).OrderBy(x => x.Id).ToList();
             var perfSegs = new List<PerformanceCycleSegment>();
-            var cycleIds = entities.Select(x => x.CycleId).Distinct();
+
+            var cycleIds = entities.Select(x => x.CycleId).Distinct().OrderBy(id => id);
 
             var awardTranslator = new AwardEnumTranslator();
 
