@@ -34,6 +34,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         decimal GetOptionsSharesOutstandingOnDate(int companyId, decimal awardId, DateTime asOfDate);
         decimal GetAwardSharesOutstandingOnDate(int companyId, decimal awardId, DateTime asOfDate);
         List<IStockOption> GetStockOptionsForEquityHolder(int companyId, int equityHolderId);
+        List<MobilityTaxItem> GetMobilityTaxItems(int grantId, int mobilitySetting, bool isOptionGrant);
         List<IStockOption> GetStockOptions(int companyId, int pageSize, int page, Dictionary<string, List<string>> filters = null, string sortColumn = "Id", bool sortDescending = false);
         IStockOption GetStockOption(int companyId, int awardId);
         List<IPerformanceStockOption> GetPerformanceStockOptions(int companyId, int pageSize, int page, Dictionary<string, List<string>> filters = null, string sortColumn = "Id", bool sortDescending = false);

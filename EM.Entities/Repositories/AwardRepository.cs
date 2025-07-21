@@ -518,6 +518,40 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
+        public List<MobilityTaxItem> GetMobilityTaxItems(int grantId, int mobilitySetting, bool isOptionGrant)
+        {
+            var p1 = new OracleParameter("p_grant_id", grantId);
+            var p2 = new OracleParameter("p_as_of_date", DateTime.UtcNow);
+            var p3 = new OracleParameter("p_mobility_setting", mobilitySetting);
+            var p4 = new OracleParameter("p_is_option", isOptionGrant ? 1 : 0);
+            var p5 = new OracleParameter("p_result_cursor", OracleDbType.RefCursor, ParameterDirection.Output);
+            var parameters = new object[] { p1, p2, p3, p4, p5 };
+
+            var sql = @"begin
+                    -- Call the procedure
+                    pkg_ems_mobility.sp_get_mobility_tax(
+                        p_grant_id => :p_grant_id,
+                        p_as_of_date => :p_as_of_date,
+                        p_mobility_setting => :p_mobility_setting,
+                        p_is_option => :p_is_option,
+                        p_result_cursor => :p_result_cursor);
+                end;";
+
+            var result = new List<MobilityTaxItem>();
+
+            try
+            {
+                result = context.Database.SqlQuery<MobilityTaxItem>(sql, parameters).ToList();
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex, "An error occurred while getting mobility tax items for grantId: " + grantId);
+            }
+
+            return result;
+        }
+
+        [Trace]
         public int CountOptions(int companyId, Dictionary<string, List<string>> filters = null, bool useFilterCount = false)
         {
             var predicate = PredicateBuilder.True<BS__EMS_OPTION_GRANT>();
