@@ -384,7 +384,7 @@
                         </div>
 
                         <!-- RE Shares -->
-                        <div class="form-group col-sm-3" ng-if="ctrl.transactionSvc && ctrl.transactionSvc.rsEvent && ctrl.transactionSvc.enableRetirementEligibilityRule && (ctrl.transactionSvc.rsEvent.transactionType === 'RSU/ DSU -  Retirement Eligibility Date' || ctrl.transactionSvc.rsEvent.transactionType === 'RSA - Retirement Eligibility Date')">
+                        <div class="form-group col-sm-3" ng-if="ctrl.transactionSvc && ctrl.transactionSvc.rsEvent && ctrl.transactionSvc.enableRetirementEligibilityRule && !ctrl.isREDateEvent()">
                             <label for="reShares" class="form-label">RETIREMENT ELIGIBLITY SHARES</label>
                             <input type="text" name="reShares" id="reShares"
                                    class="form-control input-sm text-right" readonly
