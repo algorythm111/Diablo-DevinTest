@@ -75,6 +75,9 @@ namespace EM.Entities.Taxes
 
         public decimal? TAXGROUPLOOKUPID { get; set; }
 
+        [StringLength(1)]
+        public string RETCIRCULARTAXAPPLY { get; set; }
+
         public virtual BS__LOOKUP_VALUE BS__LOOKUP_VALUE { get; set; }
 
         public virtual BS__LOOKUP_VALUE BS__LOOKUP_VALUE1 { get; set; }

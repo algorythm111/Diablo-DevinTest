@@ -111,14 +111,19 @@
                         <div class="form-group col-sm-3">
                             <label for="sharesGranted" class="form-label">SHARES GRANTED</label>
                             <input type="text" name="sharesGranted" id="sharesGranted"
-                                class="form-control input-sm text-right" readonly
-                                ng-model="$ctrl.transactionSvc.piuRepurchaseEvent.restrictedAward.sharesGranted"
-                                valuetype="shares" format-numbers />
+                                   class="form-control input-sm text-right" readonly
+                                   ng-model="$ctrl.transactionSvc.piuRepurchaseEvent.restrictedAward.sharesGranted"
+                                   valuetype="shares" format-numbers />
                         </div>
                         <div class="form-group col-sm-6">
                             <label for="plan" class="form-label">PLAN</label>
                             <input type="text" name="plan" id="plan" class="form-control input-sm" readonly
-                                ng-value="$ctrl.transactionSvc.piuRepurchaseEvent.restrictedAward.planName" />
+                                   ng-value="$ctrl.transactionSvc.piuRepurchaseEvent.restrictedAward.planName" />
+                        </div>
+                        <div class="form-group col-sm-3">
+                            <label for="tickerSymbol" class="form-label">TICKER SYMBOL</label>
+                            <input type="text" name="tickerSymbol" id="tickerSymbol" class="form-control input-sm" disabled
+                                   ng-value="$ctrl.transactionSvc.piuRepurchaseEvent.restrictedAward.tickerSymbol" />
                         </div>
                     </div>
                 </div>

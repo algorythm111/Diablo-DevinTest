@@ -2057,7 +2057,7 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        public string ManualISO422Adjustment(int awardId, int companyId, int userId)
+        public string ManualValidateAndAdjust422ISO(int awardId, int companyId, int userId)
         {
             // this should only be needed if we're fixing bad existing data
             // see option_grant_detail.aspx.vb line 2301
@@ -2065,9 +2065,9 @@ namespace EM.Entities.Repositories
                 context.BS__EMS_OPTION_GRANTS.Where(x => x.GRANTID == awardId)
                     .Select(x => x.EQUITYHOLDERID)
                     .FirstOrDefault();
-            var grantStatus =
-                context.BS__EMS_OPTION_GRANTS.Where(x => x.GRANTID == awardId && x.COMPANYID == companyId)
-                    .Select(x => x.STATUS).FirstOrDefault();
+            //var grantStatus =
+            //    context.BS__EMS_OPTION_GRANTS.Where(x => x.GRANTID == awardId && x.COMPANYID == companyId)
+            //        .Select(x => x.STATUS).FirstOrDefault();
             //if (grantStatus != "A")
             //{
             //    return "Please activate the grant before processing splits.";
