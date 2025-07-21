@@ -1,4 +1,3 @@
-using EM.DTO.Transactions;
 using System;
 using System.Collections.Generic;
 
@@ -20,7 +19,7 @@ namespace EM.BusinessLogic.Transactions
         public DateTime? TaxationRetirementEligibilityDateStart { get; set; }
         public DateTime? TaxationRetirementEligibilityDateEnd { get; set; }
         public DateTime? RepurchaseDate { get; set; }
-        public List<CustomAttributeFilterDTO> ParticipantAttributeFilters { get; set; }
-        public List<CustomAttributeFilterDTO> GrantAttributeFilters { get; set; }
+        public List<CustomAttributeFilter> ParticipantAttributeFilters { get; set; }
+        public List<CustomAttributeFilter> GrantAttributeFilters { get; set; }
     }
 }

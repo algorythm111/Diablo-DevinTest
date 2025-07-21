@@ -268,7 +268,8 @@ namespace EM.Services
             collection.AddScoped<IServicePeriodOverrideRepository, ServicePeriodOverrideRepository>();
             collection.AddScoped<IFairValueOverrideRepository, FairValueOverrideRepository>();
 
-
+            // Custom Attribute Filter 
+            collection.AddScoped<ICustomAttributeFilterRepository, CustomAttributeFilterRepository>();
 
             collection.AddScoped<ISessionInfoRepository, SessionInfoRepository>();
             collection.AddScoped<IUserRepository, UserRepository>();
