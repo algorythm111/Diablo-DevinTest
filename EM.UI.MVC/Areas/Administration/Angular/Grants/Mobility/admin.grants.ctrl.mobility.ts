@@ -22,13 +22,12 @@
     class GrantsMobilityController implements ng.IController {
         static $inject: string[] = [
             '$scope',
-            '$timeout',
             '$localStorage',
             'grantService',
             'grantGateway',
-            'validationService',
             'grantValidationService',
-            'uiAlertsService'
+            'uiAlertsService',
+            '$timeout'
         ];
 
         public isLoading = false;
@@ -42,17 +41,18 @@
         private gridApi: uic.UiGridApi;
         private readonly safeForReadOnly: boolean;
 
-        constructor($scope: ng.IScope,
+        constructor(
+            $scope: ng.IScope,
             $localStorage: LocalStorageService,
             /** grantService must be public **/
             public readonly grantService: GrantService,
             private readonly grantGateway: GrantGateway,
-            private readonly validationService: ValidationService,
             private readonly grantValidationService: GrantValidationService,
             private readonly alertService: uic.UiAlertsService,
-            private readonly $timeout: ng.ITimeoutService) {
+            private readonly $timeout: ng.ITimeoutService)
+        {
             this.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;
-            this.gridOptions = this.createGridOptions();
+            this.gridOptions = this.createGridOptions();    
 
             $scope.$watch(() => this.grantService.isInitialized.initialized,
                 this.onGrantServiceInitializedChange.bind(this));
