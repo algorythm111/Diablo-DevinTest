@@ -1,7 +1,20 @@
-﻿using AutoMapper;
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Net;
+using System.Net.Http;
+using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Web.Http;
+using System.Web.Http.Description;
+using AutoMapper;
+using Datadog.Trace.Annotations;
+using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Securities;
+using EM.BusinessLogic.Securities.Validation;
 using EM.BusinessLogic.Users.Enums;
 using EM.DTO;
 using EM.DTO.Common;
@@ -9,19 +22,8 @@ using EM.DTO.Securities;
 using EM.Entities.Results;
 using EM.Services.Attributes;
 using EM.Services.Helpers;
+using FluentValidation;
 using Newtonsoft.Json;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Net;
-using System.Net.Http;
-using System.Text;
-using System.Web.Http;
-using System.Web.Http.Description;
-using Datadog.Trace.Annotations;
-using EM.BusinessLogic.Enums;
-using System.Threading.Tasks;
-using System.Threading;
 
 namespace EM.Services.Controllers
 {
@@ -557,6 +559,7 @@ namespace EM.Services.Controllers
         /// </summary>
         /// <param name="securityId"></param>
         /// <param name="model"></param>
+        /// <param name="cancellationToken"></param>
         /// <returns></returns>
         /// <response code="200">OK</response>
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
@@ -564,28 +567,12 @@ namespace EM.Services.Controllers
         [Route("detail/{securityId:int}/marketprices")]
         [ResponseType(typeof(SaveResult))]
         [Trace]
-        public HttpResponseMessage CreateMarketPrice(int securityId, MarketPriceDTO model)
+        public async Task<HttpResponseMessage> CreateMarketPrice(int securityId, MarketPriceDTO model, CancellationToken cancellationToken)
         {
-            MarketPrice price;
-            try
-            {
-                price = Mapper.Map<MarketPrice>(model);
-            }
-            catch (Exception ex)
-            {
-                Log.Error(ex, "Unable to map DTO to MarketPrice");
-                var errResult = new SaveResult();
-                errResult.Errors.Add("Error while creating market price");
-                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
-            }
-            price.SecurityId = securityId;
-            var result = price.Save(SessionVars.CompanyID, securitiesRepository);
-            if (!result.Successful)
-            {
-                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
-            }
-
-            return Request.CreateResponse(HttpStatusCode.OK, result);
+            MarketPrice price = Mapper.Map<MarketPrice>(model);
+            await new MarketPriceValidator().ValidateAndThrowAsync(price, cancellationToken);
+            var result = await securitiesRepository.SaveMarketPriceAsync(SessionVars.CompanyID, price, securityId, cancellationToken);
+            return Request.CreateResponse(result);
         }
 
         /// <summary>
@@ -593,6 +580,7 @@ namespace EM.Services.Controllers
         /// </summary>
         /// <param name="securityId"></param>
         /// <param name="model"></param>
+        /// <param name="cancellationToken"></param>
         /// <returns></returns>
         /// <response code="200">OK</response>
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
@@ -600,28 +588,12 @@ namespace EM.Services.Controllers
         [Route("detail/{securityId:int}/marketprices")]
         [ResponseType(typeof(SaveResult))]
         [Trace]
-        public HttpResponseMessage UpdateMarketPrice(int securityId, MarketPriceDTO model)
+        public async Task<HttpResponseMessage> UpdateMarketPrice(int securityId, MarketPriceDTO model, CancellationToken cancellationToken)
         {
-            MarketPrice price;
-            try
-            {
-                price = Mapper.Map<MarketPrice>(model);
-            }
-            catch (Exception ex)
-            {
-                Log.Error(ex, "Unable to map DTO to MarketPrice");
-                var errResult = new SaveResult();
-                errResult.Errors.Add("Error while updating market price");
-                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
-            }
-            price.SecurityId = securityId;
-            var result = price.Save(SessionVars.CompanyID, securitiesRepository);
-            if (!result.Successful)
-            {
-                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
-            }
-
-            return Request.CreateResponse(HttpStatusCode.OK, result);
+            MarketPrice price = Mapper.Map<MarketPrice>(model);
+            await new MarketPriceValidator().ValidateAndThrowAsync(price, cancellationToken);
+            var result = await securitiesRepository.SaveMarketPriceAsync(SessionVars.CompanyID, price, securityId, cancellationToken);
+            return Request.CreateResponse(result);
         }
 
         /// <summary>

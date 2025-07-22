@@ -10,6 +10,7 @@ interface Company {
     enableResidualCarryForward: boolean;
     deuPrecision: any;
     companyLevelNextGrantNumber: number;
+    useAlternateOutstandingTransfers: boolean;
 }
 
 interface CurrencySettings {

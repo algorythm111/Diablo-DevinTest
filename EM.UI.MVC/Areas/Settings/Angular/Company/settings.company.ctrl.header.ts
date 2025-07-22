@@ -122,8 +122,10 @@
                     return;
                 }
 
-                if (response.successful)
+                if (response.successful) {
                     this.$localStorage["userProfileLocal"].enableResidualCarryForward = this.companySvc.company.enableResidualCarryForward;
+                    this.$localStorage["userProfileLocal"].useAlternateOutstandingTransfers = this.companySvc.company.useAlternateOutstandingTransfers;
+                }
 
                 this.profileState.reload(true).then(() => {
                     if (shouldExit) {

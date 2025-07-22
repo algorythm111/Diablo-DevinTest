@@ -797,22 +797,19 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        public ISaveResult SaveMarketPrice(int companyId, MarketPrice marketPrice)
+        public async Task<ISaveResult> SaveMarketPriceAsync(int companyId, MarketPrice marketPrice, int securityId, CancellationToken cancellationToken = default)
         {
-            // THIS METHOD IS NOT RESPONSIBLE FOR PERSISTING MARKET PRICES WHEN WE'RE CREATING A NEW SECURITY.
-            // We only handle prices for existing securities here because we can have thousands of prices and we don't want to update all of them.
-            // Handling of prices under a new security is handled by the private function 'SaveMarketPrices'
             var result = new SaveResult();
             var entity =
-                context.BS__EMS_SECURITY_MARKET_PRICES.FirstOrDefault(
+                await context.BS__EMS_SECURITY_MARKET_PRICES.FirstOrDefaultAsync(
                     x =>
-                        x.SECURITYID == marketPrice.SecurityId && x.PRICEDATE == marketPrice.PriceDate.Date &&
-                        x.BS__EMS_SECURITIES.COMPANYID == companyId);
+                        x.SECURITYID == securityId && x.PRICEDATE == marketPrice.PriceDate.Date &&
+                        x.BS__EMS_SECURITIES.COMPANYID == companyId, cancellationToken);
             if (entity == null)
             {
                 entity = new BS__EMS_SECURITY_MARKET_PRICE
                 {
-                    SECURITYID = marketPrice.SecurityId,
+                    SECURITYID = securityId,
                 };
                 context.BS__EMS_SECURITY_MARKET_PRICES.Add(entity);
             }
@@ -838,7 +835,7 @@ namespace EM.Entities.Repositories
             entity.SPECIALPRICE = marketPrice.SpecialPrice;
             try
             {
-                result.RecordsChanged += context.SaveChanges();
+                result.RecordsChanged += await context.SaveChangesAsync(cancellationToken);
             }
             catch (Exception ex)
             {
@@ -1324,6 +1321,22 @@ namespace EM.Entities.Repositories
                     entity.SECURITYID = key;
                     entity.COMPANYID = security.CompanyId;
                     entity.DATECREATED = DateTime.Now.Date;
+
+                    entity.BS__EMS_SECURITY_MARKET_PRICE = security.MarketPrices?
+                        .Select(x => new BS__EMS_SECURITY_MARKET_PRICE
+                        {
+                            PRICEDATE = x.PriceDate.Date,
+                            HIGHPRICE = x.HighPrice,
+                            LOWPRICE = x.LowPrice,
+                            CLOSEPRICE = x.ClosePrice,
+                            SPECIALPRICE = x.SpecialPrice,
+                            LASTMODDATETIME = DateTime.Now,
+                            LASTMODROLEID = roleId,
+                            LASTMODUSERID = userId,
+                            LASTMODEMPSALESREPID = empSRepId,
+                            LASTMODCOMPANYFIRMID = companyFirmId,
+                        }).ToList();
+
                     security.Id = key.ToInt();
                     result.CreatedIds.Add(key.ToInt());
                     context.BS__EMS_SECURITIES.Add(entity);
@@ -1428,7 +1441,6 @@ namespace EM.Entities.Repositories
                 {
                     if (createNew)
                     {
-                        SaveMarketPrices(security.MarketPrices, security.Id, userId, roleId, empSRepId, companyFirmId);
                         var errorResult = SaveStockSplits(security.StockSplits, security.Id, userId); // update stock splits
                         if (!errorResult.Successful)
                         {
@@ -2052,40 +2064,6 @@ namespace EM.Entities.Repositories
         }
 
         #region Save Security Auxiliary Methods
-        [Trace]
-        private void SaveMarketPrices(List<MarketPrice> marketPrices, int securityId, int userId, int roleId, int empSRepId, int companyFirmId)
-        {
-            // THIS METHOD SHOULD ONLY BE HANDLING CREATING OF PRICES WHILE WE'RE CREATING A NEW SECURITY!!!!
-            // LOOK FOR METHOD "ISaveResult SaveMarketPrice" TO UPDATE MARKET PRICE WHEN UPDATING MARKET PRICES.
-            // TODO: Handle MSSB association
-            var priceDates = new List<DateTime>();
-            foreach (var price in marketPrices)
-            {
-                var entity =
-                    context.BS__EMS_SECURITY_MARKET_PRICES.FirstOrDefault(
-                        x => x.PRICEDATE == price.PriceDate.Date && x.SECURITYID == securityId);
-                if (entity == null)
-                {
-                    entity = new BS__EMS_SECURITY_MARKET_PRICE();
-                    entity.SECURITYID = securityId;
-                    context.BS__EMS_SECURITY_MARKET_PRICES.Add(entity);
-                }
-                entity.PRICEDATE = price.PriceDate.Date;
-                entity.HIGHPRICE = price.HighPrice;
-                entity.LOWPRICE = price.LowPrice;
-                entity.CLOSEPRICE = price.ClosePrice;
-                entity.SPECIALPRICE = price.SpecialPrice;
-                entity.LASTMODDATETIME = DateTime.Now;
-                entity.LASTMODROLEID = roleId;
-                entity.LASTMODUSERID = userId;
-                entity.LASTMODEMPSALESREPID = empSRepId;
-                entity.LASTMODCOMPANYFIRMID = companyFirmId;
-                priceDates.Add(entity.PRICEDATE.Date);
-            }
-            context.BS__EMS_SECURITY_MARKET_PRICES.RemoveRange(
-                context.BS__EMS_SECURITY_MARKET_PRICES.Where(
-                    x => x.SECURITYID == securityId && !priceDates.Contains(x.PRICEDATE)));
-        }
 
         [Trace]
         private void SaveAuthorizedShares(List<AuthorizedShares> authorizedShares, int securityId, int userId, int roleId, int empSRepId, int companyFirmId)

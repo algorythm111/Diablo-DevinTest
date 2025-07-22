@@ -1,4 +1,6 @@
-﻿.transactions-date-picker-group {
+﻿@import "../../../Content/Styles/Mixins/_common.scss";
+
+.transactions-date-picker-group {
     & .date-picker > .form-control {
         z-index: inherit !important;
     }
@@ -21,4 +23,8 @@
 
 .share-pour-over-grid {
     width: 80%;
+}
+
+.enablePlanMergingAndAcquisation {
+    @include padding(2rem, 0, 0, 1rem);
 }

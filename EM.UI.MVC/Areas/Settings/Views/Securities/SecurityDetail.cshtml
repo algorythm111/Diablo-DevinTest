@@ -50,7 +50,8 @@
                                 General
                             </a>
                         </li>
-                        <li role="presentation" ng-if="headerCtrl.tabVisibility.prices()">
+                        <li role="presentation" ng-if="headerCtrl.tabVisibility.prices()"
+                            ng-class="headerCtrl.getTabCssClass('pricesForm')">
                             <a role="tab"
                                ui-sref="Prices"
                                ui-sref-active="tab-title-active">

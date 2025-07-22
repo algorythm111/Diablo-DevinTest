@@ -1,7 +1,7 @@
 namespace admin.grants {
     class AdminGrantTransferDetailsController {
         static readonly $inject = [
-            "transferService", "$sessionStorage", '$scope', '$timeout', 'grantService', 'grantConstants', 'uiAlertsService'
+            "transferService", "$sessionStorage", '$scope', '$timeout', 'grantService', 'grantConstants', 'uiAlertsService', "$localStorage"
         ];
         toggleAllText: string;
         openTransferInfo: boolean;
@@ -15,6 +15,7 @@ namespace admin.grants {
         cancellation: any;
         originalCancellations: any;
         expenseTreatments: any;
+        isUseAlternateOutstandingEnabled: boolean;
 
         constructor(
             private readonly transferService: TransferService,
@@ -24,6 +25,7 @@ namespace admin.grants {
             private readonly grantService,
             private readonly IGrantConstants,
             private readonly uiAlertsService: uic.UiAlertsService,
+            private readonly $localStorage: LocalStorageService,
         ) {
             this.constants = IGrantConstants;
             this.init();
@@ -49,6 +51,7 @@ namespace admin.grants {
                 g.isAccordianOpen = true;
             });
             this.transferService.transferGrantDetails = this.transferService.selectedGrants;
+            this.isUseAlternateOutstandingEnabled = this.$localStorage.userProfileLocal.useAlternateOutstandingTransfers;
         }
 
         private toggleAll(): void {
@@ -174,11 +177,16 @@ namespace admin.grants {
         //modify vesting segments with new column
         private populateVestingRecordsForCancellation(cancel, grant) {
             const isOption = this.baseType(grant) === this.constants.baseGrantType.option || this.baseType(grant) === this.constants.baseGrantType.perfOption;
+            const alternateTypes = ['RSU', 'RSP', 'RSA', 'CRSU', 'PSS', 'PSU', 'CPSU'];
+            const isAlternateOutstandingApplicable = alternateTypes.includes(grant.awardType);
+            const hasReleasedShares = grant.sharesReleased > 0;
+
             grant.shareBalance = 0;
             this.cancellation.vestingSegments.forEach(item => {
 
                 item.exercised = item.exercised || 0;
                 item.cancelShares = item.cancelShares || 0;
+                const hasVestEventApplied = !!item.datePerformanceFactorApplied;
 
                 let availableShares = item.shares - item.cancelledShares;
                 if (isOption) {
@@ -187,10 +195,24 @@ namespace admin.grants {
 
                 let availableDividends = item.totalDividends - item.deUsCancelled;
 
+                // Determine if the segment has already been processed or if the grant date is after the transfer date.
+                const isProcessedOrInvalidGrantDate =
+                    item.processed || new Date(grant.grantDate) > this.cancellation.transferDate;
+
                 if (isOption || grant.awardType === 'PIU') {
                     item.disabled = availableShares <= 0 || new Date(grant.grantDate) > this.cancellation.transferDate;
                 } else {
-                    item.disabled = item.processed || item.vestDate < this.cancellation.transferDate || new Date(grant.grantDate) > this.cancellation.transferDate;
+                    if (this.isUseAlternateOutstandingEnabled && isAlternateOutstandingApplicable) {
+                        // If the feature flag is enabled and the grant type is eligible
+                        item.disabled =
+                            isProcessedOrInvalidGrantDate ||
+                            (item.vestDate < this.cancellation.transferDate && hasReleasedShares && hasVestEventApplied);
+                    } else {
+                        // Default behavior when the flag is not enabled or the award type is not eligible:
+                        item.disabled =
+                            isProcessedOrInvalidGrantDate ||
+                            item.vestDate < this.cancellation.transferDate;
+                    }
                 }
 
                 if (item.disabled) {

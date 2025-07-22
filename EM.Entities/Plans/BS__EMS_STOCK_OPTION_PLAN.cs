@@ -228,6 +228,7 @@ namespace EM.Entities.Plans
         [StringLength(3)]
         public string PLANCURRENCY { get; set; }
         public int? CANCELLATIONEXPENSETREATMENT { get; set; }
+        public string MERGINGANDACQUISATIONENABLED { get; set; }
 
         public virtual ICollection<EMS_RS_SHARE_DISTRIBUTION> EMS_RS_SHARE_DISTRIBUTIONS { get; set; }
 

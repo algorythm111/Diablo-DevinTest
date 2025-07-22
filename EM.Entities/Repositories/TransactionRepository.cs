@@ -22,6 +22,7 @@ using EM.BusinessLogic.Transactions.Enums;
 using EM.DTO.Common;
 using EM.DTO.Documents.Enums;
 using EM.Entities.Awards;
+using EM.Entities.DataAccess;
 using EM.Entities.DataAccess.Interfaces;
 using EM.Entities.Equityholders;
 using EM.Entities.Exercises;
@@ -175,7 +176,11 @@ namespace EM.Entities.Repositories
             var entities = sortDescending
                 ? piuRepurchase.Union(events).Union(exercises).OrderByDescending(GetSortExpression(sortColumn))
                 : piuRepurchase.Union(events).Union(exercises).OrderBy(GetSortExpression(sortColumn));
+
+           
+
             var materializedEntities = entities.Skip(pageSize * (page - 1)).Take(pageSize).ToList();
+            
             var transactionTranslator = new TransactionEnumTranslator();
             var exerciseTranslator = new ExerciseEnumTranslator();
             var awardTranslator = new AwardEnumTranslator();
@@ -198,6 +203,8 @@ namespace EM.Entities.Repositories
                 transaction.HasCreatedLongSharesLots = entity.HasCreatedLongSharesLots;
                 transaction.AwardPaymentMethod = entity.AwardPaymentMethod;
                 transaction.TaxPaymentMethod = entity.TaxPaymentMethod;
+                transaction.GrantHasTerminationWithProration = context.EMS_RS_TERM_RVS.Any(x => x.TERMINATIONACTION == "7" && x.RSAWARDID == entity.GrantId); 
+
                 if (!string.IsNullOrEmpty(entity.TransactionTypeString))
                 {
                     transaction.TransactionType =
@@ -253,7 +260,7 @@ namespace EM.Entities.Repositories
             {
                 var filterPredicate = BuildRSEventFilterPredicate(filters);
                 predicate = predicate.And(filterPredicate);
-            }
+            } 
             var lotsQry = _longSharesQuery.GetHasLsLotsQry(BusinessLogic.LongShares.Enums.LotSource.RSRelease);
             var entities = context.EMS_RS_TAXABLE_EVENTS.AsExpandable()
                 .Where(predicate)
@@ -324,7 +331,9 @@ namespace EM.Entities.Repositories
                 var filterPredicate = BuildExerciseFilterPredicate(filters);
                 predicate = predicate.And(filterPredicate);
             }
+           // EMS_OPT_TERM_RVS
             var lotsQry = _longSharesQuery.GetHasLsLotsQry(BusinessLogic.LongShares.Enums.LotSource.OptionExercise);
+
             var entities = context.BS__EMS_STOCK_OPTION_EXERCISES.AsExpandable()
                 .Where(predicate)
                 .LeftJoin(
@@ -345,7 +354,8 @@ namespace EM.Entities.Repositories
                             MiddleName = context.EMS_EQUITYHOLDERS.Where(y => y.EQUITYHOLDERID == e.BS__EMS_OPTION_GRANT.EQUITYHOLDERID).Max(y => y.MIDDLENAME),
                             LastName = context.EMS_EQUITYHOLDERS.Where(y => y.EQUITYHOLDERID == e.BS__EMS_OPTION_GRANT.EQUITYHOLDERID).Max(y => y.LASTNAME),
                             OwnerName = context.EMS_EQUITYHOLDERS.Where(y => y.EQUITYHOLDERID == e.BS__EMS_OPTION_GRANT.EQUITYHOLDERID).Max(y => y.OWNERNAME),
-                        },
+
+                        }, 
                         GrantNumber = e.BS__EMS_OPTION_GRANT.GRANTNUMBER,
                         GrantDate = e.BS__EMS_OPTION_GRANT.GRANTDATE,
                         GrantPrice = e.BS__EMS_OPTION_GRANT.GRANTPRICE,
@@ -405,7 +415,7 @@ namespace EM.Entities.Repositories
                     MiddleName = context.EMS_EQUITYHOLDERS.Where(y => y.EQUITYHOLDERID == e.EMS_RS_AWARD.EQUITYHOLDERID).Max(y => y.MIDDLENAME),
                     LastName = context.EMS_EQUITYHOLDERS.Where(y => y.EQUITYHOLDERID == e.EMS_RS_AWARD.EQUITYHOLDERID).Max(y => y.LASTNAME),
                     OwnerName = context.EMS_EQUITYHOLDERS.Where(y => y.EQUITYHOLDERID == e.EMS_RS_AWARD.EQUITYHOLDERID).Max(y => y.OWNERNAME),
-                },
+                }, 
                 GrantNumber = e.EMS_RS_AWARD.AWARDNUMBER,
                 GrantDate = e.EMS_RS_AWARD.AWARDDATE,
                 GrantPrice = e.EMS_RS_AWARD.GRANTPRICE,

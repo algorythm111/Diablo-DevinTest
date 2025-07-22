@@ -68,6 +68,7 @@
         volatilityLookbackYears?: number;
         whenToApplyDefaultRSTaxPaymentMethod: string;
         enablePiu: boolean;
+        enableMergingAndAcquisation: boolean;
         planCurrency: string;
         planRules: IPlanRule[];
         enableResidualCarryForward: boolean;
