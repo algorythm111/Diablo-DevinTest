@@ -65,7 +65,18 @@
                                                     <label class="form-label">SECURITY ISSUED</label>
                                                     <input type="text" class="form-control input-sm" id="securityIssued" ng-if="ctrl.readOnlyUser || ctrl.securityTransaction.issueType !== 'Stock Sale'" disabled="disabled"
                                                            ng-model="ctrl.securityTransaction.security.displaySecurityName" />
-                                                    <select class="form-control input-sm" ng-model="ctrl.securityTransaction.security.id" ng-if="ctrl.securityTransaction.issueType === 'Stock Sale'" ng-options="security.id as security.displaySecurityName for security in ctrl.securities"></select>
+                                                    <select class="form-control input-sm"
+                                                            ng-model="ctrl.securityTransaction.security.id"
+                                                            ng-if="ctrl.securityTransaction.issueType === 'Stock Sale'"
+                                                            ng-options="security.id as security.displaySecurityName for security in ctrl.securities"
+                                                            ng-change="ctrl.updateTickerSymbol()"></select>
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-3">
+                                                <div class="form-group">
+                                                    <label class="form-label">TICKER SYMBOL</label>
+                                                    <input type="text" class="form-control input-sm" id="tickerSymbol" disabled="disabled"
+                                                           ng-model="ctrl.securityTransaction.tickerSymbol" />
                                                 </div>
                                             </div>
                                         </div>

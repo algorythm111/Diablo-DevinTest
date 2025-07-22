@@ -111,6 +111,17 @@
             }
         };
 
+        vm.updateTickerSymbol = function () {
+            const selectedSecurityId = vm.securityTransaction ? vm.securityTransaction.security.id : null;
+            if (!vm.securities || !Array.isArray(vm.securities)) return;
+            let selectedSecurity = vm.securities.find(function (sec) {
+                return sec.id === selectedSecurityId;
+            });
+            if (selectedSecurity && vm.securityTransaction) {
+                vm.securityTransaction.tickerSymbol = selectedSecurity.tickerSymbol;
+            }
+        };
+
         vm.actionList = [
             {
                 displayName: "Save",
