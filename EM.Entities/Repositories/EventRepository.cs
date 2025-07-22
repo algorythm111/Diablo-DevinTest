@@ -1077,16 +1077,20 @@ namespace EM.Entities.Repositories
                 }
                 else
                 {
-                    object[] updateparameter =
+                    //get vestingscheduleid for deus of the award
+                    var deuvestingscheduleids = context.EMS_DIV_EQUIVALENTS.Where(x => x.RSAWARDID == rstypecode.RSAWARDID).Select(x => x.VESTINGSCHEDULEID).ToList();
+                   
+                    // Append vestingScheduleid to deuvestingscheduleids
+                    if (vestingScheduleid != null)
                     {
-                            new OracleParameter("vestingScheduleid", OracleDbType.Varchar2).Value = vestingScheduleid
-                    };
+                        deuvestingscheduleids.Add((int)vestingScheduleid);
+                    }
 
-                    var updatesql = @"update BS__EMS_VESTING_SCHED_SEGMENT
+                    var updatesql = $@"update BS__EMS_VESTING_SCHED_SEGMENT
                                        set retirementeligibleshares = null
-                                     where vestingScheduleid = :vestingScheduleid";
+                                     where vestingScheduleid in ({string.Join(",", deuvestingscheduleids)})";
 
-                    context.Database.ExecuteSqlCommand(updatesql, updateparameter);
+                    context.Database.ExecuteSqlCommand(updatesql);
                 }
             }
 
