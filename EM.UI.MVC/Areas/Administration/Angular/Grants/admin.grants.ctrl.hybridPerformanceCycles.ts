@@ -342,11 +342,20 @@
             this.prepareVestingSegments();
         }
 
+
         public filterForPerformanceSchedules(segment: any) {
             return (cycle) => {
                 if (!this.grantService.grant.planId) {
                     return true;
                 }
+
+                var performanceScheduleId = this.grantService.grant.performanceScheduleId;
+                const schedules = this.grantService.awardOptions.performanceSchedules.find(x => x.parentPerformanceSchedule === cycle.id);
+               
+                if (schedules && performanceScheduleId === schedules.id ) {
+                    return true;
+                }
+
                 if (cycle.applyToHybridModel) {
                     let cycleEndDate = new Date(segment.cycleBeginDate);
                     cycleEndDate.setDate(cycleEndDate.getDate() - 1);
@@ -354,8 +363,11 @@
                         cycleEndDate = this.getCycleEndDate(cycleEndDate, cycle.performanceCycleSegments[i].unit, cycle.performanceCycleSegments[i].time);
                     }
                     if (cycleEndDate && segment.vestDate) {
-                        return ((cycleEndDate.getTime() - segment.vestDate.getTime()) <= 0) && (Object.keys(cycle.stockOptionPlans).indexOf(this.grantService.grant.planId.toString()) > -1);
+                        return ((cycleEndDate.getTime() - segment.vestDate.getTime()) <= 0) && (Object.keys(cycle.stockOptionPlans).indexOf(this.grantService.grant.planId.toString()) > -1) && (cycle.terminationAndAccelaration === false);
+
                     }
+
+
                 }
                 return false;
             }

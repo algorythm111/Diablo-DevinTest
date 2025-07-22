@@ -111,17 +111,18 @@
                                                            date-model="segment.vestDate"
                                                            date-change="ctrl.changedVestDate(segment.cycleNumber)"
                                                            is-readonly="!ctrl.isCycleChangeable(segment.cycleNumber)"
-                                                           is-required="true"></date-picker-input>
+                                                           is-required="true"
+                                                           ></date-picker-input>
                                     </div>
                                 </div>
                                 <div class="col-sm-2">
                                     <div class="form form-group">
-                                        <input class="form-control input-sm" type="text" format-numbers ng-model="segment.percentSharesGranted" ng-change="ctrl.recalculateShares(segment.cycleNumber)" ng-disabled="$last || !ctrl.isCycleChangeable(segment.cycleNumber)" id="segmentVestingPercent-{{$index}}" />
+                                        <input class="form-control input-sm" type="text" format-numbers ng-model="segment.percentSharesGranted" ng-change="ctrl.recalculateShares(segment.cycleNumber)" ng-disabled="ctrl.grantService.grant.grantHasTerminationWithProration || $last || !ctrl.isCycleChangeable(segment.cycleNumber)" id="segmentVestingPercent-{{$index}}" />
                                     </div>
                                 </div>
                                 <div class="col-sm-2">
                                     <div class="form form-group">
-                                        <input class="form-control input-sm" type="text" format-numbers ng-model="segment.cycleTargetShares" ng-change="ctrl.recalculatePersentShares(segment.cycleNumber)" ng-disabled="$last || !ctrl.isCycleChangeable(segment.cycleNumber)" id="segmentVestingShares-{{$index}}" />
+                                        <input class="form-control input-sm" type="text" format-numbers ng-model="segment.cycleTargetShares" ng-change="ctrl.recalculatePersentShares(segment.cycleNumber)" ng-disabled="ctrl.grantService.grant.grantHasTerminationWithProration || $last || !ctrl.isCycleChangeable(segment.cycleNumber)" id="segmentVestingShares-{{$index}}" />
                                     </div>
                                 </div>
                                 <div class="col-sm-2">
@@ -130,7 +131,7 @@
                                                 ng-model="segment.performanceScheduleId"
                                                 ng-options="item.id as item.value for item in ctrl.grantService.awardOptions.performanceSchedules | filter : ctrl.filterForPerformanceSchedules(segment)"
                                                 ng-change="ctrl.onPerformanceScheduleChange(segment)"
-                                                ng-disabled="!ctrl.isCycleChangeable(segment.cycleNumber)"
+                                                ng-disabled="ctrl.grantService.grant.grantHasTerminationWithProration || !ctrl.isCycleChangeable(segment.cycleNumber)"
                                                 element-modifier="inputValModifier"
                                                 required>
                                             <option value=""></option>
@@ -203,23 +204,23 @@
                                 </div>
                                 <div class="col-sm-2">
                                     <div class="form form-group">
-                                        <input class="form-control input-sm" type="text" ng-model="cycle.metricName" ng-disabled="segment.performanceScheduleId" id="metricName-{{$index}}" />
+                                        <input class="form-control input-sm" type="text" ng-model="cycle.metricName" ng-disabled="ctrl.grantService.grant.grantHasTerminationWithProration || segment.performanceScheduleId" id="metricName-{{$index}}" />
                                     </div>
                                 </div>
                                 <div class="col-sm-1">
                                     <div class="form form-group">
-                                        <input class="form-control input-sm" type="number" ng-model="cycle.minimumPerformanceFactor" ng-disabled="segment.performanceScheduleId" min="0" id="min-{{$index}}" required />
+                                        <input class="form-control input-sm" type="number" ng-model="cycle.minimumPerformanceFactor" ng-disabled="ctrl.grantService.grant.grantHasTerminationWithProration || segment.performanceScheduleId" min="0" id="min-{{$index}}" required />
                                     </div>
                                 </div>
                                 <div class="col-sm-1">
                                     <div class="form form-group">
-                                        <input class="form-control input-sm" type="number" ng-model="cycle.maximumPerformanceFactor" ng-disabled="segment.performanceScheduleId" min="0" id="max-{{$index}}" required />
+                                        <input class="form-control input-sm" type="number" ng-model="cycle.maximumPerformanceFactor" ng-disabled="ctrl.grantService.grant.grantHasTerminationWithProration || segment.performanceScheduleId" min="0" id="max-{{$index}}" required />
                                     </div>
                                 </div>
                                 <div class="col-sm-2">
                                     <div class="form form-group">
                                         <select id="performanceTreatmentType-{{$indexForCycle}}" class="form-control input-sm" name="performanceTreatmentType-{{$index}}" element-modifier="inputValModifier" required
-                                                ng-model="cycle.performanceTreatmentType" ng-disabled="segment.performanceScheduleId"
+                                                ng-model="cycle.performanceTreatmentType" ng-disabled="ctrl.grantService.grant.grantHasTerminationWithProration || segment.performanceScheduleId"
                                                 ng-options="item as item + ' based' for item in ctrl.grantService.awardOptions.performanceTreatmentTypes"></select>
                                     </div>
                                 </div>

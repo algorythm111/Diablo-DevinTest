@@ -17,6 +17,7 @@ using EM.BusinessLogic.LongShares.Enums;
 using EM.BusinessLogic.Plans.Enums;
 using EM.BusinessLogic.Securities;
 using EM.BusinessLogic.Taxes.Enums;
+using EM.BusinessLogic.Termination;
 using EM.BusinessLogic.Transactions;
 using EM.BusinessLogic.Transactions.Enums;
 using EM.DTO.Common;
@@ -176,6 +177,7 @@ namespace EM.Entities.Repositories
                 ? piuRepurchase.Union(events).Union(exercises).OrderByDescending(GetSortExpression(sortColumn))
                 : piuRepurchase.Union(events).Union(exercises).OrderBy(GetSortExpression(sortColumn));
             var materializedEntities = entities.Skip(pageSize * (page - 1)).Take(pageSize).ToList();
+            
             var transactionTranslator = new TransactionEnumTranslator();
             var exerciseTranslator = new ExerciseEnumTranslator();
             var awardTranslator = new AwardEnumTranslator();
@@ -198,6 +200,10 @@ namespace EM.Entities.Repositories
                 transaction.HasCreatedLongSharesLots = entity.HasCreatedLongSharesLots;
                 transaction.AwardPaymentMethod = entity.AwardPaymentMethod;
                 transaction.TaxPaymentMethod = entity.TaxPaymentMethod;
+                var prorationTermAction = TerminationEnumTranslator.TranslateComplexTerminationAction(ComplexTerminationAction.Prorate);
+
+                transaction.GrantHasTerminationWithProration = context.EMS_RS_TERM_RVS.Any(x =>x.TERMINATIONACTION == prorationTermAction && x.RSAWARDID == entity.GrantId); 
+
                 if (!string.IsNullOrEmpty(entity.TransactionTypeString))
                 {
                     transaction.TransactionType =

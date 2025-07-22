@@ -727,6 +727,7 @@ namespace EM.Entities
 
         DbSet<EMS_TRANSFER_MANUAL_HOLD> EMS_TRANSFER_MANUAL_HOLDS { get; set; }
 
+        DbSet<EMS_RS_TERM_RVS> EMS_RS_TERM_RVS { get; set; } 
 
         // brought over from IdentityDbContext
         int SaveChanges();

@@ -36,5 +36,6 @@ namespace EM.DTO.Transactions
         public string TaxPaymentMethod { get; set; }
         public string TickerSymbol { get; set; }
         public string Plan { get; set; }
+        public bool GrantHasTerminationWithProration { get; set; }
     }
 }

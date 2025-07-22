@@ -196,6 +196,19 @@
                 .then(function () {
                     vm.spinnerStatus.active = true;
                     uiAlertsService.clearAlerts();
+                    var hasProration = vm.selectedTransactions.some(function (transaction) {
+                        return transaction.grantHasTerminationWithProration;
+                    });
+
+                    if (hasProration) {
+                        uiAlertsService.addNewAlert({
+                            type: "danger",
+                            message: "Prorations applied; deletion of this transaction is prohibited."
+                        });
+                        vm.spinnerStatus.active = false;
+                        return;  
+                    }
+
                     uiAlertsService.addNewAlert({
                         type: "info",
                         message: "Deleting " + vm.selectedTransactions.length + " transaction(s)..."

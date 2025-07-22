@@ -51,6 +51,10 @@ namespace EM.Entities.Accounting
         public string HYBRIDMODEL { get; set; }
 
         [StringLength(1)]
+        public string TERMINATIONANDACCELERATION { get; set; }
+
+
+        [StringLength(1)]
         public string APPLYTOHYBRIDMODEL { get; set; }
 
         public decimal? VESTINGTEMPLATEID { get; set; }
