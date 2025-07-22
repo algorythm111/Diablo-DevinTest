@@ -325,13 +325,18 @@ namespace EM.Entities.Awards.Configurations
                 .HasMaxLength(1)
                 .IsFixedLength()
                 .IsUnicode(false);
-            
+
             Property(e => e.MOBILITYENABLED)
                 .HasMaxLength(1)
                 .IsUnicode(false);
 
             Property(e => e.MOBILITYSETTING)
                 .IsOptional();
+
+            Property(v => v.MERGINGANDACQUISATIONENABLED)
+                .HasMaxLength(1)
+                .IsFixedLength()
+                .IsUnicode(false);
 
             HasMany(e => e.EMS_TRANCHE_ACCELERATION)
                 .WithOptional(e => e.BS__EMS_OPTION_GRANT)
@@ -342,15 +347,15 @@ namespace EM.Entities.Awards.Configurations
             .WithOptional(e => e.BS__EMS_OPTION_GRANT)
             .WillCascadeOnDelete();
 
-            
-                HasMany(e => e.EMS_RS_AWARD_BANKING)
-                .WithOptional(e => e.BS__EMS_OPTION_GRANT)
-                .WillCascadeOnDelete();
+
+            HasMany(e => e.EMS_RS_AWARD_BANKING)
+            .WithOptional(e => e.BS__EMS_OPTION_GRANT)
+            .WillCascadeOnDelete();
 
 
-                HasMany(e => e.EMS_GRANT_ATTRIBUTE_OPTION_GRANTS)
-                .WithRequired(r => r.BS__EMS_OPTION_GRANT)
-                .HasForeignKey(k => k.GrantId);
+            HasMany(e => e.EMS_GRANT_ATTRIBUTE_OPTION_GRANTS)
+            .WithRequired(r => r.BS__EMS_OPTION_GRANT)
+            .HasForeignKey(k => k.GrantId);
 
             HasMany(e => e.EMS_GRANT_TRANSFERS_OPTIONS)
                 .WithOptional(r => r.PARENT_OPTION_GRANT)

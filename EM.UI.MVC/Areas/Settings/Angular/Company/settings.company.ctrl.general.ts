@@ -14,6 +14,8 @@
             public participantLabelsSection = { open: true };
             public grantLablesSection = { open: true };
 
+            public enableEnhancedIsoAdjustment = false;
+
             public ftpDisabled = true;
             public toggleAllText = "Collapse All";
 
@@ -53,6 +55,9 @@
                 uiAlertsService.clearAlerts();
                 this.companySvc.validationContext.activeForm = "General";
 
+                const storage: UserProfileLocalStorage = $localStorage["userProfileLocal"];
+                this.enableEnhancedIsoAdjustment = storage.enableEnhancedIsoAdjustment;
+
                 //setting currentcontext as below,  otherwise "SETTINGS.ACCOUNTING" context is always getting set.
                 currentContext.set("SETTINGS.COMPANY.GENERAL");
 
@@ -81,6 +86,11 @@
 
             public get isNextGrantNumberDisabled() {
                 return this.$localStorage.userProfileLocal.compLevelGrantNumGenFlag;
+            }
+
+            public get showUseAlternateOutstandingTransfers() {
+                // show setting only when EnableGrantTransfer feature is active for this company
+                return this.$localStorage.userProfileLocal.grantTransfersEnabled;
             }
 
             public get companyLevelNextGrantNumberMax() {

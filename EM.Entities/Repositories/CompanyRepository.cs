@@ -154,7 +154,8 @@ namespace EM.Entities.Repositories
 
                 LegacyHRPC = context.EMS_INTG.Any(x => x.COMPANYID == companyId),
                 EsppReleaseDateLabelFlag = c.ESPPRELEASEDATELABELFLAG.ToUpper().Equals("Y"),
-                CompLevelGrantNumGenFlag = c.COMPLEVELGRANTNUMGENFLAG.ToUpper().Equals("Y")
+                CompLevelGrantNumGenFlag = c.COMPLEVELGRANTNUMGENFLAG.ToUpper().Equals("Y"),
+                UseAlternateOutstandingTransfers = c.USEALTERNATEOUTSTANDINGTRANSFERS == "Y"
             }).FirstOrDefault();
 
             var internalId = context.Database.SqlQuery<int>("SELECT nt.INTERNALID FROM NETSUITE_CUST_DATA nt, BS__EMS_COMPANY cc WHERE cc.companyid = :companyId AND trim(nt.CUSTENTITY_EASI_EMS_ID) = to_char(cc.companyid)", companyId).FirstOrDefault();
@@ -200,7 +201,8 @@ namespace EM.Entities.Repositories
                 EnableLongShares = entity.EnableLongShares,
                 EnableResidualCarryForward = entity.EnableResidualCarryForward,
                 EsppReleaseDateLabelFlag = entity.EsppReleaseDateLabelFlag,
-                CompLevelGrantNumGenFlag = entity.CompLevelGrantNumGenFlag
+                CompLevelGrantNumGenFlag = entity.CompLevelGrantNumGenFlag,
+                UseAlternateOutstandingTransfers = entity.UseAlternateOutstandingTransfers,
             };
         }
 
@@ -443,7 +445,9 @@ namespace EM.Entities.Repositories
                         x.EMS_COMPANY_EXTENDED,
                         UseBankingForIncremental = x.USEBANKINGFORINCREMENTAL,
                         RevertSSOonTerm = x.ONTERMINATIONDISABLESSO,
+                        UseAlternateOutstandingTransfersFlag = x.USEALTERNATEOUTSTANDINGTRANSFERS,
                         CreateZeroLimitReached = x.EMS_COMPANY_EXTENDED.CREATEZEROLIMITREACHED,
+                        EnableIsoSplitJob = x.ENABLEISOSPLITJOB,
                         StateOfIncorporation = x.BS__LOOKUP_VALUE.Where(lv => lv.COMPANYID == x.COMPANYID && lv.LOOKUPID == x.INCORPSTATELOOKUPID).Max(lv => (decimal?)lv.LOOKUPID),
                         TaxId = x.TAXID,
                         BrokerId = x.BROKERID,
@@ -525,7 +529,9 @@ namespace EM.Entities.Repositories
                         DeuPrecision = entity.DeuPrecision.ToInt(),
                         UseBankingForIncremental = entity.UseBankingForIncremental == "Y",
                         RevertSSOonTermination = entity.RevertSSOonTerm == "Y",
+                        UseAlternateOutstandingTransfers = entity.UseAlternateOutstandingTransfersFlag == "Y",
                         CreateZeroLimitReached = entity.CreateZeroLimitReached == "Y",
+                        EnableIsoSplitJob = entity.EnableIsoSplitJob == "Y",
                         StateOfIncorporation = entity.StateOfIncorporation,
                         TaxId = !string.IsNullOrEmpty(entity.TaxId) ? entity.TaxId.Trim().Length == 9 ? entity.TaxId.Insert(2, "-") : entity.TaxId.Trim() : "",
                         BrokerId = entity.BrokerId.ToInt(),
@@ -1135,6 +1141,7 @@ namespace EM.Entities.Repositories
                 entity.DBIAUTOMATICAPPROVALFLAG = company.FixSettings.AutomaticDBIApprovalFlag ? "Y" : "N";
                 entity.USEBANKINGFORINCREMENTAL = company.UseBankingForIncremental ? "Y" : "N";
                 entity.ONTERMINATIONDISABLESSO = company.RevertSSOonTermination ? "Y" : "N";
+                entity.USEALTERNATEOUTSTANDINGTRANSFERS = company.UseAlternateOutstandingTransfers ? "Y" : "N";
                 entity.ADDRESSLINE1 = company.CompanyAddress.AddressLine1;
                 entity.ADDRESSLINE2 = company.CompanyAddress.AddressLine2;
                 entity.CITY = company.CompanyAddress.City;
@@ -1178,6 +1185,8 @@ namespace EM.Entities.Repositories
                 entity.MINIMUMNONSALEEXERCISESPREAD = company.FixExerciseSettings.NonSale_MinTransactionSpreadAmt;
                 entity.ALLOWSDSFIXELECTEDMKTCLOSED = company.FixExerciseSettings.AllowElectionSDSFixOrdersWhenExchClosed ? "Y" : "N";
                 entity.DEUPRECISION = company.DeuPrecision;
+                
+                entity.ENABLEISOSPLITJOB = company.EnableIsoSplitJob ? "Y" : "N";
 
                 if (company.CurrencySettings != null && (createNew || IsForeignExchangeRateEnable(company.Id)))
                 {

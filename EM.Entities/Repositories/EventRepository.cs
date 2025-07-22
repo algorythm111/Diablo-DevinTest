@@ -1077,16 +1077,20 @@ namespace EM.Entities.Repositories
                 }
                 else
                 {
-                    object[] updateparameter =
+                    //get vestingscheduleid for deus of the award
+                    var deuvestingscheduleids = context.EMS_DIV_EQUIVALENTS.Where(x => x.RSAWARDID == rstypecode.RSAWARDID).Select(x => x.VESTINGSCHEDULEID).ToList();
+                   
+                    // Append vestingScheduleid to deuvestingscheduleids
+                    if (vestingScheduleid != null && int.TryParse(vestingScheduleid.ToString(), out int parsedId))
                     {
-                            new OracleParameter("vestingScheduleid", OracleDbType.Varchar2).Value = vestingScheduleid
-                    };
+                        deuvestingscheduleids.Add(parsedId);
+                    }
 
-                    var updatesql = @"update BS__EMS_VESTING_SCHED_SEGMENT
+                    var updatesql = $@"update BS__EMS_VESTING_SCHED_SEGMENT
                                        set retirementeligibleshares = null
-                                     where vestingScheduleid = :vestingScheduleid";
+                                     where vestingScheduleid in ({string.Join(",", deuvestingscheduleids)})";
 
-                    context.Database.ExecuteSqlCommand(updatesql, updateparameter);
+                    context.Database.ExecuteSqlCommand(updatesql);
                 }
             }
 
@@ -3889,7 +3893,7 @@ namespace EM.Entities.Repositories
                             {
                                 var vestFactor = Math.Round((double)tempVestfactor * 100, 2);
                                 // will also repurchase WHTC shares, banking awards process repurchase of cancelled shares at performance banking event
-                                ProcessPerformanceEvents(companyId, userId, a.Id, performanceEventType, a.VestDate, sharesVesting, (decimal)vestFactor, a.IncrementalShares, a.DeuEventShares, deuAdj, a.DivEquivalentsId);
+                                ProcessPerformanceEvents(companyId, userId, a.Id, performanceEventType, a.VestDate, sharesVesting, (decimal)vestFactor, a.IncrementalShares, a.DeuScheduledToVested, deuAdj, a.DivEquivalentsId);
                                 // override if Other or Vesting Date selected
                                 if (processAward.OverrideAcctEffectiveDateType != null)
                                 {

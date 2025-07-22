@@ -116,6 +116,7 @@ namespace EM.BusinessLogic.Awards
         public IList<MobilityTaxItem> MobilityTaxItems { get; set; }
         public bool GrantHasTerminationWithProration { get; set; }
 
+        public bool EnableMergingAndAcquisation { get; set; }
         protected BaseAward()
         {
             EquityHolder = new EquityHolder();

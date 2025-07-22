@@ -141,7 +141,7 @@
                 columnDefs.splice(idx, 1)
             }
         }
-        
+
         vm.maskingRestrictions = $localStorage.userProfileLocal.maskingRestrictions;
 
         if(this.maskingRestrictions.includes('f_OWNER NAME') || this.maskingRestrictions.includes('f_FIRST NAME') || this.maskingRestrictions.includes('f_MIDDLE NAME') || this.maskingRestrictions.includes('f_LAST NAME'))
@@ -213,7 +213,6 @@
                         type: "info",
                         message: "Deleting " + vm.selectedTransactions.length + " transaction(s)..."
                     });
-
                     var deletePromises = [];
                     vm.selectedTransactions.forEach(function (transaction) {
                         if (transaction.transactionListType === "RS Event" || transaction.transactionListType === "Performance Event" || (transaction.transactionListType.indexOf("PIU Event") > -1 && transaction.transactionType !== "PIU Repurchase")) {
@@ -234,15 +233,22 @@
                                 deletedCount += 1;
                             }
                         });
-                        var alert = deletedCount === results.length
-                            ? {
+                        let alert;
+
+
+                        if (deletedCount === results.length) {
+                            alert = {
                                 type: "success",
                                 message: "Successfully deleted the selected transaction(s)."
-                            }
-                            : {
+                            };
+                        } else {
+                            alert = {
                                 type: "warning",
                                 message: "Unable to delete all selected transaction(s)."
                             };
+                        }
+
+
                         uiAlertsService.addNewAlert(alert);
                         vm.callingDataPagerDirFn();
                     }, function (err) {

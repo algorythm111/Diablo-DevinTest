@@ -1,14 +1,14 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
-using System.ComponentModel.DataAnnotations.Schema;
-using EM.Entities.Companies;
+﻿using EM.Entities.Companies;
 using EM.Entities.Equityholders;
 using EM.Entities.GrantAttribute;
 using EM.Entities.Lookups;
 using EM.Entities.Plans;
 using EM.Entities.Securities;
 using EM.Entities.Taxes;
+using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace EM.Entities.Awards
 {
@@ -253,6 +253,8 @@ namespace EM.Entities.Awards
         public string DONOTEXPENSE { get; set; }
 
         public string MOBILITYENABLED { get; set; }
+
+        public string MERGINGANDACQUISATIONENABLED { get; set; }
 
         public int MOBILITYSETTING { get; set; }
 

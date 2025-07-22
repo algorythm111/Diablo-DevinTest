@@ -98,6 +98,7 @@ namespace EM.DTO.Awards
         public int MobilitySetting { get; set; }
         public bool GrantHasTerminationWithProration { get; set; }
         public IList<MobilityTaxItemDTO> MobilityTaxItems { get; set; }
+        public bool EnableMergingAndAcquisation { get; set; }
 
         public BaseAwardDTO()
         {

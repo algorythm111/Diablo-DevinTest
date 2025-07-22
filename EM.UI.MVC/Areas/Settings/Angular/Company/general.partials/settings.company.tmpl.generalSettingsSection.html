@@ -118,27 +118,7 @@
             </div>
         </div>
         <div class="col-sm-3">
-            <div class="form form-group" ng-show="ctrl.companySvc.enableDividendProcessingNextgen">
-                <label></label>
-                <div class="checkbox checkbox-primary">
-                    <input type="checkbox"
-                           id="carryForwardResidual"
-                           ng-change="ctrl.changeCarryForwardResidual()"
-                           ng-model="ctrl.companySvc.company.enableResidualCarryForward" />
-                    <label class="control-label" for="carryForwardResidual">CARRY FORWARD RESIDUAL</label>
-                </div>
-            </div>
-        </div>
-        <div class="col-sm-3">
-            <div class="form form-group" ng-if="ctrl.isNextGrantNumberDisabled">
-                <label class="control-label" for="companyLevelNextGrantNumber">Next Grant Number</label>
-                <input type="number" class="form-control input-sm" id="companyLevelNextGrantNumber" ng-model="ctrl.companySvc.company.companyLevelNextGrantNumber"
-                       element-modifier="inputValModifier" name="companyLevelNextGrantNumber" required min="1" ng-max="ctrl.companyLevelNextGrantNumberMax" />
-            </div>
-        </div>
-        <div class="col-sm-3">
             <div class="form form-group">
-                <label></label>
                 <div class="checkbox checkbox-primary">
                     <input type="checkbox" id="showParametersOnReports"
                            ng-disabled="headerCtrl.isNewAdvisorRole()"
@@ -146,22 +126,8 @@
                     <label class="control-label" for="showParametersOnReports"> SHOW PARAMETERS ON REPORTS </label>
                 </div>
             </div>
-        </div>        
-    </div>
-    <div class="row">
-        <div class="col-sm-3">
-            <div class="form form-group" ng-if="ctrl.companySvc.company.currencySettings">
-                <div class="checkbox checkbox-primary">
-                    <input type="checkbox"
-                           id="allowMultiCurrency"
-                           ng-disabled="headerCtrl.isNewAdvisorRole()"
-                           ng-change="ctrl.changeAllowMultiCurrency()"
-                           ng-model="ctrl.companySvc.company.currencySettings.allowMultiCurrency" />
-                    <label class="control-label" for="allowMultiCurrency">ALLOW MULTIPLE CURRENCY</label>
-                </div>
-            </div>
         </div>
-        <div class="col-sm-6">
+        <div class="col-sm-3">
             <div class="form form-group">
                 <div class="checkbox checkbox-primary">
                     <input type="checkbox" id="revertSSOonTermination"
@@ -172,12 +138,68 @@
             </div>
         </div>
         <div class="col-sm-3">
+            <div class="form form-group" ng-if="ctrl.showUseAlternateOutstandingTransfers">
+                <div class="checkbox checkbox-primary">
+                    <input type="checkbox"
+                           id="useAlternateOutstandingTransfers"
+                           ng-disabled="headerCtrl.isNewAdvisorRole()"
+                           ng-model="ctrl.companySvc.company.useAlternateOutstandingTransfers" />
+                    <label class="control-label" for="useAlternateOutstandingTransfers">
+                        USE ALTERNATE OUTSTANDING FOR TRANSFERS
+                    </label>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-3">
             <div class="form form-group">
                 <div class="checkbox checkbox-primary">
                     <input type="checkbox" id="createZeroLimitReached"
                            ng-disabled="headerCtrl.isNewAdvisorRole()"
                            ng-model="ctrl.companySvc.company.createZeroLimitReached" />
                     <label class="control-label" for="createZeroLimitReached"> ALLOW CREATION OF ZERO TAX ITEMS </label>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-sm-3" ng-show="ctrl.companySvc.enableDividendProcessingNextgen">
+            <div class="form form-group">
+                <label></label>
+                <div class="checkbox checkbox-primary">
+                    <input type="checkbox"
+                           id="carryForwardResidual"
+                           ng-change="ctrl.changeCarryForwardResidual()"
+                           ng-model="ctrl.companySvc.company.enableResidualCarryForward" />
+                    <label class="control-label" for="carryForwardResidual">CARRY FORWARD RESIDUAL</label>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-3" ng-if="ctrl.isNextGrantNumberDisabled">
+            <div class="form form-group">
+                <label class="control-label" for="companyLevelNextGrantNumber">Next Grant Number</label>
+                <input type="number" class="form-control input-sm" id="companyLevelNextGrantNumber" ng-model="ctrl.companySvc.company.companyLevelNextGrantNumber"
+                       element-modifier="inputValModifier" name="companyLevelNextGrantNumber" required min="1" ng-max="ctrl.companyLevelNextGrantNumberMax" />
+            </div>
+        </div>
+        <div class="col-sm-3" ng-if="ctrl.companySvc.company.currencySettings">
+            <div class="form form-group">
+                <div class="checkbox checkbox-primary">
+                    <input type="checkbox"
+                           id="allowMultiCurrency"
+                           ng-disabled="headerCtrl.isNewAdvisorRole()"
+                           ng-change="ctrl.changeAllowMultiCurrency()"
+                           ng-model="ctrl.companySvc.company.currencySettings.allowMultiCurrency" />
+                    <label class="control-label" for="allowMultiCurrency">ALLOW MULTIPLE CURRENCY</label>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-3" ng-if="ctrl.enableEnhancedIsoAdjustment">
+            <div class="form form-group">
+                <div class="checkbox checkbox-primary">
+                    <input type="checkbox" id="enableIsoSplitJob"
+                           ng-disabled="headerCtrl.isNewAdvisorRole()"
+                           ng-model="ctrl.companySvc.company.enableIsoSplitJob" />
+                    <label class="control-label" for="enableIsoSplitJob"> ENABLE ISO SPLIT AUTOMATED JOB </label>
                 </div>
             </div>
         </div>

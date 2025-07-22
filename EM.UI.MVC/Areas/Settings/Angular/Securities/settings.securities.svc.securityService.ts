@@ -57,6 +57,7 @@
                     ? this.validationContext.seedCapitalForm
                     : this.validationContext.generalForm
                     && this.validationContext.authsharesForm
+                    && this.validationContext.pricesForm
                     && this.validationContext.splitsForm
                     && this.validationContext.blackoutPeriodsForm
                     && this.validationContext.rightsForm)
@@ -71,6 +72,7 @@
             seedCapitalForm: true,
             splitsForm: true,
             rightsForm: true,
+            pricesForm: true,
         };
 
         // data structures of the whole security
@@ -392,6 +394,34 @@
                 security.dividendsPaidConvertible = "Neither";
             }
             return this.securityGatewaySvc.updateSecurity(security);
+        }
+
+        public validateMarketPrices() {
+            const marketPrices = this.securityDetail.marketPrices;
+            if (!marketPrices || marketPrices.length === 0) {
+                return true;
+            }
+
+            const seenDates = new Set<string>();
+
+            const allPricesValid = marketPrices.every(price => {
+                if (price.priceDate == null || !(price.priceDate instanceof Date) ||
+                    price.highPrice < price.lowPrice || price.highPrice == null ||
+                    price.lowPrice == null || price.closePrice == null) {
+                    return false;
+                }
+
+                const dateString = price.priceDate.toISOString().split('T')[0]; // YYYY-MM-DD part only
+
+                if (seenDates.has(dateString)) {
+                    return false; // Date is not unique
+                }
+                seenDates.add(dateString);
+
+                return true;
+            });
+
+            return allPricesValid;
         }
 
         public updateSecurityMarketPrice(securityId: number, price) {

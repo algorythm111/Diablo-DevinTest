@@ -1,12 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Data;
-using System.Data.Entity;
-using System.Linq;
-using System.Linq.Expressions;
-using System.Text;
-using System.Threading.Tasks;
-using Datadog.Trace.Annotations;
+﻿using Datadog.Trace.Annotations;
 using EM.BusinessLogic.Awards;
 using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Awards.Helpers;
@@ -19,7 +11,6 @@ using EM.BusinessLogic.Features.Enums;
 using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
-using EM.BusinessLogic.Lookup;
 using EM.BusinessLogic.Plans;
 using EM.BusinessLogic.Plans.Enums;
 using EM.BusinessLogic.Termination;
@@ -31,18 +22,24 @@ using EM.Entities.Accounting;
 using EM.Entities.Awards;
 using EM.Entities.Connectors;
 using EM.Entities.DataAccess;
-using EM.Entities.DataAccess.Interfaces;
 using EM.Entities.Enums;
 using EM.Entities.Equityholders;
 using EM.Entities.Functions;
 using EM.Entities.Helpers;
-using EM.Entities.Lookups;
 using EM.Entities.Plans;
 using EM.Entities.Results;
 using EM.Entities.Securities;
 using EM.Utilities.Extensions;
 using LinqKit;
 using Oracle.ManagedDataAccess.Client;
+using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Data.Entity;
+using System.Linq;
+using System.Linq.Expressions;
+using System.Text;
+using System.Threading.Tasks;
 
 namespace EM.Entities.Repositories
 {
@@ -515,6 +512,40 @@ namespace EM.Entities.Repositories
 
             var options = QueryStockOptions<IStockOption>(companyId, 10000, 1, predicate, null, "Id", false, true);
             return options;
+        }
+
+        [Trace]
+        public List<MobilityTaxItem> GetMobilityTaxItems(int grantId, int mobilitySetting, bool isOptionGrant)
+        {
+            var p1 = new OracleParameter("p_grant_id", grantId);
+            var p2 = new OracleParameter("p_as_of_date", DateTime.UtcNow);
+            var p3 = new OracleParameter("p_mobility_setting", mobilitySetting);
+            var p4 = new OracleParameter("p_is_option", isOptionGrant ? 1 : 0);
+            var p5 = new OracleParameter("p_result_cursor", OracleDbType.RefCursor, ParameterDirection.Output);
+            var parameters = new object[] { p1, p2, p3, p4, p5 };
+
+            var sql = @"begin
+                    -- Call the procedure
+                    pkg_ems_mobility.sp_get_mobility_tax(
+                        p_grant_id => :p_grant_id,
+                        p_as_of_date => :p_as_of_date,
+                        p_mobility_setting => :p_mobility_setting,
+                        p_is_option => :p_is_option,
+                        p_result_cursor => :p_result_cursor);
+                end;";
+
+            var result = new List<MobilityTaxItem>();
+
+            try
+            {
+                result = context.Database.SqlQuery<MobilityTaxItem>(sql, parameters).ToList();
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex, "An error occurred while getting mobility tax items for grantId: " + grantId);
+            }
+
+            return result;
         }
 
         [Trace]
@@ -2060,7 +2091,7 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        public string ManualISO422Adjustment(int awardId, int companyId, int userId)
+        public string ManualValidateAndAdjust422ISO(int awardId, int companyId, int userId)
         {
             // this should only be needed if we're fixing bad existing data
             // see option_grant_detail.aspx.vb line 2301
@@ -2068,9 +2099,9 @@ namespace EM.Entities.Repositories
                 context.BS__EMS_OPTION_GRANTS.Where(x => x.GRANTID == awardId)
                     .Select(x => x.EQUITYHOLDERID)
                     .FirstOrDefault();
-            var grantStatus =
-                context.BS__EMS_OPTION_GRANTS.Where(x => x.GRANTID == awardId && x.COMPANYID == companyId)
-                    .Select(x => x.STATUS).FirstOrDefault();
+            //var grantStatus =
+            //    context.BS__EMS_OPTION_GRANTS.Where(x => x.GRANTID == awardId && x.COMPANYID == companyId)
+            //        .Select(x => x.STATUS).FirstOrDefault();
             //if (grantStatus != "A")
             //{
             //    return "Please activate the grant before processing splits.";
@@ -2912,6 +2943,7 @@ namespace EM.Entities.Repositories
                     Id = x.STOCKOPTIONPLANID,
                     Name = x.STOCKOPTIONPLANNAME,
                     EnablePiu = x.ENABLEPIU,
+                    EnableMergingAndAcquisation = x.MERGINGANDACQUISATIONENABLED,
                     HasRules = context.BS__EMS_PLAN_COMPANY_RULE
                                 .Any(a => a.STOCKOPTIONPLANID == x.STOCKOPTIONPLANID),
                     VestRoundingRule = x.VESTROUNDING,
@@ -5148,6 +5180,7 @@ namespace EM.Entities.Repositories
                 BS__EMS_OPTION_GRANT entity;
                 if (createNew)
                 {
+                    var mergingAndAcquisationFeatureEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.MergingAndAcquisation, companyId).Enabled;
                     var key = context.Database.SqlQuery<long>("SELECT SEQ_BS__EMS_OPTION_GRANT.NEXTVAL FROM DUAL")
                             .First()
                             .ToInt();
@@ -5180,6 +5213,10 @@ namespace EM.Entities.Repositories
                     entity.SYSENTRYDATE = DateTime.Now;
                     entity.TREATASPERFAWARD = "N";
                     entity.EXPIRATIONDATE = model.OptionExpirationDate != DateTime.MinValue ? model.OptionExpirationDate : GetGrantExpirationDate(model.GrantDate, model.AwardType, model.PlanId);
+                    if (mergingAndAcquisationFeatureEnabled)
+                    {
+                        entity.MERGINGANDACQUISATIONENABLED = model.EnableMergingAndAcquisation.ToDbString().ToUpper();
+                    }
                     context.BS__EMS_OPTION_GRANTS.Add(entity);
                 }
                 else
@@ -5732,6 +5769,7 @@ namespace EM.Entities.Repositories
                 EMS_RS_AWARD entity;
                 if (createNew)
                 {
+                    var mergingAndAcquisationFeatureEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.MergingAndAcquisation, companyId).Enabled;
                     var key = context.Database.SqlQuery<long>("SELECT SEQ_EMS_RS_AWARD.NEXTVAL FROM DUAL").First().ToInt();
 
                     // Query used to determine if the equity holder associated with this grant has mobility
@@ -5773,7 +5811,10 @@ namespace EM.Entities.Repositories
                     entity.MOBILITYENABLED = query.EquityHolderMobilityTaxEnabled;
                     entity.MOBILITYSETTING = 1;
                     entity.TAXGROUPLOOKUPID = query.EquityHolderTaxGroupLookupId;
-
+                    if (mergingAndAcquisationFeatureEnabled)
+                    {
+                        entity.MERGINGANDACQUISATIONENABLED = model.EnableMergingAndAcquisation.ToDbString().ToUpper();
+                    }
                     context.EMS_RS_AWARDS.Add(entity);
                     hasRulesMappedToSelectedPlan = query.HasRulesMappedToSelectedPlan;
                 }
@@ -6643,7 +6684,8 @@ namespace EM.Entities.Repositories
                     TerminationDetail = x.EMS_OPT_TERM_RVS.Any()
                         ? GrantDal.OptionGrantTerminationDetailQuery.Invoke(x.EMS_OPT_TERM_RVS.FirstOrDefault())
                         : null,
-                    ExcludeFromISOSplit = x.EXCLUDEFROMISOSPLIT
+                    ExcludeFromISOSplit = x.EXCLUDEFROMISOSPLIT,
+                    EnableMergingAndAcquisation = x.MERGINGANDACQUISATIONENABLED
                 }).Sort(sortColumn, sortDescending);
 
             Log.Debug("Executing StockOptions query...");
@@ -6673,6 +6715,7 @@ namespace EM.Entities.Repositories
                 award.ExpenseStartType = planTranslator.TranslateExpenseStartType(entity.ExpenseStartDateFlag);
                 award.AwardComment = entity.Comment ?? "";
                 award.AwardNumber = entity.AwardNumber;
+                award.EnableMergingAndAcquisation = entity.EnableMergingAndAcquisation?.ToBoolean() ?? false;
                 award.AwardSuspensionType = AwardSuspensionType.None;
                 // system current does not support suspending grants
                 award.EmployeeAwardAccountingMethod =
@@ -7911,6 +7954,7 @@ namespace EM.Entities.Repositories
                     MobilityEnabled = x.MOBILITYENABLED,
                     MobilitySetting = x.MOBILITYSETTING,
                     MobilityTaxItems = x.EMS_GRANT_MOBILITY_TAXATION,
+                    EnableMergingAndAcquisation = x.MERGINGANDACQUISATIONENABLED,
                     TerminationDetail = x.EMS_RS_TERM_RVS.Any()
                         ? GrantDal.RsAwardTerminationDetailQuery.Invoke(x.EMS_RS_TERM_RVS.FirstOrDefault())
                         : null,
@@ -7950,6 +7994,7 @@ namespace EM.Entities.Repositories
                 award.ExpenseStartType = planTranslator.TranslateExpenseStartType(entity.ExpenseStartDateFlag);
                 award.AwardComment = entity.Comment ?? "";
                 award.AwardNumber = entity.AwardNumber;
+                award.EnableMergingAndAcquisation = entity.EnableMergingAndAcquisation?.ToBoolean() ?? false;
                 award.UseCustomExpensingDate = entity.UseCustomExpensingDate;
                 award.DoNotExpense = entity.DoNotExpense;
                 award.AwardSuspensionType =
@@ -9118,7 +9163,8 @@ namespace EM.Entities.Repositories
                         PerformanceScheduleId = context.EMS_RS_PERFHYBRID_SCHEDULES.Where(ps => ps.CYCLENUMBER == x.EMS_PERF_SEGMENT_METRIC.UNIQUECYCLEID && ps.PERFSCHEDULEID == x.EMS_PERF_SEGMENT_METRIC.PERFSCHEDULEID).Select(ps => ps.PARENTPERFSCHEDULEID).FirstOrDefault(),
                     }).OrderBy(x => x.Id).ToList();
             var perfSegs = new List<PerformanceCycleSegment>();
-            var cycleIds = entities.Select(x => x.CycleId).Distinct().OrderBy(x => x);
+
+            var cycleIds = entities.Select(x => x.CycleId).Distinct().OrderBy(id => id);
 
             var awardTranslator = new AwardEnumTranslator();
 

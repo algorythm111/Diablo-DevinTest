@@ -275,6 +275,8 @@ namespace EM.Entities.Awards
         [StringLength(1)]
         public string ISTRANSFEREDGRANT { get; set; }
 
+        public string MERGINGANDACQUISATIONENABLED { get; set; }
+
         public virtual BS__EMS_COMPANY BS__EMS_COMPANY { get; set; }
 
         public virtual ICollection<EMS_OPTION_FAIR_VALUE_DETAILS> EMS_OPTION_FAIR_VALUE_DETAILS { get; set; }

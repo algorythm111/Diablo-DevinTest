@@ -153,6 +153,10 @@ namespace EM.Entities.Companies.Configurations
                 .IsFixedLength()
                 .IsUnicode(false);
 
+            Property(e => e.ENABLEISOSPLITJOB)
+                .IsFixedLength()
+                .IsUnicode(false);
+
             Property(e => e.DEFAULTEPFPERCENTAGE)
                 .HasPrecision(38, 0);
 
@@ -363,6 +367,10 @@ namespace EM.Entities.Companies.Configurations
 
 
             Property(e => e.ONTERMINATIONDISABLESSO)
+                .IsFixedLength()
+                .IsUnicode(false);
+
+            Property(e => e.USEALTERNATEOUTSTANDINGTRANSFERS)
                 .IsFixedLength()
                 .IsUnicode(false);
 

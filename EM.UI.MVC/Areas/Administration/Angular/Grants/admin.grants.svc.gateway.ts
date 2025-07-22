@@ -121,6 +121,16 @@
         return grantPromise;
     }
 
+    public getMobilityTaxItems(grantId, mobilitySetting, isOptionGrant) {
+        const apiResource = this.gatewaySvc.createResourceWithParams('/em/api/award/options/:id/mobilitytaxitems', {
+            id: grantId,
+            mobilitySetting: mobilitySetting,
+            isOptionGrant: isOptionGrant
+        });
+        const grantPromise = apiResource.query().$promise;
+        return grantPromise;
+    }
+
     public getMarketPrice(asOfDate, stockOptionPlanId, grantType) {
         const apiResource = this.gatewaySvc.createResourceWithParams('/em/api/securities/detail/marketprice', {
             asOfDate: asOfDate,

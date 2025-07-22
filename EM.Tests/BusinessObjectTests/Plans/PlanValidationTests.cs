@@ -1,15 +1,18 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Numerics;
-using EM.BusinessLogic.Awards.Enums;
+﻿using EM.BusinessLogic.Awards.Enums;
+using EM.BusinessLogic.Features;
+using EM.BusinessLogic.Features.Enums;
+using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Validation;
 using EM.BusinessLogic.Plans;
 using EM.BusinessLogic.Plans.Enums;
 using EM.BusinessLogic.Plans.Validation;
 using EM.BusinessLogic.Securities;
+using EM.Entities;
 using EM.Entities.Repositories.Validation;
 using NSubstitute;
+using System;
+using System.Collections.Generic;
+using System.Linq;
 using Xunit;
 
 namespace EM.Tests.BusinessObjectTests.Plans
@@ -17,6 +20,8 @@ namespace EM.Tests.BusinessObjectTests.Plans
     public class PlanValidationTests : BaseTest
     {
         private readonly IPlanValidationRepository _planValidationRepository = Substitute.For<IPlanValidationRepository>();
+        private readonly IFeatureRepository _featureRepository = Substitute.For<IFeatureRepository>();
+        private readonly IOracleContext _oracelContext = Substitute.For<IOracleContext>();
 
         public PlanValidationTests()
         {
@@ -24,6 +29,7 @@ namespace EM.Tests.BusinessObjectTests.Plans
             _planValidationRepository.ValidatePiuDistributionMethod(Arg.Any<StockIncentivePlan>()).Returns(true);
             _planValidationRepository.IsDuplicateGrantNumber(Arg.Any<string>(), Arg.Any<int>()).Returns(false);
             _planValidationRepository.IsCompanyLevelGrantNumber(Arg.Any<int>()).Returns(false);
+            _planValidationRepository.ValidateMergingAndAcquisation(Arg.Any<StockIncentivePlan>()).Returns(true);
         }
 
         [Fact]
@@ -81,6 +87,7 @@ namespace EM.Tests.BusinessObjectTests.Plans
 
             IPlanValidationRepository planValidationRepository = Substitute.For<IPlanValidationRepository>();
             planValidationRepository.ValidateEnablePiuFlag(Arg.Any<int>(), plan.EnablePiu).Returns(true);
+            planValidationRepository.ValidateMergingAndAcquisation(Arg.Any<StockIncentivePlan>()).Returns(true);
 
             // test
             var validation = plan.Validate(planValidationRepository);
@@ -101,6 +108,7 @@ namespace EM.Tests.BusinessObjectTests.Plans
 
             IPlanValidationRepository planValidationRepository = Substitute.For<IPlanValidationRepository>();
             planValidationRepository.ValidatePiuDistributionMethod(plan).Returns(true);
+            planValidationRepository.ValidateMergingAndAcquisation(Arg.Any<StockIncentivePlan>()).Returns(true);
 
             // test
             var validation = plan.Validate(planValidationRepository);
@@ -109,6 +117,59 @@ namespace EM.Tests.BusinessObjectTests.Plans
             Assert.False(validation.IsValid);
             Assert.Single(validation.Errors);
             Assert.Contains(validation.Errors, x => x.ErrorMessage == "Please delete PIU’s associated with this plan before unchecking the Enable PIU flag.");
+        }
+
+        [Fact]
+        [Trait("TestCategory", "UnitTest")]
+        public void ValidateMergingAndAcquisation_ShouldReturnTrue_WhenMergingDisabled()
+        {
+            // Arrange
+            var plan = new StockIncentivePlan { EnableMergingAndAcquisation = false };
+            var _repository = new PlanValidationRepository(_oracelContext, _featureRepository);
+
+            // Act
+            var result = _repository.ValidateMergingAndAcquisation(plan);
+
+            // Assert
+            Assert.True(result);
+        }
+
+        [Fact]
+        [Trait("TestCategory", "UnitTest")]
+        public void ValidateMergingAndAcquisation_ShouldReturnTrue_WhenMergingEnabledAndPlanIdIsZero()
+        {
+            // Arrange
+            var plan = new StockIncentivePlan { EnableMergingAndAcquisation = true, Id = 0 };
+            _featureRepository.IsFeatureEnabled(Arg.Any<FeatureCode>(), Arg.Any<decimal>()).Returns(new IsFeatureEnabledResult
+            (
+                new Feature(), true, false, new List<int>()
+            ));
+            var repository = new PlanValidationRepository(_oracelContext, _featureRepository);
+
+            // Act
+            var result = repository.ValidateMergingAndAcquisation(plan);
+
+            // Assert
+            Assert.True(result);
+        }
+
+        [Fact]
+        [Trait("TestCategory", "UnitTest")]
+        public void ValidateMergingAndAcquisation_ShouldReturnFalse_WhenMergingEnabledAndFeatureDisabled()
+        {
+            // Arrange
+            var plan = new StockIncentivePlan { EnableMergingAndAcquisation = true, Id = 0 };
+            _featureRepository.IsFeatureEnabled(Arg.Any<FeatureCode>(), Arg.Any<decimal>()).Returns(new IsFeatureEnabledResult
+            (
+                new Feature(), false, false, new List<int>()
+            ));
+            var repository = new PlanValidationRepository(_oracelContext, _featureRepository);
+
+            // Act
+            var result = repository.ValidateMergingAndAcquisation(plan);
+
+            // Assert
+            Assert.False(result);
         }
 
         [Fact]

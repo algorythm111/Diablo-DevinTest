@@ -18,6 +18,7 @@ namespace EM.BusinessLogic.Transactions
         public decimal? SequenceNumber { get; set; }
         public EquityHolder EquityHolder { get; set; }
         public string GrantNumber { get; set; }
+        public bool GrantHasTerminationWithProration { get; set; }
         public DateTime? GrantDate { get; set; }
         public AwardType AwardType { get; set; }
         public string AwardTypeString { get; set; }
