@@ -1081,9 +1081,9 @@ namespace EM.Entities.Repositories
                     var deuvestingscheduleids = context.EMS_DIV_EQUIVALENTS.Where(x => x.RSAWARDID == rstypecode.RSAWARDID).Select(x => x.VESTINGSCHEDULEID).ToList();
                    
                     // Append vestingScheduleid to deuvestingscheduleids
-                    if (vestingScheduleid != null)
+                    if (vestingScheduleid != null && int.TryParse(vestingScheduleid.ToString(), out int parsedId))
                     {
-                        deuvestingscheduleids.Add((int)vestingScheduleid);
+                        deuvestingscheduleids.Add(parsedId);
                     }
 
                     var updatesql = $@"update BS__EMS_VESTING_SCHED_SEGMENT
