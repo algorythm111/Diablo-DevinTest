@@ -534,7 +534,6 @@ namespace EM.Entities.Repositories
         {
             var retirementEligibilityRuleEnabled = featureRepository.IsFeatureEnabled(FeatureCode.EnableRetirementEligibilityRule, companyId).Enabled;
             List<string> nonRETaxItemEvents = new List<string> { "RSUREVestWRel", "RSUREVestWDef", "RSAREVestWRel" };
-            var isRetirementEligibilityRuleEnabled = featureRepository.IsFeatureEnabled(FeatureCode.EnableRetirementEligibilityRule, companyId).Enabled;
 
             var lotsQry = lsQuery.GetHasLsLotsQry(LotSource.RSRelease);
             var entities = context.EMS_RS_TAXABLE_EVENTS
@@ -548,7 +547,7 @@ namespace EM.Entities.Repositories
                         EventCodeTranslated = "",
                         Id = e.RSTAXABLEEVENTID,
                         EventCode = e.RSTAXEVENTTYPECODE,
-                        ProcessDate = (isRetirementEligibilityRuleEnabled && (e.RSTAXEVENTTYPECODE == "RSAREDate" || e.RSTAXEVENTTYPECODE == "RSUREDate")) ? e.SYSENTRYDATE : e.EVENTDATE,
+                        ProcessDate = (retirementEligibilityRuleEnabled && (e.RSTAXEVENTTYPECODE == "RSAREDate" || e.RSTAXEVENTTYPECODE == "RSUREDate")) ? e.SYSENTRYDATE : e.EVENTDATE,
                         SchedDate = e.EVENTSCHEDULEDDATE,
                         e.SHARESTAXED,
                         e.DESHARESTAXED,
