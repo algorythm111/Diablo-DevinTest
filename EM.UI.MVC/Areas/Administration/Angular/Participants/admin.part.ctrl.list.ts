@@ -72,6 +72,7 @@
             { field: 'displayName', displayName: 'NAME', visible: true, minWidth: 200, sort: { direction: uiGridConstants.ASC }, maskColumns: 'f_FIRST NAME|f_LAST NAME' },
             { field: 'equityHolderCode', displayName: 'PARTICIPANT ID', visible: true, maskColumns: 'f_PARTICIPANT ID' },
             { field: 'dateOfBirth', displayName: 'DATE OF BIRTH', cellFilter: 'datetimeformat', type: 'date', filterCellFiltered: true, visible: false, cellClass: 'grid-align-center', headerCellClass: 'grid-align-center', maskColumns: 'f_BIRTH DATE' },
+            { field: 'participantRetEligibilityDate', displayName: 'PARTICIPANT RETIREMENT ELIGIBILITY DATE', cellFilter: 'datetimeformat', type: 'date', filterCellFiltered: true, visible: false, cellClass: 'grid-align-center', headerCellClass: 'grid-align-center', maskColumns: 'f_PARTICIPANT RETIREMENT ELIGIBILITY DATE' },
             { field: 'retirementEligibilityDate', displayName: 'RETIREMENT ELIGIBILITY DATE', cellFilter: 'datetimeformat', type: 'date', filterCellFiltered: true, visible: false, cellClass: 'grid-align-center', headerCellClass: 'grid-align-center', maskColumns: 'f_RETIREMENT ELIGIBILITY DATE' },
             { field: 'equityHolderCompanyInfo.relationship', displayName: 'RELATIONSHIP', visible: true, filter: { type: 'select' }, maskColumns: 'f_RELATIONSHIP' },
             { field: 'equityHolderCompanyInfo.status', displayName: 'STATUS', visible: true, filter: { type: 'select' }, maskColumns: 'f_STATUS' },

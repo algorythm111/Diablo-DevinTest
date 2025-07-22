@@ -85,18 +85,26 @@
                         </div>
                         <div class="col-sm-3">
                             <div class="form form-group">
-                                <label class="form-label" for="retirementDate">RETIREMENT ELIGIBILITY DATE</label>
+                                <label class="form-label" for="participantRetEligibilityDate">PARTICIPANT RETIREMENT ELIGIBILITY DATE</label>
+                                <date-picker-input input-id="participantRetEligibilityDate" input-name="participantRetEligibilityDate" is-required="false" is-disabled="ctrl.particiantInfoDisabled || ctrl.participantService.isComponentMasked('f_PARTICIPANT RETIREMENT ELIGIBILITY DATE')"
+                                                   ng-class="{'blur-field': ctrl.participantService.isComponentMasked('f_PARTICIPANT RETIREMENT ELIGIBILITY DATE')}"
+                                                   date-model="ctrl.participantService.equityHolder.participantRetEligibilityDate"></date-picker-input>
+                            </div>
+                        </div>
+                        <div class="col-sm-3">
+                            <div class="form form-group">
+                                <label class="form-label" for="retirementDate">GRANT RETIREMENT ELIGIBILITY DATE</label>
                                 <date-picker-input input-id="retirementDate" input-name="retirementDate" is-required="false" is-disabled="ctrl.particiantInfoDisabled || ctrl.participantService.isComponentMasked('f_RETIREMENT ELIGIBILITY DATE')"
-                                ng-class="{'blur-field': ctrl.participantService.isComponentMasked('f_RETIREMENT ELIGIBILITY DATE')}"                                                   
-                                date-change="ctrl.onRetirementEligibilityDateChange('RetirementDate')" date-model="ctrl.participantService.equityHolder.retirementEligibilityDate" ng-class="{'blur-field': ctrl.participantService.isComponentMasked('f_RETIREMENT ELIGIBILITY DATE')}"></date-picker-input>
+                                                   ng-class="{'blur-field': ctrl.participantService.isComponentMasked('f_RETIREMENT ELIGIBILITY DATE')}"
+                                                   date-change="ctrl.onRetirementEligibilityDateChange('RetirementDate')" date-model="ctrl.participantService.equityHolder.retirementEligibilityDate" ng-class="{'blur-field': ctrl.participantService.isComponentMasked('f_RETIREMENT ELIGIBILITY DATE')}"></date-picker-input>
                             </div>
                         </div>
                         <div class="col-sm-3">
                             <div class="form form-group" ng-if="ctrl.isTaxationDateApplicablePart()">
                                 <label class="form-label" for="taxationREDate">TAXATION RETIREMENT ELIGIBILITY DATE</label>
                                 <date-picker-input input-id="taxationREDate" input-name="taxationREDate" is-required="false" is-disabled="ctrl.particiantInfoDisabled || ctrl.participantService.isComponentMasked('f_TAXATION RETIREMENT ELIGIBILITY DATE')"
-                                ng-class="{'blur-field': ctrl.participantService.isComponentMasked('f_TAXATION RETIREMENT ELIGIBILITY DATE')}"                                                   
-                                date-change="ctrl.onRetirementEligibilityDateChange('TaxRetirementDate')" date-model="ctrl.participantService.equityHolder.taxationREDate"></date-picker-input>
+                                                   ng-class="{'blur-field': ctrl.participantService.isComponentMasked('f_TAXATION RETIREMENT ELIGIBILITY DATE')}"
+                                                   date-change="ctrl.onRetirementEligibilityDateChange('TaxRetirementDate')" date-model="ctrl.participantService.equityHolder.taxationREDate"></date-picker-input>
                             </div>
                         </div>
                         <div class="col-sm-3">
