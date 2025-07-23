@@ -469,10 +469,8 @@
                     if (me.grantService.grant.awardType == 'PIU') {
                         me.grantService.awardOptions.plans = me.grantService.awardOptions.basePlans.filter(plan => plan.enablePiu == 'Y');
                         me.grantService.enablePiu = 'Y';
-                        me.filterAwardOptionsByMergingAndAcquisition();
-                    } else {
-                        me.filterAwardOptionsByMergingAndAcquisition();
                     }
+                    me.filterAwardOptionsByMergingAndAcquisition();
                 }
             });
         $scope.$on('manualValidation', function (event) {
