@@ -19,6 +19,7 @@
         }
         vm.loadingPrice = false;
         vm.valSvc = validationService;
+        vm.participantAttributeFilter = [];
 
         vm.changeOnFocusForInterestRate = function ($event, decimal) {
             $event.currentTarget.value = parseFloat($event.currentTarget.value).toFixed(decimal);
