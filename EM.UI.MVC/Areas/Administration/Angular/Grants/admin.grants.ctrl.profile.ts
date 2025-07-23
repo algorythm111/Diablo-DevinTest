@@ -458,6 +458,7 @@
                     me.grantService.awardOptions.plans = me.grantService.awardOptions.basePlans.filter(plan => plan.enablePiu == 'Y');
                     me.grantService.enablePiu = 'Y';
                 }
+                me.filterAwardOptionsByMergingAndAcquisition();
             });
 
         $scope.$watch(function () {
@@ -478,7 +479,7 @@
             validationService.setFormDirty($scope.detailForm.profileForm);
         });
         me.filterAwardOptionsByMergingAndAcquisition = function () {
-            if (me.grantService.showMergingAndAcquisation) {
+            if (me.grantService.showMergingAndAcquisation && typeof me.grantService.grant.enableMergingAndAcquisation !== 'undefined') {
                 if (me.grantService.grant.enableMergingAndAcquisation) {
                     me.grantService.awardOptions.plans = me.grantService.awardOptions.plans.filter(plan =>
                         plan.enableMergingAndAcquisation
