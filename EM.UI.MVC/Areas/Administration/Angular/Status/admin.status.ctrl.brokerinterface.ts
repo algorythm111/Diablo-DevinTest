@@ -307,16 +307,22 @@
             modalInstance.result.then(function (result) {
                 uiAlertsService.addInfo("Submitting Export...");
 
-                var connectorId = result.connectorId;
-                var exportType = result.exportType;
-                var asOfDate = result.asOfDate;
-                var startDate = result.exportStart;
-                var endDate = result.exportEnd;
-                var includePrevious = result.includePrevious;
-                var isDelta = result.isDelta;
-                var includeFilters = result.includeFilters;
+                // Create the request object to send to the backend
+                var exportRequest = {
+                    connectorId: result.connectorId,
+                    brokerId: result.brokerId,
+                    exportType: result.exportType,
+                    asOfDate: result.asOfDate,
+                    startDate: result.startDate,
+                    endDate: result.endDate,
+                    includePrevious: result.includePrevious,
+                    isDelta: result.isDelta,
+                    includeFilters: result.includeFilters,
+                    manualExportFileIds: result.manualExportFileIds // Include selected file IDs
+                };
 
-                var exportPromise = me.gateway.brokerExport(connectorId, me.profileState.brokerId, exportType, asOfDate, includePrevious, startDate, endDate, isDelta, includeFilters);
+                // Use the new gateway method that sends the request object
+                var exportPromise = me.gateway.brokerExportWithRequest(result.connectorId, exportRequest);
                 exportPromise.then(function () {
                     $window.location.reload();
                 })
@@ -334,7 +340,7 @@
                 templateUrl: importTemplate,
                 controller: 'statusBrokerImportModalController',
                 controllerAs: 'ctrl',
-                size: 'sm',
+                size: 'lg', // Changed from 'sm' to 'lg' to accommodate the multiselect
                 scope: $scope,
                 // feed these into the controller
                 resolve: {

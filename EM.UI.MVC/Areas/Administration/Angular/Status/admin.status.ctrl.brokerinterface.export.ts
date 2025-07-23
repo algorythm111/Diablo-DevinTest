@@ -18,6 +18,43 @@
         me.includeFilters = true;
         me.useDates = "defaultDates";
         me.includePrevious = false;
+        me.initialized = false;
+
+        me.manualExportFiles = [];
+        me.manualExportSelectedFileIds = [];
+
+        var transferTypeCode = "ALL";
+        var includeConfigurablesOnly = true;
+        var esppFile = false;
+
+        statusGateway.getConnectorFiles(profile.connectorId, transferTypeCode, includeConfigurablesOnly, esppFile).then(result => {
+            
+            result.data.forEach(item => {
+                if (item.transferType === "P") {
+                    me.manualExportFiles.push({
+                        id: item.connectorCompanyFileId,
+                        label: item.fileName
+                    });
+                    
+                    if (item.includedInManual) {
+                        me.manualExportSelectedFileIds.push({
+                            id: item.connectorCompanyFileId,
+                            label: item.fileName
+                        });
+                    }
+                }
+            });
+
+            me.initialized = true;
+            if (!$scope.$$phase) {
+                $scope.$apply();
+            }
+        }).catch(function (err) {
+            me.initialized = true;
+            if (!$scope.$$phase) {
+                $scope.$apply();
+            }
+        });
 
         if (!me.profile.releaseLookbackDays) {
             me.profile.releaseLookbackDays = 0;
@@ -32,20 +69,31 @@
         me.specificEnd = me.defaultEnd;
 
         me.ok = function () {
+            var manualExportFileIds = [];
+            if (me.manualExportSelectedFileIds && me.manualExportSelectedFileIds.length > 0) {
+                me.manualExportSelectedFileIds.forEach(function (item) {
+                    if (item && item.id) {
+                        manualExportFileIds.push(item.id);
+                    }
+                });
+            }
+
             var returnObj = {
                 connectorId: me.profile.connectorId,
+                brokerId: me.profile.brokerId || 0,
                 exportType: me.exportType,
                 asOfDate: me.asOfDate,
-                exportStart: me.defaultStart,
-                exportEnd: me.defaultEnd,
+                startDate: me.defaultStart,
+                endDate: me.defaultEnd,
                 includePrevious: me.includePrevious,
                 isDelta: me.isDelta,
-                includeFilters: me.includeFilters
+                includeFilters: me.includeFilters,
+                manualExportFileIds: manualExportFileIds
             };
 
             if (me.useDates !== 'defaultDates') {
-                returnObj.exportStart = me.specificStart;
-                returnObj.exportEnd = me.specificEnd;
+                returnObj.startDate = me.specificStart;
+                returnObj.endDate = me.specificEnd;
             }
 
             $uibModalInstance.close(returnObj);
