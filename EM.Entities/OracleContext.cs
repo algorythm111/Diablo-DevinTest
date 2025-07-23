@@ -1026,7 +1026,6 @@ namespace EM.Entities
         public DbSet<PEC_MASTER> PEC_MASTERS { get; set; }
         public DbSet<EMS_CUSTOM_EXPENSING_DATES> EMS_CUSTOM_EXPENSING_DATES { get; set; }
         public DbSet<EMS_TRANSFER_MANUAL_HOLD> EMS_TRANSFER_MANUAL_HOLDS { get; set; }
-        public DbSet<EMS_RS_TERM_RVS> EMS_RS_TERM_RVS { get; set; }
 
         /// <summary>
         /// All entity wiring happens here. Convention will be to create a separate configuration file that contains the entity
