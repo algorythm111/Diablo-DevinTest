@@ -702,7 +702,7 @@
                                         <label class="control-label" for="performanceSched">PERFORMANCE CYCLE</label>
                                         <select name="performanceSched" ng-model="ctrl.grantService.grant.performanceScheduleId" class="form-control input-sm" element-modifier="inputValModifier"
                                                 ng-options="item.id * 1 as item.value for item in ctrl.grantService.awardOptions.performanceSchedules | orderBy: 'value'" id="performanceSched"
-                                                ng-disabled="ctrl.grantService.grant.performanceAwardType === 'Multiplier' || ctrl.grantService.grant.lockPerformanceSchedule"></select>
+                                                ng-disabled="ctrl.grantService.grant.grantHasTerminationWithProration || ctrl.grantService.grant.performanceAwardType === 'Multiplier' || ctrl.grantService.grant.lockPerformanceSchedule"></select>
                                     </div>
                                 </div>
                             </div>

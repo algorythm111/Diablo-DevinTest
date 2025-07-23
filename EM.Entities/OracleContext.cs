@@ -1007,7 +1007,7 @@ namespace EM.Entities
         public DbSet<EMS_TERM_RULE_QLF_CRIT> EMS_TERM_RULE_QLF_CRIT { get; set; }
         public DbSet<APPLICATION_LOG> APPLICATION_LOG { get; set; }
         public DbSet<EMS_GRANT_MOBILITY_TAXATION> EMS_GRANT_MOBILITY_TAXATION { get; set; }
-
+        public DbSet<EMS_RS_TERM_RVS> EMS_RS_TERM_RVS { get; set; }
         public DbSet<BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_PROCESS> BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_PROCESS { get; set; }
         public DbSet<BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_REPORT> BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_REPORT { get; set; }
         public DbSet<BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_FAILURE_RECORDS> BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_FAILURE_RECORDS { get; set; }
@@ -1026,7 +1026,6 @@ namespace EM.Entities
         public DbSet<PEC_MASTER> PEC_MASTERS { get; set; }
         public DbSet<EMS_CUSTOM_EXPENSING_DATES> EMS_CUSTOM_EXPENSING_DATES { get; set; }
         public DbSet<EMS_TRANSFER_MANUAL_HOLD> EMS_TRANSFER_MANUAL_HOLDS { get; set; }
-        public DbSet<EMS_RS_TERM_RVS> EMS_RS_TERM_RVS { get; set; }
 
         /// <summary>
         /// All entity wiring happens here. Convention will be to create a separate configuration file that contains the entity

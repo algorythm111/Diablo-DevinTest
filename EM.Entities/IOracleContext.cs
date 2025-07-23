@@ -729,7 +729,6 @@ namespace EM.Entities
 
         DbSet<EMS_TRANSFER_MANUAL_HOLD> EMS_TRANSFER_MANUAL_HOLDS { get; set; }
 
-
         // brought over from IdentityDbContext
         int SaveChanges();
         Task<int> SaveChangesAsync();

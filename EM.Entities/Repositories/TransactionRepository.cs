@@ -17,6 +17,7 @@ using EM.BusinessLogic.LongShares.Enums;
 using EM.BusinessLogic.Plans.Enums;
 using EM.BusinessLogic.Securities;
 using EM.BusinessLogic.Taxes.Enums;
+using EM.BusinessLogic.Termination;
 using EM.BusinessLogic.Transactions;
 using EM.BusinessLogic.Transactions.Enums;
 using EM.DTO.Common;
@@ -203,7 +204,9 @@ namespace EM.Entities.Repositories
                 transaction.HasCreatedLongSharesLots = entity.HasCreatedLongSharesLots;
                 transaction.AwardPaymentMethod = entity.AwardPaymentMethod;
                 transaction.TaxPaymentMethod = entity.TaxPaymentMethod;
-                transaction.GrantHasTerminationWithProration = context.EMS_RS_TERM_RVS.Any(x => x.TERMINATIONACTION == "7" && x.RSAWARDID == entity.GrantId); 
+                var prorationTermAction = TerminationEnumTranslator.TranslateComplexTerminationAction(ComplexTerminationAction.Prorate);
+
+                transaction.GrantHasTerminationWithProration = context.EMS_RS_TERM_RVS.Any(x =>x.TERMINATIONACTION == prorationTermAction && x.RSAWARDID == entity.GrantId); 
 
                 if (!string.IsNullOrEmpty(entity.TransactionTypeString))
                 {
