@@ -262,26 +262,11 @@ namespace EM.Imports.UploadDocuments.Services
         {
             bool isValid = true;
 
-            bool isCategoryValid = CategoryIsValid(record, out categoryId);
-            isValid &= isCategoryValid;
-
-            bool isCompanyIdValid = _validateService.CompanyIdHasValue(
-                record.RunLogid, record.FileRecNum,
-                (int)UploadDocumentsErrorCode.InvalidClientCompanyId,
-                record.CompanyId, clientCompanyId);
-            isValid &= isCompanyIdValid;
-
-            bool isFileValid = FileIsValid(record, out mimeType);
-            isValid &= isFileValid;
-
-            bool isLinkValid = LinkIsValid(record, out recipientDynamicType);
-            isValid &= isLinkValid;
-
-            bool isFriendlyNameValid = _validateService.RequiredFieldHasValue(
-                record.RunLogid, record.FileRecNum,
-                (int)UploadDocumentsErrorCode.FriendlyNameRequired,
-                nameof(record.FriendlyName), record.FriendlyName);
-            isValid &= isFriendlyNameValid;
+            isValid &= CategoryIsValid(record, out categoryId);
+            isValid &= _validateService.CompanyIdHasValue(record.RunLogid, record.FileRecNum, (int)UploadDocumentsErrorCode.InvalidClientCompanyId, record.CompanyId, clientCompanyId);
+            isValid &= FileIsValid(record, out mimeType);
+            isValid &= LinkIsValid(record, out recipientDynamicType);
+            isValid &= _validateService.RequiredFieldHasValue(record.RunLogid, record.FileRecNum, (int)UploadDocumentsErrorCode.FriendlyNameRequired, nameof(record.FriendlyName), record.FriendlyName);
 
             return isValid;
         }
@@ -294,13 +279,28 @@ namespace EM.Imports.UploadDocuments.Services
 
             if (recipientDynamicType != RecipientDynamicType.LinkedGrants) return participantIsValid;
 
-            if (_validateService.RequiredFieldHasValue(record.RunLogid, record.FileRecNum, (int)UploadDocumentsErrorCode.LinkedGrantNumberRequired, nameof(record.LinkedGrantNumber), record.LinkedGrantNumber)
-                && GrantDateIsValid(record)
-                && GrantTypeIsValid(record)
-                && participantIsValid)
+            bool isValid = true;
+
+            isValid &= _validateService.RequiredFieldHasValue(
+                record.RunLogid, record.FileRecNum,
+                (int)UploadDocumentsErrorCode.LinkedGrantNumberRequired,
+                nameof(record.LinkedGrantNumber),
+                record.LinkedGrantNumber);
+
+            isValid &= GrantDateIsValid(record);
+            isValid &= GrantTypeIsValid(record);
+            isValid &= participantIsValid;
+
+            if (isValid)
             {
-                if ((record.GrantId.HasValue && !record.RsAwardId.HasValue) || (!record.GrantId.HasValue && record.RsAwardId.HasValue)) return true;
-                _validateService.InsertErrorLog(record.RunLogid, record.FileRecNum, ImportErrorType.ParentRecordNotFound, (int)UploadDocumentsErrorCode.LinkedGrantNumber, keyValue: record.LinkedGrantNumber);
+                if ((record.GrantId.HasValue && !record.RsAwardId.HasValue) || (!record.GrantId.HasValue && record.RsAwardId.HasValue))
+                    return true;
+
+                _validateService.InsertErrorLog(
+                    record.RunLogid, record.FileRecNum,
+                    ImportErrorType.ParentRecordNotFound,
+                    (int)UploadDocumentsErrorCode.LinkedGrantNumber,
+                    keyValue: record.LinkedGrantNumber);
             }
             return false;
         }
