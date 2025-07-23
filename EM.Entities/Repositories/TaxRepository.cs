@@ -547,7 +547,7 @@ namespace EM.Entities.Repositories
                         EventCodeTranslated = "",
                         Id = e.RSTAXABLEEVENTID,
                         EventCode = e.RSTAXEVENTTYPECODE,
-                        ProcessDate = e.SYSENTRYDATE,
+                        ProcessDate = (retirementEligibilityRuleEnabled && (e.RSTAXEVENTTYPECODE == "RSAREDate" || e.RSTAXEVENTTYPECODE == "RSUREDate")) ? e.SYSENTRYDATE : e.EVENTDATE,
                         SchedDate = e.EVENTSCHEDULEDDATE,
                         e.SHARESTAXED,
                         e.DESHARESTAXED,
