@@ -591,7 +591,7 @@ namespace EM.Entities.Repositories
                                 on new { eid = (decimal)pd.EQUITYHOLDERID, cid = pd.COMPANYID }
                                 equals new { eid = eqh.EQUITYHOLDERID, cid = (decimal)eqh.COMPANYID }
                             where pd.DOCID == docId
-                            & eqh.COMPANYID == companyId
+                            && eqh.COMPANYID == companyId
                             select new
                             {
                                 Name = OracleFunctions.F_EMS_EQUITYHOLDER_NAME(eqh.EQUITYHOLDERID, "F", companyId, null),
