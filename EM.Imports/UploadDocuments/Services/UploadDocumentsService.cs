@@ -260,12 +260,30 @@ namespace EM.Imports.UploadDocuments.Services
 
         private bool IsValid(UploadDocument record, string clientCompanyId, out decimal categoryId, out string mimeType, out RecipientDynamicType recipientDynamicType)
         {
+            bool isValid = true;
+
             bool isCategoryValid = CategoryIsValid(record, out categoryId);
-            bool isCompanyIdValid = _validateService.CompanyIdHasValue(record.RunLogid, record.FileRecNum, (int)UploadDocumentsErrorCode.InvalidClientCompanyId, record.CompanyId, clientCompanyId);
+            isValid &= isCategoryValid;
+
+            bool isCompanyIdValid = _validateService.CompanyIdHasValue(
+                record.RunLogid, record.FileRecNum,
+                (int)UploadDocumentsErrorCode.InvalidClientCompanyId,
+                record.CompanyId, clientCompanyId);
+            isValid &= isCompanyIdValid;
+
             bool isFileValid = FileIsValid(record, out mimeType);
+            isValid &= isFileValid;
+
             bool isLinkValid = LinkIsValid(record, out recipientDynamicType);
-            bool isFriendlyNameValid = _validateService.RequiredFieldHasValue(record.RunLogid, record.FileRecNum, (int)UploadDocumentsErrorCode.FriendlyNameRequired, nameof(record.FriendlyName), record.FriendlyName);
-            return isCategoryValid && isCompanyIdValid && isFileValid && isLinkValid && isFriendlyNameValid;
+            isValid &= isLinkValid;
+
+            bool isFriendlyNameValid = _validateService.RequiredFieldHasValue(
+                record.RunLogid, record.FileRecNum,
+                (int)UploadDocumentsErrorCode.FriendlyNameRequired,
+                nameof(record.FriendlyName), record.FriendlyName);
+            isValid &= isFriendlyNameValid;
+
+            return isValid;
         }
 
         private bool LinkIsValid(UploadDocument record, out RecipientDynamicType recipientDynamicType)
