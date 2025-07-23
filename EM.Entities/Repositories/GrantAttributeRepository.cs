@@ -119,7 +119,7 @@ namespace EM.Entities.Repositories
                     var grantAttributeListValuesMapping = oldGrantAttribute.EMS_GRANT_ATTRIBUTE_LIST_VALUE.
                     Any(x => x.EMS_GRANT_ATTRIBUTE.Disable.ToUpper().Equals("N"));
 
-                    if (grantAttributeAwardMapping || grantAttributeOptionMapping | termRuleConditionsExist)
+                    if (grantAttributeAwardMapping || grantAttributeOptionMapping || termRuleConditionsExist)
                         return ResultErrorFactory.GetErrorResult(GrantAttributeDataTypeCantUpdate);
 
                     if (grantAttributeListValuesMapping)

@@ -447,7 +447,7 @@ namespace EM.Entities.Repositories
             profile.ExportNextAsOfDate = (entity.NextAsOfDate != null) ? entity.NextAsOfDate.ToString() : DateTime.Now.ToShortDateString();
             profile.EnableRsReleaseLookbackAheadExport = entity.EnableLooksExport;
             profile.EnableRsReleaseLookbackAheadConfiguration = entity.EnableLooksConfig;
-            profile.EnableESPP = entity.EnableESPP & issuerHasEspp;
+            profile.EnableESPP = entity.EnableESPP && issuerHasEspp;
             profile.EnableIncludeSentRecords = entity.IncludeSent;
             profile.EnableExportLookbackAhead = entity.EnableExportLooksConfig;
             profile.EnableExportLookbackAheadDuration = entity.EnableExportLooksExportNow;
@@ -642,7 +642,7 @@ namespace EM.Entities.Repositories
             profile.ExportNextAsOfDate = (entity.NextAsOfDate != null) ? entity.NextAsOfDate.ToString() : DateTime.Now.ToShortDateString();
             profile.EnableRsReleaseLookbackAheadExport = entity.EnableLooksExport;
             profile.EnableRsReleaseLookbackAheadConfiguration = entity.EnableLooksConfig;
-            profile.EnableESPP = entity.EnableESPP & issuerHasEspp;
+            profile.EnableESPP = entity.EnableESPP && issuerHasEspp;
             profile.EnableIncludeSentRecords = entity.IncludeSent;
             profile.EnableExportLookbackAhead = entity.EnableExportLooksConfig;
             profile.EnableExportLookbackAheadDuration = entity.EnableExportLooksExportNow;

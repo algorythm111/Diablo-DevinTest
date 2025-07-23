@@ -132,10 +132,10 @@ namespace EM.Imports.PPTContacts.Services
             if (IsDocumentManagementFeatureEnabledForCompany(record, companyId)
                 && AllRequiredFieldsArePresentAndInCorrectFormat(record, keyValue)
                 && IsValidEquityHolderCode(record, companyId, keyValue)
-                & IsValidContactType(record, keyValue)
-                & IsValidEmail(record, keyValue)
-                & IsValidAuthType(record, keyValue)
-                & IsValidPhone(record, keyValue, out string e164PhoneNumber))
+                && IsValidContactType(record, keyValue)
+                && IsValidEmail(record, keyValue)
+                && IsValidAuthType(record, keyValue)
+                && IsValidPhone(record, keyValue, out string e164PhoneNumber))
             {
                 record.Phone = e164PhoneNumber;
                 return true;
@@ -186,11 +186,11 @@ namespace EM.Imports.PPTContacts.Services
         private bool AllRequiredFieldsArePresentAndInCorrectFormat(PPTContactsRecord record, string keyValue)
         {
             if (_validateService.RequiredFieldHasValue(record.RunLogid, record.FileRecNum, (int)PPTContactsErrorCode.ValueRequired, nameof(record.EquityholderCode), record.EquityholderCode, keyValue)
-                & _validateService.RequiredFieldHasValue(record.RunLogid, record.FileRecNum, (int)PPTContactsErrorCode.ValueRequired, nameof(record.ContactType), record.ContactType, keyValue)
-                & _validateService.RequiredFieldHasValue(record.RunLogid, record.FileRecNum, (int)PPTContactsErrorCode.ValueRequired, nameof(record.FirstName), record.FirstName, keyValue)
-                & _validateService.RequiredFieldHasValue(record.RunLogid, record.FileRecNum, (int)PPTContactsErrorCode.ValueRequired, nameof(record.LastName), record.LastName, keyValue)
-                & _validateService.RequiredFieldHasValue(record.RunLogid, record.FileRecNum, (int)PPTContactsErrorCode.ValueRequired, nameof(record.Email), record.Email, keyValue)
-                & _validateService.RequiredFieldHasValue(record.RunLogid, record.FileRecNum, (int)PPTContactsErrorCode.ValueRequired, nameof(record.AuthType), record.AuthType, keyValue))
+                && _validateService.RequiredFieldHasValue(record.RunLogid, record.FileRecNum, (int)PPTContactsErrorCode.ValueRequired, nameof(record.ContactType), record.ContactType, keyValue)
+                && _validateService.RequiredFieldHasValue(record.RunLogid, record.FileRecNum, (int)PPTContactsErrorCode.ValueRequired, nameof(record.FirstName), record.FirstName, keyValue)
+                && _validateService.RequiredFieldHasValue(record.RunLogid, record.FileRecNum, (int)PPTContactsErrorCode.ValueRequired, nameof(record.LastName), record.LastName, keyValue)
+                && _validateService.RequiredFieldHasValue(record.RunLogid, record.FileRecNum, (int)PPTContactsErrorCode.ValueRequired, nameof(record.Email), record.Email, keyValue)
+                && _validateService.RequiredFieldHasValue(record.RunLogid, record.FileRecNum, (int)PPTContactsErrorCode.ValueRequired, nameof(record.AuthType), record.AuthType, keyValue))
             {
                 return true;
             }

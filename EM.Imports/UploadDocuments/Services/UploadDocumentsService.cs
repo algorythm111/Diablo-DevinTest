@@ -260,11 +260,12 @@ namespace EM.Imports.UploadDocuments.Services
 
         private bool IsValid(UploadDocument record, string clientCompanyId, out decimal categoryId, out string mimeType, out RecipientDynamicType recipientDynamicType)
         {
-            return CategoryIsValid(record, out categoryId)
-                & _validateService.CompanyIdHasValue(record.RunLogid, record.FileRecNum, (int)UploadDocumentsErrorCode.InvalidClientCompanyId, record.CompanyId, clientCompanyId)
-                & FileIsValid(record, out mimeType)
-                & LinkIsValid(record, out recipientDynamicType)
-                & _validateService.RequiredFieldHasValue(record.RunLogid, record.FileRecNum, (int)UploadDocumentsErrorCode.FriendlyNameRequired, nameof(record.FriendlyName), record.FriendlyName);
+            bool isCategoryValid = CategoryIsValid(record, out categoryId);
+            bool isCompanyIdValid = _validateService.CompanyIdHasValue(record.RunLogid, record.FileRecNum, (int)UploadDocumentsErrorCode.InvalidClientCompanyId, record.CompanyId, clientCompanyId);
+            bool isFileValid = FileIsValid(record, out mimeType);
+            bool isLinkValid = LinkIsValid(record, out recipientDynamicType);
+            bool isFriendlyNameValid = _validateService.RequiredFieldHasValue(record.RunLogid, record.FileRecNum, (int)UploadDocumentsErrorCode.FriendlyNameRequired, nameof(record.FriendlyName), record.FriendlyName);
+            return isCategoryValid && isCompanyIdValid && isFileValid && isLinkValid && isFriendlyNameValid;
         }
 
         private bool LinkIsValid(UploadDocument record, out RecipientDynamicType recipientDynamicType)
@@ -276,8 +277,8 @@ namespace EM.Imports.UploadDocuments.Services
             if (recipientDynamicType != RecipientDynamicType.LinkedGrants) return participantIsValid;
 
             if (_validateService.RequiredFieldHasValue(record.RunLogid, record.FileRecNum, (int)UploadDocumentsErrorCode.LinkedGrantNumberRequired, nameof(record.LinkedGrantNumber), record.LinkedGrantNumber)
-                & GrantDateIsValid(record)
-                & GrantTypeIsValid(record)
+                && GrantDateIsValid(record)
+                && GrantTypeIsValid(record)
                 && participantIsValid)
             {
                 if ((record.GrantId.HasValue && !record.RsAwardId.HasValue) || (!record.GrantId.HasValue && record.RsAwardId.HasValue)) return true;
