@@ -32,6 +32,8 @@ using EM.BusinessLogic.Dividends;
 using EM.BusinessLogic.Awards;
 using static EM.BusinessLogic.Securities.StockExchange;
 using EM.BusinessLogic.Termination;
+using System.Web.Util;
+using EM.BusinessLogic.Interfaces;
 
 namespace EM.Entities.Repositories
 {
@@ -39,17 +41,19 @@ namespace EM.Entities.Repositories
     {
         private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<EventRepository>();
         private readonly IFieldLevelRestrictionFilterRepository _fieldLevelRestrictionFilterRepository;
+        private readonly ICustomAttributeFilterRepository _customAttributeFilterRepository;
         private Expression<Func<EMS_EQUITYHOLDER, bool>> restrictionPredicate;
         private readonly IFeatureRepository _featureRepository;
         private readonly IAwardRepository _awardRepository;
         private const string PSUAward = "PSU";
 
         public EventRepository(IOracleContext dbContext, IFieldLevelRestrictionFilterRepository fieldLevelRestrictionFilterRepository,
-            IFeatureRepository featureRepository, IAwardRepository awardRepository) : base(dbContext)
+            IFeatureRepository featureRepository, IAwardRepository awardRepository, ICustomAttributeFilterRepository customAttributeFilterRepository) : base(dbContext)
         {
             _fieldLevelRestrictionFilterRepository = fieldLevelRestrictionFilterRepository;
             _featureRepository = featureRepository;
             _awardRepository = awardRepository;
+            _customAttributeFilterRepository = customAttributeFilterRepository;
         }
 
         [Trace]
@@ -489,6 +493,11 @@ namespace EM.Entities.Repositories
                 //var awards = context.Database.SqlQuery<InterimAward>(sql).Skip(3000 * (2 - 1)).Take(3000).ToList();
                 var awards = context.Database.SqlQuery<InterimAward>(sql).ToList();
                 awards = FilterPreviews(awards, userId, companyId);
+                if (processEventsFilters.GrantAttributeFilters?.Any() == true)
+                {
+                    var filteredAwardIds = _customAttributeFilterRepository.GetAwardsForCustomAttribute(processEventsFilters.GrantAttributeFilters, companyId).GetAwaiter().GetResult();
+                    awards = awards.Where(award => filteredAwardIds.Contains(award.Id)).ToList();
+                }
 
 
                 //check whether plans without fmv record exists of not
@@ -1144,6 +1153,16 @@ namespace EM.Entities.Repositories
             var endDate = perfAwardFilters.EndDate;
             var grantTypes = perfAwardFilters.GrantTypes;
             var grantNumber = perfAwardFilters.PerfGrantNumber;
+
+            if (perfAwardFilters.ParticipantAttributeFilters.Count > 0)
+            {
+                var filteredEquityHolderIds = _customAttributeFilterRepository.GetFilteredEquityHolders(
+                    perfAwardFilters.ParticipantAttributeFilters, companyId).GetAwaiter().GetResult();
+
+                // With the following, which actually updates the predicates:
+                predicate = predicate.And(a => filteredEquityHolderIds.Contains(a.EQUITYHOLDERID ?? 0));
+                optionPredicate = optionPredicate.And(a => filteredEquityHolderIds.Contains(a.EQUITYHOLDERID ?? 0));
+            }
 
             var translatedGrantTypes = new List<string>();
             if (restrictionPredicate != null)

@@ -462,6 +462,7 @@
     <Compile Include="LogiServiceTests\LogiApiProjectServiceTest.cs" />
     <Compile Include="LogiServiceTests\LogiAPIReportServiceTest.cs" />
     <Compile Include="LogiServiceTests\LogiApiFileServiceTest.cs" />
+    <Compile Include="RepositoryTests\CustomAttributeFilterRepositoryTests.cs" />
     <Compile Include="RepositoryTests\FairValueOverrideRepositoryTests.cs" />
     <Compile Include="BusinessLogicTests\Workflow\ImporterLogsConverterTests.cs" />
     <Compile Include="RepositoryTests\GrantCancellationRepositoryTest.cs" />

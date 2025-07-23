@@ -37,7 +37,9 @@
             retirementEligibilityDateStart: null,
             retirementEligibilityDateEnd: null,
             taxationRetirementEligibilityDateStart: null,
-            taxationRetirementEligibilityDateEnd: null
+            taxationRetirementEligibilityDateEnd: null,
+            participantAttributeFilters: null,
+            grantAttributeFilters: null
         }
 
         // grid options
