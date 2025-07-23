@@ -5,6 +5,8 @@ using System.Text;
 using System.Threading.Tasks;
 using EM.BusinessLogic.ESPP;
 using EM.BusinessLogic.ESPP.Enums;
+using EM.BusinessLogic.Features;
+using EM.BusinessLogic.Features.Enums;
 
 namespace EM.BusinessLogic.Interfaces.Validation
 {
@@ -34,5 +36,6 @@ namespace EM.BusinessLogic.Interfaces.Validation
         bool isAnotherActiveEnrollmentPeriodPresent(int offeringPeriodId, DateTime enrollmentPeriodOpenDate, DateTime enrollmentPeriodCloseDate, int? enrollmentPeriodId);
         bool IsMultiCurrencyEnabled(int companyId);
         bool IsValidPlanCurrency(string planCurrency, int companyId);
+        IsFeatureEnabledResult IsFeatureEnabled(FeatureCode featureCode, decimal companyId);
     }
 }
