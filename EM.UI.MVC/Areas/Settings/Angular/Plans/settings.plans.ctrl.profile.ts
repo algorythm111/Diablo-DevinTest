@@ -137,9 +137,14 @@
             const planListPromise = this.planService.getPlanList();
             planListPromise.then((response: any) => {
                 const valueToRemove = this.$scope.profileForm.planName.$modelValue;
+                if (valueToRemove == undefined) {
+                    this.fungibleSharePoolActivityTracking = false;
+                    return;
+                }
                 const indexToRemove = response.findIndex(element => element.planName === valueToRemove);
-                this.sharePoolPourOverSourcePlanId = response[indexToRemove].id;
                 if (indexToRemove > -1) {
+                    
+                    this.sharePoolPourOverSourcePlanId = response[indexToRemove].id;
                     this.sharePoolSelfPourOverPlan.push(response[indexToRemove]);
                     response.splice(indexToRemove, 1);
                 }
