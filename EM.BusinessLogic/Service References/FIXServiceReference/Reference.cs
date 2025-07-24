@@ -549,7 +549,7 @@ namespace EM.BusinessLogic.FIXServiceReference {
         public System.DateTime expirationDate;
         
         [System.Runtime.Serialization.DataMemberAttribute(EmitDefaultValue=false, Order=12)]
-        public string traderInfo;
+        public string traderName;
         
         [System.Runtime.Serialization.DataMemberAttribute(Order=13)]
         public int fixOrderID;
@@ -560,7 +560,7 @@ namespace EM.BusinessLogic.FIXServiceReference {
         public CreateOrderRequestBody() {
         }
         
-        public CreateOrderRequestBody(string SUID, EM.BusinessLogic.FIXServiceReference.FixOrderType orderType, EM.BusinessLogic.FIXServiceReference.FixSide side, EM.BusinessLogic.FIXServiceReference.FixTimeInForce timeInForce, string transactionType, string transactionID, int brokerID, string accountNumber, string tickerSymbol, int shareQuantity, decimal sharePrice, System.DateTime expirationDate, string traderInfo, int fixOrderID, string errorMessage) {
+        public CreateOrderRequestBody(string SUID, EM.BusinessLogic.FIXServiceReference.FixOrderType orderType, EM.BusinessLogic.FIXServiceReference.FixSide side, EM.BusinessLogic.FIXServiceReference.FixTimeInForce timeInForce, string transactionType, string transactionID, int brokerID, string accountNumber, string tickerSymbol, int shareQuantity, decimal sharePrice, System.DateTime expirationDate, string traderName, int fixOrderID, string errorMessage) {
             this.SUID = SUID;
             this.orderType = orderType;
             this.side = side;
@@ -573,7 +573,7 @@ namespace EM.BusinessLogic.FIXServiceReference {
             this.shareQuantity = shareQuantity;
             this.sharePrice = sharePrice;
             this.expirationDate = expirationDate;
-            this.traderInfo = traderInfo;
+            this.traderName = traderName;
             this.fixOrderID = fixOrderID;
             this.errorMessage = errorMessage;
         }
@@ -1059,7 +1059,7 @@ namespace EM.BusinessLogic.FIXServiceReference {
             return base.Channel.CreateOrder(request);
         }
         
-        public int CreateOrder(string SUID, EM.BusinessLogic.FIXServiceReference.FixOrderType orderType, EM.BusinessLogic.FIXServiceReference.FixSide side, EM.BusinessLogic.FIXServiceReference.FixTimeInForce timeInForce, string transactionType, string transactionID, int brokerID, string accountNumber, string tickerSymbol, int shareQuantity, decimal sharePrice, System.DateTime expirationDate, string traderInfo, ref int fixOrderID, ref string errorMessage) {
+        public int CreateOrder(string SUID, EM.BusinessLogic.FIXServiceReference.FixOrderType orderType, EM.BusinessLogic.FIXServiceReference.FixSide side, EM.BusinessLogic.FIXServiceReference.FixTimeInForce timeInForce, string transactionType, string transactionID, int brokerID, string accountNumber, string tickerSymbol, int shareQuantity, decimal sharePrice, System.DateTime expirationDate, string traderName, ref int fixOrderID, ref string errorMessage) {
             EM.BusinessLogic.FIXServiceReference.CreateOrderRequest inValue = new EM.BusinessLogic.FIXServiceReference.CreateOrderRequest();
             inValue.Body = new EM.BusinessLogic.FIXServiceReference.CreateOrderRequestBody();
             inValue.Body.SUID = SUID;
@@ -1074,7 +1074,7 @@ namespace EM.BusinessLogic.FIXServiceReference {
             inValue.Body.shareQuantity = shareQuantity;
             inValue.Body.sharePrice = sharePrice;
             inValue.Body.expirationDate = expirationDate;
-            inValue.Body.traderInfo = traderInfo;
+            inValue.Body.traderName = traderName;
             inValue.Body.fixOrderID = fixOrderID;
             inValue.Body.errorMessage = errorMessage;
             EM.BusinessLogic.FIXServiceReference.CreateOrderResponse retVal = ((EM.BusinessLogic.FIXServiceReference.OrdersSoap)(this)).CreateOrder(inValue);
@@ -1088,7 +1088,7 @@ namespace EM.BusinessLogic.FIXServiceReference {
             return base.Channel.CreateOrderAsync(request);
         }
         
-        public System.Threading.Tasks.Task<EM.BusinessLogic.FIXServiceReference.CreateOrderResponse> CreateOrderAsync(string SUID, EM.BusinessLogic.FIXServiceReference.FixOrderType orderType, EM.BusinessLogic.FIXServiceReference.FixSide side, EM.BusinessLogic.FIXServiceReference.FixTimeInForce timeInForce, string transactionType, string transactionID, int brokerID, string accountNumber, string tickerSymbol, int shareQuantity, decimal sharePrice, System.DateTime expirationDate, string traderInfo, int fixOrderID, string errorMessage) {
+        public System.Threading.Tasks.Task<EM.BusinessLogic.FIXServiceReference.CreateOrderResponse> CreateOrderAsync(string SUID, EM.BusinessLogic.FIXServiceReference.FixOrderType orderType, EM.BusinessLogic.FIXServiceReference.FixSide side, EM.BusinessLogic.FIXServiceReference.FixTimeInForce timeInForce, string transactionType, string transactionID, int brokerID, string accountNumber, string tickerSymbol, int shareQuantity, decimal sharePrice, System.DateTime expirationDate, string traderName, int fixOrderID, string errorMessage) {
             EM.BusinessLogic.FIXServiceReference.CreateOrderRequest inValue = new EM.BusinessLogic.FIXServiceReference.CreateOrderRequest();
             inValue.Body = new EM.BusinessLogic.FIXServiceReference.CreateOrderRequestBody();
             inValue.Body.SUID = SUID;
@@ -1103,7 +1103,7 @@ namespace EM.BusinessLogic.FIXServiceReference {
             inValue.Body.shareQuantity = shareQuantity;
             inValue.Body.sharePrice = sharePrice;
             inValue.Body.expirationDate = expirationDate;
-            inValue.Body.traderInfo = traderInfo;
+            inValue.Body.traderName = traderName;
             inValue.Body.fixOrderID = fixOrderID;
             inValue.Body.errorMessage = errorMessage;
             return ((EM.BusinessLogic.FIXServiceReference.OrdersSoap)(this)).CreateOrderAsync(inValue);
