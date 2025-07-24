@@ -1,6 +1,7 @@
 ﻿using EM.BusinessLogic.Interfaces.Validation;
 using FluentValidation;
 using Datadog.Trace.Annotations;
+using EM.BusinessLogic.Features.Enums;
 
 
 namespace EM.BusinessLogic.ESPP.Validation
@@ -25,9 +26,8 @@ namespace EM.BusinessLogic.ESPP.Validation
                 .When((x) => validationRepository.IsMultiCurrencyEnabled(companyId))
                 .WithMessage("Plan Currency must be in Company currencies");
             RuleFor(x => x.UseShareWithholding)
-                .Equal(false)
-                .When(x => x.Qualified423Plan != 'N')
-                .WithMessage("Share Withholding can be enabled only when plan is nonqualified.");
+                .Must((plan, useShareWithholding) => !useShareWithholding || IsTaxGroupEnabledAndNonQualified423Plan(plan, companyId, validationRepository))
+                .WithMessage("Share Withholding can be enabled only when plan is nonqualified and Tax Group Feature is enabled.");
 
         }
 
@@ -35,6 +35,12 @@ namespace EM.BusinessLogic.ESPP.Validation
         public bool IsPlanNumberUnique(int planNumber, int securityId, int planId, IESPPValidationRepository repo)
         {
             return repo.IsPlanNumberUnique(planNumber, securityId, planId);
+        }
+
+        [Trace]
+        public bool IsTaxGroupEnabledAndNonQualified423Plan(ESPPPlan plan, int companyId, IESPPValidationRepository repo)
+        {
+            return repo.IsFeatureEnabled(FeatureCode.EnableTaxGroup, companyId).Enabled && plan.Qualified423Plan == 'N';
         }
     }
 }
