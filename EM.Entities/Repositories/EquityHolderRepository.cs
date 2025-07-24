@@ -2520,12 +2520,12 @@ namespace EM.Entities.Repositories
             return result;
         }
         [Trace]
-        public ISaveResult UpdateMobilityAddressHistory(int equityHolderId, int companyId, Address address, int userId)
+        public ISaveResult UpdateMobilityAddressHistory(int equityHolderId, int companyId, Address address, int userId,DateTime oldAsOfDate)
         {
             var result = new SaveResult();
             try
             {
-                UpdateEquityHolderAddress(address, equityHolderId, companyId, userId);
+                UpdateMobilityAddress(address, equityHolderId, companyId, userId, oldAsOfDate);
                 result.RecordsChanged = context.SaveChanges();
             }
             catch (Exception ex)
@@ -2536,7 +2536,59 @@ namespace EM.Entities.Repositories
 
             return result;
         }
+        [Trace]
+        private void UpdateMobilityAddress(Address address, int equityHolderId, int companyId, int userId, DateTime oldAsOfDate)
+        {
+            var invalidAsOf = new DateTime(0001, 01, 01);
 
+            // if the date is invalid, bail
+            if (address.AsOfDate == invalidAsOf || oldAsOfDate == invalidAsOf)
+            {
+                return;
+            }
+            string addressCode = "";
+            if (address.AddressType == AddressType.Mobility) addressCode = "M";
+            var entity = context.EMS_EQUITYHOLDER_LOCATIONS.FirstOrDefault(x =>
+                        x.EMS_EQUITYHOLDER.EQUITYHOLDERID == equityHolderId && x.ASOFDATE == address.AsOfDate.Date &&
+                        x.LOCATIONTYPECODE == addressCode && x.EMS_EQUITYHOLDER.COMPANYID == companyId);
+            if (entity == null)
+            {
+                // if the entity is null, we need to create a new one and remove old record
+                var entityDelete =
+                   context.EMS_EQUITYHOLDER_LOCATIONS.First(x => x.EQUITYHOLDERID == equityHolderId && x.EMS_EQUITYHOLDER.COMPANYID == companyId &&
+                           x.LOCATIONTYPECODE == "M" && x.ASOFDATE == oldAsOfDate.Date);
+                context.EMS_EQUITYHOLDER_LOCATIONS.Remove(entityDelete);
+
+                entity = CreateAddressEntity(address, equityHolderId, companyId);
+                context.EMS_EQUITYHOLDER_LOCATIONS.Add(entity);
+            }
+            else
+            {
+                entity.ADDRESSLINE1 = address.AddressLine1;
+                entity.ADDRESSLINE2 = address.AddressLine2;
+                entity.ADDRESSLINE3 = address.AddressLine3;
+                entity.ADDRESSLINE4 = address.AddressLine4;
+                entity.CITY = address.City;
+                entity.STATEORPROVINCECODE =
+                    context.BS__LOOKUP_VALUES.Where(x => x.DESCRIPTION == address.State && x.COMPANYID == companyId && x.LOOKUPCATEGORYID == (int)LookupCategory.State)
+                        .Select(y => y.VALUE).FirstOrDefault();
+                entity.POSTALCODE = address.PostalCode;
+                entity.COUNTRYCODE =
+                    context.BS__LOOKUP_VALUES.Where(x => x.DESCRIPTION == address.Country && x.COMPANYID == companyId && x.LOOKUPCATEGORYID == (int)LookupCategory.Country)
+                        .Select(y => y.VALUE).FirstOrDefault();
+
+                entity.DISTRICTORREGION = address.District;
+                entity.FAXPHONE = address.Fax;
+                entity.LASTMODDATETIME = DateTime.Now;
+                entity.LASTMODUSERID = userId;
+                entity.OFFICEPHONE = address.Phone;
+                entity.CELLPHONE = address.CellPhone;
+                entity.TODATE = address.ToDate?.Date;
+                entity.TAXGROUPLOOKUPID = context.BS__LOOKUP_VALUES.Where
+                        (x => x.VALUE == address.TaxGroup && x.COMPANYID == companyId)
+                        .Select(x => x.LOOKUPID).FirstOrDefault();
+            }
+        }
         [Trace]
         public ISaveResult DeleteStatusHistory(int equityHolderId, int companyId, DateTime asOfDate, int userId)
         {

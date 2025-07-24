@@ -28,14 +28,15 @@
                         <div class="form-group">
                             <label class="control-label">Effective Date</label>
                             <date-picker-input date-model="item.asOfDate" input-id="fromDate" input-name="fromDate" 
-                                               date-change="ctrl.onDateChange(item, $index)"
+                                               date-change="ctrl.onDateChange(item, $index)" element-modifier="inputValModifier"
                                                is-required="true" input-placeholder="From"></date-picker-input>
                         </div>
                     </div>
                     <div class="col-sm-3">
                         <div class="form-group">
                             <label class="control-label">&nbsp;</label>
-                            <date-picker-input date-model="item.toDate" input-id="toDate" input-name="toDate" date-change="ctrl.onDateChange(item, $index)"
+                            <date-picker-input date-model="item.toDate" input-id="toDate" input-name="toDate" element-modifier="inputValModifier"
+                                               date-change="ctrl.onDateChange(item, $index)"
                                                is-required="true" input-placeholder="To"></date-picker-input>
                         </div>
                     </div>
@@ -88,7 +89,7 @@
                     </div>
                     <div class="col-sm-3 pull-right">
                         <div class="form form-group">
-                            <button class="btn btn-destructive" ng-disabled="item.historicalItems.length === 1" ng-click="ctrl.delete(item)">Delete</button>
+                            <button class="btn btn-destructive" ng-disabled="item.historicalItems.length === 1" ng-click="ctrl.delete(item, $index)">Delete</button>
                         </div>
                     </div>
                 </div>
