@@ -3432,6 +3432,7 @@ namespace EM.Entities.Repositories
                 entity.DERIVEDFROMID = null;
                 entity.HOLDERTYPE = null;
                 entity.DATEOFBIRTH = equityHolder.DateOfBirth?.Date;
+                entity.PARTICIPANTRETELIGIBILITYDATE = equityHolder.ParticipantRetEligibilityDate?.Date;
                 entity.RETELIGIBILITYDATE = equityHolder.RetirementEligibilityDate?.Date;
                 entity.TAXATIONREDATE = equityHolder.TaxationREDate?.Date;
                 entity.SUSPENDVESTUPONTERM = equityHolder.EquityHolderCompanyInfo.SuspendAwardVestUponTerm.ToBool() ? "Y" : "N";
@@ -5617,6 +5618,7 @@ namespace EM.Entities.Repositories
                                 Email = e.EMAILADDRESS,
                                 RefField = e.REFERENCEFIELD,
                                 DateOfBirth = e.DATEOFBIRTH,
+                                ParticipantRetEligibilityDate = e.PARTICIPANTRETELIGIBILITYDATE,
                                 RetirementEligibilityDate = e.RETELIGIBILITYDATE,
                                 TaxRetirementEligibilityDate = e.TAXATIONREDATE,
                                 TransferAgentAcctNbr = e.TRANSFERAGENTACCOUNTNUMBER,
@@ -5787,6 +5789,7 @@ namespace EM.Entities.Repositories
                 eqh.EmailAddress = entity.Email ?? "";
                 eqh.ReferenceField = entity.RefField ?? "";
                 eqh.DateOfBirth = entity.DateOfBirth?.Date;
+                eqh.ParticipantRetEligibilityDate = entity.ParticipantRetEligibilityDate?.Date;
                 eqh.RetirementEligibilityDate = entity.RetirementEligibilityDate?.Date;
                 eqh.TaxationREDate = entity.TaxRetirementEligibilityDate?.Date;
                 eqh.TransferAgentAccountNumber = entity.TransferAgentAcctNbr ?? "";
