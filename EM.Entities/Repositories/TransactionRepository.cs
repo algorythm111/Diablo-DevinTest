@@ -2992,7 +2992,7 @@ namespace EM.Entities.Repositories
             Expression<Func<BS__EMS_STOCK_OPTION_EXERCISE, bool>> predicate, int? grantId = null,
             int? exerciseId = null, string sortColumn = "Id", bool sortDescending = false)
         {
-            var lotQry = _longSharesQuery.GetHasLsLotsQry(BusinessLogic.LongShares.Enums.LotSource.OptionExercise);
+            var lotQry = _longSharesQuery.GetHasLsLotsQry(LotSource.OptionExercise);
 
             var roundingRules = _planRepository.GetRoundingRuleDefinitions(companyId);
 
@@ -3105,6 +3105,9 @@ namespace EM.Entities.Repositories
                             OwnerName =
                             context.EMS_EQUITYHOLDERS.Where(y => y.EQUITYHOLDERID == x.BS__EMS_OPTION_GRANT.EQUITYHOLDERID)
                                 .Max(y => y.OWNERNAME),
+                            ExcludeFICATax = context.EMS_EQUITYHOLDERS
+                                .Where(y => y.EQUITYHOLDERID == x.BS__EMS_OPTION_GRANT.EQUITYHOLDERID)
+                                .Max(y => y.EXCLUDEFICATAX)
                         },
                         // "A" is a magic string meaning hired. They can be term'd then rehired, so we want the oldest "hired" date after any terms (if any)
                         HireDate = OracleFunctions.F_EMS_EQH_MOST_RECENT_STAT_CHG(x.BS__EMS_OPTION_GRANT.EQUITYHOLDERID.Value, "A", DateTime.Now),
@@ -3265,10 +3268,16 @@ namespace EM.Entities.Repositories
                     equityHolder.MiddleName = entity.EquityHolder.MiddleName;
                     equityHolder.LastName = entity.EquityHolder.LastName;
                     equityHolder.OwnerName = entity.EquityHolder.OwnerName;
+                    equityHolder.ExcludeFICATax = "Y".Equals(entity.EquityHolder.ExcludeFICATax, StringComparison.OrdinalIgnoreCase);
                     equityHolder.EquityHolderCompanyInfo = new EquityHolderCompanyInfo();
                     if (entity.HireDate.HasValue && entity.TerminationDate.HasValue)
                     {
                         equityHolder.EquityHolderCompanyInfo.StatusAsOf = new DateTime(Math.Max(entity.HireDate.Value.Ticks, entity.TerminationDate.Value.Ticks));
+                    }
+
+                    if (equityHolder.ExcludeFICATax)
+                    {
+                        DeleteTransactionTaxList(companyId, equityHolder.EquityHolderCode);
                     }
 
                     exer.EquityHolder = equityHolder;
@@ -3807,6 +3816,11 @@ namespace EM.Entities.Repositories
 
                 if (pageSize == 1)
                 {
+                    if (evt.EquityHolder.ExcludeFICATax) 
+                    {
+                        DeleteTransactionTaxList(companyId, evt.EquityHolder.EquityHolderCode);
+                    }
+
                     // 83b Enum has underscore which needs to be removed before comparison.
                     if(!isRetirementEligibilityRuleEnabled || !retirementEligibilityTypes.Contains(transTrans.TranslateTransactionType(transCode, true)))
                     { 
@@ -3822,6 +3836,43 @@ namespace EM.Entities.Repositories
             }
 
             return events;
+        }
+
+        /// <summary>
+        /// Deletes FICA tax items for the specific equity holder if they have the "Exclude
+        /// FICA tax" flag set.
+        /// </summary>
+        /// <remarks>TODO The same method also exists in <see cref="EquityHolderRepository"/>. 
+        /// Consolidate into a common service/location.</remarks>
+        [Trace]
+        private decimal DeleteTransactionTaxList(int companyId, string equityHolderCode)
+        {
+            var resultParam = new OracleParameter("result", OracleDbType.Decimal)
+            {
+                Direction = ParameterDirection.Output
+            };
+
+            var companyParam = new OracleParameter("p_company_id", OracleDbType.Decimal)
+            {
+                Direction = ParameterDirection.Input,
+                Value = companyId
+            };
+
+            var codeParam = new OracleParameter("p_equityholdercode", OracleDbType.Varchar2)
+            {
+                Direction = ParameterDirection.Input,
+                Value = equityHolderCode
+            };
+
+            context.Database.ExecuteSqlCommand(@"
+                BEGIN 
+                    :result := F_WRAP_PKG_EQH_DELETE_TRANSACTION_TAX_LIST(
+                        p_company_id => :p_company_id,
+                        p_equityholdercode => :p_equityholdercode
+                    ); 
+                END;", resultParam, companyParam, codeParam);
+
+            return ((Oracle.ManagedDataAccess.Types.OracleDecimal)resultParam.Value).Value;
         }
 
         [Trace]

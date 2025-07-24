@@ -3494,6 +3494,15 @@ namespace EM.Entities.Repositories
                 entity.PROHIBITRSLONGSHARES = equityHolder.ProhibitRsLongShares ? "Y" : "N";
                 entity.ACCACTIVATIONSETTING = equityHolder.AccActivationSetting;
 
+                // if we aren't creating a new EQH and the exclude FICA tax flag is 'true' in the model and
+                // the current state of the entity backing field is null or "N" (i.e. we are changing from No
+                // to Yes), then we need to delete any FICA tax items for this participant if they have the any
+                if (!createNew && equityHolder.EquityHolderInfo.ExcludeFICATax &&
+                    (string.IsNullOrEmpty(entity.EXCLUDEFICATAX) || "N".Equals(entity.EXCLUDEFICATAX, StringComparison.OrdinalIgnoreCase)))
+                {
+                    DeleteTransactionTaxList(companyId, equityHolder.EquityHolderCode);
+                }
+
                 entity.EXCLUDEFICATAX = equityHolder.EquityHolderInfo.ExcludeFICATax ? "Y" : "N";
 
                 var existingTaxAwards =
@@ -3510,11 +3519,6 @@ namespace EM.Entities.Repositories
                     newTaxAwards.LASTMODUSERID = userId;
 
                     context.EMS_EQUITYHOLDER_FICA_TAX_AWARDS.Add(newTaxAwards);
-                }
-
-                if (equityHolder.EquityHolderInfo.ExcludeFICATax)
-                {
-                    DeleteTransactionTaxList(companyId, equityHolder.EquityHolderCode);
                 }
 
                 if (createNew) entity.SYSENTRYDATE = DateTime.Now;
@@ -3722,7 +3726,13 @@ namespace EM.Entities.Repositories
                 }
             }
         }
-
+        
+        /// <summary>
+        /// Deletes FICA tax items for the specific equity holder if they have the "Exclude
+        /// FICA tax" flag set.
+        /// </summary>
+        /// <remarks>TODO The same method also exists in <see cref="TransactionRepository"/>. 
+        /// Consolidate into a common service/location.</remarks>
         [Trace]
         private void DeleteTransactionTaxList(decimal companyId, string equityHolderCode)
         {
@@ -7136,7 +7146,6 @@ namespace EM.Entities.Repositories
             context.Database.ExecuteSqlCommand(sql, parameters);
 
         }
-
 
         /// <summary>
         /// get report parameters
