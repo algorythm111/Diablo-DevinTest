@@ -94,7 +94,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         ISaveResult UpdateExperienceGroupHistory(int equityHolderId, int companyId, DateTime asOfDate, string newIdentifier, int userId);
         ISaveResult UpdateResidenceAddressHistory(int equityHolderId, int companyId, Address address, int userId);
         ISaveResult UpdateBusinessAddressHistory(int equityHolderId, int companyId, Address address, int userId);
-        ISaveResult UpdateMobilityAddressHistory(int equityHolderId, int companyId, Address address, int userId);
+        ISaveResult UpdateMobilityAddressHistory(int equityHolderId, int companyId, Address address, int userId,DateTime oldAsOfDate);
         ISaveResult DeleteCompensationSourceHistory(int equityHolderId, int companyId, DateTime asOfDate, int userId);
         ISaveResult DeleteCitizenshipHistory(int equityHolderId, int companyId, DateTime asOfDate);
         ISaveResult DeleteExerciseTaxTreatmentHistory(int equityHolderId, int companyId, DateTime asOfDate);

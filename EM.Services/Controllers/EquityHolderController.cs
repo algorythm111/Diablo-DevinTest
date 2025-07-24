@@ -2263,10 +2263,11 @@ namespace EM.Services.Controllers
         [Route("{equityholderId:int}/mobilityaddress")]
         [ResponseType(typeof(SaveResult))]
         [Trace]
-        public HttpResponseMessage UpdateMobilityAddressHistory(int equityHolderId, [FromBody] AddressDTO address)
+        public HttpResponseMessage UpdateMobilityAddressHistory(int equityHolderId, [FromBody] AddressDTO address, DateTime oldAsOfDate)
         {
             var addressBo = Mapper.Map<Address>(address);
-            ISaveResult result = _equityHolderRepository.UpdateMobilityAddressHistory(equityHolderId, SessionVars.CompanyID, addressBo, SessionVars.UserID);
+            ISaveResult result = _equityHolderRepository.UpdateMobilityAddressHistory(equityHolderId, SessionVars.CompanyID, 
+                addressBo, SessionVars.UserID, oldAsOfDate);
             if (result.Successful) return Request.CreateResponse(result);
             return Request.CreateErrorResponse(HttpStatusCode.BadRequest, string.Join("|", result.Errors));
         }

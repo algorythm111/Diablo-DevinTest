@@ -333,8 +333,8 @@
             return updateBusinessAddressResource.update(item).$promise;
         }
 
-        me.updateMobilityAddressHistory = function (equityHolderId, item) {
-            var updateMobilityAddressResource = gatewaySvc.createResourceWithParams('/EM/api/equityholder/:id/mobilityaddress', { id: equityHolderId });
+        me.updateMobilityAddressHistory = function (equityHolderId, item, oldAsOfDate) {
+            var updateMobilityAddressResource = gatewaySvc.createResourceWithParams('/EM/api/equityholder/:id/mobilityaddress', { id: equityHolderId, oldAsOfDate: oldAsOfDate });
             return updateMobilityAddressResource.update(item).$promise;
         }
 
