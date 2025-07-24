@@ -7,7 +7,7 @@ namespace EM.BusinessLogic.Documents.Validation
     public class DocumentValidator : AbstractValidator<Document>
     {
         private static readonly Regex documentNameRegex
-            = new Regex("^[A-Za-z0-9 _\\.\\-]+$", RegexOptions.Compiled);
+            = new Regex("^[A-Za-z0-9 _\\.\\-&]+$", RegexOptions.Compiled);
 
         public DocumentValidator(IDocumentManagementRepository documentManagementRepository)
         {

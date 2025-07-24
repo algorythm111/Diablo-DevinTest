@@ -221,7 +221,7 @@ namespace EM.Imports.UploadDocuments.Services
                 return false;
             }
             var valid = true;
-            var tempMimeType = MimeMapping.GetMimeMapping(record.FileName);
+            var tempMimeType = MimeMapping.GetMimeMapping(record.FileName.Replace("\"", ""));
             if (!string.IsNullOrWhiteSpace(tempMimeType) && AllowedMimeTypes.Contains(tempMimeType))
             {
                 mimeType = tempMimeType;
