@@ -296,9 +296,12 @@
                             if (segment && segment.vestDate > new Date(vm.grantService.schedule.vestingSchedules[vm.selectedScheduleIndex].vestingStart)) {
                                 item.disabled = true;
                             } else {
-                                item.disabled = false;
+                                item.disabled =  false;
                             }
 
+                            if (vm.grantService.grant.grantHasTerminationWithProration) {
+                                item.disabled = true;
+                            }
                         } else {
                             item.disabled = shouldDisableActionItem(item);
                         }
