@@ -3731,6 +3731,7 @@ namespace EM.Entities.Repositories
                     MiddleName = context.EMS_EQUITYHOLDERS.Where(y => y.EQUITYHOLDERID == x.EMS_RS_AWARD.EQUITYHOLDERID).Max(y => y.MIDDLENAME),
                     LastName = context.EMS_EQUITYHOLDERS.Where(y => y.EQUITYHOLDERID == x.EMS_RS_AWARD.EQUITYHOLDERID).Max(y => y.LASTNAME),
                     OwnerName = context.EMS_EQUITYHOLDERS.Where(y => y.EQUITYHOLDERID == x.EMS_RS_AWARD.EQUITYHOLDERID).Max(y => y.OWNERNAME),
+                    ExcludeFICATax = context.EMS_EQUITYHOLDERS.Any(y => y.EQUITYHOLDERID == x.EMS_RS_AWARD.EQUITYHOLDERID && y.EXCLUDEFICATAX == "Y"),
 
                 },
                 // "A" is a magic string meaning hired. They can be term'd then rehired, so we want the oldest "hired" date after any terms (if any)
@@ -3817,7 +3818,7 @@ namespace EM.Entities.Repositories
 
                 if (pageSize == 1)
                 {
-                    if (evt.EquityHolder.ExcludeFICATax) 
+                    if (entity.Equityholder.ExcludeFICATax) 
                     {
                         DeleteTransactionTaxList(companyId, evt.EquityHolder.EquityHolderCode);
                     }
