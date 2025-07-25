@@ -3722,6 +3722,7 @@ namespace EM.Entities.Repositories
                 x.SHARESWITHHELDFORTAXES,
                 x.SHARESWITHHELDFORTAXESAPPLIED,
                 x.SHARESWHFMV,
+                x.SYSENTRYDATE,
                 eqhId = x.EMS_RS_AWARD.EQUITYHOLDERID,
                 Equityholder = new
                 {
@@ -3768,7 +3769,7 @@ namespace EM.Entities.Repositories
                 evt.EventDate = entity.EVENTDATE?.Date;
                 evt.TransactionType = transTrans.TranslateTransactionType(transCode, true);
                 evt.TaxEventType = taxTrans.TranslateRSTaxEventType(entity.RSTAXEVENTTYPECODE);
-                evt.ProcessedEventDate = evt.EventDate;
+                evt.ProcessedEventDate = (isRetirementEligibilityRuleEnabled && (entity.RSTAXEVENTTYPECODE == "RSAREDate" || entity.RSTAXEVENTTYPECODE == "RSUREDate")) ? entity.SYSENTRYDATE : entity.EVENTDATE;
                 evt.ScheduledDate = entity.EVENTSCHEDULEDDATE;
                 evt.EventShares = entity.SHARESTAXED ?? 0;
                 evt.DividendEquivalentShares = entity.DESHARESTAXED ?? 0;
