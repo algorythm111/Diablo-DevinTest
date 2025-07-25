@@ -568,7 +568,7 @@ namespace EM.Entities.Repositories
             var sql = @"
               select rsawardid id, awardnumber, equityholderid, name, eventtype, eventdate, equityholdercode, awardtype, restrictedstocktypecode, awarddate, sharesgranted,
                      vestdate, suspensionreleasedate, grantacceptancereleasedate, retirementeligibilitydate, taxationretirementeligibilitydate, stockoptionplanname,
-                     relationship, equityholderstatus, releasedate, country, subsidiary, branch, labels, grantpackagecode, numberofeventshares, deusharesawarded, marketpricedate, divequivalentsid
+                     relationship, equityholderstatus, releasedate, country, subsidiary, branch, labels, grantpackagecode, numberofeventshares, deusharesawarded, marketpricedate, divequivalentsid, fmv
                 from (
                   select award.rsawardid, award.awardnumber, award.equityholderid, f_ems_equityholder_name(award.equityholderid,'F') name, DECODE(LOWER(TE.RSTAXEVENTTYPECODE), '83b', '83b Election', 'dr', 'Releases', 'Vesting')  AS eventtype, eventdate, equityholder.equityholdercode,
                          case
@@ -596,7 +596,8 @@ namespace EM.Entities.Repositories
                                where l.lookupid = award.grantpackagecodeid
                          ) grantpackagecode, decode(lower(te.rstaxeventtypecode), 'deuvestnotrel', te.desharestaxed, (te.sharestaxed + te.desharestaxed)) numberofeventshares,  pkg_ems_deu.f_ems_deu_total_shares_awarded(award.rsawardid, te.eventdate) as deusharesawarded,
                          pkg_ems_securities.f_get_market_price_date(trunc(te.eventdate), plan.stockoptionplanid, decode(lower(award.restrictedstocktypecode), 'crsu', 'CRSUGROSSCASHVALUE', 'RTAXCOMP')) as marketpricedate,
-                         te.divequivalentsid
+                         te.divequivalentsid,
+                         f_ems_get_market_price_fmv(te.eventdate, plan.stockoptionplanid) as fmv
                     from ems_rs_award award, ems_equityholder equityholder, bs__ems_stock_option_plan plan, (
                              select ed.equityholderid,
                                    case
@@ -675,7 +676,8 @@ namespace EM.Entities.Repositories
                                where l.lookupid = award.grantpackagecodeid
                          ) grantpackagecode, decode(lower(te.rstaxeventtypecode), 'deuvestnotrel', df.desharesdeferred, (df.sharesdeferred + df.desharesdeferred)) numberofeventshares,  pkg_ems_deu.f_ems_deu_total_shares_awarded(award.rsawardid, te.eventdate) as deusharesawarded,
                          pkg_ems_securities.f_get_market_price_date(trunc(te.eventdate), plan.stockoptionplanid, decode(lower(award.restrictedstocktypecode), 'crsu', 'CRSUGROSSCASHVALUE', 'RTAXCOMP')) as marketpricedate,
-                         te.divequivalentsid
+                         te.divequivalentsid,
+                         f_ems_get_market_price_fmv(te.eventdate, plan.stockoptionplanid) as fmv
                     from ems_rs_award award, ems_equityholder equityholder, bs__ems_stock_option_plan plan, (
                              select ed.equityholderid,
                                    case
