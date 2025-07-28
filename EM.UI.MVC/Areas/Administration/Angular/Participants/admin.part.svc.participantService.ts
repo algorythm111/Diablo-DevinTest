@@ -306,6 +306,9 @@
                 if (angular.isDefined(result.dateOfBirth) && result.dateOfBirth !== null) {
                     me.equityHolder.dateOfBirth = new Date(result.dateOfBirth);
                 }
+                if (angular.isDefined(result.participantRetEligibilityDate) && result.participantRetEligibilityDate !== null) {
+                    me.equityHolder.participantRetEligibilityDate = new Date(result.participantRetEligibilityDate);
+                }
                 if (angular.isDefined(result.retirementEligibilityDate) && result.retirementEligibilityDate !== null) {
                     me.equityHolder.retirementEligibilityDate = new Date(result.retirementEligibilityDate);
                 }
@@ -911,6 +914,7 @@
                 emailAddress: '',
                 referenceField: '',
                 dateOfBirth: null,
+                participantRetEligibilityDate: null,
                 retirementEligibilityDate: null,
                 taxationREDate: null,
                 transferAgentAccountNumber: '',
