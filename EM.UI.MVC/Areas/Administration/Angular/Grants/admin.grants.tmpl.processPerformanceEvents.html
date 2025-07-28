@@ -126,11 +126,22 @@
             </div>
         <div class="row">
             <div class="col-sm-12">
-                <div class="col-sm-6">
-                    <custom-attributedata filter-popup-title="Participant Attributes"
-                                          custom-attribute-type="participant"
-                                          filters-selected="ctrl.participantAttributeFilter">
-                    </custom-attributedata>
+                <div class="row card-body no-border" style="padding: 25px;">
+                    <!-- Participant Attributes Accordion -->
+                    <div class="col-sm-6">
+                        <custom-attributedata filter-popup-title="Participant Attributes"
+                                              custom-attribute-type="participant"
+                                              filters-selected="ctrl.participantAttributeFilter">
+                        </custom-attributedata>
+                    </div>
+                    <div class="col-sm-2"></div>
+                    <!-- Grant Attributes Accordion -->
+                    <div class="col-sm-6">
+                        <custom-attributedata filter-popup-title="Grant Attributes"
+                                              custom-attribute-type="grant"
+                                              filters-selected="ctrl.grantAttributeFilter">
+                        </custom-attributedata>
+                    </div>
                 </div>
             </div>
         </div>
