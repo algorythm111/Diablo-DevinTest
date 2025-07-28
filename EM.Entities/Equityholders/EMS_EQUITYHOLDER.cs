@@ -103,8 +103,6 @@ namespace EM.Entities.Equityholders
 
         public DateTime? DATEOFBIRTH { get; set; }
 
-        public DateTime? PARTICIPANTRETELIGIBILITYDATE { get; set; }
-
         public DateTime? RETELIGIBILITYDATE { get; set; }
 
         public DateTime? TAXATIONREDATE { get; set; }

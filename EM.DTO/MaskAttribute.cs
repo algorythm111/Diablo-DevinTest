@@ -39,7 +39,6 @@ namespace EM.DTO
         TaxID,
         ReferenceField,
         BirthDate,
-        ParticipantRetEligibilityDate,
         RetirementEligibilityDate,
         TaxationRetirementEligibilityDate,
         TransferAgentAccount,

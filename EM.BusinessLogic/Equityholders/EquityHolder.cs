@@ -49,7 +49,6 @@ namespace EM.BusinessLogic.Equityholders
         public bool PreClearanceRequired { get; set; }
         public bool HasLongShareLot { get; set; }        
         public DateTime? DateOfBirth { get; set; }
-        public DateTime? ParticipantRetEligibilityDate { get; set; }
         public DateTime? RetirementEligibilityDate { get; set; }
         public DateTime? TaxationREDate { get; set; }
         public string TransferAgentAccountNumber { get; set; }

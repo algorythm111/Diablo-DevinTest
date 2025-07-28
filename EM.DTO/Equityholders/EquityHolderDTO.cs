@@ -33,8 +33,6 @@ namespace EM.DTO.Equityholders
         public string ReferenceField { get; set; }
         [MaskAttribute(PropertyName = MaskableProperty.BirthDate)]
         public DateTime? DateOfBirth { get; set; }
-        [MaskAttribute(PropertyName = MaskableProperty.ParticipantRetEligibilityDate)]
-        public DateTime? ParticipantRetEligibilityDate { get; set; }
         [MaskAttribute(PropertyName = MaskableProperty.RetirementEligibilityDate)]
         public DateTime? RetirementEligibilityDate { get; set; }
         [MaskAttribute(PropertyName = MaskableProperty.TransferAgentAccount)]
