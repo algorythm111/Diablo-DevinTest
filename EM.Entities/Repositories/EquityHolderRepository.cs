@@ -3431,8 +3431,7 @@ namespace EM.Entities.Repositories
                 entity.SECURITYHOLDERCATEGORYID = secGroupID == 0 ? null : secGroupID;
                 entity.DERIVEDFROMID = null;
                 entity.HOLDERTYPE = null;
-                entity.DATEOFBIRTH = equityHolder.DateOfBirth?.Date;
-                entity.PARTICIPANTRETELIGIBILITYDATE = equityHolder.ParticipantRetEligibilityDate?.Date;
+                entity.DATEOFBIRTH = equityHolder.DateOfBirth?.Date;                
                 entity.RETELIGIBILITYDATE = equityHolder.RetirementEligibilityDate?.Date;
                 entity.TAXATIONREDATE = equityHolder.TaxationREDate?.Date;
                 entity.SUSPENDVESTUPONTERM = equityHolder.EquityHolderCompanyInfo.SuspendAwardVestUponTerm.ToBool() ? "Y" : "N";
@@ -5617,8 +5616,7 @@ namespace EM.Entities.Repositories
                                 NickName = e.NICKNAME,
                                 Email = e.EMAILADDRESS,
                                 RefField = e.REFERENCEFIELD,
-                                DateOfBirth = e.DATEOFBIRTH,
-                                ParticipantRetEligibilityDate = e.PARTICIPANTRETELIGIBILITYDATE,
+                                DateOfBirth = e.DATEOFBIRTH,                                
                                 RetirementEligibilityDate = e.RETELIGIBILITYDATE,
                                 TaxRetirementEligibilityDate = e.TAXATIONREDATE,
                                 TransferAgentAcctNbr = e.TRANSFERAGENTACCOUNTNUMBER,
@@ -5788,8 +5786,7 @@ namespace EM.Entities.Repositories
                 eqh.NickName = entity.NickName ?? "";
                 eqh.EmailAddress = entity.Email ?? "";
                 eqh.ReferenceField = entity.RefField ?? "";
-                eqh.DateOfBirth = entity.DateOfBirth?.Date;
-                eqh.ParticipantRetEligibilityDate = entity.ParticipantRetEligibilityDate?.Date;
+                eqh.DateOfBirth = entity.DateOfBirth?.Date;                
                 eqh.RetirementEligibilityDate = entity.RetirementEligibilityDate?.Date;
                 eqh.TaxationREDate = entity.TaxRetirementEligibilityDate?.Date;
                 eqh.TransferAgentAccountNumber = entity.TransferAgentAcctNbr ?? "";
