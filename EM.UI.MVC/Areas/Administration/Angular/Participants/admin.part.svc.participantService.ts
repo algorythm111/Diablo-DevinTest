@@ -7,7 +7,7 @@
 
 
 
-    function svcFn(participantGatewaySvc, gatewaySvc, $q, $localStorage, roleEnum, $state, $rootScope) {
+    function svcFn(participantGatewaySvc, gatewaySvc, $q, $localStorage, roleEnum, $state, $rootScope: ng.IRootScopeService) {
 
         var me = this;
         me.participantGateway = participantGatewaySvc;
@@ -669,6 +669,7 @@
                 me.initializeEquityHolderBeneficiaries();
                 me.isInitialized.initialized = true;
                 deferredValue.resolve();
+                $rootScope.$digest();
             });
             return deferredValue.promise;
         }
