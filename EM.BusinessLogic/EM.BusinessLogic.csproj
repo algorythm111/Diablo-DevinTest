@@ -1337,8 +1337,6 @@
     <Compile Include="ESPP\ESPPEquityholderPayrollData.cs" />
     <Compile Include="ESPP\ESPPForfeitureExpPercent.cs" />
     <Compile Include="ESPP\ESPPForfeitureOptions.cs" />
-    <Compile Include="ESPP\ESPPLookup.cs" />
-    <Compile Include="ESPP\ESPPLookupCategories.cs" />
     <Compile Include="ESPP\ESPPOfferingPeriodPurchaseContributions.cs" />
     <Compile Include="ESPP\ESPPParticipantPortalConfig.cs" />
     <Compile Include="ESPP\ESPPSimplePlan.cs" />
@@ -1548,7 +1546,6 @@
     <Compile Include="Interfaces\Persistence\IDividendRepository.cs" />
     <Compile Include="Interfaces\Persistence\IESPPDispositionsRepository.cs" />
     <Compile Include="Interfaces\Persistence\IESPPForfeitureExpPercentRepository.cs" />
-    <Compile Include="Interfaces\Persistence\IESPPLookupRepository.cs" />
     <Compile Include="Interfaces\Persistence\IESPPOfferingPeriodsRepository.cs" />
     <Compile Include="Interfaces\Persistence\IESPPParticipantPortalConfigRepository.cs" />
     <Compile Include="Interfaces\Persistence\IESPPPlansRepository.cs" />

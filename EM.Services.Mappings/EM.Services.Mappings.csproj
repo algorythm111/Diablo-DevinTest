@@ -337,8 +337,6 @@
     <Compile Include="FromDTO\ESPP\FromESPPEquityholderPayrollDataDTOProfile.cs" />
     <Compile Include="FromDTO\ESPP\FromESPPForfeitureExpPercentDTOProfile.cs" />
     <Compile Include="FromDTO\ESPP\FromESPPForfeitureOptionsDTOProfile.cs" />
-    <Compile Include="FromDTO\ESPP\FromESPPLookupCategoriesDTOProfile.cs" />
-    <Compile Include="FromDTO\ESPP\FromESPPLookupDTOProfile.cs" />
     <Compile Include="FromDTO\ESPP\FromESPPNotificationPreferenceDTOProfile.cs" />
     <Compile Include="FromDTO\ESPP\FromESPPOfferingPeriodDTOProfile.cs" />
     <Compile Include="FromDTO\ESPP\FromESPPOfferingPeriodElectionSettingsDTOProfile.cs" />
@@ -787,8 +785,6 @@
     <Compile Include="ToDTO\ESPP\ToESPPEquityholderPayrollDataShallowDTOProfile.cs" />
     <Compile Include="ToDTO\ESPP\ToESPPForfeitureExpPercentDTOProfile.cs" />
     <Compile Include="ToDTO\ESPP\ToESPPForfeitureOptionsDTOProfile.cs" />
-    <Compile Include="ToDTO\ESPP\ToESPPLookupCategoriesDTOProfile.cs" />
-    <Compile Include="ToDTO\ESPP\ToESPPLookupDTOProfile.cs" />
     <Compile Include="ToDTO\ESPP\ToESPPNotificationPreferenceDTOProfile.cs" />
     <Compile Include="ToDTO\ESPP\ToESPPOfferingPeriodDTOProfile.cs" />
     <Compile Include="ToDTO\ESPP\ToESPPOfferingPeriodElectionSettingsDTOProfile.cs" />

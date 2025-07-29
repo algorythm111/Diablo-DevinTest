@@ -762,16 +762,7 @@ namespace EM.UI.MVC.Controllers
             //    Action = "Index",
             //    ElementId = "esppVolatilityRateNavLink"
             //};
-            var espplookups = new NavigationLinkViewModel()
-            {
-                Caption = "LOOKUP TABLES",
-                SortOrder = 9,
-                IsVisible = whiteList.Contains("SETTINGS.ESPPLOOKUPS"),
-                Area = "Settings",
-                Controller = "ESPPLookups",
-                Action = "Index",
-                ElementId = "esppLookupsNavLink"
-            };
+
             var dashboardEditor = new NavigationLinkViewModel()
             {
                 Caption = "DASHBOARD EDITOR",
@@ -809,7 +800,6 @@ namespace EM.UI.MVC.Controllers
             settings.SubLinks.Add(esppparticipantportal);
             settings.SubLinks.Add(esppsalaries);
             //settings.SubLinks.Add(esppvolatilityrate);
-            settings.SubLinks.Add(espplookups);
             settings.SubLinks.Add(securities);
             settings.SubLinks.Add(plans);
             settings.SubLinks.Add(accounting);

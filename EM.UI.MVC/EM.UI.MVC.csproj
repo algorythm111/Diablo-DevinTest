@@ -948,11 +948,6 @@
     <TypeScriptCompile Include="Areas\Settings\Angular\ESPP Plans\settings.esppplans.plansGateway.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\ESPP Plans\settings.esppplans.plansService.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\ESPP Plans\settings.esppplans.routes.ts" />
-    <TypeScriptCompile Include="Areas\Settings\Angular\ESPPLookups\settings.espplookups.ctrl.details.ts" />
-    <TypeScriptCompile Include="Areas\Settings\Angular\ESPPLookups\settings.espplookups.ctrl.list.ts" />
-    <TypeScriptCompile Include="Areas\Settings\Angular\ESPPLookups\settings.espplookups.module.ts" />
-    <TypeScriptCompile Include="Areas\Settings\Angular\ESPPLookups\settings.espplookups.svc.lookupGateway.ts" />
-    <TypeScriptCompile Include="Areas\Settings\Angular\ESPPLookups\settings.espplookups.svc.lookupService.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\ESPPParticipantPortal\settings.esppparticipantportal.ctrl.detail.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\ESPPParticipantPortal\settings.esppparticipantportal.module.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\ESPPParticipantPortal\settings.esppparticipantportal.svc.participantportalGateway.ts" />
@@ -2687,8 +2682,6 @@
     <Content Include="Areas\Settings\Views\_ViewStart.cshtml" />
     <Content Include="Areas\Settings\Views\ESPPSalaries\Index.cshtml" />
     <Content Include="Areas\Settings\Views\ESPPParticipantPortal\Index.cshtml" />
-    <Content Include="Areas\Settings\Views\ESPPLookups\Index.cshtml" />
-    <Content Include="Areas\Settings\Views\ESPPLookups\LookupDetail.cshtml" />
     <Content Include="Areas\Settings\Views\ESPPSalaries\SalaryDetail.cshtml" />
     <Content Include="Areas\Reports\Views\Reports\LaunchFormReport.cshtml" />
     <Content Include="Areas\Reports\Views\Reports\FormReport.cshtml" />
@@ -2824,7 +2817,6 @@
     <Compile Include="Areas\Settings\Controllers\BulkAccountingUpdateController.cs" />
     <Compile Include="Areas\Settings\Controllers\DashboardEditorController.cs" />
     <Compile Include="Areas\Settings\Controllers\ESPPForfeiturePercentageController.cs" />
-    <Compile Include="Areas\Settings\Controllers\ESPPLookupsController.cs" />
     <Compile Include="Areas\Settings\Controllers\ESPPParticipantPortalController.cs" />
     <Compile Include="Areas\Settings\Controllers\ESPPPlanController.cs" />
     <Compile Include="Areas\Settings\Controllers\ESPPSalariesController.cs" />

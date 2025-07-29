@@ -47,9 +47,6 @@ namespace EM.UI.MVC.Areas.Settings
                 .Include("~/Areas/Settings/Angular/ESPPParticipantPortal/settings.esppparticipantportal.module.js")
                 .IncludeDirectory("~/Areas/Settings/Angular/ESPPParticipantPortal", "*.js", true)
 
-                .Include("~/Areas/Settings/Angular/ESPPLookups/settings.espplookups.module.js")
-                .IncludeDirectory("~/Areas/Settings/Angular/ESPPLookups", "*.js", true)
-
                 .Include("~/Areas/Settings/Angular/Utilities/settings.util.module.js")
                 .IncludeDirectory("~/Areas/Settings/Angular/Utilities", "*.js", true)
 

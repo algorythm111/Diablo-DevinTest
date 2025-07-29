@@ -10,25 +10,6 @@ namespace EM.Tests.RepositoryTests
     {
         [Fact]
         [Trait("TestCategory", "IntegrationTest")]
-        public void GetEsppLookups()
-        {
-            var lookups = LookupRepository.GetEsppLookups(106371, 0);
-        }
-
-        [Fact]
-        [Trait("TestCategory", "IntegrationTest")]
-        public void GetEsppLookupCategoriesByLookupIdTest()
-        {
-            var lookupCategoryId = 29;
-            var companyId = 106371;
-            var category = LookupRepository.GetEsppLookupCategoriesByLookupId(lookupCategoryId, companyId);
-            Assert.NotNull(category);
-            Assert.True(category.LookupValues.Any());
-            Assert.True(category.IsValues);
-        }
-
-        [Fact]
-        [Trait("TestCategory", "IntegrationTest")]
         public void GetLookupCategoriesByLookupIdTest()
         {
             var lookupCategoryId = 6;

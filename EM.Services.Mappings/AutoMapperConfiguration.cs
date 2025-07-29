@@ -321,8 +321,6 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToESPPForfeitureExpPercentDTOProfile());
                 config.AddProfile(new ToESPPForfeitureOptionsDTOProfile());
                 config.AddProfile(new ToESPPFractionRefundEnumDTOProfile());
-                config.AddProfile(new ToESPPLookupCategoriesDTOProfile());
-                config.AddProfile(new ToESPPLookupDTOProfile());
                 config.AddProfile(new ToESPPOfferingPeriodDTOProfile());
                 config.AddProfile(new ToESPPOfferingPeriodElectionSettingsDTOProfile());
                 config.AddProfile(new ToESPPOfferingPeriodPurchaseContributionsDTOProfile());
@@ -358,8 +356,6 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToESPPSaleRestrictionDTOProfile());
                 config.AddProfile(new ToESPPPurchasePeriodShallowDTOProfile());
                 config.AddProfile(new ToESPPPurchasePriceBasisEnumDTOProfile());
-                config.AddProfile(new ToESPPLookupCategoriesDTOProfile());
-                config.AddProfile(new ToESPPLookupDTOProfile());
                 config.AddProfile(new ToESPPForfeitureOptionsDTOProfile());
                 config.AddProfile(new ToESPPEligibilityOptionsDTOProfile());
                 config.AddProfile(new ToESPPEquityholderPayrollDataDTOProfile());
@@ -1109,8 +1105,6 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromESPPEquityholderPayrollDataDTOProfile());
                 config.AddProfile(new FromESPPContributionDTOProfile());
 
-                config.AddProfile(new FromESPPLookupDTOProfile());
-                config.AddProfile(new FromESPPLookupCategoriesDTOProfile());
                 config.AddProfile(new FromESPPForfeitureOptionsDTOProfile());
                 config.AddProfile(new FromESPPElectionDTOProfile());
                 config.AddProfile(new FromESPPEligibilityDTOProfile());

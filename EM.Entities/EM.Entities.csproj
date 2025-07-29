@@ -1570,7 +1570,6 @@
     <Compile Include="Repositories\ESPPEnrollmentRepository.cs" />
     <Compile Include="Repositories\ESPPEquityholderPayrollDataRepository.cs" />
     <Compile Include="Repositories\ESPPForfeitureExpPercentRepository.cs" />
-    <Compile Include="Repositories\ESPPLookupRepository.cs" />
     <Compile Include="Repositories\ESPPOfferingPeriodsRepository.cs" />
     <Compile Include="Repositories\ESPPParticipantPortalConfigRepository.cs" />
     <Compile Include="Repositories\ESPPPlansRepository.cs" />
