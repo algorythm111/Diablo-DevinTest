@@ -143,7 +143,7 @@
 
         public isAwardTypeDisabled = (awardType: string) => {
             // Disable non-performance grant types if at least one action is '7' (Prorate) with usePerformancePeriodFlag enabled
-            return this.termRule.awardTypes.indexOf(awardType) !== -1
+            return !this.termRule.awardTypes?.includes(awardType)
                 && !this.isPerformanceAward(awardType)
                 && (this.termRule.action.terminationAction === '7' && this.termRule.action.prorationSettings?.usePerformancePeriodFlag ||
                     this.termRule.qualifications?.some(q => q.action.terminationAction === '7' && q.action.prorationSettings?.usePerformancePeriodFlag));
