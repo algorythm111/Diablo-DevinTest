@@ -498,6 +498,11 @@ namespace EM.Entities.Repositories
                     var filteredAwardIds = _customAttributeFilterRepository.GetAwardsForCustomAttribute(processEventsFilters.GrantAttributeFilters, companyId).GetAwaiter().GetResult();
                     awards = awards.Where(award => filteredAwardIds.Contains(award.Id)).ToList();
                 }
+                if (processEventsFilters.ParticipantAttributeFilters?.Any() == true)
+                {
+                    var filteredEquityHolderIds = _customAttributeFilterRepository.GetFilteredEquityHolders(processEventsFilters.ParticipantAttributeFilters, companyId).GetAwaiter().GetResult();
+                    awards = awards.Where(award => filteredEquityHolderIds.Contains(award.EquityholderId)).ToList();
+                }
 
 
                 //check whether plans without fmv record exists of not
