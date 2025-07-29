@@ -221,7 +221,7 @@ namespace EM.Entities.Repositories
             }
             predicate = predicate.And(x => x.CompanyId == companyId);
 
-            return Context.SeedCapitalPayments.AsNoTracking()
+            return Context.SeedCapitalPayments.AsNoTracking().AsExpandable()
                 .Where(predicate)
                 .Include(p => p.Issuance)
                 .Include(p => p.EquityHolder)

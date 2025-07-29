@@ -52,7 +52,6 @@
         //var deferredValue = $q.defer();
         if (equityholderId !== "Detail") {
             getActiveIsoCount();
-            getMobilityAddressHistory();
 
         }
 
@@ -60,18 +59,6 @@
         //    vm.isLoading = false;
         //    deferredValue.resolve();
         //});
-        function getMobilityAddressHistory() {
-            return vm.participantGateway.getMobilityAddressHistory(equityholderId)
-                .then(function (result) {
-                    vm.mobilityAddressList = result.data;
-                    return vm.mobilityAddressList; // Optionally return the data
-                })
-                .catch(function (err) {
-                    vm.mobilityAddressList = [];
-                    // Optionally handle/log the error
-                    return vm.mobilityAddressList;
-                });
-        }
                 /**
          * Validates a new mobility tax item to/from dates before the new item is added to the grid.
          * @param newFromDate The new 'From' date to validate.
@@ -85,7 +72,7 @@
             }
 
             // Use the correct data source for the grid (adjust as needed)
-            var gridData = vm.mobilityAddressList || [];
+            var gridData = vm.participantService.mobilityAddressList || [];
 
             for (var i = 0; i < gridData.length; i++) {
                 var currentItem = gridData[i];

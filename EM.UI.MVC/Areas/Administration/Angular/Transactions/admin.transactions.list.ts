@@ -203,7 +203,7 @@
                     if (hasProration) {
                         uiAlertsService.addNewAlert({
                             type: "danger",
-                            message: "Prorations applied; modification of this screen is prohibited."
+                            message: "Prorations applied; deletion of this transaction is prohibited."
                         });
                         vm.spinnerStatus.active = false;
                         return;  

@@ -19,10 +19,10 @@
     <ServiceContractMappings />
   </ClientOptions>
   <MetadataSources>
-    <MetadataSource Address="http://localhost:2964/Orders.asmx?wsdl" Protocol="http" SourceId="1" />
+    <MetadataSource Address="http://localhost/sys/easifix/orders.asmx?wsdl" Protocol="http" SourceId="1" />
   </MetadataSources>
   <Metadata>
-    <MetadataFile FileName="Orders.wsdl" MetadataType="Wsdl" ID="edddea63-5ba7-4e16-a1fb-f8621a9afa5d" SourceId="1" SourceUrl="http://localhost:2964/Orders.asmx?wsdl" />
+    <MetadataFile FileName="orders1.wsdl" MetadataType="Wsdl" ID="8f4d2878-1aca-482e-9879-bbd91f77e620" SourceId="1" SourceUrl="http://localhost/sys/easifix/orders.asmx?wsdl" />
   </Metadata>
   <Extensions>
     <ExtensionFile FileName="configuration91.svcinfo" Name="configuration91.svcinfo" />

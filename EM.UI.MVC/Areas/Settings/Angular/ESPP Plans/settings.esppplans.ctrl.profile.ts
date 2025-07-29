@@ -24,6 +24,10 @@
         vm.limitSection.open = true;
         vm.toggleAllText = "Collapse All";
 
+        vm.showSharesWithholding = () => {
+            return vm.esppPlanService.isTaxGroupEnabled && vm.esppPlanService.esppPlanDetail.qualified423Plan === 'N';
+        }
+
         vm.showCurrencySuffixForLimits = () => {
             return vm.esppPlanService.isMultiCurrencyEnabled() && vm.esppPlanService.esppPlanDetail.security?.stockExchangeCurrency;
         }

@@ -104,6 +104,7 @@ namespace EM.Entities.Equityholders
         public DateTime? DATEOFBIRTH { get; set; }
 
         public DateTime? RETELIGIBILITYDATE { get; set; }
+
         public DateTime? TAXATIONREDATE { get; set; }
 
         [Required]

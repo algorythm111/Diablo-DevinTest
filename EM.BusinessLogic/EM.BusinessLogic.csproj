@@ -467,6 +467,7 @@
     <Compile Include="GrantAttribute\Validation\GrantAttributeValidator.cs" />
     <Compile Include="Interfaces\IBulkAccountingUpdateRepository.cs" />
     <Compile Include="Interfaces\IBulkAccountingUpdateService.cs" />
+    <Compile Include="Interfaces\ICustomAttributeFilterRepository.cs" />
     <Compile Include="Interfaces\IExpenseOverrideRepository.cs" />
     <Compile Include="Interfaces\ITransactionAttributeMappingRepository.cs" />
     <Compile Include="Interfaces\ITransactionAttributeRepository.cs" />
@@ -2206,7 +2207,7 @@
     <None Include="Service References\FIXServiceReference\EM.BusinessLogic.FIXServiceReference.KillSessionResponse.datasource">
       <DependentUpon>Reference.svcmap</DependentUpon>
     </None>
-    <None Include="Service References\FIXServiceReference\Orders.wsdl" />
+    <None Include="Service References\FIXServiceReference\orders1.wsdl" />
     <None Include="Web References\com.netsuite.webservices\accounting.xsd">
       <SubType>Designer</SubType>
     </None>

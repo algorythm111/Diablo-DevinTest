@@ -87,16 +87,16 @@
                             <div class="form form-group">
                                 <label class="form-label" for="retirementDate">RETIREMENT ELIGIBILITY DATE</label>
                                 <date-picker-input input-id="retirementDate" input-name="retirementDate" is-required="false" is-disabled="ctrl.particiantInfoDisabled || ctrl.participantService.isComponentMasked('f_RETIREMENT ELIGIBILITY DATE')"
-                                ng-class="{'blur-field': ctrl.participantService.isComponentMasked('f_RETIREMENT ELIGIBILITY DATE')}"                                                   
-                                date-change="ctrl.onRetirementEligibilityDateChange('RetirementDate')" date-model="ctrl.participantService.equityHolder.retirementEligibilityDate" ng-class="{'blur-field': ctrl.participantService.isComponentMasked('f_RETIREMENT ELIGIBILITY DATE')}"></date-picker-input>
+                                                   ng-class="{'blur-field': ctrl.participantService.isComponentMasked('f_RETIREMENT ELIGIBILITY DATE')}"
+                                                   date-change="ctrl.onRetirementEligibilityDateChange('RetirementDate')" date-model="ctrl.participantService.equityHolder.retirementEligibilityDate" ng-class="{'blur-field': ctrl.participantService.isComponentMasked('f_RETIREMENT ELIGIBILITY DATE')}"></date-picker-input>
                             </div>
                         </div>
                         <div class="col-sm-3">
                             <div class="form form-group" ng-if="ctrl.isTaxationDateApplicablePart()">
                                 <label class="form-label" for="taxationREDate">TAXATION RETIREMENT ELIGIBILITY DATE</label>
                                 <date-picker-input input-id="taxationREDate" input-name="taxationREDate" is-required="false" is-disabled="ctrl.particiantInfoDisabled || ctrl.participantService.isComponentMasked('f_TAXATION RETIREMENT ELIGIBILITY DATE')"
-                                ng-class="{'blur-field': ctrl.participantService.isComponentMasked('f_TAXATION RETIREMENT ELIGIBILITY DATE')}"                                                   
-                                date-change="ctrl.onRetirementEligibilityDateChange('TaxRetirementDate')" date-model="ctrl.participantService.equityHolder.taxationREDate"></date-picker-input>
+                                                   ng-class="{'blur-field': ctrl.participantService.isComponentMasked('f_TAXATION RETIREMENT ELIGIBILITY DATE')}"
+                                                   date-change="ctrl.onRetirementEligibilityDateChange('TaxRetirementDate')" date-model="ctrl.participantService.equityHolder.taxationREDate"></date-picker-input>
                             </div>
                         </div>
                         <div class="col-sm-3">
@@ -593,11 +593,11 @@
                                            ng-class="{'blur-field': ctrl.participantService.isComponentMasked('f_ExcludeFICATax')}"
                                            ng-disabled="ctrl.particiantInfoDisabled || ctrl.participantService.isComponentMasked('f_ExcludeFICATax')" 
                                            ng-change="ctrl.onExcludeFICATaxChanged(ctrl.participantService.equityHolder.equityHolderInfo.excludeFICATax)">
-                                    <label class="form-label" for="isExcludeFICATAX">EXCLUDE FICA TAX</label>
+                                    <label class="form-label" for="isExcludeFICATax">Exclude FICA Tax</label>
                                 </div>
                             </div>
                         </div>
-                        <div class="col-sm-3" ng-class="{'hidden': !ctrl.participantService.equityHolder.equityHolderInfo.excludeFICATax }" ng-if="ctrl.participantService.showTaxGroups()">
+                        <div class="col-sm-3" ng-if="ctrl.participantService.showTaxGroups() && ctrl.participantService.equityHolder.equityHolderInfo.excludeFICATax">
                             <div class="form form-group">
                                 <label class="form-label" for="expatriateTaxStatus">GRANT TYPE</label>
                                 <multiselect id="grantType"

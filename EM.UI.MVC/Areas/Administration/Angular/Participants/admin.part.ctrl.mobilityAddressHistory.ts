@@ -1,13 +1,12 @@
 (function () {
     angular.module('admin.participants').controller('mobilityAddressHistoryController', editEmployeeInfoControllerFn);
 
-    editEmployeeInfoControllerFn.$inject = ["$uibModalInstance", "$q", "gatewaySvc", "$scope", "historicalItems", "availableOptions", "participantService", "label"];
-    function editEmployeeInfoControllerFn($uibModalInstance, $q, gatewaySvc, $scope, historicalItemsPromise, availableOptions, participantService, label) {
+    editEmployeeInfoControllerFn.$inject = ["$uibModalInstance", "$q", "gatewaySvc", "$scope", "historicalItems", "availableOptions", "label", "$timeout"];
+    function editEmployeeInfoControllerFn($uibModalInstance, $q, gatewaySvc, $scope, historicalItemsPromise, availableOptions, label, $timeout: ng.ITimeoutService) {
         var vm = this;
 
         vm.historicalItemsPromise = historicalItemsPromise;
         vm.availableOptions = availableOptions;
-        vm.participantService = participantService;
         vm.label = label;
         vm.historicalItems = [];
         vm.historicalItem = null;
@@ -66,29 +65,37 @@
             vm.spinner.active = false;
         });
         vm.onDateChange = function (item, index) {
-            var originalItem = vm.historicalItemsMasterData[index];
-            var modifiedItem = vm.historicalItems[index];
-            if (originalItem.asOfDate !== modifiedItem.asOfDate || originalItem.toDate !== modifiedItem.toDate)
-            {
-                modifiedItem.isDateModified = true; // flag as modified
-            }
-            else
-            {
-                modifiedItem.isDateModified = false; // no change
-            }
-            var lookupIndex = _.findLastIndex(vm.changedItems, { $$hashKey: item.$$hashKey });
-            
-            if (lookupIndex > -1) {
-                vm.changedItems.splice(lookupIndex, 1);
-            }
-            vm.changedItems.push(item);
+            $timeout(() => {
+                var originalItem = vm.historicalItemsMasterData[index];
+                var modifiedItem = vm.historicalItems[index];
+                // Compare dates
+                var asOfDateChanged = originalItem.asOfDate !== modifiedItem.asOfDate;
+                var toDateChanged = originalItem.toDate !== modifiedItem.toDate;
+                if (asOfDateChanged || toDateChanged) {
+                    modifiedItem.isDateModified = true;
+                    // Store old  date values for tracking
+                    modifiedItem.oldAsOfDate = originalItem.asOfDate;
+                } else {
+                    modifiedItem.isDateModified = false;
+                    delete modifiedItem.dateChanges; // Clean up if reverted back
+                }
+                // Remove old entry with same hashKey if exists
+                var lookupIndex = _.findLastIndex(vm.changedItems, index);
+                if (lookupIndex > -1) {
+                    vm.changedItems.splice(lookupIndex, 1);
+                }
+                // Push updated item to changedItems
+                vm.changedItems.push(modifiedItem); // use modifiedItem instead of item for full tracking
+            });
+
         };
 
         vm.onChange = function (item) {
 
             var lookupIndex = _.findLastIndex(vm.changedItems, { $$hashKey: item.$$hashKey });
             //item.value = vm.availableOptions[lookupIndex].value;
-
+            item.oldAsOfDate = item.asOfDate;
+            
             //var index = vm.changedItems.indexOf(item);
             //var index = _.findLastIndex(vm.changedItems, { asOfDate: item.asOfDate });
             if (lookupIndex > -1) {
@@ -97,8 +104,8 @@
             vm.changedItems.push(item);
         }
         
-        vm.delete = function (item) {
-            var index = _.findLastIndex(vm.historicalItems, { $$hashKey: item.$$hashKey });
+        vm.delete = function (item, index) {
+            //var index = _.findLastIndex(vm.historicalItems, { $$hashKey: item.$$hashKey });
             vm.deletedItems.push(item);
             vm.historicalItems.splice(index, 1);
         }

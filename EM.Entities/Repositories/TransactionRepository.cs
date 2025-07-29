@@ -17,6 +17,7 @@ using EM.BusinessLogic.LongShares.Enums;
 using EM.BusinessLogic.Plans.Enums;
 using EM.BusinessLogic.Securities;
 using EM.BusinessLogic.Taxes.Enums;
+using EM.BusinessLogic.Termination;
 using EM.BusinessLogic.Transactions;
 using EM.BusinessLogic.Transactions.Enums;
 using EM.DTO.Common;
@@ -203,7 +204,9 @@ namespace EM.Entities.Repositories
                 transaction.HasCreatedLongSharesLots = entity.HasCreatedLongSharesLots;
                 transaction.AwardPaymentMethod = entity.AwardPaymentMethod;
                 transaction.TaxPaymentMethod = entity.TaxPaymentMethod;
-                transaction.GrantHasTerminationWithProration = context.EMS_RS_TERM_RVS.Any(x => x.TERMINATIONACTION == "7" && x.RSAWARDID == entity.GrantId); 
+                var prorationTermAction = TerminationEnumTranslator.TranslateComplexTerminationAction(ComplexTerminationAction.Prorate);
+
+                transaction.GrantHasTerminationWithProration = context.EMS_RS_TERM_RVS.Any(x =>x.TERMINATIONACTION == prorationTermAction && x.RSAWARDID == entity.GrantId); 
 
                 if (!string.IsNullOrEmpty(entity.TransactionTypeString))
                 {
@@ -2989,7 +2992,7 @@ namespace EM.Entities.Repositories
             Expression<Func<BS__EMS_STOCK_OPTION_EXERCISE, bool>> predicate, int? grantId = null,
             int? exerciseId = null, string sortColumn = "Id", bool sortDescending = false)
         {
-            var lotQry = _longSharesQuery.GetHasLsLotsQry(BusinessLogic.LongShares.Enums.LotSource.OptionExercise);
+            var lotQry = _longSharesQuery.GetHasLsLotsQry(LotSource.OptionExercise);
 
             var roundingRules = _planRepository.GetRoundingRuleDefinitions(companyId);
 
@@ -3102,6 +3105,9 @@ namespace EM.Entities.Repositories
                             OwnerName =
                             context.EMS_EQUITYHOLDERS.Where(y => y.EQUITYHOLDERID == x.BS__EMS_OPTION_GRANT.EQUITYHOLDERID)
                                 .Max(y => y.OWNERNAME),
+                            ExcludeFICATax = context.EMS_EQUITYHOLDERS
+                                .Where(y => y.EQUITYHOLDERID == x.BS__EMS_OPTION_GRANT.EQUITYHOLDERID)
+                                .Max(y => y.EXCLUDEFICATAX)
                         },
                         // "A" is a magic string meaning hired. They can be term'd then rehired, so we want the oldest "hired" date after any terms (if any)
                         HireDate = OracleFunctions.F_EMS_EQH_MOST_RECENT_STAT_CHG(x.BS__EMS_OPTION_GRANT.EQUITYHOLDERID.Value, "A", DateTime.Now),
@@ -3262,10 +3268,16 @@ namespace EM.Entities.Repositories
                     equityHolder.MiddleName = entity.EquityHolder.MiddleName;
                     equityHolder.LastName = entity.EquityHolder.LastName;
                     equityHolder.OwnerName = entity.EquityHolder.OwnerName;
+                    equityHolder.ExcludeFICATax = "Y".Equals(entity.EquityHolder.ExcludeFICATax, StringComparison.OrdinalIgnoreCase);
                     equityHolder.EquityHolderCompanyInfo = new EquityHolderCompanyInfo();
                     if (entity.HireDate.HasValue && entity.TerminationDate.HasValue)
                     {
                         equityHolder.EquityHolderCompanyInfo.StatusAsOf = new DateTime(Math.Max(entity.HireDate.Value.Ticks, entity.TerminationDate.Value.Ticks));
+                    }
+
+                    if (equityHolder.ExcludeFICATax)
+                    {
+                        DeleteTransactionTaxList(companyId, equityHolder.EquityHolderCode);
                     }
 
                     exer.EquityHolder = equityHolder;
@@ -3710,6 +3722,7 @@ namespace EM.Entities.Repositories
                 x.SHARESWITHHELDFORTAXES,
                 x.SHARESWITHHELDFORTAXESAPPLIED,
                 x.SHARESWHFMV,
+                x.SYSENTRYDATE,
                 eqhId = x.EMS_RS_AWARD.EQUITYHOLDERID,
                 Equityholder = new
                 {
@@ -3718,6 +3731,7 @@ namespace EM.Entities.Repositories
                     MiddleName = context.EMS_EQUITYHOLDERS.Where(y => y.EQUITYHOLDERID == x.EMS_RS_AWARD.EQUITYHOLDERID).Max(y => y.MIDDLENAME),
                     LastName = context.EMS_EQUITYHOLDERS.Where(y => y.EQUITYHOLDERID == x.EMS_RS_AWARD.EQUITYHOLDERID).Max(y => y.LASTNAME),
                     OwnerName = context.EMS_EQUITYHOLDERS.Where(y => y.EQUITYHOLDERID == x.EMS_RS_AWARD.EQUITYHOLDERID).Max(y => y.OWNERNAME),
+                    ExcludeFICATax = context.EMS_EQUITYHOLDERS.Any(y => y.EQUITYHOLDERID == x.EMS_RS_AWARD.EQUITYHOLDERID && y.EXCLUDEFICATAX == "Y"),
 
                 },
                 // "A" is a magic string meaning hired. They can be term'd then rehired, so we want the oldest "hired" date after any terms (if any)
@@ -3756,7 +3770,7 @@ namespace EM.Entities.Repositories
                 evt.EventDate = entity.EVENTDATE?.Date;
                 evt.TransactionType = transTrans.TranslateTransactionType(transCode, true);
                 evt.TaxEventType = taxTrans.TranslateRSTaxEventType(entity.RSTAXEVENTTYPECODE);
-                evt.ProcessedEventDate = evt.EventDate;
+                evt.ProcessedEventDate = (isRetirementEligibilityRuleEnabled && (entity.RSTAXEVENTTYPECODE == "RSAREDate" || entity.RSTAXEVENTTYPECODE == "RSUREDate")) ? entity.SYSENTRYDATE : entity.EVENTDATE;
                 evt.ScheduledDate = entity.EVENTSCHEDULEDDATE;
                 evt.EventShares = entity.SHARESTAXED ?? 0;
                 evt.DividendEquivalentShares = entity.DESHARESTAXED ?? 0;
@@ -3804,6 +3818,11 @@ namespace EM.Entities.Repositories
 
                 if (pageSize == 1)
                 {
+                    if (entity.Equityholder.ExcludeFICATax) 
+                    {
+                        DeleteTransactionTaxList(companyId, evt.EquityHolder.EquityHolderCode);
+                    }
+
                     // 83b Enum has underscore which needs to be removed before comparison.
                     if(!isRetirementEligibilityRuleEnabled || !retirementEligibilityTypes.Contains(transTrans.TranslateTransactionType(transCode, true)))
                     { 
@@ -3819,6 +3838,43 @@ namespace EM.Entities.Repositories
             }
 
             return events;
+        }
+
+        /// <summary>
+        /// Deletes FICA tax items for the specific equity holder if they have the "Exclude
+        /// FICA tax" flag set.
+        /// </summary>
+        /// <remarks>TODO The same method also exists in <see cref="EquityHolderRepository"/>. 
+        /// Consolidate into a common service/location.</remarks>
+        [Trace]
+        private decimal DeleteTransactionTaxList(int companyId, string equityHolderCode)
+        {
+            var resultParam = new OracleParameter("result", OracleDbType.Decimal)
+            {
+                Direction = ParameterDirection.Output
+            };
+
+            var companyParam = new OracleParameter("p_company_id", OracleDbType.Decimal)
+            {
+                Direction = ParameterDirection.Input,
+                Value = companyId
+            };
+
+            var codeParam = new OracleParameter("p_equityholdercode", OracleDbType.Varchar2)
+            {
+                Direction = ParameterDirection.Input,
+                Value = equityHolderCode
+            };
+
+            context.Database.ExecuteSqlCommand(@"
+                BEGIN 
+                    :result := F_WRAP_PKG_EQH_DELETE_TRANSACTION_TAX_LIST(
+                        p_company_id => :p_company_id,
+                        p_equityholdercode => :p_equityholdercode
+                    ); 
+                END;", resultParam, companyParam, codeParam);
+
+            return ((Oracle.ManagedDataAccess.Types.OracleDecimal)resultParam.Value).Value;
         }
 
         [Trace]

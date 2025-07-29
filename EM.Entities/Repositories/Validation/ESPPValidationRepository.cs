@@ -8,6 +8,8 @@ using LinqKit;
 using EM.BusinessLogic.ESPP.Enums;
 using Datadog.Trace.Annotations;
 using EM.BusinessLogic.Interfaces.Persistence;
+using EM.BusinessLogic.Features;
+using EM.BusinessLogic.Features.Enums;
 
 namespace EM.Entities.Repositories.Validation
 {
@@ -397,6 +399,12 @@ namespace EM.Entities.Repositories.Validation
                 .Distinct()
                 .ToList();
             return companyCurrencies.Contains(planCurrency);
+        }
+
+        [Trace]
+        public IsFeatureEnabledResult IsFeatureEnabled(FeatureCode featureCode, decimal companyId)
+        {
+            return _featureRepo.IsFeatureEnabled(featureCode, companyId);
         }
     }
 }

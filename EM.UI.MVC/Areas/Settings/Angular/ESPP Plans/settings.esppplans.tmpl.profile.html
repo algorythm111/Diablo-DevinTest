@@ -125,7 +125,7 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="row" ng-if="ctrl.esppPlanService.isMultiCurrencyEnabled() || ctrl.esppPlanService.esppPlanDetail.qualified423Plan === 'N'">
+                        <div class="row" ng-if="ctrl.esppPlanService.isMultiCurrencyEnabled() || ctrl.showSharesWithholding()">
                             <div class="col-sm-3" ng-if="ctrl.esppPlanService.isMultiCurrencyEnabled()">
                                 <div class="form form-group">
                                     <label class="control-label" for="planCurrency">PLAN CURRENCY</label>
@@ -135,7 +135,7 @@
                                     </select>
                                 </div>
                             </div>
-                            <div class="col-sm-3" ng-if="ctrl.esppPlanService.esppPlanDetail.qualified423Plan === 'N'">
+                            <div class="col-sm-3" ng-if="ctrl.showSharesWithholding()">
                                 <div class="form form-group">
                                     <label></label>
                                     <div class="checkbox checkbox-primary">

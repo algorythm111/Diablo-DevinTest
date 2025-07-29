@@ -7,7 +7,7 @@
 
 
 
-    function svcFn(participantGatewaySvc, gatewaySvc, $q, $localStorage, roleEnum, $state, $rootScope) {
+    function svcFn(participantGatewaySvc, gatewaySvc, $q, $localStorage, roleEnum, $state, $rootScope: ng.IRootScopeService) {
 
         var me = this;
         me.participantGateway = participantGatewaySvc;
@@ -25,7 +25,7 @@
         // data structures of the whole participant
         me.isInitialized = { initialized: false };
         me.equityHolder = {};
-
+        me.mobilityAddressList = [];
         initializeEmptyEquityHolder();
         me.options = {};
         me.currencies = [];
@@ -644,7 +644,7 @@
             var contactoptionspromise = initializeContactOptions();
             var taxDistributionsPromise = initializeTaxDistributions();
             var taxGroupsPromise = cacheTaxGroupsForEmptySearchTerm();
-
+            var mobilityAddressHistoryPromise = getMobilityAddressHistory();
             // everything in here will run after all data loads have finished
             $q.all([
                 equityholderpromise,
@@ -656,6 +656,7 @@
                 contactoptionspromise,
                 taxDistributionsPromise,
                 taxGroupsPromise,
+                mobilityAddressHistoryPromise,
             ]).then(function () {
                 // done!
 
@@ -668,6 +669,7 @@
                 me.initializeEquityHolderBeneficiaries();
                 me.isInitialized.initialized = true;
                 deferredValue.resolve();
+                $rootScope.$digest();
             });
             return deferredValue.promise;
         }
@@ -815,7 +817,18 @@
                 return res.data.lookupValues;
             });
         };
-
+        function getMobilityAddressHistory() {
+            return me.participantGateway.getMobilityAddressHistory(me.equityHolderId)
+                .then(function (result) {
+                    me.mobilityAddressList = result.data;
+                    return me.mobilityAddressList; // Optionally return the data
+                })
+                .catch(function (err) {
+                    me.mobilityAddressList = [];
+                    // Optionally handle/log the error
+                    return me.mobilityAddressList;
+                });
+        }
         function resetAsOfDates() {
             me.equityHolder.equityHolderInfo.compensationSourceAsOf = null;
             me.equityHolder.equityHolderInfo.exerciseTaxTreatmentAsOf = null;
@@ -897,7 +910,7 @@
                 taxID: '',
                 emailAddress: '',
                 referenceField: '',
-                dateOfBirth: null,
+                dateOfBirth: null,                
                 retirementEligibilityDate: null,
                 taxationREDate: null,
                 transferAgentAccountNumber: '',

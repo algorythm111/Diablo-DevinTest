@@ -184,7 +184,7 @@
                 uiAlertsService.clearAlerts();
                 let alert = {} as IAlert;
                 alert.type = "danger";
-                alert.message = "Prorations applied; modification of this screen is prohibited....";
+                alert.message = "Prorations applied; modification of this screen is prohibited.";
                 uiAlertsService.addNewAlert(alert);
                 return false;
             }
@@ -196,7 +196,7 @@
                 uiAlertsService.clearAlerts();
                 let alert = {} as IAlert;
                 alert.type = "danger";
-                alert.message = "Prorations applied; modification of this screen is prohibited....";
+                alert.message = "Prorations applied; modification of this screen is prohibited.";
                 uiAlertsService.addNewAlert(alert);
                 return false;
             }

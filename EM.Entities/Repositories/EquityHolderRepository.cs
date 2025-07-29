@@ -2520,12 +2520,12 @@ namespace EM.Entities.Repositories
             return result;
         }
         [Trace]
-        public ISaveResult UpdateMobilityAddressHistory(int equityHolderId, int companyId, Address address, int userId)
+        public ISaveResult UpdateMobilityAddressHistory(int equityHolderId, int companyId, Address address, int userId,DateTime oldAsOfDate)
         {
             var result = new SaveResult();
             try
             {
-                UpdateEquityHolderAddress(address, equityHolderId, companyId, userId);
+                UpdateMobilityAddress(address, equityHolderId, companyId, userId, oldAsOfDate);
                 result.RecordsChanged = context.SaveChanges();
             }
             catch (Exception ex)
@@ -2536,7 +2536,59 @@ namespace EM.Entities.Repositories
 
             return result;
         }
+        [Trace]
+        private void UpdateMobilityAddress(Address address, int equityHolderId, int companyId, int userId, DateTime oldAsOfDate)
+        {
+            var invalidAsOf = new DateTime(0001, 01, 01);
 
+            // if the date is invalid, bail
+            if (address.AsOfDate == invalidAsOf || oldAsOfDate == invalidAsOf)
+            {
+                return;
+            }
+            string addressCode = "";
+            if (address.AddressType == AddressType.Mobility) addressCode = "M";
+            var entity = context.EMS_EQUITYHOLDER_LOCATIONS.FirstOrDefault(x =>
+                        x.EMS_EQUITYHOLDER.EQUITYHOLDERID == equityHolderId && x.ASOFDATE == address.AsOfDate.Date &&
+                        x.LOCATIONTYPECODE == addressCode && x.EMS_EQUITYHOLDER.COMPANYID == companyId);
+            if (entity == null)
+            {
+                // if the entity is null, we need to create a new one and remove old record
+                var entityDelete =
+                   context.EMS_EQUITYHOLDER_LOCATIONS.First(x => x.EQUITYHOLDERID == equityHolderId && x.EMS_EQUITYHOLDER.COMPANYID == companyId &&
+                           x.LOCATIONTYPECODE == "M" && x.ASOFDATE == oldAsOfDate.Date);
+                context.EMS_EQUITYHOLDER_LOCATIONS.Remove(entityDelete);
+
+                entity = CreateAddressEntity(address, equityHolderId, companyId);
+                context.EMS_EQUITYHOLDER_LOCATIONS.Add(entity);
+            }
+            else
+            {
+                entity.ADDRESSLINE1 = address.AddressLine1;
+                entity.ADDRESSLINE2 = address.AddressLine2;
+                entity.ADDRESSLINE3 = address.AddressLine3;
+                entity.ADDRESSLINE4 = address.AddressLine4;
+                entity.CITY = address.City;
+                entity.STATEORPROVINCECODE =
+                    context.BS__LOOKUP_VALUES.Where(x => x.DESCRIPTION == address.State && x.COMPANYID == companyId && x.LOOKUPCATEGORYID == (int)LookupCategory.State)
+                        .Select(y => y.VALUE).FirstOrDefault();
+                entity.POSTALCODE = address.PostalCode;
+                entity.COUNTRYCODE =
+                    context.BS__LOOKUP_VALUES.Where(x => x.DESCRIPTION == address.Country && x.COMPANYID == companyId && x.LOOKUPCATEGORYID == (int)LookupCategory.Country)
+                        .Select(y => y.VALUE).FirstOrDefault();
+
+                entity.DISTRICTORREGION = address.District;
+                entity.FAXPHONE = address.Fax;
+                entity.LASTMODDATETIME = DateTime.Now;
+                entity.LASTMODUSERID = userId;
+                entity.OFFICEPHONE = address.Phone;
+                entity.CELLPHONE = address.CellPhone;
+                entity.TODATE = address.ToDate?.Date;
+                entity.TAXGROUPLOOKUPID = context.BS__LOOKUP_VALUES.Where
+                        (x => x.VALUE == address.TaxGroup && x.COMPANYID == companyId)
+                        .Select(x => x.LOOKUPID).FirstOrDefault();
+            }
+        }
         [Trace]
         public ISaveResult DeleteStatusHistory(int equityHolderId, int companyId, DateTime asOfDate, int userId)
         {
@@ -3431,7 +3483,7 @@ namespace EM.Entities.Repositories
                 entity.SECURITYHOLDERCATEGORYID = secGroupID == 0 ? null : secGroupID;
                 entity.DERIVEDFROMID = null;
                 entity.HOLDERTYPE = null;
-                entity.DATEOFBIRTH = equityHolder.DateOfBirth?.Date;
+                entity.DATEOFBIRTH = equityHolder.DateOfBirth?.Date;                
                 entity.RETELIGIBILITYDATE = equityHolder.RetirementEligibilityDate?.Date;
                 entity.TAXATIONREDATE = equityHolder.TaxationREDate?.Date;
                 entity.SUSPENDVESTUPONTERM = equityHolder.EquityHolderCompanyInfo.SuspendAwardVestUponTerm.ToBool() ? "Y" : "N";
@@ -3441,6 +3493,15 @@ namespace EM.Entities.Repositories
                 entity.PROHIBITOPTIONLONGSHARES = equityHolder.ProhibitOptionLongShares ? "Y" : "N";
                 entity.PROHIBITRSLONGSHARES = equityHolder.ProhibitRsLongShares ? "Y" : "N";
                 entity.ACCACTIVATIONSETTING = equityHolder.AccActivationSetting;
+
+                // if we aren't creating a new EQH and the exclude FICA tax flag is 'true' in the model and
+                // the current state of the entity backing field is null or "N" (i.e. we are changing from No
+                // to Yes), then we need to delete any FICA tax items for this participant if they have the any
+                if (!createNew && equityHolder.EquityHolderInfo.ExcludeFICATax &&
+                    (string.IsNullOrEmpty(entity.EXCLUDEFICATAX) || "N".Equals(entity.EXCLUDEFICATAX, StringComparison.OrdinalIgnoreCase)))
+                {
+                    DeleteTransactionTaxList(companyId, equityHolder.EquityHolderCode);
+                }
 
                 entity.EXCLUDEFICATAX = equityHolder.EquityHolderInfo.ExcludeFICATax ? "Y" : "N";
 
@@ -3458,11 +3519,6 @@ namespace EM.Entities.Repositories
                     newTaxAwards.LASTMODUSERID = userId;
 
                     context.EMS_EQUITYHOLDER_FICA_TAX_AWARDS.Add(newTaxAwards);
-                }
-
-                if (equityHolder.EquityHolderInfo.ExcludeFICATax)
-                {
-                    DeleteTransactionTaxList(companyId, equityHolder.EquityHolderCode);
                 }
 
                 if (createNew) entity.SYSENTRYDATE = DateTime.Now;
@@ -3670,7 +3726,13 @@ namespace EM.Entities.Repositories
                 }
             }
         }
-
+        
+        /// <summary>
+        /// Deletes FICA tax items for the specific equity holder if they have the "Exclude
+        /// FICA tax" flag set.
+        /// </summary>
+        /// <remarks>TODO The same method also exists in <see cref="TransactionRepository"/>. 
+        /// Consolidate into a common service/location.</remarks>
         [Trace]
         private void DeleteTransactionTaxList(decimal companyId, string equityHolderCode)
         {
@@ -5616,7 +5678,7 @@ namespace EM.Entities.Repositories
                                 NickName = e.NICKNAME,
                                 Email = e.EMAILADDRESS,
                                 RefField = e.REFERENCEFIELD,
-                                DateOfBirth = e.DATEOFBIRTH,
+                                DateOfBirth = e.DATEOFBIRTH,                                
                                 RetirementEligibilityDate = e.RETELIGIBILITYDATE,
                                 TaxRetirementEligibilityDate = e.TAXATIONREDATE,
                                 TransferAgentAcctNbr = e.TRANSFERAGENTACCOUNTNUMBER,
@@ -5786,7 +5848,7 @@ namespace EM.Entities.Repositories
                 eqh.NickName = entity.NickName ?? "";
                 eqh.EmailAddress = entity.Email ?? "";
                 eqh.ReferenceField = entity.RefField ?? "";
-                eqh.DateOfBirth = entity.DateOfBirth?.Date;
+                eqh.DateOfBirth = entity.DateOfBirth?.Date;                
                 eqh.RetirementEligibilityDate = entity.RetirementEligibilityDate?.Date;
                 eqh.TaxationREDate = entity.TaxRetirementEligibilityDate?.Date;
                 eqh.TransferAgentAccountNumber = entity.TransferAgentAcctNbr ?? "";
@@ -7084,7 +7146,6 @@ namespace EM.Entities.Repositories
             context.Database.ExecuteSqlCommand(sql, parameters);
 
         }
-
 
         /// <summary>
         /// get report parameters
