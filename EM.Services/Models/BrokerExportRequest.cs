@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 
 namespace EM.Services.Models
 {
@@ -14,7 +13,7 @@ namespace EM.Services.Models
         public int ConnectorId { get; set; }
         public int BrokerId { get; set; }
         public string ExportType { get; set; }
-        public DateTime? AsOfDate { get; set; }
+        public DateTime AsOfDate { get; set; }
         public bool IncludePrevious { get; set; }
         public DateTime? StartDate { get; set; }
         public DateTime? EndDate { get; set; }
