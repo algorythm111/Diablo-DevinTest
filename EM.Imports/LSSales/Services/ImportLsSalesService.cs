@@ -168,16 +168,35 @@ namespace EM.Imports.LSSales.Services
 
         private bool AllRequiredFieldsArePresentAndInCorrectFormat(LsSaleRecord record)
         {
-            if (_validateService.RequiredFieldHasValue(record.RunLogid, record.FileRecNum, (int)LsSalesErrorCode.ValueRequired, nameof(record.ClientCompanyId), record.ClientCompanyId, record.ParticipantId)
-                & _validateService.RequiredFieldHasValue(record.RunLogid, record.FileRecNum, (int)LsSalesErrorCode.ValueRequired, nameof(record.ParticipantId), record.ParticipantId, record.ClientCompanyId)
-                & _validateService.RequiredFieldHasValue(record.RunLogid, record.FileRecNum, (int)LsSalesErrorCode.ValueRequired, nameof(record.SaleDate), record.SaleDate, record.ParticipantId)
-                & _validateService.RequiredFieldHasValue(record.RunLogid, record.FileRecNum, (int)LsSalesErrorCode.ValueRequired, nameof(record.NumberOfShares), record.NumberOfShares, record.ParticipantId)
-                &_validateService.RequiredFieldHasValue(record.RunLogid, record.FileRecNum, (int)LsSalesErrorCode.ValueRequired, nameof(record.SalePrice), record.SalePrice, record.ParticipantId)
-                & _validateService.RequiredFieldHasValue(record.RunLogid, record.FileRecNum, (int)LsSalesErrorCode.ValueRequired, nameof(record.LotId), record.LotId, record.ParticipantId)
-                && _validateService.TryParseDate(record.RunLogid, record.FileRecNum, (int)LsSalesErrorCode.InvalidSaleDate, nameof(record.SaleDate), record.SaleDate, DateFormats, out DateTime? date)
-                && _validateService.TryParseDecimal(record.RunLogid, record.FileRecNum, (int)LsSalesErrorCode.InvalidSalePrice, nameof(record.SalePrice), record.SalePrice, out decimal? salePriceValue)
-                && _validateService.TryParseDecimal(record.RunLogid, record.FileRecNum, (int)LsSalesErrorCode.InvalidNumberOfShares, nameof(record.NumberOfShares), record.NumberOfShares, out decimal? numberOfSharesValue)
-                && _validateService.TryParseDecimal(record.RunLogid, record.FileRecNum, (int)LsSalesErrorCode.InvalidLotId, nameof(record.LotId), record.LotId, out decimal? lotIdValue)
+            bool isValid = true;
+
+            isValid &= _validateService.RequiredFieldHasValue(record.RunLogid, record.FileRecNum, (int)LsSalesErrorCode.ValueRequired,
+                nameof(record.ClientCompanyId), record.ClientCompanyId, record.ParticipantId);
+
+            isValid &= _validateService.RequiredFieldHasValue(record.RunLogid, record.FileRecNum, (int)LsSalesErrorCode.ValueRequired,
+                nameof(record.ParticipantId), record.ParticipantId, record.ClientCompanyId);
+
+            isValid &= _validateService.RequiredFieldHasValue(record.RunLogid, record.FileRecNum, (int)LsSalesErrorCode.ValueRequired,
+                nameof(record.SaleDate), record.SaleDate, record.ParticipantId);
+
+            isValid &= _validateService.RequiredFieldHasValue(record.RunLogid, record.FileRecNum, (int)LsSalesErrorCode.ValueRequired,
+                nameof(record.NumberOfShares), record.NumberOfShares, record.ParticipantId);
+
+            isValid &= _validateService.RequiredFieldHasValue(record.RunLogid, record.FileRecNum, (int)LsSalesErrorCode.ValueRequired,
+                nameof(record.SalePrice), record.SalePrice, record.ParticipantId);
+
+            isValid &= _validateService.RequiredFieldHasValue(record.RunLogid, record.FileRecNum, (int)LsSalesErrorCode.ValueRequired,
+                nameof(record.LotId), record.LotId, record.ParticipantId);
+
+            if (isValid
+                && _validateService.TryParseDate(record.RunLogid, record.FileRecNum, (int)LsSalesErrorCode.InvalidSaleDate,
+                    nameof(record.SaleDate), record.SaleDate, DateFormats, out DateTime? date)
+                && _validateService.TryParseDecimal(record.RunLogid, record.FileRecNum, (int)LsSalesErrorCode.InvalidSalePrice,
+                    nameof(record.SalePrice), record.SalePrice, out decimal? salePriceValue)
+                && _validateService.TryParseDecimal(record.RunLogid, record.FileRecNum, (int)LsSalesErrorCode.InvalidNumberOfShares,
+                    nameof(record.NumberOfShares), record.NumberOfShares, out decimal? numberOfSharesValue)
+                && _validateService.TryParseDecimal(record.RunLogid, record.FileRecNum, (int)LsSalesErrorCode.InvalidLotId,
+                    nameof(record.LotId), record.LotId, out decimal? lotIdValue)
                 && numberOfSharesValue.HasValue && numberOfSharesValue.Value > 0
                 && salePriceValue.HasValue && salePriceValue.Value > 0)
             {
@@ -186,6 +205,7 @@ namespace EM.Imports.LSSales.Services
 
             return false;
         }
+
 
         private bool IsValidLotId(LsSaleRecord record, decimal companyId)
         {

@@ -44,7 +44,7 @@
             { field: 'nickName', displayName: 'NICK NAME', visible: false, name: 'nickName', maskColumns: 'f_NICKNAME' },
             { field: 'emailAddress', displayName: 'EMAIL ADDRESS', visible: false, name: 'emailAddress', maskColumns: 'g_Contact' },
             { field: 'referenceField', displayName: 'REFERENCE FIELD', visible: false, name: 'referenceField', maskColumns: 'f_REFERENCE FIELD' },
-            { field: 'dateOfBirth', displayName: 'DATE OF BIRTH', cellFilter: 'companyDate', type: 'date', filterCellFiltered: true, visible: false, cellClass: 'grid-align-center', headerCellClass: 'grid-align-center', name: 'dateOfBirth', maskColumns: 'f_BIRTH DATE' },
+            { field: 'dateOfBirth', displayName: 'DATE OF BIRTH', cellFilter: 'companyDate', type: 'date', filterCellFiltered: true, visible: false, cellClass: 'grid-align-center', headerCellClass: 'grid-align-center', name: 'dateOfBirth', maskColumns: 'f_BIRTH DATE' },            
             { field: 'retirementEligibilityDate', displayName: 'RETIREMENT ELIGIBILITY DATE', cellFilter: 'companyDate', type: 'date', filterCellFiltered: true, visible: false, cellClass: 'grid-align-center', headerCellClass: 'grid-align-center', name: 'retirementEligibilityDate', maskColumns: 'f_RETIREMENT ELIGIBILITY DATE' },
             { field: 'transferAgentAccountNumber', displayName: 'TRANSFER AGENT ACCOUNT NUMBER', visible: false, name: 'transferAgentAccountNumber', maskColumns: 'f_TRANSFER AGENT ACCOUNT #' },
             { field: 'comments', displayName: 'COMMENTS', visible: false, name: 'comments', maskColumns: 'f_COMMENTS' },

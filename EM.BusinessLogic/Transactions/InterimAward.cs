@@ -36,5 +36,6 @@ namespace EM.BusinessLogic.Transactions
         public DateTime? AsOfDate { get; set; }
         public decimal? MarketPrice { get; set; }
         public int? DivEquivalentsId { get; set; }
+        public decimal? FMV { get; set; }
     }
 }

@@ -547,7 +547,7 @@ namespace EM.Entities.Repositories
                         EventCodeTranslated = "",
                         Id = e.RSTAXABLEEVENTID,
                         EventCode = e.RSTAXEVENTTYPECODE,
-                        ProcessDate = e.SYSENTRYDATE,
+                        ProcessDate = (retirementEligibilityRuleEnabled && (e.RSTAXEVENTTYPECODE == "RSAREDate" || e.RSTAXEVENTTYPECODE == "RSUREDate")) ? e.SYSENTRYDATE : e.EVENTDATE,
                         SchedDate = e.EVENTSCHEDULEDDATE,
                         e.SHARESTAXED,
                         e.DESHARESTAXED,
@@ -624,7 +624,14 @@ namespace EM.Entities.Repositories
                     }
                     if(entity.EventCode == "RSUREDate") // Circular Tax value added to Tax 
                     {
-                        taxEvent.TaxAmount += context.EMS_TRANSACTION_TAX_LISTS.Where(x => x.TRANSACTIONID == entity.Id && x.RETCIRCULARTAXAPPLY == "Y").Select(x => x.TAXITEMPAIDAMOUNT ?? 0).Sum();
+                        var taxItems = context.EMS_TRANSACTION_TAX_LISTS
+                            .Where(x => x.TRANSACTIONID == entity.Id && x.RETCIRCULARTAXAPPLY == "Y")
+                            .Select(x => x.TAXITEMPAIDAMOUNT ?? 0);
+
+                        if (taxItems.Any())
+                        {
+                            taxEvent.TaxAmount += taxItems.Sum();
+                        }
                     }
                 }
                 taxEvents.Add(taxEvent);

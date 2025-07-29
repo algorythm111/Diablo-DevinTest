@@ -24,7 +24,11 @@ namespace EM.BusinessLogic.Awards
         public Dictionary<int, string> StockOptionPlans { get; set; }
         public bool IsAssignedToGrant { get; set; }
         public bool IsHybridModel { get; set; }
-        public bool ApplyToHybridModel { get; set; }
+        public bool ApplyToHybridModel { get; set; } 
+
+        public bool TerminationAndAccelaration { get;set; } 
+
+        public decimal ParentPerformanceSchedule { get; set; }
         public PerformanceCycleParameter()
         {
             PerformanceCycleSegments = new List<PerformanceCycleSegment>();

@@ -8,7 +8,7 @@
         uiAlertsService.clearAlerts();
 
         var vm = this;
-
+        vm.dividend = vm.dividend || {};
         vm.constants = divConstants;
 
         vm.loading = true;
@@ -19,6 +19,8 @@
         }
         vm.loadingPrice = false;
         vm.valSvc = validationService;
+        vm.dividend.participantAttributeFilter = null;
+        vm.dividend.grantAttributeFilter = null;
 
         vm.changeOnFocusForInterestRate = function ($event, decimal) {
             $event.currentTarget.value = parseFloat($event.currentTarget.value).toFixed(decimal);

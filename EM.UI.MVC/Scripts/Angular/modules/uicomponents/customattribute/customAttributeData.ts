@@ -13,6 +13,7 @@
         public filterPopupTitle: string;
         public customAttributeType: string;
         public filtersSelected: any;
+        public isFilterDisabled: boolean;
 
         private attributes = [] as IParticipantAttributes[];
         private grantAttributes = [] as IGrantAttributes[];
@@ -209,6 +210,7 @@
                     filterPopupTitle: "@filterPopupTitle",
                     customAttributeType: "@customAttributeType",
                     filtersSelected: "=filtersSelected",
+                    isFilterDisabled:"=?isFilterDisabled",
                 },
                 templateUrl: "/em/Scripts/Angular/modules/uicomponents/customattribute/customAttributeData.html"
             };

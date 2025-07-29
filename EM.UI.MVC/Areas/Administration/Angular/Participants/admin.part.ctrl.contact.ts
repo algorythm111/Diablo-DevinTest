@@ -137,6 +137,12 @@
 				});
 
 				modalInstance.result.then(function (result) {
+					var uniqueItems = result.changedItems.filter(function (item, index, self) {
+						return index === self.findIndex(function (t) {
+							return t.asOfDate === item.asOfDate;
+						});
+					});
+
 					var deferred = $q.defer();
 					var promises = [];
 					var hasError = false;
@@ -145,25 +151,26 @@
 						promises.push(me.participantGateway.deleteMobilityAddressHistory(me.participantService.equityHolderId, item.asOfDate));
 					});
 
-					result.changedItems.forEach(function (item) {
+					uniqueItems.forEach(function (item) {
 						if (item.isDateModified) {
 							if (hasError) return; // If we already have an error, skip further processing
 							// Wrap the validate + update flow in a promise and push it
-							var validateAndUpdatePromise = me.validateDate(item.asOfDate, item.toDate).then(function (isNoOverlap) {
+							var validateAndUpdatePromise = me.validateDate(item.asOfDate, item.toDate, item.oldAsOfDate).then(function (isNoOverlap) {
 								if (isNoOverlap) {
 									// Only push update if no overlap
 									return me.participantGateway.updateMobilityAddressHistory(
 										me.participantService.equityHolderId,
-										item
+										item,
+										item.oldAsOfDate
 									);
 
 
 								} else {
 									if (!hasError) {
 
-										uiAlertsService.addDanger(
-											"The effective dates entered overlap with one or more tax item's effective dates already on the list."
-										);
+											uiAlertsService.addDanger(
+												"The effective dates entered overlap with one or more tax item's effective dates already on the list."
+											);
 										hasError = true;
 									}
 									// Do NOT push to update list if overlap
@@ -175,7 +182,8 @@
 						else {
 							validateAndUpdatePromise = me.participantGateway.updateMobilityAddressHistory(
 								me.participantService.equityHolderId,
-								item
+								item,
+								item.oldAsOfDate
 							);
 						}
 						// Push the full promise into the array
@@ -202,37 +210,37 @@
 			 * @param newToDate The new 'To' date to validate.
 			 * @returns true if the to / from dates are good without overlapping the to / from dates already in the grid; otherwise, false.
 			 */
-			me.validateDate = function (newFromDate: Date, newToDate: Date): boolean {
+			me.validateDate = function (newFromDate: Date, newToDate: Date, oldAsOfDate: Date): boolean {
 				return me.getHistoricalItems().then(function (result) {
 					var gridData = result.data || result || [];
-					console.log('gridData:', gridData);
+					gridData = gridData.filter(item => item.asOfDate !== oldAsOfDate);
 
-					for (var i = 0; i < gridData.length; i++) {
-						var currentItem = gridData[i];
+				for (var i = 0; i < gridData.length; i++) {
+					var currentItem = gridData[i];
 
-						if (
-							moment(newFromDate).isSameOrAfter(currentItem.asOfDate) &&
-							moment(newFromDate).isSameOrBefore(currentItem.toDate)
-						) {
-							return false;
-						}
-
-						if (
-							moment(newToDate).isSameOrAfter(currentItem.asOfDate) &&
-							moment(newToDate).isSameOrBefore(currentItem.toDate)
-						) {
-							return false;
-						}
-
-						if (
-							moment(newFromDate).isBefore(currentItem.asOfDate) &&
-							moment(newToDate).isAfter(currentItem.toDate)
-						) {
-							return false;
-						}
+					if (
+						moment(newFromDate).isSameOrAfter(currentItem.asOfDate) &&
+						moment(newFromDate).isSameOrBefore(currentItem.toDate)
+					) {
+						return false;
 					}
 
-					return true;
+					if (
+						moment(newToDate).isSameOrAfter(currentItem.asOfDate) &&
+						moment(newToDate).isSameOrBefore(currentItem.toDate)
+					) {
+						return false;
+					}
+
+					if (
+						moment(newFromDate).isBefore(currentItem.asOfDate) &&
+						moment(newToDate).isAfter(currentItem.toDate)
+					) {
+						return false;
+					}
+				}
+
+				return true;
 
 				}).catch(function (error) {
 					return false;

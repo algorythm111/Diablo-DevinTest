@@ -5,7 +5,7 @@
             <i class="pull-right glyphicon"
                ng-class="{'glyphicon-chevron-down': true, 'glyphicon-chevron-right': false}">
             </i>
-            <i class="pull-right ri-filter-2-fill" ng-click="vm.customAttribute('edit'); $event.stopPropagation(); $event.preventDefault()">&nbsp;&nbsp;</i>
+            <i class="pull-right ri-filter-2-fill" ng-click="vm.isFilterDisabled ? null: vm.customAttribute('edit'); $event.stopPropagation(); $event.preventDefault()" ng-style="{'cursor': vm.isFilterDisabled ? 'not-allowed' : 'pointer'}">&nbsp;&nbsp;</i>
         </uib-accordion-heading>
         <div class="participant-attributes">
             <table class="table table-bordered">

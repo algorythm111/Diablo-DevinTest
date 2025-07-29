@@ -314,6 +314,8 @@ namespace EM.Entities
         DbSet<EMS_EXPECTED_VEST_FACTOR> EMS_EXPECTED_VEST_FACTORS { get; set; }
         DbSet<EMS_EVF_EQUITYHOLDER_ATTRIBUTE_MAPPING> EMS_EVF_EQUITYHOLDER_ATTRIBUTE_MAPPING { get; set; }
         DbSet<EMS_EQUITYHOLDER> EMS_EQUITYHOLDERS { get; set; }
+
+        DbSet<EMS_RS_TERM_RVS> EMS_RS_TERM_RVS { get; set; }
         DbSet<EMS_EQUITYHOLDER_ADVISOR> EMS_EQUITYHOLDER_ADVISORS { get; set; }
         DbSet<EMS_EQUITYHOLDER_DATA> EMS_EQUITYHOLDER_DATA { get; set; }
         DbSet<EMS_EQUITYHOLDER_CONTACT> EMS_EQUITYHOLDER_CONTACTS { get; set; }
@@ -726,7 +728,6 @@ namespace EM.Entities
         DbSet<EMS_CUSTOM_EXPENSING_DATES> EMS_CUSTOM_EXPENSING_DATES { get; set; }
 
         DbSet<EMS_TRANSFER_MANUAL_HOLD> EMS_TRANSFER_MANUAL_HOLDS { get; set; }
-
 
         // brought over from IdentityDbContext
         int SaveChanges();

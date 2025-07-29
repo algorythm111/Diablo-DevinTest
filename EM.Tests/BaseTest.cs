@@ -495,6 +495,9 @@ namespace EM.Tests
             collection.AddScoped<IGrantAttributeMappingRepository, GrantAttributeMappingRepository>();
             collection.AddScoped<ITransactionAttributeService, TransactionAttributeService>();
 
+            // Custom Attribute Filter 
+            collection.AddScoped<ICustomAttributeFilterRepository, CustomAttributeFilterRepository>();
+
             // Xignite
             collection.AddScoped<IXignite, Xignite>();
             collection.AddHttpClient<IXigniteClient, XigniteClient>();

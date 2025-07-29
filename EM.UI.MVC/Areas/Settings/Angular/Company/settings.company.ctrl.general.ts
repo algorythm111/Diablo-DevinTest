@@ -88,6 +88,11 @@
                 return this.$localStorage.userProfileLocal.compLevelGrantNumGenFlag;
             }
 
+            public get showUseAlternateOutstandingTransfers() {
+                // show setting only when EnableGrantTransfer feature is active for this company
+                return this.$localStorage.userProfileLocal.grantTransfersEnabled;
+            }
+
             public get companyLevelNextGrantNumberMax() {
                 return 0xFFFFFFFF; // 32-bit integer max
             }

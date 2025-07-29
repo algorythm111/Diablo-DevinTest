@@ -17,6 +17,10 @@ namespace EM.DTO.Awards
         public Dictionary<int, string> StockOptionPlans { get; set; }
         public bool IsAssignedToGrant { get; set; } 
         public bool ApplyToHybridModel { get; set; } 
+
+        public bool TerminationAndAccelaration { get; set; }
+
+        public decimal ParentPerformanceSchedule { get; set; }
         public PerformanceCycleParameterDTO()
         {
             PerformanceCycleSegments = new List<PerformanceCycleSegmentDTO>();

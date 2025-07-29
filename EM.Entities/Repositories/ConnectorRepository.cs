@@ -131,7 +131,7 @@ namespace EM.Entities.Repositories
                         RecordsProcessed = x.RECORDSREAD,
                         RecordsUploaded = x.RECORDSTRANSFERRED,
                         RecordsRejected = x.EMS_BROKER_VALIDATION_ERROR.GroupBy(y => y.FILERECNUM).Count(),
-                        TotalErrors = x.EMS_BROKER_VALIDATION_ERROR.Count,
+                        TotalErrors = x.EMS_BROKER_VALIDATION_ERROR.Count(),
                         UploadedBy = x.BS__EMS_USER_CREATEDBY == null ? "" : x.BS__EMS_USER_CREATEDBY.LOGINID,
                         IsCustomImportFile = true,
                         // TODO find a better way to display edit queue status
@@ -447,7 +447,7 @@ namespace EM.Entities.Repositories
             profile.ExportNextAsOfDate = (entity.NextAsOfDate != null) ? entity.NextAsOfDate.ToString() : DateTime.Now.ToShortDateString();
             profile.EnableRsReleaseLookbackAheadExport = entity.EnableLooksExport;
             profile.EnableRsReleaseLookbackAheadConfiguration = entity.EnableLooksConfig;
-            profile.EnableESPP = entity.EnableESPP & issuerHasEspp;
+            profile.EnableESPP = entity.EnableESPP && issuerHasEspp;
             profile.EnableIncludeSentRecords = entity.IncludeSent;
             profile.EnableExportLookbackAhead = entity.EnableExportLooksConfig;
             profile.EnableExportLookbackAheadDuration = entity.EnableExportLooksExportNow;
@@ -642,7 +642,7 @@ namespace EM.Entities.Repositories
             profile.ExportNextAsOfDate = (entity.NextAsOfDate != null) ? entity.NextAsOfDate.ToString() : DateTime.Now.ToShortDateString();
             profile.EnableRsReleaseLookbackAheadExport = entity.EnableLooksExport;
             profile.EnableRsReleaseLookbackAheadConfiguration = entity.EnableLooksConfig;
-            profile.EnableESPP = entity.EnableESPP & issuerHasEspp;
+            profile.EnableESPP = entity.EnableESPP && issuerHasEspp;
             profile.EnableIncludeSentRecords = entity.IncludeSent;
             profile.EnableExportLookbackAhead = entity.EnableExportLooksConfig;
             profile.EnableExportLookbackAheadDuration = entity.EnableExportLooksExportNow;

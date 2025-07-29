@@ -446,6 +446,7 @@ namespace EM.Tests.BusinessObjectTests.Securities.Mocks
                        PubliclyTradedFlag = false,
                        ReportParametersOnCsv = null,
                        RevertSSOonTermination = false,
+                       UseAlternateOutstandingTransfers = false,
                        SecondaryContactInfo = null,
                        Secretary = null,
                        SetupPeriodEndDate = null,

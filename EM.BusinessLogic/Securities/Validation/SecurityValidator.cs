@@ -23,6 +23,8 @@ namespace EM.BusinessLogic.Securities.Validation
             RuleFor(x => x.TermMonths).NotEmpty().GreaterThan(0).When(x => x.SecurityType == SecurityType.ConvertibleDebt);
             RuleForEach(x => x.AuthorizedShares).SetValidator(new AuthorizedSharesValidator());
             RuleForEach(x => x.StockSplits).SetValidator(new StockSplitValidator());
+            RuleForEach(x => x.MarketPrices).SetValidator(new MarketPriceValidator());
+            RuleFor(x => x.MarketPrices).Must(HaveNoDuplicateDates);
             RuleFor(x => x.SecurityName).MaximumLength(50);
             RuleFor(x => x.Series).MaximumLength(1);
             RuleFor(x => x.CertificatePrefix).MaximumLength(5);
@@ -93,6 +95,12 @@ namespace EM.BusinessLogic.Securities.Validation
                         && p.a.ExpirationDate < p.b.StartDate
                         && p.b.StartDate.Date - p.a.ExpirationDate.Value.Date == TimeSpan.FromDays(1);
                 });
+        }
+
+        [Trace]
+        private bool HaveNoDuplicateDates(List<MarketPrice> prices)
+        {
+            return prices.GroupBy(p => p.PriceDate.Date).All(g => g.Count() == 1);
         }
     }
 }

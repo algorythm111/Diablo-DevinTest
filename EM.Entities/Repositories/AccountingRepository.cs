@@ -4811,7 +4811,11 @@ namespace EM.Entities.Repositories
                         EndDate = x.FISCALPERIODEND ?? default,
                         FiscalPeriodCode = x.FISCALPERIODCODE,
                         FiscalPeriodFrequency = new AccountingEnumTranslator().TranslateFiscalPeriodFrequency(x.MONTHQUARTERFLAG)
-                    }).ToList();
+                    })
+                    .OrderBy(x => x.StartDate.Year)
+                    .ThenBy(x => x.FiscalPeriodFrequency)
+                    .ThenBy(x => x.StartDate)
+                    .ToList();
             }
 
             var yearOfTheNextFiscalPeriod = currentFiscalPeriod.FISCALPERIODEND.GetValueOrDefault().AddMonths(1).Year;

@@ -307,6 +307,7 @@
         customExpensingDates: Array<any>;
         expenseAllocation: string;
         straightLineExpensingMethod: string;
+        enableMergingAndAcquisation?: boolean;
     }
 
     export interface ITerminationDetail {

@@ -1,10 +1,11 @@
-﻿using EM.BusinessLogic.Enums;
+﻿using System;
+using System.Linq;
+using System.Threading.Tasks;
+using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Securities;
 using EM.BusinessLogic.Securities.Enums;
 using EM.Utilities.Extensions;
-using System;
-using System.Linq;
 using Xunit;
 
 namespace EM.Tests.RepositoryTests
@@ -164,7 +165,7 @@ namespace EM.Tests.RepositoryTests
 
         [Fact]
         [Trait("TestCategory", "IntegrationTest")]
-        public void DeleteMarketPrice()
+        public async Task DeleteMarketPrice()
         {
             var companyId = 153774;
             var asOfDate = new DateTime(2016, 8, 19);
@@ -176,35 +177,37 @@ namespace EM.Tests.RepositoryTests
             }
             finally
             {
-                var marketPrice = new MarketPrice();
-                marketPrice.SecurityId = securityId;
-                marketPrice.PriceDate = asOfDate;
-                marketPrice.HighPrice = 2.3091m;
-                marketPrice.LowPrice = 2.2725m;
-                marketPrice.ClosePrice = 2.286m;
-                marketPrice.SpecialPrice = 0;
-                SecuritiesRepository.SaveMarketPrice(companyId, marketPrice);
+                var marketPrice = new MarketPrice
+                {
+                    PriceDate = asOfDate,
+                    HighPrice = 2.3091m,
+                    LowPrice = 2.2725m,
+                    ClosePrice = 2.286m,
+                    SpecialPrice = 0
+                };
+                await SecuritiesRepository.SaveMarketPriceAsync(companyId, marketPrice, securityId);
             }
         }
 
         [Fact]
         [Trait("TestCategory", "IntegrationTest")]
-        public void UpdateMarketPrice()
+        public async Task UpdateMarketPrice()
         {
 
             var companyId = 153774;
             var asOfDate = new DateTime(2016, 8, 19);
             var securityId = 67759;
 
-            var newMarketPrice = new MarketPrice();
-            newMarketPrice.SecurityId = securityId;
-            newMarketPrice.PriceDate = asOfDate;
-            newMarketPrice.HighPrice = 2m;
-            newMarketPrice.LowPrice = 2m;
-            newMarketPrice.ClosePrice = 2.286m;
-            newMarketPrice.SpecialPrice = 0;
+            var newMarketPrice = new MarketPrice
+            {
+                PriceDate = asOfDate,
+                HighPrice = 2m,
+                LowPrice = 2m,
+                ClosePrice = 2.286m,
+                SpecialPrice = 0
+            };
             var stockOptionPlanId = 75252;
-            var result = SecuritiesRepository.SaveMarketPrice(companyId, newMarketPrice);
+            var result = await SecuritiesRepository.SaveMarketPriceAsync(companyId, newMarketPrice, securityId);
             try
             {
                 Assert.True(result.Successful);
@@ -213,14 +216,15 @@ namespace EM.Tests.RepositoryTests
             }
             finally
             {
-                var marketPrice = new MarketPrice();
-                marketPrice.SecurityId = securityId;
-                marketPrice.PriceDate = asOfDate;
-                marketPrice.HighPrice = 2.3091m;
-                marketPrice.LowPrice = 2.2725m;
-                marketPrice.ClosePrice = 2.286m;
-                marketPrice.SpecialPrice = 0;
-                SecuritiesRepository.SaveMarketPrice(companyId, marketPrice);
+                var marketPrice = new MarketPrice
+                {
+                    PriceDate = asOfDate,
+                    HighPrice = 2.3091m,
+                    LowPrice = 2.2725m,
+                    ClosePrice = 2.286m,
+                    SpecialPrice = 0
+                };
+                await SecuritiesRepository.SaveMarketPriceAsync(companyId, marketPrice, securityId);
 
             }
 

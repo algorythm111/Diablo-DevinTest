@@ -84,7 +84,7 @@ namespace EM.Entities.Repositories
                     RecordsProcessed = (x.CORRECTRECORDS == null ? 0 : x.CORRECTRECORDS) + (x.ERRORRECORDS == null ? 0 : x.ERRORRECORDS),
                     RecordsUploaded = x.CORRECTRECORDS,
                     RecordsRejected = x.ERRORRECORDS,
-                    TotalErrors = (x.NOOFERRORS == null ? 0 : x.NOOFERRORS) > 0 ? x.NOOFERRORS : (x.ERRORTYPES.Trim() == null || x.ERRORTYPES.Trim() == string.Empty) ? 0 : 1,
+                    TotalErrors = x.IMP_ERRORLOG.Count(),
                     UploadedBy = "File Manager",
                     IsCustomImportFile = false,
                     Status = x.IMP_RUNLOGSTATE == null ? "" : x.IMP_RUNLOGSTATE.STATECODE,
@@ -114,7 +114,7 @@ namespace EM.Entities.Repositories
                     // Errors come from either the importer or the process of importing. 
                     // The error from the importer is not caught in TotalErrors, but is indicated in ErrorTypes.
                     // So if TotalErrors is 0, but ErrorTypes has an error, set TotalErrors to 1 to show it.
-                    TotalErrors = (x.NOOFERRORS == null ? 0 : x.NOOFERRORS) > 0 ? x.NOOFERRORS : (x.ERRORTYPES.Trim() == null || x.ERRORTYPES.Trim() == string.Empty) ? 0 : 1
+                    TotalErrors = x.IMP_ERRORLOG.Count()
                 });
 
             return queryableRunLogs;

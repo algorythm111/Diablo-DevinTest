@@ -60,7 +60,7 @@ namespace EM.Imports.UploadDocuments.DataAccess
                 .Where(x => x.RUNLOGID == runLogId && x.FILERECNUM == fileRecNum)
                 .GroupJoin(
                     _context.IMP_ATTACHMENTS_STAGINGS,
-                    x => new { x.RUNLOGID, FileName = x.FILENAME },
+                    x => new { x.RUNLOGID, FileName = x.FILENAME.Replace("\"", "") },
                     y => new { y.RUNLOGID, FileName = y.NAME },
                     (x, y) => new { AttachmentNumber = y.Select(z => (decimal?)z.ATTACHMENTNUMBER).FirstOrDefault(), Data = y.Select(z => z.DATA).FirstOrDefault(), Staging = x })
                 .GroupJoin(
@@ -126,9 +126,9 @@ namespace EM.Imports.UploadDocuments.DataAccess
                 .GroupJoin(
                     _context.IMP_UPLOAD_DOCUMENTS_STAGINGS,
                     x => new { x.RUNLOGID, FileName = x.NAME },
-                    y => new { y.RUNLOGID, FileName = y.FILENAME },
+                    y => new { y.RUNLOGID, FileName = y.FILENAME.Replace("\"", "")},
                     (x, y) => new { Staging = x, Associated = y.Any() })
-                .Where(x => x.Associated == false)
+                .Where(x => !x.Associated)
                 .Select(x => new UnassociatedUploadDocument()
                 {
                     AttachmentNumber = x.Staging.ATTACHMENTNUMBER,

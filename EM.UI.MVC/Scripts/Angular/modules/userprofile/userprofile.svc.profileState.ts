@@ -98,6 +98,7 @@
     public enableEnhancedIsoAdjustment = false;
     public enhancedFinancialModeling = false;
     public enableBrokerFIXAwardConnection = false;
+    public useAlternateOutstandingTransfers = false;
 
     private userSession = {} as UserSession;
 
@@ -217,6 +218,7 @@
         this.enableEnhancedIsoAdjustment = false;
         this.enhancedFinancialModeling = false;
         this.enableBrokerFIXAwardConnection = false;
+        this.useAlternateOutstandingTransfers = false;
     }
 
     public reload(forceReload: boolean) {
@@ -348,6 +350,7 @@
                 this.enableCustomExpensingDate = result.enableCustomExpensingDate;
                 this.enableEnhancedIsoAdjustment = result.enableEnhancedIsoAdjustment;
                 this.enableBrokerFIXAwardConnection = result.enableBrokerFIXAwardConnection;
+                this.useAlternateOutstandingTransfers = result.company.useAlternateOutstandingTransfers;
 
                 this.saveToCache();
                 this.initializing = false;
@@ -446,6 +449,7 @@
         this.enableEnhancedIsoAdjustment = this.storage["enableEnhancedIsoAdjustment"];
         this.enhancedFinancialModeling = this.storage["enhancedFinancialModeling"];
         this.enableBrokerFIXAwardConnection = this.storage["enableBrokerFIXAwardConnection"];
+        this.useAlternateOutstandingTransfers = this.storage["useAlternateOutstandingTransfers"];
     }
 
     public saveToCache() {
@@ -539,6 +543,7 @@
         this.storage["enableEnhancedIsoAdjustment"] = this.enableEnhancedIsoAdjustment;
         this.storage["enhancedFinancialModeling"] = this.enhancedFinancialModeling;
         this.storage["enableBrokerFIXAwardConnection"] = this.enableBrokerFIXAwardConnection;
+        this.storage["useAlternateOutstandingTransfers"] = this.useAlternateOutstandingTransfers;
     }
 
     public getUserSession() {

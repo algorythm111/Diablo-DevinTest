@@ -13,74 +13,29 @@
                         ng-change="ctrl.onMobilitySettingChange(ctrl.grantService.grant.mobilitySetting)">
                 </select>
               </div>
+
+              <div class="form-group" style="padding-left: 10px; font-size: 18px;">
+                <span ng-if="ctrl.isLoading" class="glyphicon glyphicon-refresh glyphicon-refresh-animate"></span>
+              </div>
+
             </div>
           </div>
         </div>
       </div>
       <div class="card-body">
-        <div ng-form="ctrl.newTaxItemForm">
-          <div class="row">
-            <div class="col-sm-3">
-              <div class="form-group">
-                <label class="control-label" for="taxGroup">Tax Group</label>
-                <input autocomplete="one-time-code" class="form-control input-sm" element-modifier="inputValModifier"
-                       ng-model="ctrl.newTaxItem.taxGroup"
-                       id="taxGroup" maxlength="100" name="taxGroup"
-                       placeholder="Start typing..."
-                       required
-                       type="text"
-                       typeahead-min-length="0"
-                       typeahead-select-on-exact="true"
-                       typeahead-wait-ms="250"
-                       uib-typeahead="taxGroup as (taxGroup.value | sanitizeString) for taxGroup in ctrl.grantService.getTaxGroups($viewValue)"/>
-              </div>
-            </div>
-            <div class="col-sm-2">
-              <div class="form-group">
-                <label class="control-label" for="manualMobilityPercentage">Manual Mobility Percentage</label>
-                <input class="form-control input-sm" id="manualMobilityPercentage" max="99.99" min="0.01" 
-                       name="manualMobilityPercentage" ng-model="ctrl.newTaxItem.manualMobilityPercentage"
-                       step=".01" type="number" />
-              </div>
-            </div>
-            <div class="col-sm-2">
-              <div class="form-group">
-                <label class="control-label">Effective Date</label>
-                <date-picker-input date-model="ctrl.newTaxItem.fromDate" input-id="fromDate" input-name="fromDate" 
-                                   is-required="true" input-placeholder="From"></date-picker-input>
-              </div>
-            </div>
-            <div class="col-sm-2">
-              <div class="form-group">
-                <label class="control-label">&nbsp;</label>
-                <date-picker-input date-model="ctrl.newTaxItem.toDate" input-id="toDate" input-name="toDate" 
-                                   is-required="true" input-placeholder="To"></date-picker-input>
-              </div>
-            </div>
-            <div class="col-sm-3">
-              <label>&nbsp;</label>
-              <br>
-              <button class="btn btn-primary btn-lg" ng-class="{ 'disabled': !ctrl.grantService.grant.mobilityEnabled }"
-                      ng-click="ctrl.onAddNewTaxItemClick()" ng-disabled="!ctrl.grantService.grant.mobilityEnabled"
-                      type="button">Add</button>
-              <button class="btn btn-danger btn-lg" ng-class="{ 'disabled': ctrl.disableDeleteButton }"
-                      ng-click="ctrl.onDeleteSelectedItemsClick()" ng-disabled="ctrl.disableDeleteButton" 
-                      type="button">Delete Selected</button>
-            </div>
-          </div>
-          
-        </div>
         
-        <hr />
-         
-        <div class="mobility-grid" 
-             ui-grid="ctrl.gridOptions" 
-             ui-grid-cellnav 
-             ui-grid-edit 
-             ui-grid-infinite-scroll
-             ui-grid-selection 
-             ui-grid-validate>
-        </div>
+          <treasure-overlay-spinner active="ctrl.isLoading">
+
+              <div class="mobility-grid"
+                   ui-grid="ctrl.gridOptions"
+                   ui-grid-cellnav
+                   ui-grid-edit
+                   ui-grid-infinite-scroll
+                   ui-grid-selection
+                   ui-grid-validate>
+              </div>
+
+          </treasure-overlay-spinner>
       </div>
     </div>
   </div>

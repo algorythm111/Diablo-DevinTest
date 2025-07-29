@@ -8,7 +8,7 @@ namespace EM.BusinessLogic.Transactions
 {
     public class CustomAttributeFilter
     {
-        public string Attributeid { get; set; }
+        public long Attributeid { get; set; }
         public List<string> AttributeValues { get; set; }
 
         public CustomAttributeFilter()

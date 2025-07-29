@@ -221,7 +221,7 @@ namespace EM.Imports.UploadDocuments.Services
                 return false;
             }
             var valid = true;
-            var tempMimeType = MimeMapping.GetMimeMapping(record.FileName);
+            var tempMimeType = MimeMapping.GetMimeMapping(record.FileName.Replace("\"", ""));
             if (!string.IsNullOrWhiteSpace(tempMimeType) && AllowedMimeTypes.Contains(tempMimeType))
             {
                 mimeType = tempMimeType;
@@ -260,11 +260,15 @@ namespace EM.Imports.UploadDocuments.Services
 
         private bool IsValid(UploadDocument record, string clientCompanyId, out decimal categoryId, out string mimeType, out RecipientDynamicType recipientDynamicType)
         {
-            return CategoryIsValid(record, out categoryId)
-                & _validateService.CompanyIdHasValue(record.RunLogid, record.FileRecNum, (int)UploadDocumentsErrorCode.InvalidClientCompanyId, record.CompanyId, clientCompanyId)
-                & FileIsValid(record, out mimeType)
-                & LinkIsValid(record, out recipientDynamicType)
-                & _validateService.RequiredFieldHasValue(record.RunLogid, record.FileRecNum, (int)UploadDocumentsErrorCode.FriendlyNameRequired, nameof(record.FriendlyName), record.FriendlyName);
+            bool isValid = true;
+
+            isValid &= CategoryIsValid(record, out categoryId);
+            isValid &= _validateService.CompanyIdHasValue(record.RunLogid, record.FileRecNum, (int)UploadDocumentsErrorCode.InvalidClientCompanyId, record.CompanyId, clientCompanyId);
+            isValid &= FileIsValid(record, out mimeType);
+            isValid &= LinkIsValid(record, out recipientDynamicType);
+            isValid &= _validateService.RequiredFieldHasValue(record.RunLogid, record.FileRecNum, (int)UploadDocumentsErrorCode.FriendlyNameRequired, nameof(record.FriendlyName), record.FriendlyName);
+
+            return isValid;
         }
 
         private bool LinkIsValid(UploadDocument record, out RecipientDynamicType recipientDynamicType)
@@ -275,13 +279,28 @@ namespace EM.Imports.UploadDocuments.Services
 
             if (recipientDynamicType != RecipientDynamicType.LinkedGrants) return participantIsValid;
 
-            if (_validateService.RequiredFieldHasValue(record.RunLogid, record.FileRecNum, (int)UploadDocumentsErrorCode.LinkedGrantNumberRequired, nameof(record.LinkedGrantNumber), record.LinkedGrantNumber)
-                & GrantDateIsValid(record)
-                & GrantTypeIsValid(record)
-                && participantIsValid)
+            bool isValid = true;
+
+            isValid &= _validateService.RequiredFieldHasValue(
+                record.RunLogid, record.FileRecNum,
+                (int)UploadDocumentsErrorCode.LinkedGrantNumberRequired,
+                nameof(record.LinkedGrantNumber),
+                record.LinkedGrantNumber);
+
+            isValid &= GrantDateIsValid(record);
+            isValid &= GrantTypeIsValid(record);
+            isValid &= participantIsValid;
+
+            if (isValid)
             {
-                if ((record.GrantId.HasValue && !record.RsAwardId.HasValue) || (!record.GrantId.HasValue && record.RsAwardId.HasValue)) return true;
-                _validateService.InsertErrorLog(record.RunLogid, record.FileRecNum, ImportErrorType.ParentRecordNotFound, (int)UploadDocumentsErrorCode.LinkedGrantNumber, keyValue: record.LinkedGrantNumber);
+                if ((record.GrantId.HasValue && !record.RsAwardId.HasValue) || (!record.GrantId.HasValue && record.RsAwardId.HasValue))
+                    return true;
+
+                _validateService.InsertErrorLog(
+                    record.RunLogid, record.FileRecNum,
+                    ImportErrorType.ParentRecordNotFound,
+                    (int)UploadDocumentsErrorCode.LinkedGrantNumber,
+                    keyValue: record.LinkedGrantNumber);
             }
             return false;
         }

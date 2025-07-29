@@ -1,10 +1,6 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace EM.DTO.Awards
+﻿namespace EM.DTO.Awards
 {
-   public class AwardPlanDTO
+    public class AwardPlanDTO
     {
         public decimal Id { get; set; }
         public string Name { get; set; }
@@ -12,5 +8,6 @@ namespace EM.DTO.Awards
         public string PerfRoundingRule { get; set; }
         public string VestRoundingRule { get; set; }
         public bool HasRules { get; set; }
+        public bool EnableMergingAndAcquisation { get; set; }
     }
 }

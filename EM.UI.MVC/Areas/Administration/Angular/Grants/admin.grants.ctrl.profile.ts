@@ -80,7 +80,7 @@
         me.capTableAnalyticsEnabled = $localStorage["userProfileLocal"].capTableAnalyticsEnabled;
         me.isCurrentProfileReadOnly = $localStorage["userProfileLocal"].securityLevel === 1;
         me.grantTransfersEnabled = $localStorage["userProfileLocal"].grantTransfersEnabled;
-        
+
         me.showVestedUnreleasedField = (): boolean => ['CPSU', 'CPSUB', 'CPSUM', 'CRSU', 'PSS', 'PSSB', 'PSSM', 'PSUB', 'PSUH', 'PSUM', 'RSA', 'RSP', 'RSU']
             .includes(me.grantService.grant.awardType);
 
@@ -199,7 +199,7 @@
                 "RSA - Retirement Eligibility Date",
                 "RSA - Vest w/Deferral after Retirement Eligibility Date"
             ],
-            electionMethods:[],
+            electionMethods: [],
             taxPaymentMethods: [],
             shareElections: [],
             setOptions: function (election) {
@@ -458,20 +458,37 @@
                     me.grantService.awardOptions.plans = me.grantService.awardOptions.basePlans.filter(plan => plan.enablePiu == 'Y');
                     me.grantService.enablePiu = 'Y';
                 }
+                me.filterAwardOptionsByMergingAndAcquisition();
             });
+
         $scope.$watch(function () {
             return me.grantService.grant.awardType;
         },
             function () {
-                if (me.grantService.awardOptions.basePlans && me.grantService.grant.awardType == 'PIU') {
-                    me.grantService.awardOptions.plans = me.grantService.awardOptions.basePlans.filter(plan => plan.enablePiu == 'Y');
-                    me.grantService.enablePiu = 'Y';
+                if (me.grantService.awardOptions.basePlans) {
+                    if (me.grantService.grant.awardType == 'PIU') {
+                        me.grantService.awardOptions.plans = me.grantService.awardOptions.basePlans.filter(plan => plan.enablePiu == 'Y');
+                        me.grantService.enablePiu = 'Y';
+                    }
+                    me.filterAwardOptionsByMergingAndAcquisition();
                 }
             });
         $scope.$on('manualValidation', function (event) {
             validationService.setFormDirty($scope.detailForm.profileForm);
         });
-
+        me.filterAwardOptionsByMergingAndAcquisition = function () {
+            if (me.grantService.showMergingAndAcquisation && typeof me.grantService.grant.enableMergingAndAcquisation !== 'undefined') {
+                if (me.grantService.grant.enableMergingAndAcquisation) {
+                    me.grantService.awardOptions.plans = me.grantService.awardOptions.plans.filter(plan =>
+                        plan.enableMergingAndAcquisation
+                    );
+                } else {
+                    me.grantService.awardOptions.plans = me.grantService.awardOptions.plans.filter(plan =>
+                        !plan.enableMergingAndAcquisation
+                    );
+                }
+            }
+        }
         me.htmlToPlaintext = function (text) {
             return text && text !== "null" ? String(text).replace(/<[^>]+>/gm, '') : '';
         }
@@ -754,13 +771,13 @@
             return leapCount;
 
         }
-        
+
         me.getPrevVestDate = function (cycleNumber) {
             let prevVestDate = new Date(me.grantService.grant.vestingStartDate);
             let prevCycle = me.grantService.grant.performanceCycleSegmentsHybridCopy.find(x => x.cycleNumber === cycleNumber - 1);
             if (prevCycle) prevVestDate = new Date(prevCycle.vestDate);
             prevVestDate.setDate(prevVestDate.getDate() + 1);
-            return prevVestDate       
+            return prevVestDate
         }
 
         me.getCycleEndDate = function (cycleBeginDate: Date, unit: string, time: number) {
@@ -806,6 +823,6 @@
         me.isLeap = function (year) {
             return new Date(year, 1, 29).getDate() === 29;
         }
-        
+
     }
 })();
