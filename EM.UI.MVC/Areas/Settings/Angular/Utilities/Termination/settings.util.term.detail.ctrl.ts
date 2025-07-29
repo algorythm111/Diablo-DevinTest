@@ -119,7 +119,7 @@
                             }
                         });
                         q.action.$$useExpiryDate = !!q.action.optionExpiration;
-                        q.action.flipTerminationReason ??= this.termRule.terminationReason; 
+                        q.action.flipTerminationReason ??= this.termRule.terminationReason;
                     });
                 } else {
                     // new term rule
@@ -139,6 +139,14 @@
 
         public showGracePeriodFields = (action: TerminationRuleAction) => {
             return ['A', 'F'].some((value: ComplexTerminationAction) => action?.terminationAction === value);
+        };
+
+        public isAwardTypeDisabled = (awardType: string) => {
+            // Disable non-performance grant types if at least one action is '7' (Prorate) with usePerformancePeriodFlag enabled
+            return this.termRule.awardTypes.indexOf(awardType) !== -1
+                && !this.isPerformanceAward(awardType)
+                && (this.termRule.action.terminationAction === '7' && this.termRule.action.prorationSettings?.usePerformancePeriodFlag ||
+                    this.termRule.qualifications?.some(q => q.action.terminationAction === '7' && q.action.prorationSettings?.usePerformancePeriodFlag));
         };
 
         public isAddConditionDisabled(qualification: Qualification, index: number) {
@@ -242,7 +250,8 @@
                 resolve: {
                     prorationSettings: () => qualification ? qualification.action.prorationSettings
                         : this.termRule.action.prorationSettings,
-                    retirementElgibilityOptionDisabled: () => true
+                    retirementElgibilityOptionDisabled: () => true,
+                    usePerformancePeriodOptionDisabled: () => !!this.termRule.awardTypes?.some(a => !this.isPerformanceAward(a)),
                 },
             });
 
@@ -454,6 +463,27 @@
                 }
             }
             return null; // Return null if the format doesn't match or is invalid
+        };
+
+        private isPerformanceAward = (awardType: string) => {
+            const performanceAwardTypes = [
+                "CPSU",
+                "CPSUB",
+                "CPSUM",
+                "CPSUH",
+                "PNQ",
+                "PSA",
+                "PSS",
+                "PSSB",
+                "PSSM",
+                "PSSH",
+                "PSU",
+                "PSUB",
+                "PSUM",
+                "PSUH",
+            ];
+
+            return performanceAwardTypes.indexOf(awardType) !== -1;
         };
     }
 

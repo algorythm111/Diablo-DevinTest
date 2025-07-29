@@ -92,8 +92,11 @@
         <div class="col-sm-3 form-group top-buffer" ng-if="ctrl.prorationSettings.ratio === 'Linear'">
             <div class="checkbox checkbox-primary">
                 <input type="checkbox" id="usePerformancePeriod"
+                       ng-disabled="ctrl.usePerformancePeriodOptionDisabled && !ctrl.prorationSettings.usePerformancePeriodFlag"
                        ng-model="ctrl.prorationSettings.usePerformancePeriodFlag">
                 <label for="usePerformancePeriod">Use Performance Period</label>
+                <i class="ri-information-2-line"
+                   title="Use Performance Period is only available for Performance Grant Types"></i>
             </div>
             <div class="checkbox checkbox-primary">
                 <input type="checkbox" id="includeEndDateInProrationPeriod"
@@ -215,7 +218,7 @@
                     <div class="col-sm-2" ng-if="ctrl.isMonthsConstantSelected">
                         <div class="form-group">
                             <label class="control-label" for="monthsConstant">Months Constant</label>
-                            <input type="number" class="form-control" name="monthsConstant"
+                            <input type="number" class="form-control" id="monthsConstant" name="monthsConstant"
                                    min="0" step="1" max="999999" integer required element-modifier="inputValModifier"
                                    ng-model="ctrl.prorationSettings.monthsConstant">
                         </div>

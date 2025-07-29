@@ -28,7 +28,7 @@
                     <div class="form-group">
                         <label class="control-label" for="awardTypes">Applicable Grant Types</label>
                         <multiselect class="multiselect" ng-model="ctrl.termRule.awardTypes" id="awardTypes" element-modifier="inputValModifier"
-                                     options="x for x in ctrl.options.awardTypes" multiple="true" header="-- SELECT --" show-all="true" enable-filter="false" required />
+                                     options="x disable when ctrl.isAwardTypeDisabled(x) for x in ctrl.options.awardTypes" multiple="true" header="-- SELECT --" show-all="true" enable-filter="false" required />
                     </div>
                 </div>
             </div>

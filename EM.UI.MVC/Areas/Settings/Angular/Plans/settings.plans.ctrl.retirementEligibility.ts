@@ -152,7 +152,8 @@ namespace settings.plans {
                 keyboard: true,
                 resolve: {
                     prorationSettings: () => this.planSvc.prorationSettings,
-                    retirementElgibilityOptionDisabled: () => false
+                    retirementElgibilityOptionDisabled: () => false,
+                    usePerformancePeriodOptionDisabled: () => false,
                 },
             });
 

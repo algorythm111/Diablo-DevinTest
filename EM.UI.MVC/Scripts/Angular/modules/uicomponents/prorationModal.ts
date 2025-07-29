@@ -67,17 +67,17 @@
         static readonly $inject = [
             "validationService",
             "$uibModalInstance",
-            "$scope",
             "prorationSettings",
-            "retirementElgibilityOptionDisabled"
+            "retirementElgibilityOptionDisabled",
+            "usePerformancePeriodOptionDisabled",
         ];
 
         constructor(
             private readonly validationService: ValidationService,
             private readonly $uibModalInstance: ng.ui.bootstrap.IModalInstanceService,
-            private readonly $scope: ng.IScope,
             prorationSettings: ProrationSettings,
-            private readonly retirementElgibilityOptionDisabled: boolean
+            private readonly retirementElgibilityOptionDisabled: boolean,
+            public readonly usePerformancePeriodOptionDisabled: boolean,
         ) {
             if (prorationSettings) {
                 // TODO remove this: mapping should be done in Automapper, but not here.
