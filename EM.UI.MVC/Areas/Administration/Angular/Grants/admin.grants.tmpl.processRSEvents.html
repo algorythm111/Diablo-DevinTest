@@ -123,9 +123,11 @@
                     <div class="row card-body no-border">
                         <!-- Participant Attributes Accordion -->
                         <div class="col-sm-6">
-                            <!--<custom-attributedata filter-popup-title="Participant Attributes"
-                                                  custom-attribute-type="participant">
-                            </custom-attributedata>-->
+                            <custom-attributedata filter-popup-title="Participant Attributes"
+                                                  custom-attribute-type="participant"
+                                                  filters-selected="ctrl.processEventsFilters.participantAttributeFilters"
+                                                  is-filter-disabled="ctrl.isFilterDisabled">
+                            </custom-attributedata>
                         </div>
                         <!-- Grant Attributes Accordion -->
                         <div class="col-sm-6">
