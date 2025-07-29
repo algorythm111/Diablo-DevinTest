@@ -131,7 +131,7 @@ namespace EM.Entities.Repositories
                         RecordsProcessed = x.RECORDSREAD,
                         RecordsUploaded = x.RECORDSTRANSFERRED,
                         RecordsRejected = x.EMS_BROKER_VALIDATION_ERROR.GroupBy(y => y.FILERECNUM).Count(),
-                        TotalErrors = x.EMS_BROKER_VALIDATION_ERROR.Count,
+                        TotalErrors = x.EMS_BROKER_VALIDATION_ERROR.Count(),
                         UploadedBy = x.BS__EMS_USER_CREATEDBY == null ? "" : x.BS__EMS_USER_CREATEDBY.LOGINID,
                         IsCustomImportFile = true,
                         // TODO find a better way to display edit queue status
