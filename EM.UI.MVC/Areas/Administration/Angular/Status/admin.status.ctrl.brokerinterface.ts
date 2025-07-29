@@ -307,7 +307,6 @@
             modalInstance.result.then(function (result) {
                 uiAlertsService.addInfo("Submitting Export...");
 
-                // Create the request object to send to the backend
                 var exportRequest = {
                     connectorId: result.connectorId,
                     brokerId: result.brokerId,
@@ -318,10 +317,9 @@
                     includePrevious: result.includePrevious,
                     isDelta: result.isDelta,
                     includeFilters: result.includeFilters,
-                    manualExportFileIds: result.manualExportFileIds // Include selected file IDs
+                    manualExportFileIds: result.manualExportFileIds
                 };
 
-                // Use the new gateway method that sends the request object
                 var exportPromise = me.gateway.brokerExportWithRequest(result.connectorId, exportRequest);
                 exportPromise.then(function () {
                     $window.location.reload();
@@ -340,7 +338,7 @@
                 templateUrl: importTemplate,
                 controller: 'statusBrokerImportModalController',
                 controllerAs: 'ctrl',
-                size: 'lg', // Changed from 'sm' to 'lg' to accommodate the multiselect
+                size: 'sm',
                 scope: $scope,
                 // feed these into the controller
                 resolve: {

@@ -127,7 +127,6 @@
             return brokerResource.set().$promise;
         };
 
-        // New method for broker export with request object (includes manual export file IDs)
         me.brokerExportWithRequest = function (connectorId, request) {
             var brokerResource = gatewaySvc.createResourceWithParams('/em/api/connector/:connectorId/export', { connectorId: connectorId });
             return brokerResource.set(angular.toJson(request)).$promise;
