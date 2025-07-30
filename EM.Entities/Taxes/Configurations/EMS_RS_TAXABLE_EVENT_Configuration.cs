@@ -111,8 +111,8 @@ namespace EM.Entities.Taxes.Configurations
 
             HasOptional(e => e.RE_WHTC_RELEASE_EVENT)
              .WithMany()
-             .HasForeignKey(e => e.PARENTEVENTID);
-
+             .HasForeignKey(e => e.PARENTEVENTID)
+             .WillCascadeOnDelete(true);
         }
     }
 }
