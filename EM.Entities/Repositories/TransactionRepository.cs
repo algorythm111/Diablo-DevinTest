@@ -3710,6 +3710,7 @@ namespace EM.Entities.Repositories
                 x.SHARESTAXED,
                 x.DESHARESTAXED,
                 RetirementEligibleShares = x.BS__EMS_VESTING_SCHED_SEGMENT.RETIREMENTELIGIBLESHARES,
+                DivEquivalentVestingSchedules = x.EMS_RS_AWARD.EMS_DIV_EQUIVALENTS.Select(e => e.VESTINGSCHEDULEID),
                 x.TAXPAYMENTMETHOD,
                 x.SHAREELECTION,
                 x.MARKETPRICEATTAXABLEEVENT,
@@ -3775,6 +3776,7 @@ namespace EM.Entities.Repositories
                 evt.EventShares = entity.SHARESTAXED ?? 0;
                 evt.DividendEquivalentShares = entity.DESHARESTAXED ?? 0;
                 evt.REShares = entity.RetirementEligibleShares ?? 0;
+                evt.RetirementEligibleDEShares = GetReDeShares(entity.DivEquivalentVestingSchedules.ToList(), evt.ScheduledDate);
                 evt.TaxPaymentMethod = taxTrans.TranslateTaxPaymentMethod(entity.TAXPAYMENTMETHOD ?? "");
                 evt.ShareElectionMethod = awardTrans.TranslateShareElectionMethod(entity.SHAREELECTION ?? "");
                 evt.FMVonEventDate = entity.MARKETPRICEATTAXABLEEVENT ?? 0;
@@ -3838,6 +3840,28 @@ namespace EM.Entities.Repositories
             }
 
             return events;
+        }
+
+        private decimal GetReDeShares(List<decimal?> vestingScheduleIds, DateTime? scheduleDate)
+        {
+            decimal totalShares = 0;
+            
+            foreach (var vestingScheduleId in vestingScheduleIds.Where(id => id.HasValue))
+            {
+                var maxAsOfDate = context.BS__EMS_VESTING_SCHED_SEGMENTS
+                    .Where(s => s.VESTINGSCHEDULEID == vestingScheduleId)
+                .Max(s => s.ASOFDATE);
+
+                var segmentShares = context.BS__EMS_VESTING_SCHED_SEGMENTS
+                    .Where(s =>
+                        s.VESTINGSCHEDULEID == vestingScheduleId &&
+                        s.ASOFDATE == maxAsOfDate &&
+                        s.VESTDATE == scheduleDate)
+                    .Sum(s => (decimal?)s.RETIREMENTELIGIBLESHARES ?? 0);
+
+                totalShares += segmentShares;
+            }
+            return totalShares;
         }
 
         /// <summary>
