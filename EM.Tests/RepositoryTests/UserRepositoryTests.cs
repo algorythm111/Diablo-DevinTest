@@ -4,16 +4,20 @@ using System.Data.Entity;
 using System.Globalization;
 using System.Linq;
 using EM.BusinessLogic.Enums;
+using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Users;
 using EM.BusinessLogic.Users.Enums;
 using EM.Entities;
 using EM.Entities.Companies;
 using EM.Entities.Helpers;
+using EM.Entities.Repositories;
+using EM.Entities.Users;
 using EM.Entities.Workflow;
 using EM.Tests.Helpers;
 using EM.Utilities.Extensions;
 using Newtonsoft.Json;
+using NSubstitute;
 using Oracle.ManagedDataAccess.Client;
 using Xunit;
 
@@ -1563,6 +1567,35 @@ namespace EM.Tests.RepositoryTests
             Assert.True(actualNonSaUser == false);
         }
 
+        [Fact]
+        public void ClearLogiSessionIdAndDataDiscoverySessionIdTest()
+        {
+            // Arrange
+            var mockRepository = Substitute.For<IOracleContext>();
+            var companyRepository = Substitute.For<ICompanyRepository>();
+            var equityHolderRepository = Substitute.For<IEquityHolderRepository>();
+            var legacyRepository = Substitute.For<ILegacyRepository>();
+            var workflowRepository = Substitute.For<IWorkflowRepository>();
+            string suid = "test-suid";
+            //Mock.
+            mockRepository.WithMockData(x =>
+                x.BS__EMS_WEB_SITE_SESSIONS, new BS__EMS_WEB_SITE_SESSION
+                {
+                    LOGISESSIONID = Guid.NewGuid(),
+                    DATADISCOVERYSESSIONID = Guid.NewGuid(),
+                    SUID = suid
+                });
+
+            // Act
+            var userRepository = new UserRepository(mockRepository, companyRepository, equityHolderRepository, legacyRepository, workflowRepository);
+            userRepository.ClearLogiSessionIdAndDataDiscoverySessionId(suid);
+
+            //Assert.
+            var session = mockRepository.BS__EMS_WEB_SITE_SESSIONS.FirstOrDefault(x => x.SUID == suid);
+            Assert.NotNull(session);
+            Assert.Null(session.LOGISESSIONID);
+        }
+
         private ISaveResult SendResetPasswordEmail(UserAccount firstUser)
         {
             var filterUserIds = new List<int> { firstUser.Id };
@@ -1582,6 +1615,7 @@ namespace EM.Tests.RepositoryTests
                 targetGroup,
                 string.Empty);
         }
+      
     }
 }
 
