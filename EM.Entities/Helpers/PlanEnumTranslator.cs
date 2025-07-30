@@ -83,6 +83,7 @@ namespace EM.Entities.Helpers
         [Trace]
         public string TranslateStraightLineExpensingMethod(StraightLineExpensingMethod code)
         {
+            if (code == StraightLineExpensingMethod.Blank) return "";
             if (code == StraightLineExpensingMethod.GreaterOfPureOrModifiedSL) return "GREATER";
             if (code == StraightLineExpensingMethod.ISONQSplitAwardsUseModifiedSL) return "MSLISO422";
             if (code == StraightLineExpensingMethod.AllAwardsUseModifiedStraightLine) return "MSL";

@@ -130,6 +130,8 @@
     public maskingRestrictions = this.$localStorage.userProfileLocal.maskingRestrictions;
     public accessRestrictions = this.$localStorage.userProfileLocal.accessRestrictionConfigurations;
 
+    public straightLineExpensingMethodDisabled: boolean = false;
+
     static readonly $inject = [
         "grantGateway",
         "gatewaySvc",
@@ -715,6 +717,22 @@
 
             this.grant.grantHasTerminationWithProration = this.grant.grantHasTerminationWithProration;
             this.isInitialized.initialized = true;
+
+            var planPromise = this.getPlan(this.grant.planId);
+            planPromise.then((result) => { // <-- use arrow function here
+                if (result) {
+                    if (
+                        result.preAdoptionExpenseAllocation === 'Graded' &&
+                        result.postAdoptionExpenseAllocationNonPerformanceAwards === 'Graded' &&
+                        result.postAdoptionExpenseAllocationPerformanceAwards === 'Graded'
+                    ) {
+                        this.grant.straightLineExpensingMethod = null; // clear selection
+                        this.grant.straightLineExpensingMethodDisabled = true;
+                    } else {
+                        this.grant.straightLineExpensingMethodDisabled = false;
+                    }
+                }
+            });
         });
 
         return dataPromises;
