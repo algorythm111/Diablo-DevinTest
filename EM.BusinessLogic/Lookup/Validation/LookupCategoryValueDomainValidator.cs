@@ -10,13 +10,14 @@ namespace EM.BusinessLogic.Lookup.Validation
             RuleFor(x => x.Id)
                 .Cascade(CascadeMode.Stop)
                 .GreaterThan(0)
-                .MustAsync((id, ct) => repo.IsValidLookupCategoryAsync(id, companyId, ct));
+                .MustAsync((id, ct) => repo.IsValidLookupCategoryAsync(id, companyId, ct))
+                .WithMessage("The specified Lookup Category is invalid or does not exist.");
 
             RuleFor(x => x.Value).NotEmpty().MaximumLength(100);
             RuleFor(x => x.Description).MaximumLength(100);
             RuleFor(x => x)
                 .MustAsync((x, ct) => repo.IsUniqueLookupAsync(x.LookupValueId, x.Value, x.Description, x.Id, companyId, ct))
-                .WithMessage("Enter unique value and description");
+                .WithMessage("Enter unique value and description.");
         }
     }
 }
