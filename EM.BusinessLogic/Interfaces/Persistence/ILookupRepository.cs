@@ -14,7 +14,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         LookupCategoryDomain GetEsppLookupCategoriesByLookupId(int lookupCategoryId, int companyId);
         LookupCategoryDomain GetLookupCategoriesByLookupId(int lookupCategoryId, int companyId, string searchText = null, int? limit = null, int[] exclude = null);
         LookupCategoryValueDomain GetLookupCategoryValueDomainByLookupValueId(int lookupValueId, int companyId);
-        ISaveResult SaveLookup(LookupCategoryValueDomain lookupValue, int companyId, int userId, int roleId);
+        Task<ISaveResult> SaveLookupAsync(LookupCategoryValueDomain lookupValue, int companyId, int userId, int roleId, CancellationToken cancellationToken = default);
         ISaveResult SaveLookups(int lookupId, int companyId, int userId);
         Task<ISaveResult> DeleteLookups(int companyId, int lookupCategoryId, int[] lookupValueIds, CancellationToken ct = default);
         ISaveResult DeleteAllLookup(int lookupId, int companyId);
