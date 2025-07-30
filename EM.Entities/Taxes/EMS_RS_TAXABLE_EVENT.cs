@@ -81,6 +81,8 @@ namespace EM.Entities.Taxes
 
         public decimal? NONRETAXABLECOMP { get; set; }
 
+        public decimal? PARENTEVENTID { get; set; }
+
         public virtual EMS_RS_AWARD EMS_RS_AWARD { get; set; }
 
         public virtual EMS_RSU_DEFERRAL EMS_RSU_DEFERRAL { get; set; }
@@ -88,5 +90,7 @@ namespace EM.Entities.Taxes
         public virtual BS__EMS_VESTING_SCHED_SEGMENT BS__EMS_VESTING_SCHED_SEGMENT { get; set; }
 
         //public virtual ICollection<CDI_EXPORT_INDICATOR> CDI_EXPORT_INDICATOR { get; set; }
+        public virtual EMS_RS_TAXABLE_EVENT RE_WHTC_RELEASE_EVENT { get; set; }
+
     }
 }
