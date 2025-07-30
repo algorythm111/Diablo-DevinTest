@@ -237,15 +237,5 @@
             return vm.RE_Date_Event.includes(txType);
         };
 
-        vm.RE_DE_Shares_Event = [
-            'RSU/ DSU - Vest w/Release after Retirement Eligibility Date',
-            'RSU/ DSU - Vest w/Deferral after Retirement Eligibility Date',
-            'RSA - Vest w/Release after Retirement Eligibility Date'
-        ];
-
-        vm.isReDeSharesEvent = function () {
-            const txType = vm.transactionSvc?.rsEvent?.transactionType;
-            return vm.RE_DE_Shares_Event.includes(txType);
-        };
     }
 })();

@@ -30,7 +30,6 @@ namespace EM.BusinessLogic.Transactions
         public decimal EventShares { get; set; }
         public decimal? REShares { get; set; }
         public decimal DividendEquivalentShares { get; set; }
-        public decimal? RetirementEligibleDEShares { get; set; }
         public TaxPaymentMethod TaxPaymentMethod { get; set; }
         public ShareElectionMethod ShareElectionMethod { get; set; }
         public decimal FMVonEventDate { get; set; }
