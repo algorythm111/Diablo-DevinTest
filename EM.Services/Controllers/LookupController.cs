@@ -14,11 +14,13 @@ using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Validation;
 using EM.BusinessLogic.Lookup;
+using EM.BusinessLogic.Lookup.Validation;
 using EM.DTO.Lookup;
 using EM.Entities.Results;
 using EM.Services.Attributes;
 using EM.Services.Helpers;
 using EM.Utilities.Extensions;
+using FluentValidation;
 
 namespace EM.Services.Controllers
 {
@@ -187,25 +189,13 @@ namespace EM.Services.Controllers
         [Route("detail")]
         [ResponseType(typeof(ISaveResult))]
         [Trace]
-        public HttpResponseMessage SaveChanges(LookupCategoryValueDTO dto)
+        public async Task<HttpResponseMessage> SaveChanges(LookupCategoryValueDTO dto, CancellationToken cancellationToken)
         {
-
-            LookupCategoryValueDomain lookup;
-
-            try
-            {
-                lookup = Mapper.Map<LookupCategoryValueDomain>(dto);
-            }
-            catch (Exception ex)
-            {
-                Log.Error(ex, "Error while mapping DTO to Lookup Domain");
-                var errResult = new SaveResult();
-                errResult.Errors.Add("Error creating Lookup Values.");
-                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
-            }
-
-            var result = lookup.Save(_lookupRepository, _lookupValidationRepository, SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID);
-            return Request.CreateResponse(!result.Successful ? HttpStatusCode.BadRequest : HttpStatusCode.OK, result);
+            var lookup = Mapper.Map<LookupCategoryValueDomain>(dto);
+            var validator = new LookupCategoryValueDomainValidator(_lookupValidationRepository, SessionVars.CompanyID);
+            await validator.ValidateAndThrowAsync(lookup, cancellationToken);
+            var result = await _lookupRepository.SaveLookupAsync(lookup, SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID, cancellationToken);
+            return Request.CreateResponse(result);
         }
 
         /// <summary>
