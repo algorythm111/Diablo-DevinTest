@@ -271,7 +271,63 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        public ISaveResult ExportDataByFileIds(List<int> fileIds, int companyId, ExportType exportType, int connectorId, int brokerId, int userId, DateTime asOfDate, bool includePrevious, DateTime? startDate = null, DateTime? endDate = null)
+        public ISaveResult ExportData(List<int> fields, int companyId, ExportType exportType, int connectorId, int brokerId, int userId, DateTime asOfDate, bool includePrevious, DateTime? startDate = null, DateTime? endDate = null, bool isDelta = false, bool includeFilters = true)
+        {
+            const int exportRestrictTime = 30;
+            var now = DateTime.Now;
+            bool exportScheduled = false;
+            var dest = ConnectorEnumTranslator.TranslateExportType(exportType);
+            var result = new SaveResult();
+            try
+            {
+                if (exportType != ExportType.ToIssuer)
+                {
+                    var exportSchedule = GetExportSchedule(companyId, connectorId);
+
+                    if (exportSchedule != null)
+                    {
+                        var nextScheduleStartTime = GetNextScheduleTime(exportSchedule.SCHEDULEID, now, "S");
+
+                        if (nextScheduleStartTime != null)
+                        {
+                            if ((nextScheduleStartTime - now)?.TotalMinutes <= exportRestrictTime)
+                            {
+                                exportScheduled = true;
+                            }
+                            else if (nextScheduleStartTime?.Date != now.Date)
+                            {
+                                var nextScheduleEndTime = GetNextScheduleTime(exportSchedule.SCHEDULEID, now, "E");
+
+                                if (nextScheduleEndTime?.Date == now.Date && (now.TimeOfDay - nextScheduleStartTime?.TimeOfDay)?.TotalMinutes <= exportRestrictTime)
+                                {
+                                    exportScheduled = true;
+                                }
+                            }
+                        }
+
+                        if (exportScheduled)
+                        {
+                            result.AddError($"Export Operation Scheduled Start time is within {exportRestrictTime} minutes");
+                            return result;
+                        }
+                    }
+                }
+
+                return this.ExportDataByFileIds(fields, companyId, exportType, companyId, brokerId, userId, asOfDate, includePrevious, startDate, endDate, isDelta, includeFilters);
+
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex, "Unable to process export");
+                result.AddError("Error submitting export job");
+            }
+
+            return result;
+        }
+
+
+        [Trace]
+        public ISaveResult ExportDataByFileIds(List<int> fileIds, int companyId, ExportType exportType, int connectorId, int brokerId, int userId, DateTime asOfDate, bool includePrevious, DateTime? startDate = null, DateTime? endDate = null, bool isDelta = false, bool includeFilters = true)
         {
             var dest = ConnectorEnumTranslator.TranslateExportType(exportType);
             var result = new SaveResult();
@@ -292,9 +348,13 @@ namespace EM.Entities.Repositories
                 var p7 = new OracleParameter("in_begindate", startDate);
                 var p8 = new OracleParameter("in_enddate", endDate);
                 var p9 = new OracleParameter("in_exportsentitems", (includePrevious) ? "Y" : "N");
-                var p10 = new OracleParameter("out_runid", OracleDbType.Int32);
-                p10.Direction = ParameterDirection.Output;
-                var parameters = new object[] { p1, p2, p3, p4, p5, p6, p7, p8, p9, p10 };
+                var p10 = new OracleParameter("in_isdelta", isDelta ? "Y" : "N");
+                var p11 = new OracleParameter("in_includeFilters", includeFilters ? "Y" : "N");
+
+                var p12 = new OracleParameter("out_runid", OracleDbType.Int32);
+                p12.Direction = ParameterDirection.Output;
+
+                var parameters = new object[] { p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12 };
 
                 context.Database.ExecuteSqlCommand(
                     "BEGIN pkg_ems_connector_interface.sp_export_by_fileids(" +
@@ -308,6 +368,8 @@ namespace EM.Entities.Repositories
                     "in_enddate => :in_enddate, " +
                     "in_exportsentitems => :in_exportsentitems, " +
                     "out_runid => :out_runid); " +
+                    "in_isdelta => :in_isdelta, " +
+                    "in_includeFilters => :in_includeFilters, " +
                     "END;", parameters);
                 if (p10.Value != null)
                 {

@@ -166,7 +166,7 @@ namespace EM.Services.Controllers
         {
             var exportCode = ConnectorEnumTranslator.TranslateExportType(request.ExportType);
             var connector = _connectorRepository.GetConnectorCompanyProfile(SessionVars.CompanyID, ConnectorType.Broker);
-            var result = _connectorRepository.ExportDataByFileIds(request.ManualExportFileIds, SessionVars.CompanyID, exportCode, connector.ConnectorId, request.BrokerId, SessionVars.UserID, request.AsOfDate ?? DateTime.Now, request.IncludePrevious, request.StartDate, request.EndDate);
+            var result = _connectorRepository.ExportData(request.ManualExportFileIds, SessionVars.CompanyID, exportCode, connector.ConnectorId, request.BrokerId, SessionVars.UserID, request.AsOfDate, request.IncludePrevious, request.StartDate, request.EndDate);
             return CreateResponseFromResult(result);
         }
 
