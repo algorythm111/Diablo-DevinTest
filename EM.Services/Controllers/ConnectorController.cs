@@ -12,6 +12,7 @@ using EM.Entities.Helpers;
 using EM.Entities.Results;
 using EM.Services.Attributes;
 using EM.Services.Helpers;
+using EM.Services.Models;
 using Serilog;
 using System;
 using System.Collections.Generic;
@@ -156,25 +157,16 @@ namespace EM.Services.Controllers
         /// <returns></returns>
         /// <response code="200">OK</response>
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token.</response>
-        /// <param name="brokerId">Broker the export is for</param>
-        /// <param name="exportType">Letter code for export type. See ExportType enum.</param>
-        /// <param name="asOfDate">Data as of a certain day</param>
-        /// <param name="includePrevious"></param>
-        /// <param name="isDelta">Flag that indicates if export should be as full or delta</param>
-        /// <param name="includeFilters"></param>
-        /// <param name="startDate">Begin date range of exported data. Default to As Of Date if omitted.</param>
-        /// <param name="endDate">End date range of exported data. Default to As Of Date if omitted.</param>
-        /// <param name="esppFile">Filters export data based on esppFile flag</param>
-        /// <param name="selectedFileTypeId">Filters export data based on selectedFileTypeId</param>
+        /// <param name="request">Export request containing all export parameters including manual export file IDs</param>
         [HttpPost]
         [Route("{connectorId:int}/export")]
         [ResponseType(typeof(ISaveResult))]
         [Trace]
-        public HttpResponseMessage ExportNow(int brokerId, string exportType, DateTime asOfDate, bool includePrevious, DateTime? startDate, DateTime? endDate, bool isDelta, bool includeFilters, bool esppFile = false, int? selectedFileTypeId = null)
+        public HttpResponseMessage ExportNow(int connectorId, BrokerExportRequest request)
         {
-            var exportCode = ConnectorEnumTranslator.TranslateExportType(exportType);
+            var exportCode = ConnectorEnumTranslator.TranslateExportType(request.ExportType);
             var connector = _connectorRepository.GetConnectorCompanyProfile(SessionVars.CompanyID, ConnectorType.Broker);
-            var result = _connectorRepository.ExportData(SessionVars.CompanyID, exportCode, connector.ConnectorId, brokerId, SessionVars.UserID, asOfDate, includePrevious, startDate, endDate, isDelta, includeFilters, esppFile, selectedFileTypeId);
+            var result = _connectorRepository.ExportData(SessionVars.CompanyID, exportCode, connector.ConnectorId, request.BrokerId, SessionVars.UserID, request.AsOfDate, request.IncludePrevious, request.StartDate, request.EndDate, request.IsDelta, request.IncludeFilters, request.EsppFile, request.SelectedFileTypeId, request.ManualExportFileIds);
             return CreateResponseFromResult(result);
         }
 

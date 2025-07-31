@@ -117,14 +117,9 @@
             return brokerResource.update(profile).$promise;
         };
 
-        me.brokerExport = function (connectorId, brokerId, exportType, asOfDate, includePrevious, startDate, endDate, isDelta, includeFilters) {
-            var brokerResource = gatewaySvc.createResourceWithParams('/em/api/connector/:connectorId/export', { connectorId: connectorId, brokerId: brokerId, exportType: exportType, asOfDate: asOfDate, includePrevious: includePrevious, startDate: startDate, endDate: endDate, isDelta: isDelta, includeFilters: includeFilters });
-            return brokerResource.set().$promise;
-        };
-
-        me.brokerExport = function (connectorId, brokerId, exportType, asOfDate, includePrevious, startDate, endDate, isDelta, includeFilters, esppFile, selectedFileTypeId) {
-            var brokerResource = gatewaySvc.createResourceWithParams('/em/api/connector/:connectorId/export', { connectorId: connectorId, brokerId: brokerId, exportType: exportType, asOfDate: asOfDate, includePrevious: includePrevious, startDate: startDate, endDate: endDate, isDelta: isDelta, includeFilters: includeFilters, esppFile: esppFile, selectedFileTypeId: selectedFileTypeId });
-            return brokerResource.set().$promise;
+        me.brokerExportWithRequest = function (connectorId: number, request: BrokerExportRequestDTO) {
+            var brokerResource = gatewaySvc.createResourceWithParams('/em/api/connector/:connectorId/export', { connectorId: connectorId });
+            return brokerResource.set(angular.toJson(request)).$promise;
         };
 
         me.brokerImport = function (connectorId, brokerId, fileTypeId, file) {

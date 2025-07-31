@@ -659,6 +659,7 @@
     <Compile Include="Helpers\SyncfusionHelper.cs" />
     <Compile Include="Helpers\TicketHelper.cs" />
     <Compile Include="Helpers\TokenHelper.cs" />
+    <Compile Include="Models\BrokerExportRequest.cs" />
     <Compile Include="OracleBindByNameConnectionWrapper.cs" />
     <Compile Include="Models\Currency.cs" />
     <Compile Include="Models\CurrencyRate.cs" />
