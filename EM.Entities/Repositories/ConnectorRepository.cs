@@ -320,7 +320,7 @@ namespace EM.Entities.Repositories
                     "in_includeFilters => :in_includeFilters, " +
                     "out_runid => :out_runid); " +
                     "END;", parameters);
-                
+
                 if (p12.Value != null)
                 {
                     result.CreatedIds.Add(p12.Value.ToInt());
@@ -1458,6 +1458,7 @@ namespace EM.Entities.Repositories
                 Optional = entity.EMS_CONNECTOR_FILE.OPTIONAL,
                 CacheTableName = string.Empty,
                 Included = entity.INCLUDED == "Y",
+                IncludedInManual = entity.INCLUDEDINMANUAL == "Y",
                 ConnectorCompanyFileId = entity.CONNECTORCOMPANYFILEID.ToInt()
             }).ToList();
         }

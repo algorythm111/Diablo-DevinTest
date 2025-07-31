@@ -11,5 +11,6 @@
         public string CacheTableName { get; set; }
         public bool Included { get; set; }
         public int ConnectorCompanyFileId { get; set; }
+        public bool IncludedInManual { get; set; }
     }
 }

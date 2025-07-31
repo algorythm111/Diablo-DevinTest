@@ -24,26 +24,24 @@
         me.manualExportFiles = [];
         me.manualExportSelectedFileIds = [];
 
-        var transferTypeCode = "ALL";
+        var transferTypeCode = "P";
         var includeConfigurablesOnly = true;
         var esppFile = false;
 
         statusGateway.getConnectorFiles(profile.connectorId, transferTypeCode, includeConfigurablesOnly, esppFile).then(function(result) {
             
             result.data.forEach(function (item) {
-                if (item.transferType === "P") {
                     me.manualExportFiles.push({
-                        id: item.connectorCompanyFileId,
-                        label: item.fileName
+                        id: item.connectorFileId,
+                        label: item.name
                     });
 
                     if (item.includedInManual) {
                         me.manualExportSelectedFileIds.push({
-                            id: item.connectorCompanyFileId,
-                            label: item.fileName
+                            id: item.connectorFileId,
+                            label: item.name
                         });
                     }
-                }
             });
 
             me.initialized = true;
