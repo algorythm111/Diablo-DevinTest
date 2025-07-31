@@ -399,6 +399,14 @@
                                    ng-model="ctrl.transactionSvc.rsEvent.dividendEquivalentShares" format-numbers />
                         </div>
 
+                        <!-- Retirement Eligible DE Shares -->
+                        <div class="form-group col-sm-3" ng-if="ctrl.transactionSvc && ctrl.transactionSvc.rsEvent && ctrl.transactionSvc.enableRetirementEligibilityRule && ctrl.isReDeSharesEvent()">
+                            <label for="RetirementEligibleDEShares" class="form-label">RETIREMENT ELIGIBLE DE SHARES</label>
+                            <input type="text" name="RetirementEligibleDEShares" id="RetirementEligibleDEShares" class="form-control input-sm text-right"
+                                   readonly valuetype="deus"
+                                   ng-model="ctrl.transactionSvc.rsEvent.retirementEligibleDEShares" format-numbers />
+                        </div>
+
                         <!-- CASH DEU DISTRIBUTIONS -->
                         <div class="form-group col-sm-3">
                             <label for="cashDEUDistributions" class="form-label">CASH DEU DISTRIBUTIONS</label>

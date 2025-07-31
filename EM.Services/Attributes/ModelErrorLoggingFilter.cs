@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Linq;
-using System.Reflection;
 using System.Web.Http.Controllers;
 using System.Web.Http.Filters;
 using Datadog.Trace.Annotations;
@@ -26,17 +25,22 @@ namespace EM.Services.Attributes
                 if (!actionContext.ModelState.IsValid)
                 {
                     var actionName = actionContext.ActionDescriptor.ActionName;
-                    var exceptions = actionContext.ModelState.Values
-                        .SelectMany(x => x.Errors)
-                        .Select(x => x.Exception)
-                        .ToArray();
+                    var modelStateErrors = actionContext.ModelState.Values.SelectMany(x => x.Errors).ToList();
 
+                    var exceptions = modelStateErrors.Where(x => x.Exception != null).Select(x => x.Exception).ToList();
                     if (exceptions.Any())
                     {
                         if (exceptions.Count() == 1)
                             log.Error(exceptions.FirstOrDefault(), "Model error in WebAPI action: {ActionName}", actionName);
                         else
                             log.Error(new AggregateException(exceptions), "Model errors in WebAPI action: {ActionName}", actionName);
+                    }
+
+                    var validationMessages = modelStateErrors.Where(e => e.Exception == null).Select(e => e.ErrorMessage).ToList();
+                    if (validationMessages.Any())
+                    {
+                        log.Warning("Model validation error(s) in WebAPI action: {ActionName}. Errors: {ValidationMessages}",
+                            actionName, string.Join("; ", validationMessages));
                     }
                 }
             }

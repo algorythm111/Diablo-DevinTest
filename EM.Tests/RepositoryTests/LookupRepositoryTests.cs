@@ -72,7 +72,7 @@ namespace EM.Tests.RepositoryTests
             var userId = 3598903;
             var roleId = 22; //SOA
 
-            lookupValue.Save(LookupRepository, LookupValidationRepository, compnayId, userId, roleId);
+            await LookupRepository.SaveLookupAsync(lookupValue, compnayId, userId, roleId);
 
             var entity =
                 Database.BS__LOOKUP_VALUES.FirstOrDefault(
@@ -111,7 +111,7 @@ namespace EM.Tests.RepositoryTests
             var userId = 3598903;
             var roleId = 22; //SOA
 
-            var result = lookupValue.Save(LookupRepository, LookupValidationRepository, compnayId, userId, roleId);
+            var result = await LookupRepository.SaveLookupAsync(lookupValue, compnayId, userId, roleId);
             Assert.True(result.Successful);
             var entity =
                 Database.BS__LOOKUP_VALUES.FirstOrDefault(
@@ -123,7 +123,7 @@ namespace EM.Tests.RepositoryTests
             Assert.Equal("TestLookValue", entity.VALUE);
             Assert.Equal("TestLookValueDescription", entity.DESCRIPTION);
 
-            result = lookupValue.Save(LookupRepository, LookupValidationRepository, compnayId, userId, roleId);
+            result = await LookupRepository.SaveLookupAsync(lookupValue, compnayId, userId, roleId);
             Assert.True(!result.Successful);
 
 
@@ -151,16 +151,16 @@ namespace EM.Tests.RepositoryTests
                 Description = "TestLookValueDescription"
             };
 
-            var compnayId = 153774;
+            var companyId = 153774;
             var userId = 3598903;
             var roleId = 22; //SOA
 
-            var result = lookupValue.Save(LookupRepository, LookupValidationRepository, compnayId, userId, roleId);
+            var result = await LookupRepository.SaveLookupAsync(lookupValue, companyId, userId, roleId);
             Assert.True(result.Successful);
             var entity =
                 Database.BS__LOOKUP_VALUES.FirstOrDefault(
                     a =>
-                        a.VALUE == lookupValue.Value && a.LOOKUPCATEGORYID == lookupValue.Id && a.COMPANYID == compnayId &&
+                        a.VALUE == lookupValue.Value && a.LOOKUPCATEGORYID == lookupValue.Id && a.COMPANYID == companyId &&
                         a.LASTMODUSERID == userId);
 
             Assert.NotNull(entity);
@@ -171,12 +171,12 @@ namespace EM.Tests.RepositoryTests
             lookupValue.Description = "TestLookValueDescriptionUpdated";
             lookupValue.LookupValueId = (int)entity.LOOKUPID;
 
-            result = lookupValue.Save(LookupRepository, LookupValidationRepository, compnayId, userId, roleId);
+            result = await LookupRepository.SaveLookupAsync(lookupValue, companyId, userId, roleId);
             Assert.True(result.Successful);
             entity =
                 Database.BS__LOOKUP_VALUES.FirstOrDefault(
                     a =>
-                        a.VALUE == lookupValue.Value && a.LOOKUPCATEGORYID == lookupValue.Id && a.COMPANYID == compnayId &&
+                        a.VALUE == lookupValue.Value && a.LOOKUPCATEGORYID == lookupValue.Id && a.COMPANYID == companyId &&
                         a.LASTMODUSERID == userId);
 
             Assert.NotNull(entity);
@@ -184,12 +184,12 @@ namespace EM.Tests.RepositoryTests
             Assert.Equal("TestLookValueDescriptionUpdated", entity.DESCRIPTION);
             Assert.Equal(lookupValue.LookupValueId, (int)entity.LOOKUPID);
 
-            await LookupRepository.DeleteLookups(compnayId, 4, new[] { (int)entity.LOOKUPID });
+            await LookupRepository.DeleteLookups(companyId, 4, new[] { (int)entity.LOOKUPID });
 
             entity =
                 Database.BS__LOOKUP_VALUES.FirstOrDefault(
                     a =>
-                        a.VALUE == "TestLookValueUpdate" && a.LOOKUPCATEGORYID == 4 && a.COMPANYID == compnayId &&
+                        a.VALUE == "TestLookValueUpdate" && a.LOOKUPCATEGORYID == 4 && a.COMPANYID == companyId &&
                         a.LASTMODUSERID == userId);
 
             Assert.Null(entity);

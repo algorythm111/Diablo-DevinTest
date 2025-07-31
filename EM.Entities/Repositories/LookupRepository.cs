@@ -26,15 +26,22 @@ namespace EM.Entities.Repositories
     {
         private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<LookupRepository>();
 
-        private readonly IDocumentManagementRepository documentManagementRepository;
+        private readonly IDocumentManagementRepository _documentManagementRepository;
         private readonly IFeatureRepository _featureRepository;
+
         /// <summary>
         /// constructor
         /// </summary>
         /// <param name="dbContext"></param>
-        public LookupRepository(IOracleContext dbContext, IDocumentManagementRepository documentManagementRepository, IFeatureRepository featureRepository) : base(dbContext)
+        /// <param name="documentManagementRepository"></param>
+        /// <param name="featureRepository"></param>
+        public LookupRepository(
+            IOracleContext dbContext,
+            IDocumentManagementRepository documentManagementRepository,
+            IFeatureRepository featureRepository
+            ) : base(dbContext)
         {
-            this.documentManagementRepository = documentManagementRepository;
+            _documentManagementRepository = documentManagementRepository;
             _featureRepository = featureRepository;
         }
 
@@ -43,6 +50,7 @@ namespace EM.Entities.Repositories
         /// </summary>
         /// <param name="companyId"></param>
         /// <param name="userId"></param>
+        /// <param name="roleId"></param>
         /// <returns></returns>
         [Trace]
         public IList<LookupCategoryDomain> GetLookups(int companyId, int userId, int roleId)
@@ -362,13 +370,13 @@ namespace EM.Entities.Repositories
         }
 
 
-
         /// <summary>
         /// get lookup all categories and lookup values for a category
         /// </summary>
         /// <param name="lookupCategoryId"></param>
         /// <param name="companyId"></param>
         /// <param name="searchText"></param>
+        /// <param name="limit"></param>
         /// <param name="exclude"></param>
         /// <returns></returns>
         [Trace]
@@ -484,6 +492,8 @@ namespace EM.Entities.Repositories
         /// get look up options
         /// </summary>
         /// <param name="companyId"></param>
+        /// <param name="userId"></param>
+        /// <param name="roleId"></param>
         /// <returns></returns>
         [Trace]
         public LookupOptions GetLookupOptions(int companyId, int userId, int roleId)
@@ -587,7 +597,7 @@ namespace EM.Entities.Repositories
 
                         if (entity == null) continue;
                         context.EMS_CURRENCY_EXCHANGE_RATES.Remove(entity);
-                    };
+                    }
 
                     foreach (var rate in exchangeRates.Data.Where(a => a.ExchangeRate.HasValue))
                     {
@@ -1232,15 +1242,16 @@ namespace EM.Entities.Repositories
         /// <param name="lookupValue"></param>
         /// <param name="companyId"></param>
         /// <param name="userId"></param>
+        /// <param name="roleId"></param>
+        /// <param name="cancellationToken"></param>
         /// <returns></returns>
         [Trace]
-        public ISaveResult SaveLookup(LookupCategoryValueDomain lookupValue, int companyId, int userId, int roleId)
+        public async Task<ISaveResult> SaveLookupAsync(LookupCategoryValueDomain lookupValue, int companyId, int userId, int roleId, CancellationToken cancellationToken)
         {
             var result = new SaveResult();
 
-            var companyCategory =
-                context.BS__COMPANY_LOOKUP_CATEGORIES.FirstOrDefault(
-                    a => a.COMPANYID == companyId && a.LOOKUPCATEGORYID == lookupValue.Id);
+            var companyCategory = await context.BS__COMPANY_LOOKUP_CATEGORIES.FirstOrDefaultAsync(
+                    a => a.COMPANYID == companyId && a.LOOKUPCATEGORYID == lookupValue.Id, cancellationToken);
 
             using (var trans = context.Database.BeginTransaction())
             {
@@ -1255,7 +1266,7 @@ namespace EM.Entities.Repositories
                     });
 
 
-                    if (lookupValue.Id == 6)
+                    if (lookupValue.Id == 6 /* 6 = Country */)
                     {
                         var companyCategoryCurrency =
                             context.BS__COMPANY_LOOKUP_CATEGORIES.FirstOrDefault(
@@ -1266,7 +1277,7 @@ namespace EM.Entities.Repositories
                             context.BS__COMPANY_LOOKUP_CATEGORIES.Add(new BS__COMPANY_LOOKUP_CATEGORY
                             {
                                 COMPANYID = companyId,
-                                LOOKUPCATEGORYID = 21,
+                                LOOKUPCATEGORYID = 21, /* 21 = CountryCurrency */
                                 LASTMODDATETIME = DateTime.Now,
                                 LASTMODUSERID = userId
                             });
@@ -1277,36 +1288,35 @@ namespace EM.Entities.Repositories
                 BS__LOOKUP_VALUE entity;
                 if (!lookupValue.LookupValueId.HasValue)
                 {
-                    entity = new BS__LOOKUP_VALUE();
-                    var key =
-                    context.Database.SqlQuery<long>("SELECT SEQ_BS__LOOKUP_VALUE.NextVal FROM DUAL")
-                        .FirstOrDefault();
-                    entity.LOOKUPID = key;
-                    entity.COMPANYID = companyId;
-                    entity.LOOKUPCATEGORYID = lookupValue.Id;
+                    var key = await context.Database.SqlQuery<long>("SELECT SEQ_BS__LOOKUP_VALUE.NextVal FROM DUAL")
+                        .FirstOrDefaultAsync(cancellationToken);
+
+                    entity = new BS__LOOKUP_VALUE
+                    {
+                        LOOKUPID = key,
+                        COMPANYID = companyId,
+                        LOOKUPCATEGORYID = lookupValue.Id
+                    };
                     context.BS__LOOKUP_VALUES.Add(entity);
 
 
-                    if (lookupValue.Id == 6)
+                    if (lookupValue.Id == 6 /* 6 = Country */)
                     {
-                        var currency =
-                            context.BS__LOOKUP_VALUES.FirstOrDefault(
-                                a =>
-                                    a.LOOKUPCATEGORYID == 21 && a.COMPANYID == null &&
-                                    a.VALUE == lookupValue.Value);
+                        var currency = await context.BS__LOOKUP_VALUES.FirstOrDefaultAsync(
+                            a => a.LOOKUPCATEGORYID == 21 && a.COMPANYID == null && a.VALUE == lookupValue.Value,
+                            cancellationToken);
 
                         if (currency != null)
                         {
-
-                            var currencySeq =
-                                context.Database.SqlQuery<long>("SELECT SEQ_BS__LOOKUP_VALUE.NextVal FROM DUAL")
-                                    .FirstOrDefault();
+                            var currencyId = await context.Database
+                                .SqlQuery<long>("SELECT SEQ_BS__LOOKUP_VALUE.NextVal FROM DUAL")
+                                .FirstOrDefaultAsync(cancellationToken);
 
                             context.BS__LOOKUP_VALUES.Add(new BS__LOOKUP_VALUE
                             {
-                                LOOKUPID = currencySeq,
+                                LOOKUPID = currencyId,
                                 COMPANYID = companyId,
-                                LOOKUPCATEGORYID = 21,
+                                LOOKUPCATEGORYID = 21, /* 21 = CountryCurrency */
                                 VALUE = currency.VALUE,
                                 DESCRIPTION = currency.DESCRIPTION,
                                 LASTMODDATETIME = DateTime.Now,
@@ -1315,15 +1325,15 @@ namespace EM.Entities.Repositories
                         }
                         else
                         {
-                            var currencySeq =
-                                context.Database.SqlQuery<long>("SELECT SEQ_BS__LOOKUP_VALUE.NextVal FROM DUAL")
-                                    .FirstOrDefault();
+                            var currencySeq = await context.Database
+                                .SqlQuery<long>("SELECT SEQ_BS__LOOKUP_VALUE.NextVal FROM DUAL")
+                                .FirstOrDefaultAsync(cancellationToken);
 
                             context.BS__LOOKUP_VALUES.Add(new BS__LOOKUP_VALUE
                             {
                                 LOOKUPID = currencySeq,
                                 COMPANYID = companyId,
-                                LOOKUPCATEGORYID = 21,
+                                LOOKUPCATEGORYID = 21, /* 21 = CountryCurrency */
                                 VALUE = lookupValue.Value,
                                 DESCRIPTION = "",
                                 LASTMODDATETIME = DateTime.Now,
@@ -1333,9 +1343,9 @@ namespace EM.Entities.Repositories
 
                     }
                     //if category id is 29, then it is role dependent and need to insert into EMS_LOOKUP_CATEGORY_TYPE 
-                    else if (lookupValue.Id == 29)
+                    else if (lookupValue.Id == 29 /* 29 = GrantPackageCode */)
                     {
-                        if (roleId == 22)
+                        if (roleId == 22 /* 22 = SOA */)
                         {
                             context.EMS_LOOKUP_CATEGORY_TYPES.Add(new EMS_LOOKUP_CATEGORY_TYPE
                             {
@@ -1344,7 +1354,7 @@ namespace EM.Entities.Repositories
                                 TYPE = "LTIP"
                             });
                         }
-                        else if (roleId == 23)
+                        else if (roleId == 23 /* 23 = ESPP Plan Admin */)
                         {
                             context.EMS_LOOKUP_CATEGORY_TYPES.Add(new EMS_LOOKUP_CATEGORY_TYPE
                             {
@@ -1357,33 +1367,28 @@ namespace EM.Entities.Repositories
                 }
                 else
                 {
-                    entity =
-                        context.BS__LOOKUP_VALUES.FirstOrDefault(
-                            a => a.LOOKUPID == lookupValue.LookupValueId && a.COMPANYID == companyId);
+                    entity = await context.BS__LOOKUP_VALUES.FirstOrDefaultAsync(
+                            a => a.LOOKUPID == lookupValue.LookupValueId && a.COMPANYID == companyId, 
+                            cancellationToken);
+
+                    if (entity == null)
+                    {
+                        return ResultErrorFactory.GetErrorResult("Lookup value not found.");
+                    }
                 }
 
-                if (entity != null)
-                {
-                    entity.VALUE = lookupValue.Value;
-                    entity.DESCRIPTION = lookupValue.Description;
-                    entity.PARENTLOOKUPID = lookupValue.ParentLookupValueId;
-                    entity.LASTMODDATETIME = DateTime.Now;
-                    entity.LASTMODUSERID = userId;
-                }
-                try
-                {
-                    result.RecordsChanged += context.SaveChanges();
-                    if (entity != null) result.CreatedIds.Add(entity.LOOKUPID.ToInt());
-                }
-                catch (Exception ex)
-                {
-                    Log.Error(ex, "Database error saving Lookup Value");
-                    result.Errors.Add("Error while saving Lookup Value");
-                    trans.Rollback();
-                    return result;
-                }
+                entity.VALUE = lookupValue.Value;
+                entity.DESCRIPTION = lookupValue.Description;
+                entity.PARENTLOOKUPID = lookupValue.ParentLookupValueId;
+                entity.LASTMODDATETIME = DateTime.Now;
+                entity.LASTMODUSERID = userId;
+
+                result.RecordsChanged += await context.SaveChangesAsync(cancellationToken);
+                result.CreatedIds.Add(entity.LOOKUPID.ToInt());
+
                 trans.Commit();
             }
+
             return result;
         }
 
@@ -1706,7 +1711,7 @@ namespace EM.Entities.Repositories
                 {
                     foreach (var lookupValueId in lookupValueIds)
                     {
-                        var deleteResult = documentManagementRepository
+                        var deleteResult = _documentManagementRepository
                             .DeleteDocumentPackageRecipientLinks(RecipientLinkType.GrantPackageCode, lookupValueId, companyId);
                         result.RecordsChanged += deleteResult;
                         Log.Information("Automatically deleted {deleteResult} document package link(s) to GrantPackageCode ID: {lookupValueId} for Company ID: {companyId}",
@@ -1762,8 +1767,8 @@ namespace EM.Entities.Repositories
         }
         private bool IsLookUpValuesExist(int companyId)
         {
-           LookupCategoryDomain result =  GetLookupCategoriesByLookupId((int)LookupCategory.TaxGroup, companyId);
-         return result?.LookupValues?.Any() ?? false;
+            LookupCategoryDomain result = GetLookupCategoriesByLookupId((int)LookupCategory.TaxGroup, companyId);
+            return result?.LookupValues?.Any() ?? false;
         }
     }
 }

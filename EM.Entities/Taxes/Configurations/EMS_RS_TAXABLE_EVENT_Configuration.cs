@@ -105,6 +105,14 @@ namespace EM.Entities.Taxes.Configurations
             //HasMany(e => e.CDI_EXPORT_INDICATOR)
             //.WithOptional(e => e.EMS_RS_TAXABLE_EVENT)
             //.WillCascadeOnDelete();
+
+            Property(e => e.PARENTEVENTID)
+            .HasPrecision(38, 0);
+
+            HasOptional(e => e.RE_WHTC_RELEASE_EVENT)
+             .WithMany()
+             .HasForeignKey(e => e.PARENTEVENTID)
+             .WillCascadeOnDelete(true);
         }
     }
 }
