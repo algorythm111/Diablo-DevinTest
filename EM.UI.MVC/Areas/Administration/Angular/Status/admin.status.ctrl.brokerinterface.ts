@@ -307,7 +307,7 @@
             modalInstance.result.then(function (result) {
                 uiAlertsService.addInfo("Submitting Export...");
 
-                var exportRequest = {
+                var exportRequest: BrokerExportRequestDTO = {
                     connectorId: result.connectorId,
                     brokerId: result.brokerId,
                     exportType: result.exportType,

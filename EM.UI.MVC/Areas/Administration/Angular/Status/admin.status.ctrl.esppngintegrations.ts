@@ -196,18 +196,22 @@
             });
             modalInstance.result.then(function (result) {
                 uiAlertsService.addInfo("Submitting Export...");
-                var connectorId = result.connectorId;
-                var exportType = result.exportType;
-                var asOfDate = result.asOfDate;
-                var startDate = result.exportStart;
-                var endDate = result.exportEnd;
-                var includePrevious = result.includePrevious;
-                var isDelta = result.isDelta;
-                var includeFilters = result.includeFilters;
-                var esppFile = true;
-                var selectedFileTypeId = result.selectedFileType.id;
 
-                var exportPromise = vm.gateway.brokerExport(connectorId, vm.profileState.brokerId, exportType, asOfDate, includePrevious, startDate, endDate, isDelta, includeFilters, esppFile, selectedFileTypeId);
+                var exportRequest: BrokerExportRequestDTO = {
+                    connectorId: result.connectorId,
+                    brokerId: vm.profileState.brokerId,
+                    exportType: result.exportType,
+                    asOfDate: result.asOfDate,
+                    startDate: result.exportStart,
+                    endDate: result.exportEnd,
+                    includePrevious: result.includePrevious,
+                    isDelta: result.isDelta,
+                    includeFilters: result.includeFilters,
+                    esppFile: true,
+                    selectedFileTypeId: result.selectedFileType.id
+                };
+
+                var exportPromise = vm.gateway.brokerExportWithRequest(result.connectorId, exportRequest);
                 exportPromise.then(function () {
                     $window.location.reload();
                 })

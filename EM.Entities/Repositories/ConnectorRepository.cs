@@ -161,7 +161,7 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        public ISaveResult ExportData(int companyId, ExportType exportType, int connectorId, int brokerId, int userId, DateTime asOfDate, bool includePrevious, DateTime? startDate = null, DateTime? endDate = null, bool isDelta = false, bool includeFilters = true, bool esppFile = false, int? selectedFileTypeId = null)
+        public ISaveResult ExportData(int companyId, ExportType exportType, int connectorId, int brokerId, int userId, DateTime asOfDate, bool includePrevious, DateTime? startDate = null, DateTime? endDate = null, bool isDelta = false, bool includeFilters = true, bool esppFile = false, int? selectedFileTypeId = null, List<int> manualExportFields = null)
         {
             const int exportRestrictTime = 30;
             var now = DateTime.Now;
@@ -201,6 +201,11 @@ namespace EM.Entities.Repositories
                             return result;
                         }
                     }
+                }
+
+                if (manualExportFields.Any())
+                {
+                    return this.ExportDataByFileIds(manualExportFields, companyId, exportType, connectorId, brokerId, userId, asOfDate, includePrevious, startDate, endDate, isDelta, includeFilters);
                 }
 
                 var p1 = new OracleParameter("in_connectorid", connectorId);
@@ -269,62 +274,6 @@ namespace EM.Entities.Repositories
 
             return result;
         }
-
-        [Trace]
-        public ISaveResult ExportData(List<int> fields, int companyId, ExportType exportType, int connectorId, int brokerId, int userId, DateTime asOfDate, bool includePrevious, DateTime? startDate = null, DateTime? endDate = null, bool isDelta = false, bool includeFilters = true)
-        {
-            const int exportRestrictTime = 30;
-            var now = DateTime.Now;
-            bool exportScheduled = false;
-            var dest = ConnectorEnumTranslator.TranslateExportType(exportType);
-            var result = new SaveResult();
-            try
-            {
-                if (exportType != ExportType.ToIssuer)
-                {
-                    var exportSchedule = GetExportSchedule(companyId, connectorId);
-
-                    if (exportSchedule != null)
-                    {
-                        var nextScheduleStartTime = GetNextScheduleTime(exportSchedule.SCHEDULEID, now, "S");
-
-                        if (nextScheduleStartTime != null)
-                        {
-                            if ((nextScheduleStartTime - now)?.TotalMinutes <= exportRestrictTime)
-                            {
-                                exportScheduled = true;
-                            }
-                            else if (nextScheduleStartTime?.Date != now.Date)
-                            {
-                                var nextScheduleEndTime = GetNextScheduleTime(exportSchedule.SCHEDULEID, now, "E");
-
-                                if (nextScheduleEndTime?.Date == now.Date && (now.TimeOfDay - nextScheduleStartTime?.TimeOfDay)?.TotalMinutes <= exportRestrictTime)
-                                {
-                                    exportScheduled = true;
-                                }
-                            }
-                        }
-
-                        if (exportScheduled)
-                        {
-                            result.AddError($"Export Operation Scheduled Start time is within {exportRestrictTime} minutes");
-                            return result;
-                        }
-                    }
-                }
-
-                return this.ExportDataByFileIds(fields, companyId, exportType, connectorId, brokerId, userId, asOfDate, includePrevious, startDate, endDate, isDelta, includeFilters);
-
-            }
-            catch (Exception ex)
-            {
-                Log.Error(ex, "Unable to process export");
-                result.AddError("Error submitting export job");
-            }
-
-            return result;
-        }
-
 
         [Trace]
         public ISaveResult ExportDataByFileIds(List<int> fileIds, int companyId, ExportType exportType, int connectorId, int brokerId, int userId, DateTime asOfDate, bool includePrevious, DateTime? startDate = null, DateTime? endDate = null, bool isDelta = false, bool includeFilters = true)

@@ -20,5 +20,7 @@ namespace EM.Services.Models
         public bool IsDelta { get; set; }
         public bool IncludeFilters { get; set; }
         public List<int> ManualExportFileIds { get; set; }
+        public bool EsppFile { get; set; }
+        public int SelectedFileTypeId { get;set; }
     }
 }
