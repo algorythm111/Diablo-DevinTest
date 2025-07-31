@@ -10,9 +10,10 @@
         vm.gridHeader = gridHeader;
         vm.itemList = itemList;
         vm.preselectedItems = preselectedItems;
-        vm.reportSvc = reportSvc;
+        vm.reportSvc = reportSvc; 
         vm.searchText = "";
-
+        vm.getCategoryName = vm.reportSvc.getCategoryNames;
+        vm.participantAttrPopUpEditMode = true;
         vm.isProcessing = true;
 
         vm.reportGridOptions = {
