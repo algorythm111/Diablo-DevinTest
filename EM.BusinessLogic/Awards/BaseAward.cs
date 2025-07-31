@@ -30,6 +30,7 @@ namespace EM.BusinessLogic.Awards
         public int CompanyId { get; set; }
         public int PlanId { get; set; }
         public string PlanName { get; set; }
+        public bool PlanStraightLineExpensingMethod { get; set; }
 
         public int VestingScheduleId { get; set; }
         public int VestingTemplateId { get; set; }
@@ -116,7 +117,7 @@ namespace EM.BusinessLogic.Awards
         public IList<MobilityTaxItem> MobilityTaxItems { get; set; }
         public bool GrantHasTerminationWithProration { get; set; }
 
-        public bool EnableMergingAndAcquisation { get; set; }
+        public bool EnableMergingAndAcquisation { get; set; }        
         protected BaseAward()
         {
             EquityHolder = new EquityHolder();

@@ -72,6 +72,7 @@ namespace EM.Entities.Helpers
         {
             if (!String.IsNullOrEmpty(code))
             {
+                if (code.ToUpper().Trim() == "") return StraightLineExpensingMethod.Blank ;
                 if (code.ToUpper().Trim() == "GREATER") return StraightLineExpensingMethod.GreaterOfPureOrModifiedSL;
                 if (code.ToUpper().Trim() == "MSLISO422") return StraightLineExpensingMethod.ISONQSplitAwardsUseModifiedSL;
                 if (code.ToUpper().Trim() == "MSL") return StraightLineExpensingMethod.AllAwardsUseModifiedStraightLine;
