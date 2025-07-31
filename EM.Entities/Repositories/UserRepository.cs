@@ -1904,9 +1904,9 @@ namespace EM.Entities.Repositories
             var session = context.BS__EMS_WEB_SITE_SESSIONS.FirstOrDefault(x => x.SUID == suid);
             if (session != null)
             {
-                if (session.LOGISESSIONID != Guid.Empty)
+                if (session.LOGISESSIONID.HasValue && session.LOGISESSIONID != Guid.Empty)
                     session.LOGISESSIONID = null;
-                if (session.DATADISCOVERYSESSIONID != Guid.Empty)
+                if (session.DATADISCOVERYSESSIONID.HasValue && session.DATADISCOVERYSESSIONID != Guid.Empty)
                     session.DATADISCOVERYSESSIONID = null;
                 context.SaveChanges();
             }
