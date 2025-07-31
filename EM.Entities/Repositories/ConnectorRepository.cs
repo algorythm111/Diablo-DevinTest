@@ -371,9 +371,10 @@ namespace EM.Entities.Repositories
                     "in_includeFilters => :in_includeFilters, " +
                     "out_runid => :out_runid); " +
                     "END;", parameters);
-                if (p10.Value != null)
+                
+                if (p12.Value != null)
                 {
-                    result.CreatedIds.Add(p10.Value.ToInt());
+                    result.CreatedIds.Add(p12.Value.ToInt());
                     if (result.CreatedIds.First() == 0) result.AddError("Import/Export Operations Currently Pending");
                 }
                 result.RecordsChanged++;
