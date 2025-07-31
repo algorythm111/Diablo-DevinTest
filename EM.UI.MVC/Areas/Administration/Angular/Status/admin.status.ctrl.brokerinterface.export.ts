@@ -24,26 +24,25 @@
         me.manualExportFiles = [];
         me.manualExportSelectedFileIds = [];
 
-        var transferTypeCode = "P";
+        var transferTypeCode = "ALL";
         var includeConfigurablesOnly = true;
         var esppFile = false;
 
-        // need to remove this
-        this.uiAlertsService.addNew(null, 'Error while getting export files types');
-
         statusGateway.getConnectorFiles(profile.connectorId, transferTypeCode, includeConfigurablesOnly, esppFile).then(function(result) {
             
-            result.data.forEach(function(item) {
-                me.manualExportFiles.push({
-                    id: item.connectorCompanyFileId,
-                    label: item.fileName
-                });
-                
-                if (item.includedInManual) {
-                    me.manualExportSelectedFileIds.push({
+            result.data.forEach(function (item) {
+                if (item.transferType === "P") {
+                    me.manualExportFiles.push({
                         id: item.connectorCompanyFileId,
                         label: item.fileName
                     });
+
+                    if (item.includedInManual) {
+                        me.manualExportSelectedFileIds.push({
+                            id: item.connectorCompanyFileId,
+                            label: item.fileName
+                        });
+                    }
                 }
             });
 
@@ -66,15 +65,9 @@
         me.specificEnd = me.defaultEnd;
 
         me.ok = function () {
-            var manualExportFileIds = [];
-
-            if (me.manualExportSelectedFileIds && me.manualExportSelectedFileIds.length > 0) {
-                me.manualExportSelectedFileIds.forEach(function (item) {
-                    if (item && item.id) {
-                        manualExportFileIds.push(item.id);
-                    }
-                });
-            }
+            var manualExportFileIds = me.manualExportSelectedFileIds && me.manualExportSelectedFileIds.length > 0 
+                ? me.manualExportSelectedFileIds.map(item => item.id) 
+                : [];
 
             if (manualExportFileIds.length === 0) {
                 uiAlertsService.createErrorAlert('Please select at least one export file to continue.');
