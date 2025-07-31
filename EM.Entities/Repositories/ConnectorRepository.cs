@@ -313,7 +313,7 @@ namespace EM.Entities.Repositories
                     }
                 }
 
-                return this.ExportDataByFileIds(fields, companyId, exportType, companyId, brokerId, userId, asOfDate, includePrevious, startDate, endDate, isDelta, includeFilters);
+                return this.ExportDataByFileIds(fields, companyId, exportType, connectorId, brokerId, userId, asOfDate, includePrevious, startDate, endDate, isDelta, includeFilters);
 
             }
             catch (Exception ex)
@@ -367,9 +367,9 @@ namespace EM.Entities.Repositories
                     "in_begindate => :in_begindate, " +
                     "in_enddate => :in_enddate, " +
                     "in_exportsentitems => :in_exportsentitems, " +
-                    "out_runid => :out_runid); " +
                     "in_isdelta => :in_isdelta, " +
                     "in_includeFilters => :in_includeFilters, " +
+                    "out_runid => :out_runid); " +
                     "END;", parameters);
                 if (p10.Value != null)
                 {
