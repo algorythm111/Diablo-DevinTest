@@ -3,8 +3,8 @@
         .controller("adminParticipantHeaderController", ctrlFn);
 
     //Injection notation needed for proper minification
-    ctrlFn.$inject = ["participantSvc", "$scope", "uiAlertsService", "$confirm", "$window", "$sessionStorage", "$localStorage", "$state", "$uibModal", "$q", "participantGatewaySvc", "roleEnum", "customModalTemplateProvider"];
-    function ctrlFn(participantSvc, $scope, uiAlertsService: uic.UiAlertsService, $confirm: IConfirmFactory, $window, $sessionStorage, $localStorage, $state, $uibModal: ng.ui.bootstrap.IModalService, $q: ng.IQService, participantGatewaySvc, roleEnum, customModalTemplateProvider) {
+    ctrlFn.$inject = ["participantSvc", "$scope", "uiAlertsService", "$window", "$sessionStorage", "$localStorage", "$state", "$uibModal", "$q", "participantGatewaySvc", "roleEnum"];
+    function ctrlFn(participantSvc, $scope, uiAlertsService: uic.UiAlertsService, $window, $sessionStorage: ngStorage.StorageService, $localStorage, $state, $uibModal: ng.ui.bootstrap.IModalService, $q: ng.IQService, participantGatewaySvc, roleEnum: RoleEnum) {
         var vm = this;
         //vm.isLoading = false;
         vm.isoCount = 0;
@@ -59,12 +59,12 @@
         //    vm.isLoading = false;
         //    deferredValue.resolve();
         //});
-                /**
-         * Validates a new mobility tax item to/from dates before the new item is added to the grid.
-         * @param newFromDate The new 'From' date to validate.
-         * @param newToDate The new 'To' date to validate.
-         * @returns true if the to/from dates are good without overlapping the to/from dates already in the grid; otherwise, false.
-         */
+        /**
+ * Validates a new mobility tax item to/from dates before the new item is added to the grid.
+ * @param newFromDate The new 'From' date to validate.
+ * @param newToDate The new 'To' date to validate.
+ * @returns true if the to/from dates are good without overlapping the to/from dates already in the grid; otherwise, false.
+ */
         vm.validateDate = function (newFromDate: Date, newToDate: Date): boolean {
             // Check if from date is before to date
             if (!newFromDate || !newToDate || moment(newFromDate).isSameOrAfter(newToDate)) {
@@ -120,9 +120,17 @@
             // clear errors
             uiAlertsService.clearAlerts();
 
+            // TODO: This validation should be done by the 'required' attribute of the multiselect component (multiselectDropdown.ts),
+            // but for now it is broken, so we do it here.
+            if (vm.participantService.equityHolder.equityHolderInfo?.excludeFICATax &&
+                !vm.participantService.equityHolder.equityHolderInfo.awardTypes?.length) {
+                uiAlertsService.danger("Please select at least one grant type to exclude FICA tax.");
+                return;
+            }
+
             // check validation            
             var isValid = vm.participantService.validationContext.isValid();
-            if ( vm.participantService.equityHolder.mobilityAddress.asOfDate &&
+            if (vm.participantService.equityHolder.mobilityAddress.asOfDate &&
                 !vm.validateDate(vm.participantService.equityHolder.mobilityAddress.asOfDate, vm.participantService.equityHolder.mobilityAddress.toDate)) {
                 uiAlertsService.addDanger(
                     "The effective dates entered overlap with one or more tax item's effective dates already on the list."
