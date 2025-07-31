@@ -203,7 +203,7 @@ namespace EM.Entities.Repositories
                     }
                 }
 
-                if (manualExportFields.Any())
+                if (manualExportFields != null && manualExportFields.Any())
                 {
                     return this.ExportDataByFileIds(manualExportFields, companyId, exportType, connectorId, brokerId, userId, asOfDate, includePrevious, startDate, endDate, isDelta, includeFilters);
                 }
