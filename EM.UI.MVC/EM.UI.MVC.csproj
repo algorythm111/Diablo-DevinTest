@@ -528,7 +528,6 @@
     <TypeScriptCompile Include="Areas\Administration\Angular\Grants\Transfer\admin.part.model.transferPopupMessage.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Participants\admin.part.ctrl.mobilityAddressHistory.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Participants\admin.part.ctrl.termOverride.ts" />
-    <TypeScriptCompile Include="Areas\Administration\Angular\Status\admin.status.ctrl.brokerexportmodal.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Status\admin.status.ctrl.brokerinterface.enableDisableEsppNGFileTransferMode.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Status\admin.status.ctrl.esppngintegrations.scheduleexport.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Status\admin.status.ctrl.esppngintegrations.ts" />

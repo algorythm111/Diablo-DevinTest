@@ -64,18 +64,3 @@ interface ConnectorCompanyFile {
     includedInManual: boolean;
     transferType: string;
 }
-
-interface BrokerExportRequestDTO {
-    connectorId: number;
-    brokerId: number;
-    exportType: string;
-    asOfDate: Date;
-    includePrevious: boolean;
-    startDate?: Date;
-    endDate?: Date;
-    isDelta: boolean;
-    includeFilters: boolean;
-    esppFile?: boolean;
-    selectedFileTypeId?: number;
-    manualExportFileIds?: number[];
-}
