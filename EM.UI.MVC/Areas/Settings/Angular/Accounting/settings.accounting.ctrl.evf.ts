@@ -87,17 +87,6 @@
 
         }
 
-        vm.assignPerformanceFactor = () => {
-            const selectedMetric = vm.metrices.find(metric => metric.metricNumber === vm.evf.metricId);
-            if (selectedMetric) {
-                vm.evf.minimumPerformanceFactor = selectedMetric.minimumPerformanceFactor;
-                vm.evf.maximumPerformanceFactor = selectedMetric.maximumPerformanceFactor;
-            } else {
-                vm.evf.minimumPerformanceFactor = null;
-                vm.evf.maximumPerformanceFactor = null;
-            }
-        }
-
         vm.getPerfCyclesForEdit = (rowEntity, colDef) => (rowEntity.awardType == 'PSSH' || rowEntity.awardType == 'PSUH' || rowEntity.awardType == 'CPSUH') ? vm.perfCycles : null;
         vm.getMetricesForEdit = (rowEntity, colDef) => accountingSvc.hybridMetrices.filter(m => m.performanceScheduleId == rowEntity.perfCycle);
 
@@ -213,8 +202,6 @@
                         '</div>'
                 },
                 { field: 'awardNumber', displayName: 'Award Number', enableColumnMenu: false, enableCellEdit: vm.safeForReadOnly },
-                { field: 'minimumPerformanceFactor', displayName: 'Minimum Performance Factor', visible: false, removeFromAvailable: true },
-                { field: 'maximumPerformanceFactor', displayName: 'Maximum Performance Factor', visible: false, removeFromAvailable: true },
                 { field: 'expectedVestFactor', displayName: 'Expense Performance Factor', enableColumnMenu: false, enableCellEdit: vm.safeForReadOnly, type: 'number' },
                 {
                     field: 'planName', displayName: 'Plan', enableColumnMenu: false, enableCellEdit: vm.safeForReadOnly,
@@ -496,8 +483,6 @@
             if (!vm.isHybridAwardSelected()) {
                 vm.evf.perfCycle = null;
                 vm.evf.metricId = null;
-                vm.evf.minimumPerformanceFactor = null;
-                vm.evf.maximumPerformanceFactor = null;
             }
 
             if (activeForm.$invalid) {
@@ -539,13 +524,6 @@
             if (rowEntity.awardType != AWARDTYPE_PSSH && rowEntity.awardType != AWARDTYPE_PSUH && rowEntity.awardType != AWARDTYPE_CPSUH) {
                 rowEntity.perfCycle = null;
                 rowEntity.metricId = null;
-                rowEntity.minimumPerformanceFactor = null;
-                rowEntity.maximumPerformanceFactor = null;
-            }
-
-            if (rowEntity.perfCycle == null || rowEntity.metricId == null) {
-                rowEntity.minimumPerformanceFactor = null;
-                rowEntity.maximumPerformanceFactor = null;
             }
 
             if (colDef.field == PERF_CYCLE_FIELDNAME) {
