@@ -21,8 +21,6 @@ namespace EM.DTO.Accounting.PerformanceFactors
         public decimal? MetricNumber { get; set; }
         public decimal? MetricId { get; set; }
         public decimal? PerfCycle { get; set; }
-        public decimal? MinimumPerformanceFactor { get; set; }
-        public decimal? MaximumPerformanceFactor { get; set; }
         public string MetricName { get; set; }
         public string PerfCycleName { get; set; }
         public List<EquityHolderAttributeDTO> ParticipantAttributes { get; set; }

@@ -115,5 +115,25 @@ namespace EM.Entities.Repositories.Validation
 
             return true;
         }
+
+        [Trace]
+        public (decimal? min, decimal? max) GetMinMaxPerformanceFactors(object performanceFactor)
+        {
+            switch (performanceFactor)
+            {
+                case EVFPerformanceFactor evf:
+                    return _accountingRepository.GetMinMaxPerformanceFactors(
+                        evf.AwardNumber, evf.CompanyId, evf.GrantDate,
+                        evf.AwardType, evf.MetricId, evf.PerfCycle);
+
+                case ExpectedPerformanceFactor epf:
+                    return _accountingRepository.GetMinMaxPerformanceFactors(
+                        epf.AwardNumber, epf.CompanyId, epf.GrantDate,
+                        epf.AwardType, epf.MetricId, epf.PerfCycle);
+
+                default:
+                    throw new ArgumentException($"Unsupported type: {performanceFactor?.GetType()}");
+            }
+        }
     }
 }

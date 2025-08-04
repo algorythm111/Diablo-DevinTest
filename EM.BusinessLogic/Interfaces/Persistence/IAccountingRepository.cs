@@ -4,6 +4,7 @@ using EM.BusinessLogic.Accounting.PerformanceFactors;
 using EM.BusinessLogic.Accounting.PeriodsEndClose;
 using EM.BusinessLogic.Accounting.RechargeDetails;
 using EM.BusinessLogic.Accounting.ValuationAssumptions;
+using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Taxes;
 using EM.DTO.Taxes;
@@ -60,6 +61,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         ISaveResult SaveEVFPerformanceFactor(EVFPerformanceFactor performanceFactor, int userId = 0);
         ISaveResult DeleteEVFPerformanceFactor(int performanceFactorId);
         int GetEVFPerformanceFactorsListCount(int companyId, Dictionary<string, List<string>> filters = null);
+        (decimal? min, decimal? max) GetMinMaxPerformanceFactors(string awardNumber, int companyId, DateTime grantDate, AwardType awardType, decimal? metricNumber, decimal? perfScheduleId);
 
 
         List<ExpectedPerformanceFactor> GetExpectedPerformanceFactorsList(int companyId, int pageSize, int page, Dictionary<string, List<string>> filters = null, string sortColumn = "GrantDate", bool sortDescending = false);
