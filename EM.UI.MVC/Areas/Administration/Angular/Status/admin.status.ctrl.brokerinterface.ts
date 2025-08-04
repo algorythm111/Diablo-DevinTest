@@ -307,16 +307,20 @@
             modalInstance.result.then(function (result) {
                 uiAlertsService.addInfo("Submitting Export...");
 
-                var connectorId = result.connectorId;
-                var exportType = result.exportType;
-                var asOfDate = result.asOfDate;
-                var startDate = result.exportStart;
-                var endDate = result.exportEnd;
-                var includePrevious = result.includePrevious;
-                var isDelta = result.isDelta;
-                var includeFilters = result.includeFilters;
+                var exportRequest: BrokerExportRequestDTO = {
+                    connectorId: result.connectorId,
+                    brokerId: me.profileState.brokerId,
+                    exportType: result.exportType,
+                    asOfDate: result.asOfDate,
+                    startDate: result.startDate,
+                    endDate: result.endDate,
+                    includePrevious: result.includePrevious,
+                    isDelta: result.isDelta,
+                    includeFilters: result.includeFilters,
+                    manualExportFileIds: result.manualExportFileIds
+                };
 
-                var exportPromise = me.gateway.brokerExport(connectorId, me.profileState.brokerId, exportType, asOfDate, includePrevious, startDate, endDate, isDelta, includeFilters);
+                var exportPromise = me.gateway.brokerExportWithRequest(result.connectorId, exportRequest);
                 exportPromise.then(function () {
                     $window.location.reload();
                 })
