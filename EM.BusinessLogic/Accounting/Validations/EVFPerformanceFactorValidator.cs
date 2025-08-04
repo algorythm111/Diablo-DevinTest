@@ -8,6 +8,9 @@ namespace EM.BusinessLogic.Accounting.Validations
 {
     public class EVFPerformanceFactorValidator : AbstractValidator<EVFPerformanceFactor>
     {
+        private decimal? _minPerfFactor;
+        private decimal? _maxPerfFactor;
+
         public EVFPerformanceFactorValidator(IAccountingValidationRepository repo)
         {
             RuleFor(x => x.GrantDate).NotEmpty();
@@ -15,15 +18,9 @@ namespace EM.BusinessLogic.Accounting.Validations
                 .GreaterThanOrEqualTo(0);
 
             RuleFor(x => x)
-                .Must(x =>
-                    x.MinimumPerformanceFactor.HasValue &&
-                    x.MaximumPerformanceFactor.HasValue
-                        ? x.ExpectedVestFactor >= x.MinimumPerformanceFactor &&
-                          x.ExpectedVestFactor <= x.MaximumPerformanceFactor
-                        : true)
-                .When(x => IsPerformanceHybridModelEnabled(repo, x))
+                .Must(x => ValidateExpectedVestFactor(repo, x))
                 .WithMessage(x =>
-                    $"Expense Performance Factor must be between min and max metric definitions ({x.MinimumPerformanceFactor} to {x.MaximumPerformanceFactor})");
+                    $"Expense Performance Factor must be between min and max metric definitions ({_minPerfFactor} to {_maxPerfFactor})");
 
             RuleFor(x => x.AsOfDate).NotEmpty();
 
@@ -40,6 +37,18 @@ namespace EM.BusinessLogic.Accounting.Validations
         private bool IsPerformanceHybridModelEnabled(IAccountingValidationRepository repo, EVFPerformanceFactor performanceFactor)
         {
             return repo.IsPerformanceHybridModelEnabled(performanceFactor.CompanyId);
+        }
+
+        [Trace]
+        private bool ValidateExpectedVestFactor(IAccountingValidationRepository repo, EVFPerformanceFactor performanceFactor)
+        {
+            (_minPerfFactor, _maxPerfFactor) = repo.GetMinMaxPerformanceFactors(performanceFactor);
+            
+            if (!_minPerfFactor.HasValue || !_maxPerfFactor.HasValue)
+                return true;
+
+            return performanceFactor.ExpectedVestFactor >= _minPerfFactor.Value &&
+                   performanceFactor.ExpectedVestFactor <= _maxPerfFactor.Value;
         }
     }
 }
