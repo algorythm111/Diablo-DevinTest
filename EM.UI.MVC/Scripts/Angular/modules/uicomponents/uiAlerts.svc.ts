@@ -174,7 +174,7 @@
         }
 
         private isAzureResponse(response: ng.IHttpResponse<any>) {
-            const serverHeader = response.headers?.['Server'];
+            const serverHeader = angular.isFunction(response?.headers) && response.headers('Server');
             return typeof serverHeader === 'string' && serverHeader.includes('Azure');
         }
     }

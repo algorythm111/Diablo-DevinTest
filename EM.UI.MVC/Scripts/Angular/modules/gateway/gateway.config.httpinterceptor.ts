@@ -70,7 +70,7 @@
 
                 // TODO: the below code cause problems, need to revise
                 // TODO: Filter 403s to only handle Token failures here
-                if (rejection.status === 403 && !this.urlContainsString(url, this.endpoints.token)) {
+                if (rejection.status === 403 && !this.isAzureResponse(rejection) && !this.urlContainsString(url, this.endpoints.token)) {
                     if (angular.toJson(rejection.statusText).indexOf('Session') > -1) {
                         this.$window.location.href = '/EM/account/login';
                     } else {
@@ -94,6 +94,11 @@
         private isApiCall = (url: string) => {
             return this.urlContainsString(url, "/EM/API");
         };
+
+        private isAzureResponse = (response: ng.IHttpResponse<any>) => {
+            const serverHeader = angular.isFunction(response?.headers) && response.headers('Server');
+            return typeof serverHeader === 'string' && serverHeader.includes('Azure');
+        }
     }
 
     // register the interceptor as a service
