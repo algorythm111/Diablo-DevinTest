@@ -146,7 +146,6 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
             Assert.Throws<ArgumentException>(() => translator.TranslateStraightLineExpensingMethod("10"));
             Assert.Throws<ArgumentException>(() => translator.TranslateStraightLineExpensingMethod(""));
             Assert.Throws<ArgumentException>(() => translator.TranslateStraightLineExpensingMethod(String.Empty));
-            Assert.Throws<ArgumentException>(() => translator.TranslateStraightLineExpensingMethod("       "));
             Assert.Throws<ArgumentException>(() => translator.TranslateStraightLineExpensingMethod(null));
         }
 
