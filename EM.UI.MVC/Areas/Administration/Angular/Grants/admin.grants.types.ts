@@ -308,6 +308,7 @@
         expenseAllocation: string;
         straightLineExpensingMethod: string;
         enableMergingAndAcquisation?: boolean;
+        planStraightLineExpensingMethod: boolean;
     }
 
     export interface ITerminationDetail {
