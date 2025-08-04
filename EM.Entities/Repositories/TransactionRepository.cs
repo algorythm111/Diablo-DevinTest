@@ -178,8 +178,6 @@ namespace EM.Entities.Repositories
                 ? piuRepurchase.Union(events).Union(exercises).OrderByDescending(GetSortExpression(sortColumn))
                 : piuRepurchase.Union(events).Union(exercises).OrderBy(GetSortExpression(sortColumn));
 
-           
-
             var materializedEntities = entities.Skip(pageSize * (page - 1)).Take(pageSize).ToList();
             
             var transactionTranslator = new TransactionEnumTranslator();
@@ -263,7 +261,14 @@ namespace EM.Entities.Repositories
             {
                 var filterPredicate = BuildRSEventFilterPredicate(filters);
                 predicate = predicate.And(filterPredicate);
-            } 
+            }
+            List<string> retirementEligibilityTypes = new List<string> { TransactionType.RSAREVestWRel.ToString(), TransactionType.RSAREDate.ToString() };
+            bool isRetirementEligibilityRuleEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.EnableRetirementEligibilityRule, companyId).Enabled;
+            if (!isRetirementEligibilityRuleEnabled)
+            {
+                // If the retirement eligibility rule is disabled, we need to exclude RSA events.
+                predicate = predicate.And(x => !retirementEligibilityTypes.Contains(x.RSTAXEVENTTYPECODE));
+            }
             var lotsQry = _longSharesQuery.GetHasLsLotsQry(BusinessLogic.LongShares.Enums.LotSource.RSRelease);
             var entities = context.EMS_RS_TAXABLE_EVENTS.AsExpandable()
                 .Where(predicate)
@@ -1856,6 +1861,13 @@ namespace EM.Entities.Repositories
             {
                 var filterPredicate = BuildRSEventFilterPredicate(filters);
                 predicate = predicate.And(filterPredicate);
+            }
+            List<string> retirementEligibilityTypes = new List<string> { TransactionType.RSAREVestWRel.ToString(), TransactionType.RSAREDate.ToString() };
+            bool isRetirementEligibilityRuleEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.EnableRetirementEligibilityRule, companyId).Enabled;
+            if (!isRetirementEligibilityRuleEnabled)
+            {
+                // If the retirement eligibility rule is disabled, we need to exclude RSA events.
+                predicate = predicate.And(x => !retirementEligibilityTypes.Contains(x.RSTAXEVENTTYPECODE));
             }
             var count = context.EMS_RS_TAXABLE_EVENTS.AsExpandable().Where(predicate).Count();
             return count;
