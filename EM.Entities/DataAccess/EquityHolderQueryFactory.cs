@@ -4,8 +4,11 @@ using System.Linq;
 using System.Linq.Expressions;
 using Datadog.Trace.Annotations;
 using EM.BusinessLogic.Awards.Overrides;
+using EM.BusinessLogic.CompanyContacts;
+using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.Equityholders.Enums;
 using EM.BusinessLogic.Interfaces.Translators;
+using EM.BusinessLogic.Lookup;
 using EM.BusinessLogic.Plans.Enums;
 using EM.Entities.DataAccess.Interfaces;
 using EM.Entities.Enums;
@@ -188,7 +191,7 @@ namespace EM.Entities.DataAccess
             Expression<Func<string, TerminationAction?>> terminationActionTranslator = (string t) =>
                 t.ToUpper().Equals("A") ? TerminationAction.Accelerate :
                 t.ToUpper().Equals("V") ? TerminationAction.ContinueVest :
-                t.ToUpper().Equals("F") ? TerminationAction.Forfeit : 
+                t.ToUpper().Equals("F") ? TerminationAction.Forfeit :
                 default;
 
             return x => x.EMS_RS_AWARD.SelectMany(y => y.EMS_RS_TERM_OVR).Select(y => new TerminationOverride()
@@ -198,7 +201,7 @@ namespace EM.Entities.DataAccess
                 OptionExpirationDate = null,
                 SharesToCancel = y.SHARESCANCELLED,
                 TerminationAction = terminationActionTranslator.Invoke(y.TERMINATIONACTION),
-            }).Union(x.BS__EMS_OPTION_GRANT.SelectMany(y => y.EMS_OPT_TERM_OVRS).Select(y => new TerminationOverride()
+            }).Concat(x.BS__EMS_OPTION_GRANT.SelectMany(y => y.EMS_OPT_TERM_OVRS).Select(y => new TerminationOverride()
             {
                 AsOfDate = y.ASOFDATE,
                 AwardType = awardTypeTranslator.Invoke(y.BS__EMS_OPTION_GRANT.OPTIONTYPECODE) ?? default,
@@ -208,5 +211,25 @@ namespace EM.Entities.DataAccess
             })).ToList();
         }
 
+        public static readonly Expression<Func<EMS_EQUITYHOLDER, List<EquityHolderBeneficiary>>> BeneficiariesSelector =
+            e => e.EQUITYHOLDER_COMPANY_CONTACTS.Select(c => new EquityHolderBeneficiary()
+            {
+                Contact = new CompanyContact()
+                {
+                    AuthType = c.COMPANY_CONTACT.RecipientAuthType,
+                    ContactInfoId = (int)c.COMPANY_CONTACT.CONTACTINFOID,
+                    Email = c.COMPANY_CONTACT.ContactInfo.EMAILADDRESS,
+                    FirstName = c.COMPANY_CONTACT.ContactInfo.FIRSTNAME,
+                    Id = (int)c.COMPANY_CONTACT.ID,
+                    IsActive = c.COMPANY_CONTACT.ISACTIVE == "Y",
+                    LastName = c.COMPANY_CONTACT.ContactInfo.LASTNAME,
+                    Phone = c.COMPANY_CONTACT.ContactInfo.CELLPHONE,
+                },
+                Lookup = new LookupValueDomain()
+                {
+                    Id = (int)c.LOOKUPID,
+                    Value = c.LOOKUP_VALUE.VALUE,
+                }
+            }).ToList();
     }
 }
