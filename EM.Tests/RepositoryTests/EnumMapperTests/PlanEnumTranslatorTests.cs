@@ -130,6 +130,7 @@ namespace EM.Tests.RepositoryTests.EnumMapperTests
         public void TranslateStraightLineExpensingMethodFromEnumTest()
         {
             var translator = new PlanEnumTranslator();
+            Assert.Equal("", translator.TranslateStraightLineExpensingMethod(StraightLineExpensingMethod.Blank));
             Assert.Equal("GREATER", translator.TranslateStraightLineExpensingMethod(StraightLineExpensingMethod.GreaterOfPureOrModifiedSL));
             Assert.Equal("MSLISO422", translator.TranslateStraightLineExpensingMethod(StraightLineExpensingMethod.ISONQSplitAwardsUseModifiedSL));
             Assert.Equal("MSL", translator.TranslateStraightLineExpensingMethod(StraightLineExpensingMethod.AllAwardsUseModifiedStraightLine));
