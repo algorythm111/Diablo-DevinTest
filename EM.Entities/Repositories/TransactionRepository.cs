@@ -3792,6 +3792,10 @@ namespace EM.Entities.Repositories
                 {
                     evt.RetirementEligibleDEShares = GetReDeShares(entity.DivEquivalentVestingSchedules.ToList(), evt.ScheduledDate);
                 }
+                else
+                {
+                    evt.RetirementEligibleDEShares = 0;
+                }
                 evt.TaxPaymentMethod = taxTrans.TranslateTaxPaymentMethod(entity.TAXPAYMENTMETHOD ?? "");
                 evt.ShareElectionMethod = awardTrans.TranslateShareElectionMethod(entity.SHAREELECTION ?? "");
                 evt.FMVonEventDate = entity.MARKETPRICEATTAXABLEEVENT ?? 0;
