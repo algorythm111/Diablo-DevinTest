@@ -142,7 +142,10 @@
             const getAllLogiReportsResource = gatewaySvc.createResource(logiReportApiUrl + "/allLogiReports");
             return getAllLogiReportsResource.query().$promise;
         };
-
+        me.getAllCatagoryList = function () {
+            var getCategoryNamePromise = gatewaySvc.createResource('/EM/api/EquityHolderAttribute/names');
+            return getCategoryNamePromise.query().$promise;
+        };
         me.updateLogiFavorite = function (report) {
             const updateLogiFavoriteReportsResource = gatewaySvc.createResourceWithParams(logiReportApiUrl + "/favorite", null, false);
             return updateLogiFavoriteReportsResource.update(report).$promise;

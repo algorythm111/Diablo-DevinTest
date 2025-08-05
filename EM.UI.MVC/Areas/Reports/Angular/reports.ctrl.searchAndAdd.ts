@@ -2,18 +2,76 @@
     'use strict';
     angular.module('reports').controller('reportsSearchAndAddController', ctrlFn);
 
-    ctrlFn.$inject = ["$uibModalInstance", "uiGridConstants", "modalName", "gridHeader", "preselectedItems", "itemList", "$scope", "reportSvc"];
-    function ctrlFn($uibModalInstance, uiGridConstants, modalName, gridHeader, preselectedItems, itemList, $scope, reportSvc) {
+    ctrlFn.$inject = ["$uibModalInstance", "uiGridConstants", "modalName", "gridHeader", "preselectedItems", "itemList", "$scope", "reportSvc", "customAttributeService"];
+    function ctrlFn($uibModalInstance, uiGridConstants, modalName, gridHeader, preselectedItems, itemList, $scope, reportSvc, customAttributeService) {
 
         var vm = this;
+       
         vm.modalName = modalName.replace(':', '');
         vm.gridHeader = gridHeader;
         vm.itemList = itemList;
         vm.preselectedItems = preselectedItems;
-        vm.reportSvc = reportSvc;
+        vm.reportSvc = reportSvc; 
+        vm.customAttributeService = customAttributeService;
         vm.searchText = "";
-
+        
+        vm.participantAttrPopUpEditMode = true;
         vm.isProcessing = true;
+        vm.getCategoryName = vm.reportSvc.allCatagoryList;
+        vm.attributes = [];
+        vm.isEmployeeGroup = (vm.modalName === 'Employee Group') ? true : false;
+
+        vm.isParticipantName = (vm.modalName === 'Participant Name') ? true : false;
+        vm.init = function () {
+            // Use category data directly
+            let apiresponse = 0;
+            if (vm.isEmployeeGroup) {
+                vm.attributes = preselectedItems;
+            }
+            vm.attributes?.forEach(each => {
+                each.categoryDetails = vm.getCategoryName?.filter(r =>
+                    !vm.attributes?.some(cat => cat.participantAttributeId === r.id && cat.participantAttributeId !== each.participantAttributeId)
+                );
+                let paDropdownValues = vm.customAttributeService.getSelectedCategoryValues(each.participantAttributeId);
+                paDropdownValues.then(result1 => {
+                    let allDropdownValuesFromAPI = [];
+                    let unavailableSelectedValues = [];
+                    let selectedValuesfromAPI = [];
+                    result1.forEach(eachVal => {
+                        allDropdownValuesFromAPI.push({
+                            equityHolderAttributeValue: eachVal.equityHolderAttributeValue,
+                            disabled: false
+                        });
+                    });
+                    let unavailableValues = each.participantAttributeValues.filter(selectedValue =>
+                        !allDropdownValuesFromAPI.some(val =>
+                            val.equityHolderAttributeValue === selectedValue));
+                    unavailableValues.forEach(eachDelVal => {
+                        unavailableSelectedValues.push({
+                            equityHolderAttributeValue: eachDelVal,
+                            disabled: true
+                        });
+                    });
+                    each.participantAttributeDropdownValues = [...allDropdownValuesFromAPI, ...unavailableSelectedValues];
+
+                    each.participantAttributeValues = each.participantAttributeValues.map(selectedValue => {
+                        let valueAvailable = allDropdownValuesFromAPI.find(val => val.equityHolderAttributeValue === selectedValue.equityHolderAttributeValue);
+                        return valueAvailable
+                            ? { equityHolderAttributeValue: valueAvailable.equityHolderAttributeValue, disabled: false }
+                            : { equityHolderAttributeValue: selectedValue, disabled: true };
+                    });
+                }).catch(() => {
+                    apiresponse++;
+                    vm.isProcessing = false;
+                });
+            });
+            vm.isProcessing = false;
+        };
+
+        vm.init();
+        //vm.attributes = [
+        //    { categoryDetails: vm.getCategoryName }
+        //];
 
         vm.reportGridOptions = {
             columnDefs: [
@@ -78,7 +136,56 @@
                 vm.isProcessing = false;
             }
         };
+        vm.handleCategorySelect = (index, participantAttributeID) => {
+            let selectedPA = this.attributes[index];
+            let selectedCat = vm.getCategoryName.find(cat => cat.id === participantAttributeID);
+            let allDropdownValuesFromAPI = [];
+            if (participantAttributeID && selectedCat.name !== selectedPA.participantAttributeName)//
+            {
+                this.isLoading = true;
+                selectedPA.participantAttributeName = selectedCat.name;
+                if (selectedPA.participantAttributeValues !== undefined) { selectedPA.participantAttributeValues = [] };
+                let paDropdownValues = vm.customAttributeService.getSelectedCategoryValues(participantAttributeID);
+                paDropdownValues.then(eachItem => {
+                    allDropdownValuesFromAPI = [];
+                    eachItem.map(eachval =>
+                        allDropdownValuesFromAPI.push({
+                            equityHolderAttributeValue: eachval.equityHolderAttributeValue ?? eachval.grantAttributeValue,
+                            disabled: false
+                        })
+                    );
 
+                    selectedPA.participantAttributeDropdownValues = allDropdownValuesFromAPI;
+                }).finally(() => this.isLoading = false);
+
+                vm.attributes.forEach(
+                    (each) => {
+                        each.categoryDetails = this.getCategoryName?.filter(r =>
+                            !vm.attributes?.some(cat => cat.participantAttributeId === r.id && cat.participantAttributeId !== each.participantAttributeId)
+                        );
+                        //each.participantAttributeDropdownValues = allDropdownValuesFromAPI
+                    });
+            }
+
+        }
+        vm.add = () => {
+            let participantAttribute: any = {};
+            participantAttribute.categoryDetails = vm.getCategoryName?.filter(r =>
+                !this.attributes?.some(cat => cat.participantAttributeId === r.id)
+            );
+            if (this.attributes === undefined)
+                this.attributes = [];
+            this.attributes.push(participantAttribute);
+        };
+        vm.deleteRow = (i) => {
+            this.attributes.splice(i, 1);
+            this.attributes.forEach(
+                (each) => {
+                    each.categoryDetails = this.getCategoryName?.filter(r =>
+                        !this.attributes?.some(cat => cat.participantAttributeId === r.id && cat.participantAttributeId !== each.participantAttributeId)
+                    );
+                });
+        };
         vm.searchItems = function () {
 
             if (!vm.searchText) return;
@@ -122,8 +229,15 @@
 
         vm.okay = function () {
             var result = {} as any;
-            result.selectedItems = vm.preselectedItems;
-            result.filterItems = $scope.data;
+            if (vm.isParticipantName) {
+                result.selectedItems = vm.preselectedItems;
+                result.filterItems = $scope.data;
+            }
+            else {
+                result.selectedItems = this.attributes;
+                result.filterItems = $scope.data;
+            }
+           
             $uibModalInstance.close(result);
         }
 
