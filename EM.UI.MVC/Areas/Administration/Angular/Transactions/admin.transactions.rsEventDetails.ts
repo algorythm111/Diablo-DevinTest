@@ -239,8 +239,7 @@
 
         vm.RE_DE_Shares_Event = [
             'RSU/ DSU - Vest w/Release after Retirement Eligibility Date',
-            'RSU/ DSU - Vest w/Deferral after Retirement Eligibility Date',
-            'RSA - Vest w/Release after Retirement Eligibility Date'
+            'RSU/ DSU - Vest w/Deferral after Retirement Eligibility Date'
         ];
 
         vm.isReDeSharesEvent = function () {
