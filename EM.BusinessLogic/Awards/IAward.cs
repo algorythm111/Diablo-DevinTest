@@ -24,6 +24,7 @@ namespace EM.BusinessLogic.Awards
         int CompanyId { get; set; }
         int PlanId { get; set; }
         string PlanName { get; set; }
+        bool PlanStraightLineExpensingMethod { get; set; }
         int VestingScheduleId { get; set; }
         int VestingTemplateId { get; set; }
         string VestingTemplateName { get; set; }

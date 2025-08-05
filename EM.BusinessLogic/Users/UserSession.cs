@@ -295,6 +295,8 @@ namespace EM.BusinessLogic.Users
         public AssignCompanyResult AssignCompany(int companyId)
         {
             _legacyRepository.ClearCompanySessionVars(Id);
+            // clear out the logi session and data discovery session
+            _userRepository.ClearLogiSessionIdAndDataDiscoverySessionId(SUID);
             // IMPLEMENT LOCK MECHANISM
             //_userRepository.LogoutOtherSessions(SUID, LoginId);
             if (Role.Id == 0) return AssignCompanyResult.MissingRole; 

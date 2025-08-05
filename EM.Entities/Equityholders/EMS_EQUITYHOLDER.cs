@@ -218,5 +218,8 @@ namespace EM.Entities.Equityholders
 
         [InverseProperty(nameof(EMS_CONNECTOR_EQHOLDER_PROP.EMS_EQUITYHOLDER))]
         public virtual ICollection<EMS_CONNECTOR_EQHOLDER_PROP> EMS_CONNECTOR_EQHOLDER_PROPS { get; set; } = new HashSet<EMS_CONNECTOR_EQHOLDER_PROP>();
+
+        [InverseProperty(nameof(EMS_EQUITYHOLDER_FICA_TAX_AWARDS.EMS_EQUITYHOLDER))]
+        public virtual ICollection<EMS_EQUITYHOLDER_FICA_TAX_AWARDS> EQUITYHOLDER_FICA_TAX_AWARDS { get; set; } = new HashSet<EMS_EQUITYHOLDER_FICA_TAX_AWARDS>();
     }
 }

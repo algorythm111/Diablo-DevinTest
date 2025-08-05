@@ -18,6 +18,7 @@ namespace EM.DTO.Awards
         public int CompanyId { get; set; }
         public int PlanId { get; set; }
         public string PlanName { get; set; }
+        public bool PlanStraightLineExpensingMethod { get; set; }
         public int VestingScheduleId { get; set; }
         public int VestingTemplateId { get; set; }
         public string VestingTemplateName { get; set; }

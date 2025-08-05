@@ -1898,6 +1898,20 @@ namespace EM.Entities.Repositories
 
         }
 
+        [Trace]
+        public void ClearLogiSessionIdAndDataDiscoverySessionId(string suid)
+        {
+            var session = context.BS__EMS_WEB_SITE_SESSIONS.FirstOrDefault(x => x.SUID == suid);
+            if (session != null)
+            {
+                if (session.LOGISESSIONID.HasValue && session.LOGISESSIONID != Guid.Empty)
+                    session.LOGISESSIONID = null;
+                if (session.DATADISCOVERYSESSIONID.HasValue && session.DATADISCOVERYSESSIONID != Guid.Empty)
+                    session.DATADISCOVERYSESSIONID = null;
+                context.SaveChanges();
+            }
+        }
+
         #region User account Details
 
         [Trace]

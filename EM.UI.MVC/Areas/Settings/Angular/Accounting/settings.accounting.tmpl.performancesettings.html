@@ -235,7 +235,7 @@
                                 <div class="col-sm-2 no-padding-right" ng-if="ctrl.isPerformanceHybridEnabled && ctrl.isHybridAwardSelected()">
                                     <div class="form form-group">
                                         <label class="control-label" for="metricNumber">METRIC</label>
-                                        <select ng-model="ctrl.evf.metricId" class="form-control input-sm" id="metricId" name="metricId" ng-change="forms.evfForm.metricId.$setDirty(); ctrl.assignPerformanceFactor()"
+                                        <select ng-model="ctrl.evf.metricId" class="form-control input-sm" id="metricId" name="metricId" ng-change="forms.evfForm.metricId.$setDirty()"
                                                 ng-options="m.metricNumber as m.metricNumber+' - '+m.metricName for m in ctrl.metrices track by m.id"
                                                 ng-disabled="ctrl.metrices.length == 0"
                                                 ng-required="ctrl.isHybridAwardSelected() && ctrl.evf.perfCycle">
@@ -394,7 +394,7 @@
                                     <div class="col-sm-2 no-padding-right" ng-if="ctrl.isPerformanceHybridEnabled && ctrl.isHybridAwardSelected()">
                                         <div class="form form-group">
                                             <label class="control-label" for="metricNumber">METRIC</label>
-                                            <select ng-model="ctrl.epf.metricId" class="form-control input-sm" id="metricId" name="metricId" ng-change="forms.epfForm.metricId.$setDirty(); ctrl.assignPerformanceFactor()"
+                                            <select ng-model="ctrl.epf.metricId" class="form-control input-sm" id="metricId" name="metricId" ng-change="forms.epfForm.metricId.$setDirty()"
                                                     ng-options="m.metricNumber as m.metricNumber+' - '+m.metricName for m in ctrl.metrices track by m.id"
                                                     ng-disabled="ctrl.metrices.length == 0"
                                                     ng-required="ctrl.isHybridAwardSelected() && ctrl.epf.perfCycle">

@@ -5,7 +5,7 @@
     }
 
     class SettingsPlansAccountingController {
-        isEnchancedAccountingEnabled = false;
+        isEnchancedAccountingEnabled = false;        
         expenseAllocationOptions = ["Straight-Line", "Graded"];
         grantLifeModelOptions = ["Single Life", "Multiple Life"];
         pricingModelOptions = ["Black Scholes Model", "FASB Minimum Value Model"];
@@ -17,6 +17,7 @@
             "All Awards Use Modified Straight Line"
         ];
         safeForReadOnly = false;
+        public straightLineExpensingMethodDisabled: boolean = false;
 
         // Injection notation needed for proper minification
         static readonly $inject = [
@@ -63,6 +64,15 @@
                     }
                 });
 
+            this.$scope.$watchGroup([
+                () => this.planService.planDetail.preAdoptionExpenseAllocation,
+                () => this.planService.planDetail.postAdoptionExpenseAllocationNonPerformanceAwards,
+                () => this.planService.planDetail.postAdoptionExpenseAllocationPerformanceAwards
+            ], () => {
+                this.checkAndResetStraightLineExpensingMethod();
+            });
+
+
             this.getCancellationExpenseTreatment();
 
             this.safeForReadOnly = !this.planService.accessRestrictionConfigurations.readonlyGroups.includes(AccessRestrictionGroupComponents.PlanAccounting);
@@ -73,6 +83,21 @@
                 .filter(key => isNaN(Number(key)))
                 .map(key => ({ name: key, id: this.cancellationExpenseTreatmentEnum[key] }));
         }
+
+        private checkAndResetStraightLineExpensingMethod() {
+            const plan = this.planService.planDetail;
+            if (
+                plan.preAdoptionExpenseAllocation === "Graded" &&
+                plan.postAdoptionExpenseAllocationNonPerformanceAwards === "Graded" &&
+                plan.postAdoptionExpenseAllocationPerformanceAwards === "Graded"
+            ) {
+                plan.straightLineExpensingMethod = "";
+                this.straightLineExpensingMethodDisabled = true;
+            } else {
+                this.straightLineExpensingMethodDisabled = false;
+            }
+        }
+
     }
 
     angular.module("settings.plans")

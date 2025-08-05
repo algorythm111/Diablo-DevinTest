@@ -45,7 +45,6 @@ using EM.Utilities.Extensions;
 using LinqKit;
 using Newtonsoft.Json;
 using Oracle.ManagedDataAccess.Client;
-using Oracle.ManagedDataAccess.Types;
 using Z.EntityFramework.Plus;
 
 namespace EM.Entities.Repositories
@@ -2520,7 +2519,7 @@ namespace EM.Entities.Repositories
             return result;
         }
         [Trace]
-        public ISaveResult UpdateMobilityAddressHistory(int equityHolderId, int companyId, Address address, int userId,DateTime oldAsOfDate)
+        public ISaveResult UpdateMobilityAddressHistory(int equityHolderId, int companyId, Address address, int userId, DateTime oldAsOfDate)
         {
             var result = new SaveResult();
             try
@@ -3419,12 +3418,6 @@ namespace EM.Entities.Repositories
                 IList<EquityHolderAttributeMappingResult> updatedPAM = null;
                 if (createNew)
                 {
-                    entity = new EMS_EQUITYHOLDER();
-                    var key = context.Database.SqlQuery<Int64>("SELECT SEQ_EMS_EQUITYHOLDER.NEXTVAL FROM DUAL");
-                    entity.EQUITYHOLDERID = key.FirstOrDefault();
-
-                    Log.Debug("Creating new equityholder with id {EquityHolderId}", entity.EQUITYHOLDERID);
-
                     // make sure no duplicate equityholder code exists
                     var existingCodeCount = context.EMS_EQUITYHOLDERS.Count(x => x.EQUITYHOLDERCODE == equityHolder.EquityHolderCode && x.COMPANYID == companyId);
                     if (existingCodeCount > 0)
@@ -3440,10 +3433,20 @@ namespace EM.Entities.Repositories
                         result.AddError("Duplicate equityholder code. This must be unique.");
                         return result;
                     }
+
+                    entity = new EMS_EQUITYHOLDER()
+                    {
+                        EQUITYHOLDERID = context.GetSequence("SEQ_EMS_EQUITYHOLDER").GetNextVal(),
+                        SYSENTRYDATE = DateTime.Now,
+                    };
+
+                    Log.Debug("Creating new equityholder with id {EquityHolderId}", entity.EQUITYHOLDERID);
                 }
                 else
                 {
-                    entity = context.EMS_EQUITYHOLDERS.FirstOrDefault(x => x.EQUITYHOLDERID == equityHolder.Id && x.COMPANYID == companyId);
+                    entity = context.EMS_EQUITYHOLDERS
+                        .Include(x => x.EQUITYHOLDER_FICA_TAX_AWARDS) // eagerly load for subsequent use
+                        .FirstOrDefault(x => x.EQUITYHOLDERID == equityHolder.Id && x.COMPANYID == companyId);
                     if (entity == null)
                     {
                         result.AddError("Cannot find equityholder");
@@ -3483,7 +3486,7 @@ namespace EM.Entities.Repositories
                 entity.SECURITYHOLDERCATEGORYID = secGroupID == 0 ? null : secGroupID;
                 entity.DERIVEDFROMID = null;
                 entity.HOLDERTYPE = null;
-                entity.DATEOFBIRTH = equityHolder.DateOfBirth?.Date;                
+                entity.DATEOFBIRTH = equityHolder.DateOfBirth?.Date;
                 entity.RETELIGIBILITYDATE = equityHolder.RetirementEligibilityDate?.Date;
                 entity.TAXATIONREDATE = equityHolder.TaxationREDate?.Date;
                 entity.SUSPENDVESTUPONTERM = equityHolder.EquityHolderCompanyInfo.SuspendAwardVestUponTerm.ToBool() ? "Y" : "N";
@@ -3504,24 +3507,8 @@ namespace EM.Entities.Repositories
                 }
 
                 entity.EXCLUDEFICATAX = equityHolder.EquityHolderInfo.ExcludeFICATax ? "Y" : "N";
+                UpdateFicaTaxAwardTypes(entity, equityHolder, userId);
 
-                var existingTaxAwards =
-                   context.EMS_EQUITYHOLDER_FICA_TAX_AWARDS.Where(x => x.EQUITYHOLDERID == entity.EQUITYHOLDERID);
-                context.EMS_EQUITYHOLDER_FICA_TAX_AWARDS.RemoveRange(existingTaxAwards);
-
-                foreach (var award in equityHolder.EquityHolderInfo.AwardTypes)
-                {
-                    var newTaxAwards = new EMS_EQUITYHOLDER_FICA_TAX_AWARDS();
-
-                    newTaxAwards.EQUITYHOLDERID = entity.EQUITYHOLDERID;
-                    newTaxAwards.AWARDTYPECODE = award;
-                    newTaxAwards.LASTMODDATETIME = DateTime.Now;
-                    newTaxAwards.LASTMODUSERID = userId;
-
-                    context.EMS_EQUITYHOLDER_FICA_TAX_AWARDS.Add(newTaxAwards);
-                }
-
-                if (createNew) entity.SYSENTRYDATE = DateTime.Now;
                 entity.TRANSFERAGENTACCOUNTNUMBER = equityHolder.TransferAgentAccountNumber;
                 entity.NICKNAME = equityHolder.NickName;
                 entity.TAXGROUPLOOKUPID = context.BS__LOOKUP_VALUES.Where
@@ -3550,7 +3537,7 @@ namespace EM.Entities.Repositories
                 }
 
                 // update beneficiaries
-                PersistEquityHolderBeneficiaries(entity, equityHolder, userId, companyId);
+                PersistEquityHolderBeneficiaries(equityHolder, userId, companyId);
                 bool retirementEligibilityRuleEnabled = _featureRepo.IsFeatureEnabled(FeatureCode.EnableRetirementEligibilityRule, companyId).Enabled;
 
                 if (retirementEligibilityRuleEnabled && applyRetirementDatetoAllGrants && equityHolder.RetirementEligibilityDate.HasValue)
@@ -3698,14 +3685,32 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-
         [Trace]
-        private List<string> GetAwardTypesByEquityHolderId(int? equityHolderId)
+        private void UpdateFicaTaxAwardTypes(EMS_EQUITYHOLDER entity, EquityHolder model, int userId)
         {
-            return context.EMS_EQUITYHOLDER_FICA_TAX_AWARDS
-                          .Where(award => award.EQUITYHOLDERID == equityHolderId)
-                          .Select(award => award.AWARDTYPECODE)
-                          .ToList();
+            var desiredAwardTypeCodes = new HashSet<string>(model.EquityHolderInfo.AwardTypes);
+
+            // delete removed award types
+            var entitiesToDelete = entity.EQUITYHOLDER_FICA_TAX_AWARDS
+                .Where(x => !desiredAwardTypeCodes.Contains(x.AWARDTYPECODE))
+                .ToList();
+
+            foreach (var award in entitiesToDelete)
+            {
+                context.Entry(award).State = EntityState.Deleted;
+            }
+
+            // add new award types
+            var entitiesToAdd = desiredAwardTypeCodes
+                .Except(entity.EQUITYHOLDER_FICA_TAX_AWARDS.Select(x => x.AWARDTYPECODE))
+                .Select(code => new EMS_EQUITYHOLDER_FICA_TAX_AWARDS()
+                {
+                    AWARDTYPECODE = code,
+                    LASTMODDATETIME = DateTime.Now,
+                    LASTMODUSERID = userId,
+                });
+
+            entity.EQUITYHOLDER_FICA_TAX_AWARDS.AddRange(entitiesToAdd);
         }
 
         private void CheckRetirementEligibilityWarnings(int companyId, SaveEquityHolderResult result, int equityHolderId)
@@ -3726,7 +3731,7 @@ namespace EM.Entities.Repositories
                 }
             }
         }
-        
+
         /// <summary>
         /// Deletes FICA tax items for the specific equity holder if they have the "Exclude
         /// FICA tax" flag set.
@@ -4012,7 +4017,7 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private int PersistEquityHolderBeneficiaries(EMS_EQUITYHOLDER EQUITYHOLDER, EquityHolder equityHolder, int userId, int companyId)
+        private int PersistEquityHolderBeneficiaries(EquityHolder equityHolder, int userId, int companyId)
         {
             // CompanyContactService implements similar functionality, but does not provide a capability to run inside
             // a transaction. Have to recreate the same logic here... :(
@@ -4804,7 +4809,7 @@ namespace EM.Entities.Repositories
             address.CELLPHONE = model.CellPhone;
             address.LOCATIONTYPECODE = addressCode;
             address.TODATE = model.ToDate?.Date;
-            address.TAXGROUPLOOKUPID  =  context.BS__LOOKUP_VALUES.Where
+            address.TAXGROUPLOOKUPID = context.BS__LOOKUP_VALUES.Where
                     (x => x.VALUE == model.TaxGroup && x.COMPANYID == companyId)
                     .Select(x => x.LOOKUPID).FirstOrDefault();
             return address;
@@ -5659,7 +5664,6 @@ namespace EM.Entities.Repositories
             var baseEntities = context.EMS_EQUITYHOLDERS.AsExpandable().Where(predicate);
 
             var companyId = context.EMS_EQUITYHOLDERS.AsExpandable().Where(predicate).FirstOrDefault()?.COMPANYID;
-            var awardTypes = GetAwardTypesByEquityHolderId(equityholderId);
             var isTaxRateDriverEnabled = companyId == null ? false : _featureRepo.IsFeatureEnabled(FeatureCode.EnableTaxRateDriver, (decimal)companyId).Enabled;
 
             var terminationOverrideQuery = EquityHolderQueryFactory.GetTerminationOverrideQuery();
@@ -5678,7 +5682,7 @@ namespace EM.Entities.Repositories
                                 NickName = e.NICKNAME,
                                 Email = e.EMAILADDRESS,
                                 RefField = e.REFERENCEFIELD,
-                                DateOfBirth = e.DATEOFBIRTH,                                
+                                DateOfBirth = e.DATEOFBIRTH,
                                 RetirementEligibilityDate = e.RETELIGIBILITYDATE,
                                 TaxRetirementEligibilityDate = e.TAXATIONREDATE,
                                 TransferAgentAcctNbr = e.TRANSFERAGENTACCOUNTNUMBER,
@@ -5702,7 +5706,7 @@ namespace EM.Entities.Repositories
 
                                 ExcludeFICATax = e.EXCLUDEFICATAX,
 
-                                AwardTypes = awardTypes,
+                                AwardTypes = e.EQUITYHOLDER_FICA_TAX_AWARDS.Select(f => f.AWARDTYPECODE).ToList(),
                                 // e.TAXGROUPLOOKUPID,
 
                                 //sub components of an equityholder
@@ -5808,26 +5812,7 @@ namespace EM.Entities.Repositories
                                             && x.EQUITYHOLDERID == e.EQUITYHOLDERID && x.LOOKUPCATEGORYID == (int)LookupCategory.Department).Max(x => x.BS__LOOKUP_VALUE.VALUE),
                                 DepartmentAsOf = context.EMS_EQUITYHOLDER_LOOKUP_CATEG.Where(x => x.EQUITYHOLDERID == e.EQUITYHOLDERID && x.LOOKUPCATEGORYID == (int)LookupCategory.Department && x.ASOFDATE <= comparisonDate).Max(x => (DateTime?)x.ASOFDATE),
 
-                                Beneficiaries = e.EQUITYHOLDER_COMPANY_CONTACTS.Select(x1 => new EquityHolderBeneficiary()
-                                {
-                                    Contact = new CompanyContact()
-                                    {
-                                        AuthType = x1.COMPANY_CONTACT.RecipientAuthType,
-                                        ContactInfoId = (int)x1.COMPANY_CONTACT.CONTACTINFOID,
-                                        Email = x1.COMPANY_CONTACT.ContactInfo.EMAILADDRESS,
-                                        FirstName = x1.COMPANY_CONTACT.ContactInfo.FIRSTNAME,
-                                        Id = (int)x1.COMPANY_CONTACT.ID,
-                                        IsActive = x1.COMPANY_CONTACT.ISACTIVE == "Y",
-                                        LastName = x1.COMPANY_CONTACT.ContactInfo.LASTNAME,
-                                        Phone = x1.COMPANY_CONTACT.ContactInfo.CELLPHONE,
-                                    },
-                                    Lookup = new LookupValueDomain()
-                                    {
-                                        Id = (int)x1.LOOKUPID,
-                                        Value = x1.LOOKUP_VALUE.VALUE,
-                                    }
-                                }),
-
+                                Beneficiaries = EquityHolderQueryFactory.BeneficiariesSelector.Invoke(e),
                                 TerminationOverrides = terminationOverrideQuery.Invoke(e),
                             }).Sort(sortColumn, sortDescending);
 
@@ -5848,7 +5833,7 @@ namespace EM.Entities.Repositories
                 eqh.NickName = entity.NickName ?? "";
                 eqh.EmailAddress = entity.Email ?? "";
                 eqh.ReferenceField = entity.RefField ?? "";
-                eqh.DateOfBirth = entity.DateOfBirth?.Date;                
+                eqh.DateOfBirth = entity.DateOfBirth?.Date;
                 eqh.RetirementEligibilityDate = entity.RetirementEligibilityDate?.Date;
                 eqh.TaxationREDate = entity.TaxRetirementEligibilityDate?.Date;
                 eqh.TransferAgentAccountNumber = entity.TransferAgentAcctNbr ?? "";
@@ -5867,7 +5852,7 @@ namespace EM.Entities.Repositories
                 eqh.ProhibitRsLongShares = !string.IsNullOrWhiteSpace(entity.ProhibitRsLongShares) &&
                     entity.ProhibitRsLongShares.Equals("Y", StringComparison.OrdinalIgnoreCase);
 
-                eqh.Beneficiaries = entity.Beneficiaries.ToList();
+                eqh.Beneficiaries = entity.Beneficiaries;
 
                 //NOTE: no ideas why some dates are assigned with comparisonDate. I know, but since it does cause problems 'so far', we are not changing to those for safety.
                 eqh.EquityHolderCompanyInfo = new EquityHolderCompanyInfo();

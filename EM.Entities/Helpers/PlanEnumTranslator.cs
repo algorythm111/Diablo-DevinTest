@@ -72,6 +72,7 @@ namespace EM.Entities.Helpers
         {
             if (!String.IsNullOrEmpty(code))
             {
+                if (code.ToUpper().Trim() == "") return StraightLineExpensingMethod.Blank ;
                 if (code.ToUpper().Trim() == "GREATER") return StraightLineExpensingMethod.GreaterOfPureOrModifiedSL;
                 if (code.ToUpper().Trim() == "MSLISO422") return StraightLineExpensingMethod.ISONQSplitAwardsUseModifiedSL;
                 if (code.ToUpper().Trim() == "MSL") return StraightLineExpensingMethod.AllAwardsUseModifiedStraightLine;
@@ -83,6 +84,7 @@ namespace EM.Entities.Helpers
         [Trace]
         public string TranslateStraightLineExpensingMethod(StraightLineExpensingMethod code)
         {
+            if (code == StraightLineExpensingMethod.Blank) return "";
             if (code == StraightLineExpensingMethod.GreaterOfPureOrModifiedSL) return "GREATER";
             if (code == StraightLineExpensingMethod.ISONQSplitAwardsUseModifiedSL) return "MSLISO422";
             if (code == StraightLineExpensingMethod.AllAwardsUseModifiedStraightLine) return "MSL";

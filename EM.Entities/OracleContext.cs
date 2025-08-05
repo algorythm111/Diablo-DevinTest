@@ -512,7 +512,6 @@ namespace EM.Entities
         public DbSet<EMS_CONNECTOR_EQHOLDER_PROP> EMS_CONNECTOR_EQHOLDER_PROP { get; set; }
         public DbSet<EMS_CONNECTOR_COMPANY_PROP> EMS_CONNECTOR_COMPANY_PROP { get; set; }
         public DbSet<EMS_AWARD_LABEL> EMS_AWARD_LABELS { get; set; }
-        public DbSet<EMS_EQUITYHOLDER_FICA_TAX_AWARDS> EMS_EQUITYHOLDER_FICA_TAX_AWARDS { get; set; }
         public DbSet<EMS_OPTION_FAIR_VALUE_DETAILS> EMS_OPTION_FAIR_VALUE_DETAILS { get; set; }
         public DbSet<EMS_OPTION_CANCELLATION> EMS_OPTION_CANCELLATIONS { get; set; }
         public DbSet<EMS_OPT_EXP_OVR> EMS_OPT_EXP_OVR { get; set; }

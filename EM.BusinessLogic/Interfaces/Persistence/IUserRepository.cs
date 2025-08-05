@@ -135,8 +135,11 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         int GetRoleIdByName(string roleName);
         string GetFeatureFlagByName(string displayName);
         bool IsFeatureFlagEnabledForCompany(string flagName, int companyId); 
-        bool UserHasRoleInCompany(int userId, int roleId, int companyId); 
-     
-
+        bool UserHasRoleInCompany(int userId, int roleId, int companyId);
+        /// <summary>
+        /// Clears the LogiSessionId and DataDiscoverySessionId for a given SUID.
+        /// </summary>
+        /// <param name="suid"></param>
+        void ClearLogiSessionIdAndDataDiscoverySessionId(string suid);
     }
 }
