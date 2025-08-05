@@ -71,7 +71,7 @@
                             <div class="form form-group">
                                 <label class="control-label" for="straightLineExpensingMethod">STRAIGHT LINE EXPENSING METHOD</label>
                                 <select class="form-control input-sm" id="straightLineExpensingMethod"
-                                        ng-disabled="!ctrl.safeForReadOnly"
+                                        ng-disabled="!ctrl.safeForReadOnly || ctrl.straightLineExpensingMethodDisabled"
                                         ng-model="ctrl.planService.planDetail.straightLineExpensingMethod"
                                         ng-options="option for option in ctrl.straightLineExpensingMethodOptions">
                                 </select>

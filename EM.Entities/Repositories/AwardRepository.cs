@@ -7796,6 +7796,9 @@ namespace EM.Entities.Repositories
                     CreateDate = x.CREATEDATE,
                     PlanId = x.STOCKOPTIONPLANID,
                     PlanName = x.BS__EMS_STOCK_OPTION_PLAN.STOCKOPTIONPLANNAME,
+                    PlanStraightLineExpensingMethod = x.BS__EMS_STOCK_OPTION_PLAN.PREADOPTIONEXPALLOCMETHOD == "G" && 
+                                                      x.BS__EMS_STOCK_OPTION_PLAN.EXPENSEALLOCATIONMETHOD == "G" &&
+                                                      x.BS__EMS_STOCK_OPTION_PLAN.EXPENSEALLOCATIONMETHOD4PERF == "G",
                     TickerSymbol = x.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.TICKERSYMBOL,
                     CancellationExpenseTreatment = x.BS__EMS_STOCK_OPTION_PLAN.CANCELLATIONEXPENSETREATMENT,
                     VestingStartDate = x.VESTINGSTARTDATE,
@@ -8024,6 +8027,7 @@ namespace EM.Entities.Repositories
                 award.GrantPackageCode = entity.GrantPackageCode ?? "";
                 award.PlanId = entity.PlanId.ToInt();
                 award.PlanName = entity.PlanName;
+                award.PlanStraightLineExpensingMethod = entity.PlanStraightLineExpensingMethod;
                 award.SpecialInstructions =
                     awardTranslator.TranslateSpecialInstructions(entity.SpecialInstructionsCode.ToInt());
                 award.SuspenseEffectiveDate = entity.SuspendEffectiveDate?.Date;

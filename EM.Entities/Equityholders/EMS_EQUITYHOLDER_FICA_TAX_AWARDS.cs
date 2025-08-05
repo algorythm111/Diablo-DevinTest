@@ -19,5 +19,8 @@ namespace EM.Entities.Equityholders
 
         [Column("LASTMODUSERID")]
         public decimal? LASTMODUSERID { get; set; }
+
+        [ForeignKey(nameof(EQUITYHOLDERID))]
+        public virtual EMS_EQUITYHOLDER EMS_EQUITYHOLDER { get; set; }
     }
 }

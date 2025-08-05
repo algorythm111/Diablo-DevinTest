@@ -715,7 +715,11 @@
 
             this.grant.grantHasTerminationWithProration = this.grant.grantHasTerminationWithProration;
             this.isInitialized.initialized = true;
-        });
+
+            if (this.grant.planStraightLineExpensingMethod) {
+                this.grant.straightLineExpensingMethod = null; // clear selection
+            }
+        });        
 
         return dataPromises;
     }
@@ -1072,6 +1076,7 @@
         this.grant.customExpensingDates = this.grant.customExpensingDates || [];
         this.grant.expenseAllocation = "";
         this.grant.straightLineExpensingMethod = "";
+        this.grant.planStraightLineExpensingMethod = false;
     }
 
     public showTaxGroups = () => {

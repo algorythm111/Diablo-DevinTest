@@ -52,7 +52,7 @@
                 if (item.cancelShares > 0 && [this.constants.baseGrantType.option, this.constants.baseGrantType.perfOption].indexOf(this.baseType()) >= 0) {
                     if (this.cancellation.cancellationDate >= item.vestDate) {
                         item.cancellationReason = this.constants.cancellationReason.cancellation;
-                        item.expenseTreatment = null;
+                        item.expenseTreatment = vm.grantEnumDetailLookup.cancellationExpenseTreatment[vm.grantService.grant.cancellationExpenseTreatment]?.description;
                     } else if (item.cancellationReason === this.constants.cancellationReason.termination) {
                         item.expenseTreatment = null;
                     }

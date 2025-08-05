@@ -154,6 +154,8 @@
                 this.addDanger("Our servers are busy. Please try again shortly!"); // might happen in Azure
             } else if (response?.status === 503) {
                 this.addDanger("The service is unavailable at this moment. We expect to be back online soon. Please try again in a while.");
+            } else if (response?.status === 403 && this.isAzureResponse(response)) {
+                this.addDanger("Our security system detected an unusual request and blocked it. If you believe this is an error, please contact customer service.");
             } else if (response?.status === 403) {
                 this.addDanger("Your session has timed out. Please log in again to continue.");
             } else if (typeof response?.data === 'string' && response.data) {
@@ -169,6 +171,11 @@
 
         public createWarningAlerts(warningList: string[]) {
             warningList.forEach(x => this.addWarning(x));
+        }
+
+        private isAzureResponse(response: ng.IHttpResponse<any>) {
+            const serverHeader = angular.isFunction(response?.headers) && response.headers('Server');
+            return typeof serverHeader === 'string' && serverHeader.includes('Azure');
         }
     }
 
