@@ -3788,7 +3788,7 @@ namespace EM.Entities.Repositories
                 evt.EventShares = entity.SHARESTAXED ?? 0;
                 evt.DividendEquivalentShares = entity.DESHARESTAXED ?? 0;
                 evt.REShares = entity.RetirementEligibleShares ?? 0;
-                if (entity.DivEquivalentVestingSchedules != null && entity.DivEquivalentVestingSchedules.Any())
+                if (isRetirementEligibilityRuleEnabled && entity.DivEquivalentVestingSchedules != null && entity.DivEquivalentVestingSchedules.Any())
                 {
                     evt.RetirementEligibleDEShares = GetReDeShares(entity.DivEquivalentVestingSchedules.ToList(), evt.ScheduledDate);
                 }
