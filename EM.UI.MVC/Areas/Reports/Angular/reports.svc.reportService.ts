@@ -52,7 +52,8 @@
         me.responseAsByteArray = false;
         me.criteriaName = "";
         me.reportCode = "";
-        me.allLogiReports = []
+        me.allLogiReports = [];
+        me.allCatagoryList = [];
 
         // for form
         me.formFilterObj = initFormFilterObj();
@@ -120,7 +121,15 @@
             });
             return getReportPromise;
         };
-
+        var getCategoryNames= function() {
+            var getCategoryNamesPromise = me.gateway.getAllCatagoryList();
+            getCategoryNamesPromise.then(
+                function (response) {
+                    me.allCatagoryList = response.data;
+                }
+            );
+            return getCategoryNamesPromise;
+        }
         var getOptions = function () {
             var getOptionsPromise = me.gateway.getOptions();
             getOptionsPromise.then(function (response) {
@@ -177,8 +186,8 @@
             var promise3 = getOptions();
             var promise4 = getAllCriteria(me.reportCode);
             var promise5 = profileState.getUserSession();
-
-            $q.all([promise1, promise2, promise3, promise4, promise5])
+            var promise6 = getCategoryNames();
+            $q.all([promise1, promise2, promise3, promise4, promise5, promise6])
                 .then(function (results: any) {
                     if (results[1].isCustomizable && !me.hideInteractive) {
                         var reportTypeFilter: any = _.find(results[0].filters, function (x) { return x.filterCode === "ReportType"; });
@@ -1029,6 +1038,8 @@
             );
             return getAllLogiReportPromise;
         };
+       
+        
 
         me.getLogiDataDiscoveryToken = function () {
             const getLogiDataDiscoveryTokenPromise = me.gateway.getLogiDataDiscoveryToken();
@@ -1070,7 +1081,7 @@
             });
             return createOrUpdateLogiReportPromise;
         }; 
-
+        
         me.updateCustomReportCatSubcat = function (logiReport: LogiReport) {
             const updateCustomReportCatSubcatPromise = me.gateway.updateCustomReportCatSubcat(logiReport);
             updateCustomReportCatSubcatPromise.then(function (response) {
