@@ -205,7 +205,7 @@ namespace EM.Entities.Repositories
 
                 if (manualExportFields != null && manualExportFields.Any())
                 {
-                    return this.ExportDataByFileIds(manualExportFields, companyId, exportType, connectorId, brokerId, userId, asOfDate, includePrevious, startDate, endDate, isDelta, includeFilters);
+                    return this.ExportDataByFileIds(manualExportFields, companyId, exportType, connectorId, brokerId, userId, asOfDate, includePrevious, startDate, endDate, isDelta, includeFilters, esppFile);
                 }
 
                 var p1 = new OracleParameter("in_connectorid", connectorId);
@@ -276,7 +276,7 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        public ISaveResult ExportDataByFileIds(List<int> fileIds, int companyId, ExportType exportType, int connectorId, int brokerId, int userId, DateTime asOfDate, bool includePrevious, DateTime? startDate = null, DateTime? endDate = null, bool isDelta = false, bool includeFilters = true)
+        public ISaveResult ExportDataByFileIds(List<int> fileIds, int companyId, ExportType exportType, int connectorId, int brokerId, int userId, DateTime asOfDate, bool includePrevious, DateTime? startDate = null, DateTime? endDate = null, bool isDelta = false, bool includeFilters = true, bool? isEsppFile = null)
         {
             var dest = ConnectorEnumTranslator.TranslateExportType(exportType);
             var result = new SaveResult();
@@ -299,11 +299,12 @@ namespace EM.Entities.Repositories
                 var p9 = new OracleParameter("in_exportsentitems", (includePrevious) ? "Y" : "N");
                 var p10 = new OracleParameter("in_isdelta", isDelta ? "Y" : "N");
                 var p11 = new OracleParameter("in_includeFilters", includeFilters ? "Y" : "N");
+                var p12 = new OracleParameter("in_esppFile", isEsppFile.HasValue ? (isEsppFile.Value ? "Y" : "N") : (object)DBNull.Value);
 
-                var p12 = new OracleParameter("out_runid", OracleDbType.Int32);
-                p12.Direction = ParameterDirection.Output;
+                var p13 = new OracleParameter("out_runid", OracleDbType.Int32);
+                p13.Direction = ParameterDirection.Output;
 
-                var parameters = new object[] { p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12 };
+                var parameters = new object[] { p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13 };
 
                 context.Database.ExecuteSqlCommand(
                     "BEGIN pkg_ems_connector_interface.sp_export_by_fileids(" +
@@ -318,12 +319,13 @@ namespace EM.Entities.Repositories
                     "in_exportsentitems => :in_exportsentitems, " +
                     "in_isdelta => :in_isdelta, " +
                     "in_includeFilters => :in_includeFilters, " +
+                    "in_esppFile => :in_esppFile, " +
                     "out_runid => :out_runid); " +
                     "END;", parameters);
 
-                if (p12.Value != null)
+                if (p13.Value != null)
                 {
-                    result.CreatedIds.Add(p12.Value.ToInt());
+                    result.CreatedIds.Add(p13.Value.ToInt());
                     if (result.CreatedIds.First() == 0) result.AddError("Import/Export Operations Currently Pending");
                 }
                 result.RecordsChanged++;
