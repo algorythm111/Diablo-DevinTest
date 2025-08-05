@@ -223,6 +223,33 @@ namespace EM.Entities.Repositories
             }
         }
 
+        private List<ReportParameter> AddReportFilterItems(ReportFilter filter)
+        {
+           var reportParameters = new List<ReportParameter>();
+            if (filter.FilterName != "AWARDNUMBER")
+            {
+                reportParameters.AddRange(
+                     filter.ReportFilterItems.Select(
+                         filterReportFilterItem =>
+                             new ReportParameter(filter.FilterName, filterReportFilterItem.Value)));
+            }
+            else
+            {
+                foreach (var item in filter.ReportFilterItems)
+                {
+                    var awardNumbers = item.Value.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries);
+                    foreach (var awardNumber in awardNumbers)
+                    {
+                        if (!string.IsNullOrEmpty(awardNumber))
+                        {
+                            reportParameters.Add(new ReportParameter(filter.FilterName, awardNumber.Trim()));
+                        }
+                    }
+                }
+            }
+            return reportParameters;
+        }
+
         /// <summary>
         /// get report parameters
         /// </summary>
@@ -241,10 +268,7 @@ namespace EM.Entities.Repositories
                 switch (filter.FilterType)
                 {
                     case FilterType.Text:
-                        reportParameters.AddRange(
-                            filter.ReportFilterItems.Select(
-                                filterReportFilterItem =>
-                                        new ReportParameter(filter.FilterName, filterReportFilterItem.Value)));
+                        reportParameters.AddRange(AddReportFilterItems(filter));
                         break;
                     case FilterType.DateRange:
                         var isSingleDate = filter.ReportFilterItems.Count < 2;
